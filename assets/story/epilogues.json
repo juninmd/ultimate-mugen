@@ -718,5 +718,35 @@
         "es": "Sin embargo, en algún punto del Camino de la Tormenta, nuevas chispas ya desafiaban la oscuridad, y Oboro sonrió esperando el siguiente acto."
       }
     ]
+  },
+  "byakuren": {
+    "scene": "shrine",
+    "title": {
+      "en": "Beneath Falling Petals",
+      "pt": "Sob as Pétalas que Caem",
+      "es": "Bajo los Pétalos que Caen"
+    },
+    "boss": {
+      "en": "A thousand blades, and not a single drop of blood on your white haori... who are you?",
+      "pt": "Mil lâminas, e nem uma gota de sangue no seu haori branco... quem é você?",
+      "es": "Mil espadas, y ni una sola gota de sangre en tu haori blanco... ¿quién eres?"
+    },
+    "reply": {
+      "en": "Byakuren of House Sakuraba. Pride demands that justice be swift and silent.",
+      "pt": "Byakuren da Casa Sakuraba. O orgulho exige que a justiça seja rápida e silenciosa.",
+      "es": "Byakuren de la Casa Sakuraba. El orgullo exige que la justicia sea rápida y silenciosa."
+    },
+    "pages": [
+      {
+        "en": "With a slow motion of his wrist, the storm of pink steel condensed back into a single katana and slid cleanly into its scabbard.",
+        "pt": "Com um gesto sereno do pulso, a tempestade de aço rosado voltou a ser uma única katana e deslizou limpa para a bainha.",
+        "es": "Con un gesto sereno de la muñeca, la tormenta de acero rosado volvió a ser una sola katana y se deslizó limpia en su vaina."
+      },
+      {
+        "en": "At dawn, only cherry blossoms lingered above the quiet rooftop. House Sakuraba had upheld its law once more.",
+        "pt": "Ao amanhecer, restavam apenas flores de cerejeira sobre o terraço silencioso. A Casa Sakuraba havia cumprido sua lei mais uma vez.",
+        "es": "Al amanecer, solo quedaban flores de cerezo sobre la azotea silenciosa. La Casa Sakuraba había cumplido su ley una vez más."
+      }
+    ]
   }
 }

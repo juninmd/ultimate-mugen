@@ -11,6 +11,7 @@ mod input_fit;
 pub(super) mod labels;
 mod preview;
 mod layout;
+mod match_card;
 mod skin;
 mod state;
 
@@ -46,6 +47,8 @@ impl App {
         });
         if SlotCard::any_visible(&cards) {
             self.pause_slots(&lay, &cards, ease);
+        } else if self.pause.tab == Tab::Game {
+            self.pause_match_card(&lay, ease);
         }
         if self.pause.tab == Tab::Moves {
             let slot_of = |command: &str| self.c.shortcuts.slot_of(&name, command);

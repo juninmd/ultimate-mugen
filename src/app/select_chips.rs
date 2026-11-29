@@ -3,7 +3,6 @@ use super::*;
 
 const X0: f32 = 430.0;
 const W: f32 = 98.0;
-const FILTER_W: f32 = 74.0;
 const GAP: f32 = 4.0;
 const H: f32 = 26.0;
 const FILTER_Y: f32 = 12.0;
@@ -47,9 +46,12 @@ impl App {
             crate::i18n::t("select.sort_name"),
         ];
         let mut changed = false;
+        let widths = super::select_chip_layout::filter_widths(&filters.map(|l| self.ui.measure(l, 12.0, true)), GAP);
+        let mut x = X0;
         for (n, label) in filters.iter().enumerate() {
-            let x = X0 + n as f32 * (FILTER_W + GAP);
-            if self.select_chip_w(x, FILTER_Y, FILTER_W, label, self.sel_filter as usize == n) && self.sel_filter as usize != n {
+            let (cx, cw) = (x, widths[n]);
+            x += cw + GAP;
+            if self.select_chip_w(cx, FILTER_Y, cw, label, self.sel_filter as usize == n) && self.sel_filter as usize != n {
                 self.sel_filter = n as u8;
                 changed = true;
             }

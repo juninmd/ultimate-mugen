@@ -5,7 +5,7 @@ description: >-
   em Pixel Art (16:9, 1672x941) para o motor Ultimate MUGEN (UME). Cobre prompts padronizados,
   pipeline de arte via rotas de IA e ferramentas locais (Codex CLI, Grok CLI, Forge),
   dimensões, composição de arena (deck contínuo nos 22% inferiores, linha de pés a 85%, centro desobstruído),
-  miniaturas (240x135), registro modular em Rust (src/stages.rs e src/stages/*.rs respeitando o teto
+  miniaturas (240x135), registro modular em Rust (src/stage/stages.rs e src/stage/stages/*.rs respeitando o teto
   de 250 linhas por arquivo), paletas de fallback 3x3 e bateria de validação (cargo test stages::).
 ---
 
@@ -123,7 +123,7 @@ print('3x3 thumb palette:', [[list(im3.getpixel((x, y))) for x in range(3)] for 
 O projeto possui um linter rigoroso (`node scripts/file-size.mjs`) com teto estrito de **250 linhas por arquivo fonte**. Arquivos grandfathered não podem crescer.
 
 1. **Novos Grupos de Cenários em Submódulo:**
-   - Crie submódulos dedicados em `src/stages/<nome>.rs` (ex: `src/stages/wonders.rs`).
+   - Crie submódulos dedicados em `src/stage/stages/<nome>.rs` (ex: `src/stage/stages/wonders.rs`).
    - Mantenha o arquivo abaixo de 250 linhas.
    - Não adicione comentários no código Rust (nomes devem explicar a intenção).
 
@@ -134,7 +134,7 @@ O projeto possui um linter rigoroso (`node scripts/file-size.mjs`) com teto estr
    - Função `builtin() -> Vec<StageEntry>` com as chamadas a `entry(...)`.
    - Testes unitários internos (`#[cfg(test)]`) validando decodificação e dimensões.
 
-3. **Integração no Facade `src/stages.rs`:**
+3. **Integração no Facade `src/stage/stages.rs`:**
    - Declare o módulo: `mod <nome>;`
    - Encaminhe `illustration_preview`, `illustration` e `prepare_illustration`.
    - Adicione os cenários ao retorno de `builtin()`: `stages.extend(<nome>::builtin());`.

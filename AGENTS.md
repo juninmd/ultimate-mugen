@@ -17,7 +17,7 @@ Look up a task in the context table, open only that path, and read the wiki page
 | Tools | `crates/devtools`, `crates/charforge`, `crates/model3d` | `ume-tools` CLI, character forge, 3D fighters (feature `model3d`) |
 | Screens | `src/app.rs`, `src/app/` | `App` state, frame dispatcher, one file per screen |
 | Fight runtime | `src/session.rs`, `src/render.rs`, `src/hud/`, `src/vfx/`, `src/voice.rs`, `src/postfx.rs`, `src/photo.rs` | 60 Hz session, `Gfx`, HUD, VFX |
-| Stages | `src/stages.rs`, `src/stagefx.rs`, `src/stage_data.rs`, `src/stagelook.rs`, `src/stageprops.rs`, `src/texgen.rs` | Stage adapter, layers, props |
+| Stages | `src/stage/` (`stages`, `stagefx`, `stage_data`, `stagelook`, `stageprops`, `texgen`, `power_arena*`) | Stage adapter, layers, props, Power Arena. Reachable as `crate::stages` etc. via re-export in `main.rs` |
 | Modes | `src/story.rs`, `src/tower.rs`, `src/trials.rs`, `src/route/`, `src/boss.rs`, `src/netlink.rs` | Story, tower, trials, arcade route, netplay link |
 | UI toolkit | `src/ui*.rs`, `src/menu_art.rs`, `src/spring.rs`, `src/glow.rs` | 1280x720 immediate-mode widgets over `ume_shell::quad` |
 | Input | `src/controls.rs`, `src/gamepad.rs`, `src/keybinds.rs`, `src/web_input.rs` | Controls, gamepad, key bindings |

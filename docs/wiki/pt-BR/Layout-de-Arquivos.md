@@ -99,8 +99,8 @@ Estes arquivos concentram as responsabilidades mais independentes e são a orige
 | `crates/native/src/effects.rs` | 1711 | `effects/canvas.rs`, `effects/raster.rs`, `effects/kinds.rs` |
 | `crates/engine/src/matchs.rs` | 1751 | `matchs/round.rs`, `matchs/collision.rs`, `matchs/camera.rs`, `matchs/tick.rs` |
 | `src/app.rs` | 2238 | Nove telas já vivem em `src/app/`; as próximas são `select` (830 linhas, dividir em grade, painel lateral e entrada) e `load_step_inner` |
-| `src/stages.rs` | 1069 | `stages/load.rs`, `stages/layers.rs`, `stages/motion.rs` |
-| `src/stagefx.rs` | 704 | `stagefx/scenes.rs` já existe; extraia `stagefx/particles.rs`, `stagefx/weather.rs` |
+| `src/stage/stages.rs` | 1069 | `stages/load.rs`, `stages/layers.rs`, `stages/motion.rs` |
+| `src/stage/stagefx.rs` | 704 | `stagefx/scenes.rs` já existe; extraia `stagefx/particles.rs`, `stagefx/weather.rs` |
 | `src/market.rs` | 700 | `market/install.rs`, `market/listing.rs`; a crate mantém a lógica |
 | `crates/formats/src/screenpack.rs` | 610 | `screenpack/lifebars.rs`, `screenpack/motif.rs` |
 

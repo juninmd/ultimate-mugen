@@ -1,0 +1,13 @@
+# Native pixel-art sprite standard
+
+**English** · Rule summary in [AGENTS.md](../../AGENTS.md).
+
+- **FORBIDDEN: procedural or code-generated fighter art.** Fighters are drawn and rendered only from pixel-art PNG sprites in `assets/chars/sprites/<id>/`, exactly like M.U.G.E.N fighters are drawn from sprites. The procedural vector rig (skeleton, `render_pose`, `pixelize::apply`, `UME_FORCE_RIG`) was deleted on 2026-11-20 and must never return: no fallback, no stand-in, no generator, no reference image made from code. The only art the engine may draw itself is projectile and spark effects (`effect` frames, `crates/native/src/effects.rs`). Always generate native character PNGs with `generate_image` using ONLY a validated canonical pixel-art sprite as explicit visual reference.
+- **Validate every reference image BEFORE generating**: never pass a code-generated or deprecated flat/cartoon sprite as Reference 1 or Reference 2 (even as a pose guide, it contaminates the generated character's head/body). Use `scripts/validate-sprite-ref.py` (or inspect visually) to verify the reference is true arcade pixel art before calling `generate_image`.
+- Before generating or replacing a native combat sprite, inspect that fighter's existing pack and select its approved canonical pose for identity. Garan's identity anchor is `04_special.png`. Never let another fighter's image define character design.
+- Native combat PNGs use a transparent 400×400 RGBA canvas and retain the pack's scale, floor line, and `meta.json` axes/refHeight. Keep portraits at their existing high-resolution UI-art standard; they do not use the combat canvas.
+- Generate one pose at a time, preserve an explicit mapping from each result to fighter and filename, and review a pilot before generating a sequence. Large concurrent batches can lose result-to-file mapping when generation is interrupted.
+- Require crisp pixel clusters and hard edges. Do not accept antialiasing, blur, gradients, glow, aura, particles, scenery, text, added shadows, or invented details. Effects are permitted only when present in the target pose and explicitly requested.
+- Review candidates next to the fighter's canonical art, prior target, and neighboring poses at native and enlarged sizes. Check identity, pose readability, silhouette, scale, alpha edges, and unintended effects independently. Keep candidates separate until approved; after integration, rebuild and inspect the labeled contact sheet. Structural coverage does not prove visual quality.
+- See `.agents/skills/ume-character-creator/references/guia_sprites_e_pixel.md` for the prompt template, identity-reference hierarchy, normalization, portrait exception, and full review workflow.
+

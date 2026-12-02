@@ -187,7 +187,7 @@ Os cenários nativos em Rust continuam disponíveis para arte procedural e efeit
 
 ## Cenário nativo
 
-Cenários nativos ficam em `src/stages.rs` e os efeitos animados em `src/stagefx.rs`.
+Cenários nativos ficam em `src/stage/stages.rs` e os efeitos animados em `src/stage/stagefx.rs`.
 
 1. Escreva uma função `fn meu() -> Stage` montando as camadas com `lay(...)` e as primitivas de `ume_engine::raster` (`rect`, `lin`, gradientes) e `texgen` (`blobs`, `grain`, `haze`). Use `dojo()` como modelo.
 2. Registre em `builtin()`:
@@ -211,7 +211,7 @@ Todas as vinte e uma arenas nativas têm oito fases de animação ambiente em `a
 
 ### Camadas vivas
 
-Todo cenário ilustrado também carrega um **perfil de ambiência** (`src/stages/ambience.rs`, dados em `src/stages/ambience/profiles/`): bancos de névoa translúcidos que derivam para os lados, partículas (pétalas, brasas, vaga-lumes, poeira, folhas, faíscas, pássaros), poças de luz aditivas ancoradas em lanternas, janelas, fogo e sol, e raios de luz inclinados. Tudo é desenhado a cada quadro com polígonos de cor por vértice sobre a arte plana (camadas `front: true` passam na frente dos lutadores), reage ao paralaxe da câmera, usa `Match::game_time` para o movimento e escala a quantidade de partículas com a configuração de efeitos. Um teste unitário limita cada perfil a 420 polígonos por quadro e valida todos os intervalos. Para animar um cenário ilustrado novo, adicione um `Profile` para o id dele em `profiles/classic.rs` ou `profiles/wonders.rs`; ids desconhecidos usam algumas partículas de poeira.
+Todo cenário ilustrado também carrega um **perfil de ambiência** (`src/stage/stages/ambience.rs`, dados em `src/stage/stages/ambience/profiles/`): bancos de névoa translúcidos que derivam para os lados, partículas (pétalas, brasas, vaga-lumes, poeira, folhas, faíscas, pássaros), poças de luz aditivas ancoradas em lanternas, janelas, fogo e sol, e raios de luz inclinados. Tudo é desenhado a cada quadro com polígonos de cor por vértice sobre a arte plana (camadas `front: true` passam na frente dos lutadores), reage ao paralaxe da câmera, usa `Match::game_time` para o movimento e escala a quantidade de partículas com a configuração de efeitos. Um teste unitário limita cada perfil a 420 polígonos por quadro e valida todos os intervalos. Para animar um cenário ilustrado novo, adicione um `Profile` para o id dele em `profiles/classic.rs` ou `profiles/wonders.rs`; ids desconhecidos usam algumas partículas de poeira.
 
 O seletor exibe as mesmas imagens, recortadas nos cartões sem alterar sua proporção. A seleção aleatória e os cenários M.U.G.E.N importados mantêm os cartões com gradiente. Os cenários importados preservam sua própria arte durante a luta.
 

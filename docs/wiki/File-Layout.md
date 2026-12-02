@@ -99,8 +99,8 @@ These files hold the most unrelated responsibilities and are the current source 
 | `crates/native/src/effects.rs` | 1711 | `effects/canvas.rs`, `effects/raster.rs`, `effects/kinds.rs` |
 | `crates/engine/src/matchs.rs` | 1751 | `matchs/round.rs`, `matchs/collision.rs`, `matchs/camera.rs`, `matchs/tick.rs` |
 | `src/app.rs` | 2238 | Nine screens already live in `src/app/`; next are `select` (830 lines, split by grid, side panel and input) and `load_step_inner` |
-| `src/stages.rs` | 1069 | `stages/load.rs`, `stages/layers.rs`, `stages/motion.rs` |
-| `src/stagefx.rs` | 704 | `stagefx/scenes.rs` already exists; extract `stagefx/particles.rs`, `stagefx/weather.rs` |
+| `src/stage/stages.rs` | 1069 | `stages/load.rs`, `stages/layers.rs`, `stages/motion.rs` |
+| `src/stage/stagefx.rs` | 704 | `stagefx/scenes.rs` already exists; extract `stagefx/particles.rs`, `stagefx/weather.rs` |
 | `src/market.rs` | 700 | `market/install.rs`, `market/listing.rs`; the crate keeps the logic |
 | `crates/formats/src/screenpack.rs` | 610 | `screenpack/lifebars.rs`, `screenpack/motif.rs` |
 

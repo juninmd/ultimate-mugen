@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::OnceLock;
 
-const DEFAULT_TEXT: &str = include_str!("../assets/stagelook.toml");
+const DEFAULT_TEXT: &str = include_str!("../../assets/stagelook.toml");
 const FILE: &str = "stagelook.toml";
 
 static CURRENT: AtomicU8 = AtomicU8::new(6);

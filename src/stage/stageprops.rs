@@ -6,10 +6,10 @@ use std::collections::HashMap;
 use std::sync::OnceLock;
 use ume_formats::png::decode_png;
 
-const DEFAULT_TEXT: &str = include_str!("../assets/stageprops.toml");
+const DEFAULT_TEXT: &str = include_str!("../../assets/stageprops.toml");
 const FILE: &str = "stageprops.toml";
-const TORCH_PNG: &[u8] = include_bytes!("../assets/props/torch.png");
-const BAMBOO_PNG: &[u8] = include_bytes!("../assets/props/bamboo.png");
+const TORCH_PNG: &[u8] = include_bytes!("../../assets/props/torch.png");
+const BAMBOO_PNG: &[u8] = include_bytes!("../../assets/props/bamboo.png");
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(default)]

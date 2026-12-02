@@ -39,13 +39,13 @@ pub fn illustration_preview(id: &str) -> Option<Arc<ImageData>> {
     static IMAGES: [OnceLock<Arc<ImageData>>; 7] = [const { OnceLock::new() }; 7];
     let index = ILLUSTRATION_IDS.iter().position(|name| *name == id)?;
     let bytes: [&[u8]; 7] = [
-        include_bytes!("../../assets/stages/thumbs/dojo.png"),
-        include_bytes!("../../assets/stages/thumbs/neon.png"),
-        include_bytes!("../../assets/stages/thumbs/bamboo.png"),
-        include_bytes!("../../assets/stages/thumbs/plains.png"),
-        include_bytes!("../../assets/stages/thumbs/spirit.png"),
-        include_bytes!("../../assets/stages/thumbs/volcano.png"),
-        include_bytes!("../../assets/stages/thumbs/brazil.png"),
+        include_bytes!("../../../assets/stages/thumbs/dojo.png"),
+        include_bytes!("../../../assets/stages/thumbs/neon.png"),
+        include_bytes!("../../../assets/stages/thumbs/bamboo.png"),
+        include_bytes!("../../../assets/stages/thumbs/plains.png"),
+        include_bytes!("../../../assets/stages/thumbs/spirit.png"),
+        include_bytes!("../../../assets/stages/thumbs/volcano.png"),
+        include_bytes!("../../../assets/stages/thumbs/brazil.png"),
     ];
     Some(
         IMAGES[index]
@@ -63,13 +63,13 @@ pub fn illustration(id: &str) -> Option<Arc<ImageData>> {
     static IMAGES: [OnceLock<Arc<ImageData>>; 7] = [const { OnceLock::new() }; 7];
     let index = ILLUSTRATION_IDS.iter().position(|name| *name == id)?;
     let bytes: [&[u8]; 7] = [
-        include_bytes!("../../assets/stages/dojo.png"),
-        include_bytes!("../../assets/stages/neon.png"),
-        include_bytes!("../../assets/stages/bamboo.png"),
-        include_bytes!("../../assets/stages/plains.png"),
-        include_bytes!("../../assets/stages/spirit.png"),
-        include_bytes!("../../assets/stages/volcano.png"),
-        include_bytes!("../../assets/stages/brazil.png"),
+        include_bytes!("../../../assets/stages/dojo.png"),
+        include_bytes!("../../../assets/stages/neon.png"),
+        include_bytes!("../../../assets/stages/bamboo.png"),
+        include_bytes!("../../../assets/stages/plains.png"),
+        include_bytes!("../../../assets/stages/spirit.png"),
+        include_bytes!("../../../assets/stages/volcano.png"),
+        include_bytes!("../../../assets/stages/brazil.png"),
     ];
     Some(
         IMAGES[index]

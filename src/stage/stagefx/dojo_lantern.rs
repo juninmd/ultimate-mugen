@@ -1,7 +1,7 @@
 use crate::gfx::*;
 use std::cell::OnceCell;
 
-const PNG: &[u8] = include_bytes!("../../assets/props/dojo_lantern.png");
+const PNG: &[u8] = include_bytes!("../../../assets/props/dojo_lantern.png");
 
 thread_local! {
     static TEXTURE: OnceCell<Option<Texture2D>> = const { OnceCell::new() };

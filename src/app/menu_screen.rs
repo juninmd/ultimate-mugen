@@ -122,9 +122,10 @@ impl App {
                 }
                 0 if self.open_story_checkpoint() => {}
                 10 => self.open_arena_setup(),
-                0..=4 | 11 => {
+                0..=4 | 11 | 12 => {
                     self.set_mode(match i {
                         11 => Mode::Tower,
+                        12 => Mode::Tournament,
                         _ => mode[i],
                     });
                     self.go(Screen::Select {

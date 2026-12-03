@@ -27,6 +27,9 @@ catalog! {
     "menu.tower" => "Daily Tower", "Torre Diária";
     "desc.tower" => "6-floor daily tower with rotating modifiers", "Torre diária de 6 andares com modificadores rotativos";
     "mode.tower" => "DAILY TOWER", "TORRE DIÁRIA";
+    "menu.tournament" => "Tournament", "Torneio";
+    "desc.tournament" => "8-fighter knockout bracket: win three rounds for the cup", "Chave eliminatória de 8 lutadores: vença três rodadas pela taça";
+    "mode.tournament" => "TOURNAMENT", "TORNEIO";
 
     "desc.arcade" => "Fight a sequence of opponents", "Enfrente uma sequência de oponentes";
     "desc.survival" => "Endless opponents, life refilled after each win, score", "Oponentes sem fim, vida recuperada a cada vitória e pontuação";

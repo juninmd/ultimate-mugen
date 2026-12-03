@@ -18,6 +18,7 @@ mod web {
             Screen::Story { .. } => "story",
             Screen::StoryCheckpoint { .. } => "story_checkpoint",
             Screen::Tower { .. } => "tower",
+            Screen::Tournament { .. } => "tournament",
             Screen::ArenaSetup { .. } => "arena_setup",
             Screen::SurvivalOver { .. } => "survival_over",
             Screen::Controls => "controls",

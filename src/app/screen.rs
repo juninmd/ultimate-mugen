@@ -31,6 +31,9 @@ pub enum Screen {
     Tower {
         t: f32,
     },
+    Tournament {
+        t: f32,
+    },
     /// Power Arena setup: squad size, enemy count and kind
     ArenaSetup {
         row: usize,

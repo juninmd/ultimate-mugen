@@ -229,6 +229,8 @@ impl App {
             self.story_win();
         } else if self.mode == crate::app::Mode::Tower {
             self.tower_win();
+        } else if self.mode == crate::app::Mode::Tournament {
+            self.tournament_win();
         } else {
             self.survival_win();
         }
@@ -239,6 +241,8 @@ impl App {
             self.story_loss();
         } else if self.mode == crate::app::Mode::Tower {
             self.tower_loss();
+        } else if self.mode == crate::app::Mode::Tournament {
+            self.tournament_loss();
         } else {
             self.survival_loss();
         }

@@ -33,7 +33,7 @@ pub(super) fn binary(op: Op, x: f64, y: f64, it: impl Fn(f64) -> i64) -> f64 {
             if m == 0 {
                 0.0
             } else {
-                (it(x) % m) as f64
+                it(x).wrapping_rem(m) as f64
             }
         }
         Op::PowF => x.powf(y),

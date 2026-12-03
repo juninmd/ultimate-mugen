@@ -666,7 +666,7 @@ impl Code {
                 Op::Exp => s[sp - 1] = s[sp - 1].exp(),
                 Op::Ln => s[sp - 1] = s[sp - 1].ln(),
                 Op::Sqrt => s[sp - 1] = s[sp - 1].sqrt(),
-                Op::Sign => s[sp - 1] = s[sp - 1].signum(),
+                Op::Sign => s[sp - 1] = crate::expr::sign(s[sp - 1]),
                 Op::Min => {
                     sp -= 1;
                     let (x, y) = (s[sp - 1], s[sp]);
@@ -726,7 +726,7 @@ impl Code {
                 }
                 Op::JumpIfZero(t) => {
                     sp -= 1;
-                    if s[sp] == 0.0 {
+                    if !truthy(s[sp]) {
                         pc = t as usize;
                         continue;
                     }

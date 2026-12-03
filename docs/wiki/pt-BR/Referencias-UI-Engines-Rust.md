@@ -48,7 +48,7 @@ As recomendações acima foram conferidas com o código em 2026-11-10. A maior p
 | Foco suave no menu | Já existe: `src/app/menu_focus.rs` (easing independente da taxa de quadros). Manter. |
 | Diálogos de confirmação | Existe para apagar replay em `replay_browser.rs`; a pausa tem skin própria. Outras ações destrutivas podem reusar o padrão. |
 | Transições entre telas | Já existe: wipe diagonal em `src/app.rs`. Manter. |
-| Repetição de tecla ao segurar uma direção | Faltava: o shell descarta as repetições do sistema de propósito, então menus e sliders andavam um passo por toque. Adicionado em `src/controls/nav_repeat.rs` (atraso de 0,38 s, depois a cada 75 ms, só direções). |
+| Repetição de tecla ao segurar uma direção | Faltava: o shell descarta as repetições do sistema de propósito, então menus e sliders andavam um passo por toque. Adicionado em `src/input/controls/nav_repeat.rs` (atraso de 0,38 s, depois a cada 75 ms, só direções). |
 | Dropdown, abas, tooltips, struct de tema | Não implementados. Candidatos a PRs pequenos depois. |
 
 ## O que não vamos fazer

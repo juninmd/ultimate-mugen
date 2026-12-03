@@ -8,7 +8,7 @@ const KINDS: &[(&str, u32)] = &[
     ("defeat", 1), ("ko", 1), ("round", 1), ("fight", 1), ("win", 1), ("perfect", 1), ("meter", 1),
     ("select", 1), ("back", 1), ("confirm", 1), ("combo1", 1), ("combo2", 1), ("combo3", 1), ("combo4", 1),
     ("combo5", 1), ("combo6", 1), ("error", 1), ("toggle", 1), ("tick", 1), ("load", 1), ("pause", 1),
-    ("results", 1), ("purchase", 1), ("unlock", 1),
+    ("results", 1), ("purchase", 1), ("unlock", 1), ("lockin", 1),
 ];
 
 const FIGHT_KINDS: &[&str] = &[

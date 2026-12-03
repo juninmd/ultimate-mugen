@@ -1,10 +1,32 @@
+<div align="center">
+
+<img src="web/icon.svg" alt="Ultimate MUGEN" width="96" height="96">
+
 # Ultimate MUGEN
 
-An open-source 2D fighting game engine written in Rust. Play with the original pixel-art roster, import M.U.G.E.N fighters and stages, or create your own fighters in UMF.
+An open-source 2D fighting game engine written in Rust.<br>Play with the original pixel-art roster, import M.U.G.E.N fighters and stages, or create your own in UMF.
 
-**[Play in your browser](https://juninmd.github.io/ultimate-mugen/)** · **[Download for desktop](https://github.com/juninmd/ultimate-mugen/releases/latest)** · [Wiki](https://juninmd.github.io/ultimate-mugen/wiki/) · [Português (BR)](README.pt-BR.md)
+<br>
 
-![Bruno’s final-form aura lights up the dojo as Kaito blocks a strike](docs/assets/readme/gameplay.webp)
+<a href="https://juninmd.github.io/ultimate-mugen/"><img src="https://img.shields.io/badge/%E2%96%B6%20PLAY%20ONLINE-E63946?style=for-the-badge&labelColor=1D1D2B" alt="Play online" height="64"></a>
+
+<sub>No install. Runs in your browser, on desktop and on mobile.</sub>
+
+<br>
+
+[![CI](https://github.com/juninmd/ultimate-mugen/actions/workflows/ci.yml/badge.svg)](https://github.com/juninmd/ultimate-mugen/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/juninmd/ultimate-mugen?display_name=tag)](https://github.com/juninmd/ultimate-mugen/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/juninmd/ultimate-mugen)](LICENSE)
+![Rust](https://img.shields.io/badge/Rust-wgpu-orange?logo=rust)
+![Platforms](https://img.shields.io/badge/Web%20%C2%B7%20Windows%20%C2%B7%20Linux%20%C2%B7%20macOS%20%C2%B7%20Android%20%C2%B7%20iOS-444)
+
+[**Play online**](https://juninmd.github.io/ultimate-mugen/) · [**Download**](https://github.com/juninmd/ultimate-mugen/releases/latest) · [Wiki](https://juninmd.github.io/ultimate-mugen/wiki/) · <a href="README.pt-BR.md">Português (BR)</a>
+
+</div>
+
+<p align="center">
+  <img src="docs/assets/readme/gameplay.webp" alt="Bruno’s final-form aura lights up the dojo as Kaito blocks a strike" width="860">
+</p>
 
 ## How to play
 

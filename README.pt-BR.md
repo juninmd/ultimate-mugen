@@ -1,10 +1,32 @@
+<div align="center">
+
+<img src="web/icon.svg" alt="Ultimate MUGEN" width="96" height="96">
+
 # Ultimate MUGEN
 
-Motor de jogos de luta 2D de código aberto, escrito em Rust. Jogue com o elenco original em pixel art, importe lutadores e cenários do M.U.G.E.N ou crie seus próprios personagens no formato UMF.
+Motor de jogos de luta 2D de código aberto, escrito em Rust.<br>Jogue com o elenco original em pixel art, importe lutadores e cenários do M.U.G.E.N ou crie os seus no formato UMF.
 
-**[Jogar no navegador](https://juninmd.github.io/ultimate-mugen/)** · **[Baixar para desktop](https://github.com/juninmd/ultimate-mugen/releases/latest)** · [Wiki](https://juninmd.github.io/ultimate-mugen/wiki/) · [English](README.md)
+<br>
 
-![A aura da forma final de Bruno ilumina o dojo enquanto Kaito bloqueia um golpe](docs/assets/readme/gameplay.webp)
+<a href="https://juninmd.github.io/ultimate-mugen/"><img src="https://img.shields.io/badge/%E2%96%B6%20JOGAR%20ONLINE-E63946?style=for-the-badge&labelColor=1D1D2B" alt="Jogar online" height="64"></a>
+
+<sub>Sem instalar nada. Roda no navegador, no desktop e no celular.</sub>
+
+<br>
+
+[![CI](https://github.com/juninmd/ultimate-mugen/actions/workflows/ci.yml/badge.svg)](https://github.com/juninmd/ultimate-mugen/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/juninmd/ultimate-mugen?display_name=tag)](https://github.com/juninmd/ultimate-mugen/releases/latest)
+[![License: MIT](https://img.shields.io/github/license/juninmd/ultimate-mugen)](LICENSE)
+![Rust](https://img.shields.io/badge/Rust-wgpu-orange?logo=rust)
+![Platforms](https://img.shields.io/badge/Web%20%C2%B7%20Windows%20%C2%B7%20Linux%20%C2%B7%20macOS%20%C2%B7%20Android%20%C2%B7%20iOS-444)
+
+[**Jogar online**](https://juninmd.github.io/ultimate-mugen/) · [**Baixar**](https://github.com/juninmd/ultimate-mugen/releases/latest) · [Wiki](https://juninmd.github.io/ultimate-mugen/wiki/) · <a href="README.md">English</a>
+
+</div>
+
+<p align="center">
+  <img src="docs/assets/readme/gameplay.webp" alt="A aura da forma final de Bruno ilumina o dojo enquanto Kaito bloqueia um golpe" width="860">
+</p>
 
 ## Como jogar
 

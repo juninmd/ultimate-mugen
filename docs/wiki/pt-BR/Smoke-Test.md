@@ -32,7 +32,7 @@ Cada feature também checa o tempo médio de quadro, e cada print é checado con
 
 ## Adicionando uma checagem
 
-Crie uma função em `src/smoke/features/` (arquivo novo perto de 250 linhas), liste em `src/smoke/features.rs` e use `ctx.check(nome, ok, detalhe)` ou `ctx.shot(app, nome, quadros_de_aquecimento)`. Conduza o jogo pelo estado de `App`, como os tours de screenshot; mantenha cada feature em poucos segundos.
+Crie uma função em `src/qa/smoke/features/` (arquivo novo perto de 250 linhas), liste em `src/qa/smoke/features.rs` e use `ctx.check(nome, ok, detalhe)` ou `ctx.shot(app, nome, quadros_de_aquecimento)`. Conduza o jogo pelo estado de `App`, como os tours de screenshot; mantenha cada feature em poucos segundos.
 
 ## Ainda não coberto
 

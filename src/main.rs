@@ -1,6 +1,6 @@
 mod app;
 
-mod e2e; mod easter;
+mod easter;
 mod cinematic;
 
 mod credit_line; mod flag;
@@ -16,12 +16,8 @@ mod panic_report;
 #[cfg(not(target_arch = "wasm32"))]
 mod native_import;
 mod model3d;
-mod moves_tour;
-mod mugen_tour;
 #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
 mod netlink;
-mod perf_tour;
-mod pixel_tour;
 
 
 mod render;
@@ -30,10 +26,7 @@ mod screenpack;
 mod session;
 mod lite;
 
-mod shots;
-mod smoke;
 
-mod stage_tour;
 mod stage; use stage::{power_arena, power_arena_backdrop, power_arena_elixir, stage_data, stagefx, stagelook, stageprops, stages, texgen};
 
 mod modes; use modes::{boss, route, story, tower, trials};
@@ -49,6 +42,7 @@ mod toolkit; use toolkit::{glow, holo, menu_art, poly, spring, title_crt, ui, ui
 mod input; use input::{controls, gamepad, import_button, keybinds};
 mod sound; use sound::{audio, sound_mix};
 mod data; use data::{char_tuning, player_card, profile, profile_tags, registry, replays, settings, settings_labels, storage, tweaks};
+mod qa; use qa::{e2e, moves_tour, mugen_tour, perf_tour, pixel_tour, shots, smoke, stage_tour};
 use crate::gfx::*;
 type WindowConf = ume_shell::Config;
 fn conf() -> WindowConf {

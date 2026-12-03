@@ -22,4 +22,4 @@ life = 150
 defence = 75
 ```
 
-Code: `src/char_tuning/` (model, store, tests), `src/registry/tuning.rs` (applied when a character is stored), `src/app/char_tuning_screen.rs` (screen).
+Code: `src/data/char_tuning/` (model, store, tests), `src/data/registry/tuning.rs` (applied when a character is stored), `src/app/char_tuning_screen.rs` (screen).

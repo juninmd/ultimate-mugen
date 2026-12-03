@@ -56,11 +56,11 @@ mod tests {
     use super::*;
 
     fn fixture() -> Vfs {
-        let mut fighter: serde_json::Value = serde_json::from_str(include_str!("../../assets/chars/kaito.json")).unwrap();
+        let mut fighter: serde_json::Value = serde_json::from_str(include_str!("../../../assets/chars/kaito.json")).unwrap();
         fighter["id"] = "bundle_probe".into();
         let mut vfs = Vfs::new();
         vfs.insert("probe/probe.json".into(), fighter.to_string().into_bytes());
-        vfs.insert("probe/sprites/01_idle.png".into(), include_bytes!("../../assets/chars/sprites/kaito/01_idle.png").to_vec());
+        vfs.insert("probe/sprites/01_idle.png".into(), include_bytes!("../../../assets/chars/sprites/kaito/01_idle.png").to_vec());
         vfs.insert("probe/sprites/notes.txt".into(), b"ignored".to_vec());
         vfs
     }

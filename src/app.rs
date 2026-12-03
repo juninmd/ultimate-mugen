@@ -39,6 +39,8 @@ mod update_banner;
 mod results_stats;
 mod select_category;
 mod select_grid;
+mod select_grid_fx;
+mod select_panel_fx;
 mod select_roster; mod select_cursor; mod select_scroll;
 mod select_palette; mod select_stats; mod select_search; mod select_mode; mod select_team_chips; mod select_chips; mod select_chip_layout; mod select_profile; mod select_tags; mod select_view; mod text_fit; mod select_marks; mod select_author;
 mod versus; mod versus_compare; mod vs_epic; mod vs_emblem;
@@ -1093,6 +1095,8 @@ impl App {
         let gy = select_grid::GRID_Y;
         let gh = m.div_ceil(cols).saturating_sub(self.sel_row).clamp(1, self.grid_rows()) as f32 * (ch + gap) - gap;
         self.draw_roster_panel(gx, gy, gw, gh, picking);
+        self.select_fx_frame();
+        let fx_cursor = [0, 1].map(|sd| { let kp = pos_of(&view, cur[sd]); self.select_fx_note_cursor(sd, kp); ((kp / cols).wrapping_sub(self.sel_row), kp % cols) });
         let mut click = None;
         let first = self.sel_row * cols;
         let last = ((self.sel_row + self.grid_rows()) * cols).min(m);
@@ -1217,6 +1221,8 @@ impl App {
                 self.ui
                     .rect(cx, cy, cw, ch, Color::new(0.0, 0.0, 0.08, 0.25));
             }
+            let focus = (0..2).find(|&sd| cur[sd] == i && active[sd]).map(|sd| (sd, accents[sd]));
+            self.select_fx_tile(k / cols - self.sel_row, k % cols, (cx, cy, cw, ch), focus, fx_cursor, active);
             for side in 0..2 {
                 if picked[side] == Some(i) {
                     let tx = if side == 0 { cx } else { cx + cw - 24.0 };
@@ -1269,6 +1275,7 @@ impl App {
             }
             let (rx, ry) = (self.sel_cur[side].0, self.sel_cur[side].1);
             let a = accents[side];
+            self.select_fx_trail(side, (rx, ry), (cw, ch), a);
             self.draw_select_cursor(rx, ry, cw, ch, a, pulse, side);
             self.lock_in_draw(side, rx, ry, cw, ch, a);
             if picked[side].is_none() {
@@ -1650,6 +1657,7 @@ impl App {
         self.ui
             .rect_lines(px, py, pw, ph, 1.0, Color::new(1.0, 1.0, 1.0, 0.14));
         let s = self.ui.s;
+        let wait_label = self.select_waiting_label(crate::i18n::tr3("AGUARDANDO", "WAITING", "ESPERANDO"));
         let Some(i) = idx else {
             self.ui.text(
                 "?",
@@ -1664,7 +1672,7 @@ impl App {
                 if self.mode.is_team() {
                     crate::i18n::tr3("ADVERSÁRIOS SORTEADOS", "RANDOM OPPONENTS", "RIVALES AL AZAR")
                 } else {
-                    crate::i18n::tr3("AGUARDANDO", "WAITING", "ESPERANDO")
+                    wait_label.as_str()
                 },
                 cx,
                 py + ph - 24.0,
@@ -1686,6 +1694,8 @@ impl App {
             return;
         };
         let col = rgb(self.reg.chars[i].color);
+        self.select_panel_note(side, i);
+        self.select_panel_back((px, py, pw, ph), col, &self.names_up[i], i);
         let t = self.preview_t;
         let ease = if hovering && !locked {
             1.0 - (1.0 - (self.sel_dwell / 0.3).min(1.0)).powi(3)
@@ -1745,6 +1755,7 @@ impl App {
                 alpha(acc, f),
             );
         }
+        self.select_panel_front((px, py, pw, ph), col, acc, locked);
         let e = &self.reg.chars[i];
         let by = py + ph - 94.0;
         self.ui
@@ -1753,7 +1764,7 @@ impl App {
         let nm = self.names_up[i].as_str();
         self.ui.text_bold(
             nm,
-            cx,
+            cx + self.select_name_slide(side),
             by + 50.0,
             if nm.chars().count() > 14 { 19.0 } else { 26.0 },
             if locked { hex("#ffcc33") } else { WHITE },

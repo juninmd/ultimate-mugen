@@ -7,16 +7,16 @@ pub const STORY_ARENAS: [&str; 5] = ["brazil", "neon", "bamboo", "volcano", "doj
 #[cfg(not(target_arch = "wasm32"))]
 pub fn story_strip(arena: &str) -> Option<Arc<ImageData>> {
     use std::sync::OnceLock;
-    static STRIPS: [OnceLock<Arc<ImageData>>; 5] = [const { OnceLock::new() }; 5];
+    static STRIPS: [OnceLock<Option<Arc<ImageData>>>; 5] = [const { OnceLock::new() }; 5];
     let index = STORY_ARENAS.iter().position(|name| *name == arena)?;
     let bytes: [&[u8]; 5] = [
-        include_bytes!("../../../assets/stages/story/brazil.png"),
-        include_bytes!("../../../assets/stages/story/neon.png"),
-        include_bytes!("../../../assets/stages/story/bamboo.png"),
-        include_bytes!("../../../assets/stages/story/volcano.png"),
-        include_bytes!("../../../assets/stages/story/dojo.png"),
+        ume_content::art::STORY_BRAZIL,
+        ume_content::art::STORY_NEON,
+        ume_content::art::STORY_BAMBOO,
+        ume_content::art::STORY_VOLCANO,
+        ume_content::art::STORY_DOJO,
     ];
-    let image = STRIPS[index].get_or_init(|| decode_illustration(bytes[index]).expect("embedded story strip")).clone();
+    let image = STRIPS[index].get_or_init(|| decode_illustration(bytes[index]).ok()).clone()?;
     super::story_loop::register(index, &image);
     Some(image)
 }

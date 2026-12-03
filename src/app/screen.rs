@@ -42,6 +42,7 @@ pub enum Screen {
     SurvivalOver {
         score: i64,
         rounds: usize,
+        cur: usize,
     },
     Controls,
     CharTuning {

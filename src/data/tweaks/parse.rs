@@ -5,7 +5,7 @@ use toml::{Table, Value};
 pub const DEFAULT_TEXT: &str = "[theme]\nbackground = \"#0b0716\"\nglow_bottom = \"#ff4d6e\"\nglow_left = \"#21e6ff\"\nglow_right = \"#ffcc33\"\n\n[hud]\np1_tint = \"#4db8ff\"\np2_tint = \"#ff6185\"\nbar_offset_y = 0\n\n# [theme] also takes: preset = \"emerald\" (or sunset, mono, default), accent, title, info, muted, text\n# [hud] also takes: life, life_low, damage\n\n# [music]\n# fight = \"music/my-theme.ogg\"\n# dojo = \"music/dojo.ogg\"\n\n# [rules]\n# rounds_to_win = 2\n# round_seconds = 99\n# life_percent = 100\n# game_speed = 1.0\n\n# [menu]\n# arcade = \"Fight!\"\n";
 
 fn closest<'a>(name: &str, options: impl Iterator<Item = &'a str>) -> Option<&'a str> {
-    options.into_iter().find(|o| o.starts_with(&name[..1.min(name.len())]) && (o.contains(name) || name.contains(o) || o.len().abs_diff(name.len()) <= 2))
+    options.into_iter().find(|o| name.chars().next().is_some_and(|c| o.starts_with(c)) && (o.contains(name) || name.contains(o) || o.len().abs_diff(name.len()) <= 2))
 }
 
 pub fn parse(text: &str) -> (Tweaks, Labels, Vec<String>) {
@@ -60,6 +60,12 @@ mod tests {
         let (t, l, w) = parse(DEFAULT_TEXT);
         assert_eq!(t, Tweaks::default());
         assert!(l.is_empty() && w.is_empty());
+    }
+
+    #[test]
+    fn non_ascii_names_do_not_panic() {
+        let (_, _, w) = parse("[\"é\"]\nx = 1\n[hud]\n\"çolor\" = 1\n");
+        assert!(!w.is_empty());
     }
 
     #[test]

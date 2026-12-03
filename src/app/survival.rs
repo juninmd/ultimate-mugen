@@ -140,11 +140,11 @@ impl App {
             self.settings.save();
         }
         self.session = None;
-        self.screen = Screen::SurvivalOver { score, rounds };
+        self.screen = Screen::SurvivalOver { score, rounds, cur: 0 };
     }
 
     pub(crate) fn survival_over_screen(&mut self) {
-        let Screen::SurvivalOver { score, rounds } = self.screen else {
+        let Screen::SurvivalOver { score, rounds, cur: start } = self.screen else {
             return;
         };
         crate::screen_art::ScreenArt::Results.background(&self.ui);
@@ -204,7 +204,7 @@ impl App {
             crate::i18n::t("results.characters"),
             crate::i18n::t("results.menu"),
         ]);
-        let mut cur = 0usize;
+        let mut cur = start.min(items.len() - 1);
         let mut ok = self.c.pressed(nav::OK | nav::START);
         for (i, it) in items.iter().enumerate() {
             let (bx, by) = (VW / 2.0 - 310.0 + i as f32 * 160.0, 460.0);
@@ -217,7 +217,7 @@ impl App {
                 by,
                 150.0,
                 50.0,
-                if i == 0 {
+                if i == cur {
                     hex("#ff4d6d")
                 } else {
                     Color::new(1.0, 1.0, 1.0, 0.08)
@@ -271,7 +271,7 @@ impl App {
             self.screen = Screen::Menu { cur: crate::app::menu_return::slot() };
             return;
         }
-        self.screen = Screen::SurvivalOver { score, rounds };
+        self.screen = Screen::SurvivalOver { score, rounds, cur };
     }
 
     /// Top banner during a Survival fight (round, score and best).

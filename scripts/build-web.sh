@@ -2,7 +2,7 @@
 # Build the browser/PWA version into web/dist (serve it with any static HTTP server).
 set -e
 cd "$(dirname "$0")/.."
-cargo build --profile web --target wasm32-unknown-unknown
+cargo build --profile web --target wasm32-unknown-unknown ${UME_CARGO_FLAGS:-}
 mkdir -p web/dist
 wasm-bindgen --target web --no-typescript --out-dir web/dist target/wasm32-unknown-unknown/web/ultimate-mugen.wasm
 cp web/preflight.js web/gamepad.js web/vpad.js web/market.js web/manifest.webmanifest web/icon.svg web/sw.js web/assets.js web/dist/

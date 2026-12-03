@@ -1,7 +1,11 @@
 use std::sync::Arc;
 use ume_engine::chardef::ImageData;
 
-include!(concat!(env!("OUT_DIR"), "/stage_loops_gen.rs"));
+pub use ume_content::STAGE_LOOP_IDS;
+#[cfg(target_arch = "wasm32")]
+pub use ume_content::STAGE_LOOP_MIDPOINT_IDS;
+#[cfg(not(target_arch = "wasm32"))]
+pub use ume_content::STAGE_LOOP_FRAMES;
 
 const KEYFRAME_COUNT: usize = 8;
 const LOOP_TICKS: usize = 64;

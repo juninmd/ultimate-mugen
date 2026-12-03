@@ -8,7 +8,7 @@ use ume_formats::ini::{find_section, parse_ini, unquote};
 use ume_formats::stage::load_stage;
 use ume_formats::vfs::{norm_path, Vfs};
 
-include!(concat!(env!("OUT_DIR"), "/stage_data_gen.rs"));
+pub use ume_content::STAGE_DATA;
 
 const THUMB: [[u8; 3]; 3] = [[24, 40, 64], [70, 110, 150], [236, 196, 120]];
 

@@ -16,7 +16,7 @@ mod bgm; mod umf_bundle; mod kits; mod stress; mod preview_gate; mod tuning; pub
 mod sprite_cache;
 pub use bgm::stage_bgm;
 
-include!(concat!(env!("OUT_DIR"), "/chars_gen.rs"));
+pub use ume_content::BUILTIN;
 
 mod import;
 mod names;

@@ -1,0 +1,15 @@
+[package]
+name = "ume-content"
+version = "0.2.0"
+edition = "2021"
+description = "Built-in fighters and stages embedded into the game; disable the builtin feature to ship the engine without bundled content"
+license = "MIT"
+
+[lib]
+name = "ume_content"
+path = "src/lib.rs"
+
+[features]
+default = ["builtin"]
+builtin = []
+model3d = []

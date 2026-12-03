@@ -7,6 +7,8 @@ const INTRO_STAGGER: f32 = 0.035;
 const REOPEN_GAP: f32 = 0.3;
 const SHEEN_SECONDS: f32 = 0.4;
 const TRAIL_LEN: usize = 4;
+const POP_SCALE: f32 = 0.2;
+const POP_SECONDS: f32 = 0.3;
 
 type Trail = [[(f32, f32); TRAIL_LEN]; 2];
 
@@ -24,12 +26,40 @@ fn reveal(age: f32, row: usize, col: usize) -> f32 {
     1.0 - (1.0 - k).powi(3)
 }
 
+fn pop_amount(age: f32) -> f32 {
+    let k = (age / POP_SECONDS).clamp(0.0, 1.0);
+    let c = 2.2;
+    1.0 + (c + 1.0) * (k - 1.0).powi(3) + c * (k - 1.0).powi(2)
+}
+
 fn sheen_position(age: f32) -> Option<f32> {
     let k = age / SHEEN_SECONDS;
     (0.0..1.0).contains(&k).then_some(k)
 }
 
 impl App {
+    pub(super) fn select_pop(
+        &self,
+        side: Option<usize>,
+        rect: (f32, f32, f32, f32),
+    ) -> (f32, f32, f32, f32) {
+        let Some(side) = side else {
+            return rect;
+        };
+        if self.settings.impact == 0 {
+            return rect;
+        }
+        let age = self.ui.t - LANDED.with(|l| l.get()[side.min(1)]);
+        let grow = POP_SCALE * pop_amount(age);
+        let (x, y, w, h) = rect;
+        (
+            x - w * grow / 2.0,
+            y - h * grow / 2.0,
+            w * (1.0 + grow),
+            h * (1.0 + grow),
+        )
+    }
+
     pub(super) fn select_fx_frame(&self) {
         let now = self.ui.t;
         if now - LAST_FRAME.with(Cell::get) > REOPEN_GAP {
@@ -154,6 +184,13 @@ mod tests {
         assert!(reveal(0.2, 0, 0) > reveal(0.2, 2, 3));
         assert_eq!(reveal(0.0, 0, 0), 0.0);
         assert_eq!(reveal(5.0, 4, 5), 1.0);
+    }
+
+    #[test]
+    fn pop_overshoots_then_settles_at_one() {
+        assert_eq!(pop_amount(0.0), 0.0);
+        assert!(pop_amount(POP_SECONDS * 0.6) > 1.0);
+        assert_eq!(pop_amount(POP_SECONDS * 3.0), 1.0);
     }
 
     #[test]

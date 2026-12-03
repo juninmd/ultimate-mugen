@@ -3,6 +3,8 @@ use std::cell::Cell;
 use super::*;
 
 const PARTICLES: usize = 16;
+const RAYS: usize = 10;
+const RAY_WIDTH: f32 = 0.09;
 const SLIDE_SECONDS: f32 = 0.35;
 const SLIDE_DISTANCE: f32 = 46.0;
 
@@ -74,6 +76,7 @@ impl App {
             beam,
             alpha(tint, 0.0),
         );
+        self.select_rays(rect, tint);
         let word = name.split_whitespace().next().unwrap_or("");
         let size = (pw * 1.5 / word.chars().count().max(1) as f32).min(86.0);
         let s = self.ui.s;
@@ -110,6 +113,41 @@ impl App {
                 alpha(tint, 0.55 * (1.0 - life) * life.min(0.25) * 4.0),
             );
         }
+    }
+
+    fn select_rays(&self, rect: (f32, f32, f32, f32), tint: Color) {
+        let (px, py, pw, ph) = rect;
+        let s = self.ui.s;
+        set_scissor(Some((
+            self.ui.x(px) as i32,
+            self.ui.y(py + 4.0) as i32,
+            (pw * s) as i32,
+            ((ph - 98.0) * s) as i32,
+        )));
+        let (ox, oy) = (px + pw / 2.0, py + 330.0);
+        let spin = if self.settings.impact == 0 {
+            0.0
+        } else {
+            self.ui.t * 0.35
+        };
+        for n in 0..RAYS {
+            let a = spin + n as f32 * std::f32::consts::TAU / RAYS as f32;
+            let (l, r) = (a - RAY_WIDTH, a + RAY_WIDTH);
+            let far = 520.0;
+            let pts = [
+                vec2(self.ui.x(ox), self.ui.y(oy)),
+                vec2(self.ui.x(ox + far * l.cos()), self.ui.y(oy + far * l.sin())),
+                vec2(self.ui.x(ox + far * r.cos()), self.ui.y(oy + far * r.sin())),
+            ];
+            let centre = vec2(self.ui.x(ox), self.ui.y(oy));
+            crate::poly::fill(&pts, |p| {
+                alpha(
+                    tint,
+                    (0.4 * (1.0 - p.distance(centre) / (far * s))).max(0.0),
+                )
+            });
+        }
+        set_scissor(None);
     }
 
     pub(super) fn select_panel_front(

@@ -41,6 +41,7 @@ mod select_category;
 mod select_grid;
 mod select_grid_fx;
 mod select_panel_fx;
+mod select_slam;
 mod select_roster; mod select_cursor; mod select_scroll;
 mod select_palette; mod select_stats; mod select_search; mod select_mode; mod select_team_chips; mod select_chips; mod select_chip_layout; mod select_profile; mod select_tags; mod select_view; mod text_fit; mod select_marks; mod select_author;
 mod versus; mod versus_compare; mod vs_epic; mod vs_emblem;
@@ -1100,7 +1101,8 @@ impl App {
         let mut click = None;
         let first = self.sel_row * cols;
         let last = ((self.sel_row + self.grid_rows()) * cols).min(m);
-        for k in first..last {
+        let is_focus = |k: usize| (0..2).any(|sd| active[sd] && view[k] == cur[sd]);
+        for k in (first..last).filter(|&k| !is_focus(k)).chain((first..last).filter(|&k| is_focus(k))) {
             let i = view[k];
             let (cx, cy) = (
                 gx + (k % cols) as f32 * (cw + gap),
@@ -1109,6 +1111,7 @@ impl App {
             if self.clicked_rect(cx, cy, cw, ch) {
                 click = Some(i);
             }
+            let (cx, cy, cw, ch) = self.select_pop((0..2).find(|&sd| is_focus(k) && cur[sd] == i && active[sd]), (cx, cy, cw, ch));
             let (ecol, emugen, broken) = {
                 let e = &self.reg.chars[i];
                 (e.color, e.mugen, e.broken.get())
@@ -1276,6 +1279,7 @@ impl App {
             let (rx, ry) = (self.sel_cur[side].0, self.sel_cur[side].1);
             let a = accents[side];
             self.select_fx_trail(side, (rx, ry), (cw, ch), a);
+            let (rx, ry, cw, ch) = self.select_pop(Some(side), (rx, ry, cw, ch));
             self.draw_select_cursor(rx, ry, cw, ch, a, pulse, side);
             self.lock_in_draw(side, rx, ry, cw, ch, a);
             if picked[side].is_none() {
@@ -1439,6 +1443,7 @@ impl App {
             Align::Center,
             false,
         );
+        self.select_slam_draw();
         // bound memory with hundreds of fighters
         let mut keep: Vec<usize> = cur.to_vec();
         keep.extend(picked.iter().flatten());
@@ -1512,7 +1517,7 @@ impl App {
                 self.open_stages(1);
                 return;
             }
-            picked[picking] = Some(cur[picking]); self.note_recent(cur[picking]); self.lock_in(picking);
+            picked[picking] = Some(cur[picking]); self.note_recent(cur[picking]); self.lock_in(picking, cur[picking]);
             let coop = self.coop && matches!(self.mode, Mode::Arcade | Mode::Survival);
             if picking == 0 && coop {
                 picking = 1;

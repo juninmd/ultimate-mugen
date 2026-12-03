@@ -13,8 +13,9 @@ fn progress(started: f32, now: f32) -> Option<f32> {
 }
 
 impl App {
-    pub(super) fn lock_in(&mut self, side: usize) {
+    pub(super) fn lock_in(&mut self, side: usize, i: usize) {
         self.audio.sfx("lockin");
+        self.select_slam_start(side, i);
         let now = self.ui.t;
         STARTED.with(|s| {
             let mut v = s.get();

@@ -25,7 +25,7 @@ fn loads_umf_json_from_folder_without_rebuild() {
 
 #[test]
 fn mugen_previews_stream_without_blocking_the_caller() {
-    let zip = include_bytes!("../../assets/mugen/elecbyte.zip");
+    let zip = include_bytes!("../../../assets/mugen/elecbyte.zip");
     let mut reg = Registry::new();
     reg.import_zip(zip).unwrap();
     let e = reg
@@ -50,7 +50,7 @@ fn mugen_previews_stream_without_blocking_the_caller() {
 
 #[test]
 fn read_zip_matches_import_zip() {
-    let zip = include_bytes!("../../assets/mugen/elecbyte.zip");
+    let zip = include_bytes!("../../../assets/mugen/elecbyte.zip");
     let (pack, vfs) = read_zip(zip).unwrap();
     let mut reg = Registry::new();
     let r = reg.finish_import(pack.clone(), vfs);
@@ -61,7 +61,7 @@ fn read_zip_matches_import_zip() {
 
 #[test]
 fn importing_the_same_pack_twice_does_not_duplicate() {
-    let zip = include_bytes!("../../assets/mugen/elecbyte.zip");
+    let zip = include_bytes!("../../../assets/mugen/elecbyte.zip");
     let mut reg = Registry::new();
     let r1 = reg.import_zip(zip).unwrap();
     assert!(r1.chars > 0 && !r1.duplicate_pack);
@@ -75,7 +75,7 @@ fn importing_the_same_pack_twice_does_not_duplicate() {
 fn same_content_from_another_source_is_skipped_and_dedupe_cleans_old_rosters() {
     let load = || {
         let mut v = Vfs::new();
-        ume_formats::vfs::add_zip(&mut v, include_bytes!("../../assets/mugen/elecbyte.zip"), "")
+        ume_formats::vfs::add_zip(&mut v, include_bytes!("../../../assets/mugen/elecbyte.zip"), "")
             .unwrap();
         v
     };
@@ -165,7 +165,7 @@ fn mugen_stages_produce_cached_previews() {
 #[test]
 fn mugen_preview_handles_extreme_tiling_and_position_link_visibility() {
     let mut vfs = Vfs::new();
-    ume_formats::vfs::add_zip(&mut vfs, include_bytes!("../../assets/mugen/elecbyte.zip"), "")
+    ume_formats::vfs::add_zip(&mut vfs, include_bytes!("../../../assets/mugen/elecbyte.zip"), "")
         .unwrap();
     let mut st = load_stage(&vfs, "stages/stage0.def").unwrap();
     if st.layers.len() > 1 {

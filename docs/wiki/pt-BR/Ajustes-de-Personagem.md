@@ -22,4 +22,4 @@ life = 150
 defence = 75
 ```
 
-Código: `src/char_tuning/` (modelo, armazenamento, testes), `src/registry/tuning.rs` (aplicado ao armazenar o personagem), `src/app/char_tuning_screen.rs` (tela).
+Código: `src/data/char_tuning/` (modelo, armazenamento, testes), `src/data/registry/tuning.rs` (aplicado ao armazenar o personagem), `src/app/char_tuning_screen.rs` (tela).

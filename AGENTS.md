@@ -21,7 +21,7 @@ Look up a task in the context table, open only that path, and read the wiki page
 | Modes | `src/modes/` (`story`, `tower`, `trials`, `route`, `boss`), `src/netlink.rs` | Story, tower, trials, arcade route, bosses; netplay link. `crate::story` etc. re-exported in `main.rs` |
 | UI toolkit | `src/toolkit/` (`ui`, `ui_adapted*`, `ui_tokens`, `ui_progress`, `spring`, `glow`, `poly`, `title_crt`, `menu_art`, `holo`) | 1280x720 immediate-mode widgets over `ume_shell::quad`; `crate::ui` etc. re-exported in `main.rs` |
 | Input | `src/input/` (`controls`, `gamepad`, `keybinds`, `import_button`), `src/web_input.rs` | Controls, gamepad, key bindings; `crate::controls` etc. re-exported in `main.rs` |
-| Data | `src/registry.rs`, `src/settings.rs`, `src/storage.rs`, `src/player_card.rs`, `src/profile.rs` | Roster, settings, persistence |
+| Data | `src/data/` (`registry`, `settings`, `settings_labels`, `storage`, `player_card`, `profile`, `profile_tags`, `char_tuning`, `tweaks`, `replays`) | Roster, settings, persistence; `crate::registry` etc. re-exported in `main.rs` |
 | Audio | `src/sound/` (`audio`, `sound_mix`) | symphonia decode, `quad-snd` playback; `crate::audio` re-exported in `main.rs` |
 | i18n | `src/i18n.rs`, `src/i18n/`, `assets/i18n/` | EN/PT/ES catalogs |
 | QA tours | `src/shots.rs`, `src/*_tour.rs`, `src/smoke.rs`, `src/e2e.rs` | Screenshot tours, smoke, web test hooks |

@@ -58,7 +58,7 @@ mod tests {
     #[test]
     fn every_cutscene_line_is_translated() {
         let dir = env!("CARGO_MANIFEST_DIR");
-        for name in ["app/cutscene/story.rs", "app/cutscene/climax.rs", "app/cutscene/endings.rs", "boss/dialogue.rs"] {
+        for name in ["app/cutscene/story.rs", "app/cutscene/climax.rs", "app/cutscene/endings.rs", "modes/boss/dialogue.rs"] {
             let source = std::fs::read_to_string(format!("{dir}/src/{name}")).unwrap();
             for line in source
                 .lines()

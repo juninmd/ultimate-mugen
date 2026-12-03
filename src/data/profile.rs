@@ -11,7 +11,7 @@ mod wrap;
 
 pub(crate) use wrap::wrap;
 
-const BUNDLED_TEXT: &str = include_str!("../assets/char_profiles.json");
+const BUNDLED_TEXT: &str = include_str!("../../assets/char_profiles.json");
 
 fn bundled_table() -> &'static BTreeMap<String, CharProfile> {
     static TABLE: OnceLock<BTreeMap<String, CharProfile>> = OnceLock::new();

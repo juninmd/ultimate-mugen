@@ -1,13 +1,12 @@
 mod app;
 
 mod e2e; mod easter;
-mod char_tuning; mod cinematic;
+mod cinematic;
 
-mod credit_line; mod flag; mod player_card;
+mod credit_line; mod flag;
 
 mod gfx;
-mod fight;
-use fight::{fx_cache, hud, match_stats, passive_fx, photo, postfx, vfx, voice};
+mod fight; use fight::{fx_cache, hud, match_stats, passive_fx, photo, postfx, vfx, voice};
 mod i18n;
 
 mod market; mod open_link;
@@ -23,24 +22,22 @@ mod mugen_tour;
 mod netlink;
 mod perf_tour;
 mod pixel_tour;
-mod profile; mod profile_tags;
-mod registry;
+
+
 mod render;
-mod replays;
+
 mod screenpack;
 mod session;
-mod lite; mod settings;
-mod settings_labels;
+mod lite;
+
 mod shots;
 mod smoke;
 
 mod stage_tour;
-mod stage;
-use stage::{power_arena, power_arena_backdrop, power_arena_elixir, stage_data, stagefx, stagelook, stageprops, stages, texgen};
-mod storage;
-mod modes;
-use modes::{boss, route, story, tower, trials};
-mod screen_art; mod tweaks;
+mod stage; use stage::{power_arena, power_arena_backdrop, power_arena_elixir, stage_data, stagefx, stagelook, stageprops, stages, texgen};
+
+mod modes; use modes::{boss, route, story, tower, trials};
+mod screen_art;
 mod update;
 #[cfg(target_arch = "wasm32")]
 mod web_sprites;
@@ -48,12 +45,10 @@ mod web_sprites;
 mod scan_report;
 #[cfg(test)]
 mod vfx_camera_tests;
-mod toolkit;
-use toolkit::{glow, holo, menu_art, poly, spring, title_crt, ui, ui_adapted, ui_adapted_panels, ui_back, ui_progress, ui_tokens};
-mod input;
-use input::{controls, gamepad, import_button, keybinds};
-mod sound;
-use sound::{audio, sound_mix};
+mod toolkit; use toolkit::{glow, holo, menu_art, poly, spring, title_crt, ui, ui_adapted, ui_adapted_panels, ui_back, ui_progress, ui_tokens};
+mod input; use input::{controls, gamepad, import_button, keybinds};
+mod sound; use sound::{audio, sound_mix};
+mod data; use data::{char_tuning, player_card, profile, profile_tags, registry, replays, settings, settings_labels, storage, tweaks};
 use crate::gfx::*;
 type WindowConf = ume_shell::Config;
 fn conf() -> WindowConf {

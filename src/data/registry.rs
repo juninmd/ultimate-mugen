@@ -399,7 +399,7 @@ impl Registry {
     /// Bundled, redistributable MUGEN content (Elecbyte Kung Fu Man + stages, CC BY-NC).
     pub fn add_bundled_mugen(&mut self) {
         let mut vfs = Vfs::new();
-        if ume_formats::vfs::add_zip(&mut vfs, include_bytes!("../assets/mugen/elecbyte.zip"), "")
+        if ume_formats::vfs::add_zip(&mut vfs, include_bytes!("../../assets/mugen/elecbyte.zip"), "")
             .is_ok()
         {
             self.add_vfs_lazy(vfs, "bundled");

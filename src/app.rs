@@ -45,6 +45,7 @@ mod versus; mod versus_compare; mod vs_epic; mod vs_emblem;
 mod menu_view; mod menu_icons;
 mod menu_focus;
 mod menu_return;
+mod select_lockin;
 mod first_fight_hint;
 mod screen_fade;
 mod mode;
@@ -1269,6 +1270,7 @@ impl App {
             let (rx, ry) = (self.sel_cur[side].0, self.sel_cur[side].1);
             let a = accents[side];
             self.draw_select_cursor(rx, ry, cw, ch, a, pulse, side);
+            self.lock_in_draw(side, rx, ry, cw, ch, a);
             if picked[side].is_none() {
                 let tag_w = if side == 0 { 26.0 } else if two { 26.0 } else { 32.0 };
                 let (tag_x, tag_y) = if side == 0 { (rx, ry) } else { (rx, ry + ch - 33.0) };
@@ -1503,7 +1505,7 @@ impl App {
                 self.open_stages(1);
                 return;
             }
-            picked[picking] = Some(cur[picking]); self.note_recent(cur[picking]);
+            picked[picking] = Some(cur[picking]); self.note_recent(cur[picking]); self.lock_in(picking);
             let coop = self.coop && matches!(self.mode, Mode::Arcade | Mode::Survival);
             if picking == 0 && coop {
                 picking = 1;

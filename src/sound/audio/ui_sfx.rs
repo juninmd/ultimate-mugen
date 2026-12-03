@@ -32,7 +32,11 @@ fn tone(out: &mut [f32], at: f32, f0: f32, f1: f32, dur: f32, g: f32, triangle: 
 }
 
 pub fn render(kind: &str) -> Vec<f32> {
-    let total = if kind == "unlock" { 0.9 } else { 0.4 };
+    let total = match kind {
+        "unlock" => 0.9,
+        "lockin" => 0.6,
+        _ => 0.4,
+    };
     let mut out = vec![0.0f32; sec(total)];
     match kind {
         "error" => {
@@ -60,6 +64,13 @@ pub fn render(kind: &str) -> Vec<f32> {
                 tone(&mut out, i as f32 * 0.07, *f, *f, 0.16, 0.2, false);
             }
             echo(&mut out, 0.09, 0.35);
+        }
+        "lockin" => {
+            tone(&mut out, 0.0, 150.0, 55.0, 0.16, 0.55, false);
+            tone(&mut out, 0.02, 880.0, 880.0, 0.14, 0.18, true);
+            tone(&mut out, 0.06, 1320.0, 1320.0, 0.2, 0.18, false);
+            tone(&mut out, 0.1, 1760.0, 1760.0, 0.22, 0.12, false);
+            echo(&mut out, 0.08, 0.3);
         }
         _ => return Vec::new(),
     }

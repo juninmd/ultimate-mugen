@@ -57,7 +57,7 @@ pub use team::Team;
 mod netplay_session;
 mod results_screen;
 mod fight_screen;
-mod vs_screen;
+mod vs_screen; mod vs_profile;
 mod load_plan;
 mod stage_select;
 mod fighter_draw;

@@ -60,7 +60,7 @@ Prioridade: **P0** primeiro, **P1** depois, **P2** mais tarde, **P3** desejável
 | # | Oportunidade | Motivo | Esforço | Toca em |
 |---|---|---|---|---|
 | 6 | **Combo trials** a partir de lista JSON por personagem, com próximo comando na tela | Guilty Gear, SF6, DBFZ e Melty Blood têm; já está no ROADMAP. Criadores UMF podem entregar trials junto do lutador | M | Runner sobre `Session`, esquema em `docs/CHARACTER_FORMAT.md` |
-| 7 | **Controle simples (moderno)**: especiais com um botão e auto-combo opcionais por jogador | SF6 Modern, DBFZ, Melty Blood e BlazBlue CTB têm; muito importante para toque | M | `src/controls.rs`, `src/keybinds.rs`, camada de comandos em `crates/engine` |
+| 7 | **Controle simples (moderno)**: especiais com um botão e auto-combo opcionais por jogador | SF6 Modern, DBFZ, Melty Blood e BlazBlue CTB têm; muito importante para toque | M | `src/input/controls.rs`, `src/input/keybinds.rs`, camada de comandos em `crates/engine` |
 | 8 | **Passe de acessibilidade**: paletas para daltônicos, reduzir flash e tremor separadamente, texto maior, cores de hitbox com alto contraste, alternar em vez de segurar | Vários jogos têm modo daltônico e flash reduzido. Hoje há só um controle de intensidade | M | `src/settings.rs`, `src/app/settings_screen.rs`, `src/fight/vfx.rs`, `src/fight/hud.rs` |
 | 9 | **Visualizador de replays**: lista, velocidade, pausa, frame a frame, câmera, assumir um personagem, salvar e compartilhar `.umr` | SF6, Tekken 8 e Strive permitem navegar e compartilhar replays; formato e re-simulação já são determinísticos | M | `src/app.rs` (`Replay`), `crates/netplay`, novo `Screen::Replays` |
 | 10 | **Ranked e fila de partidas** (precisa de servidor): rating, fila anônima, revanche, sequência de vitórias | Padrão em lutadores de console. Exige serviço pequeno; vem depois dos lobbies | GG | Novo serviço e `Screen::Online` |
@@ -77,7 +77,7 @@ Prioridade: **P0** primeiro, **P1** depois, **P2** mais tarde, **P3** desejável
 | 16 | **Modo espectador** de partidas com rollback | Muito usado em torneios no Strive e SF6 | G | `crates/netplay`, `Screen::Online` |
 | 17 | **Regras por partida**: rounds, tempo, escala de dano, gravidade, handicap | Regras do Sparking! Zero, modificadores do MK, configs da comunidade MUGEN | P | `Rules` (já existe em `Replay`) |
 | 18 | **Medidor de frames e legenda de hitboxes** em tempo real | Medidor do SF6 e modos de hitbox do Skullgirls | M | `src/render.rs` |
-| 19 | **UX de controle**: teste de latência, teste de botões, perfis por dispositivo, zona morta e SOCD | Necessário para fliperama e controle; teste de latência é comum | P | `src/controls.rs`, `src/gamepad.rs` |
+| 19 | **UX de controle**: teste de latência, teste de botões, perfis por dispositivo, zona morta e SOCD | Necessário para fliperama e controle; teste de latência é comum | P | `src/input/controls.rs`, `src/input/gamepad.rs` |
 | 20 | **Sensação do menu**: som e animação em cada cursor, repetição ao segurar, paridade mouse e toque, botão voltar no celular | Acabamento visto em todos os jogos | P | `src/toolkit/ui.rs`, `src/app.rs` |
 
 ### P3: ecossistema e longo prazo

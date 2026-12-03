@@ -48,7 +48,7 @@ The recommendations above were checked against the code on 2026-11-10. Most of t
 | Smooth menu focus | Already there: `src/app/menu_focus.rs` (frame-rate independent easing). Keep. |
 | Confirm dialogs | Present for replay deletion in `replay_browser.rs`; pause has its own skin. Other destructive actions could reuse the pattern. |
 | Screen transitions | Already there: diagonal wipe in `src/app.rs`. Keep. |
-| Key repeat when a direction is held | Was missing: the shell drops OS key repeats on purpose, so menus and sliders moved one step per tap. Added in `src/controls/nav_repeat.rs` (0.38 s delay, then every 75 ms, directions only). |
+| Key repeat when a direction is held | Was missing: the shell drops OS key repeats on purpose, so menus and sliders moved one step per tap. Added in `src/input/controls/nav_repeat.rs` (0.38 s delay, then every 75 ms, directions only). |
 | Dropdown, tabs, tooltips, theme struct | Not implemented. Candidates for later small PRs. |
 
 ## What we will not do

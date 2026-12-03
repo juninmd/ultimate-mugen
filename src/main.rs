@@ -2,16 +2,16 @@ mod app;
 mod audio;
 mod e2e; mod easter;
 mod char_tuning; mod cinematic;
-mod controls;
+
 mod credit_line; mod flag; mod player_card;
-mod gamepad;
+
 mod gfx;
 mod fight;
 use fight::{fx_cache, hud, match_stats, passive_fx, photo, postfx, vfx, voice};
 mod i18n;
-mod keybinds;
+
 mod market; mod open_link;
-mod import_button;
+
 mod loading_tips;
 mod panic_report;
 #[cfg(not(target_arch = "wasm32"))]
@@ -50,6 +50,8 @@ mod scan_report;
 mod vfx_camera_tests;
 mod toolkit;
 use toolkit::{glow, holo, menu_art, poly, spring, title_crt, ui, ui_adapted, ui_adapted_panels, ui_back, ui_progress, ui_tokens};
+mod input;
+use input::{controls, gamepad, import_button, keybinds};
 use crate::gfx::*;
 type WindowConf = ume_shell::Config;
 fn conf() -> WindowConf {

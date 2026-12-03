@@ -20,7 +20,7 @@ Look up a task in the context table, open only that path, and read the wiki page
 | Stages | `src/stage/` (`stages`, `stagefx`, `stage_data`, `stagelook`, `stageprops`, `texgen`, `power_arena*`) | Stage adapter, layers, props, Power Arena. Reachable as `crate::stages` etc. via re-export in `main.rs` |
 | Modes | `src/modes/` (`story`, `tower`, `trials`, `route`, `boss`), `src/netlink.rs` | Story, tower, trials, arcade route, bosses; netplay link. `crate::story` etc. re-exported in `main.rs` |
 | UI toolkit | `src/toolkit/` (`ui`, `ui_adapted*`, `ui_tokens`, `ui_progress`, `spring`, `glow`, `poly`, `title_crt`, `menu_art`, `holo`) | 1280x720 immediate-mode widgets over `ume_shell::quad`; `crate::ui` etc. re-exported in `main.rs` |
-| Input | `src/controls.rs`, `src/gamepad.rs`, `src/keybinds.rs`, `src/web_input.rs` | Controls, gamepad, key bindings |
+| Input | `src/input/` (`controls`, `gamepad`, `keybinds`, `import_button`), `src/web_input.rs` | Controls, gamepad, key bindings; `crate::controls` etc. re-exported in `main.rs` |
 | Data | `src/registry.rs`, `src/settings.rs`, `src/storage.rs`, `src/player_card.rs`, `src/profile.rs` | Roster, settings, persistence |
 | Audio | `src/audio.rs`, `src/sound_mix.rs` | symphonia decode, `quad-snd` playback |
 | i18n | `src/i18n.rs`, `src/i18n/`, `assets/i18n/` | EN/PT/ES catalogs |

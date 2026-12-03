@@ -85,7 +85,7 @@ Verify with the [Stage objects](Stage-Objects.md#data-assetsstoryobjectstoml) ev
 These things cannot be done with files today. Each one is a feature gap, not a bug in your files:
 
 - **A new built-in arena.** Native stages are Rust functions in `src/stage/stages.rs` (`builtin()`). A new one needs code, an embedded PNG and a thumbnail. See [Creating stages](Stages.md#native-stage).
-- **A new story arena.** The list of arenas is fixed in `src/stage/stages/story_strip.rs` (`STORY_ARENAS`) and the story mode data in `src/story/stages.rs`.
+- **A new story arena.** The list of arenas is fixed in `src/stage/stages/story_strip.rs` (`STORY_ARENAS`) and the story mode data in `src/modes/story/stages.rs`.
 - **An animated sky for a M.U.G.E.N stage.** Loop frames are only read for built-in arena ids.
 - **A `[Music]` section in a `.def`.** Music per stage comes from `tweaks.toml` only.
 - **A `type = parallax` layer.** Planned, not in the format.

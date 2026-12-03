@@ -8,7 +8,7 @@ use ume_native::LocalText;
 #[path = "epilogue_tale.rs"]
 mod epilogue_tale;
 
-pub(super) const BUNDLED_TEXT: &str = include_str!("../../assets/story/epilogues.json");
+pub(super) const BUNDLED_TEXT: &str = include_str!("../../../assets/story/epilogues.json");
 pub const FILE: &str = "story-epilogues.json";
 pub const FALLBACK: &str = "*";
 pub const ROOFTOP_BEATS: usize = 2;

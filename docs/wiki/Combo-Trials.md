@@ -16,7 +16,7 @@ A combo is judged when it ends. Goals are cleared in order, a flash says TRIAL C
 
 ## How it works
 
-- `src/trials.rs`: pure `Tracker`, fed once per frame with the player's `combo_count`, `combo_damage`, `power` and the rival's `life_max`. It tracks power at the start and the lowest power during the combo to know whether meter was spent.
+- `src/modes/trials.rs`: pure `Tracker`, fed once per frame with the player's `combo_count`, `combo_damage`, `power` and the rival's `life_max`. It tracks power at the start and the lowest power during the combo to know whether meter was spent.
 - `src/app/trials_hud.rs`: reads the match after each tick (never changes it) and draws the panel; hidden while paused, in replays and outside training.
 - `Tracker::demo` replaces the live sample and exists only for the screenshot tour: `UME_SHOTS_ONLY=trials`.
 - Cost: one struct update per frame in training only; no allocation.

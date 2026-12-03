@@ -82,8 +82,8 @@ objects = [{ kind = "car", x = 34.0, lane = -16.0 }]
 | `crates/engine/src/stage_objects.rs` | State, goal clock, solid bodies |
 | `crates/engine/src/stage_objects/strikes.rs` | Strikes and projectiles against breakables, drops |
 | `crates/engine/src/stage_objects/pickups.rs` | Pickup physics and collection |
-| `src/story/objects.rs` | TOML catalog, spawning per stage and per bonus round |
-| `src/story/objects_art.rs` | Sprites, shadows, hit flash, depth ordering against fighters |
+| `src/modes/story/objects.rs` | TOML catalog, spawning per stage and per bonus round |
+| `src/modes/story/objects_art.rs` | Sprites, shadows, hit flash, depth ordering against fighters |
 | `src/fight/vfx/stage_objects.rs` | Debris, sparks, smoke, floating text, sounds |
 | `src/app/story/bonus.rs`, `src/app/story/hud.rs` | Bonus round flow and its HUD |
 

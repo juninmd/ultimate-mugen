@@ -85,7 +85,7 @@ Confira com o tour de evidências: `UME_TOUR=storyobjects` e `UME_TOUR=storyloop
 Estas coisas não podem ser feitas só com arquivos hoje. Cada uma é uma lacuna do formato, não erro nos seus arquivos:
 
 - **Um cenário embutido novo.** Cenários nativos são funções Rust em `src/stage/stages.rs` (`builtin()`). Um novo precisa de código, de um PNG embutido e de uma miniatura. Veja [Criar cenários](../Stages.md).
-- **Um cenário novo no modo história.** A lista de cenários é fixa em `src/stage/stages/story_strip.rs` (`STORY_ARENAS`), e os dados do modo história em `src/story/stages.rs`.
+- **Um cenário novo no modo história.** A lista de cenários é fixa em `src/stage/stages/story_strip.rs` (`STORY_ARENAS`), e os dados do modo história em `src/modes/story/stages.rs`.
 - **Céu animado para um cenário M.U.G.E.N.** Os quadros do loop são lidos só para os ids de cenários embutidos.
 - **Seção `[Music]` em um `.def`.** A música por cenário vem só do `tweaks.toml`.
 - **Camada `type = parallax`.** Planejada, ainda não existe no formato.

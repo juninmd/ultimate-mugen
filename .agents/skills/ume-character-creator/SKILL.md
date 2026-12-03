@@ -191,7 +191,7 @@ Um lutador UME completo reage aos seus rivais, aos cenários icônicos e a momen
 
 ### 3.8 Storyboard, Epílogo e Modo História (`assets/story/epilogues.json`)
 
-Todo lutador completo possui seu próprio **storyboard de encerramento (epílogo)** em `assets/story/epilogues.json` (lido por `src/story/epilogue.rs`), contendo:
+Todo lutador completo possui seu próprio **storyboard de encerramento (epílogo)** em `assets/story/epilogues.json` (lido por `src/modes/story/epilogue.rs`), contendo:
 - `scene`: identificador do cenário de fundo do epílogo (ex.: `"plains"`, `"dojo"`, `"city"`, `"temple"`, `"volcano"`).
 - `title`: título do capítulo final (`en`, `pt`, `es`).
 - `boss`: última fala do chefe derrotado na cobertura (`en`, `pt`, `es`).

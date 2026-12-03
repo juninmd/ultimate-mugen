@@ -61,6 +61,7 @@ mod module_sctrls;
 mod move_requirements;
 mod move_states;
 mod mugen11_controllers;
+mod expr_edge;
 mod mugen11_triggers;
 mod mugen_awakening;
 mod mugen_compat_regressions;

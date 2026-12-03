@@ -298,7 +298,7 @@ pub fn eval<H: Host>(n: &Node, h: &H) -> f64 {
                 "-" => x - y,
                 "*" => if fl { x * y } else { (trunc(x) as i64).wrapping_mul(trunc(y) as i64) as i32 as f64 },
                 "/" => if y == 0.0 { 0.0 } else if fl { x / y } else { trunc(x / y) },
-                "%" => { let d = trunc(y) as i64; if d == 0 { 0.0 } else { ((trunc(x) as i64) % d) as f64 } }
+                "%" => { let d = trunc(y) as i64; if d == 0 { 0.0 } else { ((trunc(x) as i64).wrapping_rem(d)) as f64 } }
                 "**" => if fl { x.powf(y) } else { trunc(x.powf(y)) },
                 "=" => bo(x == y),
                 "!=" => bo(x != y),
@@ -334,7 +334,7 @@ pub fn eval<H: Host>(n: &Node, h: &H) -> f64 {
         Node::Trig { name, args, comp, raw } => match name.as_str() {
             "ifelse" | "cond" => {
                 if args.len() < 3 { return 0.0; }
-                if eval(&args[0], h) != 0.0 { eval(&args[1], h) } else { eval(&args[2], h) }
+                if truthy(eval(&args[0], h)) { eval(&args[1], h) } else { eval(&args[2], h) }
             }
             "__str" => 0.0,
             "e" => std::f64::consts::E,
@@ -351,7 +351,7 @@ pub fn eval<H: Host>(n: &Node, h: &H) -> f64 {
             "exp" if args.len() == 1 => eval(&args[0], h).exp(),
             "ln" if args.len() == 1 => eval(&args[0], h).ln(),
             "sqrt" if args.len() == 1 => eval(&args[0], h).sqrt(),
-            "sign" if args.len() == 1 => eval(&args[0], h).signum(),
+            "sign" if args.len() == 1 => crate::bytecode::sign(eval(&args[0], h)),
             "min" if args.len() == 2 => { let (x, y) = (eval(&args[0], h), eval(&args[1], h)); if x.is_nan() || y.is_nan() { f64::NAN } else { x.min(y) } }
             "max" if args.len() == 2 => { let (x, y) = (eval(&args[0], h), eval(&args[1], h)); if x.is_nan() || y.is_nan() { f64::NAN } else { x.max(y) } }
             "clamp" if args.len() == 3 => { let (v, lo, hi) = (eval(&args[0], h), eval(&args[1], h), eval(&args[2], h)); if v.is_nan() || lo.is_nan() || hi.is_nan() { f64::NAN } else { v.max(lo).min(hi) } }

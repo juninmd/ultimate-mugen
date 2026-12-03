@@ -33,7 +33,7 @@ pub(super) fn tokenize(src: &str) -> Vec<Tok> {
             i = j;
             continue;
         }
-        if let Some(op) = OPS.iter().find(|o| src[i..].starts_with(**o)) {
+        if let Some(op) = OPS.iter().find(|o| src.get(i..).is_some_and(|r| r.starts_with(**o))) {
             out.push(Tok::Op(op));
             i += op.len();
             continue;

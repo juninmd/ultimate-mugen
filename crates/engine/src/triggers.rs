@@ -349,7 +349,7 @@ impl<'a> Host for Ctx<'a> {
             "log" => self.a(args, 1).ln() / a0().ln(),
             "min" => a0().min(self.a(args, 1)), "max" => a0().max(self.a(args, 1)),
             "clamp" => a0().max(self.a(args, 1)).min(self.a(args, 2)),
-            "sign" => a0().signum(), "e" => std::f64::consts::E, "pi" => std::f64::consts::PI,
+            "sign" => crate::bytecode::sign(a0()), "e" => std::f64::consts::E, "pi" => std::f64::consts::PI,
             _ => crate::scene_triggers::trigger(self, name, args, comp, raw).or_else(|| crate::ikemen::introspect::trigger(self, name, args, raw)).or_else(|| crate::ikemen::trigger(self, name, args)).unwrap_or_else(|| { crate::diagnostics::note_unsupported(crate::diagnostics::Category::Trigger, name); 0.0 }),
         }
     }

@@ -7,6 +7,15 @@ pub fn truthy(v: f64) -> bool {
 }
 
 #[inline]
+pub fn sign(v: f64) -> f64 {
+    if v == 0.0 {
+        0.0
+    } else {
+        v.signum()
+    }
+}
+
+#[inline]
 pub(super) fn binary(op: Op, x: f64, y: f64, it: impl Fn(f64) -> i64) -> f64 {
     let ib = |c: bool| c as i32 as f64;
     match op {

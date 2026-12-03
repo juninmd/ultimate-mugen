@@ -1,7 +1,7 @@
 use crate::expr::{eval, is_float, Host, Node};
 mod fold;
 use fold::{binary, fold};
-pub use fold::truthy;
+pub use fold::{sign, truthy};
 
 const STACK: usize = 32;
 
@@ -666,7 +666,7 @@ impl Code {
                 Op::Exp => s[sp - 1] = s[sp - 1].exp(),
                 Op::Ln => s[sp - 1] = s[sp - 1].ln(),
                 Op::Sqrt => s[sp - 1] = s[sp - 1].sqrt(),
-                Op::Sign => s[sp - 1] = crate::expr::sign(s[sp - 1]),
+                Op::Sign => s[sp - 1] = sign(s[sp - 1]),
                 Op::Min => {
                     sp -= 1;
                     let (x, y) = (s[sp - 1], s[sp]);

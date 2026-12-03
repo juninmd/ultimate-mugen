@@ -273,7 +273,6 @@ pub trait Host {
 }
 
 pub fn truthy(v: f64) -> bool { v != 0.0 && !v.is_nan() }
-pub fn sign(v: f64) -> f64 { if v == 0.0 { 0.0 } else { v.signum() } }
 #[inline]
 fn trunc(x: f64) -> f64 { x.trunc() }
 
@@ -352,7 +351,7 @@ pub fn eval<H: Host>(n: &Node, h: &H) -> f64 {
             "exp" if args.len() == 1 => eval(&args[0], h).exp(),
             "ln" if args.len() == 1 => eval(&args[0], h).ln(),
             "sqrt" if args.len() == 1 => eval(&args[0], h).sqrt(),
-            "sign" if args.len() == 1 => sign(eval(&args[0], h)),
+            "sign" if args.len() == 1 => crate::bytecode::sign(eval(&args[0], h)),
             "min" if args.len() == 2 => { let (x, y) = (eval(&args[0], h), eval(&args[1], h)); if x.is_nan() || y.is_nan() { f64::NAN } else { x.min(y) } }
             "max" if args.len() == 2 => { let (x, y) = (eval(&args[0], h), eval(&args[1], h)); if x.is_nan() || y.is_nan() { f64::NAN } else { x.max(y) } }
             "clamp" if args.len() == 3 => { let (v, lo, hi) = (eval(&args[0], h), eval(&args[1], h), eval(&args[2], h)); if v.is_nan() || lo.is_nan() || hi.is_nan() { f64::NAN } else { v.max(lo).min(hi) } }

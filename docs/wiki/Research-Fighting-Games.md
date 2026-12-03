@@ -66,7 +66,7 @@ Priority: **P0** do first, **P1** next, **P2** later, **P3** nice to have.
 | 8 | **Accessibility pass**: colorblind-safe HUD palettes, flash and shake reduction as separate toggles, larger HUD text, subtitle sizes, high-contrast hitbox colors, hold-to-toggle for held inputs | Several current fighters offer colorblind modes and reduced flash. The effect intensity setting exists but is a single knob | M | `src/settings.rs`, `src/app/settings_screen.rs`, `src/fight/vfx.rs`, `src/fight/hud.rs` |
 | 9 | **Replay viewer upgrade**: replay list screen, playback speed, pause, frame step, camera control, "take over" a character mid-replay, save and share `.umr` | SF6, Tekken 8 and Strive allow replay browsing and sharing; the file format and re-simulation are already deterministic | M | `src/app.rs` (`Replay`), `crates/netplay` (`.umr`), new `Screen::Replays` |
 | 10 | **Ranked and matchmaking queue** (server needed): rating, anonymous queue, rematch, win streak | Standard in every console fighter. Requires a small service, so it comes after lobbies prove stable | XL | New service plus `Screen::Online` |
-| 11 | **Select screen upgrades**: character info card (moves, difficulty), stage preview, palette and color preview, random-select roll animation, shuffle favorites, filter by tag and source | KOF XV and DBFZ preview palettes and show team order; Ikemen GO screenpacks support slots, random and stage select. Already partly in `crates/formats/src/screenpack.rs` | M | `src/app.rs` select code, `src/menu_art.rs` |
+| 11 | **Select screen upgrades**: character info card (moves, difficulty), stage preview, palette and color preview, random-select roll animation, shuffle favorites, filter by tag and source | KOF XV and DBFZ preview palettes and show team order; Ikemen GO screenpacks support slots, random and stage select. Already partly in `crates/formats/src/screenpack.rs` | M | `src/app.rs` select code, `src/toolkit/menu_art.rs` |
 | 12 | **Pause and result screens**: move list, command list, key-mapping summary, rematch and "change character" shortcuts, post-fight stats (hits, damage, max combo, meter use) | Move list in the pause menu is a long-standing fighter norm (Tekken, SF6, MK). Results screen already exists | S | `src/app.rs` pause menu and `Screen::Results` |
 
 ### P2: depth and polish
@@ -80,13 +80,13 @@ Priority: **P0** do first, **P1** next, **P2** later, **P3** nice to have.
 | 17 | **Per-match battle rules**: round count, timer, damage scale, gravity, handicap | Sparking! Zero's custom rules, MK modifiers, and MUGEN community configs | S | Rules struct (`Rules` already exists in `Replay`) |
 | 18 | **Frame-meter and hit-box color legend** drawn in real time (strike, hurt, throw, projectile) with a legend | Matches the frame meter in SF6 and the hitbox modes in Skullgirls training | M | `src/render.rs` debug draw |
 | 19 | **Controller UX**: input latency test, gamepad button test, per-device profiles, dead-zone and SOCD choice | Needed for stick and pad players; a latency test page is common in fighters | S | `src/controls.rs`, `src/gamepad.rs` |
-| 20 | **Menu feel**: sound and animation for every cursor change, hold-to-repeat navigation, mouse and touch parity, back-button behaviour on mobile | Polish seen across all surveyed games | S | `src/ui.rs`, `src/app.rs` |
+| 20 | **Menu feel**: sound and animation for every cursor change, hold-to-repeat navigation, mouse and touch parity, back-button behaviour on mobile | Polish seen across all surveyed games | S | `src/toolkit/ui.rs`, `src/app.rs` |
 
 ### P3: ecosystem and long term
 
 | # | Opportunity | Rationale | Effort | Touches |
 |---|---|---|---|---|
-| 21 | **Screenpack skin support** for lifebars and select screens (`fight.def`, `system.def`) rendered on wgpu | The biggest reuse of the M.U.G.E.N community's work; loaders exist in `crates/formats` and rendering was waiting on the wgpu migration, which is now done | XL | `crates/formats/src/screenpack.rs`, `src/fight/hud.rs`, `src/menu_art.rs` |
+| 21 | **Screenpack skin support** for lifebars and select screens (`fight.def`, `system.def`) rendered on wgpu | The biggest reuse of the M.U.G.E.N community's work; loaders exist in `crates/formats` and rendering was waiting on the wgpu migration, which is now done | XL | `crates/formats/src/screenpack.rs`, `src/fight/hud.rs`, `src/toolkit/menu_art.rs` |
 | 22 | **Mod and marketplace discovery**: ratings, tags, screenshots, update notifications | Mod-friendly games (Ikemen GO, Skullgirls community tools) rely on discoverability; marketplace already ships | M | `crates/market`, `src/app/market.rs` |
 | 23 | **Character-specific tips and move guides** authored by creators in UMF | Same idea as the guides in SF6 and Tekken 8 | S | UMF schema, tutorial screen |
 | 24 | **Tournament tools**: bracket from `.umr` replays, offline match recorder, overlay for streamers | Fits the roadmap section 2 | L | New tooling crate |

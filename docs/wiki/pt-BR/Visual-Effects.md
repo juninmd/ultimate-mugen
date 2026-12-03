@@ -19,6 +19,6 @@ Formas vetoriais desenhadas por `ume_shell::quad` levam uma franja de alfa de um
 - Arestas alinhadas aos eixos nunca são suavizadas: já caem na grade de pixels, e faixas empilhadas continuam encostadas.
 - Cantos usam mitra com limite de 3x, e formas com raio inscrito abaixo de 1 px voltam ao leque simples.
 - Linhas e anéis mais finos que 1 px mantêm a largura e reduzem o alfa, então fios finos param de piscar.
-- `glow` (`src/glow.rs`) é uma única malha de gradiente radial (241 vértices, uma camada de overdraw) cuja queda integra os 14 discos empilhados que substituiu (910 vértices, 14 camadas), então o visual é o mesmo, sem faixas.
+- `glow` (`src/toolkit/glow.rs`) é uma única malha de gradiente radial (241 vértices, uma camada de overdraw) cuja queda integra os 14 discos empilhados que substituiu (910 vértices, 14 camadas), então o visual é o mesmo, sem faixas.
 
 Custo, medido com `UME_TOUR=perf` (Kaito vs Shion, 1280x720): os frames de luta foram de 2999 para 3921 vértices em média e a montagem do batch de 0,20 para 0,23 ms; as draw calls não mudaram (12,5).

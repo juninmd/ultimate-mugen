@@ -19,7 +19,7 @@ Look up a task in the context table, open only that path, and read the wiki page
 | Fight runtime | `src/session.rs`, `src/render.rs`, `src/fight/` (`hud`, `vfx`, `voice`, `postfx`, `photo`, `match_stats`, `passive_fx`, `fx_cache`) | 60 Hz session, `Gfx`, HUD, VFX; `crate::hud` etc. re-exported in `main.rs` |
 | Stages | `src/stage/` (`stages`, `stagefx`, `stage_data`, `stagelook`, `stageprops`, `texgen`, `power_arena*`) | Stage adapter, layers, props, Power Arena. Reachable as `crate::stages` etc. via re-export in `main.rs` |
 | Modes | `src/modes/` (`story`, `tower`, `trials`, `route`, `boss`), `src/netlink.rs` | Story, tower, trials, arcade route, bosses; netplay link. `crate::story` etc. re-exported in `main.rs` |
-| UI toolkit | `src/ui*.rs`, `src/menu_art.rs`, `src/spring.rs`, `src/glow.rs` | 1280x720 immediate-mode widgets over `ume_shell::quad` |
+| UI toolkit | `src/toolkit/` (`ui`, `ui_adapted*`, `ui_tokens`, `ui_progress`, `spring`, `glow`, `poly`, `title_crt`, `menu_art`, `holo`) | 1280x720 immediate-mode widgets over `ume_shell::quad`; `crate::ui` etc. re-exported in `main.rs` |
 | Input | `src/controls.rs`, `src/gamepad.rs`, `src/keybinds.rs`, `src/web_input.rs` | Controls, gamepad, key bindings |
 | Data | `src/registry.rs`, `src/settings.rs`, `src/storage.rs`, `src/player_card.rs`, `src/profile.rs` | Roster, settings, persistence |
 | Audio | `src/audio.rs`, `src/sound_mix.rs` | symphonia decode, `quad-snd` playback |

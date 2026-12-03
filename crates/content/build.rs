@@ -1,0 +1,149 @@
+use std::{env, fs, path::{Path, PathBuf}};
+
+fn root() -> PathBuf {
+    println!("cargo:rerun-if-env-changed=UME_CONTENT_ROOT");
+    env::var_os("UME_CONTENT_ROOT")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
+}
+
+fn main() {
+    let builtin = env::var_os("CARGO_FEATURE_BUILTIN").is_some();
+    let generated = if builtin { embedded() } else { empty() };
+    fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("content_gen.rs"), generated).unwrap();
+}
+
+fn empty() -> String {
+    String::from(
+        "pub const BUILTIN: &[(&str, &str)] = &[];\n\
+         pub static STAGE_DATA: &[(&str, &[(&str, &[u8])])] = &[];\n\
+         pub const STAGE_LOOP_IDS: &[&str] = &[];\n\
+         #[cfg(target_arch = \"wasm32\")]\n\
+         pub const STAGE_LOOP_MIDPOINT_IDS: &[&str] = &[];\n\
+         #[cfg(not(target_arch = \"wasm32\"))]\n\
+         pub const STAGE_LOOP_FRAMES: &[(&str, &[&[u8]])] = &[];\n",
+    )
+}
+
+fn embedded() -> String {
+    let dir = root().join("assets/chars");
+    println!("cargo:rerun-if-changed={}", dir.display());
+    let mut ids: Vec<String> = fs::read_to_string(dir.join("index.json"))
+        .ok()
+        .map(|s| {
+            let s = s
+                .trim()
+                .trim_start_matches('[')
+                .trim_end_matches(']')
+                .to_string();
+            s.split(',')
+                .map(|x| x.trim().trim_matches('"').to_string())
+                .filter(|x| !x.is_empty())
+                .collect()
+        })
+        .unwrap_or_default();
+    let mut rest: Vec<String> = fs::read_dir(&dir)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .map(|e| e.file_name().to_string_lossy().to_string())
+        .filter(|n| n.ends_with(".json") && n != "index.json")
+        .map(|n| n.trim_end_matches(".json").to_string())
+        .filter(|id| !ids.contains(id))
+        .collect();
+    rest.sort();
+    ids.retain(|id| dir.join(format!("{id}.json")).exists());
+    ids.extend(rest);
+    let mut out = String::from("pub const BUILTIN: &[(&str, &str)] = &[\n");
+    for id in &ids {
+        let p = dir.join(format!("{id}.json"));
+        println!("cargo:rerun-if-changed={}", p.display());
+        out += &format!(
+            "    ({id:?}, include_str!({:?})),\n",
+            p.display().to_string()
+        );
+    }
+    if env::var_os("CARGO_FEATURE_MODEL3D").is_some() {
+        let dir3d = root().join("assets/chars3d");
+        println!("cargo:rerun-if-changed={}", dir3d.display());
+        let mut found: Vec<_> = fs::read_dir(&dir3d).into_iter().flatten().filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "json")).collect();
+        found.sort();
+        for p in found {
+            let id = p.file_stem().unwrap().to_string_lossy().to_string();
+            out += &format!("    ({id:?}, include_str!({:?})),\n", p.display().to_string());
+        }
+    }
+    out += "];\n";
+    out += &stage_data();
+    out += &stage_loops();
+    out
+}
+
+
+fn stage_loops() -> String {
+    let animation_dir = root().join("assets/stages/animation");
+    println!("cargo:rerun-if-changed={}", animation_dir.display());
+    let mut loops = fs::read_dir(&animation_dir)
+        .into_iter()
+        .flatten()
+        .filter_map(|entry| entry.ok())
+        .filter(|entry| entry.path().is_dir())
+        .map(|entry| entry.file_name().to_string_lossy().to_string())
+        .filter(|id| (0..8).all(|frame| animation_dir.join(id).join(format!("{frame:02}.png")).is_file()))
+        .collect::<Vec<_>>();
+    loops.sort();
+    let mut stage_loops = String::from("pub const STAGE_LOOP_IDS: &[&str] = &[\n");
+    for id in &loops {
+        stage_loops += &format!("    {id:?},\n");
+    }
+    stage_loops += "];\n#[cfg(target_arch = \"wasm32\")]\npub const STAGE_LOOP_MIDPOINT_IDS: &[&str] = &[\n";
+    let has_midpoints = |id: &str| (0..8).all(|frame| animation_dir.join(id).join(format!("{frame:02}-mid.png")).is_file());
+    for id in loops.iter().filter(|id| has_midpoints(id)) {
+        stage_loops += &format!("    {id:?},\n");
+    }
+    stage_loops += "];\n#[cfg(not(target_arch = \"wasm32\"))]\npub const STAGE_LOOP_FRAMES: &[(&str, &[&[u8]])] = &[\n";
+    for id in &loops {
+        stage_loops += &format!("    ({id:?}, &[\n");
+        for frame in 0..8 {
+            let suffixes: &[&str] = if has_midpoints(id) { &["", "-mid"] } else { &[""] };
+            for suffix in suffixes {
+                let path = animation_dir.join(id).join(format!("{frame:02}{suffix}.png"));
+                println!("cargo:rerun-if-changed={}", path.display());
+                stage_loops += &format!("        include_bytes!({:?}).as_slice(),\n", path.display().to_string());
+            }
+        }
+        stage_loops += "    ]),\n";
+    }
+    stage_loops += "];\n";
+    stage_loops
+}
+
+// Every folder under assets/stages/data/<id>/ is a built-in stage: its files are embedded and
+// <id>/stage.def is loaded like a MUGEN stage. Adding a folder adds a stage, no Rust needed.
+fn stage_data() -> String {
+    let root = root().join("assets/stages/data");
+    println!("cargo:rerun-if-changed={}", root.display());
+    let mut dirs: Vec<_> = fs::read_dir(&root)
+        .map(|rd| rd.filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.is_dir()).collect())
+        .unwrap_or_default();
+    dirs.sort();
+    let mut out = String::from("pub static STAGE_DATA: &[(&str, &[(&str, &[u8])])] = &[\n");
+    for dir in &dirs {
+        let id = dir.file_name().unwrap().to_string_lossy().to_string();
+        let mut files: Vec<_> = fs::read_dir(dir)
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .map(|e| e.path())
+            .filter(|p| p.is_file())
+            .collect();
+        files.sort();
+        out += &format!("    ({id:?}, &[\n");
+        for f in &files {
+            println!("cargo:rerun-if-changed={}", f.display());
+            let name = f.file_name().unwrap().to_string_lossy().to_string();
+            out += &format!("        ({:?}, include_bytes!({:?}) as &[u8]),\n", format!("{id}/{name}"), f.display().to_string());
+        }
+        out += "    ]),\n";
+    }
+    out += "];\n";
+    out
+}

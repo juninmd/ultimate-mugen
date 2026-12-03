@@ -13,6 +13,7 @@ Look up a task in the context table, open only that path, and read the wiki page
 | Render | `crates/render` | Atlas, sprite batch, PalFx, post-processing (wgpu). No winit, no app state |
 | Shell | `crates/shell` | Window, surface, input, `quad` draw API, audio out, pacer. No game rules |
 | Netplay | `crates/netplay` | ggrs rollback, checksum, replay format |
+| Content pack | `crates/content` | Embeds built-in fighters and stage data (`BUILTIN`, `STAGE_DATA`, `STAGE_LOOP_*`); feature `builtin-content` (default on) or `--no-default-features` ships without them; `UME_CONTENT_ROOT` relocates assets. See Content-Pack wiki page |
 | Market | `crates/market` | GitHub marketplace listing, bundles, safety limits. No UI |
 | Tools | `crates/devtools`, `crates/charforge`, `crates/model3d` | `ume-tools` CLI, character forge, 3D fighters (feature `model3d`) |
 | Screens | `src/app.rs`, `src/app/` | `App` state, frame dispatcher, one file per screen |

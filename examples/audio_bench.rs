@@ -1,5 +1,5 @@
 #[allow(dead_code)]
-#[path = "../src/sound_mix.rs"]
+#[path = "../src/sound/sound_mix.rs"]
 mod sound_mix;
 use std::{alloc::{GlobalAlloc, Layout, System}, hint::black_box, sync::atomic::{AtomicUsize, Ordering}, time::Instant};
 struct Counting;

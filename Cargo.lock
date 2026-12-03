@@ -3018,6 +3018,7 @@ dependencies = [
  "tiny-skia",
  "toml",
  "toml_edit",
+ "ume-content",
  "ume-engine",
  "ume-formats",
  "ume-market",
@@ -3040,6 +3041,10 @@ dependencies = [
  "ume-engine",
  "ume-formats",
 ]
+
+[[package]]
+name = "ume-content"
+version = "0.2.0"
 
 [[package]]
 name = "ume-devtools"

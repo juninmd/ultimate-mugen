@@ -11,4 +11,4 @@ Cada etapa vale uma vez por round. Um personagem tem no máximo três transforma
 
 Visual: a aura e a cor do lutador mudam (azul no Potencial, vermelho na Fúria), um anel e uma etiqueta curta tocam na ativação, e o HUD mostra uma tira de tempo abaixo do medidor de poder. Nativos com formas também mostram uma tira de forma no HUD.
 
-Código: `crates/engine/src/potential.rs` (estado e multiplicadores), `crates/engine/src/matchs/unleash.rs` (ativação), `src/vfx/awaken.rs` (efeitos), `src/hud/passive_meter.rs` (tiras). Teste: `crates/engine/tests/potential.rs`.
+Código: `crates/engine/src/potential.rs` (estado e multiplicadores), `crates/engine/src/matchs/unleash.rs` (ativação), `src/fight/vfx/awaken.rs` (efeitos), `src/fight/hud/passive_meter.rs` (tiras). Teste: `crates/engine/tests/potential.rs`.

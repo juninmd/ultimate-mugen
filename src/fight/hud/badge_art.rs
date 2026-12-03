@@ -4,11 +4,11 @@ use crate::gfx::*;
 use crate::ui::Align;
 
 thread_local! {
-    static COMBO_PLATE: Option<Texture2D> = load_pixel_art(include_bytes!("../../assets/ui/hud-combo-plate.png"));
-    static GUARD_FRAME: Option<Texture2D> = load_pixel_art(include_bytes!("../../assets/ui/hud-guard-frame.png"));
-    static GUARD_SHIELD: Option<Texture2D> = load_pixel_art(include_bytes!("../../assets/ui/hud-guard-shield.png"));
-    static DANGER_PLATE: Option<Texture2D> = load_pixel_art(include_bytes!("../../assets/ui/hud-danger-plate.png"));
-    static RUSH_PLATE: Option<Texture2D> = load_pixel_art(include_bytes!("../../assets/ui/hud-rush-plate.png"));
+    static COMBO_PLATE: Option<Texture2D> = load_pixel_art(include_bytes!("../../../assets/ui/hud-combo-plate.png"));
+    static GUARD_FRAME: Option<Texture2D> = load_pixel_art(include_bytes!("../../../assets/ui/hud-guard-frame.png"));
+    static GUARD_SHIELD: Option<Texture2D> = load_pixel_art(include_bytes!("../../../assets/ui/hud-guard-shield.png"));
+    static DANGER_PLATE: Option<Texture2D> = load_pixel_art(include_bytes!("../../../assets/ui/hud-danger-plate.png"));
+    static RUSH_PLATE: Option<Texture2D> = load_pixel_art(include_bytes!("../../../assets/ui/hud-rush-plate.png"));
 }
 
 fn load_pixel_art(data: &[u8]) -> Option<Texture2D> {

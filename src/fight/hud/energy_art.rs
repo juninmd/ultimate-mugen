@@ -3,8 +3,8 @@ use std::sync::Arc;
 use crate::gfx::*;
 
 thread_local! {
-    static PASSIVE_GEM: Option<Texture2D> = load_pixel_art(include_bytes!("../../assets/ui/hud-passive-gem.png"));
-    static PASSIVE_RAIL: Option<Texture2D> = load_pixel_art(include_bytes!("../../assets/ui/hud-passive-rail.png"));
+    static ENERGY_FRAME: Option<Texture2D> = load_pixel_art(include_bytes!("../../../assets/ui/hud-energy-frame.png"));
+    static ENERGY_SPARK: Option<Texture2D> = load_pixel_art(include_bytes!("../../../assets/ui/hud-energy-spark.png"));
 }
 
 fn load_pixel_art(data: &[u8]) -> Option<Texture2D> {
@@ -18,27 +18,30 @@ fn load_pixel_art(data: &[u8]) -> Option<Texture2D> {
     Some(tex)
 }
 
-pub(super) fn draw_rail<P: Fn(f32, f32) -> Vec2>(
+pub(super) fn draw_frame<P: Fn(f32, f32) -> Vec2>(
     p: &P,
     s: f32,
     x: f32,
     y: f32,
     w: f32,
     h: f32,
+    flip_x: bool,
 ) -> bool {
-    PASSIVE_RAIL.with(|rail| {
-        let Some(tex) = rail else {
+    ENERGY_FRAME.with(|frame| {
+        let Some(tex) = frame else {
             return false;
         };
-        let (px, py) = (0.8, 0.5);
-        let tl = p(x - px, y - py);
+        let pad_x = 1.4;
+        let pad_y = 1.0;
+        let tl = p(x - pad_x, y - pad_y);
         draw_texture_ex(
             tex,
             tl.x,
             tl.y,
             WHITE,
             DrawTextureParams {
-                dest_size: Some(vec2((w + px * 2.0) * s, (h + py * 2.0) * s)),
+                dest_size: Some(vec2((w + pad_x * 2.0) * s, (h + pad_y * 2.0) * s)),
+                flip_x,
                 ..Default::default()
             },
         );
@@ -46,19 +49,20 @@ pub(super) fn draw_rail<P: Fn(f32, f32) -> Vec2>(
     })
 }
 
-pub(super) fn draw_gem(at: Vec2, sz: f32, state: u8, alpha: f32) -> bool {
-    PASSIVE_GEM.with(|gem| {
-        let Some(tex) = gem else {
+pub(super) fn draw_spark(at: Vec2, s: f32, gt: f32, tint: Color) -> bool {
+    ENERGY_SPARK.with(|spark| {
+        let Some(tex) = spark else {
             return false;
         };
-        let sx = (state.min(2) as f32) * 16.0;
+        let frame = ((gt * 12.0) as usize) % 4;
+        let sz = 6.5 * s;
         draw_texture_ex(
             tex,
             at.x - sz * 0.5,
             at.y - sz * 0.5,
-            Color::new(1.0, 1.0, 1.0, alpha),
+            tint,
             DrawTextureParams {
-                source: Some(Rect::new(sx, 0.0, 16.0, 16.0)),
+                source: Some(Rect::new(frame as f32 * 16.0, 0.0, 16.0, 16.0)),
                 dest_size: Some(vec2(sz, sz)),
                 ..Default::default()
             },

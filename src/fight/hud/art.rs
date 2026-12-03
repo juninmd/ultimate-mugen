@@ -3,9 +3,9 @@ use std::sync::Arc;
 use crate::gfx::*;
 
 thread_local! {
-    static TIMER_CREST: Option<Texture2D> = load_pixel_art(include_bytes!("../../assets/ui/hud-timer-crest.png"));
-    static ROUND_ORB: Option<Texture2D> = load_pixel_art(include_bytes!("../../assets/ui/hud-round-orb.png"));
-    static BANNER_RIBBON: Option<Texture2D> = load_pixel_art(include_bytes!("../../assets/ui/hud-banner-ribbon.png"));
+    static TIMER_CREST: Option<Texture2D> = load_pixel_art(include_bytes!("../../../assets/ui/hud-timer-crest.png"));
+    static ROUND_ORB: Option<Texture2D> = load_pixel_art(include_bytes!("../../../assets/ui/hud-round-orb.png"));
+    static BANNER_RIBBON: Option<Texture2D> = load_pixel_art(include_bytes!("../../../assets/ui/hud-banner-ribbon.png"));
 }
 
 fn load_pixel_art(data: &[u8]) -> Option<Texture2D> {

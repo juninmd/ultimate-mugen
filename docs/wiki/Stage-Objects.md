@@ -84,7 +84,7 @@ objects = [{ kind = "car", x = 34.0, lane = -16.0 }]
 | `crates/engine/src/stage_objects/pickups.rs` | Pickup physics and collection |
 | `src/story/objects.rs` | TOML catalog, spawning per stage and per bonus round |
 | `src/story/objects_art.rs` | Sprites, shadows, hit flash, depth ordering against fighters |
-| `src/vfx/stage_objects.rs` | Debris, sparks, smoke, floating text, sounds |
+| `src/fight/vfx/stage_objects.rs` | Debris, sparks, smoke, floating text, sounds |
 | `src/app/story/bonus.rs`, `src/app/story/hud.rs` | Bonus round flow and its HUD |
 
 Evidence capture: `UME_TOUR=storyobjects ultimate-mugen --shots <dir> --res 1280x720 --mute`.

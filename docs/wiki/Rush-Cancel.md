@@ -48,9 +48,9 @@ During a connected attack (normal, special, not a super), double tap up within 3
 | State, buffer, constants | `crates/engine/src/rush.rs` |
 | The cancel itself (`Match::rush_step`, `rush_ready`) | `crates/engine/src/rush/cancel.rs` |
 | Cancel window query for the HUD (`Match::rush_window`: `None` when no cancel is possible, otherwise the share of the window left) | `crates/engine/src/rush/cancel.rs` |
-| "RUSH CANCEL" marker with a shrinking window bar under the lifebar | `src/hud/rush_marker.rs` (`UME_SHOTS_ONLY=rush` captures it) |
+| "RUSH CANCEL" marker with a shrinking window bar under the lifebar | `src/fight/hud/rush_marker.rs` (`UME_SHOTS_ONLY=rush` captures it) |
 | Event for the presentation | `Event::Rush { fighter, side, guarded }` in `crates/engine/src/matchs/types.rs` |
-| Effects (rings, glow, sparks, tag, Overdrive embers) | `src/vfx/rush.rs` |
+| Effects (rings, glow, sparks, tag, Overdrive embers) | `src/fight/vfx/rush.rs` |
 | Rollback checksum | `overdrive`, `cooldown` and `cancels` in `crates/netplay/src/checksum.rs` |
 | Tests | `cargo test --release -p ume-engine --test it rush_cancel::` |
 

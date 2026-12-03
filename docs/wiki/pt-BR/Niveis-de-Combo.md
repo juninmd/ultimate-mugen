@@ -1,6 +1,6 @@
 # Níveis de Combo e Marca de Energia
 
-O contador de combo mostra um selo de nível abaixo do número de golpes (`src/hud/combo_tier.rs`).
+O contador de combo mostra um selo de nível abaixo do número de golpes (`src/fight/hud/combo_tier.rs`).
 
 | Golpes | Selo |
 |---|---|

@@ -1,6 +1,6 @@
 # Combo Tiers and Energy Notch
 
-The combo counter shows a tier badge under the hit count. Tiers are computed in `src/hud/combo_tier.rs`.
+The combo counter shows a tier badge under the hit count. Tiers are computed in `src/fight/hud/combo_tier.rs`.
 
 | Hits | Badge |
 |---|---|

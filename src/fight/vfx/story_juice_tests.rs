@@ -5,7 +5,7 @@ use ume_engine::matchs::Match;
 use ume_native::{compile_native, NativeChar};
 
 fn arena(lanes: bool) -> Match {
-    let nc: NativeChar = serde_json::from_str(include_str!("../../assets/chars/kaito.json")).unwrap();
+    let nc: NativeChar = serde_json::from_str(include_str!("../../../assets/chars/kaito.json")).unwrap();
     let def = Arc::new(compile_native(&nc, 1, false));
     let mut m = Match::new(common_def(), None, flat_stage());
     m.add_player(def.clone(), 0, 0, 1);

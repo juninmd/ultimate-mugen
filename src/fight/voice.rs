@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Mutex, OnceLock};
 use ume_engine::matchs::Match;
 
-static BANK: &[u8] = include_bytes!("../assets/voices/voices.bank");
+static BANK: &[u8] = include_bytes!("../../assets/voices/voices.bank");
 static GAIN: AtomicU32 = AtomicU32::new(0x3f80_0000);
 static CLIPS: Mutex<Option<HashMap<String, Vec<Option<Pcm>>>>> = Mutex::new(None);
 static INDEX: OnceLock<HashMap<String, Bank>> = OnceLock::new();

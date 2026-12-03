@@ -11,4 +11,4 @@ Each step is available once per round. A character has at most three transformat
 
 Visuals: the fighter's aura and tint change (blue for Potential, red for Fury), a short ring and tag play on activation, and the HUD shows a timer strip under the power meter. Native forms also show a form strip on the HUD.
 
-Code: `crates/engine/src/potential.rs` (state and multipliers), `crates/engine/src/matchs/unleash.rs` (activation), `src/vfx/awaken.rs` (effects), `src/hud/passive_meter.rs` (strips). Test: `crates/engine/tests/potential.rs`.
+Code: `crates/engine/src/potential.rs` (state and multipliers), `crates/engine/src/matchs/unleash.rs` (activation), `src/fight/vfx/awaken.rs` (effects), `src/fight/hud/passive_meter.rs` (strips). Test: `crates/engine/tests/potential.rs`.

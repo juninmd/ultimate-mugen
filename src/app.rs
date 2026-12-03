@@ -44,6 +44,7 @@ mod select_palette; mod select_stats; mod select_search; mod select_mode; mod se
 mod versus; mod versus_compare; mod vs_epic; mod vs_emblem;
 mod menu_view; mod menu_icons;
 mod menu_focus;
+mod first_fight_hint;
 mod screen_fade;
 mod mode;
 mod screen;

@@ -6,7 +6,7 @@ pub use model::{Bonus, Catalog, Food, Kind, Placement, StageObjects};
 use std::sync::OnceLock;
 use ume_engine::matchs::Match;
 
-const DEFAULT_TEXT: &str = include_str!("../../assets/story/objects.toml");
+const DEFAULT_TEXT: &str = include_str!("../../../assets/story/objects.toml");
 pub const FILE: &str = "story-objects.toml";
 
 pub fn catalog() -> &'static Catalog {

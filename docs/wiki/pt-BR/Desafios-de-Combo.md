@@ -16,7 +16,7 @@ O combo é avaliado quando termina. As metas são cumpridas em ordem, um aviso m
 
 ## Como funciona
 
-- `src/trials.rs`: `Tracker` puro, alimentado a cada quadro com `combo_count`, `combo_damage` e `power` do jogador e `life_max` do rival. Guarda a energia no início e o mínimo durante o combo para saber se houve gasto de barra.
+- `src/modes/trials.rs`: `Tracker` puro, alimentado a cada quadro com `combo_count`, `combo_damage` e `power` do jogador e `life_max` do rival. Guarda a energia no início e o mínimo durante o combo para saber se houve gasto de barra.
 - `src/app/trials_hud.rs`: lê a partida após cada tick (sem alterá-la) e desenha o painel; some na pausa, em replays e fora do treino.
 - `Tracker::demo` substitui a amostra real e existe só para o tour de prints: `UME_SHOTS_ONLY=trials`.
 - Custo: uma atualização de struct por quadro só no treino, sem alocação.

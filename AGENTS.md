@@ -18,7 +18,7 @@ Look up a task in the context table, open only that path, and read the wiki page
 | Screens | `src/app.rs`, `src/app/` | `App` state, frame dispatcher, one file per screen |
 | Fight runtime | `src/session.rs`, `src/render.rs`, `src/fight/` (`hud`, `vfx`, `voice`, `postfx`, `photo`, `match_stats`, `passive_fx`, `fx_cache`) | 60 Hz session, `Gfx`, HUD, VFX; `crate::hud` etc. re-exported in `main.rs` |
 | Stages | `src/stage/` (`stages`, `stagefx`, `stage_data`, `stagelook`, `stageprops`, `texgen`, `power_arena*`) | Stage adapter, layers, props, Power Arena. Reachable as `crate::stages` etc. via re-export in `main.rs` |
-| Modes | `src/story.rs`, `src/tower.rs`, `src/trials.rs`, `src/route/`, `src/boss.rs`, `src/netlink.rs` | Story, tower, trials, arcade route, netplay link |
+| Modes | `src/modes/` (`story`, `tower`, `trials`, `route`, `boss`), `src/netlink.rs` | Story, tower, trials, arcade route, bosses; netplay link. `crate::story` etc. re-exported in `main.rs` |
 | UI toolkit | `src/ui*.rs`, `src/menu_art.rs`, `src/spring.rs`, `src/glow.rs` | 1280x720 immediate-mode widgets over `ume_shell::quad` |
 | Input | `src/controls.rs`, `src/gamepad.rs`, `src/keybinds.rs`, `src/web_input.rs` | Controls, gamepad, key bindings |
 | Data | `src/registry.rs`, `src/settings.rs`, `src/storage.rs`, `src/player_card.rs`, `src/profile.rs` | Roster, settings, persistence |

@@ -6,29 +6,29 @@ use ume_formats::png::decode_png;
 const BUNDLED: [(&str, &[u8]); 8] = [
     (
         "crate",
-        include_bytes!("../../assets/props/story/crate.png"),
+        include_bytes!("../../../assets/props/story/crate.png"),
     ),
     (
         "barrel",
-        include_bytes!("../../assets/props/story/barrel.png"),
+        include_bytes!("../../../assets/props/story/barrel.png"),
     ),
-    ("car", include_bytes!("../../assets/props/story/car.png")),
+    ("car", include_bytes!("../../../assets/props/story/car.png")),
     (
         "apple",
-        include_bytes!("../../assets/props/story/apple.png"),
+        include_bytes!("../../../assets/props/story/apple.png"),
     ),
     (
         "pizza",
-        include_bytes!("../../assets/props/story/pizza.png"),
+        include_bytes!("../../../assets/props/story/pizza.png"),
     ),
     (
         "roast",
-        include_bytes!("../../assets/props/story/roast.png"),
+        include_bytes!("../../../assets/props/story/roast.png"),
     ),
-    ("gem", include_bytes!("../../assets/props/story/gem.png")),
+    ("gem", include_bytes!("../../../assets/props/story/gem.png")),
     (
         "battery",
-        include_bytes!("../../assets/props/story/battery.png"),
+        include_bytes!("../../../assets/props/story/battery.png"),
     ),
 ];
 pub fn is_bundled(sprite: &str) -> bool {

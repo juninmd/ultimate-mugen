@@ -82,8 +82,8 @@ objects = [{ kind = "car", x = 34.0, lane = -16.0 }]
 | `crates/engine/src/stage_objects.rs` | Estado, relógio do objetivo, corpos sólidos |
 | `crates/engine/src/stage_objects/strikes.rs` | Golpes e projéteis contra quebráveis, itens soltos |
 | `crates/engine/src/stage_objects/pickups.rs` | Física e coleta dos itens |
-| `src/story/objects.rs` | Catálogo TOML, criação por fase e por fase bônus |
-| `src/story/objects_art.rs` | Sprites, sombras, flash de impacto, ordem de profundidade com os lutadores |
+| `src/modes/story/objects.rs` | Catálogo TOML, criação por fase e por fase bônus |
+| `src/modes/story/objects_art.rs` | Sprites, sombras, flash de impacto, ordem de profundidade com os lutadores |
 | `src/fight/vfx/stage_objects.rs` | Destroços, faíscas, fumaça, texto flutuante, sons |
 | `src/app/story/bonus.rs`, `src/app/story/hud.rs` | Fluxo da fase bônus e seu HUD |
 

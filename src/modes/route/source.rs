@@ -1,7 +1,7 @@
 use super::{parse_route, parse_unlocks, UnlockRules};
 use std::sync::OnceLock;
 
-const BUNDLED_UNLOCKS: &str = include_str!("../../assets/routes/unlocks.toml");
+const BUNDLED_UNLOCKS: &str = include_str!("../../../assets/routes/unlocks.toml");
 
 pub fn route_text(character_id: &str) -> Option<String> {
     crate::storage::read(&format!("route_{character_id}.toml"))

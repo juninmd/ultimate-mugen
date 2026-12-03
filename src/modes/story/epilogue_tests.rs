@@ -4,7 +4,7 @@ const LANGS: [&str; 3] = ["en", "pt", "es"];
 
 fn roster() -> Vec<String> {
     let index: Vec<String> =
-        serde_json::from_str(include_str!("../../assets/chars/index.json")).unwrap();
+        serde_json::from_str(include_str!("../../../assets/chars/index.json")).unwrap();
     index
         .into_iter()
         .filter(|id| !id.starts_with("npc_"))

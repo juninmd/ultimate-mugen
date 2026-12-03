@@ -2,7 +2,7 @@ use crate::i18n::Lang;
 use serde::{Deserialize, Serialize};
 use std::sync::RwLock;
 
-pub const DEFAULT_TOML: &str = include_str!("../../assets/story/default.toml");
+pub const DEFAULT_TOML: &str = include_str!("../../../assets/story/default.toml");
 
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 #[serde(untagged)]

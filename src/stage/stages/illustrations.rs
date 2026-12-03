@@ -36,22 +36,18 @@ pub fn illustration_preview(id: &str) -> Option<Arc<ImageData>> {
         return Some(image);
     }
     use std::sync::OnceLock;
-    static IMAGES: [OnceLock<Arc<ImageData>>; 7] = [const { OnceLock::new() }; 7];
+    static IMAGES: [OnceLock<Option<Arc<ImageData>>>; 7] = [const { OnceLock::new() }; 7];
     let index = ILLUSTRATION_IDS.iter().position(|name| *name == id)?;
     let bytes: [&[u8]; 7] = [
-        include_bytes!("../../../assets/stages/thumbs/dojo.png"),
-        include_bytes!("../../../assets/stages/thumbs/neon.png"),
-        include_bytes!("../../../assets/stages/thumbs/bamboo.png"),
-        include_bytes!("../../../assets/stages/thumbs/plains.png"),
-        include_bytes!("../../../assets/stages/thumbs/spirit.png"),
-        include_bytes!("../../../assets/stages/thumbs/volcano.png"),
-        include_bytes!("../../../assets/stages/thumbs/brazil.png"),
+        ume_content::art::THUMBS_DOJO,
+        ume_content::art::THUMBS_NEON,
+        ume_content::art::THUMBS_BAMBOO,
+        ume_content::art::THUMBS_PLAINS,
+        ume_content::art::THUMBS_SPIRIT,
+        ume_content::art::THUMBS_VOLCANO,
+        ume_content::art::THUMBS_BRAZIL,
     ];
-    Some(
-        IMAGES[index]
-            .get_or_init(|| decode_illustration(bytes[index]).expect("embedded stage thumbnail"))
-            .clone(),
-    )
+    IMAGES[index].get_or_init(|| decode_illustration(bytes[index]).ok()).clone()
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -60,22 +56,18 @@ pub fn illustration(id: &str) -> Option<Arc<ImageData>> {
         return Some(image);
     }
     use std::sync::OnceLock;
-    static IMAGES: [OnceLock<Arc<ImageData>>; 7] = [const { OnceLock::new() }; 7];
+    static IMAGES: [OnceLock<Option<Arc<ImageData>>>; 7] = [const { OnceLock::new() }; 7];
     let index = ILLUSTRATION_IDS.iter().position(|name| *name == id)?;
     let bytes: [&[u8]; 7] = [
-        include_bytes!("../../../assets/stages/dojo.png"),
-        include_bytes!("../../../assets/stages/neon.png"),
-        include_bytes!("../../../assets/stages/bamboo.png"),
-        include_bytes!("../../../assets/stages/plains.png"),
-        include_bytes!("../../../assets/stages/spirit.png"),
-        include_bytes!("../../../assets/stages/volcano.png"),
-        include_bytes!("../../../assets/stages/brazil.png"),
+        ume_content::art::DOJO,
+        ume_content::art::NEON,
+        ume_content::art::BAMBOO,
+        ume_content::art::PLAINS,
+        ume_content::art::SPIRIT,
+        ume_content::art::VOLCANO,
+        ume_content::art::BRAZIL,
     ];
-    Some(
-        IMAGES[index]
-            .get_or_init(|| decode_illustration(bytes[index]).expect("embedded stage PNG"))
-            .clone(),
-    )
+    IMAGES[index].get_or_init(|| decode_illustration(bytes[index]).ok()).clone()
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -116,10 +108,14 @@ pub async fn prepare_illustration(id: &str) -> Result<(), String> {
     Ok(())
 }
 
+fn blank_art() -> Arc<ImageData> {
+    ImageData::new(16, 9, [24u8, 40, 64, 255].repeat(16 * 9))
+}
+
 pub(super) fn illustrated(id: &str, name: &str, music: u32, kind: StageKind) -> Stage {
     Stage {
         info: info(name),
-        art: StageArt::Illustrated { image: illustration(id).expect("builtin stage image"), frames: looping::frames(id), ambience: ambience::profile_for(id), span: 0.0 },
+        art: StageArt::Illustrated { image: illustration(id).unwrap_or_else(blank_art), frames: looping::frames(id), ambience: ambience::profile_for(id), span: 0.0 },
         music,
         kind,
         bgm: None,

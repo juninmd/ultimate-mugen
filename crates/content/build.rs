@@ -9,8 +9,40 @@ fn root() -> PathBuf {
 
 fn main() {
     let builtin = env::var_os("CARGO_FEATURE_BUILTIN").is_some();
-    let generated = if builtin { embedded() } else { empty() };
+    let mut generated = if builtin { embedded() } else { empty() };
+    generated += &art(builtin);
     fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("content_gen.rs"), generated).unwrap();
+}
+
+fn art(builtin: bool) -> String {
+    let stages = root().join("assets/stages");
+    let mut out = String::from("pub mod art {\n");
+    let mut files: Vec<String> = Vec::new();
+    for dir in ["", "thumbs", "story"] {
+        let base = if dir.is_empty() { stages.clone() } else { stages.join(dir) };
+        println!("cargo:rerun-if-changed={}", base.display());
+        if let Ok(rd) = fs::read_dir(&base) {
+            for e in rd.flatten() {
+                let name = e.file_name().to_string_lossy().to_string();
+                if e.path().is_file() && name.ends_with(".png") {
+                    files.push(if dir.is_empty() { name } else { format!("{dir}/{name}") });
+                }
+            }
+        }
+    }
+    files.sort();
+    for rel in &files {
+        let id: String = rel.trim_end_matches(".png").chars().map(|c| if c.is_ascii_alphanumeric() { c.to_ascii_uppercase() } else { '_' }).collect();
+        if builtin {
+            let path = stages.join(rel);
+            println!("cargo:rerun-if-changed={}", path.display());
+            out += &format!("    pub const {id}: &[u8] = include_bytes!({:?});\n", path.display().to_string());
+        } else {
+            out += &format!("    pub const {id}: &[u8] = &[];\n");
+        }
+    }
+    out += "}\n";
+    out
 }
 
 fn empty() -> String {

@@ -25,60 +25,52 @@ pub const WONDER_IDS: [&str; 14] = [
 
 #[cfg(not(target_arch = "wasm32"))]
 const THUMB_BYTES: [&[u8]; 14] = [
-    include_bytes!("../../../assets/stages/thumbs/great_wall.png"),
-    include_bytes!("../../../assets/stages/thumbs/petra.png"),
-    include_bytes!("../../../assets/stages/thumbs/christ_redeemer.png"),
-    include_bytes!("../../../assets/stages/thumbs/texas.png"),
-    include_bytes!("../../../assets/stages/thumbs/chichen_itza.png"),
-    include_bytes!("../../../assets/stages/thumbs/colosseum.png"),
-    include_bytes!("../../../assets/stages/thumbs/taj_mahal.png"),
-    include_bytes!("../../../assets/stages/thumbs/pyramids_giza.png"),
-    include_bytes!("../../../assets/stages/thumbs/hanging_gardens.png"),
-    include_bytes!("../../../assets/stages/thumbs/temple_artemis.png"),
-    include_bytes!("../../../assets/stages/thumbs/statue_zeus.png"),
-    include_bytes!("../../../assets/stages/thumbs/mausoleum_halicarnassus.png"),
-    include_bytes!("../../../assets/stages/thumbs/colossus_rhodes.png"),
-    include_bytes!("../../../assets/stages/thumbs/lighthouse_alexandria.png"),
+    ume_content::art::THUMBS_GREAT_WALL,
+    ume_content::art::THUMBS_PETRA,
+    ume_content::art::THUMBS_CHRIST_REDEEMER,
+    ume_content::art::THUMBS_TEXAS,
+    ume_content::art::THUMBS_CHICHEN_ITZA,
+    ume_content::art::THUMBS_COLOSSEUM,
+    ume_content::art::THUMBS_TAJ_MAHAL,
+    ume_content::art::THUMBS_PYRAMIDS_GIZA,
+    ume_content::art::THUMBS_HANGING_GARDENS,
+    ume_content::art::THUMBS_TEMPLE_ARTEMIS,
+    ume_content::art::THUMBS_STATUE_ZEUS,
+    ume_content::art::THUMBS_MAUSOLEUM_HALICARNASSUS,
+    ume_content::art::THUMBS_COLOSSUS_RHODES,
+    ume_content::art::THUMBS_LIGHTHOUSE_ALEXANDRIA,
 ];
 
 #[cfg(not(target_arch = "wasm32"))]
 const STAGE_BYTES: [&[u8]; 14] = [
-    include_bytes!("../../../assets/stages/great_wall.png"),
-    include_bytes!("../../../assets/stages/petra.png"),
-    include_bytes!("../../../assets/stages/christ_redeemer.png"),
-    include_bytes!("../../../assets/stages/texas.png"),
-    include_bytes!("../../../assets/stages/chichen_itza.png"),
-    include_bytes!("../../../assets/stages/colosseum.png"),
-    include_bytes!("../../../assets/stages/taj_mahal.png"),
-    include_bytes!("../../../assets/stages/pyramids_giza.png"),
-    include_bytes!("../../../assets/stages/hanging_gardens.png"),
-    include_bytes!("../../../assets/stages/temple_artemis.png"),
-    include_bytes!("../../../assets/stages/statue_zeus.png"),
-    include_bytes!("../../../assets/stages/mausoleum_halicarnassus.png"),
-    include_bytes!("../../../assets/stages/colossus_rhodes.png"),
-    include_bytes!("../../../assets/stages/lighthouse_alexandria.png"),
+    ume_content::art::GREAT_WALL,
+    ume_content::art::PETRA,
+    ume_content::art::CHRIST_REDEEMER,
+    ume_content::art::TEXAS,
+    ume_content::art::CHICHEN_ITZA,
+    ume_content::art::COLOSSEUM,
+    ume_content::art::TAJ_MAHAL,
+    ume_content::art::PYRAMIDS_GIZA,
+    ume_content::art::HANGING_GARDENS,
+    ume_content::art::TEMPLE_ARTEMIS,
+    ume_content::art::STATUE_ZEUS,
+    ume_content::art::MAUSOLEUM_HALICARNASSUS,
+    ume_content::art::COLOSSUS_RHODES,
+    ume_content::art::LIGHTHOUSE_ALEXANDRIA,
 ];
 
 #[cfg(not(target_arch = "wasm32"))]
 pub fn illustration_preview(id: &str) -> Option<Arc<ImageData>> {
-    static IMAGES: [OnceLock<Arc<ImageData>>; 14] = [const { OnceLock::new() }; 14];
+    static IMAGES: [OnceLock<Option<Arc<ImageData>>>; 14] = [const { OnceLock::new() }; 14];
     let index = WONDER_IDS.iter().position(|name| *name == id)?;
-    Some(
-        IMAGES[index]
-            .get_or_init(|| decode_illustration(THUMB_BYTES[index]).expect("stage thumbnail"))
-            .clone(),
-    )
+    IMAGES[index].get_or_init(|| decode_illustration(THUMB_BYTES[index]).ok()).clone()
 }
 
 #[cfg(not(target_arch = "wasm32"))]
 pub fn illustration(id: &str) -> Option<Arc<ImageData>> {
-    static IMAGES: [OnceLock<Arc<ImageData>>; 14] = [const { OnceLock::new() }; 14];
+    static IMAGES: [OnceLock<Option<Arc<ImageData>>>; 14] = [const { OnceLock::new() }; 14];
     let index = WONDER_IDS.iter().position(|name| *name == id)?;
-    Some(
-        IMAGES[index]
-            .get_or_init(|| decode_illustration(STAGE_BYTES[index]).expect("stage illustration"))
-            .clone(),
-    )
+    IMAGES[index].get_or_init(|| decode_illustration(STAGE_BYTES[index]).ok()).clone()
 }
 
 fn entry(id: &'static str, name: &'static str, music: u32, thumb: [[u8; 3]; 3]) -> StageEntry {

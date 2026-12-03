@@ -3,7 +3,7 @@ use crate::gfx::Texture2D;
 #[cfg(not(target_arch = "wasm32"))]
 thread_local! {
     static BACKDROP: Option<Texture2D> =
-        crate::power_arena::load_texture(include_bytes!("../../assets/stages/power_arena.png"));
+        crate::power_arena::load_texture(ume_content::art::POWER_ARENA);
 }
 
 #[cfg(not(target_arch = "wasm32"))]

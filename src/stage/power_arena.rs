@@ -6,7 +6,7 @@ use std::cell::Cell;
 use ume_engine::matchs::{Match, ARENA_HALF_WIDTH, ARENA_PLATFORMS};
 
 thread_local! {
-    static PLATFORM: Option<Texture2D> = load_texture(include_bytes!("../../assets/stages/power_arena_platform.png"));
+    static PLATFORM: Option<Texture2D> = load_texture(ume_content::art::POWER_ARENA_PLATFORM);
 }
 
 pub(crate) fn load_texture(bytes: &[u8]) -> Option<Texture2D> {

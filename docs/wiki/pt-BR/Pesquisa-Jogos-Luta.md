@@ -64,7 +64,7 @@ Prioridade: **P0** primeiro, **P1** depois, **P2** mais tarde, **P3** desejável
 | 8 | **Passe de acessibilidade**: paletas para daltônicos, reduzir flash e tremor separadamente, texto maior, cores de hitbox com alto contraste, alternar em vez de segurar | Vários jogos têm modo daltônico e flash reduzido. Hoje há só um controle de intensidade | M | `src/settings.rs`, `src/app/settings_screen.rs`, `src/fight/vfx.rs`, `src/fight/hud.rs` |
 | 9 | **Visualizador de replays**: lista, velocidade, pausa, frame a frame, câmera, assumir um personagem, salvar e compartilhar `.umr` | SF6, Tekken 8 e Strive permitem navegar e compartilhar replays; formato e re-simulação já são determinísticos | M | `src/app.rs` (`Replay`), `crates/netplay`, novo `Screen::Replays` |
 | 10 | **Ranked e fila de partidas** (precisa de servidor): rating, fila anônima, revanche, sequência de vitórias | Padrão em lutadores de console. Exige serviço pequeno; vem depois dos lobbies | GG | Novo serviço e `Screen::Online` |
-| 11 | **Seleção de personagem**: ficha com golpes e dificuldade, prévia de stage e de paleta, animação de aleatório, favoritos, filtros por tag e origem | KOF XV e DBFZ mostram paletas e ordem do time; screenpacks do Ikemen GO têm slots e random. Parte pronta em `crates/formats/src/screenpack.rs` | M | `src/app.rs`, `src/menu_art.rs` |
+| 11 | **Seleção de personagem**: ficha com golpes e dificuldade, prévia de stage e de paleta, animação de aleatório, favoritos, filtros por tag e origem | KOF XV e DBFZ mostram paletas e ordem do time; screenpacks do Ikemen GO têm slots e random. Parte pronta em `crates/formats/src/screenpack.rs` | M | `src/app.rs`, `src/toolkit/menu_art.rs` |
 | 12 | **Pausa e resultados**: lista de golpes e comandos, resumo de teclas, revanche, estatísticas (hits, dano, combo máximo, uso de barra) | Lista de golpes na pausa é norma em Tekken, SF6 e MK. A tela de resultados já existe | P | `src/app.rs` pausa e `Screen::Results` |
 
 ### P2: profundidade e acabamento
@@ -78,13 +78,13 @@ Prioridade: **P0** primeiro, **P1** depois, **P2** mais tarde, **P3** desejável
 | 17 | **Regras por partida**: rounds, tempo, escala de dano, gravidade, handicap | Regras do Sparking! Zero, modificadores do MK, configs da comunidade MUGEN | P | `Rules` (já existe em `Replay`) |
 | 18 | **Medidor de frames e legenda de hitboxes** em tempo real | Medidor do SF6 e modos de hitbox do Skullgirls | M | `src/render.rs` |
 | 19 | **UX de controle**: teste de latência, teste de botões, perfis por dispositivo, zona morta e SOCD | Necessário para fliperama e controle; teste de latência é comum | P | `src/controls.rs`, `src/gamepad.rs` |
-| 20 | **Sensação do menu**: som e animação em cada cursor, repetição ao segurar, paridade mouse e toque, botão voltar no celular | Acabamento visto em todos os jogos | P | `src/ui.rs`, `src/app.rs` |
+| 20 | **Sensação do menu**: som e animação em cada cursor, repetição ao segurar, paridade mouse e toque, botão voltar no celular | Acabamento visto em todos os jogos | P | `src/toolkit/ui.rs`, `src/app.rs` |
 
 ### P3: ecossistema e longo prazo
 
 | # | Oportunidade | Motivo | Esforço | Toca em |
 |---|---|---|---|---|
-| 21 | **Suporte a screenpacks** (`fight.def`, `system.def`) desenhados em wgpu | Maior reaproveitamento do trabalho da comunidade; loaders existem e a migração para wgpu já terminou | GG | `crates/formats/src/screenpack.rs`, `src/fight/hud.rs`, `src/menu_art.rs` |
+| 21 | **Suporte a screenpacks** (`fight.def`, `system.def`) desenhados em wgpu | Maior reaproveitamento do trabalho da comunidade; loaders existem e a migração para wgpu já terminou | GG | `crates/formats/src/screenpack.rs`, `src/fight/hud.rs`, `src/toolkit/menu_art.rs` |
 | 22 | **Descoberta no mercado**: notas, tags, capturas, aviso de atualização | Jogos com mods dependem de descoberta; o mercado já existe | M | `crates/market`, `src/app/market.rs` |
 | 23 | **Dicas e guias por personagem** escritos pelo criador no UMF | Mesma ideia dos guias do SF6 e Tekken 8 | P | Esquema UMF, tutorial |
 | 24 | **Ferramentas de torneio**: chaveamento a partir de `.umr`, gravador, overlay para streamers | Seção 2 do ROADMAP | G | Novo crate |

@@ -47,6 +47,6 @@ Vector shapes drawn through `ume_shell::quad` carry a one-pixel alpha fringe bui
 - Axis-aligned edges are never feathered: they already land on the pixel grid, and stacked strips keep touching.
 - Corners are mitered with a 3x limit, and shapes with an inradius under 1 px fall back to the plain fan.
 - Lines and rings thinner than 1 px keep their width and fade their alpha instead, so hairlines stop flickering.
-- `glow` (`src/glow.rs`) is one radial gradient mesh (241 vertices, one layer of overdraw) whose falloff integrates the 14 stacked discs it replaced (910 vertices, 14 layers), so the look is the same without banding.
+- `glow` (`src/toolkit/glow.rs`) is one radial gradient mesh (241 vertices, one layer of overdraw) whose falloff integrates the 14 stacked discs it replaced (910 vertices, 14 layers), so the look is the same without banding.
 
 Cost, measured with `UME_TOUR=perf` (Kaito vs Shion, 1280x720): fight frames went from 2999 to 3921 vertices on average and batch build from 0.20 to 0.23 ms; draw calls did not change (12.5).

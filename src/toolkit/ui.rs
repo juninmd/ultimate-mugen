@@ -94,9 +94,9 @@ pub use crate::glow::glow;
 impl Ui {
     pub fn new() -> Self {
         let mut display =
-            load_ttf_font_from_bytes(include_bytes!("../assets/fonts/RussoOne.ttf")).unwrap();
+            load_ttf_font_from_bytes(include_bytes!("../../assets/fonts/RussoOne.ttf")).unwrap();
         let mut body =
-            load_ttf_font_from_bytes(include_bytes!("../assets/fonts/Rajdhani.ttf")).unwrap();
+            load_ttf_font_from_bytes(include_bytes!("../../assets/fonts/Rajdhani.ttf")).unwrap();
         display.set_filter(FilterMode::Linear);
         body.set_filter(FilterMode::Linear);
         set_default_font(display.clone());

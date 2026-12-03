@@ -22,6 +22,7 @@ pub fn has_chip(screen: &Screen) -> bool {
         Screen::Select { .. }
             | Screen::Stages { .. }
             | Screen::Tower { .. }
+            | Screen::Tournament { .. }
             | Screen::SurvivalOver { .. }
             | Screen::Controls
             | Screen::CharTuning { .. }

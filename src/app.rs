@@ -22,6 +22,7 @@ mod pause; mod photo_mode; mod photo_overlay; mod trials_hud;
 mod market;
 mod market_text; mod market_links;
 mod menu_fighters;
+mod tournament; mod tournament_screen;
 mod menu_brawl;
 mod mugen_catalog;
 mod mugen_gallery;
@@ -169,6 +170,7 @@ pub struct App {
     survival: Option<survival::Survival>,
     story: Option<crate::story::StoryRun>,
     tower: Option<crate::tower::TowerRun>,
+    tournament: Option<crate::tournament::Bracket>,
     /// Arcade/Survival with a second human on the same side (couch co-op)
     pub coop: bool,
     /// Screenpack loaded from mugen/data or mugen/screenpacks (menu labels, roster order, storyboards, lifebar geometry)
@@ -229,7 +231,7 @@ pub struct App {
     warm_key: String,
 }
 
-const MENU: [(&str, &str); 13] = [
+const MENU: [(&str, &str); 14] = [
     ("menu.story", "desc.story"),
     ("menu.arcade", "desc.arcade"),
     ("menu.survival", "desc.survival"),
@@ -240,7 +242,7 @@ const MENU: [(&str, &str); 13] = [
     ("menu.settings", "desc.settings"),
     ("menu.replays", "desc.replays"),
     ("menu.player_card", "desc.player_card"),
-    ("menu.power_arena", "desc.power_arena"), ("menu.tower", "desc.tower"), ("menu.quit", "desc.quit"),
+    ("menu.power_arena", "desc.power_arena"), ("menu.tower", "desc.tower"), ("menu.tournament", "desc.tournament"), ("menu.quit", "desc.quit"),
 ];
 
 impl App {
@@ -410,6 +412,7 @@ impl App {
             survival: None,
             story: None,
             tower: None,
+            tournament: None,
             coop: false,
             sp: crate::screenpack::probe(),
             pal: [settings.pal1 as i32, settings.pal2 as i32],
@@ -524,6 +527,7 @@ impl App {
             Screen::Market => self.market_screen(),
             Screen::Story { .. } => self.story_screen(dt).await,
             Screen::Tower { .. } => self.tower_screen(dt),
+            Screen::Tournament { .. } => self.tournament_screen(dt),
             Screen::ArenaSetup { .. } => self.arena_setup_screen(),
             Screen::SurvivalOver { .. } => self.survival_over_screen(),
             Screen::Replays { .. } => self.replays_screen(),
@@ -1509,6 +1513,9 @@ impl App {
             } else if picking == 0 && self.mode == Mode::Tower {
                 self.tower_begin(cur[0]);
                 return;
+            } else if picking == 0 && self.mode == Mode::Tournament {
+                self.tournament_begin(cur[0]);
+                return;
             } else if picking == 0 && self.mode == Mode::Survival {
                 self.survival_begin(cur[0], None);
                 return;
@@ -1911,6 +1918,8 @@ impl App {
                 story_lvl
             } else if let Some(tower_lvl) = self.tower_level() {
                 tower_lvl
+            } else if let Some(cup_lvl) = self.tournament_level() {
+                cup_lvl
             } else if self.mode == Mode::Survival {
                 self.survival
                     .map(|s| s.ai_level(self.ai_level))

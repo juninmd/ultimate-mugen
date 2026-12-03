@@ -84,7 +84,7 @@ objects = [{ kind = "car", x = 34.0, lane = -16.0 }]
 | `crates/engine/src/stage_objects/pickups.rs` | Física e coleta dos itens |
 | `src/story/objects.rs` | Catálogo TOML, criação por fase e por fase bônus |
 | `src/story/objects_art.rs` | Sprites, sombras, flash de impacto, ordem de profundidade com os lutadores |
-| `src/vfx/stage_objects.rs` | Destroços, faíscas, fumaça, texto flutuante, sons |
+| `src/fight/vfx/stage_objects.rs` | Destroços, faíscas, fumaça, texto flutuante, sons |
 | `src/app/story/bonus.rs`, `src/app/story/hud.rs` | Fluxo da fase bônus e seu HUD |
 
 Captura de evidências: `UME_TOUR=storyobjects ultimate-mugen --shots <dir> --res 1280x720 --mute`.

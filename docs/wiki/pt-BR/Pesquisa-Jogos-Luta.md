@@ -49,10 +49,10 @@ Prioridade: **P0** primeiro, **P1** depois, **P2** mais tarde, **P3** desejável
 
 | # | Oportunidade | Motivo | Esforço | Toca em |
 |---|---|---|---|---|
-| 1 | **Treino v2**: comportamentos do boneco (em pé, agachado, pulo, bloquear tudo, bloquear após o 1º golpe), gravar e repetir o boneco, tecla de reset com posições salvas, modos de recarga de vida e barra | SF6, Tekken 8, Strive e Skullgirls têm gravação do boneco e resets. Sem isso o treino é só ver hitbox | M | `Pilot::Dummy` em `src/session.rs`, pausa em `src/app.rs`, overlay em `src/hud.rs` |
-| 2 | **Histórico de comandos e dados de frame**: entradas rolando com contagem de frames, e startup, ativo, recuperação, vantagem e dano do último golpe | SF6 e Strive mostram isso no treino; é como o jogador aprende matchups. A simulação já é determinística a 60 Hz | M | `src/hud.rs`, `crates/engine` (hooks só leitura), `src/session.rs` |
+| 1 | **Treino v2**: comportamentos do boneco (em pé, agachado, pulo, bloquear tudo, bloquear após o 1º golpe), gravar e repetir o boneco, tecla de reset com posições salvas, modos de recarga de vida e barra | SF6, Tekken 8, Strive e Skullgirls têm gravação do boneco e resets. Sem isso o treino é só ver hitbox | M | `Pilot::Dummy` em `src/session.rs`, pausa em `src/app.rs`, overlay em `src/fight/hud.rs` |
+| 2 | **Histórico de comandos e dados de frame**: entradas rolando com contagem de frames, e startup, ativo, recuperação, vantagem e dano do último golpe | SF6 e Strive mostram isso no treino; é como o jogador aprende matchups. A simulação já é determinística a 60 Hz | M | `src/fight/hud.rs`, `crates/engine` (hooks só leitura), `src/session.rs` |
 | 3 | **Tela online no jogo**: criar ou entrar por código, IP direto, atraso e ping antes da luta, revanche | O rollback só existe via flags. Todo lutador de console tem lobby e revanche. Começar com salas por código usando o `matchbox` já decidido | G | `src/netlink.rs`, `crates/netplay`, novo `Screen::Online` |
-| 4 | **UI de qualidade de conexão**: gráfico de ping, jitter e frames revertidos, aviso de conexão ruim | Strive e SF6 mostram qualidade da conexão; consta na seção 1 do ROADMAP | P | `src/hud.rs`, `crates/netplay` |
+| 4 | **UI de qualidade de conexão**: gráfico de ping, jitter e frames revertidos, aviso de conexão ruim | Strive e SF6 mostram qualidade da conexão; consta na seção 1 do ROADMAP | P | `src/fight/hud.rs`, `crates/netplay` |
 | 5 | **Tutorial guiado**: básico (mover, bloquear, especial, super), depois lista de golpes por personagem com entrada ao vivo | SF6, Tekken 8, Strive e Skullgirls têm tutorial; motores estilo MUGEN normalmente não, então o iniciante fica sem apoio | G | Novo `Screen::Tutorial`, reuso de `src/app/cutscene.rs` |
 
 ### P1: alto valor, custo moderado
@@ -61,7 +61,7 @@ Prioridade: **P0** primeiro, **P1** depois, **P2** mais tarde, **P3** desejável
 |---|---|---|---|---|
 | 6 | **Combo trials** a partir de lista JSON por personagem, com próximo comando na tela | Guilty Gear, SF6, DBFZ e Melty Blood têm; já está no ROADMAP. Criadores UMF podem entregar trials junto do lutador | M | Runner sobre `Session`, esquema em `docs/CHARACTER_FORMAT.md` |
 | 7 | **Controle simples (moderno)**: especiais com um botão e auto-combo opcionais por jogador | SF6 Modern, DBFZ, Melty Blood e BlazBlue CTB têm; muito importante para toque | M | `src/controls.rs`, `src/keybinds.rs`, camada de comandos em `crates/engine` |
-| 8 | **Passe de acessibilidade**: paletas para daltônicos, reduzir flash e tremor separadamente, texto maior, cores de hitbox com alto contraste, alternar em vez de segurar | Vários jogos têm modo daltônico e flash reduzido. Hoje há só um controle de intensidade | M | `src/settings.rs`, `src/app/settings_screen.rs`, `src/vfx.rs`, `src/hud.rs` |
+| 8 | **Passe de acessibilidade**: paletas para daltônicos, reduzir flash e tremor separadamente, texto maior, cores de hitbox com alto contraste, alternar em vez de segurar | Vários jogos têm modo daltônico e flash reduzido. Hoje há só um controle de intensidade | M | `src/settings.rs`, `src/app/settings_screen.rs`, `src/fight/vfx.rs`, `src/fight/hud.rs` |
 | 9 | **Visualizador de replays**: lista, velocidade, pausa, frame a frame, câmera, assumir um personagem, salvar e compartilhar `.umr` | SF6, Tekken 8 e Strive permitem navegar e compartilhar replays; formato e re-simulação já são determinísticos | M | `src/app.rs` (`Replay`), `crates/netplay`, novo `Screen::Replays` |
 | 10 | **Ranked e fila de partidas** (precisa de servidor): rating, fila anônima, revanche, sequência de vitórias | Padrão em lutadores de console. Exige serviço pequeno; vem depois dos lobbies | GG | Novo serviço e `Screen::Online` |
 | 11 | **Seleção de personagem**: ficha com golpes e dificuldade, prévia de stage e de paleta, animação de aleatório, favoritos, filtros por tag e origem | KOF XV e DBFZ mostram paletas e ordem do time; screenpacks do Ikemen GO têm slots e random. Parte pronta em `crates/formats/src/screenpack.rs` | M | `src/app.rs`, `src/menu_art.rs` |
@@ -71,7 +71,7 @@ Prioridade: **P0** primeiro, **P1** depois, **P2** mais tarde, **P3** desejável
 
 | # | Oportunidade | Motivo | Esforço | Toca em |
 |---|---|---|---|---|
-| 13 | **Página de opções do treino**: vida infinita ou regenerativa, modos de barra, dano, hit-stun, escala de combo | Existe em praticamente todo modo treino | P | Pausa, `src/hud.rs` |
+| 13 | **Página de opções do treino**: vida infinita ou regenerativa, modos de barra, dano, hit-stun, escala de combo | Existe em praticamente todo modo treino | P | Pausa, `src/fight/hud.rs` |
 | 14 | **Sobrevivência, boss rush e torres** com recompensas | MK1 (torres), Sparking! Zero e Tekken; seção 5 do ROADMAP | M | Novos `Mode`, reuso de `Team` |
 | 15 | **Arcade com rival, introduções e finais por personagem** via storyboard | Padrão em Tekken, MK e KOF; `Cutscene` já suporta cenas | M | `src/app/cutscene.rs` |
 | 16 | **Modo espectador** de partidas com rollback | Muito usado em torneios no Strive e SF6 | G | `crates/netplay`, `Screen::Online` |
@@ -84,7 +84,7 @@ Prioridade: **P0** primeiro, **P1** depois, **P2** mais tarde, **P3** desejável
 
 | # | Oportunidade | Motivo | Esforço | Toca em |
 |---|---|---|---|---|
-| 21 | **Suporte a screenpacks** (`fight.def`, `system.def`) desenhados em wgpu | Maior reaproveitamento do trabalho da comunidade; loaders existem e a migração para wgpu já terminou | GG | `crates/formats/src/screenpack.rs`, `src/hud.rs`, `src/menu_art.rs` |
+| 21 | **Suporte a screenpacks** (`fight.def`, `system.def`) desenhados em wgpu | Maior reaproveitamento do trabalho da comunidade; loaders existem e a migração para wgpu já terminou | GG | `crates/formats/src/screenpack.rs`, `src/fight/hud.rs`, `src/menu_art.rs` |
 | 22 | **Descoberta no mercado**: notas, tags, capturas, aviso de atualização | Jogos com mods dependem de descoberta; o mercado já existe | M | `crates/market`, `src/app/market.rs` |
 | 23 | **Dicas e guias por personagem** escritos pelo criador no UMF | Mesma ideia dos guias do SF6 e Tekken 8 | P | Esquema UMF, tutorial |
 | 24 | **Ferramentas de torneio**: chaveamento a partir de `.umr`, gravador, overlay para streamers | Seção 2 do ROADMAP | G | Novo crate |

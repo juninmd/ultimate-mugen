@@ -43,7 +43,7 @@
   "src/app/versus.rs": 434,
   "src/audio.rs": 1157,
   "src/gamepad.rs": 505,
-  "src/hud.rs": 1336,
+  "src/fight/hud.rs": 1336,
   "src/market.rs": 983,
   "src/menu_art.rs": 441,
   "src/netlink.rs": 323,
@@ -56,5 +56,5 @@
   "src/sound_mix.rs": 265,
   "src/stage/stagefx/scenes.rs": 1439,
   "src/ui.rs": 649,
-  "src/vfx.rs": 1402
+  "src/fight/vfx.rs": 1402
 }

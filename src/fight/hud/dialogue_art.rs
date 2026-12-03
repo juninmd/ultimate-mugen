@@ -11,7 +11,7 @@ thread_local! {
 
 fn load_frame() -> Option<Texture2D> {
     let image =
-        ume_formats::png::decode_png(include_bytes!("../../assets/ui/hud-faceoff-frame.png"))
+        ume_formats::png::decode_png(include_bytes!("../../../assets/ui/hud-faceoff-frame.png"))
             .ok()?;
     let rgba = image.rgba?;
     let texture =

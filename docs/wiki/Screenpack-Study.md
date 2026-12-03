@@ -28,7 +28,7 @@ The search was limited to forum threads and wiki mirrors; the default motif file
 
 ## Implemented from this study
 
-The results screen shows four glass chips under the winner line: match time, best combo of each side, total damage dealt by each side and life left of each side as a percentage. `src/match_stats.rs` observes the match after every tick (outside the deterministic engine, so rollback and replays are unaffected) and `src/app/results_stats.rs` draws the chips. Texts are localized in English, Portuguese and Spanish.
+The results screen shows four glass chips under the winner line: match time, best combo of each side, total damage dealt by each side and life left of each side as a percentage. `src/fight/match_stats.rs` observes the match after every tick (outside the deterministic engine, so rollback and replays are unaffected) and `src/app/results_stats.rs` draws the chips. Texts are localized in English, Portuguese and Spanish.
 
 Preview: `UME_SHOTS_ONLY=results xvfb-run -a target/release/ultimate-mugen --shots <dir> --res 1280x720 --mute`.
 
@@ -61,7 +61,7 @@ Caveats: several pages are older (2023 to 2025), and popularity is inferred from
 ## Implemented in the second pass
 
 - **Select categories:** Tab now cycles four categories: all, originals (no bosses), M.U.G.E.N, and bosses (`src/app/select_category.rs`). Labels are localized.
-- **Per-element HUD opacity:** the advantage banner, passive meter and guard tag draw at 80, 85 and 90 percent alpha (`src/hud/opacity.rs`, `ume_shell::alpha_scale`). Glass panels from the post pass are not affected yet.
+- **Per-element HUD opacity:** the advantage banner, passive meter and guard tag draw at 80, 85 and 90 percent alpha (`src/fight/hud/opacity.rs`, `ume_shell::alpha_scale`). Glass panels from the post pass are not affected yet.
 
 ## Grid density
 

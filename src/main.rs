@@ -6,13 +6,13 @@ mod controls;
 mod credit_line; mod flag; mod player_card;
 mod gamepad;
 mod gfx; mod glow;
-mod hud;
+mod fight;
+use fight::{fx_cache, hud, match_stats, passive_fx, photo, postfx, vfx, voice};
 mod i18n;
 mod keybinds;
 mod market; mod open_link;
 mod import_button;
 mod loading_tips;
-mod match_stats;
 mod panic_report;
 #[cfg(not(target_arch = "wasm32"))]
 mod native_import;
@@ -24,13 +24,12 @@ mod netlink;
 mod perf_tour;
 mod pixel_tour;
 mod poly; mod profile; mod profile_tags;
-mod postfx;
 mod registry;
 mod render;
-mod replays; mod photo; mod trials;
+mod replays; mod trials;
 mod route;
 mod screenpack;
-mod session; mod fx_cache;
+mod session;
 mod lite; mod settings;
 mod settings_labels;
 mod shots;
@@ -42,14 +41,12 @@ use stage::{power_arena, power_arena_backdrop, power_arena_elixir, stage_data, s
 mod storage;
 mod story;
 mod tower;
-mod holo; mod passive_fx; mod title_crt; mod screen_art; mod spring; mod tweaks; mod ui; mod ui_adapted; mod ui_adapted_panels; mod ui_back; mod ui_progress; mod ui_tokens;
+mod holo; mod title_crt; mod screen_art; mod spring; mod tweaks; mod ui; mod ui_adapted; mod ui_adapted_panels; mod ui_back; mod ui_progress; mod ui_tokens;
 mod update;
 #[cfg(target_arch = "wasm32")]
 mod web_sprites;
 #[cfg(not(target_arch = "wasm32"))]
 mod scan_report;
-mod vfx;
-mod voice;
 #[cfg(test)]
 mod vfx_camera_tests;
 use crate::gfx::*;

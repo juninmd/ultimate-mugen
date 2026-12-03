@@ -19,7 +19,7 @@ Mesmas fontes da versão em inglês ([Screenpack-Study](../Screenpack-Study.md))
 
 ## Implementado
 
-A tela de resultados mostra quatro chips de vidro: tempo de luta, maior combo de cada lado, dano total causado por cada lado e vida restante em porcentagem. `src/match_stats.rs` observa a partida a cada tick, fora do motor determinístico, então rollback e replays não mudam. Textos em inglês, português e espanhol.
+A tela de resultados mostra quatro chips de vidro: tempo de luta, maior combo de cada lado, dano total causado por cada lado e vida restante em porcentagem. `src/fight/match_stats.rs` observa a partida a cada tick, fora do motor determinístico, então rollback e replays não mudam. Textos em inglês, português e espanhol.
 
 ## Próximos
 

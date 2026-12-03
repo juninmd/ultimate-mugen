@@ -11,37 +11,37 @@ pub(super) fn draw(element: Option<Element>, position: Vec2, scale: f32, ui: &Ui
     let (index, bytes, label) = match element {
         Element::Fire => (
             0,
-            &include_bytes!("../../assets/ui/elements/fire.png")[..],
+            &include_bytes!("../../../assets/ui/elements/fire.png")[..],
             crate::i18n::tr3("Fogo", "Fire", "Fuego"),
         ),
         Element::Ice => (
             1,
-            &include_bytes!("../../assets/ui/elements/ice.png")[..],
+            &include_bytes!("../../../assets/ui/elements/ice.png")[..],
             crate::i18n::tr3("Gelo", "Ice", "Hielo"),
         ),
         Element::Lightning => (
             2,
-            &include_bytes!("../../assets/ui/elements/lightning.png")[..],
+            &include_bytes!("../../../assets/ui/elements/lightning.png")[..],
             crate::i18n::tr3("Raio", "Lightning", "Rayo"),
         ),
         Element::Water => (
             3,
-            &include_bytes!("../../assets/ui/elements/water.png")[..],
+            &include_bytes!("../../../assets/ui/elements/water.png")[..],
             crate::i18n::tr3("Água", "Water", "Agua"),
         ),
         Element::Earth => (
             4,
-            &include_bytes!("../../assets/ui/elements/earth.png")[..],
+            &include_bytes!("../../../assets/ui/elements/earth.png")[..],
             crate::i18n::tr3("Terra", "Earth", "Tierra"),
         ),
         Element::Wind => (
             5,
-            &include_bytes!("../../assets/ui/elements/wind.png")[..],
+            &include_bytes!("../../../assets/ui/elements/wind.png")[..],
             crate::i18n::tr3("Vento", "Wind", "Viento"),
         ),
         Element::Neutral => (
             6,
-            &include_bytes!("../../assets/ui/elements/neutral.png")[..],
+            &include_bytes!("../../../assets/ui/elements/neutral.png")[..],
             crate::i18n::tr3("Neutro", "Neutral", "Neutro"),
         ),
     };

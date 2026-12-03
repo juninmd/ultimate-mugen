@@ -1,6 +1,6 @@
 use toml::Table;
 
-const DEFAULT: &str = include_str!("../../assets/postfx.toml");
+const DEFAULT: &str = include_str!("../../../assets/postfx.toml");
 const FILE: &str = "postfx.toml";
 
 #[derive(Clone, Debug, PartialEq)]

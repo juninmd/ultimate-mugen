@@ -19,6 +19,7 @@ impl App {
         if !crate::screen_art::ScreenArt::Menu.draw(&self.ui, 1.0) {
             self.menu_art.draw(&self.ui);
         }
+        self.menu_brawl_draw();
         let (prev, now, e) = self.menu_art.transition();
         self.menu_fighter_load(now, e);
         if e < 1.0 {

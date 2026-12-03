@@ -22,6 +22,7 @@ mod pause; mod photo_mode; mod photo_overlay; mod trials_hud;
 mod market;
 mod market_text; mod market_links;
 mod menu_fighters;
+mod menu_brawl;
 mod mugen_catalog;
 mod mugen_gallery;
 mod replay_browser;
@@ -149,6 +150,7 @@ pub struct App {
     pub debug_boxes: bool,
     pub dummy_plan: crate::session::dummy::DummyPlan,
     menu_focus: menu_focus::MenuFocus,
+    menu_brawl: menu_brawl::MenuBrawl,
     pub quit: bool,
     pub msg: String,
     /// seconds left before the last `msg` disappears on its own (0 = no toast)
@@ -352,6 +354,7 @@ impl App {
             debug_boxes: settings.show_boxes,
             dummy_plan: Default::default(),
             menu_focus: Default::default(),
+            menu_brawl: Default::default(),
             quit: false,
             msg: import_msg,
             msg_ttl: 0.0,

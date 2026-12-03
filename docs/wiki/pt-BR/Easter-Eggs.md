@@ -74,7 +74,7 @@ O Ultimate MUGEN inclui um sistema de Easter Eggs puramente de apresentação (`
 59. **Papagaio do Marlow**: O imediato do *El Viento Salado* cruza a tela em Supers ou combos de 6+ acertos.
 60. **Reclamação dos Capangas (`npc_*`)**: Os capangas do modo história reclamam do salário ao levar um combo de 4+ acertos.
 
-## Efeitos Sonoros Sintetizados (`src/audio/easter_sfx.rs`)
+## Efeitos Sonoros Sintetizados (`src/sound/audio/easter_sfx.rs`)
 Todos os 60 Easter Eggs disparam um dos 12 efeitos sonoros retrô sintetizados em 32 kHz e pré-carregados junto ao banco nativo (desktop, web/WASM, Android e iOS):
 - `easter_toasty` — Stinger ascendente de arcade com eco rápido (*QUENTINHO!*, *Provocou, Levou!*, *Overkill*, *No Estourar do Relógio*).
 - `easter_coin` — Clássico sino dourado de ficha / 1UP em duas notas (*Ficha Máxima*, *Sync Jump*, *Sem Gravidade*, *Speedrun K.O.*).

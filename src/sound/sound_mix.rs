@@ -1,4 +1,4 @@
-#[path = "../src/sound_mix/decode.rs"]
+#[path = "sound_mix/decode.rs"]
 mod decode;
 pub use decode::decode;
 

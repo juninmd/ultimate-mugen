@@ -74,7 +74,7 @@ Ultimate MUGEN includes a presentation-only in-fight Easter Egg system (`src/eas
 59. **Marlow's Pirate Parrot**: *El Viento Salado*'s first mate swoops across the screen on Supers or 6+ hit combos.
 60. **Story Thug Bravado (`npc_*`)**: Gang members complain about their paycheck when caught in a 4+ hit combo.
 
-## Custom Synthesized Sound Effects (`src/audio/easter_sfx.rs`)
+## Custom Synthesized Sound Effects (`src/sound/audio/easter_sfx.rs`)
 All 60 Easter Eggs trigger one of 12 bespoke 32 kHz synthesized arcade SFX cues preloaded alongside the built-in sound bank (desktop, web/WASM, Android, iOS):
 - `easter_toasty` — Rising retro arcade vocal/brass stinger with slapback echo (*TOASTY!*, *Taunt to Get Bodied*, *Overkill*, *Buzzer Beater*).
 - `easter_coin` — Classic 2-note golden arcade coin / 1UP chime (*Max Meter*, *Sync Jump*, *Air Juggle*, *Speedrun K.O.*).

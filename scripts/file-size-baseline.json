@@ -41,7 +41,7 @@
   "src/app/settings_screen.rs": 721,
   "src/app/survival.rs": 366,
   "src/app/versus.rs": 434,
-  "src/audio.rs": 1157,
+  "src/sound/audio.rs": 1157,
   "src/input/gamepad.rs": 505,
   "src/fight/hud.rs": 1336,
   "src/market.rs": 983,
@@ -53,7 +53,7 @@
   "src/screenpack.rs": 263,
   "src/session.rs": 694,
   "src/shots.rs": 1336,
-  "src/sound_mix.rs": 265,
+  "src/sound/sound_mix.rs": 265,
   "src/stage/stagefx/scenes.rs": 1439,
   "src/toolkit/ui.rs": 649,
   "src/fight/vfx.rs": 1402

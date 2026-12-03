@@ -1,5 +1,5 @@
 mod app;
-mod audio;
+
 mod e2e; mod easter;
 mod char_tuning; mod cinematic;
 
@@ -33,7 +33,7 @@ mod lite; mod settings;
 mod settings_labels;
 mod shots;
 mod smoke;
-mod sound_mix;
+
 mod stage_tour;
 mod stage;
 use stage::{power_arena, power_arena_backdrop, power_arena_elixir, stage_data, stagefx, stagelook, stageprops, stages, texgen};
@@ -52,6 +52,8 @@ mod toolkit;
 use toolkit::{glow, holo, menu_art, poly, spring, title_crt, ui, ui_adapted, ui_adapted_panels, ui_back, ui_progress, ui_tokens};
 mod input;
 use input::{controls, gamepad, import_button, keybinds};
+mod sound;
+use sound::{audio, sound_mix};
 use crate::gfx::*;
 type WindowConf = ume_shell::Config;
 fn conf() -> WindowConf {

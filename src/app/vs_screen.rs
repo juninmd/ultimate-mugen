@@ -5,8 +5,10 @@ impl App {
         let Screen::Vs { t, step } = &mut self.screen else {
             return;
         };
+        let before = *t;
         *t += dt;
         let (t, step_v) = (*t, *step);
+        self.play_vs_impact(before, t);
         // work for the step labelled on the previous frame (that frame is still on screen while we block)
         let mut step_now = step_v;
         let total = self.load_total();

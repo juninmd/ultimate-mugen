@@ -237,21 +237,7 @@ impl Hud {
                     };
                     let ac = p(acx, py0 + 11.5);
                     if show_face {
-                        portrait(
-                            g,
-                            f,
-                            ac,
-                            10.0 * s,
-                            side,
-                            s,
-                            if low {
-                                hex("#ff4d4d")
-                            } else if human.contains(&f.id) {
-                                hex("#ffcc33")
-                            } else {
-                                Color::new(1.0, 1.0, 1.0, 0.85)
-                            },
-                        );
+                        portrait(g, f, ac, 13.0 * s, side);
                     }
                     if let Some((tag, tc)) = side_tag(f.id, side, human, cpu) {
                         let (tw, th) = (13.0, 5.0);
@@ -480,22 +466,7 @@ impl Hud {
                 };
                 let c = p(tx + TILE_W / 2.0, strip_y + 2.0 + TILE_W / 2.0);
                 let ratio = (f.life / f.life_max).clamp(0.0, 1.0);
-                let mine = human.contains(&f.id);
-                portrait(
-                    g,
-                    f,
-                    c,
-                    TILE_W / 2.0 * s,
-                    side,
-                    s,
-                    if mine {
-                        hex("#ffcc33")
-                    } else if f.alive {
-                        Color::new(1.0, 1.0, 1.0, 0.7)
-                    } else {
-                        Color::new(1.0, 1.0, 1.0, 0.22)
-                    },
-                );
+                portrait(g, f, c, TILE_W / 2.0 * s, side);
                 if !f.alive {
                     poly::circle(c, TILE_W / 2.0 * s, Color::new(0.0, 0.0, 0.05, 0.62));
                     let r = TILE_W * 0.26 * s;
@@ -1205,8 +1176,7 @@ fn glass(
 }
 
 /// Round avatar on a soft character-coloured glow: head crop of the idle sprite (M.U.G.E.N.: the 9000,x portrait) with a transparent background.
-fn portrait(g: &mut Gfx, f: &Fighter, pc: Vec2, half: f32, side: usize, s: f32, frame: Color) {
-    let col = Color::from_rgba(f.def.color[0], f.def.color[1], f.def.color[2], 255);
+fn portrait(g: &mut Gfx, f: &Fighter, pc: Vec2, half: f32, side: usize) {
     if let Some((sp, img, full)) = crate::model3d::hud_portrait(&f.def).or_else(|| f.def.portrait_pick()) {
         let tex = g.texture(&img, sp.scale >= 0.99);
         let (iw, ih) = (img.w as f32, img.h as f32);
@@ -1229,6 +1199,5 @@ fn portrait(g: &mut Gfx, f: &Fighter, pc: Vec2, half: f32, side: usize, s: f32, 
             },
         );
     }
-    let _ = (s, col); life_art::draw_portrait_frame(pc, half, frame);
 }
 

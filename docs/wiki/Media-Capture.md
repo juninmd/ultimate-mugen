@@ -6,8 +6,8 @@ Screenshots and GIFs for the README come from the real web build running in head
 
 1. `rustup target add wasm32-unknown-unknown` and `cargo install wasm-bindgen-cli --locked --version <Cargo.lock version>`.
 2. `./scripts/build-web.sh` writes `web/dist`.
-3. `node scripts/web-smoke.js web/dist` must pass before any capture.
-4. `CAPTURE_OUT=<dir> node scripts/web-capture.js <plan.json>` plays a key plan and saves the results.
+3. `node scripts/web/smoke.js web/dist` must pass before any capture.
+4. `CAPTURE_OUT=<dir> node scripts/web/capture.js <plan.json>` plays a key plan and saves the results.
 
 ## Plan file
 

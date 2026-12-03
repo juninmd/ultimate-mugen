@@ -113,6 +113,7 @@ impl App {
             self.screen = Screen::Title;
         }
         if let Some(i) = chosen {
+            super::menu_return::remember(i);
             let mode = [Mode::Story, Mode::Arcade, Mode::Survival, Mode::Cpu, Mode::Training];
             match i {
                 0 if !self.story_enabled() => {

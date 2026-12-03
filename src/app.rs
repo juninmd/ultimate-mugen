@@ -44,6 +44,7 @@ mod select_palette; mod select_stats; mod select_search; mod select_mode; mod se
 mod versus; mod versus_compare; mod vs_epic; mod vs_emblem;
 mod menu_view; mod menu_icons;
 mod menu_focus;
+mod menu_return;
 mod first_fight_hint;
 mod screen_fade;
 mod mode;
@@ -1573,7 +1574,7 @@ impl App {
                 picking = 0;
                 picked = [None, None];
             } else {
-                self.screen = Screen::Menu { cur: 0 };
+                self.screen = Screen::Menu { cur: menu_return::slot() };
                 return;
             }
         }
@@ -2142,7 +2143,7 @@ impl App {
     fn abort_load(&mut self, e: String) {
         self.msg = e;
         self.pending = Pending::default();
-        self.screen = Screen::Menu { cur: 0 };
+        self.screen = Screen::Menu { cur: menu_return::slot() };
     }
 
     fn mugen_screen(&mut self) {

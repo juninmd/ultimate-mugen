@@ -89,7 +89,7 @@ textura muito menor. Os achados de atlas saem da soma dos pixels de todos os spr
 comparada com o atlas 2048 usado pelo build wasm (4,2 M pixels). Para reproduzir uma importação de verdade:
 
 ```bash
-node scripts/web-mugen-smoke.js web/dist mugen/incoming/meu-char.zip
+node scripts/web/mugen-smoke.js web/dist mugen/incoming/meu-char.zip
 ```
 
 Ele importa o pacote pelo input de arquivo real, entra direto numa luta com o personagem importado e falha com

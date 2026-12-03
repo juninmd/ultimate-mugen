@@ -85,7 +85,7 @@ Cada PR aberta no Ultimate MUGEN deve seguir a estrutura de evidências:
 
 ## 5. Checklist de Verificação antes de Submeter
 - [ ] O bundle web está atualizado (`./scripts/build-web.sh`).
-- [ ] O teste smoke web passou (`node scripts/web-smoke.js web/dist`).
+- [ ] O teste smoke web passou (`node scripts/web/smoke.js web/dist`).
 - [ ] As capturas PNG possuem dimensão 1280x720 e não exibem tela preta.
 - [ ] O GIF animado pesa menos de 6 MB e exibe movimentação real com HUD visível.
 - [ ] As mídias estão commitadas na branch sob `docs/evidence/<topic>/`.

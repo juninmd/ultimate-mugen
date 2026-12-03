@@ -7,4 +7,4 @@ The first-round intro and every round-win pose run a short camera shot made of b
 - Values are clamped, so a bad file cannot break the view. `enabled = false` turns every shot off.
 - Fighters without a 3D model get the same zoom and pan on their sprites; 3D fighters also orbit.
 - The intro shot ends when the existing intro skip fires; Reduce motion disables zoom, pan, shake and orbit.
-- Smoke: `node scripts/web-cinematic-smoke.js web/dist` (needs `bash scripts/build-web.sh`).
+- Smoke: `node scripts/web/cinematic-smoke.js web/dist` (needs `bash scripts/build-web.sh`).

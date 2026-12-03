@@ -1,0 +1,272 @@
+{
+  "defaultTimeoutMs": 1500000,
+  "excluded": {
+    "web-remote-smoke": "needs network access to GitHub",
+    "web-import-probe": "needs a pack path argument, latency probe",
+    "web-airport-smoke": "manual evidence run for the 3D airport stage, prints frame timing and screenshots",
+    "web-ichigo3d-smoke": "manual evidence run for Ichigo 3D moves, records video and marks for the PR GIFs",
+    "web-cinematic-smoke": "manual evidence run for the intro and victory cameras, records video for the PR GIFs",
+    "web-frame-probe": "manual profiling tool, not a pass/fail check",
+    "web-story-playthrough": "long manual playthrough, not part of the PR gate",
+    "web-tour": "manual visual tour of title, menu, select, VS, fight and pause; run again with TOUR_MOBILE=1 for a phone"
+  },
+  "scenarios": [
+    {
+      "name": "web-flow",
+      "shard": "ui",
+      "script": "smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
+      "name": "market-portraits",
+      "shard": "ui",
+      "script": "market-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
+      "name": "arcade-click",
+      "shard": "ui",
+      "script": "arcade-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
+      "name": "results-touch",
+      "shard": "ui",
+      "script": "results-touch-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
+      "name": "arcade-route-stage",
+      "shard": "ui",
+      "script": "route-stage-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
+      "name": "arcade-route-storyboard",
+      "shard": "ui",
+      "script": "route-storyboard-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
+      "name": "story",
+      "shard": "ui",
+      "script": "story-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
+      "name": "story-checkpoint",
+      "shard": "ui",
+      "script": "story-checkpoint-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
+      "name": "epilogue",
+      "shard": "ui",
+      "script": "epilogue-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
+      "name": "story-studio",
+      "shard": "ui",
+      "script": "studio-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
+      "name": "defeat-tip",
+      "shard": "ui",
+      "script": "defeat-tip-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
+      "name": "prefight",
+      "shard": "ui",
+      "script": "prefight-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
+      "name": "helper",
+      "shard": "ui",
+      "script": "helper-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
+      "name": "team-7v7",
+      "shard": "ui",
+      "script": "team-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
+      "name": "team-7v7-touch",
+      "shard": "mobile",
+      "script": "team-smoke.js",
+      "args": [
+        "{dist}"
+      ],
+      "env": {
+        "TEAM_MOBILE": "1"
+      }
+    },
+    {
+      "name": "vpad-landscape",
+      "shard": "mobile",
+      "script": "vpad-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
+      "name": "vpad-portrait",
+      "shard": "mobile",
+      "script": "vpad-smoke.js",
+      "args": [
+        "{dist}"
+      ],
+      "env": {
+        "VPAD_DEVICE": "Pixel 7"
+      }
+    },
+    {
+      "name": "vpad-iphone",
+      "shard": "mobile",
+      "script": "vpad-smoke.js",
+      "args": [
+        "{dist}"
+      ],
+      "env": {
+        "VPAD_DEVICE": "iPhone 13 landscape"
+      }
+    },
+    {
+      "name": "engine-smoke-mobile",
+      "shard": "mobile",
+      "script": "smoke-web.js",
+      "args": [
+        "{dist}",
+        "{out}"
+      ],
+      "env": {
+        "SMOKE_MOBILE": "1"
+      }
+    },
+    {
+      "name": "engine-smoke",
+      "shard": "engine",
+      "script": "smoke-web.js",
+      "args": [
+        "{dist}",
+        "{out}"
+      ]
+    },
+    {
+      "name": "match-1",
+      "shard": "match-1",
+      "script": "match-smoke.js",
+      "args": [
+        "{dist}"
+      ],
+      "env": {
+        "MATCH_SMOKE_SHARD": "1/2"
+      }
+    },
+    {
+      "name": "match-2",
+      "shard": "match-2",
+      "script": "match-smoke.js",
+      "args": [
+        "{dist}"
+      ],
+      "env": {
+        "MATCH_SMOKE_SHARD": "2/2"
+      }
+    },
+    {
+      "name": "mugen-import",
+      "shard": "loading",
+      "script": "mugen-smoke.js",
+      "args": [
+        "{dist}",
+        "assets/mugen/elecbyte.zip"
+      ],
+      "env": {
+        "MUGEN_SMOKE_CHAR": "kfm"
+      }
+    },
+    {
+      "name": "native-awakening",
+      "shard": "loading",
+      "script": "awakening-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
+      "name": "power-arena",
+      "shard": "loading",
+      "script": "power-arena-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
+      "name": "arena-swarm",
+      "shard": "loading",
+      "script": "arena-swarm-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
+      "name": "audio-unlock",
+      "shard": "loading",
+      "script": "audio-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
+      "name": "fatal-trap",
+      "shard": "loading",
+      "script": "fatal-smoke.js",
+      "args": [
+        "{dist}"
+      ],
+      "expectFatal": true
+    },
+    {
+      "name": "preflight-mobile",
+      "shard": "mobile",
+      "script": "preflight-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    }
+  ]
+}

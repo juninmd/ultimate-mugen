@@ -261,14 +261,14 @@ impl App {
                     self.replaying = None;
                     self.session = None;
                     self.survival = None;
-                    self.screen = Screen::Menu { cur: 0 };
+                    self.screen = Screen::Menu { cur: crate::app::menu_return::slot() };
                 }
             }
             return;
         }
         if self.c.pressed(nav::BACK) || is_key_pressed(KeyCode::Escape) {
             self.survival = None;
-            self.screen = Screen::Menu { cur: 0 };
+            self.screen = Screen::Menu { cur: crate::app::menu_return::slot() };
             return;
         }
         self.screen = Screen::SurvivalOver { score, rounds };

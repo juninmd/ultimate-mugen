@@ -29,7 +29,7 @@ No Linux instale antes `libudev-dev libasound2-dev libx11-dev libxi-dev libgl1-m
 | Fronteiras entre crates | `node scripts/crate-boundaries.mjs` |
 | Testes dos scripts | `node --test scripts/*.test.mjs` |
 | Livro da wiki | `./scripts/build-wiki.sh` (precisa de `mdbook`) |
-| Smoke no navegador | `./scripts/build-web.sh` e depois `node scripts/web-smoke.js web/dist` (Playwright) |
+| Smoke no navegador | `./scripts/build-web.sh` e depois `node scripts/web/smoke.js web/dist` (Playwright) |
 
 Não rode `cargo fmt --all`: a árvore não está formatada e o comando reescreve arquivos sem relação. Formate só arquivos novos com `rustfmt --edition 2021 <arquivo>`.
 

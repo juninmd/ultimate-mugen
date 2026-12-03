@@ -204,7 +204,7 @@ impl App {
                     self.replaying = None;
                     self.session = None;
                     self.team = None;
-                    self.screen = Screen::Menu { cur: 0 };
+                    self.screen = Screen::Menu { cur: menu_return::slot() };
                 }
             }
         }

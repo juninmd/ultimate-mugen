@@ -17,4 +17,4 @@ Abra o jogo com `?debug=1`. Uma caixa no canto superior esquerdo mostra se o con
 
 ## Testes
 
-`node scripts/web-vpad-smoke.js web/dist` roda a build web real no Chromium com multitoque real (`Input.dispatchTouchEvent`): confere o controle visível e sem obstrução em cada tela, navega menu, seleção e cenários só pelo toque, anda, pula, ataca segurando o analógico, segura três dedos ao mesmo tempo, solta um dedo sem perder o analógico, pausa e volta. `VPAD_DEVICE` escolhe o aparelho (padrão `Pixel 7 landscape`; a CI também roda `Pixel 7` em retrato e `iPhone 13 landscape`). `VPAD_SHOTS=<pasta>` salva prints.
+`node scripts/web/vpad-smoke.js web/dist` roda a build web real no Chromium com multitoque real (`Input.dispatchTouchEvent`): confere o controle visível e sem obstrução em cada tela, navega menu, seleção e cenários só pelo toque, anda, pula, ataca segurando o analógico, segura três dedos ao mesmo tempo, solta um dedo sem perder o analógico, pausa e volta. `VPAD_DEVICE` escolhe o aparelho (padrão `Pixel 7 landscape`; a CI também roda `Pixel 7` em retrato e `iPhone 13 landscape`). `VPAD_SHOTS=<pasta>` salva prints.

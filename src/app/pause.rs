@@ -115,7 +115,7 @@ impl App {
                 self.audio.stop_music();
                 self.session = None;
                 self.team = None;
-                self.screen = Screen::Menu { cur: 0 };
+                self.screen = Screen::Menu { cur: menu_return::slot() };
             }
         }
     }

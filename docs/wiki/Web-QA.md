@@ -4,7 +4,7 @@ Every pull request plays the real wasm build in headless Chromium, in parallel s
 
 ## What runs
 
-`scripts/web-qa.json` lists the scenarios; `scripts/web-qa.js` runs one shard of them. CI job `web-qa` (matrix of 8 `part`s, `fail-fast: false`, `--jobs 2`). Scenarios are spread over the parts by the durations in `scripts/web-qa-weights.json` (60 s when a scenario is not listed), so a new scenario needs no CI edit. `--shard <name>` still selects one group of the table below:
+`scripts/web/qa.json` lists the scenarios; `scripts/web/qa.js` runs one shard of them. CI job `web-qa` (matrix of 8 `part`s, `fail-fast: false`, `--jobs 2`). Scenarios are spread over the parts by the durations in `scripts/web/qa-weights.json` (60 s when a scenario is not listed), so a new scenario needs no CI edit. `--shard <name>` still selects one group of the table below:
 
 | Shard | Scenarios |
 |---|---|
@@ -16,7 +16,7 @@ Every pull request plays the real wasm build in headless Chromium, in parallel s
 
 ## The guard
 
-Every scenario runs with `scripts/web-guard.js` preloaded. It watches every page and fails the run, even when the script itself forgot to, on:
+Every scenario runs with `scripts/web/guard.js` preloaded. It watches every page and fails the run, even when the script itself forgot to, on:
 
 - `panicked`, `PanicHookInfo`, `unreachable executed` or `renderbufferStorageMultisample` in the console;
 - `gpu error:` (the wgpu error handler in `ume-shell`);
@@ -33,19 +33,19 @@ Each shard uploads `web-qa-<shard>` (always, kept 7 days): `summary.md`, `summar
 ```
 ./scripts/build-web.sh
 npm install --no-save playwright@1.56.1 && npx playwright install chromium
-node scripts/web-qa.js --dist web/dist --out web-qa-report --shard ui
-node scripts/web-qa.js --only fatal-trap,engine-smoke --jobs 2
+node scripts/web/qa.js --dist web/dist --out web-qa-report --shard ui
+node scripts/web/qa.js --only fatal-trap,engine-smoke --jobs 2
 ```
 
 Software GL is slow: keep `--jobs` at 1 or 2 locally. For a one-off page add `?debug=1` and read the console.
 
 ## Adding a scenario
 
-1. Write `scripts/web-<name>-smoke.js` that takes the dist folder as its first argument and exits non-zero on failure.
-2. Add it to `scripts/web-qa.json` with a shard, or list it under `excluded` with the reason (network, manual tool).
+1. Write `scripts/web/<name>-smoke.js` that takes the dist folder as its first argument and exits non-zero on failure.
+2. Add it to `scripts/web/qa.json` with a shard, or list it under `excluded` with the reason (network, manual tool).
 
-`scripts/web-qa.test.mjs` fails when a `web-*-smoke.js` is neither covered nor excluded, or when the `part` matrix in `ci.yml` does not cover every scenario exactly once.
+`scripts/web/qa.test.mjs` fails when a `web-*-smoke.js` is neither covered nor excluded, or when the `part` matrix in `ci.yml` does not cover every scenario exactly once.
 
 ## Visual tour
 
-`node scripts/web-tour.js web/dist <out>` walks title, menu, every utility screen, select, stages, VS, fight and pause with real keys and saves a numbered screenshot per step (`TOUR_MOBILE=1` uses a phone in landscape, `TOUR_LANG=pt-BR` sets the browser locale). It fails on panics, navigation or browser errors, or a fight that never starts; the screenshots are for review and PR evidence.
+`node scripts/web/tour.js web/dist <out>` walks title, menu, every utility screen, select, stages, VS, fight and pause with real keys and saves a numbered screenshot per step (`TOUR_MOBILE=1` uses a phone in landscape, `TOUR_LANG=pt-BR` sets the browser locale). It fails on panics, navigation or browser errors, or a fight that never starts; the screenshots are for review and PR evidence.

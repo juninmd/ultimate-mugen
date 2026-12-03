@@ -26,7 +26,7 @@ Look up a task in the context table, open only that path, and read the wiki page
 | Audio | `src/sound/` (`audio`, `sound_mix`) | symphonia decode, `quad-snd` playback; `crate::audio` re-exported in `main.rs` |
 | i18n | `src/i18n.rs`, `src/i18n/`, `assets/i18n/` | EN/PT/ES catalogs |
 | QA tours | `src/qa/` (`shots`, `smoke`, `e2e`, `moves_tour`, `mugen_tour`, `perf_tour`, `pixel_tour`, `stage_tour`), `src/scan_report.rs` | Screenshot tours, in-engine smoke, web test hooks; `crate::shots` etc. re-exported in `main.rs` |
-| Web | `web/`, `scripts/build-web.sh`, `scripts/smoke-web.js` | wasm shell, JS glue |
+| Web | `web/`, `scripts/build-web.sh`, `scripts/web/smoke-web.js` | wasm shell, JS glue |
 | Docs | `docs/wiki/` (+ `pt-BR/`), `docs/schema/` | Wiki (mdBook, `scripts/wiki-book.mjs`), UMF schema |
 | Skills | `.agents/skills/` | Character/stage creators, MUGEN dissector. One copy only |
 
@@ -34,7 +34,7 @@ Quick lookups (full table in Agent-Reference): trigger `crates/engine/src/trigge
 
 ## Hard rules
 - No comments in code: names explain intent; explanations go to `docs/wiki/`. Code, commits, issues, docs in English; Portuguese in `*.pt-BR.md` and `docs/wiki/pt-BR/`. Update the wiki when a format, controller, trigger, flag or layout changes.
-- Never break `wasm32`: it is fragile. Every change touching gameplay, rendering, loading, input or the web build gets a headless Chromium (Playwright) smoke test: `scripts/build-web.sh`, serve `web/dist`, hold keys 100 ms or more, inspect screenshots. In-engine: `--smoke <dir>`, `node scripts/smoke-web.js`.
+- Never break `wasm32`: it is fragile. Every change touching gameplay, rendering, loading, input or the web build gets a headless Chromium (Playwright) smoke test: `scripts/build-web.sh`, serve `web/dist`, hold keys 100 ms or more, inspect screenshots. In-engine: `--smoke <dir>`, `node scripts/web/smoke-web.js`.
 - Performance: no allocation in `Match::tick` (`cargo test -p ume-engine --release --test it tick_alloc::`); no clocks, threads or `rand` in `crates/engine`; never parallelize `Match::tick`; new draw paths go through the atlas budget; keep the 8-worker cap and the `wasm32` single-thread path. Measure with `tick_bench`, `mugen_load_bench`, F3 overlay, `UME_TRACE=1`, `?perf=1`.
 - Files: hard ceiling 250 lines (`node scripts/file-size.mjs`). Grandfathered files in `scripts/file-size-baseline.json` may not grow: put new logic in a new file and wire it with one line. Remove a baseline entry by hand when a file drops under 250; never `--update` blindly, never raise a number. One responsibility per file; `mod.rs` is a facade; no `utils.rs`, `helpers.rs`, `misc.rs`, `common.rs`, `manager.rs`.
 - Moves and splits change no behavior: keep the old path working with a re-export, one concern per PR. After a move run `cargo check --workspace --examples` and the whole `cargo test --release` (CI skips both; tests and examples read `src/` paths), then the browser smoke.

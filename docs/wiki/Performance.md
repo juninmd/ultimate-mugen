@@ -110,7 +110,7 @@ Rotating the whole native roster also shows the atlas cycling: four fighters lea
 | Lazy Power Arena backdrop | `src/power_arena_backdrop.rs`, `src/screen_art_fetch.rs` | On wasm the 1.8 MB `power_arena.png` is no longer embedded; it is fetched when the arena setup opens (or on first draw). The wasm shrank 22.9 MB to 21.1 MB (13.3 MB to 11.6 MB gzipped). Native keeps `include_bytes!` |
 | Recolor and trim loops | `native::recolor`, `native::pixel_fit` | Palette recolor uses a direct-mapped color cache and a per-row hair window instead of a `HashMap` and a per-pixel region test; sprite trimming scans rows instead of columns. Same pixels (covered by reference tests); main-thread work from boot to fight in the profile probe went from 5.0 s to 4.0 s |
 
-Probe: `NODE_PATH=$(npm root -g) node scripts/web-profile.js Enter Enter Enter` (headless Chromium, needs `./scripts/build-web.sh` first).
+Probe: `NODE_PATH=$(npm root -g) node scripts/web/profile.js Enter Enter Enter` (headless Chromium, needs `./scripts/build-web.sh` first).
 
 ## Browser stage loading
 
@@ -120,7 +120,7 @@ The native build keeps full images embedded, decoding each stage separately on f
 
 `scripts/build-web.sh` copies the external PNGs and `assets.js` into `web/dist/`. Deploy the entire directory, including `assets/stages/`. Offline play requires the selected stage to have been downloaded previously. When replacing stage art, regenerate its thumbnail under `assets/stages/thumbs/` as a 240×135 RGB PNG with `python scripts/generate-stage-thumbnails.py` (Pillow required).
 
-Run `node scripts/web-smoke.js web/dist` after the web build (requires Playwright and Chromium). It rejects full stage downloads before confirmation and requires exactly one during the first match. This checks transfer scope, not a latency percentile or FPS improvement.
+Run `node scripts/web/smoke.js web/dist` after the web build (requires Playwright and Chromium). It rejects full stage downloads before confirmation and requires exactly one during the first match. This checks transfer scope, not a latency percentile or FPS improvement.
 
 ## Main-thread loading budget
 
@@ -442,7 +442,7 @@ etain_mut.
   - `fighter::change_anim`: Added `Arc::ptr_eq` guard avoiding reference count bumps when `from` is already the active `anim_def`.
   - `fighter::change_anim_own`: Switched to direct immutable reference borrowing of `self.def` without cloning the `Arc<CharDef>` atomic counter.
 
-- **Web select screen** (`scripts/web-frame-probe.js`, `scripts/web-profile.js`):
+- **Web select screen** (`scripts/web/frame-probe.js`, `scripts/web/profile.js`):
   - Native roster tiles draw `portrait.png` through `CharEntry::tile_portrait` (one small PNG decode, cached per pack revision) instead of compiling an idle+win preview per tile; the full preview is only built for the focused or picked fighter.
   - Previews wait until the fighter's sprite pack has arrived (`CharEntry::tile_art_ready`), so no placeholder art is drawn while the pack downloads.
   - On `wasm32` a fighter whose pack is missing previews only the first frame of each menu animation, and the automatic art resolution is capped at 3.0 (the effect rasterizer is single-threaded there).

@@ -53,6 +53,9 @@ impl App {
                 step - 4.0,
             );
             if self.hover_rect(x, y, w, h) && (mouse_delta_position().length() > 0.0) {
+                if cur_v != i {
+                    self.audio.sfx("select");
+                }
                 cur_v = i;
             }
             if self.clicked_rect(x, y, w, h) {
@@ -106,6 +109,7 @@ impl App {
         self.menu_info(cur_v, accent);
         self.screen = Screen::Menu { cur: cur_v };
         if self.c.pressed(nav::BACK) {
+            self.audio.sfx("back");
             self.screen = Screen::Title;
         }
         if let Some(i) = chosen {

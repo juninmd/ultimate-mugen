@@ -44,6 +44,7 @@ mod select_palette; mod select_stats; mod select_search; mod select_mode; mod se
 mod versus; mod versus_compare; mod vs_epic; mod vs_emblem;
 mod menu_view; mod menu_icons;
 mod menu_focus;
+mod screen_fade;
 mod mode;
 mod screen;
 mod team; pub(crate) mod arena_setup; mod arena_pick;
@@ -534,7 +535,7 @@ impl App {
             Screen::PlayerCard { .. } => self.player_card_screen(),
             Screen::Cutscene { .. } => self.cutscene(),
         }
-        self.back_chip_draw();
+        self.back_chip_draw(); self.screen_fade_tick(dt);
         crate::e2e::publish(self);
         if is_key_pressed(KeyCode::F11) {
             self.toggle_fullscreen();

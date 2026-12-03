@@ -14,7 +14,7 @@
     {
       "name": "web-flow",
       "shard": "ui",
-      "script": "web-smoke.js",
+      "script": "smoke.js",
       "args": [
         "{dist}"
       ]
@@ -22,7 +22,7 @@
     {
       "name": "market-portraits",
       "shard": "ui",
-      "script": "web-market-smoke.js",
+      "script": "market-smoke.js",
       "args": [
         "{dist}"
       ]
@@ -30,7 +30,7 @@
     {
       "name": "arcade-click",
       "shard": "ui",
-      "script": "web-arcade-smoke.js",
+      "script": "arcade-smoke.js",
       "args": [
         "{dist}"
       ]
@@ -38,7 +38,7 @@
     {
       "name": "results-touch",
       "shard": "ui",
-      "script": "web-results-touch-smoke.js",
+      "script": "results-touch-smoke.js",
       "args": [
         "{dist}"
       ]
@@ -46,7 +46,7 @@
     {
       "name": "arcade-route-stage",
       "shard": "ui",
-      "script": "web-route-stage-smoke.js",
+      "script": "route-stage-smoke.js",
       "args": [
         "{dist}"
       ]
@@ -54,7 +54,7 @@
     {
       "name": "arcade-route-storyboard",
       "shard": "ui",
-      "script": "web-route-storyboard-smoke.js",
+      "script": "route-storyboard-smoke.js",
       "args": [
         "{dist}"
       ]
@@ -62,7 +62,7 @@
     {
       "name": "story",
       "shard": "ui",
-      "script": "web-story-smoke.js",
+      "script": "story-smoke.js",
       "args": [
         "{dist}"
       ]
@@ -70,7 +70,7 @@
     {
       "name": "story-checkpoint",
       "shard": "ui",
-      "script": "web-story-checkpoint-smoke.js",
+      "script": "story-checkpoint-smoke.js",
       "args": [
         "{dist}"
       ]
@@ -78,7 +78,7 @@
     {
       "name": "epilogue",
       "shard": "ui",
-      "script": "web-epilogue-smoke.js",
+      "script": "epilogue-smoke.js",
       "args": [
         "{dist}"
       ]
@@ -86,7 +86,7 @@
     {
       "name": "story-studio",
       "shard": "ui",
-      "script": "web-studio-smoke.js",
+      "script": "studio-smoke.js",
       "args": [
         "{dist}"
       ]
@@ -94,7 +94,7 @@
     {
       "name": "defeat-tip",
       "shard": "ui",
-      "script": "web-defeat-tip-smoke.js",
+      "script": "defeat-tip-smoke.js",
       "args": [
         "{dist}"
       ]
@@ -102,7 +102,7 @@
     {
       "name": "prefight",
       "shard": "ui",
-      "script": "web-prefight-smoke.js",
+      "script": "prefight-smoke.js",
       "args": [
         "{dist}"
       ]
@@ -110,7 +110,7 @@
     {
       "name": "helper",
       "shard": "ui",
-      "script": "web-helper-smoke.js",
+      "script": "helper-smoke.js",
       "args": [
         "{dist}"
       ]
@@ -118,7 +118,7 @@
     {
       "name": "team-7v7",
       "shard": "ui",
-      "script": "web-team-smoke.js",
+      "script": "team-smoke.js",
       "args": [
         "{dist}"
       ]
@@ -126,7 +126,7 @@
     {
       "name": "team-7v7-touch",
       "shard": "mobile",
-      "script": "web-team-smoke.js",
+      "script": "team-smoke.js",
       "args": [
         "{dist}"
       ],
@@ -137,7 +137,7 @@
     {
       "name": "vpad-landscape",
       "shard": "mobile",
-      "script": "web-vpad-smoke.js",
+      "script": "vpad-smoke.js",
       "args": [
         "{dist}"
       ]
@@ -145,7 +145,7 @@
     {
       "name": "vpad-portrait",
       "shard": "mobile",
-      "script": "web-vpad-smoke.js",
+      "script": "vpad-smoke.js",
       "args": [
         "{dist}"
       ],
@@ -156,7 +156,7 @@
     {
       "name": "vpad-iphone",
       "shard": "mobile",
-      "script": "web-vpad-smoke.js",
+      "script": "vpad-smoke.js",
       "args": [
         "{dist}"
       ],
@@ -188,7 +188,7 @@
     {
       "name": "match-1",
       "shard": "match-1",
-      "script": "web-match-smoke.js",
+      "script": "match-smoke.js",
       "args": [
         "{dist}"
       ],
@@ -199,7 +199,7 @@
     {
       "name": "match-2",
       "shard": "match-2",
-      "script": "web-match-smoke.js",
+      "script": "match-smoke.js",
       "args": [
         "{dist}"
       ],
@@ -210,7 +210,7 @@
     {
       "name": "mugen-import",
       "shard": "loading",
-      "script": "web-mugen-smoke.js",
+      "script": "mugen-smoke.js",
       "args": [
         "{dist}",
         "assets/mugen/elecbyte.zip"
@@ -222,7 +222,7 @@
     {
       "name": "native-awakening",
       "shard": "loading",
-      "script": "web-awakening-smoke.js",
+      "script": "awakening-smoke.js",
       "args": [
         "{dist}"
       ]
@@ -230,7 +230,7 @@
     {
       "name": "power-arena",
       "shard": "loading",
-      "script": "web-power-arena-smoke.js",
+      "script": "power-arena-smoke.js",
       "args": [
         "{dist}"
       ]
@@ -238,7 +238,7 @@
     {
       "name": "arena-swarm",
       "shard": "loading",
-      "script": "web-arena-swarm-smoke.js",
+      "script": "arena-swarm-smoke.js",
       "args": [
         "{dist}"
       ]
@@ -246,7 +246,7 @@
     {
       "name": "audio-unlock",
       "shard": "loading",
-      "script": "web-audio-smoke.js",
+      "script": "audio-smoke.js",
       "args": [
         "{dist}"
       ]
@@ -254,7 +254,7 @@
     {
       "name": "fatal-trap",
       "shard": "loading",
-      "script": "web-fatal-smoke.js",
+      "script": "fatal-smoke.js",
       "args": [
         "{dist}"
       ],
@@ -263,7 +263,7 @@
     {
       "name": "preflight-mobile",
       "shard": "mobile",
-      "script": "web-preflight-smoke.js",
+      "script": "preflight-smoke.js",
       "args": [
         "{dist}"
       ]

@@ -1,9 +1,9 @@
 // Web M.U.G.E.N import homologation: boots the wasm build, imports real character packs through the same file input the
 // player uses, then deep-links into a fight with the imported fighter and checks that the match runs (ticks advance, no
-// panic, frames keep coming, memory bounded).  Usage: node scripts/web-mugen-smoke.js [web/dist] [zip...]
+// panic, frames keep coming, memory bounded).  Usage: node scripts/web/mugen-smoke.js [web/dist] [zip...]
 // (needs `playwright`; build first with ./scripts/build-web.sh).
 const fs = require('fs'), path = require('path');
-const { openMatch, wait } = require('./web-match-driver');
+const { openMatch, wait } = require('./match-driver');
 
 const dir = process.argv[2] || 'web/dist';
 const zips = process.argv.slice(3);

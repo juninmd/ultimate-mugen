@@ -1,9 +1,9 @@
 // Team size smoke: mode chip -> TEAM · PARALLEL, size chip up to the cap, pick the squad and reach a fight.
-// Usage: node scripts/web-team-smoke.js [web/dist]   (TEAM_MOBILE=1 taps in a phone viewport, cap 7 either way on the web build)
+// Usage: node scripts/web/team-smoke.js [web/dist]   (TEAM_MOBILE=1 taps in a phone viewport, cap 7 either way on the web build)
 const fs = require('fs'), path = require('path');
-const { staticServer } = require('./web-smoke-server');
+const { staticServer } = require('./smoke-server');
 const { chromium } = require('playwright');
-const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', 'web', 'dist'));
+const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 'web', 'dist'));
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.zip': 'application/zip' };
 const server = staticServer(dir, types);
 const mobile = !!process.env.TEAM_MOBILE;

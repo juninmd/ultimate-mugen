@@ -1,10 +1,10 @@
 // Marketplace smoke: adds a GitHub repository (API stubbed in the browser, no network needed), then checks that the
 // grid shows MUGEN and UMF packs, loads only the visible portraits lazily and draws the portrait pixels.
-// Usage: node scripts/web-market-smoke.js [web/dist]   (WEB_SMOKE_SHOTS=<dir> keeps the screenshots)
+// Usage: node scripts/web/market-smoke.js [web/dist]   (WEB_SMOKE_SHOTS=<dir> keeps the screenshots)
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
-const { staticServer } = require('./web-smoke-server');
+const { staticServer } = require('./smoke-server');
 const { chromium } = require('playwright');
-const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', 'web', 'dist'));
+const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 'web', 'dist'));
 const shotDir = process.env.WEB_SMOKE_SHOTS;
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 const PORTRAIT = [0, 200, 90];

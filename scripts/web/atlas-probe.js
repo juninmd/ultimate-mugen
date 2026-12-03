@@ -1,5 +1,5 @@
 const fs = require('fs'), path = require('path');
-const { openMatch, wait } = require('./web-match-driver');
+const { openMatch, wait } = require('./match-driver');
 const dir = process.argv[2] || 'web/dist';
 const out = process.argv[3] || 'atlas-probe';
 const seconds = Number(process.env.PROBE_SECONDS || 60);

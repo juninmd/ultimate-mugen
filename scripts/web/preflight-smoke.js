@@ -1,9 +1,9 @@
 // Mobile preflight smoke: a phone without WebAssembly or WebGL2 must get an explanatory message and a reload button, not a stuck loader.
-// Usage: node scripts/web-preflight-smoke.js [web/dist]   (build first with ./scripts/build-web.sh)
+// Usage: node scripts/web/preflight-smoke.js [web/dist]   (build first with ./scripts/build-web.sh)
 const path = require('path');
-const { staticServer } = require('./web-smoke-server');
+const { staticServer } = require('./smoke-server');
 const { chromium, devices } = require('playwright');
-const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', 'web', 'dist'));
+const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 'web', 'dist'));
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
 const cases = [
   { name: 'no-wasm', device: 'iPhone 13', stub: () => { delete window.WebAssembly; }, expect: /WebAssembly/ },

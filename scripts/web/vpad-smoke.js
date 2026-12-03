@@ -1,8 +1,8 @@
 const fs = require('fs'), path = require('path');
-const { staticServer } = require('./web-smoke-server');
+const { staticServer } = require('./smoke-server');
 const { chromium, devices } = require('playwright');
 
-const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', 'web', 'dist'));
+const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 'web', 'dist'));
 const deviceName = process.env.VPAD_DEVICE || 'Pixel 7 landscape';
 const shotDir = process.env.VPAD_SHOTS || process.env.WEB_SMOKE_SHOTS;
 const tag = deviceName.toLowerCase().replace(/[^a-z0-9]+/g, '-');

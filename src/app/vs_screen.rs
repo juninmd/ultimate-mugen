@@ -97,7 +97,7 @@ impl App {
 
     pub(super) async fn finish_fight(&mut self) {
         let Some(sess) = self.pending.sess.take() else {
-            self.screen = Screen::Menu { cur: 0 };
+            self.screen = Screen::Menu { cur: menu_return::slot() };
             return;
         };
         let music = sess.stage.music;

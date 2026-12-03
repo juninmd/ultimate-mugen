@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const source = fs.readFileSync(new URL('../web/gamepad.js', import.meta.url), 'utf8');
+const source = fs.readFileSync(new URL('../../web/gamepad.js', import.meta.url), 'utf8');
 
 class FakeMouseEvent {
   constructor(type, init = {}) {

@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { openMatch } = require('./web-match-driver');
+const { openMatch } = require('./match-driver');
 
 const dir = process.argv[2] || 'web/dist';
 const shotDir = process.env.WEB_SMOKE_SHOTS;

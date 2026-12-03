@@ -27,7 +27,7 @@ const runProbe = (body, strict) => {
   fs.writeFileSync(script, probe(body));
   const out = path.join(work, 'out');
   const env = { ...process.env, WEB_QA_OUT: out, WEB_QA_STRICT: strict ? '1' : '0', NODE_PATH: [process.env.NODE_PATH, path.join(dir, '..', 'node_modules')].filter(Boolean).join(path.delimiter) };
-  const result = spawnSync(process.execPath, ['--require', path.join(dir, 'web-guard.js'), script], { env, encoding: 'utf8', timeout: 60000 });
+  const result = spawnSync(process.execPath, ['--require', path.join(dir, 'guard.js'), script], { env, encoding: 'utf8', timeout: 60000 });
   return { result, out };
 };
 

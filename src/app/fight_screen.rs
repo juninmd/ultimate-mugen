@@ -7,7 +7,7 @@ impl App {
         }
         let replaying = self.replaying.is_some();
         let Some(s) = self.session.as_mut() else {
-            self.screen = Screen::Menu { cur: 0 };
+            self.screen = Screen::Menu { cur: menu_return::slot() };
             return;
         };
         if replaying && is_key_pressed(KeyCode::Escape) {

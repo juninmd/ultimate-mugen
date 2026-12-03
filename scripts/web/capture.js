@@ -1,7 +1,7 @@
 const fs = require('fs'), path = require('path');
-const { staticServer } = require('./web-smoke-server');
+const { staticServer } = require('./smoke-server');
 const { chromium } = require('playwright');
-const dir = path.resolve(process.env.WEB_DIST || path.join(__dirname, '..', 'web', 'dist'));
+const dir = path.resolve(process.env.WEB_DIST || path.join(__dirname, '..', '..', 'web', 'dist'));
 const out = path.resolve(process.env.CAPTURE_OUT || 'capture');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.zip': 'application/zip' };
 const plan = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));

@@ -1,9 +1,9 @@
 const fs = require('fs');
 const path = require('path');
-const { staticServer } = require('./web-smoke-server');
+const { staticServer } = require('./smoke-server');
 const { chromium } = require('playwright');
 
-const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', 'web', 'dist'));
+const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 'web', 'dist'));
 const shots = process.argv[3];
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json', '.zip': 'application/zip' };
 const server = staticServer(dir, types);

@@ -1,8 +1,8 @@
 // Web perf probe: serves web/dist, drives the menus in headless Chromium and prints main-thread self time + slow frames.
-// usage: NODE_PATH=$(npm root -g) node scripts/web-profile.js Enter Enter Enter
+// usage: NODE_PATH=$(npm root -g) node scripts/web/profile.js Enter Enter Enter
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
-const root = process.env.DIST || require('path').resolve(__dirname, '../web/dist');
+const root = process.env.DIST || require('path').resolve(__dirname, '../../web/dist');
 const types = {'.html':'text/html','.js':'text/javascript','.wasm':'application/wasm','.svg':'image/svg+xml','.webmanifest':'application/json'};
 const srv = http.createServer((q,r)=>{ let p = q.url.split('?')[0]; if(p==='/')p='/index.html'; const f=path.join(root,p); fs.readFile(f,(e,d)=>{ if(e){r.writeHead(404);r.end();return;} r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'}); r.end(d);});}).listen(8098);
 (async()=>{

@@ -13,7 +13,7 @@ function loader(fetch, expire = false) {
     setTimeout: fn => { timeout = fn; return 1; },
     clearTimeout: () => { cleared = true; },
   };
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../web/assets.js'), 'utf8'), scope);
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../web/assets.js'), 'utf8'), scope);
   const result = scope.window.ume_fetch_asset('assets/stages/dojo.png');
   if (expire) timeout();
   return { result, cleared: () => cleared };
@@ -55,7 +55,7 @@ test('streams the body and rearms the stall timer on every chunk', async () => {
     setTimeout: fn => { timers.push(fn); return timers.length - 1; },
     clearTimeout: id => cleared.add(id),
   };
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../web/assets.js'), 'utf8'), scope);
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../web/assets.js'), 'utf8'), scope);
   assert.deepEqual(Array.from(await scope.window.ume_fetch_asset('assets/chars/sprites/x.pack')), [1, 2, 3]);
   assert.equal(timers.length, 3);
   assert.deepEqual([...cleared].sort(), [0, 1, 2]);

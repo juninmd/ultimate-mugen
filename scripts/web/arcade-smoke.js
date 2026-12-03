@@ -1,10 +1,10 @@
 // Arcade click smoke: boots the web build, opens the menu, clicks "Arcade" with the mouse and checks that the game keeps
 // running (frames advance, no page error or panic, the screen changes). Regression guard for "clicking Arcade freezes".
-// Usage:  node scripts/web-arcade-smoke.js [web/dist]   (needs `playwright`; build first with ./scripts/build-web.sh)
+// Usage:  node scripts/web/arcade-smoke.js [web/dist]   (needs `playwright`; build first with ./scripts/build-web.sh)
 const fs = require('fs'), path = require('path'), os = require('os');
-const { staticServer } = require('./web-smoke-server');
+const { staticServer } = require('./smoke-server');
 const { chromium } = require('playwright');
-const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', 'web', 'dist'));
+const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 'web', 'dist'));
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.zip': 'application/zip' };
 const ARCADE_POINT = { x: 200, y: 216 };
 const server = staticServer(dir, types);

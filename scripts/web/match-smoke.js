@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { openMatch, wait } = require('./web-match-driver');
+const { openMatch, wait } = require('./match-driver');
 const dir = process.argv[2] || 'web/dist';
 const shotDir = process.env.WEB_SMOKE_SHOTS;
 const stallMs = Number(process.env.MATCH_SMOKE_STALL_MS || 20000);

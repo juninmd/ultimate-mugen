@@ -1,5 +1,5 @@
 const fs = require('fs'), path = require('path');
-const { staticServer } = require('./web-smoke-server');
+const { staticServer } = require('./smoke-server');
 const { chromium } = require('playwright');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.zip': 'application/zip', '.png': 'image/png' };
 const ignoredConsole = /favicon|sw\.js|GPU stall|GroupMarker|WebGL: INVALID_OPERATION: texSubImage|\[perf\]/;

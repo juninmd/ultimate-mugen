@@ -210,7 +210,7 @@ impl App {
         self.session = None;
         self.team = None;
         self.audio.stop_music();
-        self.screen = Screen::Menu { cur: 0 };
+        self.screen = Screen::Menu { cur: crate::app::menu_return::slot() };
     }
 
     pub(crate) fn story_show_intro(&mut self) {

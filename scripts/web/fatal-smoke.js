@@ -1,9 +1,9 @@
 // Fatal-error smoke: an uncaught wasm trap (panic, OOM abort) must show a message and a reload button, not a frozen canvas.
-// Usage: node scripts/web-fatal-smoke.js [web/dist]   (build first with ./scripts/build-web.sh)
+// Usage: node scripts/web/fatal-smoke.js [web/dist]   (build first with ./scripts/build-web.sh)
 const path = require('path');
-const { staticServer } = require('./web-smoke-server');
+const { staticServer } = require('./smoke-server');
 const { chromium } = require('playwright');
-const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', 'web', 'dist'));
+const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 'web', 'dist'));
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.zip': 'application/zip' };
 const server = staticServer(dir, types);
 (async () => {

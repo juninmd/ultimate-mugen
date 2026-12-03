@@ -1,10 +1,10 @@
 // Web smoke test: drives the real flow in headless Chromium (title → menu → select → stage → VS → fight) and fails on any
-// page error / Rust panic or a black screen.   Usage:  node scripts/web-smoke.js [web/dist]
+// page error / Rust panic or a black screen.   Usage:  node scripts/web/smoke.js [web/dist]
 // (needs `playwright`; build first with ./scripts/build-web.sh). Regression guard for "black screen after choosing fighters".
 const fs = require('fs'), path = require('path'), os = require('os');
-const { staticServer } = require('./web-smoke-server');
+const { staticServer } = require('./smoke-server');
 const { chromium } = require('playwright');
-const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', 'web', 'dist'));
+const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 'web', 'dist'));
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.zip': 'application/zip' };
 const server = staticServer(dir, types);
 (async () => {

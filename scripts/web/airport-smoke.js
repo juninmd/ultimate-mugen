@@ -1,4 +1,4 @@
-const { openMatch, wait } = require('./web-match-driver');
+const { openMatch, wait } = require('./match-driver');
 const dir = process.argv[2] || 'web/dist';
 const shotDir = process.env.WEB_SMOKE_SHOTS || 'airport-shots';
 const stage = process.env.AIRPORT_STAGE || '21';

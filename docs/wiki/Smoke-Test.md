@@ -7,8 +7,8 @@ One in-engine runner checks every main feature on every platform and leaves evid
 | Target | Command | Output |
 |---|---|---|
 | Desktop (Linux, macOS, Windows) | `ultimate-mugen --smoke <dir>` (Linux headless: `xvfb-run -a ultimate-mugen --smoke <dir> --res 1280x720`) | `<dir>/report.json`, `<dir>/report.md`, `<dir>/shots/*.png` |
-| Web | `node scripts/smoke-web.js web/dist <dir>` | same files |
-| Web mobile | `SMOKE_MOBILE=1 node scripts/smoke-web.js web/dist <dir>` (Pixel 7 viewport, touch) | same files |
+| Web | `node scripts/web/smoke-web.js web/dist <dir>` | same files |
+| Web mobile | `SMOKE_MOBILE=1 node scripts/web/smoke-web.js web/dist <dir>` (Pixel 7 viewport, touch) | same files |
 
 The process exits with 1 when any check fails. `UME_SMOKE_ONLY=boot,fight_1v1` (desktop env var, also honoured by the web driver) runs only those features; the web page accepts `?smoke=1&smoke_only=boot`. `UME_SMOKE_FRAME_BUDGET_MS` overrides the average frame budget (500 ms).
 

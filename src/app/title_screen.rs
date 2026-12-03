@@ -65,7 +65,7 @@ impl App {
                 || is_mouse_button_pressed(MouseButton::Left)
                 || !touches().is_empty() && touches()[0].phase == TouchPhase::Started)
         {
-            self.go(Screen::Menu { cur: 0 });
+            self.go(Screen::Menu { cur: menu_return::slot() });
         }
     }
 }

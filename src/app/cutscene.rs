@@ -224,7 +224,7 @@ impl App {
                 self.session = None;
                 self.team = None;
                 self.arcade = None;
-                Screen::Menu { cur: 0 }
+                Screen::Menu { cur: menu_return::slot() }
             }
         };
     }

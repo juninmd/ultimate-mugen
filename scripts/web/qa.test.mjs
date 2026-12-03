@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
-const lib = require('./web-qa-lib.js');
+const lib = require('./qa-lib.js');
 const dir = path.dirname(fileURLToPath(import.meta.url));
 const manifest = lib.loadManifest();
 
@@ -23,7 +23,7 @@ test('no web smoke script can be forgotten: it runs in a scenario or is excluded
   const scripts = fs.readdirSync(dir).filter(f => /^web-.*-smoke\.js$/.test(f)).map(f => f.replace(/\.js$/, ''));
   const covered = new Set(manifest.scenarios.map(s => s.script.replace(/\.js$/, '')));
   for (const name of scripts) {
-    assert.ok(covered.has(name) || manifest.excluded[name], `${name} is neither in web-qa.json scenarios nor excluded`);
+    assert.ok(covered.has(name) || manifest.excluded[name], `${name} is neither in qa.json scenarios nor excluded`);
   }
   for (const [name, reason] of Object.entries(manifest.excluded)) assert.ok(reason.length > 3, `${name} needs a reason`);
 });
@@ -37,8 +37,8 @@ test('partition balances by weight and is deterministic', () => {
 
 test('the browser flows named in the request stay covered', () => {
   const scripts = manifest.scenarios.map(s => s.script);
-  for (const needed of ['web-smoke.js', 'smoke-web.js', 'web-vpad-smoke.js', 'web-match-smoke.js', 'web-mugen-smoke.js', 'web-fatal-smoke.js', 'web-preflight-smoke.js']) {
-    assert.ok(scripts.includes(needed), `${needed} dropped from web-qa.json`);
+  for (const needed of ['smoke.js', 'smoke-web.js', 'vpad-smoke.js', 'match-smoke.js', 'mugen-smoke.js', 'fatal-smoke.js', 'preflight-smoke.js']) {
+    assert.ok(scripts.includes(needed), `${needed} dropped from qa.json`);
   }
   assert.ok(manifest.scenarios.some(s => s.env?.SMOKE_MOBILE === '1'), 'in-engine smoke no longer runs on a phone viewport');
 });

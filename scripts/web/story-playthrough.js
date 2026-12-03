@@ -1,7 +1,7 @@
 const fs = require('fs'), path = require('path');
-const { staticServer } = require('./web-smoke-server');
+const { staticServer } = require('./smoke-server');
 const { chromium } = require('playwright');
-const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', 'web', 'dist'));
+const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 'web', 'dist'));
 const out = path.resolve(process.env.STORY_OUT || 'story-playthrough');
 const god = process.env.STORY_GOD !== '0';
 const pickSteps = Number(process.env.STORY_PICK_STEPS || 0);

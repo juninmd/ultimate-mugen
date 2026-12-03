@@ -4,7 +4,7 @@ Todo pull request joga o build wasm de verdade no Chromium headless, em shards p
 
 ## O que roda
 
-`scripts/web-qa.json` lista os cenários; `scripts/web-qa.js` roda um shard deles. Job `web-qa` do CI (matriz, `fail-fast: false`):
+`scripts/web/qa.json` lista os cenários; `scripts/web/qa.js` roda um shard deles. Job `web-qa` do CI (matriz, `fail-fast: false`):
 
 | Shard | Cenários |
 |---|---|
@@ -16,7 +16,7 @@ Todo pull request joga o build wasm de verdade no Chromium headless, em shards p
 
 ## O guard
 
-Todo cenário roda com `scripts/web-guard.js` pré-carregado. Ele observa cada página e falha a execução, mesmo que o script esqueça, quando houver:
+Todo cenário roda com `scripts/web/guard.js` pré-carregado. Ele observa cada página e falha a execução, mesmo que o script esqueça, quando houver:
 
 - `panicked`, `PanicHookInfo`, `unreachable executed` ou `renderbufferStorageMultisample` no console;
 - `gpu error:` (handler de erros do wgpu em `ume-shell`);
@@ -33,19 +33,19 @@ Cada shard envia `web-qa-<shard>` (sempre, guardado 7 dias): `summary.md`, `summ
 ```
 ./scripts/build-web.sh
 npm install --no-save playwright@1.56.1 && npx playwright install chromium
-node scripts/web-qa.js --dist web/dist --out web-qa-report --shard ui
-node scripts/web-qa.js --only fatal-trap,engine-smoke --jobs 2
+node scripts/web/qa.js --dist web/dist --out web-qa-report --shard ui
+node scripts/web/qa.js --only fatal-trap,engine-smoke --jobs 2
 ```
 
 GL por software é lento: mantenha `--jobs` em 1 ou 2 localmente. Para uma página avulsa use `?debug=1` e leia o console.
 
 ## Adicionar um cenário
 
-1. Crie `scripts/web-<nome>-smoke.js` que receba a pasta dist como primeiro argumento e saia com código diferente de zero em falha.
-2. Inclua em `scripts/web-qa.json` com um shard, ou liste em `excluded` com o motivo (rede, ferramenta manual).
+1. Crie `scripts/web/<nome>-smoke.js` que receba a pasta dist como primeiro argumento e saia com código diferente de zero em falha.
+2. Inclua em `scripts/web/qa.json` com um shard, ou liste em `excluded` com o motivo (rede, ferramenta manual).
 
-`scripts/web-qa.test.mjs` falha quando um `web-*-smoke.js` não está coberto nem excluído, ou quando os shards do manifesto e do `ci.yml` divergem.
+`scripts/web/qa.test.mjs` falha quando um `web-*-smoke.js` não está coberto nem excluído, ou quando os shards do manifesto e do `ci.yml` divergem.
 
 ## Tour visual
 
-`node scripts/web-tour.js web/dist <saida>` percorre título, menu, todas as telas utilitárias, seleção, cenários, VS, luta e pausa com teclas reais e salva um print numerado por passo (`TOUR_MOBILE=1` usa um celular na horizontal, `TOUR_LANG=pt-BR` define o idioma do navegador). Falha em panic, erro de navegação ou do navegador, ou se a luta não começar; os prints servem para revisão e evidência de PR.
+`node scripts/web/tour.js web/dist <saida>` percorre título, menu, todas as telas utilitárias, seleção, cenários, VS, luta e pausa com teclas reais e salva um print numerado por passo (`TOUR_MOBILE=1` usa um celular na horizontal, `TOUR_LANG=pt-BR` define o idioma do navegador). Falha em panic, erro de navegação ou do navegador, ou se a luta não começar; os prints servem para revisão e evidência de PR.

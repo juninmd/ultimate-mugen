@@ -1,10 +1,10 @@
 // Drives the in-engine smoke runner (`?smoke=1`) in headless Chromium, saves a screenshot for every request the game makes
-// and writes report.json + report.md.   Usage: node scripts/smoke-web.js [web/dist] [out-dir]   (SMOKE_MOBILE=1 for a phone)
+// and writes report.json + report.md.   Usage: node scripts/web/smoke-web.js [web/dist] [out-dir]   (SMOKE_MOBILE=1 for a phone)
 const fs = require('fs'), path = require('path');
-const { staticServer } = require('./web-smoke-server');
+const { staticServer } = require('./smoke-server');
 const { chromium, devices } = require('playwright');
 const { analyzeShot, markdown } = require('./smoke-web-report');
-const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', 'web', 'dist'));
+const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 'web', 'dist'));
 const out = path.resolve(process.argv[3] || 'smoke-report');
 const limitMs = Number(process.env.SMOKE_LIMIT_MS || 900000);
 const only = process.env.UME_SMOKE_ONLY ? `&smoke_only=${process.env.UME_SMOKE_ONLY}` : '';

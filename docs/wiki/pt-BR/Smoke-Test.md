@@ -7,8 +7,8 @@ Um runner dentro do motor valida as principais features em todas as plataformas 
 | Alvo | Comando | Saída |
 |---|---|---|
 | Desktop (Linux, macOS, Windows) | `ultimate-mugen --smoke <dir>` (Linux sem tela: `xvfb-run -a ultimate-mugen --smoke <dir> --res 1280x720`) | `<dir>/report.json`, `<dir>/report.md`, `<dir>/shots/*.png` |
-| Web | `node scripts/smoke-web.js web/dist <dir>` | mesmos arquivos |
-| Web mobile | `SMOKE_MOBILE=1 node scripts/smoke-web.js web/dist <dir>` (viewport Pixel 7, toque) | mesmos arquivos |
+| Web | `node scripts/web/smoke-web.js web/dist <dir>` | mesmos arquivos |
+| Web mobile | `SMOKE_MOBILE=1 node scripts/web/smoke-web.js web/dist <dir>` (viewport Pixel 7, toque) | mesmos arquivos |
 
 O processo sai com código 1 se qualquer checagem falhar. `UME_SMOKE_ONLY=boot,fight_1v1` roda só essas features (o driver web também respeita); a página aceita `?smoke=1&smoke_only=boot`. `UME_SMOKE_FRAME_BUDGET_MS` muda o orçamento médio de quadro (500 ms).
 

@@ -1,7 +1,7 @@
-// Per-phase frame-time probe for the web build. usage: NODE_PATH=$(npm root -g) node scripts/web-frame-probe.js <outDir> "Enter" "ArrowRight*20" ...
+// Per-phase frame-time probe for the web build. usage: NODE_PATH=$(npm root -g) node scripts/web/frame-probe.js <outDir> "Enter" "ArrowRight*20" ...
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
-const root = process.env.DIST || path.resolve(__dirname, '../web/dist');
+const root = process.env.DIST || path.resolve(__dirname, '../../web/dist');
 const types = {'.html':'text/html','.js':'text/javascript','.wasm':'application/wasm','.svg':'image/svg+xml','.webmanifest':'application/json'};
 const srv = http.createServer((q,r)=>{ let p = q.url.split('?')[0]; if(p==='/')p='/index.html'; const f=path.join(root,p); fs.readFile(f,(e,d)=>{ if(e){r.writeHead(404);r.end();return;} r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'}); r.end(d);});}).listen(8099);
 const pct = (a,p)=>a.length?a.slice().sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*p))]:0;

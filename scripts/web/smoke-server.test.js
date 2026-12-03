@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
-const { staticServer } = require('./web-smoke-server');
+const { staticServer } = require('./smoke-server');
 
 const types = { '.html': 'text/html', '.txt': 'text/plain' };
 

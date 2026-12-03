@@ -1,8 +1,8 @@
 // Web import latency probe: imports a pack through the real file input and reports how long the main thread stopped
 // painting (requestAnimationFrame gaps), then deep-links into a fight with the imported fighter and reports the gap
-// while it is loaded.  Usage: node scripts/web-import-probe.js [web/dist] <pack.zip>
+// while it is loaded.  Usage: node scripts/web/import-probe.js [web/dist] <pack.zip>
 const fs = require('fs'), path = require('path');
-const { openMatch, wait } = require('./web-match-driver');
+const { openMatch, wait } = require('./match-driver');
 
 const dir = process.argv[2] || 'web/dist';
 const pack = path.resolve(process.argv[3] || 'assets/mugen/elecbyte.zip');

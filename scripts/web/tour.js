@@ -1,7 +1,7 @@
 const fs = require('fs'), path = require('path');
-const { staticServer } = require('./web-smoke-server');
+const { staticServer } = require('./smoke-server');
 const { chromium, devices } = require('playwright');
-const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', 'web', 'dist'));
+const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 'web', 'dist'));
 const out = path.resolve(process.argv[3] || 'tour');
 const mobile = process.env.TOUR_MOBILE === '1';
 const lang = process.env.TOUR_LANG || '';

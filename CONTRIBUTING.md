@@ -29,7 +29,7 @@ On Linux install `libudev-dev libasound2-dev libx11-dev libxi-dev libgl1-mesa-de
 | Crate boundaries | `node scripts/crate-boundaries.mjs` |
 | Script tests | `node --test scripts/*.test.mjs` |
 | Wiki book | `./scripts/build-wiki.sh` (needs `mdbook`) |
-| Browser smoke | `./scripts/build-web.sh` then `node scripts/web-smoke.js web/dist` (Playwright) |
+| Browser smoke | `./scripts/build-web.sh` then `node scripts/web/smoke.js web/dist` (Playwright) |
 
 Do not run `cargo fmt --all`: the tree is not rustfmt-clean and it rewrites unrelated files. Format only files you created with `rustfmt --edition 2021 <file>`.
 

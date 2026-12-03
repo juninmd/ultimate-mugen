@@ -16,7 +16,7 @@ Crates and barrels along each strip break when struck and can drop food, a gem o
 
 ## Final boss and epilogues
 
-Before the final fight, after the spare-or-finish choice, the player may call a **helper**: left and right cycle the native roster (or `GO SOLO`), confirm accepts. The helper fights beside the hero as a CPU teammate in that fight only (`src/modes/story/helper.rs`, `src/app/story/helper.rs`); if the hero falls, control passes to the helper. Web hook: `?e2e=1&e2e_helper=1` jumps to this screen, smoke script `scripts/web-helper-smoke.js`.
+Before the final fight, after the spare-or-finish choice, the player may call a **helper**: left and right cycle the native roster (or `GO SOLO`), confirm accepts. The helper fights beside the hero as a CPU teammate in that fight only (`src/modes/story/helper.rs`, `src/app/story/helper.rs`); if the hero falls, control passes to the helper. Web hook: `?e2e=1&e2e_helper=1` jumps to this screen, smoke script `scripts/web/helper-smoke.js`.
 
 The last stage (Kingpin Rooftop) ends against **Valdric Morn**, commander of the Red Star Empire and the kingpin behind the street gang. A player who picked Valdric faces **Kaito Arashi** instead (`final_boss` in `src/modes/story/epilogue.rs`, which reads the last entry of `STAGES`).
 
@@ -50,7 +50,7 @@ Texts live in `assets/story/epilogues.json`, keyed by fighter id. A fighter with
 
 `scene` is any built-in stage id. A missing language falls back to English. To change or add epilogues without rebuilding, save a file with the same shape as `story-epilogues.json` next to the executable (or in browser storage): its entries replace the bundled ones fighter by fighter.
 
-Code: data and lookup in `src/modes/story/epilogue.rs`, flow in `src/app/story/epilogue.rs`, drawing in `src/app/story/epilogue_draw.rs` and `epilogue_text.rs`. Evidence in `screenshots/story-epilogues/`, captured with `UME_TOUR=epilogue ultimate-mugen --shots <dir> --res 1280x720 --mute`; the browser check is `node scripts/web-epilogue-smoke.js web/dist`.
+Code: data and lookup in `src/modes/story/epilogue.rs`, flow in `src/app/story/epilogue.rs`, drawing in `src/app/story/epilogue_draw.rs` and `epilogue_text.rs`. Evidence in `screenshots/story-epilogues/`, captured with `UME_TOUR=epilogue ultimate-mugen --shots <dir> --res 1280x720 --mute`; the browser check is `node scripts/web/epilogue-smoke.js web/dist`.
 
 The loading screen is no longer a hero-versus-villain card in the story. Wave fights show a stage card (stage number, title, wave and hero name; `src/app/story/stage_card.rs`) so no enemy is exposed; the classic versus screen is kept for boss fights only, with a BOSS tag and the stage title over it.
 

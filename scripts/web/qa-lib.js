@@ -1,13 +1,13 @@
 const fs = require('fs');
 const path = require('path');
 
-const manifestPath = path.join(__dirname, 'web-qa.json');
+const manifestPath = path.join(__dirname, 'qa.json');
 
 const loadManifest = file => JSON.parse(fs.readFileSync(file || manifestPath, 'utf8'));
 
 const shardsOf = manifest => [...new Set(manifest.scenarios.map(s => s.shard))];
 
-const weightsPath = path.join(__dirname, 'web-qa-weights.json');
+const weightsPath = path.join(__dirname, 'qa-weights.json');
 const DEFAULT_WEIGHT = 60;
 
 const loadWeights = file => {

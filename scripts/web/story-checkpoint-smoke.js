@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { staticServer } = require('./web-smoke-server');
+const { staticServer } = require('./smoke-server');
 
 const saveKey = 'ume.story-checkpoint.json';
 const out = process.env.STORY_CHECKPOINT_SHOTS || process.env.WEB_SMOKE_SHOTS;

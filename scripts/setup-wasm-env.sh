@@ -19,4 +19,4 @@ npm install --no-save --no-package-lock --prefix "$root" playwright@1.56.1
 npx --prefix "$root" playwright install chromium
 
 echo "export RUSTUP_HOME=$RUSTUP_HOME PATH=$HOME/.cargo/bin:\$PATH"
-echo "then: ./scripts/build-web.sh && NODE_PATH=$root/node_modules node scripts/web-smoke.js web/dist"
+echo "then: ./scripts/build-web.sh && NODE_PATH=$root/node_modules node scripts/web/smoke.js web/dist"

@@ -1,9 +1,9 @@
 // Audio unlock smoke: after the first user gesture the page's AudioContext must be running, even before any sound plays.
-// Usage: node scripts/web-audio-smoke.js [web/dist]   (build first with ./scripts/build-web.sh)
+// Usage: node scripts/web/audio-smoke.js [web/dist]   (build first with ./scripts/build-web.sh)
 const path = require('path');
-const { staticServer } = require('./web-smoke-server');
+const { staticServer } = require('./smoke-server');
 const { chromium } = require('playwright');
-const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', 'web', 'dist'));
+const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 'web', 'dist'));
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.zip': 'application/zip' };
 const server = staticServer(dir, types);
 (async () => {

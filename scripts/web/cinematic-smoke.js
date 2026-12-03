@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { openMatch, wait } = require('./web-match-driver');
+const { openMatch, wait } = require('./match-driver');
 
 const dir = process.argv[2] || 'web/dist';
 const outDir = process.env.WEB_SMOKE_SHOTS || 'cinematic-shots';

@@ -106,7 +106,7 @@ Percorrer o roster nativo também mostra o atlas ciclando: quatro lutadores deix
 | Perfil de build `web` | `Cargo.toml` `[profile.web]`, `scripts/build-web.sh` | O build do navegador usa LTO completo, uma unidade de codegen e `opt-level = "s"`, mantendo `opt-level = 3` nos crates quentes (`ume-engine`, `ume-formats`, `ume-render`, `tiny-skia`, `png`, `miniz_oxide`, `fdeflate`, `simd-adler32`). O wasm foi de 17,9 MB para 13,2 MB (7,6 MB para 6,7 MB com gzip) |
 | Laços de recolor e recorte | `native::recolor`, `native::pixel_fit` | O recolor de paleta usa um cache de cores de mapeamento direto e uma janela de cabelo por linha em vez de `HashMap` e teste de região por pixel; o recorte de sprites varre linhas em vez de colunas. Mesmos pixels (cobertos por testes de referência); o trabalho na thread principal do boot até a luta na sonda de perfil foi de 5,0 s para 4,0 s |
 
-Sonda: `NODE_PATH=$(npm root -g) node scripts/web-profile.js Enter Enter Enter` (Chromium headless, rode `./scripts/build-web.sh` antes).
+Sonda: `NODE_PATH=$(npm root -g) node scripts/web/profile.js Enter Enter Enter` (Chromium headless, rode `./scripts/build-web.sh` antes).
 
 ## Carregamento de cenários no navegador
 
@@ -116,7 +116,7 @@ A versão nativa mantém as imagens completas embutidas, decodificando cada cen�
 
 `scripts/build-web.sh` copia os PNGs externos e `assets.js` para `web/dist/`. Publique o diretório inteiro, incluindo `assets/stages/`. Jogar offline exige que o cenário escolhido tenha sido baixado anteriormente. Ao substituir a arte de um cenário, regenere sua miniatura em `assets/stages/thumbs/` como PNG RGB de 240×135 com `python scripts/generate-stage-thumbnails.py` (exige Pillow).
 
-Execute `node scripts/web-smoke.js web/dist` após compilar a versão web (exige Playwright e Chromium). O teste rejeita downloads de cenários completos antes da confirmação e exige exatamente um na primeira luta. Isso verifica o escopo da transferência, não um percentil de latência nem um ganho de FPS.
+Execute `node scripts/web/smoke.js web/dist` após compilar a versão web (exige Playwright e Chromium). O teste rejeita downloads de cenários completos antes da confirmação e exige exatamente um na primeira luta. Isso verifica o escopo da transferência, não um percentil de latência nem um ganho de FPS.
 
 ## Orçamento da thread principal no carregamento
 
@@ -442,7 +442,7 @@ etain_mut.
   - `fighter::change_anim`: Adicionada guarda `Arc::ptr_eq` evitando incremento de contagem de referencia quando `from` ja e a definicao ativa `anim_def`.
   - `fighter::change_anim_own`: Migracao para emprestimo direto por referencia imutavel de `self.def` sem clonar o contador atomico `Arc<CharDef>`.
 
-- **Tela de selecao na web** (`scripts/web-frame-probe.js`, `scripts/web-profile.js`):
+- **Tela de selecao na web** (`scripts/web/frame-probe.js`, `scripts/web/profile.js`):
   - Os quadros dos personagens nativos desenham `portrait.png` por `CharEntry::tile_portrait` (uma decodificacao pequena, em cache por revisao do pacote) em vez de compilar uma previa de idle e vitoria por quadro; a previa completa so e montada para o personagem em foco ou escolhido.
   - As previas esperam o pacote de sprites chegar (`CharEntry::tile_art_ready`), entao nenhuma arte provisória é desenhada durante o download.
   - Em `wasm32`, um personagem sem pacote previsualiza so o primeiro quadro de cada animacao do menu, e a resolucao automatica da arte fica limitada a 3.0.

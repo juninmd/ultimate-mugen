@@ -1,9 +1,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { staticServer } = require('./web-smoke-server');
+const { staticServer } = require('./smoke-server');
 const { chromium } = require('playwright');
 
-const dist = path.resolve(process.argv[2] || path.join(__dirname, '..', 'web', 'dist'));
+const dist = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 'web', 'dist'));
 const output = process.env.WEB_ROUTE_STORYBOARD_SHOTS;
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json' };
 const server = staticServer(dist, types);

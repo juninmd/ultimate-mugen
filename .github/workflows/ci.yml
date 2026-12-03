@@ -22,5 +22,5 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with: { save-if: "${{ github.ref == 'refs/heads/master' }}" }
       - run: cargo check --workspace --locked
-      - run: node --test scripts/*.test.mjs
+      - run: node --test scripts/*.test.mjs scripts/web/*.test.mjs
       - run: node scripts/file-size.mjs

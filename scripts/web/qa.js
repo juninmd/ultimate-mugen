@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
-const { loadManifest, select, expandArgs, tail, problemLines, summaryMarkdown } = require('./web-qa-lib');
+const { loadManifest, select, expandArgs, tail, problemLines, summaryMarkdown } = require('./qa-lib');
 
 const opt = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -12,7 +12,7 @@ const outRoot = path.resolve(opt('out', 'web-qa-report'));
 const jobs = Math.max(1, Number(opt('jobs', 1)));
 const manifest = loadManifest();
 const scenarios = select(manifest, { shard: opt('shard'), only: opt('only'), part: opt('part') });
-const guard = path.join(__dirname, 'web-guard.js');
+const guard = path.join(__dirname, 'guard.js');
 
 const run = scenario => new Promise(done => {
   const out = path.join(outRoot, scenario.name);

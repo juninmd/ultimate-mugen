@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { openMatch } = require('./web-match-driver');
+const { openMatch } = require('./match-driver');
 
 async function run() {
   const mobile = process.env.ARENA_MOBILE === '1';

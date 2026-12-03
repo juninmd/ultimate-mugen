@@ -87,7 +87,7 @@ texture budget. The atlas findings come from summing the pixels of every sprite 
 and comparing with the 2048 atlas the wasm build uses (4.2 M pixels). Reproduce an actual import with:
 
 ```bash
-node scripts/web-mugen-smoke.js web/dist mugen/incoming/my-char.zip
+node scripts/web/mugen-smoke.js web/dist mugen/incoming/my-char.zip
 ```
 
 It imports the pack through the real file input, deep-links into a fight with the imported fighter and fails on a

@@ -1,5 +1,5 @@
 const { chromium } = require('playwright');
-const { staticServer } = require('./web-smoke-server');
+const { staticServer } = require('./smoke-server');
 const path = require('node:path');
 const fs = require('node:fs');
 const captureDirectory = process.env.STORY_FLOW_SHOTS;

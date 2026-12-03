@@ -4,7 +4,6 @@ use crate::gfx::*;
 
 thread_local! {
     static LIFE_FRAME: Option<Texture2D> = load_pixel_art(include_bytes!("../../../assets/ui/hud-life-frame.png"));
-    static PORTRAIT_FRAME: Option<Texture2D> = load_pixel_art(include_bytes!("../../../assets/ui/hud-portrait-frame.png"));
     static BOSS_FRAME: Option<Texture2D> = load_pixel_art(include_bytes!("../../../assets/ui/hud-boss-frame.png"));
 }
 
@@ -43,32 +42,6 @@ pub(super) fn draw_life_frame<P: Fn(f32, f32) -> Vec2>(
             DrawTextureParams {
                 dest_size: Some(vec2((w + pad_x * 2.0) * s, (h + pad_y * 2.0) * s)),
                 flip_x,
-                ..Default::default()
-            },
-        );
-        true
-    })
-}
-
-pub(super) fn draw_portrait_frame(pc: Vec2, half: f32, tint: Color) -> bool {
-    PORTRAIT_FRAME.with(|frame| {
-        let Some(tex) = frame else {
-            return false;
-        };
-        let sz = half * 2.38;
-        let col = Color::new(
-            0.82 + tint.r * 0.18,
-            0.82 + tint.g * 0.18,
-            0.82 + tint.b * 0.18,
-            tint.a,
-        );
-        draw_texture_ex(
-            tex,
-            pc.x - sz * 0.5,
-            pc.y - sz * 0.5,
-            col,
-            DrawTextureParams {
-                dest_size: Some(vec2(sz, sz)),
                 ..Default::default()
             },
         );

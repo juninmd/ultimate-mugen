@@ -25,7 +25,7 @@ Look up a task in the context table, open only that path, and read the wiki page
 | Data | `src/data/` (`registry`, `settings`, `settings_labels`, `storage`, `player_card`, `profile`, `profile_tags`, `char_tuning`, `tweaks`, `replays`) | Roster, settings, persistence; `crate::registry` etc. re-exported in `main.rs` |
 | Audio | `src/sound/` (`audio`, `sound_mix`) | symphonia decode, `quad-snd` playback; `crate::audio` re-exported in `main.rs` |
 | i18n | `src/i18n.rs`, `src/i18n/`, `assets/i18n/` | EN/PT/ES catalogs |
-| QA tours | `src/shots.rs`, `src/*_tour.rs`, `src/smoke.rs`, `src/e2e.rs` | Screenshot tours, smoke, web test hooks |
+| QA tours | `src/qa/` (`shots`, `smoke`, `e2e`, `moves_tour`, `mugen_tour`, `perf_tour`, `pixel_tour`, `stage_tour`), `src/scan_report.rs` | Screenshot tours, in-engine smoke, web test hooks; `crate::shots` etc. re-exported in `main.rs` |
 | Web | `web/`, `scripts/build-web.sh`, `scripts/smoke-web.js` | wasm shell, JS glue |
 | Docs | `docs/wiki/` (+ `pt-BR/`), `docs/schema/` | Wiki (mdBook, `scripts/wiki-book.mjs`), UMF schema |
 | Skills | `.agents/skills/` | Character/stage creators, MUGEN dissector. One copy only |

@@ -52,7 +52,7 @@
   "src/data/replays.rs": 633,
   "src/screenpack.rs": 263,
   "src/session.rs": 694,
-  "src/shots.rs": 1336,
+  "src/qa/shots.rs": 1336,
   "src/sound/sound_mix.rs": 265,
   "src/stage/stagefx/scenes.rs": 1439,
   "src/toolkit/ui.rs": 649,

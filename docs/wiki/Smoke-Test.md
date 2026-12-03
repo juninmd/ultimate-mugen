@@ -32,7 +32,7 @@ Every feature also checks the average frame time and every screenshot is checked
 
 ## Adding a check
 
-Add a function in `src/smoke/features/` (new file when the module nears 250 lines), list it in `src/smoke/features.rs` and use `ctx.check(name, ok, detail)` or `ctx.shot(app, name, warm_frames)`. Drive the game through `App` state like the screenshot tours do; keep a feature under a few seconds.
+Add a function in `src/qa/smoke/features/` (new file when the module nears 250 lines), list it in `src/qa/smoke/features.rs` and use `ctx.check(name, ok, detail)` or `ctx.shot(app, name, warm_frames)`. Drive the game through `App` state like the screenshot tours do; keep a feature under a few seconds.
 
 ## Not covered yet
 

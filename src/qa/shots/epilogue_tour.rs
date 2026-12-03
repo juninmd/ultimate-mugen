@@ -12,7 +12,7 @@ const BURST_STRIDE: usize = 3;
 
 fn roster() -> Vec<String> {
     let index: Vec<String> =
-        serde_json::from_str(include_str!("../../assets/chars/index.json")).unwrap_or_default();
+        serde_json::from_str(include_str!("../../../assets/chars/index.json")).unwrap_or_default();
     index
         .into_iter()
         .filter(|id| !id.starts_with("npc_"))

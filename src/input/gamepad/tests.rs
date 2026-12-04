@@ -84,3 +84,11 @@ fn pad_kind_is_detected_from_name_or_vendor() {
         PadKind::Generic
     );
 }
+#[test]
+fn start_is_especial_and_select_plus_start_is_super() {
+    assert_eq!(pad_bits(0.0, 0.0, |b| b == Btn::Start), k::D2);
+    assert_eq!(
+        pad_bits(0.0, 0.0, |b| b == Btn::Start || b == Btn::Select),
+        k::D2 | k::W
+    );
+}

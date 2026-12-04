@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { MAX_LINES, countLines, evaluate, formatReport } from './file-size.mjs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { MAX_LINES, countLines, evaluate, formatReport, readSources } from './file-size.mjs';
 
 const over = MAX_LINES + 10;
 
@@ -40,4 +44,15 @@ test('formatReport names every offending path', () => {
   assert.match(report, /src\/a\.rs/);
   assert.match(report, /src\/b\.rs/);
   assert.equal(formatReport(evaluate({ files: [{ path: 'src/a.rs', lines: 10 }] })), '');
+});
+
+test('readSources skips tracked files deleted from the worktree', () => {
+  const root = mkdtempSync(join(tmpdir(), 'fs-'));
+  const git = (...args) => execFileSync('git', args, { cwd: root, stdio: 'ignore' });
+  git('init', '-q');
+  writeFileSync(join(root, 'a.rs'), 'x\n');
+  writeFileSync(join(root, 'gone.rs'), 'y\n');
+  git('add', '.');
+  execFileSync('rm', [join(root, 'gone.rs')]);
+  assert.deepEqual(readSources(root), [{ path: 'a.rs', lines: 1 }]);
 });

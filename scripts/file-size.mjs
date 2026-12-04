@@ -72,7 +72,7 @@ export function listSourcePaths(root) {
 }
 
 export function readSources(root) {
-  return listSourcePaths(root).map((path) => ({ path, lines: countLines(readFileSync(join(root, path), 'utf8')) }));
+  return listSourcePaths(root).filter((path) => existsSync(join(root, path))).map((path) => ({ path, lines: countLines(readFileSync(join(root, path), 'utf8')) }));
 }
 
 export function readBaseline(path = BASELINE_PATH) {

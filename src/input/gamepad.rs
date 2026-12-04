@@ -59,16 +59,16 @@ pub fn pad_bits(ax: f32, ay: f32, pressed: impl Fn(Btn) -> bool) -> u32 {
             b |= slot;
         }
     }
-    if pressed(Btn::Start) {
-        b |= k::S;
+    match (pressed(Btn::Start), pressed(Btn::Select)) {
+        (true, true) => b |= k::D2 | k::W,
+        (true, false) => b |= k::D2,
+        (false, true) => b |= k::T,
+        _ => {}
     }
     match (pressed(Btn::L3), pressed(Btn::R3)) {
         (true, true) => b |= k::T,
         (false, true) => b |= k::S,
         _ => {}
-    }
-    if pressed(Btn::Select) {
-        b |= k::T;
     }
     b
 }

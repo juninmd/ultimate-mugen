@@ -5,7 +5,7 @@ use crate::hud::Hud;
 use crate::render::{Gfx, MatchRenderer};
 #[path = "session/kaito.rs"] mod kaito;
 #[path = "session/tension.rs"] mod tension;
-mod shortcut; mod intro_skip; pub mod debug_ctrl; pub mod dummy; pub mod dummy_tape; pub mod dummy_learn;
+mod shortcut; mod replay_cursor; mod intro_skip; pub mod debug_ctrl; pub mod dummy; pub mod dummy_tape; pub mod dummy_learn;
 use crate::stages::Stage;
 use crate::ui::Ui;
 use crate::vfx::Vfx;
@@ -241,6 +241,7 @@ impl Session {
                 }
             }
             let p = &mut self.pilots[slot];
+            let replay_bits = if let Pilot::Replay(v, i) = &mut *p { Some(replay_cursor::next(v, i)) } else { None };
             if !self.m.fighters[fi].alive {
                 if let Pilot::Human(s) = p {
                     c.touch.macro_q[(*s).min(1)].clear();
@@ -250,11 +251,7 @@ impl Session {
             let mut b = match &mut *p {
                 Pilot::Cpu(ai) => ai.poll(&self.m, fi),
                 Pilot::Dummy(plan) => plan.bits(&self.m, fi, &self.learner),
-                Pilot::Replay(v, i) => {
-                    let b = v.get(*i).copied().unwrap_or(0);
-                    *i += 1;
-                    b
-                }
+                Pilot::Replay(..) => replay_bits.unwrap_or(0),
                 Pilot::Human(s) => {
                     let raw = c.player_bits(*s, self.duo);
                     let f = &self.m.fighters[fi];
@@ -335,6 +332,7 @@ impl Session {
         }
         self.net = Some(link);
         if advanced {
+            crate::match_stats::observe(&self.m);
             self.drain_events(c, audio);
         }
     }

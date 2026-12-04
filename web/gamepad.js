@@ -130,7 +130,7 @@
           const buf = new Uint8Array(value);
           // The IndexedDB key is the content digest, so the bootstrap does not hash every pack again.
           const id = await accept(buf, key);
-          if (key !== id) { await remove(key); if (id) await store(id, buf); }
+          if (id && key !== id) { await remove(key); await store(id, buf); }
         }
       } finally { wasm.ume_import_end(); }
     })();

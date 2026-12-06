@@ -172,3 +172,4 @@ fn every_test_file_is_registered_in_it_rs() {
         }
     }
 }
+mod mugen_param_wiring;

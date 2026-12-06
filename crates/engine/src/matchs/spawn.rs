@@ -53,3 +53,18 @@ impl Match {
         )
     }
 }
+
+pub fn explod_layers(ontop: f64, layerno: f64, under: bool) -> (bool, bool) {
+    let layer = layerno as i32;
+    let under = under || layer == -1;
+    (!under && (ontop != 0.0 || layer == 1), under)
+}
+
+pub fn explod_shadow(raw: Option<&str>) -> Option<[f32; 3]> {
+    let mut parts = raw?.split(',').map(|v| v.trim().parse::<i32>().ok());
+    let (r, g, b) = (parts.next()??, parts.next()??, parts.next()??);
+    if parts.next().is_some() || [r, g, b].iter().any(|&c| c < 0) {
+        return None;
+    }
+    Some([r, g, b].map(|c| c.min(255) as f32 / 255.0))
+}

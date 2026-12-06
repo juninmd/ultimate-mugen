@@ -1372,7 +1372,7 @@ impl Match {
     fn make_explod(&self, owner: &Fighter, def: Arc<CharDef>, anim: i32, x: f32, y: f32, lscl: f32) -> Explod {
         Explod { owner: owner.id, id: -1, cur: AnimCursor::new(def, anim), pos: V2 { x, y }, vel: V2::default(), accel: V2::default(), facing: owner.facing, vfacing: 1.0,
             bind_time: 0, bind_to: None, bind_off: V2::default(), remove_time: -2, time: 0, spr_priority: 5, on_top: true, under: false, scale: [1.0, 1.0],
-            add: false, remove_on_get_hit: false, super_move: 0, pause_move: 0, lscl, ignore_hit_pause: true, screen: false, alpha: 1.0, angle: 0.0, own_pal: true }
+            add: false, remove_on_get_hit: false, super_move: 0, pause_move: 0, lscl, ignore_hit_pause: true, screen: false, alpha: 1.0, angle: 0.0, own_pal: true, shadow: None }
     }
     pub fn spawn_spark(&mut self, a: usize, no: i32, own: bool, x: f32, y: f32, guard: bool, heavy: bool, scale: f32) {
         let f = &self.fighters[a];
@@ -1481,8 +1481,8 @@ impl Match {
         if e.bind_time != 0 { e.bind_to = bind_to; e.bind_off = V2 { x: px, y: py }; }
         e.remove_time = num(self, "removetime", -2.0, 0) as i32;
         e.spr_priority = num(self, "sprpriority", 0.0, 0) as i32;
-        e.on_top = num(self, "ontop", 0.0, 0) != 0.0 || num(self, "layerno", 0.0, 0) as i32 == 1;
-        e.under = num(self, "under", 0.0, 0) != 0.0;
+        (e.on_top, e.under) = spawn::explod_layers(num(self, "ontop", 0.0, 0) as f64, num(self, "layerno", 0.0, 0) as f64, num(self, "under", 0.0, 0) != 0.0);
+        e.shadow = spawn::explod_shadow(sc.raw("shadow"));
         e.scale = [num(self, "scale", 1.0, 0), num(self, "scale", 1.0, 1)];
         e.remove_on_get_hit = num(self, "removeongethit", 0.0, 0) != 0.0;
         e.super_move = num(self, "supermove", num(self, "supermovetime", 0.0, 0) as f64, 0) as i32;

@@ -59,7 +59,7 @@ impl App {
         }
         self.arena.random = true;
         let lead = self.sel.0;
-        let mates = self.playable().into_iter().filter(|&i| i != lead && !self.reg.chars[i].broken.get() && !self.reg.chars[i].boss);
+        let mates = self.opponent_pool().into_iter().filter(|&i| i != lead && !self.reg.chars[i].broken.get() && !self.reg.chars[i].boss);
         self.team_pick = std::iter::once(lead).chain(mates.take(self.arena.squad - 1)).collect();
         self.team_n = self.team_pick.len();
         self.team_pal = vec![1; self.team_pick.len()];
@@ -72,7 +72,7 @@ impl App {
             return vec![self.arena.foe; slots];
         }
         let mut pool: Vec<usize> = self
-            .playable()
+            .opponent_pool()
             .into_iter()
             .filter(|i| !self.team_pick.contains(i) && !self.reg.chars[*i].broken.get() && !self.reg.chars[*i].boss)
             .collect();

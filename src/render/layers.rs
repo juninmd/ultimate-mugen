@@ -1,4 +1,23 @@
+use super::{DrawOpts, Gfx, MatchRenderer};
 use crate::gfx::*;
+use ume_engine::matchs::{Explod, Match};
+
+const EXPLOD_SHADOW_ALPHA: f32 = 0.5;
+
+pub(super) fn draw_explod_shadow(g: &mut Gfx, m: &Match, e: &Explod, rgb: [f32; 3], shx: f32, shy: f32) {
+    let Some(fr) = e.cur.frame() else { return };
+    if e.screen {
+        return;
+    }
+    let o = DrawOpts {
+        alpha: EXPLOD_SHADOW_ALPHA * e.alpha,
+        tint: Color::new(rgb[0], rgb[1], rgb[2], 1.0),
+        vflip: true,
+        ..Default::default()
+    };
+    MatchRenderer::draw_sprite(g, m, &e.cur.def, fr, e.pos.x, 0.0, e.facing, e.lscl, e.scale, &o, shx, shy);
+}
+
 pub(super) fn draw_transformed_layer_quad(
     texture: &Texture2D,
     pivot: [f32; 2],

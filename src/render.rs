@@ -20,7 +20,7 @@ mod sky;
 mod story_loop;
 mod warm;
 mod wide_image;
-use layers::draw_transformed_layer_quad;
+use layers::draw_explod_shadow;
 
 pub struct Gfx {
     tex: HashMap<u64, Texture2D>,
@@ -573,6 +573,9 @@ impl MatchRenderer {
                     } else {
                         m.idx(e.owner).map(|o| m.fighter_pal(o))
                     };
+                    if let Some(rgb) = e.shadow {
+                        draw_explod_shadow(g, m, e, rgb, shx, shy);
+                    }
                     if let Some(fr) = e.cur.frame() {
                         let p = e.world_pos(m.camera);
                         Self::draw_sprite(

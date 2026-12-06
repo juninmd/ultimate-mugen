@@ -23,7 +23,14 @@ The `REJECTED_CONTROLLERS` list in `crates/engine/src/diagnostics.rs` is used by
 
 ## 3D stages
 
-glTF stages are **rejected by design**. The stage loader detects a model request (`[Model]`, `model = *.glb`, `[StageInfo] scene = ...`), warns once per stage and renders the normal 2D background layers. There is no fallback for stages that only contain a 3D model.
+What is supported:
+- **3D fighters** (UMF fighters drawn from a GLB, e.g. Ichigo 3D). The simulation stays 2D. See [3D fighters](Model3D.md).
+- **3D stage** `airport3d` ("3D Airport - Sunset"), a native perspective backdrop built from our own GLB. Both need the `model3d` feature, on by default.
+- Only GLB files shipped in the engine's assets. The engine does not load a `.glb` from a MUGEN stage folder.
+
+What is not supported: MUGEN stages that request a model (`[Model]`, `model = *.glb`, `[StageInfo] scene = ...`). The stage loader detects the request, prints one warning per stage (`glTF/3D models are not supported; rendering the 2D background layers instead`) and renders the stage's 2D layers. A stage with only a 3D model has no fallback. Not verified: what a stage with no 2D layers draws. Check it by loading such a stage and reading the `load_stage` test in `crates/formats/tests/stage_3d.rs`.
+
+Ikemen GO ships basic glTF (`.glb`/`.gltf`) stage support. It is credited as the reference for this area.
 
 ## Tracker music
 

@@ -3,6 +3,27 @@ use super::*;
 pub(crate) const CATEGORY_COUNT: u8 = 7;
 pub(crate) const FILTER_3D: u8 = 6;
 
+#[derive(Clone, Copy)]
+pub(crate) struct CharKind {
+    pub mugen: bool,
+    pub boss: bool,
+    pub three_d: bool,
+    pub favorite: bool,
+    pub recent: bool,
+}
+
+pub(crate) fn category_admits(filter: u8, k: CharKind) -> bool {
+    match filter {
+        1 => !k.mugen && !k.boss && !k.three_d,
+        2 => k.mugen,
+        3 => k.boss,
+        super::select_marks::FILTER_FAVORITES => k.favorite,
+        super::select_marks::FILTER_RECENT => k.recent,
+        FILTER_3D => k.three_d,
+        _ => true,
+    }
+}
+
 impl App {
     pub(crate) fn set_select_filter(&mut self, filter: u8) {
         self.sel_filter = filter % CATEGORY_COUNT;
@@ -10,16 +31,14 @@ impl App {
 
     pub(crate) fn category_matches(&self, i: usize) -> bool {
         let e = &self.reg.chars[i];
-        let kind = match self.sel_filter {
-            1 => !e.mugen && !e.boss && !crate::model3d::is_3d(&e.id),
-            2 => e.mugen,
-            3 => e.boss,
-            super::select_marks::FILTER_FAVORITES => self.is_favorite(i),
-            super::select_marks::FILTER_RECENT => self.recent_rank(i).is_some(),
-            FILTER_3D => crate::model3d::is_3d(&e.id),
-            _ => true,
+        let kind = CharKind {
+            mugen: e.mugen,
+            boss: e.boss,
+            three_d: crate::model3d::is_3d(&e.id),
+            favorite: self.is_favorite(i),
+            recent: self.recent_rank(i).is_some(),
         };
-        kind && self.author_matches(i) && self.search_matches(i)
+        category_admits(self.sel_filter, kind) && self.author_matches(i) && self.search_matches(i)
     }
 
     pub(crate) fn category_label(&self) -> &'static str {
@@ -36,5 +55,46 @@ impl App {
             crate::i18n::tr3("RECENTES", "RECENT", "RECIENTES"),
             crate::i18n::tr3("3D", "3D", "3D"),
         ]
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const fn kind(mugen: bool, boss: bool, three_d: bool) -> CharKind {
+        CharKind { mugen, boss, three_d, favorite: false, recent: false }
+    }
+
+    fn registry() -> [CharKind; 6] {
+        [
+            kind(false, false, false),
+            kind(true, false, false),
+            kind(false, true, false),
+            kind(false, true, false),
+            kind(false, false, true),
+            kind(true, false, true),
+        ]
+    }
+
+    #[test]
+    fn all_filter_lists_every_registry_char_including_bosses_npcs_and_3d() {
+        let roster = registry();
+        let shown = (0..roster.len()).filter(|&i| category_admits(0, roster[i])).count();
+        assert_eq!(shown, roster.len());
+    }
+
+    #[test]
+    fn bosses_filter_keeps_bosses_and_npcs_visible() {
+        let roster = registry();
+        let shown: Vec<usize> = (0..roster.len()).filter(|&i| category_admits(3, roster[i])).collect();
+        assert_eq!(shown, vec![2, 3]);
+    }
+
+    #[test]
+    fn originals_filter_still_excludes_bosses() {
+        let roster = registry();
+        assert!(!category_admits(1, roster[2]));
+        assert!(category_admits(1, roster[0]));
     }
 }

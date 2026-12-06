@@ -5,28 +5,13 @@ use crate::gfx::*;
 use crate::ui::*;
 
 mod ladder_bar;
+mod pool;
 mod route;
 pub(super) mod storyboard;
 mod run;
 pub(crate) use run::ArcadeRun;
 
 impl App {
-    pub(crate) fn playable(&self) -> Vec<usize> {
-        let allows = self.route_gate();
-        (0..self.reg.chars.len())
-            .filter(|&i| {
-                if !allows(i) {
-                    false
-                } else if !self.reg.chars[i].boss {
-                    true
-                } else {
-                    let id = self.reg.chars[i].id.strip_prefix("umf:").unwrap_or(&self.reg.chars[i].id);
-                    self.boss_progression.is_unlocked(id)
-                }
-            })
-            .collect()
-    }
-
     pub(crate) fn player_char_id(&self) -> String {
         self.reg.chars.get(self.sel.0).map(|c| {
             c.id.strip_prefix("umf:").unwrap_or(&c.id).to_string()

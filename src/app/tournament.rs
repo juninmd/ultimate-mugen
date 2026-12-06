@@ -6,7 +6,7 @@ const MENU_SLOT: usize = 12;
 
 impl App {
     pub(crate) fn tournament_begin(&mut self, me: usize) {
-        let mut pool = self.playable();
+        let mut pool = self.opponent_pool();
         pool.retain(|&i| !self.reg.chars[i].broken.get());
         if pool.iter().filter(|&&i| !self.reg.chars[i].mugen).count() > 7 {
             pool.retain(|&i| !self.reg.chars[i].mugen);

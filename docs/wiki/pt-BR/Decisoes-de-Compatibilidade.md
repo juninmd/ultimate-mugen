@@ -23,7 +23,14 @@ A lista `REJECTED_CONTROLLERS` em `crates/engine/src/diagnostics.rs` é usada pe
 
 ## Cenários 3D
 
-Cenários glTF são **rejeitados por decisão**. O loader de cenário detecta o pedido de modelo (`[Model]`, `model = *.glb`, `[StageInfo] scene = ...`), avisa uma vez por cenário e renderiza as camadas 2D normais. Não existe fallback para cenários que só tenham modelo 3D.
+O que é suportado:
+- **Lutadores 3D** (fighters UMF desenhados a partir de um GLB, por exemplo Ichigo 3D). A simulação continua 2D. Veja [Lutadores 3D](Modelo3D.md).
+- **Cenário 3D** `airport3d` ("3D Airport - Sunset"), um fundo com perspectiva nativo feito a partir de um GLB próprio. Ambos precisam da feature `model3d`, ativa por padrão.
+- Somente arquivos GLB distribuídos nos assets da engine. A engine não carrega um `.glb` da pasta de um cenário MUGEN.
+
+O que não é suportado: cenários MUGEN que pedem um modelo (`[Model]`, `model = *.glb`, `[StageInfo] scene = ...`). O loader de cenário detecta o pedido, mostra um aviso por cenário (`glTF/3D models are not supported; rendering the 2D background layers instead`) e renderiza as camadas 2D do cenário. Um cenário só com modelo 3D não tem fallback. Não verificado: o que um cenário sem camadas 2D desenha. Para checar, carregue um cenário assim e veja o teste `load_stage` em `crates/formats/tests/stage_3d.rs`.
+
+O Ikemen GO traz suporte básico a cenários glTF (`.glb`/`.gltf`). Ele é creditado como referência nesta área.
 
 ## Música de tracker
 

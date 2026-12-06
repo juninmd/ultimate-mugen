@@ -5,7 +5,7 @@ use crate::tower::{save_daily_record, utc_date_key, TowerPhase, TowerRun};
 
 impl App {
     pub(crate) fn tower_begin(&mut self, me: usize) {
-        let playable = self.playable();
+        let playable = self.opponent_pool();
         let boss = self.boss_idx();
         let date = utc_date_key();
         let run = TowerRun::generate(

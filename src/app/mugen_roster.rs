@@ -51,7 +51,7 @@ impl App {
         (0..self.reg.chars.len())
             .filter(|&i| {
                 let e = &self.reg.chars[i];
-                !e.boss && (all || e.mugen)
+                all || e.mugen
             })
             .collect()
     }

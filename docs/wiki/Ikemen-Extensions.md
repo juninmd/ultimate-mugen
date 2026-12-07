@@ -72,6 +72,35 @@ PT-BR: `AssertCommand` mantém um comando ativo por `time` ticks; `AssertInput` 
 | `IntroState` | 1 before the intro starts, 2 while the intro plays, 0 afterwards |
 | `OutroState` | 1 while the round is decided (KO / time over), 2 during the win poses, 0 otherwise |
 
+### Ikemen triggers
+
+| Trigger | Returns |
+|---|---|
+| `AirJumpCount` | Air jumps used so far |
+| `AnimLength` | Total ticks of the current animation (0 when none) |
+| `AnimElemVar(name)` | Field of the current animation element (`group`, `image`, `time`, `xoffset`, ...) |
+| `AttackMul`, `Defence` | Attack and defence multipliers (1.0 = 100%) |
+| `ComboCount` | Hits in the current combo |
+| `FightTime`, `TimeElapsed` | Whole seconds since the fight phase began |
+| `RoundTime` | Ticks since the current round phase began |
+| `TimeRemaining` | Seconds left on the round timer, rounded up |
+| `FirstAttack` | 1 when this side landed the round's first hit |
+| `HelperName = "name"` | String compare against the helper's name |
+| `HelperVar(name)` | Field of the helper (`id`, `helpertype`, ...) |
+| `HitOverridden` | 1 for the tick after a `HitOverride` took effect |
+| `MoveCountered` | 1 when the hit landed on an opponent during their attack (counter hit) |
+| `MoveHitVar(name)` | Field of the last hit (`id`, `playerno`, `sparkx`, `sparky`, `cornerpush`, `overridden`) |
+| `PrevAnim` | Previous animation number |
+| `ReceivedDamage`, `ReceivedHits` | Damage and hits taken since the round started |
+| `ScoreTotal` | Total score earned by the player |
+| `SelfCommand = "name"` | String compare: the player has that command active |
+| `ZoomVar(name)` | Camera zoom value (`scale`, `target`, `active`, `time`, ...) |
+| `StageTime` | Ticks since the current round phase began (same counter as `RoundTime`) |
+| `GameMode = "name"` | String compare, case-insensitive, against the mode the host app set (empty when unset) |
+| `IsHost` | 1 on the netplay host, 0 offline or on a client (set by the host app) |
+| `ConsecutiveWins` | Rounds in a row the player's side has won; a loss or draw resets it |
+| `Lerp(a, b, t)` | `a + (b - a) * t` with `t` clamped to 0..1 (matches Ikemen GO bytecode) |
+
 Map keys are case-insensitive. Each map holds at most 256 keys of at most 64 characters; writes that would exceed either limit are ignored.
 
 Chaves de map não diferenciam maiúsculas. Cada map guarda no máximo 256 chaves de até 64 caracteres; escritas acima desses limites são ignoradas.

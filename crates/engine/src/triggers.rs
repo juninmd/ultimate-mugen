@@ -163,7 +163,7 @@ impl<'a> Host for Ctx<'a> {
             }
             "prevstatetype" => f.prev_state_type == c0,
             "prevmovetype" => f.prev_move_type == c0,
-            _ => { crate::diagnostics::note_unsupported(crate::diagnostics::Category::StringTrigger, name); false }
+            _ => crate::ikemen::session::cmpstr(self.m, name, v0).unwrap_or_else(|| { crate::diagnostics::note_unsupported(crate::diagnostics::Category::StringTrigger, name); false }),
         };
         r != neg
     }

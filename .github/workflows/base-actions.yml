@@ -1,0 +1,9 @@
+name: Base Actions Commit Lint
+on: [pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    uses: juninmd/base-actions/.github/workflows/reusable-commit-lint.yml@main

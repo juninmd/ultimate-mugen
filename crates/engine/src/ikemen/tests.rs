@@ -167,3 +167,50 @@ fn root_var_set_and_add_write_to_root() {
     assert_eq!(m.fighters[a].fvars[2], 1.5);
     assert_eq!(m.fighters[h].vars[3], 0);
 }
+
+#[test]
+fn stage_time_follows_round_ticks() {
+    let (mut m, i) = setup();
+    assert_eq!(ev(&m, i, "stagetime"), 0.0);
+    m.round_time = 42;
+    assert_eq!(ev(&m, i, "StageTime"), 42.0);
+}
+
+#[test]
+fn game_mode_and_host_default_offline() {
+    let (mut m, i) = setup();
+    assert_eq!(ev(&m, i, "GameMode = \"versus\""), 0.0);
+    assert_eq!(ev(&m, i, "IsHost"), 0.0);
+    m.set_game_mode("Versus");
+    m.set_host(true);
+    assert_eq!(ev(&m, i, "GameMode = \"VERSUS\""), 1.0);
+    assert_eq!(ev(&m, i, "GameMode = \"training\""), 0.0);
+    assert_eq!(ev(&m, i, "IsHost"), 1.0);
+}
+
+#[test]
+fn lerp_clamps_the_amount_to_zero_and_one() {
+    let (m, i) = setup();
+    assert_eq!(ev(&m, i, "Lerp(10, 20, 0.25)"), 12.5);
+    assert_eq!(ev(&m, i, "Lerp(0, 10, 1.5)"), 10.0);
+    assert_eq!(ev(&m, i, "Lerp(0, 10, -1)"), 0.0);
+}
+
+#[test]
+fn consecutive_wins_track_round_results_per_side() {
+    let (mut m, i) = setup();
+    assert_eq!(ev(&m, i, "ConsecutiveWins"), 0.0);
+    for side in [0, 0, 1, 0] {
+        m.winner_side = side;
+        m.award_round();
+    }
+    assert_eq!(ev(&m, i, "ConsecutiveWins"), 1.0);
+    m.winner_side = -2;
+    m.award_round();
+    assert_eq!(ev(&m, i, "ConsecutiveWins"), 0.0);
+    m.winner_side = 1;
+    m.award_round();
+    m.winner_side = 1;
+    m.award_round();
+    assert_eq!(m.session.win_streak, [0, 2]);
+}

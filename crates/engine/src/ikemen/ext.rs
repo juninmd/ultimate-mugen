@@ -163,6 +163,6 @@ pub fn trigger(c: &Ctx, name: &str, args: &[Node]) -> Option<f64> {
             let Some(o) = c.m.idx(id) else { return Some(0.0) };
             super::introspect::overlap(&super::introspect::boxes(f, own_kind), &super::introspect::boxes(&c.m.fighters[o], other_kind)) as i32 as f64
         }
-        _ => return None,
+        _ => return super::session::trigger(c, name, args),
     })
 }

@@ -6,6 +6,7 @@ use crate::triggers::Ctx;
 mod ext;
 pub mod life;
 pub mod introspect;
+pub mod session;
 mod maps;
 pub use ext::{format_text, tick, TextItem};
 pub use maps::{MapStore, MAP_MAX_KEYS, MAP_MAX_KEY_LEN};

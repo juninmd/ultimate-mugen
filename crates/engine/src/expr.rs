@@ -18,7 +18,7 @@ pub enum Node {
 }
 
 const REDIRS: [&str; 11] = ["parent", "root", "helper", "target", "partner", "enemy", "enemynear", "playerid", "p2", "stateowner", "nearestfoe"];
-const STRCMP: &[&str] = &["command", "statetype", "movetype", "p2statetype", "p2movetype", "name", "p1name", "p2name", "p3name", "p4name", "p5name", "p6name", "p7name", "p8name", "authorname", "hitdefattr", "physics", "stagevar", "p2command", "hitbyattr", "prevstatetype", "prevmovetype", "displayname", "helpername", "selfcommand", "teammode"];
+const STRCMP: &[&str] = &["command", "statetype", "movetype", "p2statetype", "p2movetype", "name", "p1name", "p2name", "p3name", "p4name", "p5name", "p6name", "p7name", "p8name", "authorname", "hitdefattr", "physics", "stagevar", "p2command", "hitbyattr", "prevstatetype", "prevmovetype", "displayname", "helpername", "selfcommand", "teammode", "gamemode"];
 const COMPONENT: [&str; 15] = ["vel", "pos", "p2dist", "p2bodydist", "p1dist", "rootdist", "parentdist", "screenpos", "camerapos", "hitvel", "camerazoom", "scale", "offset", "localcoord", "alpha"];
 const RAWARG: [&str; 12] = ["const", "gethitvar", "hitdefvar", "movehitvar", "stagevar", "zoomvar", "stagebgvar", "stageconst", "const240p", "const480p", "const720p", "constcoord"];
 const VARSPEC: &[&str] = &["explodvar", "projvar", "palfxvar", "clsnvar", "helpervar", "bgmvar", "spritevar", "animelemvar", "inputtime", "ikemenversion"];
@@ -236,7 +236,7 @@ pub fn is_float(n: &Node) -> bool {
             "zoomvar" => raw.as_deref().is_some_and(crate::camera::zoom_var_is_float),
             "screenwidth" | "screenheight" | "topbounddist" | "topboundbodydist" | "botbounddist" | "botboundbodydist" | "stagefrontedgedist" | "stagebackedgedist"
             | "stageconst" | "const1080p" | "angle" | "xangle" | "yangle" | "xshear" | "scale" => true,
-            "abs" | "min" | "max" | "clamp" => args.iter().any(is_float),
+            "abs" | "min" | "max" | "clamp" | "lerp" => args.iter().any(is_float),
             "ifelse" | "cond" => args.iter().skip(1).any(is_float),
             _ => false,
         },

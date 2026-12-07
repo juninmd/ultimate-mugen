@@ -15,8 +15,9 @@ O teste de cobertura está em `crates/engine/tests/mugen_coverage_matrix.rs`. El
 ## Itens parciais conhecidos
 
 - `DestroySelf`: `recursive` também destrói os helpers que ele criou, e `removeexplods` remove os explods que ele possui (semântica conforme a documentação do Ikemen GO).
-- `Helper`: os parâmetros `inheritjuggle` e `size.xscale`/`sprpriority` não são lidos no caminho de criação.
 - `Explod`: `shadow = r,g,b` desenha o sprite do explod invertido verticalmente na altura do chão, nessa cor (50% de alpha); a geometria inclinada da sombra do MUGEN não é reproduzida. Explods em espaço de tela não desenham sombra.
+- `Explod`: `ownpal` é armazenado, mas nenhum caminho do renderizador o lê, então não tem efeito.
+- `Projectile`: `projshadow` e `projscreenbound` não são lidos; a auditoria de importação os reporta como parâmetros desconhecidos.
 - `PlaySnd`, `Pause`, `VarSet` e `Trans`: a verificação de parâmetros pelo teste de despacho é inconclusiva; precisam de uma revisão manual contra a documentação do MUGEN antes de afirmar cobertura total de parâmetros.
 - `MakeDust`: `spacing` é respeitado (poeira a cada `spacing` ticks, padrão 1).
 

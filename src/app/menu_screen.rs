@@ -83,6 +83,7 @@ impl App {
                 );
                 let gloss = [vec2(x + off + 18.0, y + 2.0), vec2(x + off + reach - 2.0, y + 2.0), vec2(x + off + reach - 9.0, y + h * 0.45), vec2(x + off + 9.0, y + h * 0.45)].map(|q| vec2(ui.x(q.x), ui.y(q.y)));
                 crate::poly::grad_v(&gloss, Color::new(1.0, 1.0, 1.0, 0.32 * k_in * lit), Color::new(1.0, 1.0, 1.0, 0.0));
+                self.menu_epic_sweep(x + off, y, reach, h, k_in * lit);
                 ui.quad(
                     [vec2(x + off - 14.0, y), vec2(x + off - 4.0, y), vec2(x + off - 18.0, y + h), vec2(x + off - 28.0, y + h)],
                     Color::new(1.0, 1.0, 1.0, k_in * lit),
@@ -107,6 +108,7 @@ impl App {
             }
         }
         self.menu_info(cur_v, accent);
+        self.menu_epic_front(accent);
         self.screen = Screen::Menu { cur: cur_v };
         if self.c.pressed(nav::BACK) {
             self.audio.sfx("back");

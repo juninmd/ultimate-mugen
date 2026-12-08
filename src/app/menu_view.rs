@@ -9,7 +9,10 @@ impl App {
         crate::menu_art::glass(ui, -400.0, 0.0, 400.0 + PANEL_W, VH, 1.0);
         ui.rect(-400.0, 0.0, 400.0 + PANEL_W, VH, Color::new(0.0, 0.0, 0.0, 0.18));
         ui.rect(PANEL_W, 0.0, 3.0, VH, Color::new(accent.r, accent.g, accent.b, 0.8));
+        self.menu_epic_edge(accent);
+        self.menu_epic_logo_glow(LIST_X + LIST_W * 0.5, 118.0, 74.0, accent);
         ui.logo(LIST_X + LIST_W * 0.5, 118.0, 74.0);
+        self.menu_epic_logo_shine(LIST_X + LIST_W * 0.5, 118.0, 74.0);
     }
 
     pub(super) fn menu_info(&self, cur_v: usize, accent: Color) {

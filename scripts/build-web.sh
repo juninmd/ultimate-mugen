@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")/.."
 cargo build --profile web --target wasm32-unknown-unknown ${UME_CARGO_FLAGS:-}
 mkdir -p web/dist
-wasm-bindgen --target web --no-typescript --out-dir web/dist target/wasm32-unknown-unknown/web/ultimate-mugen.wasm
+wasm-bindgen --target web --no-typescript --remove-name-section --out-dir web/dist target/wasm32-unknown-unknown/web/ultimate-mugen.wasm
 cp web/preflight.js web/gamepad.js web/vpad.js web/market.js web/manifest.webmanifest web/icon.svg web/sw.js web/assets.js web/dist/
 # the JS glue and the wasm are a matched pair: both are fetched as ?v=<build>, so a cache can never mix two builds
 BUILD="${UME_BUILD_ID:-$(git rev-parse --short HEAD 2>/dev/null || echo dev)-$(date +%s)}"

@@ -22,6 +22,7 @@ mod pause; mod photo_mode; mod photo_overlay; mod trials_hud;
 mod market;
 mod market_text; mod market_links;
 mod menu_fighters;
+mod menu_epic; mod menu_epic_front;
 mod tournament; mod tournament_screen;
 mod menu_brawl;
 mod mugen_catalog;

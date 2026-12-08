@@ -19,6 +19,9 @@ impl App {
         if !crate::screen_art::ScreenArt::Menu.draw(&self.ui, 1.0) {
             self.menu_art.draw(&self.ui);
         }
+        let accent = crate::menu_art::accent_of(cur);
+        self.menu_epic_rays(accent);
+        self.menu_epic_ghost_title(cur, accent);
         self.menu_brawl_draw();
         let (prev, now, e) = self.menu_art.transition();
         self.menu_fighter_load(now, e);
@@ -26,9 +29,11 @@ impl App {
             self.menu_fighter_draw(prev, 1.0 - e, SLIDE * e);
         }
         self.menu_fighter_draw(now, e, -SLIDE * (1.0 - e));
+        self.menu_epic_embers(accent);
+        self.menu_epic_vignette();
     }
 
-    fn menu_fighter_index(&self, item: usize) -> Option<usize> {
+    pub(super) fn menu_fighter_index(&self, item: usize) -> Option<usize> {
         let id = FEATURED[item % FEATURED.len()];
         self.reg.chars.iter().position(|c| !c.mugen && c.id.ends_with(id))
     }

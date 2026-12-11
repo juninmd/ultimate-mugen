@@ -4,13 +4,23 @@
       "axisX": 200.0,
       "axisY": 392.0,
       "refHeight": 320.0,
-      "awakeningHair": [164, 66, 286, 154]
+      "awakeningHair": [
+        164,
+        66,
+        286,
+        154
+      ]
     },
     "flyFwd1": {
       "axisX": 200.0,
       "axisY": 392.0,
       "refHeight": 320.0,
-      "awakeningHair": [164, 66, 286, 154]
+      "awakeningHair": [
+        164,
+        66,
+        286,
+        154
+      ]
     },
     "kangarooKickImpact": {
       "axisX": 200.0,
@@ -1113,6 +1123,21 @@
       "axisX": 200.0,
       "axisY": 363.0,
       "refHeight": 360.0
+    },
+    "intro0": {
+      "axisX": 200.0,
+      "axisY": 399.0,
+      "refHeight": 358.0
+    },
+    "intro1": {
+      "axisX": 200.0,
+      "axisY": 399.0,
+      "refHeight": 358.0
+    },
+    "recover0": {
+      "axisX": 200.0,
+      "axisY": 399.0,
+      "refHeight": 358.0
     }
   },
   "sounds": [

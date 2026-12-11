@@ -584,7 +584,11 @@
       "frames": [
         "crouch*3",
         {"pose":"clk","ticks":4,"hit":{"part":"footF","radius":9}},
-        {"pose":{"elbowF":42,"blade":128,"glow":true,"thighF":80,"head":-12,"ankleF":25,"kneeB":125,"elbowB":95,"lean":10,"shoulderB":43,"shoulderF":57,"kneeF":60,"thighB":38},"ticks":3},
+        {
+          "pose": {"elbowF":42,"blade":128,"glow":true,"thighF":80,"head":-12,"ankleF":25,"kneeB":125,"elbowB":95,"lean":10,"shoulderB":43,"shoulderF":57,"kneeF":60,"thighB":38},
+          "ticks": 3,
+          "sprite": "clk"
+        },
         "crouch*4"
       ]
     },
@@ -593,7 +597,11 @@
       "frames": [
         "jumpTop*2",
         {"pose":"ajab","ticks":6,"hit":{"part":"weapon","radius":12}},
-        {"pose":{"elbowF":54.5,"blade":104,"thighF":78,"head":-6,"ankleF":30,"kneeB":118,"elbowB":110,"wind":0.4,"lean":8,"shoulderB":45,"shoulderF":70,"kneeF":120,"ankleB":35,"thighB":50},"ticks":6},
+        {
+          "pose": {"elbowF":54.5,"blade":104,"thighF":78,"head":-6,"ankleF":30,"kneeB":118,"elbowB":110,"wind":0.4,"lean":8,"shoulderB":45,"shoulderF":70,"kneeF":120,"ankleB":35,"thighB":50},
+          "ticks": 6,
+          "sprite": "ajab"
+        },
         "jumpTop*-1"
       ]
     },
@@ -601,7 +609,11 @@
     "frostArc": {
       "frames": [
         "cr0*8",
-        {"pose":{"shoulderF":172,"elbowF":25,"shoulderB":150,"elbowB":45,"thighF":24,"kneeF":28,"thighB":-20,"kneeB":14,"lean":-10,"head":-6,"blade":205,"phase":2,"glow":true,"wind":0.6},"ticks":4},
+        {
+          "pose": {"shoulderF":172,"elbowF":25,"shoulderB":150,"elbowB":45,"thighF":24,"kneeF":28,"thighB":-20,"kneeB":14,"lean":-10,"head":-6,"blade":205,"phase":2,"glow":true,"wind":0.6},
+          "ticks": 4,
+          "sprite": "cr1"
+        },
         {"pose":"cr1","ticks":4,"hit":{"part":"weapon","radius":5}},
         "cr2*14",
         "idle0*5"
@@ -648,12 +660,14 @@
             "face": "shout",
             "wind": 1
           },
-          "ticks": 10
+          "ticks": 10,
+          "sprite": "sp0"
         },
         "sp1*6",
         {
           "pose": {"shoulderF":60,"elbowF":0,"shoulderB":45,"elbowB":30,"thighF":50,"kneeF":50,"thighB":-34,"kneeB":4,"lean":30,"head":-20,"blade":45,"phase":3,"aura":true,"glow":true,"face":"shout","wind":1},
-          "ticks": 30
+          "ticks": 30,
+          "sprite": "sp1"
         },
         "cr2*8",
         "idle0*4"
@@ -696,12 +710,17 @@
     "drawThrow": {"frames":[{"pose":"cr1","ticks":4,"hit":{"part":"weapon","radius":22}},"cr2*5","str0*6","idle0*6"]},
     "needleBeam": {
       "frames": [
-        {"pose":{"shoulderF":120,"elbowF":10,"shoulderB":60,"elbowB":50,"thighF":30,"kneeF":30,"thighB":-24,"kneeB":12,"lean":6,"head":-4,"blade":120,"phase":1,"glow":true},"ticks":8},
-        {"pose":{"shoulderF":92,"elbowF":0,"shoulderB":40,"elbowB":60,"thighF":44,"kneeF":34,"thighB":-30,"kneeB":8,"lean":14,"head":-10,"blade":90,"phase":2,"glow":true,"wind":0.8},"ticks":4},
+        {"pose":{"shoulderF":120,"elbowF":10,"shoulderB":60,"elbowB":50,"thighF":30,"kneeF":30,"thighB":-24,"kneeB":12,"lean":6,"head":-4,"blade":120,"phase":1,"glow":true},"ticks":8,"sprite":"cr0"},
+        {
+          "pose": {"shoulderF":92,"elbowF":0,"shoulderB":40,"elbowB":60,"thighF":44,"kneeF":34,"thighB":-30,"kneeB":8,"lean":14,"head":-10,"blade":90,"phase":2,"glow":true,"wind":0.8},
+          "ticks": 4,
+          "sprite": "cr1"
+        },
         {
           "pose": {"shoulderF":90,"elbowF":0,"shoulderB":38,"elbowB":62,"thighF":46,"kneeF":34,"thighB":-32,"kneeB":8,"lean":16,"head":-10,"blade":88,"phase":2,"glow":true,"wind":1},
           "ticks": 4,
-          "hit": {"part":"weapon","radius":5}
+          "hit": {"part":"weapon","radius":5},
+          "sprite": "cr2"
         },
         "cr2*14",
         "idle0*5"
@@ -709,15 +728,21 @@
     },
     "crimsonCannon": {
       "frames": [
-        {"pose":{"shoulderF":100,"elbowF":30,"shoulderB":100,"elbowB":30,"thighF":36,"kneeF":44,"thighB":-28,"kneeB":16,"lean":-4,"head":-8,"blade":70,"phase":1,"glow":true,"aura":true},"ticks":8},
+        {
+          "pose": {"shoulderF":100,"elbowF":30,"shoulderB":100,"elbowB":30,"thighF":36,"kneeF":44,"thighB":-28,"kneeB":16,"lean":-4,"head":-8,"blade":70,"phase":1,"glow":true,"aura":true},
+          "ticks": 8,
+          "sprite": "cr0"
+        },
         {
           "pose": {"shoulderF":80,"elbowF":0,"shoulderB":78,"elbowB":0,"thighF":40,"kneeF":50,"thighB":-32,"kneeB":10,"lean":12,"head":-12,"blade":60,"phase":2,"glow":true,"aura":true,"face":"shout","wind":1},
-          "ticks": 4
+          "ticks": 4,
+          "sprite": "cr1"
         },
         {
           "pose": {"shoulderF":78,"elbowF":0,"shoulderB":76,"elbowB":0,"thighF":42,"kneeF":52,"thighB":-34,"kneeB":10,"lean":14,"head":-12,"blade":58,"phase":2,"glow":true,"aura":true,"face":"shout","wind":1},
           "ticks": 4,
-          "hit": {"part":"weapon","radius":5}
+          "hit": {"part":"weapon","radius":5},
+          "sprite": "cr2"
         },
         "cr2*14",
         "idle0*5"
@@ -725,13 +750,14 @@
     },
     "flashStep": {
       "frames": [
-        {"pose":{"shoulderF":40,"elbowF":40,"shoulderB":20,"elbowB":60,"thighF":60,"kneeF":70,"thighB":-40,"kneeB":30,"lean":34,"head":-10,"blade":20,"phase":1,"wind":1},"ticks":7},
+        {"pose":{"shoulderF":40,"elbowF":40,"shoulderB":20,"elbowB":60,"thighF":60,"kneeF":70,"thighB":-40,"kneeB":30,"lean":34,"head":-10,"blade":20,"phase":1,"wind":1},"ticks":7,"sprite":"ss0"},
         {
           "pose": {"shoulderF":105,"elbowF":8,"shoulderB":70,"elbowB":40,"thighF":20,"kneeF":20,"thighB":-16,"kneeB":10,"lean":-4,"head":-6,"blade":95,"phase":2,"glow":true,"wind":1},
           "ticks": 4,
-          "hit": {"part":"weapon","radius":12}
+          "hit": {"part":"weapon","radius":12},
+          "sprite": "ss1"
         },
-        {"pose":{"shoulderF":100,"elbowF":10,"shoulderB":66,"elbowB":42,"thighF":22,"kneeF":22,"thighB":-18,"kneeB":10,"lean":-4,"head":-6,"blade":92,"phase":2,"glow":true},"ticks":5},
+        {"pose":{"shoulderF":100,"elbowF":10,"shoulderB":66,"elbowB":42,"thighF":22,"kneeF":22,"thighB":-18,"kneeB":10,"lean":-4,"head":-6,"blade":92,"phase":2,"glow":true},"ticks":5,"sprite":"ss2"},
         "ss2*10",
         "idle0*4"
       ]
@@ -758,7 +784,8 @@
             "face": "shout",
             "wind": 1
           },
-          "ticks": 10
+          "ticks": 10,
+          "sprite": "sp0"
         },
         "sp1*6",
         {
@@ -780,7 +807,8 @@
             "face": "shout",
             "wind": 1
           },
-          "ticks": 30
+          "ticks": 30,
+          "sprite": "sp1"
         },
         "cr2*8",
         "idle0*4"
@@ -789,7 +817,11 @@
     "frostArcEx": {
       "frames": [
         "cr0*6",
-        {"pose":{"shoulderF":172,"elbowF":25,"shoulderB":150,"elbowB":45,"thighF":24,"kneeF":28,"thighB":-20,"kneeB":14,"lean":-10,"head":-6,"blade":205,"phase":2,"glow":true,"wind":0.6},"ticks":3},
+        {
+          "pose": {"shoulderF":172,"elbowF":25,"shoulderB":150,"elbowB":45,"thighF":24,"kneeF":28,"thighB":-20,"kneeB":14,"lean":-10,"head":-6,"blade":205,"phase":2,"glow":true,"wind":0.6},
+          "ticks": 3,
+          "sprite": "cr1"
+        },
         {"pose":"cr1","ticks":4,"hit":{"part":"weapon","radius":5}},
         "cr2*11",
         "idle0*4"

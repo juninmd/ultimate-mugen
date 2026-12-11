@@ -78,6 +78,7 @@ A guide for players and creators who want to customize the engine: install, conf
 | [Web QA pipeline](Web-QA.md) | Developers | Parallel CI shards that play the wasm build in Chromium, with prints and logs on every failure |
 | [Stress and resilience](Stress-and-Resilience.md) | Developers | Fuzzing, spawner caps, hot path numbers |
 | [Native animation audit](Native-Animation-Audit.md) | Developers | Pose coverage of the native roster |
+| [Character art guidelines](Character-Art-Guidelines.md) | Creators | Sprites, axis, animation timing, hit boxes, effects |
 | [Authoring tool survey](Authoring-Tool-Survey.md) | Developers | What Fighter Factory Studio checks and how to match it |
 | [Research: story mode](Research-Story-Mode.md) | Developers | Survey behind the story mode design |
 | [Media capture](Media-Capture.md) | Developers | Screenshots and GIFs from the web build in headless Chromium |

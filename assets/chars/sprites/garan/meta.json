@@ -462,7 +462,7 @@
     },
     "land": {
       "axisX": 200.0,
-      "axisY": 392.0,
+      "axisY": 387.0,
       "refHeight": 320.0
     },
     "lk0": {
@@ -527,38 +527,38 @@
     },
     "turn": {
       "axisX": 200.0,
-      "axisY": 392.0,
+      "axisY": 386.0,
       "refHeight": 320.0
     },
     "walk0": {
       "axisX": 200.0,
-      "axisY": 392.0,
-      "refHeight": 320.0
+      "axisY": 385.0,
+      "refHeight": 333.0
     },
     "walk1": {
       "axisX": 200.0,
-      "axisY": 392.0,
-      "refHeight": 320.0
+      "axisY": 383.0,
+      "refHeight": 333.0
     },
     "walk2": {
       "axisX": 200.0,
-      "axisY": 392.0,
-      "refHeight": 320.0
+      "axisY": 374.0,
+      "refHeight": 333.0
     },
     "walk3": {
       "axisX": 200.0,
-      "axisY": 392.0,
-      "refHeight": 320.0
+      "axisY": 385.0,
+      "refHeight": 333.0
     },
     "walk4": {
       "axisX": 200.0,
-      "axisY": 392.0,
-      "refHeight": 320.0
+      "axisY": 388.0,
+      "refHeight": 333.0
     },
     "walk5": {
       "axisX": 200.0,
-      "axisY": 392.0,
-      "refHeight": 320.0
+      "axisY": 389.0,
+      "refHeight": 333.0
     },
     "da1": {
       "axisX": 200.0,

@@ -912,7 +912,9 @@
       "anim": "chakram",
       "simple": "sp1",
       "projectile": {"at":2,"anim":"chakramFx","hitAnim":"windHit","speed":[7,0],"offset":[44,-70],"damage":30,"level":"light","hits":3,"removeTime":90,"element":"wind"},
-      "sounds": [{"at":2,"snd":[200,3]}]
+      "sounds": [{"at":2,"snd":[200,3]}],
+      "flash": {"at":2,"time":4,"color":[75,240,210]},
+      "shake": {"at":3,"time":8,"ampl":4,"freq":65}
     },
     {
       "id": "cyclone",
@@ -948,7 +950,9 @@
       "moves": [{"at":1,"vel":[8,0]},{"at":4,"vel":[2,0]}],
       "hits": [{"at":4,"damage":42,"level":"medium","hitstun":14,"knockback":[-5,-2],"element":"wind","wallBounce":true}],
       "armor": {"hits":1,"threshold":70},
-      "sounds": [{"at":1,"snd":[200,5]}]
+      "sounds": [{"at":1,"snd":[200,5]}],
+      "flash": {"at":2,"time":4,"color":[75,240,210]},
+      "afterimage": {"at":1,"time":18,"length":6,"framegap":2,"trans":"add","palAdd":[15,85,75],"palMul":[0.82,1,0.95]}
     },
     {
       "id": "trap",
@@ -957,9 +961,21 @@
       "kind": "special",
       "anim": "trap",
       "projectile": {"at":3,"anim":"chakramFx","hitAnim":"windHit","speed":[2.2,0],"offset":[40,-60],"damage":16,"hits":5,"level":"light","removeTime":240},
-      "sounds": [{"at":2,"snd":[200,3]}]
+      "sounds": [{"at":2,"snd":[200,3]}],
+      "flash": {"at":2,"time":4,"color":[75,240,210]},
+      "shake": {"at":3,"time":8,"ampl":4,"freq":65}
     },
-    {"id":"shadowhold","name":"Shadow Hold","input":"y+a","kind":"normal","anim":"shadowhold","throw":{"damage":86,"bind":[30,0],"launch":[-4,-6],"at":1},"sounds":[{"at":1,"snd":[200,5]}]},
+    {
+      "id": "shadowhold",
+      "name": "Shadow Hold",
+      "input": "y+a",
+      "kind": "normal",
+      "anim": "shadowhold",
+      "throw": {"damage":86,"bind":[30,0],"launch":[-4,-6],"at":1},
+      "sounds": [{"at":1,"snd":[200,5]}],
+      "flash": {"at":2,"time":4,"color":[75,240,210]},
+      "afterimage": {"at":1,"time":18,"length":6,"framegap":2,"trans":"add","palAdd":[15,85,75],"palMul":[0.82,1,0.95]}
+    },
     {
       "id": "tempest",
       "name": "Hundred Mirage Tempest",
@@ -1018,7 +1034,8 @@
       "sounds": [{"at":1,"snd":[200,4]}],
       "shake": {"at":2,"time":18,"ampl":5,"freq":75},
       "flash": {"at":1,"time":12,"color":[6,26,26],"under":true,"superMove":true},
-      "afterimage": {"time":45,"length":10,"framegap":2,"trans":"add","palContrast":[120,245,235]}
+      "afterimage": {"time":45,"length":10,"framegap":2,"trans":"add","palContrast":[120,245,235]},
+      "superPause": {"at":1,"time":22,"darken":true}
     },
     {
       "id": "shadowslash",
@@ -1042,7 +1059,8 @@
       "sounds": [{"at":1,"snd":[200,4]}],
       "shake": {"at":2,"time":18,"ampl":5,"freq":75},
       "flash": {"at":1,"time":12,"color":[6,26,26],"under":true,"superMove":true},
-      "afterimage": {"time":45,"length":10,"framegap":2,"trans":"add","palContrast":[120,245,235]}
+      "afterimage": {"time":45,"length":10,"framegap":2,"trans":"add","palContrast":[120,245,235]},
+      "superPause": {"at":1,"time":22,"darken":true}
     },
     {
       "id": "ex_chakram",
@@ -1053,7 +1071,9 @@
       "projectile": [{"at":2,"anim":"chakramFx","hitAnim":"windHit","speed":[8.8,0],"offset":[44,-70],"damage":39,"level":"heavy","hits":4,"removeTime":90,"priority":2,"element":"wind"}],
       "cost": 250,
       "fx": "aura",
-      "sounds": [{"at":2,"snd":[200,3]}]
+      "sounds": [{"at":2,"snd":[200,3]}],
+      "flash": {"at":2,"time":4,"color":[75,240,210]},
+      "shake": {"at":3,"time":8,"ampl":4,"freq":65}
     },
     {
       "id": "ex_cyclone",
@@ -1066,7 +1086,9 @@
       "hits": [{"at":2,"damage":104,"level":"heavy","launch":true,"element":"wind"}],
       "cost": 500,
       "fx": "aura",
-      "sounds": [{"at":1,"snd":[200,5]}]
+      "sounds": [{"at":1,"snd":[200,5]}],
+      "flash": {"at":2,"time":4,"color":[75,240,210]},
+      "shake": {"at":3,"time":8,"ampl":4,"freq":65}
     },
     {
       "id": "ult_shadowslash",
@@ -1091,7 +1113,8 @@
       "sounds": [{"at":1,"snd":[200,4]}],
       "shake": {"at":2,"time":18,"ampl":5,"freq":75},
       "flash": {"at":1,"time":12,"color":[6,26,26],"under":true,"superMove":true},
-      "afterimage": {"time":45,"length":10,"framegap":2,"trans":"add","palContrast":[120,245,235]}
+      "afterimage": {"time":45,"length":10,"framegap":2,"trans":"add","palContrast":[120,245,235]},
+      "superPause": {"at":1,"time":22,"darken":true}
     },
     {"id":"overhead","name":"Scarf Whip","input":"x+b","kind":"normal","anim":"hkick","hits":[{"at":3,"damage":53.2,"level":"medium","guard":"high","hitstun":20}],"sounds":[{"at":1,"snd":[200,1]}]},
     {
@@ -1148,7 +1171,9 @@
       "burst": true,
       "invuln": [1,3],
       "hits": [{"at":3,"damage":30,"level":"heavy","launch":true,"knockback":[-6,-4],"hitstop":12}],
-      "sounds": [{"at":1,"snd":[200,5]}]
+      "sounds": [{"at":1,"snd":[200,5]}],
+      "flash": {"at":2,"time":4,"color":[75,240,210]},
+      "shake": {"at":3,"time":8,"ampl":4,"freq":65}
     },
     {
       "id": "lunge",
@@ -1158,7 +1183,9 @@
       "anim": "strong",
       "moves": [{"at":1,"vel":[5.5,0]},{"at":3,"vel":[1.5,0]}],
       "hits": [{"at":3,"damage":52.9,"level":"heavy","knockback":[-3,-1]}],
-      "sounds": [{"at":1,"snd":[200,0]}]
+      "sounds": [{"at":1,"snd":[200,0]}],
+      "flash": {"at":2,"time":4,"color":[75,240,210]},
+      "afterimage": {"at":1,"time":18,"length":6,"framegap":2,"trans":"add","palAdd":[15,85,75],"palMul":[0.82,1,0.95]}
     },
     {
       "id": "falcondive",
@@ -1296,7 +1323,9 @@
       "kind": "special",
       "anim": "chakram",
       "projectile": {"at":2,"anim":"chakramFx","hitAnim":"windHit","speed":[3.85,0],"offset":[44,-70],"damage":41,"level":"heavy","hits":3,"removeTime":150,"element":"wind","priority":2},
-      "sounds": [{"at":2,"snd":[200,3]}]
+      "sounds": [{"at":2,"snd":[200,3]}],
+      "flash": {"at":2,"time":4,"color":[75,240,210]},
+      "shake": {"at":3,"time":8,"ampl":4,"freq":65}
     },
     {
       "id": "chakram_low",
@@ -1305,7 +1334,9 @@
       "kind": "special",
       "anim": "chakram",
       "projectile": {"at":2,"anim":"chakramFx","hitAnim":"windHit","speed":[9.45,0],"offset":[44,-30],"damage":23,"level":"light","hits":3,"removeTime":90,"element":"wind"},
-      "sounds": [{"at":2,"snd":[200,3]}]
+      "sounds": [{"at":2,"snd":[200,3]}],
+      "flash": {"at":2,"time":4,"color":[75,240,210]},
+      "shake": {"at":3,"time":8,"ampl":4,"freq":65}
     },
     {
       "id": "chakram_barrage",
@@ -1314,7 +1345,9 @@
       "kind": "special",
       "anim": "chakram",
       "projectile": {"at":2,"anim":"chakramFx","hitAnim":"windHit","speed":[5.6,0],"offset":[44,-70],"damage":15,"level":"medium","hits":3,"removeTime":120,"element":"wind"},
-      "sounds": [{"at":2,"snd":[200,3]}]
+      "sounds": [{"at":2,"snd":[200,3]}],
+      "flash": {"at":2,"time":4,"color":[75,240,210]},
+      "shake": {"at":3,"time":8,"ampl":4,"freq":65}
     },
     {
       "id": "chakram_high",
@@ -1323,7 +1356,9 @@
       "kind": "special",
       "anim": "chakram",
       "projectile": {"at":2,"anim":"chakramFx","hitAnim":"windHit","speed":[7.7,0],"offset":[44,-80],"damage":26,"level":"light","hits":3,"removeTime":90,"element":"wind"},
-      "sounds": [{"at":2,"snd":[200,3]}]
+      "sounds": [{"at":2,"snd":[200,3]}],
+      "flash": {"at":2,"time":4,"color":[75,240,210]},
+      "shake": {"at":3,"time":8,"ampl":4,"freq":65}
     }
   ],
   "palettes": [

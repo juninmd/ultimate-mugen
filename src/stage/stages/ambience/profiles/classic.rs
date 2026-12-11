@@ -3,6 +3,7 @@ use super::super::Profile;
 use super::*;
 
 static DOJO: Profile = Profile {
+    parallax: super::super::parallax::DOJO,
     mist: &[mist(0.66, 0.16, 4.0, 0.3, 0xd8b0e0, 0.12, 5)],
     motes: &[
         motes(Petal, 26, -9.0, 10.0, 4.5, [0.05, 0.95], 0xffc2d4, 0.8),
@@ -21,6 +22,7 @@ static DOJO: Profile = Profile {
 };
 
 static NEON: Profile = Profile {
+    parallax: super::super::parallax::NEON,
     mist: &[mist(0.70, 0.16, 6.0, 0.4, 0x3c5fa8, 0.16, 6)],
     motes: &[
         motes(Dust, 36, -26.0, 24.0, 1.2, [0.0, 0.9], 0x9ad8ff, 0.5),
@@ -42,6 +44,7 @@ static NEON: Profile = Profile {
 };
 
 static BAMBOO: Profile = Profile {
+    parallax: super::super::parallax::BAMBOO,
     mist: &[
         mist(0.55, 0.30, 3.0, 0.2, 0x9fe8d0, 0.14, 6),
         fog_front(mist(0.88, 0.12, 5.0, 0.7, 0xa0d8c8, 0.08, 4)),
@@ -61,6 +64,7 @@ static BAMBOO: Profile = Profile {
 };
 
 static PLAINS: Profile = Profile {
+    parallax: super::super::parallax::PLAINS,
     mist: &[mist(0.62, 0.16, 4.0, 0.2, 0xe8d0d8, 0.12, 5)],
     motes: &[
         motes(Bird, 5, 0.0, 22.0, 6.0, [0.12, 0.4], 0x2a2a38, 0.7),
@@ -71,6 +75,7 @@ static PLAINS: Profile = Profile {
 };
 
 static SPIRIT: Profile = Profile {
+    parallax: super::super::parallax::SPIRIT,
     mist: &[
         mist(0.66, 0.24, 3.5, 0.3, 0x70d8d8, 0.12, 6),
         fog_front(mist(0.90, 0.10, 6.0, 0.7, 0x80d8e8, 0.08, 4)),
@@ -95,6 +100,7 @@ static SPIRIT: Profile = Profile {
 };
 
 static VOLCANO: Profile = Profile {
+    parallax: super::super::parallax::VOLCANO,
     mist: &[
         mist(0.18, 0.20, 2.5, 0.2, 0x8a2418, 0.14, 5),
         mist(0.50, 0.22, 3.0, 0.25, 0x402018, 0.20, 5),
@@ -118,6 +124,7 @@ static VOLCANO: Profile = Profile {
 };
 
 static BRAZIL: Profile = Profile {
+    parallax: super::super::parallax::BRAZIL,
     mist: &[
         mist(0.40, 0.14, 3.0, 0.15, 0xe8b8d8, 0.10, 5),
         mist(0.62, 0.20, 4.0, 0.25, 0xffd0c0, 0.10, 5),

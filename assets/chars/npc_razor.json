@@ -777,7 +777,17 @@
       "moves": [{"at":1,"vel":[4.5,0]}],
       "sounds": [{"at":1,"snd":[200,0]}]
     },
-    {"id":"hkick","name":"Crescent Heel","input":"b","kind":"normal","anim":"hkick","hits":[{"at":3,"damage":58,"level":"heavy"}],"moves":[{"at":1,"vel":[6.5,0]}],"sounds":[{"at":1,"snd":[200,1]}]},
+    {
+      "id": "hkick",
+      "name": "Crescent Heel",
+      "input": "b",
+      "kind": "normal",
+      "anim": "hkick",
+      "hits": [{"at":3,"damage":58,"level":"heavy"}],
+      "moves": [{"at":1,"vel":[6.5,0]}],
+      "sounds": [{"at":1,"snd":[200,1]}],
+      "afterimage": {"at":1,"time":18,"length":6,"framegap":2,"trans":"add","palAdd":[60,15,85],"palMul":[1,0.78,0.95]}
+    },
     {"id":"cjab","name":"Low Cut","input":"x","kind":"normal","anim":"cjab","when":"crouch","hits":[{"at":2,"damage":19,"level":"light"}],"sounds":[{"at":1,"snd":[200,0]}]},
     {"id":"clk","name":"Ankle Tap","input":"a","kind":"normal","anim":"clk","when":"crouch","hits":[{"at":2,"damage":24,"level":"light","guard":"low"}],"sounds":[{"at":1,"snd":[200,0]}]},
     {
@@ -791,7 +801,17 @@
       "sounds": [{"at":1,"snd":[200,1]}]
     },
     {"id":"ajab","name":"Falling Cut","input":"x","kind":"normal","anim":"ajab","when":"air","hits":[{"at":2,"damage":28,"level":"light","guard":"high"}],"sounds":[{"at":1,"snd":[200,0]}]},
-    {"id":"akick","name":"Hawk Dive","input":"b","kind":"normal","anim":"akick","when":"air","hits":[{"at":2,"damage":46,"level":"medium","guard":"high"}],"sounds":[{"at":1,"snd":[200,1]}]},
+    {
+      "id": "akick",
+      "name": "Hawk Dive",
+      "input": "b",
+      "kind": "normal",
+      "anim": "akick",
+      "when": "air",
+      "hits": [{"at":2,"damage":46,"level":"medium","guard":"high"}],
+      "sounds": [{"at":1,"snd":[200,1]}],
+      "afterimage": {"at":1,"time":18,"length":6,"framegap":2,"trans":"add","palAdd":[60,15,85],"palMul":[1,0.78,0.95]}
+    },
     {
       "id": "volley",
       "name": "Kunai Volley",
@@ -844,7 +864,8 @@
         {"at":5,"anim":"stormKunai","hitAnim":"kunaiHit","speed":[8,1.7999999999999998],"offset":[36,-57],"damage":42,"level":"medium","launch":false,"hits":2,"element":"wind"},
         {"at":6,"anim":"stormKunai","hitAnim":"kunaiHit","speed":[8,1.5999999999999999],"offset":[36,-54],"damage":42,"level":"medium","launch":true,"hits":2,"element":"wind"}
       ],
-      "sounds": [{"at":1,"snd":[200,4]}]
+      "sounds": [{"at":1,"snd":[200,4]}],
+      "afterimage": {"at":1,"time":18,"length":6,"framegap":2,"trans":"add","palAdd":[60,15,85],"palMul":[1,0.78,0.95]}
     },
     {
       "id": "spread",
@@ -898,7 +919,8 @@
         {"at":8,"damage":48,"level":"light","knockback":[0,0]},
         {"at":9,"damage":120,"level":"heavy","launch":true,"knockback":[-6,-6]}
       ],
-      "sounds": [{"at":1,"snd":[200,4]}]
+      "sounds": [{"at":1,"snd":[200,4]}],
+      "afterimage": {"at":1,"time":18,"length":6,"framegap":2,"trans":"add","palAdd":[60,15,85],"palMul":[1,0.78,0.95]}
     },
     {
       "id": "ult_veil",
@@ -923,7 +945,8 @@
         {"at":4,"anim":"stormKunai","hitAnim":"kunaiHit","speed":[8,1.8],"offset":[36,-60],"damage":44,"hits":3,"removeTime":60,"level":"heavy","launch":false,"priority":6,"element":"wind"},
         {"at":6,"anim":"stormKunai","hitAnim":"kunaiHit","speed":[8,2.4],"offset":[36,-50],"damage":44,"hits":3,"removeTime":60,"level":"heavy","launch":false,"priority":6,"element":"wind"}
       ],
-      "sounds": [{"at":1,"snd":[200,4]}]
+      "sounds": [{"at":1,"snd":[200,4]}],
+      "afterimage": {"at":1,"time":18,"length":6,"framegap":2,"trans":"add","palAdd":[60,15,85],"palMul":[1,0.78,0.95]}
     },
     {
       "id": "ex_volley",
@@ -948,7 +971,8 @@
       "hits": [{"at":2,"damage":109.2,"level":"heavy","launch":true}],
       "cost": 500,
       "fx": "aura",
-      "sounds": [{"at":2,"snd":[200,3]}]
+      "sounds": [{"at":2,"snd":[200,3]}],
+      "afterimage": {"at":1,"time":18,"length":6,"framegap":2,"trans":"add","palAdd":[60,15,85],"palMul":[1,0.78,0.95]}
     },
     {"id":"overhead","name":"Veil Chop","input":"x+b","kind":"normal","anim":"hkick","hits":[{"at":3,"damage":55.1,"level":"medium","guard":"high","hitstun":20}],"sounds":[{"at":1,"snd":[200,1]}]},
     {

@@ -8,7 +8,7 @@
   "color": "#ca902c",
   "stats": {"life":632,"power":3000,"attack":73,"defense":108,"walk":[1.9,1.7],"run":[4.4,3.8],"jump":[-7.6,-2.2,0,2.2],"height":116,"width":[20,18]},
   "art": {
-    "type": "rig",
+    "type": "sprites",
     "style": {
       "build": 1.47,
       "torsoShape": "heavy",
@@ -367,100 +367,100 @@
     {"hair":"#153d3d","pants":"#2cca90","top":"#2cca90","top2":"#2cca90","boot":"#323228","accent":"#32affc","wrap":"#ebf6fc","energy":"#60e9ff","aura":"#2afff1"}
   ],
   "anims": {
-    "idle": {"frames":["idle0*10","idle1*8","idle2*10","idle3*8"]},
-    "turn": {"frames":["turn*3","turn*3"]},
-    "walk": {"frames":["walk0*7","walk1*7","walk2*7","walk3*7","walk4*7","walk5*7"]},
-    "walkBack": {"frames":["walk5*7","walk4*7","walk3*7","walk2*7","walk1*7","walk0*7"]},
-    "crouchStart": {"frames":["crouch0*3","crouch*2"]},
-    "crouch": {"frames":["crouch*14","crouch1*14"]},
-    "crouchEnd": {"frames":["crouch0*3","idle0*2"]},
-    "crouchTurn": {"frames":["crouch*3","crouch*3"]},
-    "jumpStart": {"frames":["jumpStart*2","jumpStart*2"]},
-    "jumpUp": {"frames":["jumpUp*6","jumpTop*-1"]},
-    "jumpFwd": {"frames":["jumpUp*4","flip0*4","flip1*4","flip2*4","flip3*4","jumpTop*-1"]},
-    "jumpBack": {"frames":["jumpUp*5","jumpTop*-1"]},
-    "jumpDown": {"frames":["jumpDown*-1"]},
-    "land": {"frames":["land*2","jumpStart*2","idle0*1"]},
+    "idle": {"frames":["01_idle*10","01_idle*8","01_idle*10","01_idle*8"]},
+    "turn": {"frames":["01_idle*3","01_idle*3"]},
+    "walk": {"frames":["03_attack2*7","03_attack2*7","03_attack2*7","03_attack2*7","03_attack2*7","03_attack2*7"]},
+    "walkBack": {"frames":["03_attack2*7","03_attack2*7","03_attack2*7","03_attack2*7","03_attack2*7","03_attack2*7"]},
+    "crouchStart": {"frames":["01_idle*3","01_idle*2"]},
+    "crouch": {"frames":["01_idle*14","01_idle*14"]},
+    "crouchEnd": {"frames":["01_idle*3","01_idle*2"]},
+    "crouchTurn": {"frames":["01_idle*3","01_idle*3"]},
+    "jumpStart": {"frames":["01_idle*2","01_idle*2"]},
+    "jumpUp": {"frames":["01_idle*6","01_idle*-1"]},
+    "jumpFwd": {"frames":["01_idle*4","01_idle*4","01_idle*4","01_idle*4","01_idle*4","01_idle*-1"]},
+    "jumpBack": {"frames":["01_idle*5","01_idle*-1"]},
+    "jumpDown": {"frames":["01_idle*-1"]},
+    "land": {"frames":["01_idle*2","01_idle*2","01_idle*1"]},
     "run": {
       "frames": [
-        {"pose":"run0","sprite":"sg_run_run0","ticks":4},
-        {"pose":"run1","sprite":"sg_run_run1","ticks":3},
-        {"pose":"runMid","sprite":"sg_run_mid","ticks":3},
-        {"pose":"run2","sprite":"sg_run_run2","ticks":3},
-        {"pose":"run3","sprite":"sg_run_run3","ticks":3}
+        {"pose":"run0","sprite":"01_idle","ticks":4},
+        {"pose":"run1","sprite":"01_idle","ticks":3},
+        {"pose":"runMid","sprite":"01_idle","ticks":3},
+        {"pose":"run2","sprite":"01_idle","ticks":3},
+        {"pose":"run3","sprite":"01_idle","ticks":3}
       ]
     },
-    "hop": {"frames":["hop*4","hop*-1"]},
-    "guardStart": {"frames":["guard*2"]},
-    "crouchGuardStart": {"frames":["crouchGuard*2"]},
-    "airGuardStart": {"frames":["airGuard*2"]},
-    "guard": {"frames":["guard*-1"]},
-    "crouchGuard": {"frames":["crouchGuard*-1"]},
-    "airGuard": {"frames":["airGuard*-1"]},
-    "guardEnd": {"frames":["guard*3"]},
-    "guardHit": {"frames":["guardHit*3","guard*-1"]},
-    "crouchGuardHit": {"frames":["crouchGuardHit*3","crouchGuard*-1"]},
-    "airGuardHit": {"frames":["airGuardHit*3","airGuard*-1"]},
-    "hitLight": {"frames":[{"pose":"hitH1","sprite":"hitLightImpact","ticks":3},{"pose":"hitH1","sprite":"hitLightRecoil","ticks":6},"idle0*3"]},
-    "hitMedium": {"frames":["hitH2*3","hitH1*8","idle0*3"]},
-    "hitHeavy": {"frames":["hitH3*3","hitH2*10","hitH1*4"]},
-    "hitLowLight": {"frames":[{"pose":"hitL1","sprite":"hitLowLightImpact","ticks":3},{"pose":"hitL1","sprite":"hitLowLightRecoil","ticks":6},"idle0*3"]},
-    "hitLowMedium": {"frames":["hitL2*3","hitL1*8","idle0*3"]},
-    "hitLowHeavy": {"frames":["hitL3*3","hitL2*10","hitL1*4"]},
-    "hitCrouch": {"frames":[{"pose":"hitCrouch","sprite":"hitCrouchImpact","ticks":3},{"pose":"hitCrouch","sprite":"hitCrouchRecoil","ticks":8},"crouch*3"]},
-    "hitAir": {"frames":["hitAir1*4","hitAir2*-1"]},
-    "fall": {"frames":["fall1*6","fall2*-1"]},
-    "bounce": {"frames":["bounce*3","bounce*-1"]},
-    "bounceAir": {"frames":["fall2*3","bounce*-1"]},
-    "lieDown": {"frames":["lie*-1"]},
-    "getUp": {"frames":["lie*6","getUp1*8","getUp2*7","getUp3*5","idle0*3"]},
-    "dead": {"frames":["dead*-1"]},
-    "trip": {"frames":["trip*4","fall1*-1"]},
-    "airRecover": {"frames":["flip0*3","flip1*3","flip2*3","flip3*3","jumpDown*-1"]},
-    "win": {"frames":["win0*14","win1*14"]},
-    "lose": {"frames":["lose*-1"]},
-    "draw": {"frames":["intro1*-1"]},
-    "intro": {"frames":["intro0*40","intro1*10","idle0*10"]},
-    "jab": {"frames":["jab0*6",{"pose":"jab1","ticks":4,"hit":{"part":"handF","radius":8}},"jab0*7","idle0*3"]},
-    "strong": {"frames":["str0*8","str0*5",{"pose":"str1","ticks":5,"hit":{"part":"handF","radius":17}},"str1*4","str0*10","idle0*4"]},
-    "lkick": {"frames":["lk0*5",{"pose":"lk1","ticks":5,"hit":{"part":"footF","radius":12}},"lk0*6","idle0*3"]},
-    "hkick": {"frames":["hk0*7","hk0*5",{"pose":"hk1","ticks":6,"hit":{"part":"footF","radius":14}},"hk1*4","hk0*10","idle0*4"]},
-    "cjab": {"frames":["cjab0*4",{"pose":"cjab1","ticks":4,"hit":{"part":"handF","radius":8}},"cjab0*6","crouch*2"]},
+    "hop": {"frames":["01_idle*4","01_idle*-1"]},
+    "guardStart": {"frames":["01_idle*2"]},
+    "crouchGuardStart": {"frames":["01_idle*2"]},
+    "airGuardStart": {"frames":["01_idle*2"]},
+    "guard": {"frames":["01_idle*-1"]},
+    "crouchGuard": {"frames":["01_idle*-1"]},
+    "airGuard": {"frames":["01_idle*-1"]},
+    "guardEnd": {"frames":["01_idle*3"]},
+    "guardHit": {"frames":["01_idle*3","01_idle*-1"]},
+    "crouchGuardHit": {"frames":["01_idle*3","01_idle*-1"]},
+    "airGuardHit": {"frames":["01_idle*3","01_idle*-1"]},
+    "hitLight": {"frames":[{"pose":"hitH1","sprite":"01_idle","ticks":3},{"pose":"hitH1","sprite":"01_idle","ticks":6},"01_idle*3"]},
+    "hitMedium": {"frames":["01_idle*3","01_idle*8","01_idle*3"]},
+    "hitHeavy": {"frames":["01_idle*3","01_idle*10","01_idle*4"]},
+    "hitLowLight": {"frames":[{"pose":"hitL1","sprite":"01_idle","ticks":3},{"pose":"hitL1","sprite":"01_idle","ticks":6},"01_idle*3"]},
+    "hitLowMedium": {"frames":["01_idle*3","01_idle*8","01_idle*3"]},
+    "hitLowHeavy": {"frames":["01_idle*3","01_idle*10","01_idle*4"]},
+    "hitCrouch": {"frames":[{"pose":"hitCrouch","sprite":"01_idle","ticks":3},{"pose":"hitCrouch","sprite":"01_idle","ticks":8},"01_idle*3"]},
+    "hitAir": {"frames":["01_idle*4","01_idle*-1"]},
+    "fall": {"frames":["14_lie*6","14_lie*-1"]},
+    "bounce": {"frames":["14_lie*3","14_lie*-1"]},
+    "bounceAir": {"frames":["14_lie*3","14_lie*-1"]},
+    "lieDown": {"frames":["14_lie*-1"]},
+    "getUp": {"frames":["14_lie*6","01_idle*8","01_idle*7","01_idle*5","01_idle*3"]},
+    "dead": {"frames":["14_lie*-1"]},
+    "trip": {"frames":["14_lie*4","14_lie*-1"]},
+    "airRecover": {"frames":["01_idle*3","01_idle*3","01_idle*3","01_idle*3","01_idle*-1"]},
+    "win": {"frames":["04_special*14","04_special*14"]},
+    "lose": {"frames":["14_lie*-1"]},
+    "draw": {"frames":["01_idle*-1"]},
+    "intro": {"frames":["01_idle*40","01_idle*10","01_idle*10"]},
+    "jab": {"frames":["02_attack1*6",{"pose":"02_attack1","ticks":4,"hit":{"part":"handF","radius":8}},"02_attack1*7","01_idle*3"]},
+    "strong": {"frames":["02_attack1*8","02_attack1*5",{"pose":"02_attack1","ticks":5,"hit":{"part":"handF","radius":17}},"02_attack1*4","02_attack1*10","01_idle*4"]},
+    "lkick": {"frames":["03_attack2*5",{"pose":"03_attack2","ticks":5,"hit":{"part":"footF","radius":12}},"03_attack2*6","01_idle*3"]},
+    "hkick": {"frames":["03_attack2*7","03_attack2*5",{"pose":"03_attack2","ticks":6,"hit":{"part":"footF","radius":14}},"03_attack2*4","03_attack2*10","01_idle*4"]},
+    "cjab": {"frames":["02_attack1*4",{"pose":"02_attack1","ticks":4,"hit":{"part":"handF","radius":8}},"02_attack1*6","01_idle*2"]},
     "clk": {
       "frames": [
-        "crouch*5",
-        {"pose":"clk","ticks":5,"hit":{"part":"footF","radius":9}},
+        "01_idle*5",
+        {"pose":"03_attack2","ticks":5,"hit":{"part":"footF","radius":9}},
         {"pose":{"elbowF":80,"thighF":80,"head":-12,"ankleF":25,"kneeB":125,"elbowB":90,"lean":10,"shoulderB":35,"shoulderF":45,"kneeF":60,"thighB":38},"ticks":4},
-        "crouch*4"
+        "01_idle*4"
       ]
     },
-    "sweep": {"frames":["sweep0*7",{"pose":"sweep1","ticks":6,"hit":{"part":"footF","radius":13}},"sweep1*6","sweep0*10","crouch*4"]},
+    "sweep": {"frames":["03_attack2*7",{"pose":"03_attack2","ticks":6,"hit":{"part":"footF","radius":13}},"03_attack2*6","03_attack2*10","01_idle*4"]},
     "ajab": {
       "frames": [
-        "jumpTop*3",
-        {"pose":"ajab","ticks":7,"hit":{"part":"handF","radius":9}},
+        "01_idle*3",
+        {"pose":"02_attack1","ticks":7,"hit":{"part":"handF","radius":9}},
         {
           "pose": {"elbowF":53.5,"handF":"open","thighF":78,"head":-8,"ankleF":30,"kneeB":118,"elbowB":110,"wind":0.4,"lean":9,"shoulderB":45,"shoulderF":64,"kneeF":120,"ankleB":35,"thighB":50},
           "ticks": 6
         },
-        "jumpTop*-1"
+        "01_idle*-1"
       ]
     },
     "akick": {
       "frames": [
-        "jumpTop*6",
-        {"pose":"akick","ticks":12,"hit":{"part":"footF","radius":14}},
+        "01_idle*6",
+        {"pose":"03_attack2","ticks":12,"hit":{"part":"footF","radius":14}},
         {
           "pose": {"elbowF":82.5,"thighF":81.5,"head":6,"ankleF":55,"kneeB":61.5,"elbowB":110,"wind":0.6,"rot":10,"lean":-18,"shoulderB":45,"shoulderF":45,"kneeF":60,"ankleB":57.5,"thighB":65},
           "ticks": 8
         },
-        "jumpTop*-1"
+        "01_idle*-1"
       ]
     },
     "bullrush": {
       "frames": [
-        "br0*8",
-        {"pose":"br1","ticks":4,"hit":{"part":"head","radius":15}},
+        "01_idle*8",
+        {"pose":"01_idle","ticks":4,"hit":{"part":"head","radius":15}},
         {
           "pose": {"shoulderF":30,"elbowF":130,"shoulderB":20,"elbowB":120,"thighF":60,"kneeF":50,"thighB":-30,"kneeB":10,"lean":42,"head":-30,"ankleF":15,"ankleB":15,"wind":1,"phase":1,"face":"shout"},
           "ticks": 4,
@@ -470,15 +470,15 @@
           "pose": {"shoulderF":30,"elbowF":130,"shoulderB":20,"elbowB":120,"thighF":60,"kneeF":50,"thighB":-30,"kneeB":10,"lean":42,"head":-30,"ankleF":15,"ankleB":15,"wind":1,"phase":2,"face":"shout"},
           "ticks": 4
         },
-        "br0*10",
-        "idle0*4"
+        "01_idle*10",
+        "01_idle*4"
       ]
     },
     "lariat": {
       "frames": [
-        "sl0*4",
-        {"pose":"sl1","ticks":4,"hit":{"part":"handF","radius":16}},
-        {"pose":"sl2","ticks":4,"hit":{"part":"handF","radius":16}},
+        "01_idle*4",
+        {"pose":"01_idle","ticks":4,"hit":{"part":"handF","radius":16}},
+        {"pose":"01_idle","ticks":4,"hit":{"part":"handF","radius":16}},
         {
           "pose": {
             "shoulderF": 100,
@@ -500,16 +500,16 @@
           },
           "ticks": 6
         },
-        "jumpDown*-1"
+        "01_idle*-1"
       ]
     },
     "quake": {
       "frames": [
-        "qs0*10",
+        "01_idle*10",
         {"pose":{"shoulderF":120,"elbowF":50,"shoulderB":110,"elbowB":60,"thighF":100,"kneeF":100,"thighB":-4,"kneeB":6,"lean":-8,"head":-4,"phase":1,"ankleF":10},"ticks":4},
-        "qs1*4",
-        "qs1*14",
-        "idle0*5"
+        "01_idle*4",
+        "01_idle*14",
+        "01_idle*5"
       ]
     },
     "quakeFx": {
@@ -531,13 +531,13 @@
     },
     "super": {
       "frames": [
-        "av0*8",
-        {"pose":"av1","ticks":5,"hit":{"part":"body","radius":18}},
-        "av2*4",
-        {"pose":"av3","ticks":5,"hit":{"part":"body","box":[-34,-40,67,0]}},
-        "av1*4",
-        "av3*4",
-        "av2*4",
+        "01_idle*8",
+        {"pose":"01_idle","ticks":5,"hit":{"part":"body","radius":18}},
+        "01_idle*4",
+        {"pose":"01_idle","ticks":5,"hit":{"part":"body","box":[-34,-40,67,0]}},
+        "01_idle*4",
+        "01_idle*4",
+        "01_idle*4",
         {
           "pose": {
             "rot": 90,
@@ -561,33 +561,33 @@
         }
       ]
     },
-    "cornerDive": {"frames":["jumpTop*4",{"pose":"akick","ticks":6,"hit":{"part":"footF","radius":14}},"akick*8","jumpDown*-1"]},
+    "cornerDive": {"frames":["01_idle*4",{"pose":"03_attack2","ticks":6,"hit":{"part":"footF","radius":14}},"03_attack2*8","01_idle*-1"]},
     "ironClaw": {
       "frames": [
-        "sl0*5",
-        {"pose":"sl1","ticks":3,"hit":{"part":"handF","radius":14}},
-        {"pose":"sl2","ticks":3,"hit":{"part":"handF","radius":14}},
-        {"pose":"sl1","ticks":3,"hit":{"part":"handF","radius":14}},
-        "sl2*6",
-        "idle0*4"
+        "01_idle*5",
+        {"pose":"01_idle","ticks":3,"hit":{"part":"handF","radius":14}},
+        {"pose":"01_idle","ticks":3,"hit":{"part":"handF","radius":14}},
+        {"pose":"01_idle","ticks":3,"hit":{"part":"handF","radius":14}},
+        "01_idle*6",
+        "01_idle*4"
       ]
     },
-    "slam": {"frames":["sl0*6",{"pose":"sl1","ticks":4,"hit":{"part":"handF","radius":26}},"sl2*9","br0*10","idle0*4"]},
-    "titanSuplex": {"frames":["sl0*8",{"pose":"sl1","ticks":6,"hit":{"part":"handF","radius":26}},"sl2*8","br0*12","br1*6","idle0*6"]},
+    "slam": {"frames":["01_idle*6",{"pose":"01_idle","ticks":4,"hit":{"part":"handF","radius":26}},"01_idle*9","01_idle*10","01_idle*4"]},
+    "titanSuplex": {"frames":["01_idle*8",{"pose":"01_idle","ticks":6,"hit":{"part":"handF","radius":26}},"01_idle*8","01_idle*12","01_idle*6","01_idle*6"]},
     "quakeEx": {
       "frames": [
-        "qs0*8",
+        "01_idle*8",
         {"pose":{"shoulderF":120,"elbowF":50,"shoulderB":110,"elbowB":60,"thighF":100,"kneeF":100,"thighB":-4,"kneeB":6,"lean":-8,"head":-4,"phase":1,"ankleF":10},"ticks":3},
-        "qs1*3",
-        "qs1*11",
-        "idle0*4"
+        "01_idle*3",
+        "01_idle*11",
+        "01_idle*4"
       ]
     },
     "lariatEx": {
       "frames": [
-        "sl0*3",
-        {"pose":"sl1","ticks":4,"hit":{"part":"handF","radius":16}},
-        {"pose":"sl2","ticks":4,"hit":{"part":"handF","radius":16}},
+        "01_idle*3",
+        {"pose":"01_idle","ticks":4,"hit":{"part":"handF","radius":16}},
+        {"pose":"01_idle","ticks":4,"hit":{"part":"handF","radius":16}},
         {
           "pose": {
             "shoulderF": 100,
@@ -609,13 +609,24 @@
           },
           "ticks": 5
         },
-        "jumpDown*1"
+        "01_idle*1"
       ]
     },
-    "titanSuplexUlt": {"frames":["sl0*8",{"pose":"sl1","ticks":6,"hit":{"part":"handF","radius":26}},"sl2*8","br0*12","br1*6","idle0*6"]},
-    "stringA": {"frames":["jab0*6",{"pose":"jab1","ticks":4,"hit":{"part":"handF","radius":8}},"str0*8","str0*5",{"pose":"str1","ticks":5,"hit":{"part":"handF","radius":17}},"str1*4","str0*11","idle0*4"]},
-    "stringB": {"frames":["str0*7","str0*4",{"pose":"str1","ticks":4,"hit":{"part":"handF","radius":17}},"str1*4","str0*11","idle0*4"]},
-    "stringC": {"frames":["hk0*7","hk0*5",{"pose":"hk1","ticks":6,"hit":{"part":"footF","radius":14}},"hk1*5","hk0*13","idle0*5"]}
+    "titanSuplexUlt": {"frames":["01_idle*8",{"pose":"01_idle","ticks":6,"hit":{"part":"handF","radius":26}},"01_idle*8","01_idle*12","01_idle*6","01_idle*6"]},
+    "stringA": {
+      "frames": [
+        "02_attack1*6",
+        {"pose":"02_attack1","ticks":4,"hit":{"part":"handF","radius":8}},
+        "02_attack1*8",
+        "02_attack1*5",
+        {"pose":"02_attack1","ticks":5,"hit":{"part":"handF","radius":17}},
+        "02_attack1*4",
+        "02_attack1*11",
+        "01_idle*4"
+      ]
+    },
+    "stringB": {"frames":["02_attack1*7","02_attack1*4",{"pose":"02_attack1","ticks":4,"hit":{"part":"handF","radius":17}},"02_attack1*4","02_attack1*11","01_idle*4"]},
+    "stringC": {"frames":["03_attack2*7","03_attack2*5",{"pose":"03_attack2","ticks":6,"hit":{"part":"footF","radius":14}},"03_attack2*5","03_attack2*13","01_idle*5"]}
   },
   "moves": [
     {
@@ -637,7 +648,8 @@
       "hits": [{"at":3,"damage":96,"level":"heavy","hitstop":14}],
       "cancels": ["quake","lariat","ironclaw","slam","overhead"],
       "armor": {"hits":1,"threshold":90},
-      "sounds": [{"at":1,"snd":[200,1]}]
+      "sounds": [{"at":1,"snd":[200,1]}],
+      "shake": {"at":3,"time":7,"ampl":4,"freq":65}
     },
     {"id":"lkick","name":"Big Boot","input":"a","kind":"normal","anim":"lkick","hits":[{"at":2,"damage":34,"level":"light"}],"sounds":[{"at":1,"snd":[200,0]}]},
     {
@@ -648,7 +660,8 @@
       "anim": "hkick",
       "hits": [{"at":3,"damage":98,"level":"heavy","hitstop":13}],
       "armor": {"hits":1,"threshold":90},
-      "sounds": [{"at":1,"snd":[200,1]}]
+      "sounds": [{"at":1,"snd":[200,1]}],
+      "shake": {"at":3,"time":7,"ampl":4,"freq":65}
     },
     {
       "id": "cjab",
@@ -670,7 +683,8 @@
       "anim": "sweep",
       "when": "crouch",
       "hits": [{"at":2,"damage":70,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-4]}],
-      "sounds": [{"at":1,"snd":[200,1]}]
+      "sounds": [{"at":1,"snd":[200,1]}],
+      "shake": {"at":3,"time":7,"ampl":4,"freq":65}
     },
     {"id":"ajab","name":"Flying Chop","input":"x","kind":"normal","anim":"ajab","when":"air","hits":[{"at":2,"damage":36,"level":"light","guard":"high"}],"sounds":[{"at":1,"snd":[200,0]}]},
     {"id":"akick","name":"Dropkick","input":"b","kind":"normal","anim":"akick","when":"air","hits":[{"at":2,"damage":60,"level":"medium","guard":"high"}],"sounds":[{"at":1,"snd":[200,1]}]},
@@ -696,7 +710,9 @@
       "moves": [{"at":2,"vel":[1.6,-6.6]}],
       "hits": [{"at":2,"damage":70,"level":"heavy","launch":true,"hitstun":24,"knockback":[-1,-3]},{"at":3,"damage":34,"level":"heavy","launch":true,"knockback":[-3,-8]}],
       "armor": {"hits":1,"threshold":80},
-      "sounds": [{"at":2,"snd":[200,2]}]
+      "sounds": [{"at":2,"snd":[200,2]}],
+      "shake": {"at":4,"time":10,"ampl":6,"freq":70},
+      "flash": {"at":3,"time":4,"color":[255,190,110]}
     },
     {
       "id": "bullrush",
@@ -722,7 +738,9 @@
       "moves": [{"at":2,"vel":[3.4,-10]}],
       "hits": [{"at":2,"damage":60,"level":"heavy","element":"earth"},{"at":4,"damage":60,"level":"heavy","launch":true,"shake":18,"knockback":[-4,-5],"element":"earth"}],
       "projectile": {"at":6,"anim":"quakeFx","hitAnim":"quakeHit","speed":[5,0],"offset":[40,0],"damage":50,"hits":6,"removeTime":40,"level":"heavy","launch":true,"knockback":[-2,-5],"element":"earth"},
-      "sounds": [{"at":1,"snd":[200,4]}]
+      "sounds": [{"at":1,"snd":[200,4]}],
+      "shake": {"at":4,"time":10,"ampl":6,"freq":70},
+      "flash": {"at":3,"time":4,"color":[255,190,110]}
     },
     {
       "id": "cornerdive",
@@ -753,7 +771,9 @@
       "anim": "titanSuplex",
       "cost": 1000,
       "throw": {"damage":300,"at":2,"bind":[34,0],"launch":[-4,-6]},
-      "sounds": [{"at":1,"snd":[200,4]}]
+      "sounds": [{"at":1,"snd":[200,4]}],
+      "shake": {"at":4,"time":10,"ampl":6,"freq":70},
+      "flash": {"at":3,"time":4,"color":[255,190,110]}
     },
     {
       "id": "ult_bulldozer",
@@ -765,7 +785,9 @@
       "invuln": [1,7],
       "fx": "aura",
       "throw": {"damage":340,"at":2,"bind":[34,0],"launch":[-4,-6]},
-      "sounds": [{"at":1,"snd":[200,4]}]
+      "sounds": [{"at":1,"snd":[200,4]}],
+      "shake": {"at":4,"time":10,"ampl":6,"freq":70},
+      "flash": {"at":3,"time":4,"color":[255,190,110]}
     },
     {
       "id": "ex_quake",
@@ -791,7 +813,9 @@
       "armor": {"hits":1,"threshold":80},
       "cost": 500,
       "fx": "aura",
-      "sounds": [{"at":2,"snd":[200,2]}]
+      "sounds": [{"at":2,"snd":[200,2]}],
+      "shake": {"at":4,"time":10,"ampl":6,"freq":70},
+      "flash": {"at":3,"time":4,"color":[255,190,110]}
     },
     {
       "id": "overhead",
@@ -845,7 +869,9 @@
       "burst": true,
       "invuln": [1,3],
       "hits": [{"at":3,"damage":30,"level":"heavy","hitstop":12,"launch":true,"knockback":[-6,-4]}],
-      "sounds": [{"at":1,"snd":[200,5]}]
+      "sounds": [{"at":1,"snd":[200,5]}],
+      "shake": {"at":4,"time":10,"ampl":6,"freq":70},
+      "flash": {"at":3,"time":4,"color":[255,190,110]}
     },
     {
       "id": "shoulder",
@@ -856,7 +882,9 @@
       "armor": {"hits":1},
       "moves": [{"at":1,"vel":[3,0]},{"at":3,"vel":[0.8,0]}],
       "hits": [{"at":3,"damage":115.2,"level":"heavy","hitstop":14,"wallBounce":true,"knockback":[-5,-2]}],
-      "sounds": [{"at":1,"snd":[200,0]}]
+      "sounds": [{"at":1,"snd":[200,0]}],
+      "shake": {"at":4,"time":10,"ampl":6,"freq":70},
+      "flash": {"at":3,"time":4,"color":[255,190,110]}
     },
     {
       "id": "meteordrop",
@@ -901,7 +929,9 @@
       "moves": [{"at":1,"vel":[2,0]},{"at":3,"vel":[0.5,0]}],
       "cancels": ["quake","lariat"],
       "armor": {"hits":1,"threshold":80},
-      "sounds": [{"at":1,"snd":[200,0]}]
+      "sounds": [{"at":1,"snd":[200,0]}],
+      "shake": {"at":4,"time":10,"ampl":6,"freq":70},
+      "flash": {"at":3,"time":4,"color":[255,190,110]}
     },
     {"id":"halfmoon","name":"Meia-Lua","input":"~B, DB, D, DF, F, a+x","kind":"special","anim":"hkick","hits":[{"at":3,"damage":88,"level":"heavy","hitstop":13}],"sounds":[{"at":2,"snd":[200,2]}]}
   ],

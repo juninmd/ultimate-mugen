@@ -541,7 +541,22 @@
     }
    ]
   },
-  "shunpoStep": {"frames": [{"pose": "run0", "ticks": 2}, {"pose": "run1", "ticks": 3}, {"pose": "idle0", "ticks": 7}]},
+  "shunpoStep": {
+   "frames": [
+    {
+     "pose": "run0",
+     "ticks": 2
+    },
+    {
+     "pose": "run1",
+     "ticks": 3
+    },
+    {
+     "pose": "idle0",
+     "ticks": 7
+    }
+   ]
+  },
   "shunpoFx": {
    "frames": [
     {
@@ -670,43 +685,78 @@
   },
   {
    "id": "jab",
-   "name": "Zangetsu Flick",
+   "name": "Zangetsu Quick Strike",
    "hits": [
     {
      "at": 2,
      "damage": 34,
      "level": "light",
-     "hitstun": 13
+     "hitstun": 13,
+     "pausetime": [
+      6,
+      6
+     ]
     }
+   ],
+   "chains": [
+    "strong",
+    "lkick",
+    "gale",
+    "dragon",
+    "stormrush",
+    "tide"
    ]
   },
   {
    "id": "strong",
-   "name": "Bankai Cleave",
+   "name": "Tensa Bankai Cleave",
    "hits": [
     {
      "at": 2,
      "damage": 66,
      "level": "medium",
-     "hitstun": 18
+     "hitstun": 18,
+     "pausetime": [
+      10,
+      10
+     ]
     }
+   ],
+   "chains": [
+    "hkick",
+    "gale",
+    "dragon",
+    "triad",
+    "stormrush",
+    "tide"
    ]
   },
   {
    "id": "lkick",
-   "name": "Hollow Kick",
+   "name": "Shunpo Low Slash",
    "hits": [
     {
      "at": 2,
      "damage": 42,
      "level": "light",
-     "hitstun": 14
+     "hitstun": 14,
+     "pausetime": [
+      7,
+      7
+     ]
     }
+   ],
+   "chains": [
+    "strong",
+    "hkick",
+    "gale",
+    "dragon",
+    "tide"
    ]
   },
   {
    "id": "hkick",
-   "name": "Tensa Arc",
+   "name": "Tensa Heavy Arc",
    "hits": [
     {
      "at": 2,
@@ -715,9 +765,25 @@
      "knockback": [
       -4,
       0
+     ],
+     "pausetime": [
+      12,
+      12
      ]
     }
-   ]
+   ],
+   "chains": [
+    "gale",
+    "dragon",
+    "triad",
+    "ult_triad"
+   ],
+   "shake": {
+    "at": 3,
+    "time": 7,
+    "ampl": 4,
+    "freq": 65
+   }
   },
   {
    "id": "gale",
@@ -756,7 +822,33 @@
      "time": 10,
      "follow": true
     }
-   ]
+   ],
+   "flash": {
+    "at": 2,
+    "time": 5,
+    "color": [
+     255,
+     65,
+     95
+    ]
+   },
+   "afterimage": {
+    "at": 1,
+    "time": 20,
+    "length": 7,
+    "framegap": 2,
+    "trans": "add",
+    "palAdd": [
+     95,
+     10,
+     25
+    ],
+    "palMul": [
+     1.0,
+     0.72,
+     0.78
+    ]
+   }
   },
   {
    "id": "gale_slow",
@@ -772,7 +864,7 @@
   },
   {
    "id": "gale_barrage",
-   "name": "Getsuga Barrage",
+   "name": "Black Getsuga Barrage",
    "input": "~D, DF, F, b",
    "anim": "gale",
    "projectile": {
@@ -808,6 +900,32 @@
      ]
     },
     "at": 3
+   },
+   "flash": {
+    "at": 2,
+    "time": 5,
+    "color": [
+     255,
+     65,
+     95
+    ]
+   },
+   "afterimage": {
+    "at": 1,
+    "time": 20,
+    "length": 7,
+    "framegap": 2,
+    "trans": "add",
+    "palAdd": [
+     95,
+     10,
+     25
+    ],
+    "palMul": [
+     1.0,
+     0.72,
+     0.78
+    ]
    }
   },
   {
@@ -838,7 +956,7 @@
   },
   {
    "id": "dragon",
-   "name": "Getsuga Ascendente",
+   "name": "Rising Bankai Slash",
    "projectile": {
     "anim": "getsugaFx",
     "hitAnim": "getsugaHit",
@@ -860,11 +978,37 @@
     "removeTime": 70,
     "element": "neutral",
     "at": 3
+   },
+   "flash": {
+    "at": 2,
+    "time": 5,
+    "color": [
+     255,
+     65,
+     95
+    ]
+   },
+   "afterimage": {
+    "at": 1,
+    "time": 20,
+    "length": 7,
+    "framegap": 2,
+    "trans": "add",
+    "palAdd": [
+     95,
+     10,
+     25
+    ],
+    "palMul": [
+     1.0,
+     0.72,
+     0.78
+    ]
    }
   },
   {
    "id": "stormrush",
-   "name": "Shunpo Rush",
+   "name": "Shunpo Blitz",
    "blink": {
     "at": 2,
     "to": "front",
@@ -920,11 +1064,20 @@
      ],
      "time": 8
     }
-   ]
+   ],
+   "flash": {
+    "at": 2,
+    "time": 5,
+    "color": [
+     255,
+     65,
+     95
+    ]
+   }
   },
   {
    "id": "tide",
-   "name": "Shunpo",
+   "name": "Shunpo Ambush Strike",
    "input": "~D, DB, B, b",
    "blink": {
     "at": 1,
@@ -969,7 +1122,16 @@
      ],
      "time": 8
     }
-   ]
+   ],
+   "flash": {
+    "at": 2,
+    "time": 5,
+    "color": [
+     255,
+     65,
+     95
+    ]
+   }
   },
   {
    "id": "tempest",
@@ -1010,7 +1172,33 @@
      "time": 80,
      "amp": 1
     }
-   ]
+   ],
+   "flash": {
+    "at": 2,
+    "time": 5,
+    "color": [
+     255,
+     65,
+     95
+    ]
+   },
+   "afterimage": {
+    "at": 1,
+    "time": 20,
+    "length": 7,
+    "framegap": 2,
+    "trans": "add",
+    "palAdd": [
+     95,
+     10,
+     25
+    ],
+    "palMul": [
+     1.0,
+     0.72,
+     0.78
+    ]
+   }
   },
   {
    "id": "typhoon",
@@ -1073,7 +1261,7 @@
   },
   {
    "id": "triad",
-   "name": "Kuro Getsuga",
+   "name": "Getsuga Juujishou",
    "projectile": [
     {
      "anim": "getsugaBigFx",
@@ -1120,11 +1308,37 @@
      "follow": true,
      "scale": 1.6
     }
-   ]
+   ],
+   "flash": {
+    "at": 2,
+    "time": 5,
+    "color": [
+     255,
+     65,
+     95
+    ]
+   },
+   "afterimage": {
+    "at": 1,
+    "time": 20,
+    "length": 7,
+    "framegap": 2,
+    "trans": "add",
+    "palAdd": [
+     95,
+     10,
+     25
+    ],
+    "palMul": [
+     1.0,
+     0.72,
+     0.78
+    ]
+   }
   },
   {
    "id": "ult_triad",
-   "name": "Hollow Rampage",
+   "name": "Final Bankai: Juujishou",
    "blink": [
     {
      "at": 2,
@@ -1208,7 +1422,44 @@
      "follow": true,
      "scale": 2.0
     }
-   ]
+   ],
+   "flash": {
+    "at": 2,
+    "time": 5,
+    "color": [
+     255,
+     65,
+     95
+    ]
+   },
+   "afterimage": {
+    "at": 1,
+    "time": 20,
+    "length": 7,
+    "framegap": 2,
+    "trans": "add",
+    "palAdd": [
+     95,
+     10,
+     25
+    ],
+    "palMul": [
+     1.0,
+     0.72,
+     0.78
+    ]
+   },
+   "superPause": {
+    "at": 1,
+    "time": 26,
+    "darken": true
+   },
+   "shake": {
+    "at": 4,
+    "time": 16,
+    "ampl": 7,
+    "freq": 75
+   }
   },
   {
    "id": "superjump",
@@ -1452,7 +1703,18 @@
      "time": 18,
      "amp": 4
     }
-   ]
+   ],
+   "superPause": {
+    "at": 1,
+    "time": 26,
+    "darken": true
+   },
+   "shake": {
+    "at": 4,
+    "time": 16,
+    "ampl": 7,
+    "freq": 75
+   }
   }
  ]
 }

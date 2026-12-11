@@ -3,7 +3,13 @@
   "clip": "Idle",
   "loop": true
  },
- "states": [{"from": 19902, "clip": "AN_Ichigo_HollowAwakening", "loop": false}],
+ "states": [
+  {
+   "from": 19902,
+   "clip": "AN_Ichigo_HollowAwakening",
+   "loop": false
+  }
+ ],
  "anims": {
   "idle": {
    "clip": "BankaiIdle",
@@ -18,12 +24,12 @@
   "walk": {
    "clip": "Walk",
    "loop": true,
-   "speed": 1.3
+   "speed": 1.35
   },
   "walkBack": {
    "clip": "Walk",
    "loop": true,
-   "speed": 0.9
+   "speed": 0.95
   },
   "crouchStart": {
    "clip": "Crouch",
@@ -48,7 +54,7 @@
   "jumpStart": {
    "clip": "JumpStart",
    "loop": false,
-   "speed": 1.6
+   "speed": 1.8
   },
   "jumpUp": {
    "clip": "JumpLoop",
@@ -56,12 +62,12 @@
    "speed": 1.0
   },
   "jumpFwd": {
-   "clip": "JumpLoop",
+   "clip": "AirIdle",
    "loop": true,
    "speed": 1.0
   },
   "jumpBack": {
-   "clip": "JumpLoop",
+   "clip": "AirIdle",
    "loop": true,
    "speed": 1.0
   },
@@ -73,67 +79,67 @@
   "land": {
    "clip": "Land",
    "loop": false,
-   "speed": 1.8
+   "speed": 2.0
   },
   "run": {
    "clip": "Run",
    "loop": true,
-   "speed": 1.2
+   "speed": 1.35
   },
   "hop": {
    "clip": "Roll",
    "loop": false,
-   "speed": 1.6
+   "speed": 1.75
   },
   "guardStart": {
-   "clip": "GuardBlock",
+   "clip": "Guard",
    "loop": false,
-   "speed": 1.0
+   "speed": 1.6
   },
   "crouchGuardStart": {
-   "clip": "GuardBlock",
+   "clip": "Guard",
    "loop": false,
-   "speed": 1.0
+   "speed": 1.6
   },
   "airGuardStart": {
-   "clip": "GuardBlock",
+   "clip": "Guard",
    "loop": false,
-   "speed": 1.0
+   "speed": 1.6
   },
   "guard": {
    "clip": "GuardBlock",
-   "loop": false,
+   "loop": true,
    "speed": 1.0
   },
   "crouchGuard": {
    "clip": "GuardBlock",
-   "loop": false,
+   "loop": true,
    "speed": 1.0
   },
   "airGuard": {
    "clip": "GuardBlock",
-   "loop": false,
+   "loop": true,
    "speed": 1.0
   },
   "guardEnd": {
-   "clip": "GuardBlock",
+   "clip": "Guard",
    "loop": false,
-   "speed": 1.0
+   "speed": 1.4
   },
   "guardHit": {
    "clip": "GuardHit",
    "loop": false,
-   "speed": 1.0
+   "speed": 1.6
   },
   "crouchGuardHit": {
    "clip": "GuardHit",
    "loop": false,
-   "speed": 1.0
+   "speed": 1.6
   },
   "airGuardHit": {
    "clip": "GuardHit",
    "loop": false,
-   "speed": 1.0
+   "speed": 1.6
   },
   "hitLight": {
    "clip": "HitLight",
@@ -221,7 +227,7 @@
    "speed": 2.0
   },
   "win": {
-   "clip": "PointSword",
+   "clip": "Win",
    "loop": false,
    "speed": 1.0
   },
@@ -236,169 +242,169 @@
    "speed": 1.0
   },
   "powerUp": {
-   "clip": "GetsugaCharge",
+   "clip": "Charge",
    "loop": true,
-   "speed": 1.0
+   "speed": 1.15
   },
   "jab": {
-   "clip": "Slash1",
+   "clip": "Jab",
    "loop": false,
-   "speed": 1.0
+   "speed": 1.85
   },
   "cjab": {
    "clip": "Slash1",
    "loop": false,
-   "speed": 1.0
+   "speed": 1.75
   },
   "ajab": {
    "clip": "Slash1",
    "loop": false,
-   "speed": 1.0
+   "speed": 1.75
   },
   "chain_jab2": {
-   "clip": "Slash1",
+   "clip": "SlashA",
    "loop": false,
-   "speed": 1.7
+   "speed": 1.75
   },
   "chain_cjab2": {
-   "clip": "Slash1",
+   "clip": "SlashA",
    "loop": false,
    "speed": 1.7
   },
   "chain_ajab2": {
-   "clip": "Slash1",
-   "loop": false,
-   "speed": 1.7
-  },
-  "strong": {
    "clip": "Slash2",
    "loop": false,
-   "speed": 1.0
+   "speed": 1.75
+  },
+  "strong": {
+   "clip": "SlashB",
+   "loop": false,
+   "speed": 1.55
   },
   "chain_strong2": {
    "clip": "Slash2",
    "loop": false,
-   "speed": 2.3
+   "speed": 1.85
   },
   "chain_jab3": {
-   "clip": "Slash2",
+   "clip": "Cross",
    "loop": false,
-   "speed": 1.9
+   "speed": 1.8
   },
   "lkick": {
    "clip": "SlashC",
    "loop": false,
-   "speed": 1.8
+   "speed": 1.75
   },
   "chain_lkick2": {
-   "clip": "SlashC",
+   "clip": "Hook",
    "loop": false,
-   "speed": 1.8
+   "speed": 1.75
   },
   "chain_lkick3": {
-   "clip": "SlashC",
+   "clip": "Slash3",
    "loop": false,
-   "speed": 1.8
+   "speed": 1.65
   },
   "hkick": {
-   "clip": "Slash3",
+   "clip": "SlashHeavy",
    "loop": false,
-   "speed": 1.0
+   "speed": 1.4
   },
   "akick": {
-   "clip": "Slash3",
+   "clip": "DashSlash",
    "loop": false,
-   "speed": 1.0
+   "speed": 1.55
   },
   "rise": {
-   "clip": "SlashHeavy",
+   "clip": "DashSlash",
    "loop": false,
-   "speed": 1.6
+   "speed": 1.65
   },
   "riseEx": {
-   "clip": "SlashHeavy",
+   "clip": "DashSlash",
    "loop": false,
-   "speed": 1.6
+   "speed": 1.75
   },
   "dragonPunch": {
-   "clip": "SlashHeavy",
+   "clip": "DashSlash",
    "loop": false,
-   "speed": 1.6
+   "speed": 1.65
   },
   "kangarooKick": {
-   "clip": "SlashHeavy",
+   "clip": "Hook",
    "loop": false,
-   "speed": 1.6
+   "speed": 1.65
   },
   "clk": {
    "clip": "Slide",
    "loop": false,
-   "speed": 1.5
+   "speed": 1.65
   },
   "sweep": {
    "clip": "Slide",
    "loop": false,
-   "speed": 1.5
+   "speed": 1.35
   },
   "gale": {
    "clip": "AN_Ichigo_Getsuga",
    "loop": false,
-   "speed": 1.0
+   "speed": 1.35
   },
   "galeEx": {
-   "clip": "AN_Ichigo_Getsuga",
+   "clip": "GetsugaRelease",
    "loop": false,
-   "speed": 1.25
+   "speed": 1.45
   },
   "triad": {
    "clip": "Juujishou",
    "loop": false,
-   "speed": 1.0
+   "speed": 1.35
   },
   "tempest": {
    "clip": "Cero",
    "loop": false,
-   "speed": 1.03
+   "speed": 1.15
   },
   "super": {
    "clip": "SlashCombo",
    "loop": false,
-   "speed": 1.3
+   "speed": 1.5
   },
   "triadUlt": {
    "clip": "Juujishou",
    "loop": false,
-   "speed": 1.0
+   "speed": 1.25
   },
   "stringA": {
    "clip": "SlashCombo",
    "loop": false,
-   "speed": 1.3
+   "speed": 1.5
   },
   "stringB": {
    "clip": "SlashCombo",
    "loop": false,
-   "speed": 1.3
+   "speed": 1.5
   },
   "stringC": {
    "clip": "SlashCombo",
    "loop": false,
-   "speed": 1.3
+   "speed": 1.5
   },
   "stormRush": {
    "clip": "ShunpoDash",
    "loop": false,
-   "speed": 1.0
+   "speed": 1.45
   },
   "shunpoStep": {
    "clip": "ShunpoStep",
    "loop": false,
-   "speed": 2.5
+   "speed": 2.3
   },
   "tide": {
    "clip": "ShunpoStrike",
    "loop": false,
-   "speed": 1.0
+   "speed": 1.4
   },
   "stormToss": {
    "clip": "Hook",

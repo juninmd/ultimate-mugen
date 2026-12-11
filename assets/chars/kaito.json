@@ -652,8 +652,8 @@
       "input": "x",
       "kind": "normal",
       "anim": "jab",
-      "hits": [{"at":2,"damage":28,"level":"light","hitstun":13}],
-      "cancels": ["strong","gale","rise","tide","launcher","overhead","slide","string_a"],
+      "hits": [{"at":2,"damage":28,"level":"light","hitstun":13,"pausetime":[6,6]}],
+      "cancels": ["strong","lkick","cjab","clk","gale","rise","tempest","dragon"],
       "sounds": [{"at":1,"snd":[200,0]}]
     },
     {
@@ -662,8 +662,8 @@
       "input": "y",
       "kind": "normal",
       "anim": "strong",
-      "hits": [{"at":3,"damage":66,"level":"heavy","hitstun":22}],
-      "cancels": ["rise","tide","gale","stormrush","overhead"],
+      "hits": [{"at":3,"damage":66,"level":"heavy","hitstun":22,"pausetime":[10,10]}],
+      "cancels": ["hkick","sweep","gale","rise","tempest","typhoon","triad","dragon"],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
     {
@@ -672,13 +672,42 @@
       "input": "a",
       "kind": "normal",
       "anim": "lkick",
-      "hits": [{"at":2,"damage":33,"level":"light"}],
-      "cancels": ["jab","launcher","slide"],
+      "hits": [{"at":2,"damage":33,"level":"light","pausetime":[6,6]}],
+      "cancels": ["strong","hkick","sweep","gale","rise","tempest","dragon"],
       "sounds": [{"at":1,"snd":[200,0]}]
     },
-    {"id":"hkick","name":"Crescent Roundhouse","input":"b","kind":"normal","anim":"hkick","hits":[{"at":3,"damage":68,"level":"heavy","knockback":[-3,-1]}],"sounds":[{"at":1,"snd":[200,1]}]},
-    {"id":"cjab","name":"Low Jab","input":"x","kind":"normal","anim":"cjab","when":"crouch","hits":[{"at":2,"damage":24,"level":"light"}],"sounds":[{"at":1,"snd":[200,0]}]},
-    {"id":"clk","name":"Shin Kick","input":"a","kind":"normal","anim":"clk","when":"crouch","hits":[{"at":2,"damage":30,"level":"light","guard":"low"}],"sounds":[{"at":1,"snd":[200,0]}]},
+    {
+      "id": "hkick",
+      "name": "Crescent Roundhouse",
+      "input": "b",
+      "kind": "normal",
+      "anim": "hkick",
+      "hits": [{"at":3,"damage":68,"level":"heavy","knockback":[-3,-1],"pausetime":[12,12]}],
+      "sounds": [{"at":1,"snd":[200,1]}],
+      "cancels": ["gale","rise","tempest","typhoon","triad","dragon"]
+    },
+    {
+      "id": "cjab",
+      "name": "Low Jab",
+      "input": "x",
+      "kind": "normal",
+      "anim": "cjab",
+      "when": "crouch",
+      "hits": [{"at":2,"damage":24,"level":"light","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}],
+      "cancels": ["strong","lkick","clk","sweep","gale","rise","tempest","dragon"]
+    },
+    {
+      "id": "clk",
+      "name": "Shin Kick",
+      "input": "a",
+      "kind": "normal",
+      "anim": "clk",
+      "when": "crouch",
+      "hits": [{"at":2,"damage":30,"level":"light","guard":"low","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}],
+      "cancels": ["strong","hkick","sweep","gale","rise","tempest","dragon"]
+    },
     {
       "id": "sweep",
       "name": "Storm Sweep",
@@ -686,11 +715,29 @@
       "kind": "normal",
       "anim": "sweep",
       "when": "crouch",
-      "hits": [{"at":2,"damage":64,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-4]}],
+      "hits": [{"at":2,"damage":64,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-4],"pausetime":[12,12]}],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
-    {"id":"ajab","name":"Air Jab","input":"x","kind":"normal","anim":"ajab","when":"air","hits":[{"at":2,"damage":32,"level":"light","guard":"high"}],"sounds":[{"at":1,"snd":[200,0]}]},
-    {"id":"akick","name":"Diving Kick","input":"b","kind":"normal","anim":"akick","when":"air","hits":[{"at":2,"damage":56,"level":"medium","guard":"high"}],"sounds":[{"at":1,"snd":[200,1]}]},
+    {
+      "id": "ajab",
+      "name": "Air Jab",
+      "input": "x",
+      "kind": "normal",
+      "anim": "ajab",
+      "when": "air",
+      "hits": [{"at":2,"damage":32,"level":"light","guard":"high","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}]
+    },
+    {
+      "id": "akick",
+      "name": "Diving Kick",
+      "input": "b",
+      "kind": "normal",
+      "anim": "akick",
+      "when": "air",
+      "hits": [{"at":2,"damage":56,"level":"medium","guard":"high","pausetime":[12,12]}],
+      "sounds": [{"at":1,"snd":[200,1]}]
+    },
     {
       "id": "gale",
       "name": "Gale Fist",

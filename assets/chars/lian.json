@@ -927,8 +927,8 @@
       "input": "x",
       "kind": "normal",
       "anim": "jab",
-      "hits": [{"at":2,"damage":22,"level":"light"}],
-      "cancels": ["cjab","lkick","strong","launcher","overhead","slide","string_a"],
+      "hits": [{"at":2,"damage":22,"level":"light","pausetime":[6,6]}],
+      "cancels": ["strong","lkick","cjab","clk","lotus","crane","phoenix","flow"],
       "sounds": [{"at":1,"snd":[200,0]}]
     },
     {
@@ -937,8 +937,8 @@
       "input": "y",
       "kind": "normal",
       "anim": "strong",
-      "hits": [{"at":3,"damage":54,"level":"medium"}],
-      "cancels": ["flow","lotus","crane","overhead"],
+      "hits": [{"at":3,"damage":54,"level":"medium","pausetime":[10,10]}],
+      "cancels": ["hkick","sweep","lotus","crane","phoenix","petals","flow","dive"],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
     {
@@ -947,13 +947,42 @@
       "input": "a",
       "kind": "normal",
       "anim": "lkick",
-      "hits": [{"at":2,"damage":26,"level":"light"}],
-      "cancels": ["flow","strong","hkick","launcher","slide"],
+      "hits": [{"at":2,"damage":26,"level":"light","pausetime":[6,6]}],
+      "cancels": ["strong","hkick","sweep","lotus","crane","phoenix","flow"],
       "sounds": [{"at":1,"snd":[200,0]}]
     },
-    {"id":"hkick","name":"Heaven Axe Kick","input":"b","kind":"normal","anim":"hkick","hits":[{"at":3,"damage":66,"level":"heavy"}],"sounds":[{"at":1,"snd":[200,1]}]},
-    {"id":"cjab","name":"Root Palm","input":"x","kind":"normal","anim":"cjab","when":"crouch","hits":[{"at":2,"damage":20,"level":"light"}],"cancels":["lkick"],"sounds":[{"at":1,"snd":[200,0]}]},
-    {"id":"clk","name":"Lotus Tap","input":"a","kind":"normal","anim":"clk","when":"crouch","hits":[{"at":2,"damage":25,"level":"light","guard":"low"}],"sounds":[{"at":1,"snd":[200,0]}]},
+    {
+      "id": "hkick",
+      "name": "Heaven Axe Kick",
+      "input": "b",
+      "kind": "normal",
+      "anim": "hkick",
+      "hits": [{"at":3,"damage":66,"level":"heavy","pausetime":[12,12]}],
+      "sounds": [{"at":1,"snd":[200,1]}],
+      "cancels": ["lotus","crane","phoenix","petals","flow","dive"]
+    },
+    {
+      "id": "cjab",
+      "name": "Root Palm",
+      "input": "x",
+      "kind": "normal",
+      "anim": "cjab",
+      "when": "crouch",
+      "hits": [{"at":2,"damage":20,"level":"light","pausetime":[6,6]}],
+      "cancels": ["strong","lkick","clk","sweep","lotus","crane","phoenix","flow"],
+      "sounds": [{"at":1,"snd":[200,0]}]
+    },
+    {
+      "id": "clk",
+      "name": "Lotus Tap",
+      "input": "a",
+      "kind": "normal",
+      "anim": "clk",
+      "when": "crouch",
+      "hits": [{"at":2,"damage":25,"level":"light","guard":"low","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}],
+      "cancels": ["strong","hkick","sweep","lotus","crane","phoenix","flow"]
+    },
     {
       "id": "sweep",
       "name": "Dragon Tail",
@@ -961,11 +990,29 @@
       "kind": "normal",
       "anim": "sweep",
       "when": "crouch",
-      "hits": [{"at":2,"damage":60,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-3]}],
+      "hits": [{"at":2,"damage":60,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-3],"pausetime":[12,12]}],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
-    {"id":"ajab","name":"Falling Leaf","input":"x","kind":"normal","anim":"ajab","when":"air","hits":[{"at":2,"damage":30,"level":"light","guard":"high"}],"sounds":[{"at":1,"snd":[200,0]}]},
-    {"id":"akick","name":"Swallow Kick","input":"b","kind":"normal","anim":"akick","when":"air","hits":[{"at":2,"damage":52,"level":"medium","guard":"high"}],"sounds":[{"at":1,"snd":[200,1]}]},
+    {
+      "id": "ajab",
+      "name": "Falling Leaf",
+      "input": "x",
+      "kind": "normal",
+      "anim": "ajab",
+      "when": "air",
+      "hits": [{"at":2,"damage":30,"level":"light","guard":"high","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}]
+    },
+    {
+      "id": "akick",
+      "name": "Swallow Kick",
+      "input": "b",
+      "kind": "normal",
+      "anim": "akick",
+      "when": "air",
+      "hits": [{"at":2,"damage":52,"level":"medium","guard":"high","pausetime":[12,12]}],
+      "sounds": [{"at":1,"snd":[200,1]}]
+    },
     {
       "id": "lotus",
       "name": "Lotus Palm",

@@ -777,7 +777,7 @@
       "kind": "normal",
       "anim": "jab",
       "hits": [{"at":2,"damage":26,"level":"light","pausetime":[6,7],"hitstun":12}],
-      "cancels": ["strong","lkick","launcher","overhead","slide","string_a"],
+      "cancels": ["strong","lkick","cjab","clk","riptide","spout","lunge","ebb"],
       "sounds": [{"at":1,"snd":[200,0]}]
     },
     {
@@ -787,10 +787,19 @@
       "kind": "normal",
       "anim": "strong",
       "hits": [{"at":3,"damage":84,"level":"heavy","pausetime":[11,12],"hitstun":15}],
-      "cancels": ["riptide","ebb","overhead"],
+      "cancels": ["hkick","sweep","riptide","spout","lunge","maelstrom","ebb","riposte"],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
-    {"id":"lkick","name":"Boarding Kick","input":"a","kind":"normal","anim":"lkick","hits":[{"at":2,"damage":28,"level":"light","pausetime":[6,7],"hitstun":12}],"sounds":[{"at":1,"snd":[200,0]}]},
+    {
+      "id": "lkick",
+      "name": "Boarding Kick",
+      "input": "a",
+      "kind": "normal",
+      "anim": "lkick",
+      "hits": [{"at":2,"damage":28,"level":"light","pausetime":[6,7],"hitstun":12}],
+      "sounds": [{"at":1,"snd":[200,0]}],
+      "cancels": ["strong","hkick","sweep","riptide","spout","lunge","ebb"]
+    },
     {
       "id": "hkick",
       "name": "Mast Splitter",
@@ -798,7 +807,8 @@
       "kind": "normal",
       "anim": "hkick",
       "hits": [{"at":3,"damage":78,"level":"heavy","launch":true,"knockback":[-3,-7],"pausetime":[11,12],"hitstun":15}],
-      "sounds": [{"at":1,"snd":[200,1]}]
+      "sounds": [{"at":1,"snd":[200,1]}],
+      "cancels": ["riptide","spout","lunge","maelstrom","ebb","riposte"]
     },
     {
       "id": "cjab",
@@ -808,7 +818,8 @@
       "anim": "cjab",
       "when": "crouch",
       "hits": [{"at":2,"damage":24,"level":"light","pausetime":[6,7],"hitstun":12}],
-      "sounds": [{"at":1,"snd":[200,0]}]
+      "sounds": [{"at":1,"snd":[200,0]}],
+      "cancels": ["strong","lkick","clk","sweep","riptide","spout","lunge","ebb"]
     },
     {
       "id": "clk",
@@ -818,7 +829,8 @@
       "anim": "clk",
       "when": "crouch",
       "hits": [{"at":2,"damage":27,"level":"light","guard":"low","pausetime":[6,7],"hitstun":12}],
-      "sounds": [{"at":1,"snd":[200,0]}]
+      "sounds": [{"at":1,"snd":[200,0]}],
+      "cancels": ["strong","hkick","sweep","riptide","spout","lunge","ebb"]
     },
     {
       "id": "sweep",
@@ -827,11 +839,29 @@
       "kind": "normal",
       "anim": "sweep",
       "when": "crouch",
-      "hits": [{"at":2,"damage":60,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-5]}],
+      "hits": [{"at":2,"damage":60,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-5],"pausetime":[12,12]}],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
-    {"id":"ajab","name":"Rigging Slash","input":"x","kind":"normal","anim":"ajab","when":"air","hits":[{"at":2,"damage":34,"level":"light","guard":"high"}],"sounds":[{"at":1,"snd":[200,0]}]},
-    {"id":"akick","name":"Plunder Dive","input":"b","kind":"normal","anim":"akick","when":"air","hits":[{"at":2,"damage":70,"level":"medium","guard":"high"}],"sounds":[{"at":1,"snd":[200,1]}]},
+    {
+      "id": "ajab",
+      "name": "Rigging Slash",
+      "input": "x",
+      "kind": "normal",
+      "anim": "ajab",
+      "when": "air",
+      "hits": [{"at":2,"damage":34,"level":"light","guard":"high","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}]
+    },
+    {
+      "id": "akick",
+      "name": "Plunder Dive",
+      "input": "b",
+      "kind": "normal",
+      "anim": "akick",
+      "when": "air",
+      "hits": [{"at":2,"damage":70,"level":"medium","guard":"high","pausetime":[12,12]}],
+      "sounds": [{"at":1,"snd":[200,1]}]
+    },
     {
       "id": "riptide",
       "name": "Riptide Slash",

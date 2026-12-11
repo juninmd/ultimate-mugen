@@ -1,0 +1,57 @@
+[
+ {
+  "name": "idle",
+  "start": 50799,
+  "end": 51398
+ },
+ {
+  "name": "slash-combo",
+  "start": 59607,
+  "end": 60451
+ },
+ {
+  "name": "getsuga",
+  "start": 71079,
+  "end": 72039
+ },
+ {
+  "name": "getsuga-charged-hold",
+  "start": 82574,
+  "end": 83895
+ },
+ {
+  "name": "getsuga-charged",
+  "start": 90310,
+  "end": 91269
+ },
+ {
+  "name": "cero-charged-hold",
+  "start": 99724,
+  "end": 100924
+ },
+ {
+  "name": "cero-charged",
+  "start": 107257,
+  "end": 108097
+ },
+ {
+  "name": "shunpo",
+  "start": 117199,
+  "end": 118046
+ },
+ {
+  "name": "sonido",
+  "start": 143848,
+  "end": 144688
+ },
+ {
+  "name": "versus-start",
+  "start": 0,
+  "end": 0
+ },
+ {
+  "name": "guard",
+  "start": 70943,
+  "end": 105669
+ }
+]

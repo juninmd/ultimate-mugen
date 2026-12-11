@@ -941,8 +941,8 @@
       "input": "x",
       "kind": "normal",
       "anim": "jab",
-      "hits": [{"at":2,"damage":28,"level":"light"}],
-      "cancels": ["cjab","strong","launcher","overhead","slide","string_a"],
+      "hits": [{"at":2,"damage":28,"level":"light","pausetime":[6,6]}],
+      "cancels": ["strong","lkick","cjab","clk","crescent","moonrise","shadowstep","cleave"],
       "sounds": [{"at":1,"snd":[200,0]}]
     },
     {
@@ -951,12 +951,30 @@
       "input": "y",
       "kind": "normal",
       "anim": "strong",
-      "hits": [{"at":3,"damage":96,"level":"heavy","hitstop":14}],
-      "cancels": ["crescent","shadowstep","silentparry","yoke","overhead"],
+      "hits": [{"at":3,"damage":96,"level":"heavy","hitstop":14,"pausetime":[10,10]}],
+      "cancels": ["hkick","sweep","crescent","moonrise","shadowstep","requiem","cleave","silentparry"],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
-    {"id":"lkick","name":"Push Kick","input":"a","kind":"normal","anim":"lkick","hits":[{"at":2,"damage":34,"level":"light"}],"sounds":[{"at":1,"snd":[200,0]}]},
-    {"id":"hkick","name":"Rising Edge","input":"b","kind":"normal","anim":"hkick","hits":[{"at":3,"damage":86,"level":"heavy","launch":true,"knockback":[-2,-6]}],"sounds":[{"at":1,"snd":[200,1]}]},
+    {
+      "id": "lkick",
+      "name": "Push Kick",
+      "input": "a",
+      "kind": "normal",
+      "anim": "lkick",
+      "hits": [{"at":2,"damage":34,"level":"light","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}],
+      "cancels": ["strong","hkick","sweep","crescent","moonrise","shadowstep","cleave"]
+    },
+    {
+      "id": "hkick",
+      "name": "Rising Edge",
+      "input": "b",
+      "kind": "normal",
+      "anim": "hkick",
+      "hits": [{"at":3,"damage":86,"level":"heavy","launch":true,"knockback":[-2,-6],"pausetime":[12,12]}],
+      "sounds": [{"at":1,"snd":[200,1]}],
+      "cancels": ["crescent","moonrise","shadowstep","requiem","cleave","silentparry"]
+    },
     {
       "id": "cjab",
       "name": "Low Slice",
@@ -964,11 +982,21 @@
       "kind": "normal",
       "anim": "cjab",
       "when": "crouch",
-      "hits": [{"at":2,"damage":24,"level":"light"}],
-      "cancels": ["sweep","strong"],
+      "hits": [{"at":2,"damage":24,"level":"light","pausetime":[6,6]}],
+      "cancels": ["strong","lkick","clk","sweep","crescent","moonrise","shadowstep","cleave"],
       "sounds": [{"at":1,"snd":[200,0]}]
     },
-    {"id":"clk","name":"Ankle Kick","input":"a","kind":"normal","anim":"clk","when":"crouch","hits":[{"at":2,"damage":30,"level":"light","guard":"low"}],"sounds":[{"at":1,"snd":[200,0]}]},
+    {
+      "id": "clk",
+      "name": "Ankle Kick",
+      "input": "a",
+      "kind": "normal",
+      "anim": "clk",
+      "when": "crouch",
+      "hits": [{"at":2,"damage":30,"level":"light","guard":"low","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}],
+      "cancels": ["strong","hkick","sweep","crescent","moonrise","shadowstep","cleave"]
+    },
     {
       "id": "sweep",
       "name": "Reaper Sweep",
@@ -976,12 +1004,30 @@
       "kind": "normal",
       "anim": "sweep",
       "when": "crouch",
-      "hits": [{"at":2,"damage":70,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-4]}],
+      "hits": [{"at":2,"damage":70,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-4],"pausetime":[12,12]}],
       "cancels": ["cleave","moonrise"],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
-    {"id":"ajab","name":"Sky Slice","input":"x","kind":"normal","anim":"ajab","when":"air","hits":[{"at":2,"damage":39,"level":"light","guard":"high"}],"sounds":[{"at":1,"snd":[200,0]}]},
-    {"id":"akick","name":"Eclipse Drop","input":"b","kind":"normal","anim":"akick","when":"air","hits":[{"at":2,"damage":58,"level":"medium","guard":"high"}],"sounds":[{"at":1,"snd":[200,1]}]},
+    {
+      "id": "ajab",
+      "name": "Sky Slice",
+      "input": "x",
+      "kind": "normal",
+      "anim": "ajab",
+      "when": "air",
+      "hits": [{"at":2,"damage":39,"level":"light","guard":"high","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}]
+    },
+    {
+      "id": "akick",
+      "name": "Eclipse Drop",
+      "input": "b",
+      "kind": "normal",
+      "anim": "akick",
+      "when": "air",
+      "hits": [{"at":2,"damage":58,"level":"medium","guard":"high","pausetime":[12,12]}],
+      "sounds": [{"at":1,"snd":[200,1]}]
+    },
     {
       "id": "crescent",
       "name": "Crescent Reaver",

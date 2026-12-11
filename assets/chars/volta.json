@@ -763,8 +763,8 @@
       "input": "x",
       "kind": "normal",
       "anim": "jab",
-      "hits": [{"at":2,"damage":26,"level":"light"}],
-      "cancels": ["strong","lkick","launcher","overhead","slide","string_a"],
+      "hits": [{"at":2,"damage":26,"level":"light","pausetime":[6,6]}],
+      "cancels": ["strong","lkick","cjab","clk","volt_blink","arc_salvo","arcbolt","tesla"],
       "sounds": [{"at":1,"snd":[200,0]}]
     },
     {
@@ -773,14 +773,52 @@
       "input": "y",
       "kind": "normal",
       "anim": "strong",
-      "hits": [{"at":3,"damage":70,"level":"heavy"}],
-      "cancels": ["arcbolt","chain","overhead"],
+      "hits": [{"at":3,"damage":70,"level":"heavy","pausetime":[10,10]}],
+      "cancels": ["hkick","sweep","volt_blink","arc_salvo","arcbolt","tesla","overclock","core"],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
-    {"id":"lkick","name":"Servo Kick","input":"a","kind":"normal","anim":"lkick","hits":[{"at":2,"damage":30,"level":"light"}],"sounds":[{"at":1,"snd":[200,0]}]},
-    {"id":"hkick","name":"Turbine Kick","input":"b","kind":"normal","anim":"hkick","hits":[{"at":3,"damage":68,"level":"heavy"}],"sounds":[{"at":1,"snd":[200,1]}]},
-    {"id":"cjab","name":"Low Piston","input":"x","kind":"normal","anim":"cjab","when":"crouch","hits":[{"at":2,"damage":22,"level":"light"}],"sounds":[{"at":1,"snd":[200,0]}]},
-    {"id":"clk","name":"Hydraulic Tap","input":"a","kind":"normal","anim":"clk","when":"crouch","hits":[{"at":2,"damage":34,"level":"light","guard":"low"}],"sounds":[{"at":1,"snd":[200,0]}]},
+    {
+      "id": "lkick",
+      "name": "Servo Kick",
+      "input": "a",
+      "kind": "normal",
+      "anim": "lkick",
+      "hits": [{"at":2,"damage":30,"level":"light","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}],
+      "cancels": ["strong","hkick","sweep","volt_blink","arc_salvo","arcbolt","tesla"]
+    },
+    {
+      "id": "hkick",
+      "name": "Turbine Kick",
+      "input": "b",
+      "kind": "normal",
+      "anim": "hkick",
+      "hits": [{"at":3,"damage":68,"level":"heavy","pausetime":[12,12]}],
+      "sounds": [{"at":1,"snd":[200,1]}],
+      "cancels": ["volt_blink","arc_salvo","arcbolt","tesla","overclock","core"]
+    },
+    {
+      "id": "cjab",
+      "name": "Low Piston",
+      "input": "x",
+      "kind": "normal",
+      "anim": "cjab",
+      "when": "crouch",
+      "hits": [{"at":2,"damage":22,"level":"light","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}],
+      "cancels": ["strong","lkick","clk","sweep","volt_blink","arc_salvo","arcbolt","tesla"]
+    },
+    {
+      "id": "clk",
+      "name": "Hydraulic Tap",
+      "input": "a",
+      "kind": "normal",
+      "anim": "clk",
+      "when": "crouch",
+      "hits": [{"at":2,"damage":34,"level":"light","guard":"low","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}],
+      "cancels": ["strong","hkick","sweep","volt_blink","arc_salvo","arcbolt","tesla"]
+    },
     {
       "id": "sweep",
       "name": "Gyro Sweep",
@@ -788,11 +826,29 @@
       "kind": "normal",
       "anim": "sweep",
       "when": "crouch",
-      "hits": [{"at":2,"damage":58,"level":"heavy","guard":"low","launch":true,"knockback":[-3,-2]}],
+      "hits": [{"at":2,"damage":58,"level":"heavy","guard":"low","launch":true,"knockback":[-3,-2],"pausetime":[12,12]}],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
-    {"id":"ajab","name":"Drop Hammer","input":"x","kind":"normal","anim":"ajab","when":"air","hits":[{"at":2,"damage":40,"level":"medium","guard":"high"}],"sounds":[{"at":1,"snd":[200,0]}]},
-    {"id":"akick","name":"Thruster Kick","input":"b","kind":"normal","anim":"akick","when":"air","hits":[{"at":2,"damage":52,"level":"medium","guard":"high"}],"sounds":[{"at":1,"snd":[200,1]}]},
+    {
+      "id": "ajab",
+      "name": "Drop Hammer",
+      "input": "x",
+      "kind": "normal",
+      "anim": "ajab",
+      "when": "air",
+      "hits": [{"at":2,"damage":40,"level":"medium","guard":"high","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}]
+    },
+    {
+      "id": "akick",
+      "name": "Thruster Kick",
+      "input": "b",
+      "kind": "normal",
+      "anim": "akick",
+      "when": "air",
+      "hits": [{"at":2,"damage":52,"level":"medium","guard":"high","pausetime":[12,12]}],
+      "sounds": [{"at":1,"snd":[200,1]}]
+    },
     {
       "id": "arcbolt",
       "name": "Arc Bolt",

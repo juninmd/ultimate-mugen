@@ -869,8 +869,8 @@
       "input": "x",
       "kind": "normal",
       "anim": "jab",
-      "hits": [{"at":2,"damage":30,"level":"light","hitstop":10}],
-      "cancels": ["strong","aurarush","launcher","overhead","slide","string_a"],
+      "hits": [{"at":2,"damage":30,"level":"light","hitstop":10,"pausetime":[6,6]}],
+      "cancels": ["strong","lkick","cjab","clk","ridgeblast","daybreak","landslide_point","landslide"],
       "sounds": [{"at":1,"snd":[200,0]}]
     },
     {
@@ -879,8 +879,8 @@
       "input": "y",
       "kind": "normal",
       "anim": "strong",
-      "hits": [{"at":3,"damage":72,"level":"heavy","hitstun":24,"knockback":[-3,-2]}],
-      "cancels": ["aurarush","ridgeblast","daybreak","overhead"],
+      "hits": [{"at":3,"damage":72,"level":"heavy","hitstun":24,"knockback":[-3,-2],"pausetime":[10,10]}],
+      "cancels": ["hkick","sweep","ridgeblast","daybreak","landslide_point","landslide","aurarush"],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
     {
@@ -889,13 +889,42 @@
       "input": "a",
       "kind": "normal",
       "anim": "lkick",
-      "hits": [{"at":2,"damage":36,"level":"light"}],
-      "cancels": ["jab","launcher","slide"],
+      "hits": [{"at":2,"damage":36,"level":"light","pausetime":[6,6]}],
+      "cancels": ["strong","hkick","sweep","ridgeblast","daybreak","landslide_point","landslide"],
       "sounds": [{"at":1,"snd":[200,0]}]
     },
-    {"id":"hkick","name":"Crane Hook Kick","input":"b","kind":"normal","anim":"hkick","hits":[{"at":3,"damage":84,"level":"heavy"}],"sounds":[{"at":1,"snd":[200,1]}]},
-    {"id":"cjab","name":"Crouching Knuckle","input":"x","kind":"normal","anim":"cjab","when":"crouch","hits":[{"at":2,"damage":27,"level":"light"}],"sounds":[{"at":1,"snd":[200,0]}]},
-    {"id":"clk","name":"Root Kick","input":"a","kind":"normal","anim":"clk","when":"crouch","hits":[{"at":2,"damage":33,"level":"light","guard":"low"}],"sounds":[{"at":1,"snd":[200,0]}]},
+    {
+      "id": "hkick",
+      "name": "Crane Hook Kick",
+      "input": "b",
+      "kind": "normal",
+      "anim": "hkick",
+      "hits": [{"at":3,"damage":84,"level":"heavy","pausetime":[12,12]}],
+      "sounds": [{"at":1,"snd":[200,1]}],
+      "cancels": ["ridgeblast","daybreak","landslide_point","landslide","aurarush"]
+    },
+    {
+      "id": "cjab",
+      "name": "Crouching Knuckle",
+      "input": "x",
+      "kind": "normal",
+      "anim": "cjab",
+      "when": "crouch",
+      "hits": [{"at":2,"damage":27,"level":"light","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}],
+      "cancels": ["strong","lkick","clk","sweep","ridgeblast","daybreak","landslide_point","landslide"]
+    },
+    {
+      "id": "clk",
+      "name": "Root Kick",
+      "input": "a",
+      "kind": "normal",
+      "anim": "clk",
+      "when": "crouch",
+      "hits": [{"at":2,"damage":33,"level":"light","guard":"low","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}],
+      "cancels": ["strong","hkick","sweep","ridgeblast","daybreak","landslide_point","landslide"]
+    },
     {
       "id": "sweep",
       "name": "Rockslide Sweep",
@@ -903,11 +932,29 @@
       "kind": "normal",
       "anim": "sweep",
       "when": "crouch",
-      "hits": [{"at":2,"damage":70,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-4]}],
+      "hits": [{"at":2,"damage":70,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-4],"pausetime":[12,12]}],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
-    {"id":"ajab","name":"Hammer Dive","input":"x","kind":"normal","anim":"ajab","when":"air","hits":[{"at":2,"damage":36,"level":"light","guard":"high"}],"sounds":[{"at":1,"snd":[200,0]}]},
-    {"id":"akick","name":"Eagle Talon Kick","input":"b","kind":"normal","anim":"akick","when":"air","hits":[{"at":2,"damage":62,"level":"medium","guard":"high"}],"sounds":[{"at":1,"snd":[200,1]}]},
+    {
+      "id": "ajab",
+      "name": "Hammer Dive",
+      "input": "x",
+      "kind": "normal",
+      "anim": "ajab",
+      "when": "air",
+      "hits": [{"at":2,"damage":36,"level":"light","guard":"high","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}]
+    },
+    {
+      "id": "akick",
+      "name": "Eagle Talon Kick",
+      "input": "b",
+      "kind": "normal",
+      "anim": "akick",
+      "when": "air",
+      "hits": [{"at":2,"damage":62,"level":"medium","guard":"high","pausetime":[12,12]}],
+      "sounds": [{"at":1,"snd":[200,1]}]
+    },
     {
       "id": "ridgeblast",
       "name": "Ridge Blast",

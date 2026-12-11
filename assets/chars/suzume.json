@@ -768,12 +768,68 @@
     "chain_ajab2": {"frames":["jumpTop*1",{"pose":"ajab","ticks":3,"hit":{"part":"handF","radius":7}},"akick*3","jumpTop*-1"]}
   },
   "moves": [
-    {"id":"jab","name":"Kunai Flick","input":"x","kind":"normal","anim":"jab","hits":[{"at":2,"damage":20,"level":"light"}],"cancels":["lkick","strong","string_a"],"sounds":[{"at":1,"snd":[200,0]}]},
-    {"id":"strong","name":"Reverse Edge","input":"y","kind":"normal","anim":"strong","hits":[{"at":3,"damage":50,"level":"heavy"}],"cancels":["spread","swallow"],"sounds":[{"at":1,"snd":[200,1]}]},
-    {"id":"lkick","name":"Shin Snap","input":"a","kind":"normal","anim":"lkick","hits":[{"at":2,"damage":26,"level":"light"}],"cancels":["volley","spread"],"sounds":[{"at":1,"snd":[200,0]}]},
-    {"id":"hkick","name":"Crescent Heel","input":"b","kind":"normal","anim":"hkick","hits":[{"at":3,"damage":58,"level":"heavy"}],"sounds":[{"at":1,"snd":[200,1]}]},
-    {"id":"cjab","name":"Low Cut","input":"x","kind":"normal","anim":"cjab","when":"crouch","hits":[{"at":2,"damage":19,"level":"light"}],"sounds":[{"at":1,"snd":[200,0]}]},
-    {"id":"clk","name":"Ankle Tap","input":"a","kind":"normal","anim":"clk","when":"crouch","hits":[{"at":2,"damage":24,"level":"light","guard":"low"}],"sounds":[{"at":1,"snd":[200,0]}]},
+    {
+      "id": "jab",
+      "name": "Kunai Flick",
+      "input": "x",
+      "kind": "normal",
+      "anim": "jab",
+      "hits": [{"at":2,"damage":20,"level":"light","pausetime":[6,6]}],
+      "cancels": ["strong","lkick","cjab","clk","volley","swallow","shadow","spread"],
+      "sounds": [{"at":1,"snd":[200,0]}]
+    },
+    {
+      "id": "strong",
+      "name": "Reverse Edge",
+      "input": "y",
+      "kind": "normal",
+      "anim": "strong",
+      "hits": [{"at":3,"damage":50,"level":"heavy","pausetime":[10,10]}],
+      "cancels": ["hkick","sweep","volley","swallow","shadow","storm","spread","clone"],
+      "sounds": [{"at":1,"snd":[200,1]}]
+    },
+    {
+      "id": "lkick",
+      "name": "Shin Snap",
+      "input": "a",
+      "kind": "normal",
+      "anim": "lkick",
+      "hits": [{"at":2,"damage":26,"level":"light","pausetime":[6,6]}],
+      "cancels": ["strong","hkick","sweep","volley","swallow","shadow","spread"],
+      "sounds": [{"at":1,"snd":[200,0]}]
+    },
+    {
+      "id": "hkick",
+      "name": "Crescent Heel",
+      "input": "b",
+      "kind": "normal",
+      "anim": "hkick",
+      "hits": [{"at":3,"damage":58,"level":"heavy","pausetime":[12,12]}],
+      "sounds": [{"at":1,"snd":[200,1]}],
+      "cancels": ["volley","swallow","shadow","storm","spread","clone"]
+    },
+    {
+      "id": "cjab",
+      "name": "Low Cut",
+      "input": "x",
+      "kind": "normal",
+      "anim": "cjab",
+      "when": "crouch",
+      "hits": [{"at":2,"damage":19,"level":"light","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}],
+      "cancels": ["strong","lkick","clk","sweep","volley","swallow","shadow","spread"]
+    },
+    {
+      "id": "clk",
+      "name": "Ankle Tap",
+      "input": "a",
+      "kind": "normal",
+      "anim": "clk",
+      "when": "crouch",
+      "hits": [{"at":2,"damage":24,"level":"light","guard":"low","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}],
+      "cancels": ["strong","hkick","sweep","volley","swallow","shadow","spread"]
+    },
     {
       "id": "sweep",
       "name": "Shadow Sweep",
@@ -781,11 +837,29 @@
       "kind": "normal",
       "anim": "sweep",
       "when": "crouch",
-      "hits": [{"at":2,"damage":52,"level":"heavy","guard":"low","launch":true,"knockback":[-1,-5]}],
+      "hits": [{"at":2,"damage":52,"level":"heavy","guard":"low","launch":true,"knockback":[-1,-5],"pausetime":[12,12]}],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
-    {"id":"ajab","name":"Falling Cut","input":"x","kind":"normal","anim":"ajab","when":"air","hits":[{"at":2,"damage":28,"level":"light","guard":"high"}],"sounds":[{"at":1,"snd":[200,0]}]},
-    {"id":"akick","name":"Hawk Dive","input":"b","kind":"normal","anim":"akick","when":"air","hits":[{"at":2,"damage":46,"level":"medium","guard":"high"}],"sounds":[{"at":1,"snd":[200,1]}]},
+    {
+      "id": "ajab",
+      "name": "Falling Cut",
+      "input": "x",
+      "kind": "normal",
+      "anim": "ajab",
+      "when": "air",
+      "hits": [{"at":2,"damage":28,"level":"light","guard":"high","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}]
+    },
+    {
+      "id": "akick",
+      "name": "Hawk Dive",
+      "input": "b",
+      "kind": "normal",
+      "anim": "akick",
+      "when": "air",
+      "hits": [{"at":2,"damage":46,"level":"medium","guard":"high","pausetime":[12,12]}],
+      "sounds": [{"at":1,"snd":[200,1]}]
+    },
     {
       "id": "volley",
       "name": "Kunai Volley",

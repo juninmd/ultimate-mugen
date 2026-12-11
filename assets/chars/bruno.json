@@ -646,8 +646,8 @@
       "input": "x",
       "kind": "normal",
       "anim": "jab",
-      "hits": [{"at":2,"damage":26,"level":"light"}],
-      "cancels": ["cjab","strong","launcher","overhead","slide","string_a"],
+      "hits": [{"at":2,"damage":26,"level":"light","pausetime":[6,6]}],
+      "cancels": ["strong","lkick","cjab","clk","quake","lariat","bullrush"],
       "sounds": [{"at":1,"snd":[200,0]}]
     },
     {
@@ -656,12 +656,30 @@
       "input": "y",
       "kind": "normal",
       "anim": "strong",
-      "hits": [{"at":3,"damage":96,"level":"heavy","hitstop":14}],
-      "cancels": ["quake","lariat","ironclaw","slam","overhead"],
+      "hits": [{"at":3,"damage":96,"level":"heavy","hitstop":14,"pausetime":[10,10]}],
+      "cancels": ["hkick","sweep","quake","lariat","bullrush","avalanche"],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
-    {"id":"lkick","name":"Big Boot","input":"a","kind":"normal","anim":"lkick","hits":[{"at":2,"damage":34,"level":"light"}],"sounds":[{"at":1,"snd":[200,0]}]},
-    {"id":"hkick","name":"Thunder Boot","input":"b","kind":"normal","anim":"hkick","hits":[{"at":3,"damage":98,"level":"heavy","hitstop":13}],"sounds":[{"at":1,"snd":[200,1]}]},
+    {
+      "id": "lkick",
+      "name": "Big Boot",
+      "input": "a",
+      "kind": "normal",
+      "anim": "lkick",
+      "hits": [{"at":2,"damage":34,"level":"light","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}],
+      "cancels": ["strong","hkick","sweep","quake","lariat","bullrush"]
+    },
+    {
+      "id": "hkick",
+      "name": "Thunder Boot",
+      "input": "b",
+      "kind": "normal",
+      "anim": "hkick",
+      "hits": [{"at":3,"damage":98,"level":"heavy","hitstop":13,"pausetime":[12,12]}],
+      "sounds": [{"at":1,"snd":[200,1]}],
+      "cancels": ["quake","lariat","bullrush","avalanche"]
+    },
     {
       "id": "cjab",
       "name": "Gut Chop",
@@ -669,11 +687,21 @@
       "kind": "normal",
       "anim": "cjab",
       "when": "crouch",
-      "hits": [{"at":2,"damage":24,"level":"light"}],
-      "cancels": ["strong","sweep"],
+      "hits": [{"at":2,"damage":24,"level":"light","pausetime":[6,6]}],
+      "cancels": ["strong","lkick","clk","sweep","quake","lariat","bullrush"],
       "sounds": [{"at":1,"snd":[200,0]}]
     },
-    {"id":"clk","name":"Shin Stomp","input":"a","kind":"normal","anim":"clk","when":"crouch","hits":[{"at":2,"damage":30,"level":"light","guard":"low"}],"sounds":[{"at":1,"snd":[200,0]}]},
+    {
+      "id": "clk",
+      "name": "Shin Stomp",
+      "input": "a",
+      "kind": "normal",
+      "anim": "clk",
+      "when": "crouch",
+      "hits": [{"at":2,"damage":30,"level":"light","guard":"low","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}],
+      "cancels": ["strong","hkick","sweep","quake","lariat","bullrush"]
+    },
     {
       "id": "sweep",
       "name": "Ring Sweep",
@@ -681,11 +709,29 @@
       "kind": "normal",
       "anim": "sweep",
       "when": "crouch",
-      "hits": [{"at":2,"damage":70,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-4]}],
+      "hits": [{"at":2,"damage":70,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-4],"pausetime":[12,12]}],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
-    {"id":"ajab","name":"Flying Chop","input":"x","kind":"normal","anim":"ajab","when":"air","hits":[{"at":2,"damage":36,"level":"light","guard":"high"}],"sounds":[{"at":1,"snd":[200,0]}]},
-    {"id":"akick","name":"Dropkick","input":"b","kind":"normal","anim":"akick","when":"air","hits":[{"at":2,"damage":60,"level":"medium","guard":"high"}],"sounds":[{"at":1,"snd":[200,1]}]},
+    {
+      "id": "ajab",
+      "name": "Flying Chop",
+      "input": "x",
+      "kind": "normal",
+      "anim": "ajab",
+      "when": "air",
+      "hits": [{"at":2,"damage":36,"level":"light","guard":"high","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}]
+    },
+    {
+      "id": "akick",
+      "name": "Dropkick",
+      "input": "b",
+      "kind": "normal",
+      "anim": "akick",
+      "when": "air",
+      "hits": [{"at":2,"damage":60,"level":"medium","guard":"high","pausetime":[12,12]}],
+      "sounds": [{"at":1,"snd":[200,1]}]
+    },
     {
       "id": "quake",
       "name": "Quake Stomp",

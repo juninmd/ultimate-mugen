@@ -842,8 +842,8 @@
       "input": "x",
       "kind": "normal",
       "anim": "jab",
-      "hits": [{"at":2,"damage":34,"level":"light"}],
-      "cancels": ["cjab","lkick","strong","launcher","overhead","slide","string_a"],
+      "hits": [{"at":2,"damage":34,"level":"light","pausetime":[6,6]}],
+      "cancels": ["strong","lkick","cjab","clk","frostarc","hoarfrost","blinkcut","iai"],
       "sounds": [{"at":1,"snd":[200,0]}]
     },
     {
@@ -852,8 +852,8 @@
       "input": "y",
       "kind": "normal",
       "anim": "strong",
-      "hits": [{"at":3,"damage":80,"level":"heavy"}],
-      "cancels": ["blinkcut","frostarc","hoarfrost","iai","trap","overhead"],
+      "hits": [{"at":3,"damage":80,"level":"heavy","pausetime":[10,10]}],
+      "cancels": ["hkick","sweep","frostarc","hoarfrost","blinkcut","winterfang","iai","trap"],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
     {
@@ -862,8 +862,8 @@
       "input": "a",
       "kind": "normal",
       "anim": "lkick",
-      "hits": [{"at":2,"damage":28,"level":"light"}],
-      "cancels": ["strong","launcher","slide"],
+      "hits": [{"at":2,"damage":28,"level":"light","pausetime":[6,6]}],
+      "cancels": ["strong","hkick","sweep","frostarc","hoarfrost","blinkcut","iai"],
       "sounds": [{"at":1,"snd":[200,0]}]
     },
     {
@@ -872,11 +872,32 @@
       "input": "b",
       "kind": "normal",
       "anim": "hkick",
-      "hits": [{"at":3,"damage":74,"level":"heavy","launch":true,"knockback":[-2,-6]}],
-      "sounds": [{"at":1,"snd":[200,1]}]
+      "hits": [{"at":3,"damage":74,"level":"heavy","launch":true,"knockback":[-2,-6],"pausetime":[12,12]}],
+      "sounds": [{"at":1,"snd":[200,1]}],
+      "cancels": ["frostarc","hoarfrost","blinkcut","winterfang","iai","trap"]
     },
-    {"id":"cjab","name":"Kneeling Slice","input":"x","kind":"normal","anim":"cjab","when":"crouch","hits":[{"at":2,"damage":29,"level":"light"}],"cancels":["strong"],"sounds":[{"at":1,"snd":[200,0]}]},
-    {"id":"clk","name":"Shin Kick","input":"a","kind":"normal","anim":"clk","when":"crouch","hits":[{"at":2,"damage":27,"level":"light","guard":"low"}],"sounds":[{"at":1,"snd":[200,0]}]},
+    {
+      "id": "cjab",
+      "name": "Kneeling Slice",
+      "input": "x",
+      "kind": "normal",
+      "anim": "cjab",
+      "when": "crouch",
+      "hits": [{"at":2,"damage":29,"level":"light","pausetime":[6,6]}],
+      "cancels": ["strong","lkick","clk","sweep","frostarc","hoarfrost","blinkcut","iai"],
+      "sounds": [{"at":1,"snd":[200,0]}]
+    },
+    {
+      "id": "clk",
+      "name": "Shin Kick",
+      "input": "a",
+      "kind": "normal",
+      "anim": "clk",
+      "when": "crouch",
+      "hits": [{"at":2,"damage":27,"level":"light","guard":"low","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}],
+      "cancels": ["strong","hkick","sweep","frostarc","hoarfrost","blinkcut","iai"]
+    },
     {
       "id": "sweep",
       "name": "Drift Sweep",
@@ -884,11 +905,29 @@
       "kind": "normal",
       "anim": "sweep",
       "when": "crouch",
-      "hits": [{"at":2,"damage":66,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-4]}],
+      "hits": [{"at":2,"damage":66,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-4],"pausetime":[12,12]}],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
-    {"id":"ajab","name":"Falling Petal Cut","input":"x","kind":"normal","anim":"ajab","when":"air","hits":[{"at":2,"damage":36,"level":"light","guard":"high"}],"sounds":[{"at":1,"snd":[200,0]}]},
-    {"id":"akick","name":"Icicle Drop","input":"b","kind":"normal","anim":"akick","when":"air","hits":[{"at":2,"damage":62,"level":"medium","guard":"high"}],"sounds":[{"at":1,"snd":[200,1]}]},
+    {
+      "id": "ajab",
+      "name": "Falling Petal Cut",
+      "input": "x",
+      "kind": "normal",
+      "anim": "ajab",
+      "when": "air",
+      "hits": [{"at":2,"damage":36,"level":"light","guard":"high","pausetime":[6,6]}],
+      "sounds": [{"at":1,"snd":[200,0]}]
+    },
+    {
+      "id": "akick",
+      "name": "Icicle Drop",
+      "input": "b",
+      "kind": "normal",
+      "anim": "akick",
+      "when": "air",
+      "hits": [{"at":2,"damage":62,"level":"medium","guard":"high","pausetime":[12,12]}],
+      "sounds": [{"at":1,"snd":[200,1]}]
+    },
     {
       "id": "frostarc",
       "name": "Frostmoon Arc",

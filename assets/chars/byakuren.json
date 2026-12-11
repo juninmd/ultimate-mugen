@@ -925,7 +925,7 @@
       "input": "a",
       "kind": "normal",
       "anim": "lkick",
-      "hits": [{"at":2,"damage":28,"level":"light","pausetime":[6,6]}],
+      "hits": [{"at":3,"damage":28,"level":"light","pausetime":[6,6]}],
       "cancels": ["strong","hkick","sweep","chire_sakuramai","hado_1_sho","hado_4_byakurai","hado_33_sokatsui"],
       "sounds": [{"at":1,"snd":[200,0]}]
     },

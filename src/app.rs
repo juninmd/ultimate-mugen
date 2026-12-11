@@ -59,7 +59,7 @@ pub use mode::Mode;
 pub use screen::Screen;
 pub use team::Team;
 mod netplay_session;
-mod results_screen;
+mod results_screen; mod results_epic;
 mod fight_screen;
 mod vs_screen; mod vs_profile;
 mod load_plan;
@@ -71,7 +71,7 @@ mod epilogue_studio_screen;
 pub(crate) use story_studio_screen::StudioState;
 pub(crate) use epilogue_studio_screen::EpiState;
 mod player_card_card; pub(crate) mod player_card_edit; mod player_card_lists; mod player_card_screen;
-mod title_screen;
+mod title_screen; mod title_epic;
 use select_category::CATEGORY_COUNT;
 #[cfg(target_arch = "wasm32")]
 mod web_import;

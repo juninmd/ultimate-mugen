@@ -2,6 +2,7 @@ use super::*;
 use std::cell::Cell;
 
 mod cursor;
+mod epic;
 mod filter;
 mod footer;
 
@@ -29,15 +30,8 @@ impl App {
         };
         let typing = self.stage_typing();
         crate::screen_art::ScreenArt::Select.background(&self.ui);
-        self.ui.text(
-            crate::i18n::t("select.choose_stage"),
-            40.0,
-            56.0,
-            30.0,
-            hex("#ffcc33"),
-            Align::Left,
-            true,
-        );
+        self.stage_epic_backdrop();
+        self.stage_epic_header();
         self.stage_header();
         let view = self.stage_view();
         let n = view.len();
@@ -192,7 +186,9 @@ impl App {
         }
         if (first..last).contains(&pos) {
             let x = 40.0 + (pos % COLS) as f32 * (TILE_W + 13.0);
-            self.draw_stage_cursor(x, TOP + ((pos / COLS) - self.stage_row) as f32 * (TILE_H + 14.0));
+            let y = TOP + ((pos / COLS) - self.stage_row) as f32 * (TILE_H + 14.0);
+            self.stage_epic_tile_shine(x, y, TILE_W, TILE_H);
+            self.draw_stage_cursor(x, y);
         }
         self.trim_far_previews(&view);
         if total_rows > VIEW_ROWS {

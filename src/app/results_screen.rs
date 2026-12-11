@@ -104,7 +104,9 @@ impl App {
         self.ui.motes(70, 1.6);
         let w = if winner == 0 { self.sel.0 } else { self.sel.1 };
         let e = &self.reg.chars[w];
-        self.results_panel(alpha(rgb(e.color), 1.0));
+        let accent = alpha(rgb(e.color), 1.0);
+        self.results_epic_backdrop(accent);
+        self.results_panel(accent);
         let done =
             self.mode == Mode::Arcade && self.arcade.as_ref().is_some_and(|run| run.index >= run.ladder.len());
         let title = self.results_title(winner, w, done);
@@ -126,15 +128,7 @@ impl App {
                 false,
             );
         }
-        self.ui.text_bold(
-            &title,
-            480.0,
-            300.0,
-            44.0,
-            hex("#ffcc33"),
-            BLACK,
-            Align::Left,
-        );
+        self.results_epic_banner(&title, accent);
         self.draw_results_stats();
         let can_replay = self.last_fight.is_some();
         let items: Vec<&str> = if can_replay {

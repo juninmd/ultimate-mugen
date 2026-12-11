@@ -682,7 +682,11 @@
       "frames": [
         "crouch*2",
         {"pose":"clk","ticks":3,"hit":{"part":"footF","radius":8}},
-        {"pose":{"elbowF":30,"handB":"open","handF":"open","thighF":80,"head":-12,"ankleF":25,"kneeB":125,"elbowB":105,"lean":10,"shoulderB":75,"shoulderF":85,"kneeF":60,"thighB":38},"ticks":1},
+        {
+          "pose": {"elbowF":30,"handB":"open","handF":"open","thighF":80,"head":-12,"ankleF":25,"kneeB":125,"elbowB":105,"lean":10,"shoulderB":75,"shoulderF":85,"kneeF":60,"thighB":38},
+          "ticks": 1,
+          "sprite": "clk"
+        },
         "crouch*2"
       ]
     },
@@ -693,7 +697,8 @@
         {"pose":"ajab","ticks":4,"hit":{"part":"handF","radius":8}},
         {
           "pose": {"elbowF":53.5,"handB":"open","handF":"open","thighF":78,"head":-7,"ankleF":30,"kneeB":118,"elbowB":110,"wind":0.4,"lean":9,"shoulderB":45,"shoulderF":64,"kneeF":120,"ankleB":35,"thighB":50},
-          "ticks": 4
+          "ticks": 4,
+          "sprite": "ajab"
         },
         "jumpTop*-1"
       ]
@@ -704,7 +709,8 @@
         {"pose":"akick","ticks":6,"hit":{"part":"footF","radius":11}},
         {
           "pose": {"elbowF":62.5,"handB":"open","handF":"open","thighF":86.5,"head":2,"ankleF":30,"kneeB":119,"elbowB":85,"wind":0.6,"lean":-8,"shoulderB":80,"shoulderF":85,"kneeF":60,"ankleB":35,"thighB":40},
-          "ticks": 5
+          "ticks": 5,
+          "sprite": "akick"
         },
         "jumpTop*-1"
       ]
@@ -732,7 +738,8 @@
             "charge": false,
             "chargeSize": 7
           },
-          "ticks": 14
+          "ticks": 14,
+          "sprite": "lp1"
         },
         "jab0*5",
         "idle0*3"
@@ -781,13 +788,18 @@
             "face": "shout",
             "phase": 2
           },
-          "ticks": -1
+          "ticks": -1,
+          "sprite": "pw1"
         }
       ]
     },
     "super": {
       "frames": [
-        {"pose":{"shoulderF":100,"elbowF":40,"shoulderB":115,"elbowB":60,"thighF":50,"kneeF":70,"thighB":15,"kneeB":70,"lean":20,"head":-8,"handF":"open","handB":"open","aura":true},"ticks":8},
+        {
+          "pose": {"shoulderF":100,"elbowF":40,"shoulderB":115,"elbowB":60,"thighF":50,"kneeF":70,"thighB":15,"kneeB":70,"lean":20,"head":-8,"handF":"open","handB":"open","aura":true},
+          "ticks": 8,
+          "sprite": "ca0"
+        },
         {"pose":"hp1","ticks":3,"hit":{"part":"footF","radius":13}},
         {"pose":"hp2","ticks":3,"hit":{"part":"footF","radius":13}},
         {"pose":"hp3","ticks":3,"hit":{"part":"footF","radius":13}},
@@ -812,7 +824,8 @@
             "wind": 1
           },
           "ticks": 3,
-          "hit": {"part":"footF","radius":13}
+          "hit": {"part":"footF","radius":13},
+          "sprite": "hp3"
         },
         {
           "pose": {
@@ -834,7 +847,8 @@
             "wind": 1
           },
           "ticks": 3,
-          "hit": {"part":"footF","radius":13}
+          "hit": {"part":"footF","radius":13},
+          "sprite": "ca0"
         },
         {
           "pose": {
@@ -856,7 +870,8 @@
             "wind": 1
           },
           "ticks": 3,
-          "hit": {"part":"footF","radius":13}
+          "hit": {"part":"footF","radius":13},
+          "sprite": "ca1"
         },
         {"pose":"ca1","ticks":5,"hit":{"part":"footF","radius":14}},
         "ca2*8",
@@ -901,7 +916,8 @@
             "charge": false,
             "chargeSize": 7
           },
-          "ticks": 11
+          "ticks": 11,
+          "sprite": "lp1"
         },
         "jab0*4",
         "idle0*2"

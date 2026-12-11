@@ -549,21 +549,21 @@
     "guardHit": {"frames":["15_power0*3","15_power0*-1","guard*3","guard*-1"]},
     "crouchGuardHit": {"frames":["crouch*3","crouch*-1","crouchGuard*3","crouchGuard*-1"]},
     "airGuardHit": {"frames":["jumpUp*3","jumpUp*-1","airGuard*3","airGuard*-1"]},
-    "hitLight": {"frames":["crouch*3","crouch*6","01_idle*3"]},
-    "hitMedium": {"frames":["crouch*3","crouch*8","01_idle*3"]},
-    "hitHeavy": {"frames":["crouch*3","crouch*10","crouch*4"]},
+    "hitLight": {"frames":["hitAir1*4","hitCrouch*5","01_idle*3"]},
+    "hitMedium": {"frames":["hitAir1*5","hitCrouch*6","01_idle*3"]},
+    "hitHeavy": {"frames":["hitAir1*5","fall1*8","hitCrouch*4"]},
     "hitLowLight": {"frames":["crouch*3","crouch*6","01_idle*3"]},
     "hitLowMedium": {"frames":["crouch*3","crouch*8","01_idle*3"]},
     "hitLowHeavy": {"frames":["crouch*3","crouch*10","crouch*4"]},
-    "hitCrouch": {"frames":["crouch*3","crouch*8","crouch*3","hitCrouch*11"]},
-    "hitAir": {"frames":["hitAir1*4","hitAir1*-1","jumpUp*4","jumpUp*-1"]},
-    "fall": {"frames":["jumpUp*6","jumpUp*-1","fall1*6","fall1*-1"]},
+    "hitCrouch": {"frames":["hitCrouch*11","crouch*3"]},
+    "hitAir": {"frames":["hitAir1*8","fall1*-1"]},
+    "fall": {"frames":["fall1*10","bounce*-1"]},
     "bounce": {"frames":["jumpUp*3","jumpUp*-1","bounce*3","bounce*-1"]},
     "bounceAir": {"frames":["jumpUp*3","jumpUp*-1","bounce*3","bounce*-1"]},
     "lieDown": {"frames":["crouch*-1","lie*-1"]},
     "getUp": {"frames":["crouch*6","crouch*8","crouch*7","crouch*5","01_idle*3","getUp1*6"]},
     "dead": {"frames":["crouch*-1","lie*-1"]},
-    "trip": {"frames":["jumpUp*4","jumpUp*-1","trip*4","trip*-1"]},
+    "trip": {"frames":["trip*6","fall1*-1"]},
     "airRecover": {"frames":["jumpUp*3","jumpUp*3","jumpUp*3","jumpUp*3","jumpUp*-1","airRecover*3","airRecover*-1"]},
     "win": {"frames":["06_victory*14","06_victory*14","win0*14","win1*14"]},
     "lose": {"frames":["lose*-1","crouch*-1"]},
@@ -571,7 +571,7 @@
     "intro": {"frames":["intro0*50","01_idle*10","06_victory*40","06_victory*10","intro0*40","intro1*10"]},
     "jab": {"frames":["02_attack1*3",{"pose":"02_attack1","ticks":3,"hit":{"part":"weapon","radius":12}},"02_attack1*5","02_attack1*2"]},
     "strong": {"frames":["03_attack2*6","03_attack2*3",{"pose":"03_attack2","ticks":4,"hit":{"part":"weapon","radius":14}},"03_attack2*4","03_attack2*7","03_attack2*4"]},
-    "lkick": {"frames":["02_attack1*3",{"pose":"02_attack1","ticks":4,"hit":{"part":"footF","radius":10}},"02_attack1*6","02_attack1*2"]},
+    "lkick": {"frames":["01_idle*2","clk*2",{"pose":"clk","ticks":4,"hit":{"part":"footF","radius":10}},"clk*5","01_idle*2"]},
     "hkick": {
       "frames": [
         "03_attack2*6",
@@ -583,55 +583,11 @@
         "03_attack2*4"
       ]
     },
-    "cjab": {
-      "frames": [
-        "02_attack1*3",
-        {"pose":"02_attack1","ticks":3,"hit":{"part":"weapon","radius":10}},
-        "02_attack1*6",
-        "02_attack1*2",
-        "crouch*3",
-        {"pose":"cjab","ticks":3,"hit":{"part":"weapon","radius":10}},
-        "cjab*6",
-        "crouch*2"
-      ]
-    },
-    "clk": {
-      "frames": [
-        "02_attack1*3",
-        {"pose":"02_attack1","ticks":4,"hit":{"part":"footF","radius":9}},
-        "02_attack1*3",
-        "02_attack1*4",
-        "crouch*3",
-        {"pose":"clk","ticks":4,"hit":{"part":"footF","radius":9}},
-        "clk*3",
-        "crouch*4"
-      ]
-    },
+    "cjab": {"frames":["crouch*3",{"pose":"cjab","ticks":3,"hit":{"part":"weapon","radius":10}},"cjab*6","crouch*2"]},
+    "clk": {"frames":["crouch*3",{"pose":"clk","ticks":4,"hit":{"part":"footF","radius":9}},"clk*3","crouch*4"]},
     "sweep": {"frames":["03_attack2*7",{"pose":"03_attack2","ticks":5,"hit":{"part":"weapon","radius":9}},"03_attack2*6","03_attack2*9","03_attack2*4"]},
-    "ajab": {
-      "frames": [
-        "02_attack1*2",
-        {"pose":"02_attack1","ticks":6,"hit":{"part":"weapon","radius":12}},
-        "02_attack1*6",
-        "02_attack1*-1",
-        "jumpUp*2",
-        {"pose":"ajab","ticks":6,"hit":{"part":"weapon","radius":12}},
-        "ajab*6",
-        "jumpUp*-1"
-      ]
-    },
-    "akick": {
-      "frames": [
-        "02_attack1*5",
-        {"pose":"02_attack1","ticks":9,"hit":{"part":"weapon","radius":10}},
-        "02_attack1*8",
-        "02_attack1*-1",
-        "jumpUp*5",
-        {"pose":"akick","ticks":9,"hit":{"part":"weapon","radius":10}},
-        "akick*8",
-        "akick*-1"
-      ]
-    },
+    "ajab": {"frames":["jumpUp*2",{"pose":"ajab","ticks":6,"hit":{"part":"weapon","radius":12}},"ajab*6","jumpUp*-1"]},
+    "akick": {"frames":["jumpUp*5",{"pose":"akick","ticks":9,"hit":{"part":"weapon","radius":10}},"akick*8","akick*-1"]},
     "frostArc": {"frames":["05_projectile*8","05_projectile*4",{"pose":"05_projectile","ticks":4,"hit":{"part":"weapon","radius":5}},"05_projectile*14","05_projectile*5"]},
     "frostArcFx": {
       "frames": [

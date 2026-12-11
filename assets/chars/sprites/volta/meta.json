@@ -1,7 +1,15 @@
 {
   "frames": {
-    "flyFwd0": {"axisX":200.0,"axisY":392.0,"refHeight":320.0},
-    "flyFwd1": {"axisX":200.0,"axisY":392.0,"refHeight":320.0},
+    "flyFwd0": {
+      "axisX": 200.0,
+      "axisY": 392.0,
+      "refHeight": 320.0
+    },
+    "flyFwd1": {
+      "axisX": 200.0,
+      "axisY": 392.0,
+      "refHeight": 320.0
+    },
     "hitLightImpact": {
       "axisX": 200.0,
       "axisY": 392.0,
@@ -611,6 +619,21 @@
       "axisX": 200.0,
       "axisY": 363.0,
       "refHeight": 360.0
+    },
+    "intro0": {
+      "axisX": 200.0,
+      "axisY": 400.0,
+      "refHeight": 364.1
+    },
+    "intro1": {
+      "axisX": 200.0,
+      "axisY": 400.0,
+      "refHeight": 364.1
+    },
+    "lose": {
+      "axisX": 200.0,
+      "axisY": 400.0,
+      "refHeight": 364.1
     }
   },
   "refHeight": 364,

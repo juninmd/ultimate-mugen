@@ -678,7 +678,7 @@
       "frames": [
         "crouch*3",
         {"pose":"clk","ticks":4,"hit":{"part":"footF","radius":12}},
-        {"pose":{"elbowF":70,"noWeapon":true,"thighF":80,"head":-12,"ankleF":25,"kneeB":125,"elbowB":125,"lean":10,"shoulderB":25,"shoulderF":65,"kneeF":60,"thighB":38},"ticks":2},
+        {"pose":{"elbowF":70,"noWeapon":true,"thighF":80,"head":-12,"ankleF":25,"kneeB":125,"elbowB":125,"lean":10,"shoulderB":25,"shoulderF":65,"kneeF":60,"thighB":38},"ticks":2,"sprite":"clk"},
         "crouch*3"
       ]
     },
@@ -689,7 +689,8 @@
         {"pose":"ajab","ticks":6,"hit":{"part":"handF","radius":9}},
         {
           "pose": {"elbowF":53.5,"noWeapon":true,"thighF":78,"head":-9,"ankleF":30,"kneeB":118,"elbowB":110,"wind":0.4,"lean":9,"shoulderB":45,"shoulderF":64,"kneeF":120,"ankleB":35,"thighB":50},
-          "ticks": 6
+          "ticks": 6,
+          "sprite": "ajab"
         },
         "jumpTop*-1"
       ]
@@ -700,7 +701,8 @@
         {"pose":"akick","ticks":10,"hit":{"part":"footF","radius":15}},
         {
           "pose": {"elbowF":107.5,"noWeapon":true,"thighF":65,"head":0,"ankleF":46,"kneeB":121.5,"elbowB":110,"wind":0.55,"lean":-6,"shoulderB":45,"shoulderF":60,"kneeF":60,"ankleB":35,"thighB":62.5},
-          "ticks": 8
+          "ticks": 8,
+          "sprite": "akick"
         },
         "jumpTop*-1"
       ]
@@ -752,7 +754,8 @@
             "aura": true,
             "phase": 3
           },
-          "ticks": 4
+          "ticks": 4,
+          "sprite": "ks1"
         },
         {
           "pose": {
@@ -774,7 +777,8 @@
             "aura": true,
             "phase": 4
           },
-          "ticks": 4
+          "ticks": 4,
+          "sprite": "ks2"
         },
         {
           "pose": {
@@ -796,7 +800,8 @@
             "aura": true,
             "phase": 5
           },
-          "ticks": 4
+          "ticks": 4,
+          "sprite": "ks2"
         },
         "ks2*10",
         "jumpTop*-1"

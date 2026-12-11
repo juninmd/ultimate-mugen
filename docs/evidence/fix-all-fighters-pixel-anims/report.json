@@ -1,0 +1,444 @@
+{
+  "done": true,
+  "features": [
+    {
+      "checks": [
+        {
+          "detail": "25 fighters",
+          "name": "fighters registered",
+          "ok": true,
+          "shot": null
+        },
+        {
+          "detail": "26 stages",
+          "name": "stages registered",
+          "ok": true,
+          "shot": null
+        },
+        {
+          "detail": "0 quarantined",
+          "name": "no quarantined content",
+          "ok": true,
+          "shot": null
+        },
+        {
+          "detail": "",
+          "name": "no import errors",
+          "ok": true,
+          "shot": null
+        },
+        {
+          "detail": "luminance mean 54.2, deviation 40.4",
+          "name": "title renders",
+          "ok": true,
+          "shot": "shots/boot-title.png"
+        },
+        {
+          "detail": "avg 168.0 ms, max 372 ms, budget 500 ms avg",
+          "name": "frame time",
+          "ok": true,
+          "shot": null
+        }
+      ],
+      "frame_avg_ms": 168,
+      "frame_max_ms": 372,
+      "frames": 30,
+      "id": "boot",
+      "ms": 12239,
+      "ok": true,
+      "title": "Boot and registry"
+    },
+    {
+      "checks": [
+        {
+          "detail": "luminance mean 49.0, deviation 46.3",
+          "name": "menu renders",
+          "ok": true,
+          "shot": "shots/screens-menu.png"
+        },
+        {
+          "detail": "luminance mean 35.5, deviation 34.2",
+          "name": "settings renders",
+          "ok": true,
+          "shot": "shots/screens-settings.png"
+        },
+        {
+          "detail": "luminance mean 36.8, deviation 35.1",
+          "name": "settings-performance renders",
+          "ok": true,
+          "shot": "shots/screens-settings-performance.png"
+        },
+        {
+          "detail": "luminance mean 39.1, deviation 44.2",
+          "name": "controls renders",
+          "ok": true,
+          "shot": "shots/screens-controls.png"
+        },
+        {
+          "detail": "luminance mean 34.9, deviation 36.3",
+          "name": "mugen-import renders",
+          "ok": true,
+          "shot": "shots/screens-mugen-import.png"
+        },
+        {
+          "detail": "luminance mean 34.9, deviation 32.2",
+          "name": "market renders",
+          "ok": true,
+          "shot": "shots/screens-market.png"
+        },
+        {
+          "detail": "luminance mean 26.4, deviation 18.1",
+          "name": "replays renders",
+          "ok": true,
+          "shot": "shots/screens-replays.png"
+        },
+        {
+          "detail": "luminance mean 32.3, deviation 32.8",
+          "name": "player-card renders",
+          "ok": true,
+          "shot": "shots/screens-player-card.png"
+        },
+        {
+          "detail": "luminance mean 37.2, deviation 38.3",
+          "name": "char-tuning renders",
+          "ok": true,
+          "shot": "shots/screens-char-tuning.png"
+        },
+        {
+          "detail": "avg 19.8 ms, max 253 ms, budget 500 ms avg",
+          "name": "frame time",
+          "ok": true,
+          "shot": null
+        }
+      ],
+      "frame_avg_ms": 19.8,
+      "frame_max_ms": 253,
+      "frames": 180,
+      "id": "screens",
+      "ms": 71411,
+      "ok": true,
+      "title": "Menu and utility screens"
+    },
+    {
+      "checks": [
+        {
+          "detail": "luminance mean 45.1, deviation 41.8",
+          "name": "select-1p renders",
+          "ok": true,
+          "shot": "shots/select-select-1p.png"
+        },
+        {
+          "detail": "luminance mean 53.1, deviation 43.7",
+          "name": "select-2p renders",
+          "ok": true,
+          "shot": "shots/select-select-2p.png"
+        },
+        {
+          "detail": "luminance mean 73.8, deviation 58.9",
+          "name": "stage-select renders",
+          "ok": true,
+          "shot": "shots/select-stage-select.png"
+        },
+        {
+          "detail": "avg 153.6 ms, max 421 ms, budget 500 ms avg",
+          "name": "frame time",
+          "ok": true,
+          "shot": null
+        }
+      ],
+      "frame_avg_ms": 153.6,
+      "frame_max_ms": 421,
+      "frames": 90,
+      "id": "select",
+      "ms": 36261,
+      "ok": true,
+      "title": "Fighter and stage selection"
+    },
+    {
+      "checks": [
+        {
+          "detail": "",
+          "name": "fight loads",
+          "ok": true,
+          "shot": null
+        },
+        {
+          "detail": "within 900 ticks",
+          "name": "round intro reaches fighting state",
+          "ok": true,
+          "shot": null
+        },
+        {
+          "detail": "within 5400 ticks",
+          "name": "combat deals damage",
+          "ok": true,
+          "shot": null
+        },
+        {
+          "detail": "luminance mean 97.4, deviation 45.8",
+          "name": "fight renders",
+          "ok": true,
+          "shot": "shots/fight_1v1-fight.png"
+        },
+        {
+          "detail": "within 1500 ticks",
+          "name": "match ends on KO",
+          "ok": true,
+          "shot": null
+        },
+        {
+          "detail": "within 1500 frames",
+          "name": "results screen follows the KO",
+          "ok": true,
+          "shot": null
+        },
+        {
+          "detail": "luminance mean 35.0, deviation 32.7",
+          "name": "results renders",
+          "ok": true,
+          "shot": "shots/fight_1v1-results.png"
+        },
+        {
+          "detail": "avg 375.1 ms, max 507 ms, budget 500 ms avg",
+          "name": "frame time",
+          "ok": true,
+          "shot": null
+        }
+      ],
+      "frame_avg_ms": 375.1,
+      "frame_max_ms": 507,
+      "frames": 43,
+      "id": "fight_1v1",
+      "ms": 39650,
+      "ok": true,
+      "title": "Fight 1v1 to results"
+    },
+    {
+      "checks": [
+        {
+          "detail": "",
+          "name": "training loads",
+          "ok": true,
+          "shot": null
+        },
+        {
+          "detail": "luminance mean 101.2, deviation 47.5",
+          "name": "training renders",
+          "ok": true,
+          "shot": "shots/training-training.png"
+        },
+        {
+          "detail": "game_time > 0",
+          "name": "simulation advances",
+          "ok": true,
+          "shot": null
+        },
+        {
+          "detail": "avg 310.9 ms, max 615 ms, budget 500 ms avg",
+          "name": "frame time",
+          "ok": true,
+          "shot": null
+        }
+      ],
+      "frame_avg_ms": 310.9,
+      "frame_max_ms": 615,
+      "frames": 90,
+      "id": "training",
+      "ms": 37464,
+      "ok": true,
+      "title": "Training mode"
+    },
+    {
+      "checks": [
+        {
+          "detail": "10 fighters",
+          "name": "5v5 loads ten fighters",
+          "ok": true,
+          "shot": null
+        },
+        {
+          "detail": "luminance mean 109.6, deviation 48.3",
+          "name": "team-5v5 renders",
+          "ok": true,
+          "shot": "shots/team_5v5-team-5v5.png"
+        },
+        {
+          "detail": "avg 240.6 ms, max 479 ms, budget 500 ms avg",
+          "name": "frame time",
+          "ok": true,
+          "shot": null
+        }
+      ],
+      "frame_avg_ms": 240.6,
+      "frame_max_ms": 479,
+      "frames": 90,
+      "id": "team_5v5",
+      "ms": 37495,
+      "ok": true,
+      "title": "Team 5v5"
+    },
+    {
+      "checks": [
+        {
+          "detail": "luminance mean 29.5, deviation 34.3",
+          "name": "story-intro renders",
+          "ok": true,
+          "shot": "shots/story-story-intro.png"
+        },
+        {
+          "detail": "",
+          "name": "story wave loads",
+          "ok": true,
+          "shot": null
+        },
+        {
+          "detail": "luminance mean 108.6, deviation 45.9",
+          "name": "story-wave renders",
+          "ok": true,
+          "shot": "shots/story-story-wave.png"
+        },
+        {
+          "detail": "avg 183.2 ms, max 471 ms, budget 500 ms avg",
+          "name": "frame time",
+          "ok": true,
+          "shot": null
+        }
+      ],
+      "frame_avg_ms": 183.2,
+      "frame_max_ms": 471,
+      "frames": 130,
+      "id": "story",
+      "ms": 44904,
+      "ok": true,
+      "title": "Story mode"
+    },
+    {
+      "checks": [
+        {
+          "detail": "luminance mean 65.5, deviation 46.7",
+          "name": "1v1-versus renders",
+          "ok": true,
+          "shot": "shots/versus_flow-1v1-versus.png"
+        },
+        {
+          "detail": "within 400 frames",
+          "name": "1v1 leaves the versus screen",
+          "ok": true,
+          "shot": null
+        },
+        {
+          "detail": "luminance mean 101.8, deviation 47.3",
+          "name": "1v1-fight-start renders",
+          "ok": true,
+          "shot": "shots/versus_flow-1v1-fight-start.png"
+        },
+        {
+          "detail": "luminance mean 102.3, deviation 46.4",
+          "name": "1v1-fight-live renders",
+          "ok": true,
+          "shot": "shots/versus_flow-1v1-fight-live.png"
+        },
+        {
+          "detail": "avg 175.2 ms, max 527 ms, budget 500 ms avg",
+          "name": "frame time",
+          "ok": true,
+          "shot": null
+        }
+      ],
+      "frame_avg_ms": 175.2,
+      "frame_max_ms": 527,
+      "frames": 168,
+      "id": "versus_flow",
+      "ms": 59915,
+      "ok": true,
+      "title": "Versus screen to fight"
+    },
+    {
+      "checks": [
+        {
+          "detail": "luminance mean 65.7, deviation 45.8",
+          "name": "arena-versus renders",
+          "ok": true,
+          "shot": "shots/arena_flow-arena-versus.png"
+        },
+        {
+          "detail": "within 400 frames",
+          "name": "arena leaves the versus screen",
+          "ok": true,
+          "shot": null
+        },
+        {
+          "detail": "luminance mean 76.4, deviation 48.3",
+          "name": "arena-fight-start renders",
+          "ok": true,
+          "shot": "shots/arena_flow-arena-fight-start.png"
+        },
+        {
+          "detail": "luminance mean 70.1, deviation 42.5",
+          "name": "arena-fight-live renders",
+          "ok": true,
+          "shot": "shots/arena_flow-arena-fight-live.png"
+        },
+        {
+          "detail": "avg 178.9 ms, max 445 ms, budget 500 ms avg",
+          "name": "frame time",
+          "ok": true,
+          "shot": null
+        }
+      ],
+      "frame_avg_ms": 178.9,
+      "frame_max_ms": 445,
+      "frames": 142,
+      "id": "arena_flow",
+      "ms": 49575,
+      "ok": true,
+      "title": "Power Arena from versus screen"
+    },
+    {
+      "checks": [
+        {
+          "detail": "luminance mean 102.6, deviation 49.3",
+          "name": "team7-versus renders",
+          "ok": true,
+          "shot": "shots/team7_flow-team7-versus.png"
+        },
+        {
+          "detail": "within 400 frames",
+          "name": "team7 leaves the versus screen",
+          "ok": true,
+          "shot": null
+        },
+        {
+          "detail": "luminance mean 108.0, deviation 51.2",
+          "name": "team7-fight-start renders",
+          "ok": true,
+          "shot": "shots/team7_flow-team7-fight-start.png"
+        },
+        {
+          "detail": "luminance mean 121.3, deviation 40.0",
+          "name": "team7-fight-live renders",
+          "ok": true,
+          "shot": "shots/team7_flow-team7-fight-live.png"
+        },
+        {
+          "detail": "avg 272.9 ms, max 2480 ms, budget 500 ms avg",
+          "name": "frame time",
+          "ok": true,
+          "shot": null
+        }
+      ],
+      "frame_avg_ms": 272.9,
+      "frame_max_ms": 2480,
+      "frames": 142,
+      "id": "team7_flow",
+      "ms": 64349,
+      "ok": true,
+      "title": "Team 7v7 from versus screen"
+    }
+  ],
+  "panic": null,
+  "passed": true,
+  "platform": "web",
+  "running": null,
+  "schema": 1
+}

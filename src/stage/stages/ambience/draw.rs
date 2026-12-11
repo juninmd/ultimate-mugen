@@ -14,24 +14,24 @@ pub struct ImageRect {
     pub cam_x: f32,
 }
 
-struct Frame {
-    rect: ImageRect,
-    ox: f32,
-    oy: f32,
-    s: f32,
-    t: f32,
-    density: f32,
+pub(super) struct Frame {
+    pub(super) rect: ImageRect,
+    pub(super) ox: f32,
+    pub(super) oy: f32,
+    pub(super) s: f32,
+    pub(super) t: f32,
+    pub(super) density: f32,
 }
 
-fn rgb(c: u32, a: f32) -> Color {
+pub(super) fn rgb(c: u32, a: f32) -> Color {
     Color::new(((c >> 16) & 255) as f32 / 255.0, ((c >> 8) & 255) as f32 / 255.0, (c & 255) as f32 / 255.0, a)
 }
 
-fn wave(t: f32, period: f32, phase: f32) -> f32 {
+pub(super) fn wave(t: f32, period: f32, phase: f32) -> f32 {
     (t * std::f32::consts::TAU / period.max(0.1) + phase).sin() * 0.5 + 0.5
 }
 
-fn blob(cx: f32, cy: f32, rx: f32, ry: f32, inner: Color, outer: Color) {
+pub(super) fn blob(cx: f32, cy: f32, rx: f32, ry: f32, inner: Color, outer: Color) {
     const SEGMENTS: usize = 12;
     let mut vertices = Vec::with_capacity(SEGMENTS + 1);
     vertices.push(Vertex::new(cx, cy, 0.0, 0.0, 0.0, inner));
@@ -46,7 +46,7 @@ fn blob(cx: f32, cy: f32, rx: f32, ry: f32, inner: Color, outer: Color) {
     draw_mesh(&Mesh { vertices, indices, texture: None });
 }
 
-fn quad(p: [(f32, f32); 4], c: [Color; 4]) {
+pub(super) fn quad(p: [(f32, f32); 4], c: [Color; 4]) {
     let vertices = (0..4).map(|i| Vertex::new(p[i].0, p[i].1, 0.0, 0.0, 0.0, c[i])).collect();
     draw_mesh(&Mesh { vertices, indices: vec![0, 1, 2, 0, 2, 3], texture: None });
 }
@@ -123,6 +123,7 @@ pub fn draw_profile(profile: &Profile, rect: ImageRect, scale: f32, origin: (f32
         return;
     }
     if !front {
+        profile.parallax.iter().filter(|p| !p.front).for_each(|p| super::parallax_draw::draw_parallax(&f, p));
         set_blend(GfxBlend::Add);
         profile.beams.iter().for_each(|b| draw_beam(&f, b));
         profile.glows.iter().for_each(|g| draw_glow(&f, g));
@@ -132,5 +133,8 @@ pub fn draw_profile(profile: &Profile, rect: ImageRect, scale: f32, origin: (f32
     for m in profile.motes.iter().filter(|m| m.front == front) {
         let n = ((m.count as f32 * f.density).round() as usize).min(m.count as usize);
         (0..n).for_each(|i| draw_mote(&f, m, i));
+    }
+    if front {
+        profile.parallax.iter().filter(|p| p.front).for_each(|p| super::parallax_draw::draw_parallax(&f, p));
     }
 }

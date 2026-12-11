@@ -10,7 +10,7 @@ pub const ALL_STAGE_IDS: [&str; 21] = [
 ];
 
 const DEFAULT_MOTES: [Motes; 1] = [dust(18, 0xffffff, 0.25)];
-const DEFAULT: Profile = Profile { mist: &[], motes: &DEFAULT_MOTES, glows: &[], beams: &[] };
+const DEFAULT: Profile = Profile { mist: &[], motes: &DEFAULT_MOTES, glows: &[], beams: &[], parallax: &[] };
 
 /// Ambient layers of a built-in illustrated stage; unknown ids get a few drifting dust motes.
 pub fn profile_for(id: &str) -> &'static Profile {

@@ -1,9 +1,12 @@
 //! Living backgrounds for illustrated stages: data-driven ambient layers (mist banks, drifting motes, light pools, god rays)
 //! drawn over the flat illustration with per-vertex-colour polygons. Presentation only; time comes from `Match::game_time`.
 mod draw;
+mod parallax;
+mod parallax_draw;
 mod profiles;
 
 pub use draw::{draw_profile, ImageRect};
+pub use parallax::{ParallaxKind, ParallaxProp};
 pub use profiles::profile_for;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -79,17 +82,18 @@ pub struct Profile {
     pub motes: &'static [Motes],
     pub glows: &'static [Glow],
     pub beams: &'static [Beam],
+    pub parallax: &'static [ParallaxProp],
 }
 
 impl Profile {
-    pub const EMPTY: Profile = Profile { mist: &[], motes: &[], glows: &[], beams: &[] };
+    pub const EMPTY: Profile = Profile { mist: &[], motes: &[], glows: &[], beams: &[], parallax: &[] };
 
-    /// Upper bound of polygons drawn per frame at full density; the budget test keeps every stage under `PRIMITIVE_BUDGET`.
     pub fn primitives(&self) -> usize {
         self.mist.iter().map(|m| m.blobs as usize).sum::<usize>()
             + self.motes.iter().map(|m| m.count as usize * if m.kind == MoteKind::Bird { 2 } else { 1 }).sum::<usize>()
             + self.glows.len()
             + self.beams.len()
+            + self.parallax.len() * 10
     }
 }
 

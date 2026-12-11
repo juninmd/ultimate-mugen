@@ -544,6 +544,31 @@
       "axisX": 200.0,
       "axisY": 363.2355041503906,
       "refHeight": 320.0
+    },
+    "01_idle": {
+      "axisX": 200.0,
+      "axisY": 398.0,
+      "refHeight": 320.0
+    },
+    "02_attack1": {
+      "axisX": 200.0,
+      "axisY": 398.0,
+      "refHeight": 320.0
+    },
+    "03_attack2": {
+      "axisX": 200.0,
+      "axisY": 398.0,
+      "refHeight": 320.0
+    },
+    "04_special": {
+      "axisX": 200.0,
+      "axisY": 398.0,
+      "refHeight": 320.0
+    },
+    "14_lie": {
+      "axisX": 200.0,
+      "axisY": 398.0,
+      "refHeight": 135.0
     }
   },
   "refHeight": 320,

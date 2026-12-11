@@ -10,41 +10,11 @@ impl App {
         if tweaks.title_crt {
             crate::title_crt::draw(&self.ui, get_time() as f32, !tweaks.reduce_motion);
         }
-        self.ui.text_bold(
-            "ULTIMATE MUGEN",
-            VW / 2.0,
-            64.0,
-            50.0,
-            hex("#fff2c4"),
-            hex("#140e29"),
-            Align::Center,
-        );
-        let button_x = VW / 2.0 - 104.0;
-        let hovered = self.hover_rect(button_x, 616.0, 208.0, 48.0);
-        self.ui.rect(
-            button_x,
-            616.0,
-            208.0,
-            48.0,
-            Color::new(0.05, 0.03, 0.09, 0.94),
-        );
-        self.ui.rect_lines(
-            button_x,
-            616.0,
-            208.0,
-            48.0,
-            2.0,
-            alpha(hex("#ffcc77"), if hovered { 1.0 } else { 0.65 }),
-        );
-        self.ui.text_bold(
-            crate::i18n::tr3("INICIAR", "START", "INICIAR"),
-            VW / 2.0,
-            648.0,
-            23.0,
-            WHITE,
-            hex("#12051f"),
-            Align::Center,
-        );
+        self.title_epic_backdrop_fx();
+        self.title_epic_logo();
+        let button_x = VW / 2.0 - 126.0;
+        let hovered = self.hover_rect(button_x, 612.0, 252.0, 52.0);
+        self.title_epic_start(hovered);
         let hint = if self.c.touch.enabled {
             crate::i18n::tr3("TOQUE PARA INICIAR", "TAP TO START", "TOCA PARA INICIAR")
         } else {

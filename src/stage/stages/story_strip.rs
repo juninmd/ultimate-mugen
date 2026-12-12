@@ -62,13 +62,37 @@ pub async fn prepare() -> Result<(), String> {
 }
 
 
-pub fn illustration_layout(span: f32, aspect: f32, h: f32, view_w: f32, camera_x: f32, zoom: f32) -> (f32, f32, f32) {
-    let h = if span > 0.0 { h.max(span / aspect) } else { h };
-    let w = (h * aspect).max(view_w);
-    let x = if span > 0.0 {
-        ((view_w - w) * 0.5 - camera_x * w / span).clamp(view_w - w, 0.0)
-    } else {
-        ((view_w - w) * 0.5 - camera_x * 0.21 * zoom).clamp(view_w - w, 0.0)
-    };
-    (h, w, x)
+pub const BACKDROP_DELTA: f32 = 0.21;
+
+pub fn illustration_layout(span: f32, aspect: f32, h: f32, view_w: f32, camera_x: f32, reach: f32) -> (f32, f32, f32) {
+    if span > 0.0 {
+        let h = h.max(span / aspect);
+        let w = (h * aspect).max(view_w);
+        let x = ((view_w - w) * 0.5 - camera_x * w / span).clamp(view_w - w, 0.0);
+        return (h, w, x);
+    }
+    let w = (h * aspect).max(view_w + 2.0 * BACKDROP_DELTA * reach.abs());
+    let x = ((view_w - w) * 0.5 - camera_x * BACKDROP_DELTA).clamp(view_w - w, 0.0);
+    (w / aspect, w, x)
+}
+
+#[cfg(test)]
+mod layout_tests {
+    use super::*;
+
+    #[test]
+    fn backdrop_scrolls_at_fixed_delta_for_every_zoom_and_never_pins() {
+        let aspect = 1672.0 / 941.0;
+        for zoom in [1.0f32, 1.3, 1.61] {
+            let view_w = 426.67 * zoom;
+            let h = 240.0 * zoom * 1.7;
+            let at = |cam: f32| illustration_layout(0.0, aspect, h, view_w, cam, 680.0);
+            let (_, w, left) = at(-680.0);
+            let (_, _, right) = at(680.0);
+            assert!(((left - right) - 1360.0 * BACKDROP_DELTA).abs() < 0.01 && left <= 0.0 && right >= view_w - w);
+            let (_, _, a) = at(100.0);
+            let (_, _, b) = at(200.0);
+            assert!(((a - b) - 100.0 * BACKDROP_DELTA).abs() < 0.01);
+        }
+    }
 }

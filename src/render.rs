@@ -1106,7 +1106,7 @@ impl MatchRenderer {
                 let h = (top_ground / 0.85)
                     .max((m.view_h - bottom_ground) / 0.15)
                     .max(m.view_h);
-                let (h, w, x) = crate::stages::illustration_layout(*span, image.w as f32 / image.h as f32, h, m.view_w, m.camera.x, m.zoom);
+                let (h, w, x) = crate::stages::illustration_layout(*span, image.w as f32 / image.h as f32, h, m.view_w, m.camera.x, m.stage.bound_left.abs().max(m.stage.bound_right.abs()));
                 let rect = ImageRect { x: x + shx, y: ground - h * 0.85 + shy, w, h, view_w: m.view_w, view_h: m.view_h, cam_x: m.camera.x };
                 if front { self.fx.draw_illustrated(g, m, true, shx, shy); return if *span > 0.0 { } else { draw_profile(ambience, rect, s, (g.ox, g.oy), m.game_time as i32, g.fx_gain, true) }; }
                 let (bx, by, bw, bh) = (g.ox + rect.x * s, g.oy + rect.y * s, w * s, h * s);

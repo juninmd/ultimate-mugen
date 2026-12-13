@@ -9,11 +9,11 @@ use std::sync::Arc;
 
 mod archive;
 mod find;
-mod zip; mod zip_job;
+mod zip; mod zip_import; mod zip_job;
 
 use archive::{File, Source};
 pub use find::{char_key, content_hash, find_char_defs, find_stage_defs, resolve, resolve_key, resolve_prefix, stage_key};
-pub use {zip::{add_zip, add_zip_with_progress, ZipProgress}, zip_job::ZipJob};
+pub use {zip::ZipProgress, zip_import::{add_zip, add_zip_with_limits, add_zip_with_progress, MAX_ZIP_ENTRIES, MAX_ZIP_TOTAL_BYTES}, zip_job::ZipJob};
 
 #[cfg(not(target_arch = "wasm32"))]
 pub fn add_dir(vfs: &mut Vfs, dir: &std::path::Path, prefix: &str) -> std::io::Result<usize> {

@@ -26,41 +26,6 @@ pub struct ZipProgress {
     pub current_name: Arc<std::sync::Mutex<String>>,
 }
 
-/// Read every file of a zip archive into `vfs` under `prefix` (may be empty).
-/// Directory entries are skipped. Supports stored and deflated entries (and
-/// zip64). Returns the number of files added.
-pub fn add_zip(vfs: &mut Vfs, bytes: &[u8], prefix: &str) -> Result<usize, String> {
-    add_zip_with_progress(vfs, bytes, prefix, None)
-}
-
-/// Same as [`add_zip`], reporting progress entry by entry. Archives that arrive
-/// as bytes (web imports, bundled packs) are unpacked eagerly so the caller can
-/// show a progress bar and the bytes can be released afterwards.
-pub fn add_zip_with_progress(vfs: &mut Vfs, bytes: &[u8], prefix: &str, progress: Option<&ZipProgress>) -> Result<usize, String> {
-    use std::sync::atomic::Ordering::Relaxed;
-    let archive = Arc::new(bytes.to_vec());
-    let entries = zip_entries(|at, len| {
-        let start = usize::try_from(at).ok()?;
-        Some(archive.get(start..start.checked_add(len)?)?.to_vec())
-    }, archive.len() as u64)?;
-    if let Some(p) = progress {
-        p.total.store(entries.len(), Relaxed);
-    }
-    let source = ZipArchive::Bytes(archive);
-    let mut added = 0;
-    for e in &entries {
-        let data = read_zip_member(&source, e.method, e.csize, e.usize, e.local)
-            .ok_or_else(|| format!("zip: {}: could not read entry", e.name))?;
-        if let Some(p) = progress {
-            *p.current_name.lock().unwrap_or_else(|e| e.into_inner()) = e.name.clone();
-            p.done.fetch_add(1, Relaxed);
-        }
-        vfs.insert(join(prefix, &e.name), data);
-        added += 1;
-    }
-    Ok(added)
-}
-
 pub(super) fn index_entries(vfs: &mut Vfs, archive: ZipArchive, entries: &[ZipEntry], prefix: &str) -> usize {
     let mut added = 0;
     for e in entries {
@@ -116,6 +81,10 @@ impl<F: FnMut(u64, usize) -> Option<Vec<u8>>> Probe<F> {
 /// Parse the end-of-central-directory record and every central directory
 /// entry, using `read(at, len)` for random access into the archive.
 pub(super) fn zip_entries(read: impl FnMut(u64, usize) -> Option<Vec<u8>>, size: u64) -> Result<Vec<ZipEntry>, String> {
+    zip_entries_with_max_entries(read, size, super::zip_import::MAX_ZIP_ENTRIES)
+}
+
+pub(super) fn zip_entries_with_max_entries(read: impl FnMut(u64, usize) -> Option<Vec<u8>>, size: u64, max_entries: usize) -> Result<Vec<ZipEntry>, String> {
     let mut probe = Probe(read);
     let min = size.saturating_sub(22 + 0xffff);
     let mut eocd = None;
@@ -141,6 +110,9 @@ pub(super) fn zip_entries(read: impl FnMut(u64, usize) -> Option<Vec<u8>>, size:
             cd_size = probe.u64(z64 + 40).unwrap_or(cd_size);
             cd_ofs = probe.u64(z64 + 48).unwrap_or(cd_ofs);
         }
+    }
+    if entries > max_entries as u64 {
+        return Err(format!("zip: too many entries: {entries} exceeds limit of {max_entries}"));
     }
     let dir = (probe.0)(cd_ofs, usize::try_from(cd_size).map_err(|_| "zip: central directory too large")?)
         .ok_or("zip: truncated central directory")?;

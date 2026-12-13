@@ -1,5 +1,6 @@
 use super::archive::ZipArchive;
 use super::zip::{read_zip_member, zip_entries, ZipEntry};
+use super::zip_import::{check_zip_limits, total_limit_exceeded, MAX_ZIP_ENTRIES, MAX_ZIP_TOTAL_BYTES};
 use super::{join, Vfs};
 use std::sync::Arc;
 
@@ -11,6 +12,7 @@ pub struct ZipJob {
     next: usize,
     vfs: Vfs,
     done_bytes: u64,
+    read_bytes: u64,
     total_bytes: u64,
 }
 
@@ -24,8 +26,9 @@ impl ZipJob {
             },
             archive.len() as u64,
         )?;
+        check_zip_limits(&entries, MAX_ZIP_TOTAL_BYTES, MAX_ZIP_ENTRIES)?;
         let total_bytes = entries.iter().map(|e| e.usize).sum();
-        Ok(ZipJob { source: ZipArchive::Bytes(archive), entries, next: 0, vfs: Vfs::new(), done_bytes: 0, total_bytes })
+        Ok(ZipJob { source: ZipArchive::Bytes(archive), entries, next: 0, vfs: Vfs::new(), done_bytes: 0, read_bytes: 0, total_bytes })
     }
 
     /// Unpack entries until about `budget` uncompressed bytes were produced. Returns true when
@@ -38,6 +41,10 @@ impl ZipJob {
             }
             let data = read_zip_member(&self.source, e.method, e.csize, e.usize, e.local)
                 .ok_or_else(|| format!("zip: {}: could not read entry", e.name))?;
+            self.read_bytes = self.read_bytes.saturating_add(data.len() as u64);
+            if self.read_bytes > MAX_ZIP_TOTAL_BYTES {
+                return Err(total_limit_exceeded(MAX_ZIP_TOTAL_BYTES));
+            }
             spent += e.usize.max(data.len() as u64);
             self.done_bytes += e.usize;
             self.vfs.insert(join("", &e.name), data);

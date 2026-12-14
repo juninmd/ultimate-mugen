@@ -215,7 +215,7 @@ impl App {
                 (tr3("Nome da fase", "Stage name", "Nombre de la fase").into(), text)
             }
             BOSS_ROW => {
-                let boss = st.script.stage(st.stage).map(|s| s.boss.as_str()).unwrap_or("-");
+                let boss = st.script.stage(st.stage).map_or("-", |s| self.story_char(&s.boss).map_or(s.boss.as_str(), |i| self.reg.chars[i].name.as_str()));
                 (tr3("Chefe da fase", "Stage boss", "Jefe de la fase").into(), format!("‹ {boss} ›"))
             }
             FOES_ROW => {

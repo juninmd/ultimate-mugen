@@ -16,6 +16,19 @@ impl Glass {
     }
 }
 
+impl PostParams {
+    pub fn with_glass_scaled(mut self, k: [f32; 2]) -> Self {
+        for r in &mut self.glass.rects[..self.glass.n] {
+            r[0] *= k[0];
+            r[2] *= k[0];
+            r[1] *= k[1];
+            r[3] *= k[1];
+            r[4] *= k[1];
+        }
+        self
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PostParams {
     pub chroma: f32,
@@ -204,5 +217,18 @@ impl PostFx {
             pass(&self.blur, &t.glass_groups[3], ga);
         }
         pass(&self.composite, &t.groups[5], target);
+    }
+}
+
+#[cfg(test)]
+mod glass_scale_tests {
+    use super::*;
+
+    #[test]
+    fn glass_rects_follow_the_post_target_when_logical_size_differs() {
+        let mut p = PostParams::default();
+        p.glass.push(100.0, 50.0, 200.0, 100.0, 20.0, [0.0; 3]);
+        let q = p.with_glass_scaled([2.0, 0.5]);
+        assert_eq!(&q.glass.rects[0][..5], &[200.0, 25.0, 600.0, 75.0, 10.0]);
     }
 }

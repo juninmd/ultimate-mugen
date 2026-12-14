@@ -295,7 +295,7 @@ impl<G: Game> Shell<G> {
                     gpu.renderer.set_scissor_scale([surface[0] / size[0] * k, surface[1] / size[1] * k]);
                     gpu.renderer.draw_calls(&gpu.device, &gpu.queue, &mut enc, Target { view: &scene, size, clear }, batch, 0..batch.split());
                     gpu.renderer.set_scissor_scale([surface[0] / size[0], surface[1] / size[1]]);
-                    live.post.apply(&gpu.queue, &mut enc, v, &p);
+                    live.post.apply(&gpu.queue, &mut enc, v, &p.with_glass_scaled([scene_px[0] as f32 / size[0], scene_px[1] as f32 / size[1]]));
                     gpu.renderer.draw_calls(&gpu.device, &gpu.queue, &mut enc, Target { view: v, size, clear: None }, batch, batch.split()..batch.calls.len());
                 }
                 None => gpu.renderer.draw(&gpu.device, &gpu.queue, &mut enc, Target { view: v, size, clear }, &live.canvas.batch),

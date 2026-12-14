@@ -39,10 +39,15 @@ pub(super) fn draw<P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Color, Al
     }
     let step_w = SQUARE + LABEL_W + GAP;
     let total = steps as f32 * step_w;
-    let origin = if row.side == 0 {
-        row.x + row.w - total
+    let clear = if super::danger::shows((f.life / f.life_max).max(0.0)) {
+        super::danger::BADGE_W + GAP * 2.0
     } else {
-        row.x
+        0.0
+    };
+    let origin = if row.side == 0 {
+        row.x + row.w - total - clear
+    } else {
+        row.x + clear
     };
     let next = usize::from(f.form);
     let affordable = f.next_form_cost().is_some_and(|cost| f.power >= cost);

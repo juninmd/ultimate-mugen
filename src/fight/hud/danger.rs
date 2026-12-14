@@ -2,6 +2,12 @@ use crate::gfx::*;
 use crate::poly;
 use crate::ui::Align;
 
+pub(super) const BADGE_W: f32 = 24.0;
+
+pub(super) fn shows(ratio: f32) -> bool {
+    ratio > 0.0 && ratio < 0.25
+}
+
 pub(super) fn draw_badge<
     P: Fn(f32, f32) -> Vec2,
     T: Fn(&str, f32, f32, f32, Color, Align, bool),
@@ -16,11 +22,11 @@ pub(super) fn draw_badge<
     side: usize,
     ratio: f32,
 ) {
-    if ratio <= 0.0 || ratio >= 0.25 {
+    if !shows(ratio) {
         return;
     }
     let pulse = 0.75 + 0.25 * (gt * 14.0).sin().abs();
-    let (w, h) = (24.0, 5.0);
+    let (w, h) = (BADGE_W, 5.0);
     let x = if side == 0 { bx + bw - w } else { bx };
     let y = by - 6.4;
     if !super::badge_art::draw_danger_plate(p, s, x, y, w, h, pulse, side == 1) {

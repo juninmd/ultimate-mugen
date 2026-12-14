@@ -231,6 +231,8 @@ async fn game() {
     }
     loop {
         app.frame().await;
+        #[cfg(target_arch = "wasm32")]
+        web_input::vpad_fight(matches!(app.screen, app::Screen::Fight));
         if app.quit {
             break;
         }

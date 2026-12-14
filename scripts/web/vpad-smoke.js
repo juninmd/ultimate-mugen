@@ -42,10 +42,10 @@ const checks = [];
   const stickAt = async (dx, dy) => { const [x, y, r] = await center('#vp-base'); return [x + dx * r, y + dy * r]; };
   const flick = async (dx, dy) => { const [x, y] = await stickAt(dx, dy); await touch('touchStart', [[x, y, 1]]); await frames(2); await touch('touchEnd', []); await frames(2); };
 
-  const padVisible = async screen => {
+  const padVisible = async (screen, expected = 3) => {
     const r = await page.evaluate(() => {
       const root = document.getElementById('vpad');
-      const rects = [...root.querySelectorAll('.vp-hit')].map(e => e.id === 'vp-stick' ? document.getElementById('vp-base').getBoundingClientRect() : e.getBoundingClientRect());
+      const rects = [...root.querySelectorAll('.vp-hit')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.id === 'vp-stick' ? document.getElementById('vp-base').getBoundingClientRect() : e.getBoundingClientRect());
       const inside = rects.every(b => b.left >= 0 && b.top >= 0 && b.right <= innerWidth + 0.5 && b.bottom <= innerHeight + 0.5 && b.width >= 30);
       let overlap = 0;
       for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
@@ -56,7 +56,7 @@ const checks = [];
       const top = rects.every(b => { const e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return e && e.closest('#vpad'); });
       return { shown, inside, overlap, top, count: rects.length };
     });
-    ok(`pad visible on ${screen}`, r.shown && r.inside && r.overlap === 0 && r.top && r.count === 13, JSON.stringify(r));
+    ok(`pad visible on ${screen}`, r.shown && r.inside && r.overlap === 0 && r.top && r.count === expected, JSON.stringify(r));
     await shot(screen);
   };
 
@@ -104,7 +104,7 @@ const checks = [];
   await until('fight screen', async () => (await state()).screen === 'fight', 60000);
   await until('round running', async () => (await state()).clock?.round_state === 2, 30000);
   await wait(500);
-  await padVisible('fight');
+  await padVisible('fight', 13);
 
   const [rx, ry] = await stickAt(0.9, 0);
   const [lx, ly] = await stickAt(-0.9, 0);
@@ -154,7 +154,7 @@ const checks = [];
   await tapSel(btn('II'));
   await until('paused', async () => (await state()).paused === true, 5000);
   await wait(400);
-  await padVisible('pause');
+  await padVisible('pause', 13);
   await tapSel(btn('BACK'));
   await until('resumed', async () => (await state()).paused === false, 5000);
   ok('II pauses and BACK resumes', true);

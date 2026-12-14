@@ -28,12 +28,14 @@
 .vp-punch{background:rgba(58,140,255,.5)}.vp-kick{background:rgba(255,77,109,.5)}.vp-special{background:rgba(255,183,3,.5)}
 .vp-back{background:rgba(90,84,110,.6)}.vp-ok{background:rgba(61,220,151,.55)}.vp-awake{background:rgba(160,90,255,.55)}.vp-start{background:rgba(255,204,51,.55)}
 #vpad .vp-hit.on{transform:scale(.88);filter:brightness(1.7);border-color:#fff}
+#vpad.vp-menu #vp-right{grid-template-columns:repeat(2,var(--u))}
+#vpad.vp-menu #vp-right .vp-hit:not(.vp-back):not(.vp-ok){display:none}
 #vp-debug{position:fixed;left:4px;top:4px;z-index:20;margin:0;padding:4px 6px;font:11px monospace;color:#9fe;background:rgba(0,0,0,.75);pointer-events:none;white-space:pre}`;
 
   const owners = new Map();
   const latched = new Map();
   const stats = { downs: 0, ups: 0, cancels: 0, polls: 0 };
-  let on = false, root = null, stick = null, knob = null, base = null, lastBits = 0, lastNav = 0, debugBox = null;
+  let on = false, fight = false, root = null, stick = null, knob = null, base = null, lastBits = 0, lastNav = 0, debugBox = null;
 
   const forced = /[?&]touch=1/.test(location.search || '');
   const coarse = () => { try { return matchMedia('(pointer: coarse)').matches || matchMedia('(any-pointer: coarse)').matches; } catch (e) { return false; } };
@@ -57,6 +59,7 @@
     document.head.appendChild(style);
     root = document.createElement('div');
     root.id = 'vpad';
+    root.classList.toggle('vp-menu', !fight);
     stick = document.createElement('div');
     stick.id = 'vp-stick';
     stick.className = 'vp-hit';
@@ -207,6 +210,11 @@
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 
   window.ume_vpad_on = () => (on ? 1 : 0);
+  window.ume_vpad_fight = (f) => {
+    fight = !!f;
+    if (!fight) releaseAll();
+    if (root) root.classList.toggle('vp-menu', !fight);
+  };
   window.ume_vpad_poll = () => poll();
   window.ume_vpad_nav = () => lastNav;
   window.__vpad = { state: () => ({ on, fingers: owners.size, bits: lastBits, nav: lastNav, stats: { ...stats } }) };

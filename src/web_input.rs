@@ -3,6 +3,7 @@ extern "C" {
     fn ume_vpad_on() -> i32;
     fn ume_vpad_poll() -> u32;
     fn ume_vpad_nav() -> u32;
+    fn ume_vpad_fight(fight: i32);
     fn ume_dpr() -> f32;
     fn ume_safe_inset(side: i32) -> f32;
 }
@@ -17,6 +18,13 @@ pub fn is_touch() -> bool {
 
 pub fn safe_insets() -> [f32; 4] {
     [0, 1, 2, 3].map(ume_safe_inset)
+}
+
+pub fn vpad_fight(fight: bool) {
+    thread_local!(static SHOWN: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) });
+    if SHOWN.replace(Some(fight)) != Some(fight) {
+        ume_vpad_fight(fight as i32);
+    }
 }
 
 pub fn vpad() -> Option<(u32, u32)> {

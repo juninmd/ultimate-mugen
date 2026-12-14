@@ -38,7 +38,7 @@ mod tower_screen;
 mod survival;
 mod update_banner;
 mod results_stats;
-mod select_backdrop; mod select_category;
+mod attract; mod select_backdrop; mod select_category;
 mod select_grid;
 mod select_grid_fx;
 mod select_panel_fx;
@@ -542,7 +542,7 @@ impl App {
             Screen::PlayerCard { .. } => self.player_card_screen(),
             Screen::Cutscene { .. } => self.cutscene(),
         }
-        self.back_chip_draw(); self.screen_fade_tick(dt);
+        self.back_chip_draw(); self.attract_banner(); self.screen_fade_tick(dt);
         crate::e2e::publish(self);
         if is_key_pressed(KeyCode::F11) {
             self.toggle_fullscreen();

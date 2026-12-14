@@ -2,6 +2,7 @@ use super::*;
 
 impl App {
     pub(super) async fn fight(&mut self, dt: f32) {
+        if self.attract_running() { return; }
         if self.photo.is_some() {
             return self.photo_frame(dt);
         }

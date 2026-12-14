@@ -97,7 +97,7 @@ impl Vfx {
             if super::final_form::is_final(f) {
                 self.final_burst(f, col);
             }
-            let nm = f.active_form_name().to_uppercase();
+            let nm = crate::i18n::fighter_lines::shown(f.active_form_name()).to_uppercase();
             self.tag(
                 x,
                 y - 46.0,

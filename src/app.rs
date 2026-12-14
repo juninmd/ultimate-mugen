@@ -38,7 +38,7 @@ mod tower_screen;
 mod survival;
 mod update_banner;
 mod results_stats;
-mod attract; mod select_backdrop; mod select_category;
+mod attract; mod select_backdrop; mod select_category; mod select_hero; mod select_hero_card;
 mod select_grid;
 mod select_grid_fx;
 mod select_panel_fx;
@@ -1091,7 +1091,7 @@ impl App {
         }
 
         let gap = 6.0;
-        let (cw, ch) = Self::grid_tile(cols);
+        let (cw, ch) = self.grid_tile_size();
         let gw = cols as f32 * cw + (cols as f32 - 1.0) * gap;
         let gx = (VW - gw) / 2.0;
         let gy = select_grid::GRID_Y;
@@ -1327,7 +1327,7 @@ impl App {
                 "CPU"
             };
             let pal = if side == 0 { pal_side0 } else { pal_side1 };
-            self.select_side(
+            self.select_hero_side(
                 side,
                 idx,
                 picked[side].is_some(),
@@ -1335,7 +1335,7 @@ impl App {
                 pal,
                 label,
             );
-            if idx.is_some() {
+            if idx.is_some() && side == picking {
                 self.select_palette_strip(side, pal, team_mode);
             }
         }
@@ -1628,199 +1628,6 @@ impl App {
                 ..Default::default()
             },
         );
-    }
-
-    fn select_side(
-        &mut self,
-        side: usize,
-        idx: Option<usize>,
-        locked: bool,
-        hovering: bool,
-        pal: i32,
-        label: &str,
-    ) {
-        let acc = if side == 0 {
-            hex("#3fa9ff")
-        } else {
-            hex("#ff4d6d")
-        };
-        let (px, py, pw, ph) = (
-            if side == 0 { 24.0 } else { VW - 304.0 },
-            100.0,
-            280.0,
-            540.0,
-        );
-        let cx = px + pw / 2.0;
-        crate::menu_art::glass(&self.ui, px, py, pw, ph, 1.0);
-        self.ui.rect(px, py, pw, 3.0, acc);
-        self.ui.rect(
-            if side == 0 { px } else { px + pw - 3.0 },
-            py,
-            3.0,
-            ph,
-            alpha(acc, 0.55),
-        );
-        self.ui
-            .rect_lines(px, py, pw, ph, 1.0, Color::new(1.0, 1.0, 1.0, 0.14));
-        let s = self.ui.s;
-        let wait_label = self.select_waiting_label(crate::i18n::tr3("AGUARDANDO", "WAITING", "ESPERANDO"));
-        let Some(i) = idx else {
-            self.ui.text(
-                "?",
-                cx,
-                py + 340.0,
-                220.0,
-                Color::new(1.0, 1.0, 1.0, 0.07),
-                Align::Center,
-                true,
-            );
-            self.ui.text(
-                if self.mode.is_team() {
-                    crate::i18n::tr3("ADVERSÁRIOS SORTEADOS", "RANDOM OPPONENTS", "RIVALES AL AZAR")
-                } else {
-                    wait_label.as_str()
-                },
-                cx,
-                py + ph - 24.0,
-                15.0,
-                hex("#a49cc0"),
-                Align::Center,
-                true,
-            );
-            self.ui.rect(px + 12.0, py + 12.0, 44.0, 20.0, acc);
-            self.ui.text(
-                label,
-                px + 34.0,
-                py + 28.0,
-                15.0,
-                BLACK,
-                Align::Center,
-                true,
-            );
-            return;
-        };
-        let col = rgb(self.reg.chars[i].color);
-        self.select_panel_note(side, i);
-        self.select_panel_back((px, py, pw, ph), col, &self.names_up[i], i);
-        let t = self.preview_t;
-        let ease = if hovering && !locked {
-            1.0 - (1.0 - (self.sel_dwell / 0.3).min(1.0)).powi(3)
-        } else {
-            1.0
-        };
-        glow(
-            self.ui.x(cx),
-            self.ui.y(py + 340.0),
-            230.0 * s,
-            alpha(col, 0.55),
-        );
-        draw_ellipse(
-            self.ui.x(cx),
-            self.ui.y(py + 488.0),
-            105.0 * s,
-            13.0 * s,
-            0.0,
-            Color::new(0.0, 0.0, 0.0, 0.5),
-        );
-        draw_ellipse(
-            self.ui.x(cx),
-            self.ui.y(py + 488.0),
-            105.0 * s,
-            13.0 * s,
-            0.0,
-            alpha(acc, 0.12),
-        );
-        if let Some(d) = self.reg.chars[i].peek(pal) {
-            let anim = if locked && d.anims.contains_key(&181) {
-                181
-            } else {
-                0
-            };
-            self.char_tint = Color::new(1.0, 1.0, 1.0, ease);
-            let slide = (1.0 - ease) * if side == 0 { -60.0 } else { 60.0 };
-            self.draw_char_fit(&d, anim, t, cx + slide, py + 478.0, 270.0, 450.0, side == 1);
-            self.char_tint = WHITE;
-        } else if !self.reg.chars[i].broken.get() {
-            self.ui.progress_bar(
-                cx - 90.0,
-                py + 300.0,
-                180.0,
-                (self.sel_dwell / 0.4).min(0.95),
-                crate::i18n::t("common.loading"),
-            );
-        }
-        if self.sel_flash.0 == side && self.sel_flash.1 > 0.0 {
-            let f = self.sel_flash.1;
-            self.ui
-                .rect(px, py, pw, ph, Color::new(1.0, 1.0, 1.0, 0.45 * f * f));
-            draw_circle_lines(
-                self.ui.x(cx),
-                self.ui.y(py + 300.0),
-                (1.0 - f) * 320.0 * s,
-                4.0 * s,
-                alpha(acc, f),
-            );
-        }
-        self.select_panel_front((px, py, pw, ph), col, acc, locked);
-        let e = &self.reg.chars[i];
-        let by = py + ph - 94.0;
-        self.ui
-            .rect(px, by, pw, 94.0, Color::new(0.0, 0.0, 0.05, 0.7));
-        self.ui.rect(px, by, pw, 2.0, alpha(col, 0.9)); self.select_author(&e.author, cx, by + 88.0); self.draw_card_flag(i, px + pw, by); self.draw_stat_gauges(px, by + 20.0, pw, i);
-        let nm = self.names_up[i].as_str();
-        self.ui.text_bold(
-            nm,
-            cx + self.select_name_slide(side),
-            by + 50.0,
-            if nm.chars().count() > 14 { 19.0 } else { 26.0 },
-            if locked { hex("#ffcc33") } else { WHITE },
-            BLACK,
-            Align::Center,
-        );
-        self.ui.text(
-            &crate::credit_line::truncate(crate::i18n::fighter_lines::shown(&e.series), 30),
-            cx,
-            by + 70.0,
-            14.0,
-            hex("#a49cc0"),
-            Align::Center,
-            false,
-        );
-        self.ui.rect(px + 12.0, py + 12.0, 44.0, 20.0, acc);
-        self.ui.text(
-            label,
-            px + 34.0,
-            py + 28.0,
-            15.0,
-            BLACK,
-            Align::Center,
-            true,
-        );
-        if locked {
-            self.ui
-                .rect(px + pw - 82.0, py + 12.0, 70.0, 20.0, hex("#ffcc33"));
-            self.ui.text(
-                crate::i18n::tr3("PRONTO", "READY", "LISTO"),
-                px + pw - 47.0,
-                py + 28.0,
-                14.0,
-                BLACK,
-                Align::Center,
-                true,
-            );
-        } else if e.mugen {
-            self.ui
-                .rect(px + pw - 62.0, py + 12.0, 50.0, 16.0, hex("#22e8ff"));
-            self.ui.text(
-                "MUGEN",
-                px + pw - 37.0,
-                py + 25.0,
-                12.0,
-                BLACK,
-                Align::Center,
-                true,
-            );
-        }
     }
 
     fn ui_clip(&mut self, x: f32, y: f32, w: f32, h: f32, f: impl FnOnce(&mut App)) {

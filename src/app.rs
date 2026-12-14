@@ -38,7 +38,7 @@ mod tower_screen;
 mod survival;
 mod update_banner;
 mod results_stats;
-mod select_category;
+mod select_backdrop; mod select_category;
 mod select_grid;
 mod select_grid_fx;
 mod select_panel_fx;
@@ -933,7 +933,7 @@ impl App {
         }
         self.sel_row = self.sel_row.min(total_rows.saturating_sub(self.grid_rows()));
 
-        crate::screen_art::ScreenArt::Select.background(&self.ui);
+        self.select_backdrop(cur[picking.min(1)]);
         if self.mode.is_team() {
             if is_key_pressed(KeyCode::E) {
                 self.adjust_team_n(1);

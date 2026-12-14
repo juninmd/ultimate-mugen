@@ -572,7 +572,9 @@ impl Registry {
                     return p.clone();
                 }
                 let p = stages::illustration_preview(&self.builtin_stages[*b].id);
-                *entry.preview.borrow_mut() = Preview::Ready(p.clone());
+                if p.is_some() {
+                    *entry.preview.borrow_mut() = Preview::Ready(p.clone());
+                }
                 p
             }
             StageSrc::Mugen { vfs, def } => {

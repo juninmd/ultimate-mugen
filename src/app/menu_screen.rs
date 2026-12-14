@@ -102,7 +102,7 @@ impl App {
             ui.text(&label, x + off + 70.0, base, menu_focus::mix(22.0, 32.0, lit), label_color, Align::Left, true);
             if lit > 0.5 {
                 let fade = Color { a: (lit - 0.5) * 2.0 * k_in * 0.85, ..ink };
-                let line = self.fit_label(crate::i18n::t(hint), 14.0, w - 120.0);
+                let line = self.fit_line(crate::i18n::t(hint), 14.0, w - 120.0);
                 ui.text(&line, x + off + 72.0, base + 19.0, 14.0, fade, Align::Left, false);
             }
         }

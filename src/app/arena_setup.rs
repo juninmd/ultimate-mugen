@@ -165,7 +165,7 @@ impl App {
             ),
         ];
         for (n, text) in lines.iter().enumerate() {
-            let shown = self.fit_label(text, 18.0, VW - 280.0);
+            let shown = self.fit_line(text, 18.0, VW - 280.0);
             self.ui.text(&shown, 144.0, info_y + 42.0 + n as f32 * 36.0, 18.0, hex("#c9c2e2"), Align::Left, false);
         }
 

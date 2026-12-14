@@ -94,7 +94,7 @@ impl App {
         } else {
             Color::new(1.0, 1.0, 1.0, 0.6)
         };
-        let label = self.fit_label(&text, 13.0, w - 12.0);
+        let label = self.fit_line(&text, 13.0, w - 12.0);
         self.ui
             .text(&label, x + 6.0, y + 15.0, 13.0, ink, Align::Left, false);
         let shift = is_key_down(KeyCode::LeftShift) || is_key_down(KeyCode::RightShift);

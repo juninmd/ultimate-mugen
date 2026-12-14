@@ -39,7 +39,8 @@ impl App {
         }
         let name = self.reg.chars.get(idx).map_or("?", |c| c.name.as_str()).to_uppercase();
         let ink = if mine { hex("#12051f") } else if out { hex("#6f6890") } else { WHITE };
-        self.ui.text(&self.fit_label(&name, 20.0, COL_W - 28.0), x + 14.0, y + 26.0, 20.0, ink, Align::Left, true);
+        let size = self.fit_size(&name, 20.0, 14.0, COL_W - 28.0);
+        self.ui.text(&self.fit_label(&name, size, COL_W - 28.0), x + 14.0, y + 26.0, size, ink, Align::Left, true);
     }
 
     fn bracket_links(&self, col: usize) {

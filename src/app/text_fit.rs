@@ -15,4 +15,12 @@ impl App {
         }
         "…".to_string()
     }
+
+    pub(crate) fn fit_size(&self, text: &str, max: f32, min: f32, max_w: f32) -> f32 {
+        let mut size = (max * max_w / self.ui.measure(text, max, true).max(1.0)).clamp(min, max);
+        while size > min && self.ui.measure(text, size, true) > max_w {
+            size -= 0.5;
+        }
+        size
+    }
 }

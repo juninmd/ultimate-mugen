@@ -89,8 +89,11 @@ impl App {
                 true,
             );
         }
-        let size =
+        let mut size =
             (20.0 * (w - 150.0) / self.ui.measure(&name, 20.0, true).max(1.0)).clamp(13.0, 20.0);
+        while size > 13.0 && self.ui.measure(&name, size, true) > w - 150.0 {
+            size -= 0.5;
+        }
         let fitted = self.fit_label(&name, size, w - 150.0);
         self.ui
             .text(&fitted, x + 122.0, y + 66.0, size, WHITE, Align::Left, true);

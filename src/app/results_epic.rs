@@ -32,6 +32,25 @@ impl App {
         );
         ui.rect(bx + 2.0, by, 6.0, bh, accent);
         self.menu_epic_sweep(bx, by, bw, bh, 0.9);
-        ui.text_bold(title, 488.0, 294.0, 42.0, hex("#ffcc33"), BLACK, Align::Left);
+        let size = banner_title_size(ui.measure(title, 42.0, true));
+        ui.text_bold(title, 488.0, 279.0 + size * 0.36, size, hex("#ffcc33"), BLACK, Align::Left);
+    }
+}
+
+const TITLE_ROOM: f32 = 534.0;
+
+fn banner_title_size(width_at_42: f32) -> f32 {
+    (42.0 * TITLE_ROOM / width_at_42.max(1.0)).clamp(24.0, 42.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn long_winner_names_shrink_to_clear_the_rank_badge() {
+        assert_eq!(banner_title_size(300.0), 42.0);
+        let size = banner_title_size(680.0);
+        assert!(size < 42.0 && 680.0 * size / 42.0 <= TITLE_ROOM + 0.01);
     }
 }

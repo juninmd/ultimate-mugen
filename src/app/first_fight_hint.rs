@@ -18,7 +18,7 @@ fn alpha_at(t: f32) -> f32 {
 
 impl App {
     pub(super) fn first_fight_hint(&mut self, dt: f32) {
-        if self.replaying.is_some() || self.c.touch.enabled || self.session.is_none() {
+        if self.replaying.is_some() || self.c.touch.enabled || self.session.is_none() || self.mode == Mode::Watch {
             return;
         }
         if DONE.with(Cell::get).unwrap_or_else(|| crate::storage::read(SEEN_FILE).is_some()) {

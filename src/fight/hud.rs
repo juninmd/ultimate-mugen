@@ -316,7 +316,7 @@ impl Hud {
                         let mut label = if fnm.is_empty() {
                             crate::i18n::tr3("DESPERTO", "AWAKENED", "DESPIERTO").to_string()
                         } else {
-                            fnm.to_uppercase()
+                            crate::i18n::fighter_lines::shown(fnm).to_uppercase()
                         };
                         if let Some(risk) = form_status::risk(f) {
                             label.push_str(" · ");

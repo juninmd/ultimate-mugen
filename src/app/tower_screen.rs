@@ -22,7 +22,7 @@ impl App {
         self.ui.motes(36, 1.1);
         self.ui.adapted_header(
             tr3("TORRE DIÁRIA", "DAILY TOWER", "TORRE DIARIA"),
-            &format!("{} · {}", run.date_key, daily::countdown_label()),
+            &run.date_key.to_string(),
             VW,
         );
 

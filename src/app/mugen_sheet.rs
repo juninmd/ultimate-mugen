@@ -132,7 +132,7 @@ impl App {
         }
         let bio = match profile {
             Some(p) => p.bio.pick(lang).to_string(),
-            None => e.description.clone(),
+            None => crate::i18n::fighter_lines::shown(&e.description).to_string(),
         };
         let lines = crate::profile::wrap(&bio, INFO_W, |s| self.ui.measure(s, 15.0, false));
         for (n, line) in lines.iter().take(3).enumerate() {
@@ -146,6 +146,6 @@ impl App {
             "LEFT/RIGHT previous/next character   ·   UP/DOWN moves   ·   ESC back",
             "IZQ/DER personaje anterior/siguiente   ·   ARRIBA/ABAJO golpes   ·   ESC volver",
         );
-        self.ui.text(hint, 40.0, 700.0, 15.0, hex("#8a8fa6"), Align::Left, false);
+        self.ui.text(hint, 156.0, 686.0, 15.0, hex("#8a8fa6"), Align::Left, false);
     }
 }

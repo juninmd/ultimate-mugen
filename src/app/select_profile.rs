@@ -77,7 +77,7 @@ impl App {
         let ink = Color::new(0.88, 0.86, 0.96, 0.9);
         let Some(profile) = crate::profile::of(entry) else {
             self.ui.text(
-                &entry.description,
+                crate::i18n::fighter_lines::shown(&entry.description),
                 VW / 2.0,
                 680.0,
                 16.0,

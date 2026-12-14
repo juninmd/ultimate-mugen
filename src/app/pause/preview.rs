@@ -36,6 +36,11 @@ impl App {
         }
         let stage = Rect::new(card.x + 12.0, card.y + 40.0 * f, card.w - 24.0, card.h - 40.0 * f - 78.0 * f);
         pill(ui, stage, 10.0, fade(Color::new(0.0, 0.0, 0.0, 0.34), a), fade(Color::new(0.0, 0.0, 0.0, 0.18), a), Some(fade(Color::new(1.0, 1.0, 1.0, 0.14), a)));
+        if crate::model3d::is_3d(&def.id) {
+            self.draw_move_3d(def, mv, stage);
+            self.pause_move_footer(card, f, mv, a, true);
+            return;
+        }
         let anim = preview_anim(def, mv);
         match anim {
             Some(anim) => {
@@ -47,10 +52,23 @@ impl App {
                 ui.text(crate::i18n::tr3("Sem previa", "No preview", "Sin vista previa"), stage.x + stage.w / 2.0, stage.y + stage.h / 2.0, 16.0 * f, heading, Align::Center, false);
             }
         }
+        self.pause_move_footer(card, f, mv, a, anim.is_some());
+    }
+
+    fn draw_move_3d(&mut self, def: &CharDef, mv: &MoveInfo, stage: Rect) {
+        let ticks = (self.pause.preview.1 * 60.0) as i32;
+        let anim = ume_engine::move_preview::anim_id(def, mv).unwrap_or(0);
+        let pad = 10.0;
+        let (cx, bottom) = (stage.x + stage.w / 2.0, stage.bottom() - pad - 6.0);
+        clip(&self.ui, stage);
+        crate::model3d::draw_move_loop(&def.id, anim, ticks, self.ui.x(cx), self.ui.y(bottom), (stage.h - pad * 2.0) * self.ui.s);
+        unclip();
+    }
+
+    fn pause_move_footer(&self, card: Rect, f: f32, mv: &MoveInfo, a: f32, known: bool) {
         let ui = &self.ui;
         let name = crate::i18n::fighter_lines::shown(&mv.name);
         ui.text(name, card.x + 18.0, card.bottom() - 40.0 * f, 18.0 * f, fade(hex(INK), a), Align::Left, false);
-        let known = anim.is_some();
         let Some(cost) = cost_label(mv).or_else(|| known.then(|| crate::i18n::tr3("SEM CUSTO", "FREE", "GRATIS").to_string())) else { return };
         let tw = ui.measure(&cost, 15.0 * f, true) + 22.0;
         let pr = Rect::new(card.x + 18.0, card.bottom() - 32.0 * f, tw, 24.0 * f);

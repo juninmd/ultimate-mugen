@@ -60,6 +60,16 @@ pub(crate) fn draw_fit(_: &str, _: i32, _: i32, _: f32, _: f32, _: f32, _: bool)
 }
 
 #[cfg(feature = "model3d")]
+pub(crate) fn draw_move_loop(id: &str, anim: i32, ticks: i32, center_x: f32, bottom: f32, height: f32) -> bool {
+    is_3d(id) && fit::draw_loop(id, anim, ticks, center_x, bottom, height, false)
+}
+
+#[cfg(not(feature = "model3d"))]
+pub(crate) fn draw_move_loop(_: &str, _: i32, _: i32, _: f32, _: f32, _: f32) -> bool {
+    false
+}
+
+#[cfg(feature = "model3d")]
 pub(crate) fn portrait(id: &str) -> Option<ume_engine::chardef::Sprite> {
     portrait::portrait(id.trim_start_matches("umf:"))
 }

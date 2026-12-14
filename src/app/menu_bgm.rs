@@ -19,7 +19,6 @@ fn theme_for(screen: &Screen) -> Option<u32> {
         | Screen::Menu { .. }
         | Screen::StoryCheckpoint { .. }
         | Screen::Select { .. }
-        | Screen::Stages { .. }
         | Screen::Controls
         | Screen::CharTuning { .. }
         | Screen::StoryStudio { .. }
@@ -32,6 +31,7 @@ fn theme_for(screen: &Screen) -> Option<u32> {
         | Screen::Story { .. }
         | Screen::ArenaSetup { .. }
         | Screen::PlayerCard { .. } => Some(MENU_THEME),
+        Screen::Stages { .. } => Some(super::music_pick::picked().unwrap_or(MENU_THEME)),
         Screen::Vs { .. } => Some(VERSUS_THEME),
         Screen::Results { .. } | Screen::SurvivalOver { .. } => Some(RESULTS_THEME),
         Screen::Fight => Some(KEEP),

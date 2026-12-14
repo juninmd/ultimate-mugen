@@ -19,12 +19,14 @@ impl App {
     pub(super) fn stage_footer(&self, pos: usize, n: usize) {
         let tr = crate::i18n::tr3;
         let text = format!(
-            "{} {}/{} · [Tab] {} · [/] {} · PgUp/PgDn · Home/End",
+            "{} {}/{} · [Tab] {} · [/] {} · [M] {}: {} · PgUp/PgDn · Home/End",
             tr("Cenário", "Stage", "Escenario"),
             pos + 1,
             n,
             tr("filtro", "filter", "filtro"),
             tr("buscar", "search", "buscar"),
+            tr("música", "music", "música"),
+            super::super::music_pick::label(),
         );
         self.ui
             .text(&text, 156.0, 700.0, 15.0, hex("#a79fc4"), Align::Left, false);

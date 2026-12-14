@@ -2,6 +2,9 @@ use super::*;
 
 impl App {
     pub(super) fn title(&mut self) {
+        if self.attract_idle() {
+            return;
+        }
         if !draw_title_backdrop(&self.ui) {
             self.menu_art.select(0);
             self.menu_art.draw(&self.ui);

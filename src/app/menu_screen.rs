@@ -1,6 +1,9 @@
 use super::menu_icons::ICON_OF;
 use super::*;
 
+const MENU_SPAN: f32 = 456.0;
+const MENU_FOCUS_H: f32 = 70.0;
+
 impl App {
     pub(super) fn menu(&mut self) {
         if matches!(self.screen, Screen::StoryCheckpoint { .. }) {
@@ -36,8 +39,11 @@ impl App {
         let accent = crate::menu_art::accent_of(cur_v);
         self.menu_chrome(accent);
         let n = MENU.len();
-        let step = 456.0 / n as f32;
-        for (i, (key, _)) in MENU.iter().enumerate() {
+        let small = (MENU_SPAN - MENU_FOCUS_H) / (n - 1).max(1) as f32;
+        let mut row_y = 196.0;
+        for (i, (key, hint)) in MENU.iter().enumerate() {
+            let lit = self.menu_focus.level(i);
+            let step = menu_focus::mix(small, MENU_FOCUS_H, lit);
             let story_off = i == 0 && !self.story_enabled();
             let label = if story_off {
                 format!("{} [{}]", self.menu_text(key), crate::i18n::tr3("OFF", "OFF", "OFF"))
@@ -46,12 +52,8 @@ impl App {
             };
             let k_in = ((self.screen_t - 0.05 - i as f32 * 0.04) / 0.28).clamp(0.0, 1.0);
             let k_in = 1.0 - (1.0 - k_in).powi(3);
-            let (x, y, w, h) = (
-                40.0 - (1.0 - k_in) * 120.0,
-                196.0 + i as f32 * step,
-                520.0,
-                step - 4.0,
-            );
+            let (x, y, w, h) = (40.0 - (1.0 - k_in) * 120.0, row_y, 520.0, step - 4.0);
+            row_y += step;
             if self.hover_rect(x, y, w, h) && (mouse_delta_position().length() > 0.0) {
                 if cur_v != i {
                     self.audio.sfx("select");
@@ -62,7 +64,6 @@ impl App {
                 cur_v = i;
                 chosen = Some(i);
             }
-            let lit = self.menu_focus.level(i);
             let off = 22.0 * lit;
             let pulse = 0.8 + 0.2 * (ui.t * 5.0).sin();
             if lit < 0.995 {
@@ -96,8 +97,14 @@ impl App {
                 menu_focus::mix(light.b, ink.b, lit),
                 menu_focus::mix(light.a, k_in, lit),
             );
+            let base = y + menu_focus::mix(h * 0.72, h * 0.56, lit);
             self.menu_icon(ICON_OF[i], x + off + 38.0, y + h * 0.5, label_color);
-            ui.text(&label, x + off + 70.0, y + h * 0.72, menu_focus::mix(22.0, 24.0, lit), label_color, Align::Left, true);
+            ui.text(&label, x + off + 70.0, base, menu_focus::mix(22.0, 32.0, lit), label_color, Align::Left, true);
+            if lit > 0.5 {
+                let fade = Color { a: (lit - 0.5) * 2.0 * k_in * 0.85, ..ink };
+                let line = self.fit_label(crate::i18n::t(hint), 14.0, w - 120.0);
+                ui.text(&line, x + off + 72.0, base + 19.0, 14.0, fade, Align::Left, false);
+            }
         }
         if cur_v <= 4 {
             for i in 0..8 {

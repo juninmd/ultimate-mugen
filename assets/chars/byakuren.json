@@ -571,21 +571,11 @@
     "intro": {"frames":["intro0*50","01_idle*10","06_victory*40","06_victory*10","intro0*40","intro1*10"]},
     "jab": {"frames":["02_attack1*3",{"pose":"02_attack1","ticks":3,"hit":{"part":"weapon","radius":12}},"02_attack1*5","02_attack1*2"]},
     "strong": {"frames":["03_attack2*6","03_attack2*3",{"pose":"03_attack2","ticks":4,"hit":{"part":"weapon","radius":14}},"03_attack2*4","03_attack2*7","03_attack2*4"]},
-    "lkick": {"frames":["01_idle*2","clk*2",{"pose":"clk","ticks":4,"hit":{"part":"footF","radius":10}},"clk*5","01_idle*2"]},
-    "hkick": {
-      "frames": [
-        "03_attack2*6",
-        "03_attack2*2",
-        {"pose":"03_attack2","ticks":4,"hit":{"part":"weapon","radius":12}},
-        {"pose":"03_attack2","ticks":4,"hit":{"part":"weapon","radius":12}},
-        "03_attack2*4",
-        "03_attack2*9",
-        "03_attack2*4"
-      ]
-    },
+    "lkick": {"frames":["01_idle*2","lk0*2",{"pose":"lk0","ticks":4,"hit":{"part":"footF","radius":10}},"lk0*5","01_idle*2"]},
+    "hkick": {"frames":["01_idle*2","02_attack1*4",{"pose":"hk0","ticks":4,"hit":{"part":"weapon","radius":12}},{"pose":"hk0","ticks":4,"hit":{"part":"weapon","radius":12}},"hk0*4","03_attack2*5","01_idle*3"]},
     "cjab": {"frames":["crouch*3",{"pose":"cjab","ticks":3,"hit":{"part":"weapon","radius":10}},"cjab*6","crouch*2"]},
     "clk": {"frames":["crouch*3",{"pose":"clk","ticks":4,"hit":{"part":"footF","radius":9}},"clk*3","crouch*4"]},
-    "sweep": {"frames":["03_attack2*7",{"pose":"03_attack2","ticks":5,"hit":{"part":"weapon","radius":9}},"03_attack2*6","03_attack2*9","03_attack2*4"]},
+    "sweep": {"frames":["crouch*4","sweep0*3",{"pose":"sweep0","ticks":5,"hit":{"part":"weapon","radius":10}},"sweep0*6","crouch*4"]},
     "ajab": {"frames":["jumpUp*2",{"pose":"ajab","ticks":6,"hit":{"part":"weapon","radius":12}},"ajab*6","jumpUp*-1"]},
     "akick": {"frames":["jumpUp*5",{"pose":"akick","ticks":9,"hit":{"part":"weapon","radius":10}},"akick*8","akick*-1"]},
     "frostArc": {"frames":["05_projectile*8","05_projectile*4",{"pose":"05_projectile","ticks":4,"hit":{"part":"weapon","radius":5}},"05_projectile*14","05_projectile*5"]},
@@ -631,15 +621,15 @@
     "thousand": {
       "frames": [
         "04_special*6",
-        {"pose":"04_special","ticks":3,"hit":{"part":"weapon","radius":16}},
-        {"pose":"04_special","ticks":3,"hit":{"part":"weapon","radius":16}},
-        {"pose":"04_special","ticks":3,"hit":{"part":"weapon","radius":16}},
-        {"pose":"04_special","ticks":3,"hit":{"part":"weapon","radius":16}},
-        {"pose":"04_special","ticks":3,"hit":{"part":"weapon","radius":18}},
-        {"pose":"04_special","ticks":3,"hit":{"part":"weapon","radius":18}},
-        {"pose":"04_special","ticks":3,"hit":{"part":"weapon","radius":18}},
-        {"pose":"04_special","ticks":3,"hit":{"part":"weapon","radius":18}},
-        {"pose":"04_special","ticks":6,"hit":{"part":"weapon","radius":20}},
+        {"pose":"senkei0","ticks":3,"hit":{"part":"weapon","radius":16}},
+        {"pose":"senkei0","ticks":3,"hit":{"part":"weapon","radius":16}},
+        {"pose":"senkei0","ticks":3,"hit":{"part":"weapon","radius":16}},
+        {"pose":"senkei0","ticks":3,"hit":{"part":"weapon","radius":16}},
+        {"pose":"senkei0","ticks":3,"hit":{"part":"weapon","radius":18}},
+        {"pose":"senkei0","ticks":3,"hit":{"part":"weapon","radius":18}},
+        {"pose":"senkei0","ticks":3,"hit":{"part":"weapon","radius":18}},
+        {"pose":"senkei0","ticks":3,"hit":{"part":"weapon","radius":18}},
+        {"pose":"senkei0","ticks":6,"hit":{"part":"weapon","radius":20}},
         "04_special*6"
       ]
     },
@@ -703,12 +693,16 @@
     },
     "chain_jab2": {"frames":["02_attack1*1",{"pose":"02_attack1","ticks":2,"hit":{"part":"weapon","radius":12}},"02_attack1*2","02_attack1*1","02_attack1*1"]},
     "chain_jab3": {"frames":["02_attack1*2",{"pose":"02_attack1","ticks":3,"hit":{"part":"weapon","radius":14}},"02_attack1*2","02_attack1*3","02_attack1*2"]},
-    "chain_lkick2": {"frames":["02_attack1*1",{"pose":"02_attack1","ticks":2,"hit":{"part":"footF","radius":10}},"02_attack1*2","02_attack1*2","02_attack1*1"]},
-    "chain_lkick3": {"frames":["02_attack1*2",{"pose":"02_attack1","ticks":3,"hit":{"part":"weapon","radius":12}},"02_attack1*2","02_attack1*3","02_attack1*2"]},
+    "chain_lkick2": {"frames":["lk0*1",{"pose":"lk0","ticks":2,"hit":{"part":"footF","radius":10}},"lk0*4","01_idle*2"]},
+    "chain_lkick3": {"frames":["hk0*2",{"pose":"hk0","ticks":3,"hit":{"part":"weapon","radius":12}},"hk0*5","01_idle*2"]},
     "chain_strong2": {"frames":["02_attack1*2",{"pose":"02_attack1","ticks":3,"hit":{"part":"weapon","radius":14}},"02_attack1*3","02_attack1*2"]},
     "chain_cjab2": {"frames":["02_attack1*1",{"pose":"02_attack1","ticks":2,"hit":{"part":"weapon","radius":10}},"02_attack1*2","02_attack1*1"]},
     "chain_ajab2": {"frames":["02_attack1*1",{"pose":"02_attack1","ticks":3,"hit":{"part":"weapon","radius":12}},"02_attack1*3","02_attack1*-1"]},
-    "flyForward": {"frames":["flyFwd0*5","flyFwd1*5"],"loop":0}
+    "flyForward": {"frames":["flyFwd0*5","flyFwd1*5"],"loop":0},
+    "kido": {"frames":["01_idle*4","kido0*4",{"pose":"kido0","ticks":4,"hit":{"part":"handF","radius":8}},"kido0*10","01_idle*4"]},
+    "shunpo": {"frames":["01_idle*2","shunpo0*3",{"pose":"shunpo0","ticks":5,"hit":{"part":"weapon","radius":13}},"shunpo0*6","01_idle*3"]},
+    "bankai": {"frames":["04_special*6","bankai0*8",{"pose":"bankai0","ticks":6,"hit":{"part":"weapon","radius":18}},"bankai0*14","04_special*6"]},
+    "taunt": {"frames":["taunt0*24","01_idle*4"]}
   },
   "palettes": [
     {
@@ -1047,7 +1041,7 @@
       "name": "Lunge Strike",
       "input": "F+y",
       "kind": "normal",
-      "anim": "strong",
+      "anim": "shunpo",
       "moves": [{"at":1,"vel":[5.5,0]},{"at":3,"vel":[1.5,0]}],
       "hits": [{"at":3,"damage":92,"level":"heavy","knockback":[-3,-1]}],
       "sounds": [{"at":1,"snd":[200,0]}]
@@ -1209,7 +1203,7 @@
       "name": "Hadō #4: Byakurai (Raio Pálido)",
       "input": "~D, DF, F, y",
       "kind": "special",
-      "anim": "frostArc",
+      "anim": "kido",
       "projectile": {"at":2,"anim":"frostArcFx","hitAnim":"frostHit","speed":[11.2,0],"offset":[56,-54],"damage":68,"level":"heavy","element":"lightning","hits":1,"removeTime":90,"priority":3},
       "flash": {"at":2,"time":4,"color":[220,240,255]},
       "sounds": [{"at":2,"snd":[200,3]}]
@@ -1219,7 +1213,7 @@
       "name": "Hadō #33: Sōkatsui (Chama Azul)",
       "input": "~D, DB, B, x",
       "kind": "special",
-      "anim": "frostArc",
+      "anim": "kido",
       "projectile": {"at":3,"anim":"frostArcFx","hitAnim":"frostHit","speed":[5.4,0],"offset":[52,-50],"damage":94,"level":"heavy","element":"fire","hits":2,"removeTime":140,"priority":2},
       "shake": {"at":3,"time":10,"ampl":5,"freq":60},
       "sounds": [{"at":2,"snd":[200,3]}]
@@ -1229,7 +1223,7 @@
       "name": "Bakudō #61: Rikujōkōrō (Prisão de Luz)",
       "input": "~D, DB, B, y",
       "kind": "special",
-      "anim": "frostArc",
+      "anim": "kido",
       "projectile": {"at":3,"anim":"frostArcFx","hitAnim":"frostHit","speed":[7.2,0],"offset":[50,-48],"damage":48,"level":"medium","element":"lightning","hits":2,"removeTime":110,"priority":2},
       "followUp": {"to":"shunpo_senka","on":"hit"},
       "sounds": [{"at":2,"snd":[200,4]}]
@@ -1252,7 +1246,7 @@
       "name": "Shunpo: Senka (Flor Relâmpago)",
       "input": "D, D, x",
       "kind": "special",
-      "anim": "strong",
+      "anim": "shunpo",
       "teleport": {"at":2,"mode":"behind","offset":[34,0],"turn":true},
       "afterimage": {"at":1,"time":26,"length":7,"framegap":2,"trans":"add","palAdd":[85,12,48],"palMul":[1,0.74,0.9]},
       "hits": [{"at":3,"damage":104,"level":"heavy","hitstun":16,"knockback":[-4.5,-3.5]}],
@@ -1274,7 +1268,7 @@
       "input": "~D, DF, F, D, DF, F, y",
       "kind": "super",
       "cost": 1000,
-      "anim": "frostArc",
+      "anim": "bankai",
       "invuln": [1,8],
       "superPause": {"at":1,"time":28,"darken":true},
       "flash": {"at":2,"time":10,"color":[255,178,218]},

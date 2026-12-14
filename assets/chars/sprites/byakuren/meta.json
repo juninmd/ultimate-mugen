@@ -1,7 +1,15 @@
 {
   "frames": {
-    "flyFwd0": {"axisX":200.0,"axisY":392.0,"refHeight":320.0},
-    "flyFwd1": {"axisX":200.0,"axisY":392.0,"refHeight":320.0},
+    "flyFwd0": {
+      "axisX": 200.0,
+      "axisY": 392.0,
+      "refHeight": 320.0
+    },
+    "flyFwd1": {
+      "axisX": 200.0,
+      "axisY": 392.0,
+      "refHeight": 320.0
+    },
     "01_idle": {
       "axisX": 200,
       "axisY": 398,
@@ -43,9 +51,9 @@
       "refHeight": 362.0
     },
     "lose": {
-      "axisX": 200.0,
-      "axisY": 398.0,
-      "refHeight": 362.0
+      "axisX": 200,
+      "axisY": 398,
+      "refHeight": 362
     },
     "intro0": {
       "axisX": 200,
@@ -202,7 +210,42 @@
       "axisY": 398,
       "refHeight": 362
     },
-    "lose": {
+    "lk0": {
+      "axisX": 200,
+      "axisY": 398,
+      "refHeight": 362
+    },
+    "hk0": {
+      "axisX": 200,
+      "axisY": 398,
+      "refHeight": 362
+    },
+    "sweep0": {
+      "axisX": 200,
+      "axisY": 398,
+      "refHeight": 362
+    },
+    "kido0": {
+      "axisX": 200,
+      "axisY": 398,
+      "refHeight": 362
+    },
+    "shunpo0": {
+      "axisX": 200,
+      "axisY": 398,
+      "refHeight": 362
+    },
+    "bankai0": {
+      "axisX": 200,
+      "axisY": 398,
+      "refHeight": 362
+    },
+    "senkei0": {
+      "axisX": 200,
+      "axisY": 398,
+      "refHeight": 362
+    },
+    "taunt0": {
       "axisX": 200,
       "axisY": 398,
       "refHeight": 362

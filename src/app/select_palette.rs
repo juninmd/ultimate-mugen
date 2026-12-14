@@ -4,8 +4,7 @@ use crate::ui_tokens::*;
 impl App {
     pub(super) fn select_palette_strip(&mut self, side: usize, pal: i32, team_mode: bool) {
         let count = crate::settings::PALETTE_COUNT as i32;
-        let px = if side == 0 { 24.0 } else { VW - 304.0 };
-        let (x, y, w, h) = (px + 12.0, 138.0, 256.0, 30.0);
+        let (x, y, w, h) = (VW - 40.0 - 256.0, 322.0, 256.0, 30.0);
         crate::menu_art::glass(&self.ui, x, y, w, h, 0.55);
         let label = format!("{} {pal}/{count}", crate::i18n::t("select.palette"));
         self.ui.text(&label, x + 8.0, y + 11.0, 10.0, Color::new(1.0, 1.0, 1.0, 0.7), Align::Left, true);

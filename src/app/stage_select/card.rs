@@ -33,6 +33,17 @@ impl App {
         } else if !focus {
             self.ui.rect(x, y, w, h, Color::new(0.0, 0.0, 0.0, 0.38));
         }
+        if i == 0 {
+            self.ui.text_bold(
+                "?",
+                x + w * 0.5,
+                y + h * 0.66,
+                h * 0.62,
+                alpha(WHITE, 0.92 * dim),
+                Color::new(0.02, 0.02, 0.08, 0.85),
+                Align::Center,
+            );
+        }
         let plate = 24.0 * if focus { 1.15 } else { 1.0 };
         self.ui.quad(
             [

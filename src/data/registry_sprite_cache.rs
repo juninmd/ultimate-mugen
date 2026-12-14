@@ -37,7 +37,7 @@ impl CharEntry {
     pub fn tile_art_ready(&self) -> bool {
         match &self.src {
             Src::Native(character) => {
-                !cfg!(target_arch = "wasm32") || ume_native::has_sprite_pack(&character.id)
+                !cfg!(target_arch = "wasm32") || crate::model3d::is_3d(&character.id) || ume_native::has_sprite_pack(&character.id)
             }
             Src::Mugen { .. } => true,
         }

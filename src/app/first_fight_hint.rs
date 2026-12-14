@@ -49,7 +49,7 @@ impl App {
         let line = tr3(&pt, &en, &es);
         let w = self.ui.measure(line, 20.0, false) + 48.0;
         let x = (VW - w) / 2.0;
-        let y = VH - 78.0;
+        let y = if self.survival.is_some() { 600.0 } else { VH - 78.0 };
         self.ui.rect(x, y, w, 40.0, Color::new(0.03, 0.02, 0.08, 0.72 * a));
         self.ui.rect(x, y + 38.0, w, 2.0, Color::new(0.96, 0.7, 0.16, a));
         self.ui.text(line, VW / 2.0, y + 27.0, 20.0, Color::new(0.95, 0.94, 1.0, a), Align::Center, false);

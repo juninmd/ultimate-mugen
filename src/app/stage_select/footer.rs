@@ -5,8 +5,8 @@ impl App {
         if TRIMMED_ROW.with(|t| t.replace(self.stage_row)) == self.stage_row {
             return;
         }
-        let lo = self.stage_row.saturating_sub(PREVIEW_KEEP_ROWS) * COLS;
-        let hi = ((self.stage_row + VIEW_ROWS + PREVIEW_KEEP_ROWS) * COLS).min(view.len());
+        let lo = (self.stage_row * PAGE).saturating_sub(PREVIEW_KEEP);
+        let hi = (self.stage_row * PAGE + PAGE + PREVIEW_KEEP).min(view.len());
         let mut keep: Vec<usize> = view[lo..hi]
             .iter()
             .filter_map(|v| v.checked_sub(1))
@@ -16,16 +16,13 @@ impl App {
             .trim_stage_previews(|i| keep.binary_search(&i).is_ok());
     }
 
-    pub(super) fn stage_footer(&self, pos: usize, n: usize, total_rows: usize) {
-        let pages = total_rows.div_ceil(VIEW_ROWS).max(1);
-        let page = ((pos / COLS) / VIEW_ROWS).min(pages - 1) + 1;
+    pub(super) fn stage_footer(&self, pos: usize, n: usize) {
         let tr = crate::i18n::tr3;
         let text = format!(
-            "{} {}/{} · {} {page}/{pages} · [Tab] {} · [/] {} · PgUp/PgDn · Home/End",
+            "{} {}/{} · [Tab] {} · [/] {} · PgUp/PgDn · Home/End",
             tr("Cenário", "Stage", "Escenario"),
             pos + 1,
             n,
-            tr("Página", "Page", "Página"),
             tr("filtro", "filter", "filtro"),
             tr("buscar", "search", "buscar"),
         );
@@ -39,8 +36,8 @@ impl App {
             );
             self.ui.text(
                 msg,
-                40.0 + TILE_W + 13.0 + 10.0,
-                TOP + TILE_H / 2.0,
+                VW * 0.5 + carousel::CARD_W * 0.6 + 20.0,
+                540.0,
                 20.0,
                 hex("#ff4d6d"),
                 Align::Left,

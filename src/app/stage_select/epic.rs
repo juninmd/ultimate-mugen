@@ -1,29 +1,6 @@
 use super::*;
 
 impl App {
-    pub(super) fn stage_epic_backdrop(&self) {
-        if !crate::lite::backdrop() {
-            return;
-        }
-        let ui = &self.ui;
-        let origin = vec2(ui.x(VW * 0.5), ui.y(VH * 0.42));
-        let reach = 900.0 * ui.s;
-        let accent = hex("#ffcc33");
-        set_blend(Blend::Add);
-        for i in 0..8 {
-            let f = i as f32;
-            let base = f / 8.0 * std::f32::consts::TAU + ui.t * 0.03;
-            let half = 0.055;
-            let pulse = 0.5 + 0.5 * (ui.t * 0.8 + f * 1.9).sin();
-            let edge = |a: f32| origin + vec2(a.cos(), a.sin()) * reach;
-            crate::poly::fill(&[origin, edge(base - half), edge(base + half)], |p| {
-                let d = ((p - origin).length() / reach).min(1.0);
-                alpha(accent, 0.09 * pulse * (1.0 - d))
-            });
-        }
-        set_blend(Blend::Alpha);
-    }
-
     pub(super) fn stage_epic_header(&self) {
         let ui = &self.ui;
         let (x, y, w, h) = (36.0, 24.0, 390.0, 44.0);

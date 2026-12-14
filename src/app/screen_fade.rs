@@ -3,8 +3,10 @@ use crate::gfx::*;
 use std::cell::Cell;
 use std::mem::{discriminant, Discriminant};
 
-const FADE_SECONDS: f32 = 0.22;
-const START_ALPHA: f32 = 0.85;
+const FADE_SECONDS: f32 = 0.42;
+const SHADE: f32 = 0.94;
+const SLANT: f32 = 0.27;
+const BAND: f32 = 0.035;
 
 thread_local! {
     static STATE: Cell<(Option<Discriminant<Screen>>, f32)> = const { Cell::new((None, FADE_SECONDS)) };
@@ -18,9 +20,31 @@ fn fades(prev: &Screen, next: &Screen) -> bool {
     !is_fight_flow(next) && !matches!(prev, Screen::Fight)
 }
 
-fn alpha_at(t: f32) -> f32 {
-    let k = (1.0 - t / FADE_SECONDS).clamp(0.0, 1.0);
-    START_ALPHA * k * k
+fn eased(t: f32) -> f32 {
+    let p = (t / FADE_SECONDS).clamp(0.0, 1.0);
+    if p < 0.5 { 4.0 * p * p * p } else { 1.0 - (-2.0 * p + 2.0).powi(3) * 0.5 }
+}
+
+fn lead_at(t: f32, w: f32, h: f32) -> f32 {
+    let (slant, band) = (h * SLANT, w * BAND);
+    w + slant - (w + 2.0 * slant + band) * eased(t)
+}
+
+fn slab(x0: f32, x1: f32, slant: f32, h: f32, color: Color) {
+    let (a, b, c, d) = (vec2(x0, 0.0), vec2(x1, 0.0), vec2(x1 - slant, h), vec2(x0 - slant, h));
+    draw_triangle(a, b, c, color);
+    draw_triangle(a, c, d, color);
+}
+
+fn draw_wipe(t: f32, w: f32, h: f32) {
+    let lead = lead_at(t, w, h);
+    let (slant, band) = (h * SLANT, w * BAND);
+    if lead + band < 0.0 {
+        return;
+    }
+    slab(-4.0, lead, slant, h, Color::new(0.01, 0.02, 0.05, SHADE));
+    slab(lead, lead + band, slant, h, crate::tweaks::accent(0.95));
+    slab(lead + band, lead + band + 3.0, slant, h, WHITE);
 }
 
 impl App {
@@ -33,9 +57,8 @@ impl App {
             t += dt;
         }
         STATE.with(|s| s.set((Some(now), t)));
-        let a = alpha_at(t);
-        if a > 0.004 {
-            draw_rectangle(0.0, 0.0, screen_width(), screen_height(), Color::new(0.0, 0.0, 0.0, a));
+        if t < FADE_SECONDS {
+            draw_wipe(t, screen_width(), screen_height());
         }
     }
 }
@@ -45,10 +68,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn fade_is_dark_at_the_cut_and_gone_when_done() {
-        assert!(alpha_at(0.0) > 0.8);
-        assert_eq!(alpha_at(FADE_SECONDS), 0.0);
-        assert!(alpha_at(0.05) > alpha_at(0.1));
+    fn wipe_covers_the_cut_and_clears_the_screen_when_done() {
+        let (w, h) = (1280.0, 720.0);
+        assert!(lead_at(0.0, w, h) - h * SLANT >= w);
+        assert!(lead_at(FADE_SECONDS, w, h) + w * BAND <= -h * SLANT + 0.01);
+        assert!(lead_at(0.1, w, h) > lead_at(0.3, w, h));
     }
 
     #[test]

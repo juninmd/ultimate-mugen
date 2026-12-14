@@ -1,11 +1,21 @@
+mod epic;
 mod themes;
 
 use super::{Noise, SR};
 use std::f32::consts::PI;
-use themes::{Drums, Lead, THEMES};
+use themes::{Drums, Lead, Theme, THEMES};
 
 pub fn theme_count() -> u32 {
+    (THEMES.len() + epic::EPIC.len()) as u32
+}
+
+pub fn first_epic() -> u32 {
     THEMES.len() as u32
+}
+
+fn theme_at(seed: u32) -> &'static Theme {
+    let i = seed as usize % theme_count() as usize;
+    THEMES.get(i).unwrap_or_else(|| &epic::EPIC[i - THEMES.len()])
 }
 
 fn midi(n: i32) -> f32 {
@@ -13,7 +23,7 @@ fn midi(n: i32) -> f32 {
 }
 
 pub fn music(seed: u32) -> Vec<f32> {
-    let th = &THEMES[seed as usize % THEMES.len()];
+    let th = theme_at(seed);
     let step = 60.0 / th.bpm / 4.0;
     let bars = 8usize;
     let steps = 16 * bars;

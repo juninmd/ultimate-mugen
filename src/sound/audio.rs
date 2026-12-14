@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use std::f32::consts::PI;
 use ume_engine::matchs::BgmAction;
 
-mod score; mod form_sfx; mod wav; mod voice; mod ui_sfx; mod easter_sfx;
+pub mod score; mod form_sfx; mod wav; mod voice; mod ui_sfx; mod easter_sfx;
 mod preload;
 mod sfx_bank;
 use score::music;

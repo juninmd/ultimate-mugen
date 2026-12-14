@@ -59,6 +59,8 @@ const server = staticServer(dir, types);
   await shot('07-stages');
   await key('ArrowRight', 800);
   await shot('07-stages-next');
+  await key('m', 600);
+  await shot('07-stages-music-epic');
   await key('Enter', 100);
   for (let i = 0; i < 8; i++) { await page.waitForTimeout(450); await shot(`08-vs-${i}`); }
   await page.waitForFunction(() => JSON.parse(window.__ume_state || 'null')?.screen === 'fight', null, { timeout: 90000 }).catch(() => problems.push('fight never started'));

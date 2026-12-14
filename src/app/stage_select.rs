@@ -61,6 +61,10 @@ impl App {
         self.stage_epic_header();
         self.stage_header();
         self.stage_counter(pos, n);
+        if !typing && is_key_pressed(KeyCode::M) {
+            super::music_pick::cycle(1);
+            self.audio.sfx("select");
+        }
         let mut ok = !typing && self.c.pressed(nav::OK | nav::START);
         if let Some(k) = self.stage_carousel(&view, pos, rested, &mut requested) {
             ok |= k == pos;

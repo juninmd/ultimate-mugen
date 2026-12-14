@@ -19,15 +19,24 @@ impl App {
     pub(super) fn stage_footer(&self, pos: usize, n: usize) {
         let tr = crate::i18n::tr3;
         let text = format!(
-            "{} {}/{} · [Tab] {} · [/] {} · PgUp/PgDn · Home/End",
+            "{} {}/{} · [Tab] {} · [/] {} · [M] {}: {} · PgUp/PgDn · Home/End",
             tr("Cenário", "Stage", "Escenario"),
             pos + 1,
             n,
             tr("filtro", "filter", "filtro"),
             tr("buscar", "search", "buscar"),
+            tr("música", "music", "música"),
+            super::super::music_pick::label(),
         );
         self.ui
             .text(&text, 156.0, 700.0, 15.0, hex("#a79fc4"), Align::Left, false);
+        let (bx, by, bw, bh) = (VW - 330.0, 680.0, 300.0, 28.0);
+        self.ui.rect(bx, by, bw, bh, Color::new(0.06, 0.04, 0.12, 0.88));
+        let tag = format!("{}: {}", tr("Música", "Music", "Música"), super::super::music_pick::label());
+        self.ui.text(&tag, bx + 12.0, by + 19.0, 15.0, hex("#ffcc33"), Align::Left, false);
+        if self.clicked_rect(bx, by, bw, bh) {
+            super::super::music_pick::cycle(1);
+        }
         if n == 1 {
             let msg = tr(
                 "Nenhum cenário encontrado",

@@ -14,8 +14,8 @@ pub fn menu_title() -> &'static str {
 
 pub fn menu_description() -> &'static str {
     tr(
-        "Fases de pancadaria: ondas de capangas e um chefe por fase",
-        "Brawler stages: waves of thugs and a boss at the end of each",
+        "Pancadaria: ondas de capangas e um chefe por fase",
+        "Brawler stages: thug waves and a boss per stage",
     )
 }
 

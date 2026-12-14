@@ -85,7 +85,7 @@ pub(super) const ES_PHRASES: &[(&str, &str)] = &[
     ("Update failed", "Falló la actualización"),
     ("Update applied — restarting…", "Actualización aplicada — reiniciando…"),
     ("Story", "Historia"),
-    ("Brawler stages: waves of thugs and a boss at the end of each", "Fases de pelea callejera: oleadas de matones y un jefe al final de cada una"),
+    ("Brawler stages: thug waves and a boss per stage", "Oleadas de matones y un jefe en cada fase"),
     ("BACK ALLEYS", "CALLEJONES"),
     ("SUBWAY", "METRO"),
     ("BAMBOO GROVE", "BAMBUZAL"),

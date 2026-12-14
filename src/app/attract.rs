@@ -125,12 +125,13 @@ impl App {
         }
         let ui = &self.ui;
         let blink = 0.55 + 0.45 * (ui.t * 3.0).sin().abs();
+        let top = banner_top(matches!(self.screen, Screen::Vs { .. }));
         ui.quad(
             [
-                vec2(VW * 0.5 - 170.0, 104.0),
-                vec2(VW * 0.5 + 182.0, 104.0),
-                vec2(VW * 0.5 + 170.0, 142.0),
-                vec2(VW * 0.5 - 182.0, 142.0),
+                vec2(VW * 0.5 - 170.0, top),
+                vec2(VW * 0.5 + 182.0, top),
+                vec2(VW * 0.5 + 170.0, top + 38.0),
+                vec2(VW * 0.5 - 182.0, top + 38.0),
             ],
             Color::new(0.02, 0.02, 0.06, 0.78),
         );
@@ -142,13 +143,17 @@ impl App {
         ui.text(
             label,
             VW * 0.5,
-            131.0,
+            top + 27.0,
             20.0,
             alpha(crate::tweaks::accent(1.0), blink),
             Align::Center,
             true,
         );
     }
+}
+
+fn banner_top(on_vs: bool) -> f32 {
+    if on_vs { VH - 44.0 } else { 104.0 }
 }
 
 #[cfg(test)]
@@ -166,6 +171,12 @@ mod tests {
             idle_expired(IDLE_SECONDS - 0.1, 0.2, true, IDLE_SECONDS),
             (0.0, false)
         );
+    }
+
+    #[test]
+    fn vs_banner_sits_in_the_free_bottom_strip() {
+        assert!(banner_top(true) > 672.0 && banner_top(true) + 38.0 <= VH);
+        assert!(banner_top(false) > 90.0);
     }
 
     #[test]

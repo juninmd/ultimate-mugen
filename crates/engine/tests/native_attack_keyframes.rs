@@ -67,7 +67,7 @@ fn every_native_attack_has_three_distinct_rendered_images() {
             }
         }
     }
-    assert_eq!(attacks, 861, "native attack inventory changed");
+    assert_eq!(attacks, 907, "native attack inventory changed");
     assert!(
         failures.is_empty(),
         "attacks with fewer than 3 rendered images: {failures:#?}"
@@ -111,7 +111,7 @@ fn every_native_transformation_resolves_at_least_three_distinct_powerup_images()
         }
         characters += 1;
     }
-    assert_eq!(characters, 21, "native character inventory changed");
+    assert_eq!(characters, 22, "native character inventory changed");
     assert!(failures.is_empty(), "transformation keyframe failures: {failures:#?}");
 }
 
@@ -147,7 +147,7 @@ fn every_native_animation_family_avoids_idle_fallbacks() {
         }
         characters += 1;
     }
-    assert_eq!(characters, 21, "native character inventory changed");
+    assert_eq!(characters, 22, "native character inventory changed");
     assert!(failures.is_empty(), "native animation sprite gaps: {failures:#?}");
 }
 

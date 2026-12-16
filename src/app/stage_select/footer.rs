@@ -16,13 +16,13 @@ impl App {
             .trim_stage_previews(|i| keep.binary_search(&i).is_ok());
     }
 
-    pub(super) fn stage_footer(&self, pos: usize, n: usize) {
+    pub(super) fn stage_footer(&self, view: &[usize], pos: usize) {
+        let n = view.len();
         let tr = crate::i18n::tr3;
         let text = format!(
-            "{} {}/{} · [Tab] {} · [/] {} · [M] {}: {} · PgUp/PgDn · Home/End",
+            "{} {} · [Tab] {} · [/] {} · [M] {}: {} · PgUp/PgDn · Home/End",
             tr("Cenário", "Stage", "Escenario"),
-            pos + 1,
-            n,
+            super::carousel::counter_label(view, pos),
             tr("filtro", "filter", "filtro"),
             tr("buscar", "search", "buscar"),
             tr("música", "music", "música"),

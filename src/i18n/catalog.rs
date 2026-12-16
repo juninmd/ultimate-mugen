@@ -28,6 +28,8 @@ catalog! {
     "desc.tower" => "6-floor daily tower with rotating modifiers", "Torre diária de 6 andares com modificadores rotativos";
     "mode.tower" => "DAILY TOWER", "TORRE DIÁRIA";
     "menu.tournament" => "Tournament", "Torneio";
+    "menu.online" => "Online", "Online";
+    "desc.online" => "Create a room, send the link and fight a friend browser to browser", "Crie uma sala, mande o link e lute com um amigo de navegador para navegador";
     "desc.tournament" => "8-fighter knockout bracket: win three rounds for the cup", "Chave eliminatória de 8 lutadores: vença três rodadas pela taça";
     "mode.tournament" => "TOURNAMENT", "TORNEIO";
 

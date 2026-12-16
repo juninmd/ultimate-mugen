@@ -4,6 +4,17 @@
 
 > O netplay usa rollback (GGRS): cada jogador roda a luta localmente, prevê o controle do adversário e corrige quando o controle real chega. Replays guardam só os controles de cada frame.
 
+## Jogar online no navegador (salas)
+
+Menu **Online** → **Criar sala** mostra um código de seis letras e o botão **Compartilhar link** (`?sala=CODIGO`). O amigo abre o link (ou **Entrar com código**), cada um escolhe o lutador e aperta **Pronto**; o anfitrião sorteia o cenário e a luta começa nos dois navegadores. Depois da luta os dois voltam para a sala para a revanche.
+
+- Servidor de salas: `server/signaling/` (Worker da Cloudflare com um Durable Object por sala). Só junta os dois navegadores e repassa oferta, resposta e candidatos ICE do WebRTC; o tráfego da luta vai direto entre os jogadores.
+- Ponte no navegador: `web/online.js` (`window.ume_online`). Canal `game` sem ordem e sem retransmissão para o GGRS, canal `lobby` confiável para a escolha de lutadores.
+- Socket do GGRS: `src/web_online.rs` (`RtcSocket`).
+- Só lutadores e cenários embutidos aparecem, para os dois carregarem o mesmo conteúdo. Não há TURN: dois jogadores atrás de NAT simétrico não conectam.
+
+Publicar o servidor uma vez: `cd server/signaling && npx wrangler deploy` (plano gratuito), depois criar a variável do repositório `UME_SIGNAL_URL` com `wss://<host do worker>`. Sem ela a opção **Online** avisa que o servidor de salas não está configurado. Teste local: `npx wrangler dev --var "ALLOWED_ORIGINS:http://127.0.0.1:*"` e `node scripts/web/online-smoke.js web/dist ws://127.0.0.1:8787`.
+
 ## Formato binário (`ume_netplay::Replay`)
 
 Uma trilha pura de entradas gravadas:

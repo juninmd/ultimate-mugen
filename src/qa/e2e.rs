@@ -27,6 +27,7 @@ mod web {
             Screen::EpilogueStudio { .. } => "epilogue_studio",
             Screen::Mugen { .. } => "mugen",
             Screen::Market => "market",
+            Screen::Online { .. } => "online",
             Screen::Replays { .. } => "replays",
             Screen::PlayerCard { .. } => "player_card",
             Screen::Settings { .. } => "settings",
@@ -193,11 +194,12 @@ mod web {
             app.reg.chars.iter().rev().take(3).map(|c| format!("\"{}\"", c.id.replace('"', ""))).collect::<Vec<_>>().join(",")
         );
         let import = format!("{{\"busy\":{},\"queued\":{}}}", crate::webimport::busy(), crate::webimport::queued_imports());
+        let net = app.session.as_ref().and_then(|s| s.net.as_ref().map(|n| (n, s.rec.len()))).map_or_else(|| "null".into(), |(n, ticks)| format!("{{\"side\":{},\"ticks\":{ticks},\"rollbacks\":{},\"desyncs\":{},\"lost\":{}}}", n.local, n.rollbacks, n.desyncs, n.lost.is_some()));
         let wasm_mb = core::arch::wasm32::memory_size(0) * 65536 / (1024 * 1024);
         let st = ume_shell::quad::stats();
         let gpu = format!("{{\"v\":{},\"dc\":{},\"up\":{},\"kb\":{},\"rf\":{:.3},\"if\":{:.3},\"resets\":{},\"tresets\":{}}}", st.vertices, st.draw_calls, st.uploads, st.upload_kb, st.rgba_fill, st.index_fill, st.rgba_resets, st.transient_resets);
         let json = format!(
-            "{{\"gpu\":{gpu},\"menu_cur\":{},\"screen\":\"{}\",\"epilogue\":{epilogue},\"arcade\":{arcade},\"story_mode\":{},\"over\":{},\"paused\":{},\"clock\":{},\"roster\":{roster},\"import\":{import},\"wasm_mb\":{wasm_mb},\"story\":{},\"objects\":{},\"fighters\":[{}]}}",
+            "{{\"gpu\":{gpu},\"menu_cur\":{},\"screen\":\"{}\",\"epilogue\":{epilogue},\"arcade\":{arcade},\"story_mode\":{},\"over\":{},\"paused\":{},\"clock\":{},\"roster\":{roster},\"net\":{net},\"import\":{import},\"wasm_mb\":{wasm_mb},\"story\":{},\"objects\":{},\"fighters\":[{}]}}",
             match &app.screen { Screen::Menu { cur } => *cur as i64, _ => -1 },
             screen_name(&app.screen),
             app.mode == Mode::Story,

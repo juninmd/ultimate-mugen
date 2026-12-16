@@ -45,23 +45,20 @@ impl App {
             self.msg = format!("Netplay: stage not found ({:?})", a.stage);
             return;
         };
-        let link = match crate::netlink::NetLink::connect(a) {
-            Ok(l) => l,
-            Err(e) => {
-                self.msg = format!("Netplay: {e}");
-                return;
-            }
-        };
-        self.mode = if a.spectate {
-            Mode::Watch
-        } else {
-            Mode::Versus
-        };
+        match crate::netlink::NetLink::connect(a) {
+            Ok(link) => self.begin_net_fight((c1, c2, stage), link).await,
+            Err(e) => self.msg = format!("Netplay: {e}"),
+        }
+    }
+
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    pub(super) async fn begin_net_fight(&mut self, sel: (usize, usize, usize), link: crate::netlink::NetLink) {
+        self.mode = if link.spectate { Mode::Watch } else { Mode::Versus };
         self.team = None;
         self.arcade = None;
         self.replaying = None;
         self.desync_reported = false;
-        self.sel = (c1, c2, stage);
+        self.sel = sel;
         let saved = self.settings;
         self.settings = Settings {
             round_time: 0,
@@ -81,7 +78,7 @@ impl App {
         }
     }
 
-    #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     pub(super) fn net_overlay(&self, n: &crate::netlink::NetLink) {
         use crate::netlink::NetStatus;
         let (text, color) = match n.status() {

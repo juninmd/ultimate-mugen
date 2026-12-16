@@ -53,19 +53,19 @@ pub struct Session {
     /// initial RNG seed of the match (stored in replays so a recorded fight rebuilds identically)
     pub seed: u32,
     tag_last: [Option<usize>; 2], tension_tick: u32, learner: dummy_learn::PlayerModel,
-    #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     pub net: Option<crate::netlink::NetLink>,
 }
 
 
 impl Session {
     /// Netplay settings a replay stores; the browser and mobile builds never open a socket.
-    #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     pub fn netplay_config(&self) -> Option<crate::replays::NetplayConfig> {
         self.net.as_ref().map(|n| n.config.clone())
     }
 
-    #[cfg(any(target_arch = "wasm32", target_os = "android", target_os = "ios"))]
+    #[cfg(any(target_os = "android", target_os = "ios"))]
     pub fn netplay_config(&self) -> Option<crate::replays::NetplayConfig> {
         None
     }
@@ -175,7 +175,7 @@ impl Session {
             speed: 1.0,
             seed,
             tag_last: [None; 2], tension_tick: 0, learner: Default::default(),
-            #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+            #[cfg(not(any(target_os = "android", target_os = "ios")))]
             net: None,
         }
     }
@@ -210,7 +210,7 @@ impl Session {
     }
 
     pub fn step(&mut self, c: &mut Controls, audio: &mut Audio) {
-        #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
         if self.net.is_some() {
             self.net_step(c, audio);
             return;
@@ -310,7 +310,7 @@ impl Session {
         self.drain_events(c, audio);
     }
 
-    #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     fn net_step(&mut self, c: &mut Controls, audio: &mut Audio) {
         let Some(mut link) = self.net.take() else {
             return;

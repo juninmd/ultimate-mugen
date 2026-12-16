@@ -19,6 +19,8 @@ pub(super) const ES: &[(&str, &str)] = &[
     ("desc.tower", "Torre diaria de 6 pisos con modificadores rotativos"),
     ("mode.tower", "TORRE DIARIA"),
     ("menu.tournament", "Torneo"),
+    ("menu.online", "En línea"),
+    ("desc.online", "Crea una sala, envía el enlace y pelea con un amigo de navegador a navegador"),
     ("desc.tournament", "Llave eliminatoria de 8 luchadores: gana tres rondas por la copa"),
     ("mode.tournament", "TORNEO"),
     ("menu.power_arena", "Arena del Poder"),

@@ -163,6 +163,7 @@ impl App {
                     self.go(Screen::Replays { cur: 0 })
                 }
                 9 => self.open_player_card(),
+                13 => self.open_online(),
                 _ => self.quit = true,
             }
         }

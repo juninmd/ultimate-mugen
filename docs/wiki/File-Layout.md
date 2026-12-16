@@ -69,6 +69,7 @@ crates/native/src/
 | `fight_screen.rs` | The fight frame and team rotation |
 | `results_screen.rs` | Results screen |
 | `netplay_session.rs` | Netplay start, overlay and replay capture |
+| `online_lobby.rs`, `online_pick.rs`, `online_match.rs`, `online_note.rs` | Browser online rooms: room screens, fighter pick, lobby notes, netplay start |
 | `fighter_draw.rs` | Fighter preview drawing shared by menus |
 | `pause/`, `arcade/`, `story/`, `cutscene/` | Features that already had a folder |
 

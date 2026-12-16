@@ -25,6 +25,7 @@ A guide for players and creators who want to customize the engine: install, conf
 | [Lua scripts](Lua-Scripts.md) | Creators | What Lua in M.U.G.E.N packs does and the Lua-free alternatives |
 | [Route files](Route-Files.md) | Creators | Arcade routes and unlock rules in TOML |
 | [Make a character (quick start)](Make-a-Character.md) | Creators | A working fighter in ten lines, inherited from another one |
+| [Fighter forge](Fighter-Forge.md) | Creators | A new fighter from scratch: one spec to shot list, art checks and the full UMF |
 | [Creating a UMF character](UMF-Character.md) | Creators | Full reference: every field of a fighter in a single JSON |
 | [Passives](Passives.md) | Creators | Rage, ability stacks and regeneration, data-driven |
 | [Unleashed Potential](Unleashed-Potential.md) | Players | Generic transformation for imported characters: Potential, then Fury |

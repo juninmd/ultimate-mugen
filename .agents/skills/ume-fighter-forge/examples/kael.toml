@@ -1,0 +1,98 @@
+id = "kael"
+name = "Kael Ardent"
+series = "Ultimate MUGEN Originals"
+author = "Ultimate MUGEN"
+color = "#e0562b"
+archetype = "balanced"
+element = "fire"
+description = "A street brawler who turned a forge accident into a fighting style of sparks and embers."
+intro = "Stand back. This gets hot."
+taunt = "Is that all the heat you have?"
+winQuote = "Steel is born in fire. So am I."
+
+[colors]
+skin = "#c98d64"
+hair = "#2a1a14"
+top = "#e0562b"
+trim = "#7a2414"
+pants = "#2b2d36"
+
+[[palettes]]
+top = "#2b7de0"
+trim = "#143c7a"
+
+[[palettes]]
+top = "#e8e2d2"
+trim = "#8a8170"
+pants = "#e8e2d2"
+
+[awakeningPalette]
+hair = "#ffb347"
+
+[profile]
+country = "br"
+alignment = "hero"
+tags = ["balanced", "rushdown"]
+element = "fire"
+weakness = "water"
+nationality = { en = "Brazilian", pt = "Brasileiro", es = "Brasileño" }
+origin = { en = "São Paulo, Brazil", pt = "São Paulo, Brasil", es = "São Paulo, Brasil" }
+title = { en = "Spark of the Forge", pt = "Faísca da Forja", es = "Chispa de la Forja" }
+fightingStyle = { en = "Forge Brawling", pt = "Briga da Forja", es = "Pelea de la Forja" }
+bio = { en = "A blacksmith's apprentice who survived a furnace blast. Now he channels the embers into his fists.", pt = "Aprendiz de ferreiro que sobreviveu a uma explosão na fornalha. Agora canaliza as brasas nos punhos.", es = "Aprendiz de herrero que sobrevivió a una explosión del horno. Ahora canaliza las brasas en sus puños." }
+
+[[special]]
+id = "flare_shot"
+name = "Flare Shot"
+type = "projectile"
+element = "fire"
+
+[[special]]
+id = "rising_flame"
+name = "Rising Flame"
+type = "rising"
+motion = "dp"
+button = "y"
+element = "fire"
+
+[[special]]
+id = "ember_rush"
+name = "Ember Rush"
+type = "rush"
+motion = "qcb"
+button = "x"
+element = "fire"
+
+[[special]]
+id = "blink_strike"
+name = "Blink Strike"
+type = "teleport"
+motion = "qcb"
+button = "a"
+
+[[special]]
+id = "forge_counter"
+name = "Forge Counter"
+type = "counter"
+motion = "qcb"
+button = "b"
+element = "fire"
+
+[[super]]
+id = "blaze_barrage"
+name = "Blaze Barrage"
+type = "rush"
+element = "fire"
+
+[[super]]
+id = "inferno_beam"
+name = "Inferno Beam"
+type = "beam"
+button = "y"
+element = "fire"
+
+[ultimate]
+id = "ult_phoenix"
+name = "Phoenix Forge"
+type = "rush"
+element = "fire"

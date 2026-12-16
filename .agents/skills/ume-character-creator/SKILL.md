@@ -10,6 +10,8 @@ description: >-
 
 # Manual de Criação de Personagens UME: UMF 2.0 & Recursos Core Avançados
 
+> Para um lutador novo do zero (spec, lista de poses, arte PNG, JSON e testes), comece pela skill `ume-fighter-forge`; este manual é a referência de campos.
+
 O formato **UMF** (*Ultimate Mugen Format*) é o padrão moderno de personagens do motor **Ultimate MUGEN (UME)**. Diferente do ecossistema clássico M.U.G.E.N (que exige 6 ou mais arquivos legados como `.def`, `.sff`, `.air`, `.cmd`, `.cns` e `.snd`), o padrão UME consolida toda a identidade visual, física, lógica de combate, inteligência artificial e habilidades especiais em um **único manifesto JSON declarativo** localizado em `assets/chars/<id>.json`.
 
 ---

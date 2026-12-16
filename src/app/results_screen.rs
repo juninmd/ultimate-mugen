@@ -154,6 +154,7 @@ impl App {
         }
         let mut ok = self.c.pressed(nav::OK | nav::START);
         let (picked, clicked) = self.results_buttons(&items, cur);
+        self.results_share_chip();
         cur = picked;
         ok = ok || clicked;
         self.screen = Screen::Results { winner, cur };

@@ -50,7 +50,7 @@ impl App {
             })
             .collect();
     }
-    fn fight_label(&self, r: &Replay) -> String {
+    pub(super) fn fight_label(&self, r: &Replay) -> String {
         let name = |i: usize| {
             self.reg
                 .chars
@@ -185,17 +185,7 @@ impl App {
             return;
         };
         match self.replay_from_stored(&entry.replay) {
-            Ok(r) => {
-                self.mode = r.mode;
-                self.sel = r.sel;
-                self.team = r.team.clone();
-                self.pal = r.pal;
-                self.team_pal = r.team_pal.clone();
-                self.arcade = None;
-                self.replaying = Some(r);
-                self.audio.stop_music();
-                self.screen = Screen::Vs { t: 0.0, step: 0 };
-            }
+            Ok(r) => self.start_stored_replay(r),
             Err(e) => self.msg = e,
         }
     }

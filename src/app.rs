@@ -75,7 +75,7 @@ mod title_screen; mod title_epic;
 use select_category::CATEGORY_COUNT;
 #[cfg(target_arch = "wasm32")]
 mod web_import;
-mod mugen_roster; mod mugen_roster_nav; mod mugen_sheet; mod mugen_sheet_moves; mod controls_screen; mod holo_loading; mod market_holo; mod boot_holo;
+mod mugen_roster; mod mugen_roster_nav; mod mugen_sheet; mod mugen_sheet_compat; mod mugen_sheet_moves; mod controls_screen; mod holo_loading; mod market_holo; mod boot_holo;
 mod empty_art; mod menu_bgm; mod music_pick;
 pub(crate) use keyedit::KeyEdit;
 

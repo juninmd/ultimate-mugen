@@ -31,6 +31,7 @@ impl App {
         let failed = self.reg.chars[i].errs_has(1);
         self.sheet_identity(i, ui.cur, list.len());
         self.sheet_facts(i, def.as_deref());
+        self.sheet_compat(i, def.as_deref());
         self.sheet_moves(def.as_deref(), failed, &mut ui);
         self.sheet_footer();
         mugen_roster::set(ui);

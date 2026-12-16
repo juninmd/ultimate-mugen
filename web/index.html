@@ -7,6 +7,15 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Ultimate MUGEN</title>
+  <meta name="description" content="Open-source 2D fighting game engine. Play in the browser, import M.U.G.E.N fighters and watch shared replays." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ultimate MUGEN" />
+  <meta property="og:title" content="Ultimate MUGEN" />
+  <meta property="og:description" content="Open-source 2D fighting game in your browser. Open the link to watch the fight." />
+  <meta property="og:image" content="https://juninmd.github.io/ultimate-mugen/assets/ui/arcade-menu.png" />
+  <meta property="og:image:width" content="960" />
+  <meta property="og:image:height" content="540" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="preload" href="ultimate-mugen_bg.wasm?v=__BUILD__" as="fetch" type="application/wasm" crossorigin />
@@ -123,6 +132,14 @@ if (ume && !fatal.classList.contains('on')) {
     msg.textContent = tx.lost; boot.classList.remove('done'); document.body.appendChild(boot); setTimeout(() => location.reload(), 800);
   });
 }
+  </script>
+  <script>
+    window.ume_share_replay = (link) => {
+      const url = `${location.origin}${location.pathname}#r=${link}`;
+      const copy = () => navigator.clipboard ? navigator.clipboard.writeText(url).catch(() => window.prompt('', url)) : window.prompt('', url);
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title: 'Ultimate MUGEN replay', url }).catch((e) => { if (e && e.name !== 'AbortError') copy(); });
+      else copy();
+    };
   </script>
   <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');</script>
 </body>

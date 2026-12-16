@@ -41,7 +41,7 @@ mod vfx_camera_tests;
 mod toolkit; use toolkit::{glow, holo, menu_art, poly, spring, title_crt, ui, ui_adapted, ui_adapted_panels, ui_back, ui_progress, ui_tokens};
 mod input; use input::{controls, gamepad, import_button, keybinds};
 mod sound; use sound::{audio, sound_mix};
-mod data; use data::{char_tuning, player_card, profile, profile_tags, registry, replays, settings, settings_labels, storage, tweaks};
+mod data; use data::{char_tuning, player_card, profile, profile_tags, registry, replay_link, replays, settings, settings_labels, storage, tweaks};
 mod qa; use qa::{e2e, moves_tour, mugen_tour, perf_tour, pixel_tour, shots, smoke, stage_tour};
 use crate::gfx::*;
 type WindowConf = ume_shell::Config;
@@ -219,6 +219,8 @@ async fn game() {
     let mut app = app::App::new(has("--touch") || touch_dev, (shots.is_none() || has("--shots-audio")) && !has("--mute") && !smoke::requested()).await;
     #[cfg(target_arch = "wasm32")]
     app.apply_deep_link();
+    #[cfg(target_arch = "wasm32")]
+    app.apply_replay_link();
     #[cfg(target_arch = "wasm32")]
     crate::web_sprites::prefetch_menu(app.reg.chars.iter().filter(|entry| !entry.mugen).map(crate::web_sprites::pack_name).collect());
     if let Some(dir) = shots { shots::run(&mut app, &dir).await; return; }

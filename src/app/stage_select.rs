@@ -60,7 +60,7 @@ impl App {
         self.stage_hero(view[pos], &mut requested);
         self.stage_epic_header();
         self.stage_header();
-        self.stage_counter(pos, n);
+        self.stage_counter(&view, pos);
         if !typing && is_key_pressed(KeyCode::M) {
             super::music_pick::cycle(1);
             self.audio.sfx("select");
@@ -75,7 +75,7 @@ impl App {
         }
         self.stage_row = pos / PAGE;
         self.trim_far_previews(&view);
-        self.stage_footer(pos, n);
+        self.stage_footer(&view, pos);
         cur = view[pos];
         if ok && n > 1 {
             let pool: Vec<usize> = if view.len() > 1 {

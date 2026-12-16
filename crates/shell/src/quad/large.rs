@@ -9,7 +9,7 @@ thread_local! {
 /// `overflow` is set when the shared atlas has no room for the texture this frame, so any size qualifies.
 pub fn try_draw(f: &mut Frame, t: &Texture2D, x: f32, y: f32, c: Color, p: &DrawTextureParams, overflow: bool) -> bool {
     let inner = &t.0;
-    if (!overflow && inner.w * inner.h < LARGE_PIXELS) || p.rotation != 0.0 || p.pal_fx.is_some() { return false; }
+    if (!overflow && !p.linear && inner.w * inner.h < LARGE_PIXELS) || p.rotation != 0.0 || p.pal_fx.is_some() { return false; }
     let Some(id) = slot_of(f, inner) else { return false };
     let (w, h) = (inner.w as f32, inner.h as f32);
     let src = p.source.unwrap_or(Rect::new(0.0, 0.0, w, h));
@@ -27,7 +27,7 @@ pub fn try_draw(f: &mut Frame, t: &Texture2D, x: f32, y: f32, c: Color, p: &Draw
         v([x, y + size.y], [u0, v1]),
     ];
     let blend = f.canvas.blend;
-    f.canvas.batch.bind = id;
+    f.canvas.batch.bind = if p.linear { id | ume_render::large::LINEAR_BIND } else { id };
     f.canvas.batch.push_quad_verts(&verts, blend);
     f.canvas.batch.bind = 0;
     true

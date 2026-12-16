@@ -52,12 +52,10 @@ impl App {
     pub(super) fn stage_image(
         &mut self,
         image: &Arc<ImageData>,
-        x: f32,
-        y: f32,
-        w: f32,
-        h: f32,
+        (x, y, w, h): (f32, f32, f32, f32),
         zoom: f32,
         tint: Color,
+        linear: bool,
     ) {
         let (iw, ih) = (image.w as f32, image.h as f32);
         let (sw, sh) = if iw / ih > w / h {
@@ -75,6 +73,7 @@ impl App {
             DrawTextureParams {
                 dest_size: Some(vec2(w * self.ui.s, h * self.ui.s)),
                 source: Some(Rect::new((iw - sw) * 0.5, (ih - sh) * 0.5, sw, sh)),
+                linear,
                 ..Default::default()
             },
         );
@@ -88,7 +87,7 @@ impl App {
             .gradient_v(0.0, VH * 0.5, VW, VH * 0.5, rgb(b), rgb(c));
         if let Some(image) = self.stage_preview_gated(i, requested, true) {
             let zoom = 1.06 + 0.03 * (self.ui.t * 0.25).sin();
-            self.stage_image(&image, 0.0, 0.0, VW, VH, zoom, WHITE);
+            self.stage_image(&image, (0.0, 0.0, VW, VH), zoom, WHITE, true);
         }
         let shade = |a: f32| Color::new(0.0, 0.0, 0.02, a);
         let ui = &self.ui;
@@ -136,7 +135,7 @@ impl App {
         }
     }
 
-    pub(super) fn stage_counter(&self, pos: usize, n: usize) {
+    pub(super) fn stage_counter(&self, view: &[usize], pos: usize) {
         let accent = crate::tweaks::accent(1.0);
         self.ui.text(
             crate::i18n::tr3("CENÁRIO", "STAGE", "ESCENARIO"),
@@ -147,7 +146,7 @@ impl App {
             Align::Right,
             false,
         );
-        let count = format!("{:02} / {:02}", pos + 1, n);
+        let count = counter_label(view, pos);
         self.ui.text_bold(
             &count,
             VW - 44.0,
@@ -190,5 +189,39 @@ impl App {
             self.stage_card_draw(view[k], x, y, w, h, focus, rested, requested);
         }
         clicked
+    }
+}
+
+pub(super) fn counter_label(view: &[usize], pos: usize) -> String {
+    let total = view.iter().filter(|&&i| i != 0).count();
+    match view.get(pos) {
+        Some(&i) if i != 0 => {
+            let at = view[..=pos].iter().filter(|&&i| i != 0).count();
+            format!("{at:02} / {total:02}")
+        }
+        _ => format!("?? / {total:02}"),
+    }
+}
+
+#[cfg(test)]
+mod counter_tests {
+    use super::counter_label;
+
+    #[test]
+    fn random_card_is_not_counted_as_a_stage() {
+        let view = [0, 3, 7, 9];
+        assert_eq!(counter_label(&view, 1), "01 / 03");
+        assert_eq!(counter_label(&view, 3), "03 / 03");
+    }
+
+    #[test]
+    fn random_card_shows_unknown_position() {
+        assert_eq!(counter_label(&[0, 3], 0), "?? / 01");
+    }
+
+    #[test]
+    fn filtered_view_without_random_counts_every_entry() {
+        assert_eq!(counter_label(&[4, 5], 1), "02 / 02");
+        assert_eq!(counter_label(&[], 0), "?? / 00");
     }
 }

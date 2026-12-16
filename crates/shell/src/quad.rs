@@ -246,7 +246,7 @@ impl Texture2D {
 }
 
 #[derive(Clone, Debug, Default)]
-pub struct DrawTextureParams { pub dest_size: Option<Vec2>, pub source: Option<Rect>, pub rotation: f32, pub flip_x: bool, pub flip_y: bool, pub pivot: Option<Vec2>, pub pal_fx: Option<ume_render::PalFx> }
+pub struct DrawTextureParams { pub dest_size: Option<Vec2>, pub source: Option<Rect>, pub rotation: f32, pub flip_x: bool, pub flip_y: bool, pub pivot: Option<Vec2>, pub pal_fx: Option<ume_render::PalFx>, pub linear: bool }
 
 pub fn draw_texture(t: &Texture2D, x: f32, y: f32, c: Color) { draw_texture_ex(t, x, y, c, DrawTextureParams::default()) }
 

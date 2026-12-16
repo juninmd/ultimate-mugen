@@ -52,12 +52,10 @@ impl App {
     pub(super) fn stage_image(
         &mut self,
         image: &Arc<ImageData>,
-        x: f32,
-        y: f32,
-        w: f32,
-        h: f32,
+        (x, y, w, h): (f32, f32, f32, f32),
         zoom: f32,
         tint: Color,
+        linear: bool,
     ) {
         let (iw, ih) = (image.w as f32, image.h as f32);
         let (sw, sh) = if iw / ih > w / h {
@@ -75,6 +73,7 @@ impl App {
             DrawTextureParams {
                 dest_size: Some(vec2(w * self.ui.s, h * self.ui.s)),
                 source: Some(Rect::new((iw - sw) * 0.5, (ih - sh) * 0.5, sw, sh)),
+                linear,
                 ..Default::default()
             },
         );
@@ -88,7 +87,7 @@ impl App {
             .gradient_v(0.0, VH * 0.5, VW, VH * 0.5, rgb(b), rgb(c));
         if let Some(image) = self.stage_preview_gated(i, requested, true) {
             let zoom = 1.06 + 0.03 * (self.ui.t * 0.25).sin();
-            self.stage_image(&image, 0.0, 0.0, VW, VH, zoom, WHITE);
+            self.stage_image(&image, (0.0, 0.0, VW, VH), zoom, WHITE, true);
         }
         let shade = |a: f32| Color::new(0.0, 0.0, 0.02, a);
         let ui = &self.ui;

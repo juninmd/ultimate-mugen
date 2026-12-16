@@ -29,7 +29,7 @@ impl App {
             } else {
                 1.0
             };
-            self.stage_image(&image, x, y, w, h, zoom, tint);
+            self.stage_image(&image, (x, y, w, h), zoom, tint, false);
         } else if !focus {
             self.ui.rect(x, y, w, h, Color::new(0.0, 0.0, 0.0, 0.38));
         }

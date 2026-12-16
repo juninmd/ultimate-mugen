@@ -1,5 +1,7 @@
 use std::collections::HashMap;
 
+pub const LINEAR_BIND: u32 = 1 << 31;
+
 pub struct Large {
     layout: wgpu::BindGroupLayout,
     globals: wgpu::Buffer,
@@ -60,8 +62,9 @@ impl Large {
         );
     }
 
-    pub fn group(&self, id: u32, linear: bool) -> Option<&wgpu::BindGroup> {
-        self.slots.get(&id).map(|s| &s.groups[linear as usize])
+    pub fn group(&self, bind: u32, linear: bool) -> Option<&wgpu::BindGroup> {
+        let smooth = linear || bind & LINEAR_BIND != 0;
+        self.slots.get(&(bind & !LINEAR_BIND)).map(|s| &s.groups[smooth as usize])
     }
 
     pub fn free(&mut self, id: u32) {

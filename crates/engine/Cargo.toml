@@ -6,7 +6,7 @@ autotests = false
 
 [dependencies]
 ume-formats = { path = "../formats" }
-tiny-skia = "0.11"
+tiny-skia = "0.12"
 serde = { version = "1", features = ["derive"] }
 
 [dev-dependencies]

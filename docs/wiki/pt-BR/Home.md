@@ -23,6 +23,7 @@ Guia para jogadores e criadores que querem customizar a engine: instalar, config
 | [Scripts Lua](Scripts-Lua.md) | Criadores | Para que serve Lua em pacotes M.U.G.E.N e as alternativas sem Lua |
 | [Arquivos de rota](Arquivos-de-Rota.md) | Criadores | Rotas de arcade e regras de desbloqueio em TOML |
 | [Criar um personagem (guia rápido)](Criar-um-Personagem.md) | Criadores | Um lutador funcionando em dez linhas, herdado de outro |
+| [Forja de lutador](Forja-de-Lutador.md) | Criadores | Um lutador novo do zero: um spec vira lista de poses, checagem de arte e o UMF completo |
 | [Criar personagem UMF](Personagem-UMF.md) | Criadores | Referência completa: todos os campos de um lutador em um único JSON |
 | [Passivos](Passivos.md) | Criadores | Fúria, acúmulos de habilidade e regeneração por dados |
 | [Potencial Liberado](Potencial-Liberado.md) | Jogadores | Transformação genérica para personagens importados: Potencial, depois Fúria |

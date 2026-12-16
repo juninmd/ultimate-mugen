@@ -22,7 +22,22 @@ ultimate-mugen --netplay 2 --peer <friend-ip>:7000 --chars kfm,kfm --stage dojo
 | `--stage id` | stage id or name |
 | `--delay n` | input delay in frames (default 2) |
 
-The bottom of the screen shows the connection state and ping. Pause is disabled online. Browser and mobile netplay arrive with the WebRTC transport after the wgpu/winit migration.
+The bottom of the screen shows the connection state and ping. Pause is disabled online.
+
+## Playing online in the browser (rooms)
+
+Menu **Online** → **Create room** shows a six-letter code and a **Share link** button (`?sala=CODE`). The friend opens the link (or **Join with code**), both pick a fighter and press **Ready**; the host draws a random stage and both fights start. After the fight both players return to the room for a rematch.
+
+| Piece | Where | What it does |
+|---|---|---|
+| Room server | `server/signaling/` (Cloudflare Worker + one Durable Object per room) | Pairs two browsers and relays the WebRTC offer, answer and ICE candidates. Never sees game traffic. Two seats per room, 96 messages of up to 16 KiB per socket, rooms close after 10 minutes, only origins in `ALLOWED_ORIGINS` |
+| Browser glue | `web/online.js` (`window.ume_online`) | Opens the room socket, builds the `RTCPeerConnection` (STUN only) with an unordered, no-retransmit `game` channel and a reliable `lobby` channel |
+| GGRS socket | `src/web_online.rs` (`RtcSocket`) | `NonBlockingSocket` over the `game` channel, bincode-encoded GGRS messages (64 KiB decode limit) |
+| Lobby | `src/app/online_lobby.rs`, `online_pick.rs`, `online_match.rs`, `online_note.rs` | Room screens, fighter pick, `pick`/`go` lobby notes, start through the same `begin_net_fight` as desktop netplay |
+
+Only built-in fighters and stages are offered, so both browsers load the same content. There is no TURN relay: two players behind strict (symmetric) NATs cannot connect and see "no network path to the opponent".
+
+Deploy the room server once: `cd server/signaling && npx wrangler deploy` (free Workers plan, SQLite-backed Durable Objects), then set the repository variable `UME_SIGNAL_URL` to `wss://<worker host>`; `scripts/build-web.sh` writes it into `index.html`. Without it the **Online** entry says the room server is not configured. Test locally with `npx wrangler dev --var "ALLOWED_ORIGINS:http://127.0.0.1:*"` and `node scripts/web/online-smoke.js web/dist ws://127.0.0.1:8787`; the smoke plays a full fight between two Chromium instances and fails on any desync.
 
 ## How rollback works here
 

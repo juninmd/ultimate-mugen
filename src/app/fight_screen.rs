@@ -54,7 +54,7 @@ impl App {
                 s.step_frame(&mut self.c, &mut self.audio);
             }
         }
-        #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
         if s.net.is_some() {
             s.paused = false;
         }
@@ -84,7 +84,7 @@ impl App {
         if self.story_is_playing() {
             self.story_hud();
         }
-        #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
         if let Some(n) = self.session.as_ref().and_then(|s| s.net.as_ref()) {
             self.net_overlay(n);
             if n.desyncs > 0 && !self.desync_reported {

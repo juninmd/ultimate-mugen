@@ -25,6 +25,7 @@ fn theme_for(screen: &Screen) -> Option<u32> {
         | Screen::EpilogueStudio { .. }
         | Screen::Mugen { .. }
         | Screen::Market
+        | Screen::Online { .. }
         | Screen::Tower { .. }
         | Screen::Tournament { .. }
         | Screen::Replays { .. }

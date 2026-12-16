@@ -6,11 +6,11 @@ const ignoredConsole = /favicon|sw\.js|GPU stall|GroupMarker|WebGL: INVALID_OPER
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const settingsText = s => Object.entries(s).map(([k, v]) => `${k}=${v}`).join('\n') + '\n';
 
-async function openMatch({ dir, query, settings, shotDir, label, videoDir }) {
+async function openMatch({ dir, query, settings, shotDir, label, videoDir, extraArgs = [] }) {
   const server = staticServer(path.resolve(dir), types);
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
   const url = `http://127.0.0.1:${server.address().port}/index.html?${query}`;
-  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', ...extraArgs] });
   const viewport = { width: 1280, height: 720 };
   const page = await browser.newPage({ viewport, ...(videoDir ? { recordVideo: { dir: videoDir, size: viewport } } : {}) });
   const problems = [], consoleTail = [];

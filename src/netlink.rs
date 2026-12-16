@@ -1,13 +1,21 @@
 use ggrs::{
-    DesyncDetection, GgrsError, GgrsEvent, P2PSession, PlayerType, SessionBuilder, SessionState,
-    SpectatorSession, UdpNonBlockingSocket,
+    DesyncDetection, GgrsError, GgrsEvent, NonBlockingSocket, P2PSession, PlayerType, SessionBuilder, SessionState,
+    SpectatorSession,
 };
+#[cfg(not(target_arch = "wasm32"))]
+use ggrs::UdpNonBlockingSocket;
+#[cfg(not(target_arch = "wasm32"))]
 use std::net::SocketAddr;
 use ume_engine::matchs::Match;
 use ume_netplay::{drive, Netplay};
 
-pub type Net = Netplay<SocketAddr>;
+#[cfg(not(target_arch = "wasm32"))]
+pub type Addr = SocketAddr;
+#[cfg(target_arch = "wasm32")]
+pub type Addr = crate::web_online::Peer;
+pub type Net = Netplay<Addr>;
 
+#[cfg(not(target_arch = "wasm32"))]
 #[derive(Clone, Debug, PartialEq)]
 pub struct NetArgs {
     pub side: usize,
@@ -20,6 +28,7 @@ pub struct NetArgs {
     pub spectate: bool,
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl NetArgs {
     pub fn parse(args: &[String]) -> Result<Option<NetArgs>, String> {
         let get = |k: &str| {
@@ -102,6 +111,7 @@ pub enum NetStatus {
 
 enum Link {
     Player(P2PSession<Net>),
+    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     Spectator(SpectatorSession<Net>),
 }
 
@@ -120,6 +130,26 @@ pub struct NetLink {
 pub const ROLLBACK_WINDOW: i32 = 12;
 
 impl NetLink {
+    fn new(link: Link, local: usize, config: crate::replays::NetplayConfig) -> NetLink {
+        let spectate = matches!(link, Link::Spectator(_));
+        NetLink { link, local, spectate, config, skip: 0, rollbacks: 0, desyncs: 0, desync_at: None, lost: None }
+    }
+
+    pub fn player(socket: impl NonBlockingSocket<Addr> + 'static, side: usize, peer: Addr, delay: usize, config: crate::replays::NetplayConfig) -> Result<NetLink, String> {
+        let session = SessionBuilder::<Net>::new()
+            .with_num_players(2)
+            .and_then(|b| b.add_player(PlayerType::Local, side))
+            .and_then(|b| b.add_player(PlayerType::Remote(peer), 1 - side))
+            .map_err(|e| e.to_string())?
+            .with_input_delay(delay)
+            .with_max_prediction_window(ROLLBACK_WINDOW as usize)
+            .with_desync_detection_mode(DesyncDetection::On { interval: 60 })
+            .start_p2p_session(socket)
+            .map_err(|e| e.to_string())?;
+        Ok(NetLink::new(Link::Player(session), side, config))
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn connect(a: &NetArgs) -> Result<NetLink, String> {
         let socket = UdpNonBlockingSocket::bind_to_port(a.port)
             .map_err(|e| format!("port {}: {e}", a.port))?;
@@ -138,40 +168,9 @@ impl NetLink {
                 .map_err(|e| e.to_string())?
                 .with_input_delay(a.delay)
                 .start_spectator_session(a.peer, socket);
-            return Ok(NetLink {
-                link: Link::Spectator(session),
-                local: 0,
-                spectate: true,
-                config,
-                skip: 0,
-                rollbacks: 0,
-                desyncs: 0,
-                desync_at: None,
-                lost: None,
-            });
+            return Ok(NetLink::new(Link::Spectator(session), 0, config));
         }
-        let remote = 1 - a.side;
-        let session = SessionBuilder::<Net>::new()
-            .with_num_players(2)
-            .and_then(|b| b.add_player(PlayerType::Local, a.side))
-            .and_then(|b| b.add_player(PlayerType::Remote(a.peer), remote))
-            .map_err(|e| e.to_string())?
-            .with_input_delay(a.delay)
-            .with_max_prediction_window(ROLLBACK_WINDOW as usize)
-            .with_desync_detection_mode(DesyncDetection::On { interval: 60 })
-            .start_p2p_session(socket)
-            .map_err(|e| e.to_string())?;
-        Ok(NetLink {
-            link: Link::Player(session),
-            local: a.side,
-            spectate: false,
-            config,
-            skip: 0,
-            rollbacks: 0,
-            desyncs: 0,
-            desync_at: None,
-            lost: None,
-        })
+        NetLink::player(socket, a.side, a.peer, a.delay, config)
     }
 
     fn state(&self) -> SessionState {

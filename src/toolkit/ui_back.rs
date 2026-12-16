@@ -30,6 +30,7 @@ pub fn has_chip(screen: &Screen) -> bool {
             | Screen::EpilogueStudio { .. }
             | Screen::Mugen { .. }
             | Screen::Market
+            | Screen::Online { .. }
             | Screen::Replays { .. }
             | Screen::PlayerCard { .. }
             | Screen::StoryCheckpoint { .. }

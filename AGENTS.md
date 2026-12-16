@@ -27,6 +27,7 @@ Look up a task in the context table, open only that path, and read the wiki page
 | i18n | `src/i18n.rs`, `src/i18n/`, `assets/i18n/` | EN/PT/ES catalogs |
 | QA tours | `src/qa/` (`shots`, `smoke`, `e2e`, `moves_tour`, `mugen_tour`, `perf_tour`, `pixel_tour`, `stage_tour`), `src/scan_report.rs` | Screenshot tours, in-engine smoke, web test hooks; `crate::shots` etc. re-exported in `main.rs` |
 | Web | `web/`, `scripts/build-web.sh`, `scripts/web/smoke-web.js` | wasm shell, JS glue |
+| Online rooms | `server/signaling/` (Cloudflare Worker), `web/online.js`, `src/web_online.rs`, `src/app/online_*.rs` | Room pairing, WebRTC transport for GGRS, lobby; see Netplay-and-Replays |
 | Docs | `docs/wiki/` (+ `pt-BR/`), `docs/schema/` | Wiki (mdBook, `scripts/wiki-book.mjs`), UMF schema |
 | Skills | `.agents/skills/` | Character/stage creators, MUGEN dissector. One copy only |
 

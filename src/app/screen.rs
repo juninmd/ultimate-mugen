@@ -60,6 +60,11 @@ pub enum Screen {
         page: usize,
     },
     Market,
+    Online {
+        pick: usize,
+        ready: bool,
+        row: usize,
+    },
     /// on-disk replay browser
     Replays {
         cur: usize,

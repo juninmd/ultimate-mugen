@@ -16,8 +16,10 @@ mod panic_report;
 #[cfg(not(target_arch = "wasm32"))]
 mod native_import;
 mod model3d;
-#[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 mod netlink;
+#[cfg(target_arch = "wasm32")]
+mod web_online;
 
 
 mod render;
@@ -221,6 +223,8 @@ async fn game() {
     app.apply_deep_link();
     #[cfg(target_arch = "wasm32")]
     app.apply_replay_link();
+    #[cfg(target_arch = "wasm32")]
+    app.apply_room_link();
     #[cfg(target_arch = "wasm32")]
     crate::web_sprites::prefetch_menu(app.reg.chars.iter().filter(|entry| !entry.mugen).map(crate::web_sprites::pack_name).collect());
     if let Some(dir) = shots { shots::run(&mut app, &dir).await; return; }

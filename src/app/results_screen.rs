@@ -172,6 +172,9 @@ impl App {
             } else {
                 0
             };
+            if self.online_after_fight(choice == 3) {
+                return;
+            }
             match choice {
                 0 => {
                     self.replaying = None;

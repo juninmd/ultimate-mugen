@@ -5,7 +5,6 @@ use crate::gfx::*;
 thread_local! {
     static TIMER_CREST: Option<Texture2D> = load_pixel_art(include_bytes!("../../../assets/ui/hud-timer-crest.png"));
     static ROUND_ORB: Option<Texture2D> = load_pixel_art(include_bytes!("../../../assets/ui/hud-round-orb.png"));
-    static BANNER_RIBBON: Option<Texture2D> = load_pixel_art(include_bytes!("../../../assets/ui/hud-banner-ribbon.png"));
 }
 
 fn load_pixel_art(data: &[u8]) -> Option<Texture2D> {
@@ -54,25 +53,6 @@ pub(super) fn draw_round_orb(c: Vec2, s: f32, won: bool) -> bool {
             DrawTextureParams {
                 source: Some(Rect::new(sx, 0.0, 32.0, 32.0)),
                 dest_size: Some(vec2(sz, sz)),
-                ..Default::default()
-            },
-        );
-        true
-    })
-}
-
-pub(super) fn draw_banner_ribbon(c: Vec2, w: f32, h: f32, alpha: f32) -> bool {
-    BANNER_RIBBON.with(|ribbon| {
-        let Some(tex) = ribbon else {
-            return false;
-        };
-        draw_texture_ex(
-            tex,
-            c.x - w * 0.5,
-            c.y - h * 0.5,
-            Color::new(1.0, 1.0, 1.0, alpha),
-            DrawTextureParams {
-                dest_size: Some(vec2(w, h)),
                 ..Default::default()
             },
         );

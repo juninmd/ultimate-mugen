@@ -8,7 +8,7 @@ use ume_engine::fighter::Fighter;
 use ume_engine::flags::{asf, gsf};
 use ume_engine::matchs::{Match, BASE_H, BASE_W};
 
-mod elements; mod advantage; mod advantage_draw; mod announce_text; mod art; mod badge_art; mod combo_tier; mod danger; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod taunts; mod timer_ring; mod training_panel; pub mod debug_panel; mod debug_tabs; mod debug_bars; use palette::{poly_pt, side_color, side_tint};
+mod elements; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod art; mod badge_art; mod combo_tier; mod danger; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod taunts; mod timer_ring; mod training_panel; pub mod debug_panel; mod debug_tabs; mod debug_bars; use palette::{poly_pt, side_color, side_tint};
 
 pub struct Hud {
     pub replay: bool,
@@ -781,80 +781,7 @@ impl Hud {
             }
         }
         if let Some(a) = m.announce.as_ref().filter(|_| !self.paused) {
-            let age = (a.total - a.time) as f32;
-            let sc = if age < 8.0 { 2.0 - age / 8.0 } else { 1.0 };
-            let al = (a.time as f32 / 12.0).min(1.0);
-            let label = announce_text::label(a);
-            let size = if label.len() > 10 { 20.0 } else { 30.0 } * sc;
-            let ko = a.kind == ume_engine::matchs::AnnounceKind::Ko;
-            let glow = if ko {
-                Color::new(1.0, 0.12, 0.25, 0.25 * al)
-            } else {
-                Color::new(1.0, 0.6, 0.0, 0.22 * al)
-            };
-            let cc = p(w / 2.0, BASE_H * 0.42);
-            for i in 0..7 {
-                let t = 1.0 - i as f32 / 7.0;
-                draw_circle(
-                    cc.x,
-                    cc.y,
-                    size * 1.9 * t * s,
-                    Color::new(glow.r, glow.g, glow.b, glow.a * 0.14),
-                );
-            }
-            // sweeping accent slashes behind the text
-            let sweep = (age / 14.0).min(1.0);
-            let hw = w * 0.5 * sweep;
-            let yy = BASE_H * 0.42;
-            let sl = if ko {
-                Color::new(0.9, 0.1, 0.2, 0.45 * al)
-            } else {
-                Color::new(1.0, 0.55, 0.1, 0.4 * al)
-            };
-            for (dy, th) in [(-size * 0.55, 1.6), (size * 0.62, 1.0)] {
-                let a0 = p(w / 2.0 - hw, yy + dy);
-                draw_rectangle(a0.x, a0.y, hw * 2.0 * s, th * s, sl);
-            }
-            if !art::draw_banner_ribbon(cc, (hw * 2.0 * s).min(w * 0.76 * s), size * 1.9 * s, 0.92 * al) {
-                let band = p(w / 2.0 - hw, yy - size * 0.5);
-                draw_rectangle(band.x, band.y, hw * 2.0 * s, size * 1.05 * s, Color::new(0.04, 0.0, 0.1, 0.2 * al));
-            }
-            let o = size * 0.08;
-            for (dx, dy) in [
-                (-o, 0.0),
-                (o, 0.0),
-                (0.0, -o),
-                (0.0, o),
-                (-o, -o),
-                (o, o),
-                (-o, o),
-                (o, -o),
-                (o, o * 2.0),
-            ] {
-                text(
-                    &label,
-                    w / 2.0 + dx,
-                    BASE_H * 0.42 + size * 0.35 + dy,
-                    size,
-                    Color::new(0.07, 0.02, 0.12, al),
-                    Align::Center,
-                    true,
-                );
-            }
-            let col = if ko {
-                Color::new(1.0, 0.25, 0.25, al)
-            } else {
-                Color::new(1.0, 0.82, 0.25, al)
-            };
-            text(
-                &label,
-                w / 2.0,
-                BASE_H * 0.42 + size * 0.35,
-                size,
-                col,
-                Align::Center,
-                true,
-            );
+            announce::draw(ui, &p, s, w, a);
         }
         // face-off at the start of the first round: speech bubbles (side 0 speaks first, side 1 answers)
         if m.round_state == 1 && m.round_no == 1 && m.intro_ticks > 0 && !m.training && !self.paused {

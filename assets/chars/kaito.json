@@ -643,7 +643,7 @@
         "jumpDown*1"
       ]
     },
-    "triadUlt": {"frames":["sup0*12","tk0*4","bar1*5","bar2*5","bar3*6","rise1*5","rise2*12","idle0*6"]},
+    "triadUlt": {"frames":["sup0*10","tk0*4","bar1*4","bar2*4","rise1*4",{"pose":"ult0","ticks":8,"hit":{"part":"handF","radius":18}},"ult0*10","idle0*6"]},
     "stringA": {"frames":["jab0*2",{"pose":"jab1","ticks":2,"hit":{"part":"handF","radius":10}},"str0*3","str0*2",{"pose":"str1","ticks":3,"hit":{"part":"handB","radius":12}},"str1*3","str0*6","idle0*3"]},
     "stringB": {"frames":["lk0*3",{"pose":"lk1","ticks":3,"hit":{"part":"footF","radius":12}},"hk0*4","hk0*3",{"pose":"hk1","ticks":4,"hit":{"part":"footF","radius":13}},"hk1*3","hk0*7","idle0*4"]},
     "stringC": {"frames":["hk0*4","hk0*3",{"pose":"hk1","ticks":4,"hit":{"part":"footF","radius":13}},"hk1*3","hk0*7","idle0*4"]},
@@ -653,7 +653,12 @@
     "chain_lkick3": {"frames":["hk0*2",{"pose":"hk1","ticks":3,"hit":{"part":"footF","radius":13}},"hk1*2","hk0*3","idle0*2"]},
     "chain_strong2": {"frames":["jab1*2",{"pose":"str1","ticks":3,"hit":{"part":"handB","radius":12}},"str0*3","idle0*2"]},
     "chain_cjab2": {"frames":["cjab0*1",{"pose":"cjab1","ticks":2,"hit":{"part":"handF","radius":9}},"cjab0*2","crouch*1"]},
-    "chain_ajab2": {"frames":["jumpTop*1",{"pose":"ajab","ticks":3,"hit":{"part":"handF","radius":10}},"akick*3","jumpTop*-1"]}
+    "chain_ajab2": {"frames":["jumpTop*1",{"pose":"ajab","ticks":3,"hit":{"part":"handF","radius":10}},"akick*3","jumpTop*-1"]},
+    "slide": {"frames":["crouch*3","slide0*3",{"pose":"slide0","ticks":6,"hit":{"part":"footF","radius":11}},"slide0*4","crouch*3"]},
+    "launcher": {"frames":["crouch*2","str0*3",{"pose":"launch0","ticks":5,"hit":{"part":"handF","radius":12}},"launch0*5","idle0*4"]},
+    "overhead": {"frames":["jumpStart*3","overhead0*3",{"pose":"overhead0","ticks":5,"hit":{"part":"handF","radius":12}},"overhead0*4","land*3"]},
+    "divekick": {"frames":["jumpTop*3",{"pose":"dive0","ticks":12,"hit":{"part":"footF","radius":12}},"dive0*4","jumpDown*-1"]},
+    "lunge": {"frames":["idle0*2","str0*3",{"pose":"lunge0","ticks":5,"hit":{"part":"handF","radius":12}},"lunge0*5","idle0*3"]}
   },
   "moves": [
     {
@@ -1014,7 +1019,7 @@
       "name": "Tempest Chop",
       "input": "x+b",
       "kind": "normal",
-      "anim": "hkick",
+      "anim": "overhead",
       "hits": [{"at":3,"damage":64.6,"level":"medium","knockback":[-3,-1],"guard":"high","hitstun":20}],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
@@ -1024,7 +1029,7 @@
       "input": "y",
       "kind": "normal",
       "when": "crouch",
-      "anim": "strong",
+      "anim": "launcher",
       "hits": [{"at":3,"damage":58,"level":"heavy","launch":true,"hitstun":22,"knockback":[-1,-6]}],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
@@ -1033,7 +1038,7 @@
       "name": "Thunder Drop",
       "input": "y",
       "kind": "normal",
-      "anim": "akick",
+      "anim": "divekick",
       "when": "air",
       "hits": [{"at":2,"damage":61.6,"level":"heavy","guard":"high","groundBounce":true,"launch":true,"knockback":[-1,4]}],
       "moves": [{"at":1,"vel":[1.8,2.5]}],
@@ -1044,7 +1049,7 @@
       "name": "Storm Slide",
       "input": "F+a",
       "kind": "normal",
-      "anim": "sweep",
+      "anim": "slide",
       "when": "stand",
       "hits": [{"at":2,"damage":54.4,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-5]}],
       "moves": [{"at":1,"vel":[3,0]},{"at":3,"vel":[1.2,0]}],
@@ -1080,7 +1085,7 @@
       "name": "Lunge Strike",
       "input": "F+y",
       "kind": "normal",
-      "anim": "strong",
+      "anim": "lunge",
       "moves": [{"at":1,"vel":[5.5,0]},{"at":3,"vel":[1.5,0]}],
       "hits": [{"at":3,"damage":75.9,"level":"heavy","hitstun":22,"knockback":[-3,-1]}],
       "sounds": [{"at":1,"snd":[200,0]}],
@@ -1093,7 +1098,7 @@
       "input": "F+b",
       "kind": "normal",
       "when": "air",
-      "anim": "akick",
+      "anim": "divekick",
       "moves": [{"at":1,"vel":[4.5,2.2]}],
       "hits": [{"at":2,"damage":61.6,"level":"medium","guard":"high"}],
       "sounds": [{"at":1,"snd":[200,0]}]

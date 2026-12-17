@@ -779,7 +779,9 @@
     "chain_lkick3": {"frames":["hk0*2",{"pose":"hk1","ticks":3,"hit":{"part":"footF","radius":9}},"hk1*2","hk0*3","idle0*2"]},
     "chain_strong2": {"frames":["jab1*2",{"pose":"str1","ticks":3,"hit":{"part":"handB","radius":8}},"str0*3","idle0*2"]},
     "chain_cjab2": {"frames":["cjab0*1",{"pose":"cjab1","ticks":2,"hit":{"part":"handF","radius":7}},"cjab0*2","crouch*1"]},
-    "chain_ajab2": {"frames":["jumpTop*1",{"pose":"ajab","ticks":3,"hit":{"part":"handF","radius":7}},"akick*3","jumpTop*-1"]}
+    "chain_ajab2": {"frames":["jumpTop*1",{"pose":"ajab","ticks":3,"hit":{"part":"handF","radius":7}},"akick*3","jumpTop*-1"]},
+    "slide": {"frames":["crouch*3","slide0*3",{"pose":"slide0","ticks":6,"hit":{"part":"footF","radius":11}},"slide0*4","crouch*3"]},
+    "overhead": {"frames":["jumpStart*3","overhead0*3",{"pose":"overhead0","ticks":5,"hit":{"part":"weapon","radius":12}},"overhead0*4","land*3"]}
   },
   "moves": [
     {
@@ -1141,7 +1143,7 @@
       "input": "F+a",
       "kind": "normal",
       "when": "stand",
-      "anim": "sweep",
+      "anim": "slide",
       "hits": [{"at":2,"damage":54,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-5]}],
       "moves": [{"at":1,"vel":[3,0]},{"at":3,"vel":[1.2,0]}],
       "sounds": [{"at":1,"snd":[200,5]}]
@@ -1175,7 +1177,7 @@
       "flash": {"at":2,"time":4,"color":[190,90,255]},
       "shake": {"at":3,"time":8,"ampl":4,"freq":65}
     },
-    {"id":"overhead","name":"Veil Chop","input":"x+b","kind":"normal","anim":"hkick","hits":[{"at":3,"damage":55.1,"level":"medium","guard":"high","hitstun":20}],"sounds":[{"at":1,"snd":[200,1]}]},
+    {"id":"overhead","name":"Veil Chop","input":"x+b","kind":"normal","anim":"overhead","hits":[{"at":3,"damage":55.1,"level":"medium","guard":"high","hitstun":20}],"sounds":[{"at":1,"snd":[200,1]}]},
     {
       "id": "launcher",
       "name": "Crescent Launcher",

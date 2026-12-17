@@ -921,17 +921,7 @@
         "jumpDown*1"
       ]
     },
-    "eclipseCleaveUlt": {
-      "frames": [
-        "mr0*8",
-        {"pose":"mr1","ticks":4,"hit":{"part":"weapon","radius":12}},
-        {"pose":"mr2","ticks":4,"hit":{"part":"weapon","radius":12}},
-        {"pose":"mr1","ticks":4,"hit":{"part":"weapon","radius":12}},
-        {"pose":"mr2","ticks":4,"hit":{"part":"weapon","radius":12}},
-        {"pose":"mr2","ticks":6,"hit":{"part":"weapon","radius":12}},
-        "idle0*8"
-      ]
-    },
+    "eclipseCleaveUlt": {"frames":["sp0*10","mr0*4","mr1*4","sp1*4",{"pose":"ult0","ticks":8,"hit":{"part":"weapon","radius":18}},"ult0*10","idle0*6"]},
     "stringA": {
       "frames": [
         "str0*8",
@@ -969,7 +959,11 @@
     "chain_lkick3": {"frames":["hk0*2",{"pose":"hk1","ticks":3,"hit":{"part":"weapon","radius":16}},"hk1*2","hk0*3","idle0*2"]},
     "chain_strong2": {"frames":["jab1*2",{"pose":"str1","ticks":3,"hit":{"part":"weapon","radius":22}},"str0*3","idle0*2"]},
     "chain_cjab2": {"frames":["cjab0*1",{"pose":"cjab1","ticks":2,"hit":{"part":"weapon","radius":11}},"cjab0*2","crouch*1"]},
-    "chain_ajab2": {"frames":["jumpTop*1",{"pose":"ajab","ticks":3,"hit":{"part":"weapon","radius":12}},"akick*3","jumpTop*-1"]}
+    "chain_ajab2": {"frames":["jumpTop*1",{"pose":"ajab","ticks":3,"hit":{"part":"weapon","radius":12}},"akick*3","jumpTop*-1"]},
+    "slide": {"frames":["crouch*3","slide0*3",{"pose":"slide0","ticks":6,"hit":{"part":"weapon","radius":12}},"slide0*4","crouch*3"]},
+    "launcher": {"frames":["crouch*2","str0*3",{"pose":"launch0","ticks":5,"hit":{"part":"weapon","radius":13}},"launch0*5","idle0*4"]},
+    "overhead": {"frames":["jumpStart*3","overhead0*4",{"pose":"overhead0","ticks":5,"hit":{"part":"weapon","radius":13}},"overhead0*4","land*3"]},
+    "divekick": {"frames":["jumpTop*3",{"pose":"dive0","ticks":12,"hit":{"part":"weapon","radius":12}},"dive0*4","jumpDown*-1"]}
   },
   "moves": [
     {
@@ -1236,7 +1230,7 @@
       "name": "Moonfall Plunge",
       "input": "x+b",
       "kind": "normal",
-      "anim": "hkick",
+      "anim": "overhead",
       "hits": [{"at":3,"damage":81.7,"level":"medium","launch":true,"knockback":[-2,-6],"guard":"high","hitstun":20}],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
@@ -1246,7 +1240,7 @@
       "input": "y",
       "kind": "normal",
       "when": "crouch",
-      "anim": "strong",
+      "anim": "launcher",
       "hits": [{"at":3,"damage":58,"level":"heavy","launch":true,"knockback":[-1,-6],"hitstun":22}],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
@@ -1255,7 +1249,7 @@
       "name": "Lunar Plunge",
       "input": "y",
       "kind": "normal",
-      "anim": "akick",
+      "anim": "divekick",
       "when": "air",
       "hits": [{"at":2,"damage":63.8,"level":"heavy","guard":"high","groundBounce":true,"launch":true,"knockback":[-1,4]}],
       "moves": [{"at":1,"vel":[1.8,2.5]}],
@@ -1266,7 +1260,7 @@
       "name": "Moon Slide",
       "input": "F+a",
       "kind": "normal",
-      "anim": "sweep",
+      "anim": "slide",
       "when": "stand",
       "hits": [{"at":2,"damage":59.5,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-5]}],
       "moves": [{"at":1,"vel":[3,0]},{"at":3,"vel":[1.2,0]}],

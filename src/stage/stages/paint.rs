@@ -106,6 +106,7 @@ pub(super) fn radial(cx: f32, cy: f32, r: f32, stops: &[(f32, &str, f32)]) -> Pa
     let mut p = Paint::default();
     p.shader = RadialGradient::new(
         Point::from_xy(cx, cy),
+        0.0,
         Point::from_xy(cx, cy),
         r,
         st,

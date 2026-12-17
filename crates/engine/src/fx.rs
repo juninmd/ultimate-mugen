@@ -35,6 +35,7 @@ fn spark(size: f32, t: f32, core: Color, mid: Color, outer: Color, scale: f32) -
     c1.apply_opacity(fade * 0.8);
     if let Some(sh) = RadialGradient::new(
         Point::from_xy(0.0, 0.0),
+        0.0,
         Point::from_xy(0.0, 0.0),
         rad,
         vec![
@@ -124,6 +125,7 @@ fn super_flash(size: f32, t: f32) -> Pixmap {
     let a = 1.0 - t * 0.6;
     if let Some(sh) = RadialGradient::new(
         Point::from_xy(0.0, 0.0),
+        0.0,
         Point::from_xy(0.0, 0.0),
         r * (0.3 + t * 0.7),
         vec![

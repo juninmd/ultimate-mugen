@@ -434,7 +434,7 @@ impl Ctx {
                     shader: Shader::SolidColor(c),
                     blend_mode: blend,
                     anti_alias: true,
-                    force_hq_pipeline: false,
+                    ..Paint::default()
                 });
             }
             Fill::Rad(x, y, r0, r1, s) => {
@@ -448,7 +448,7 @@ impl Ctx {
                     }
                 }
                 let c = Point::from_xy(*x as f32, *y as f32);
-                RadialGradient::new(c, c, *r1 as f32, stops(&st), SpreadMode::Pad, ts)?
+                RadialGradient::new(c, 0.0, c, *r1 as f32, stops(&st), SpreadMode::Pad, ts)?
             }
         };
         if self.st.alpha < 1.0 {
@@ -458,7 +458,7 @@ impl Ctx {
             shader,
             blend_mode: blend,
             anti_alias: true,
-            force_hq_pipeline: false,
+            ..Paint::default()
         })
     }
     fn stroke_style(&self) -> Stroke {

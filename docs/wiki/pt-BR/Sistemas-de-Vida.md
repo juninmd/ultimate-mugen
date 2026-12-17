@@ -31,7 +31,7 @@ Todo lutador carrega três sistemas de vida do Ikemen GO ao lado de `Life`. Eles
 
 ## Estados comuns
 
-O `common1.cns` traz os estados 5300 (tontura, animação 5300 depois 5000) e 5400 (quebra de defesa, animação 5400, depois 150, depois 5000). O personagem pode sobrescrever qualquer um no próprio CNS. Sem nenhum dos dois estados, o sistema correspondente só acompanha os números.
+O `common1.cns` traz os estados 5300 (tontura, animação 5300 depois 5000) e 5400 (quebra de defesa, animação 5400, depois 150, depois 5000). O personagem pode sobrescrever qualquer um no próprio CNS. Sem nenhum dos dois estados, o sistema correspondente só acompanha os números. Entrar num estado do próprio lutador sempre restaura os sprites dele, mesmo quando a sobrescrita omite `anim`, então um `ChangeAnim2` anterior do oponente nunca passa para a tontura. O início do round devolve cada lutador à posição e direção de spawn, na própria animação parada (estado 0, animação 0), e zera as variáveis abaixo de `IntPersistIndex`/`FloatPersistIndex` (padrões 60 e 40).
 
 ## Padrões do HitDef
 

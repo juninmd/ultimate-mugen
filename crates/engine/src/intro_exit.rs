@@ -30,7 +30,8 @@ impl Match {
             let f = &self.fighters[i];
             let forced = self.intro_skipped && !f.ctrl && f.alive && f.state_no < 5000;
             let intro_leftover = forced || f.def.states.contains_key(&190) && std::sync::Arc::ptr_eq(&f.st_def, &f.def) && !f.ctrl && f.alive && f.move_type == 'I' && (0..5000).contains(&f.state_no);
-            if !f.is_helper && ((190..=199).contains(&f.state_no) || intro_leftover) {
+            let round_start_leftover = f.state_no == 5900 && f.alive;
+            if !f.is_helper && ((190..=199).contains(&f.state_no) || intro_leftover || round_start_leftover) {
                 let def = self.fighters[i].def.clone();
                 self.change_state(i, 0, def);
                 self.fighters[i].ctrl = true;

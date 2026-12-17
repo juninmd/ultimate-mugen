@@ -31,7 +31,7 @@ Every fighter carries three Ikemen GO life systems next to `Life`. They are alwa
 
 ## Common states
 
-`common1.cns` ships states 5300 (dizzy, animation 5300 then 5000) and 5400 (guard break, animation 5400 then 150 then 5000). A character may override either state in its own CNS. When neither state exists the matching system only tracks the numbers.
+`common1.cns` ships states 5300 (dizzy, animation 5300 then 5000) and 5400 (guard break, animation 5400 then 150 then 5000). A character may override either state in its own CNS. When neither state exists the matching system only tracks the numbers. Entering a state owned by the fighter always restores its own sprites, even when the override omits `anim`, so a previous `ChangeAnim2` from an opponent never carries into stun. Round start puts every fighter back at its spawn position and facing, in its own idle animation (state 0, animation 0), and resets variables below `IntPersistIndex`/`FloatPersistIndex` (defaults 60 and 40).
 
 ## HitDef defaults
 

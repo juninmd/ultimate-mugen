@@ -921,12 +921,16 @@ type = S
 
 [State 5900, vars]
 type = VarRangeSet
-trigger1 = RoundsExisted = 0
+trigger1 = RoundState = 0 && const(data.intpersistindex) > 0
+first = 0
+last = const(data.intpersistindex) - 1
 value = 0
 
 [State 5900, fvars]
 type = VarRangeSet
-trigger1 = RoundsExisted = 0
+trigger1 = RoundState = 0 && const(data.floatpersistindex) > 0
+first = 0
+last = const(data.floatpersistindex) - 1
 fvalue = 0
 
 [State 5900, go]

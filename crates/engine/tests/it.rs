@@ -118,6 +118,7 @@ mod rivals;
 mod roster;
 mod roster_mobility_data;
 mod round_ai_reset;
+mod round_reset_and_stun;
 mod round_spawn_reset;
 mod rush_cancel;
 mod rush_chase;

@@ -71,6 +71,7 @@ pub fn parse_constants(text: &str, into: &mut HashMap<String, f64>, provided: &m
             if count <= 1 {
                 let val = if count == 1 && parts[0].is_finite() { parts[0] } else { 0.0 };
                 into.insert(key.clone(), val);
+                if sec == "constants" && matches!(k.as_str(), "intpersistindex" | "floatpersistindex") { into.insert(format!("data.{key}"), val); }
                 if sec == "velocity" { into.insert(format!("{key}.x"), val); provided.insert(format!("{key}.x")); }
             } else {
                 for (i, p) in parts[..count].iter().enumerate() {

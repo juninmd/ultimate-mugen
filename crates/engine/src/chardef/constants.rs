@@ -10,6 +10,8 @@ pub fn default_constants() -> HashMap<String, f64> {
     s("data.defence", 100.0);
     s("data.fall.defence_up", 50.0);
     s("data.liedown.time", 60.0);
+    s("data.intpersistindex", 60.0);
+    s("data.floatpersistindex", 40.0);
     s("data.airjuggle", 15.0);
     s("data.sparkno", 2.0);
     s("data.guard.sparkno", 40.0);

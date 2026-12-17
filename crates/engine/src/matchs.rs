@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 pub const DEFAULT_SEED: u32 = 0x2545_f491;
 
-mod spawn; mod elixir; pub use elixir::{Elixir, ELIXIR_LIFE_FACTOR}; mod swarm; pub use swarm::{arena_tiles, Swarm, SWARM_MAX_TOTAL}; mod power_arena; pub use power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ARENA_PLATFORMS, ENGINE_STATE_ARENA_EXIT}; pub(crate) use power_arena::tile_local; mod air_dash; mod armor; mod award; mod bounds; mod clash; mod forms; mod guard; mod knockdown; pub use knockdown::{KnockdownRule, KnockdownScope, DEFAULT_KNOCKDOWN_PRESET, KNOCKDOWN_PRESETS}; mod minus4; mod priority; mod telemetry; pub use telemetry::ComboTelemetry; mod types; mod unleash; mod walk; mod round_camera; mod session; pub use session::Session;
+mod spawn; mod elixir; pub use elixir::{Elixir, ELIXIR_LIFE_FACTOR}; mod swarm; pub use swarm::{arena_tiles, Swarm, SWARM_MAX_TOTAL}; mod power_arena; pub use power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ARENA_PLATFORMS, ENGINE_STATE_ARENA_EXIT}; pub(crate) use power_arena::tile_local; mod air_dash; mod armor; mod award; mod bounds; mod clash; mod forms; mod guard; mod knockdown; pub use knockdown::{KnockdownRule, KnockdownScope, DEFAULT_KNOCKDOWN_PRESET, KNOCKDOWN_PRESETS}; mod minus4; mod priority; mod telemetry; pub use telemetry::ComboTelemetry; mod types; mod unleash; mod walk; mod round_camera; mod round_reset; mod session; pub use session::Session;
 pub use types::*;
 
 #[derive(Clone)]
@@ -241,7 +241,7 @@ impl Match {
             f.state_no = no;
             f.ikemen.dizzy = f.ikemen.dizzy && no == 5300;
             f.ikemen.guard_break = f.ikemen.guard_break && no == 5400;
-            if Arc::ptr_eq(&owner, &f.def) { f.state_giver = None; }
+            if Arc::ptr_eq(&owner, &f.def) || Arc::ptr_eq(&owner, &self.common) { f.state_giver = None; }
             f.st_def = owner.clone();
             f.state_time = 0;
             f.persist.clear();
@@ -263,7 +263,8 @@ impl Match {
             match kind("movetype") { Some(Some(c)) if c != 'U' => f.move_type = c, None => f.move_type = 'I', _ => {} }
             match kind("physics") { Some(Some(c)) if c != 'U' => f.physics = c, None => f.physics = 'N', _ => {} }
         }
-        if let Some(a) = ev(self, "anim", 0) { self.fighters[i].change_anim_own(a as i32, 1); }
+        let anim = ev(self, "anim", 0);
+        if let Some(a) = anim { self.fighters[i].change_anim_own(a as i32, 1); } else if self.fighters[i].state_giver.is_none() { self.fighters[i].ensure_own_anim(); }
         let vx = ev(self, "velset", 0); let vy = ev(self, "velset", 1);
         let ctrl = ev(self, "ctrl", 0); let pa = ev(self, "poweradd", 0); let sp = ev(self, "sprpriority", 0); let fp = ev(self, "facep2", 0);
         let hdp = ev(self, "hitdefpersist", 0).unwrap_or(0.0); let mhp = ev(self, "movehitpersist", 0).unwrap_or(0.0); let hcp = ev(self, "hitcountpersist", 0).unwrap_or(0.0);
@@ -514,28 +515,17 @@ impl Match {
         if let Some(bg) = self.bg.as_mut() { bg.reset(); }
         let mut slot = [0usize; 2];
         let team_n = [self.fighters.iter().filter(|f| !f.is_helper && f.side == 0).count(), self.fighters.iter().filter(|f| !f.is_helper && f.side != 0).count()]; let spawns = self.random_spawns(team_n);
+        let first = self.round_no == 1;
         for i in 0..self.fighters.len() {
             if self.fighters[i].is_helper { continue; }
-            {
-                let p1x = self.stage.p1x; let p2x = self.stage.p2x; let first = self.round_no == 1;
-                let f = &mut self.fighters[i];
-                let rn = slot[0] + slot[1]; let k = { let s = f.side.min(1); slot[s] += 1; (slot[s] - 1) as f32 };
-                f.destroyed = false;
-                let gap = if team_n[f.side.min(1)] <= 2 { 52.0 } else { 130.0 / (team_n[f.side.min(1)] - 1) as f32 };
-                f.pos = V2 { x: if f.side == 0 { p1x - gap * k } else { p2x + gap * k }, y: 0.0 };
-                f.vel = V2::default();
-                f.ground_level = 0.0;
-                f.facing = if f.side == 0 { 1.0 } else { -1.0 }; if let Some(&(x, face)) = spawns.as_ref().map(|v| &v[rn]) { f.pos.x = x; f.facing = face; }
-                f.life = f.life_max; f.alive = true;
-                f.revert_form(); f.reset_passive_for_round(); f.reset_potential();
-                if first { f.power = 0.0; }
-                f.hit_pause = 0; f.hit_shake = 0; f.targets.clear(); f.bind = None; f.hitdef_active = false; f.ctrl = false; f.pos_freeze = false; f.asserts = 0;
-                f.st_def = f.def.clone(); f.ghv = GetHitVars::default(); f.sysvars = [0; 5]; f.sysfvars = [0.0; 5];
-            }
-            crate::ikemen::life::reset_for_round(self, i);
-            let d = self.fighters[i].def.clone();
-            self.change_state(i, 5900, d);
-            self.fighters[i].ctrl = false;
+            let (p1x, p2x) = (self.stage.p1x, self.stage.p2x);
+            let side = self.fighters[i].side;
+            let rn = slot[0] + slot[1]; let k = { let s = side.min(1); slot[s] += 1; (slot[s] - 1) as f32 };
+            let gap = if team_n[side.min(1)] <= 2 { 52.0 } else { 130.0 / (team_n[side.min(1)] - 1) as f32 };
+            let mut pos = V2 { x: if side == 0 { p1x - gap * k } else { p2x + gap * k }, y: 0.0 };
+            let mut facing = if side == 0 { 1.0 } else { -1.0 };
+            if let Some(&(x, face)) = spawns.as_ref().map(|v| &v[rn]) { pos.x = x; facing = face; }
+            self.reset_fighter_for_round(i, pos, facing, first);
         }
         if self.team_tag { self.reset_tag_round(); }
         self.frame_round_opening();

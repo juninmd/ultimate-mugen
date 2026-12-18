@@ -123,9 +123,9 @@ impl BossProgression {
         let toast = if first {
             Some(BossToast {
                 title: crate::i18n::tr3(
-                    "★ BYAKUREN SAKURABA DESBLOQUEADO! ★",
-                    "★ BYAKUREN SAKURABA UNLOCKED! ★",
-                    "★ ¡BYAKUREN SAKURABA DESBLOQUEADO! ★",
+                    "★ KUCHIKI BYAKUYA DESBLOQUEADO! ★",
+                    "★ KUCHIKI BYAKUYA UNLOCKED! ★",
+                    "★ ¡KUCHIKI BYAKUYA DESBLOQUEADO! ★",
                 ).to_string(),
                 subtitle: crate::i18n::tr3(
                     "Recompensa por zerar o Modo História!",

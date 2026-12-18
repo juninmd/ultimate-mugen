@@ -45,6 +45,7 @@ Quick lookups (full table in Agent-Reference): trigger `crates/engine/src/trigge
 - Every UI string needs `en`, `pt`, `es` (`tr3(pt, en, es)`).
 - Never write that the engine will "beat" or "surpass" Ikemen GO; only credit it (and Elecbyte) as inspiration. Never bypass logins or Cloudflare challenges.
 - Never run `cargo fmt --all` (master is not rustfmt-clean); format only new files with `rustfmt --edition 2021 <file>`.
+- Only run `cargo` or build commands (`cargo check`, `cargo test`, `cargo build`, `scripts/build-web.sh`) when preparing to open a PR, not during intermediate edits; iterate with fast JSON/schema/lint checks first and run compilation and tests once before opening the PR.
 - Cloud build deps: `libudev-dev libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev pkg-config`.
 
 ## CI and release

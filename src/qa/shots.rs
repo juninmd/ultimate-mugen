@@ -557,7 +557,6 @@ async fn story(app: &mut App, dir: &str) {
                 }
             );
             s.pilots[0] = Pilot::Cpu(Ai::new(6, 5));
-            drop(s);
         }
         let (mut seen, mut awakened, mut shot_super, mut shot_awake) =
             (std::collections::BTreeSet::new(), false, false, false);

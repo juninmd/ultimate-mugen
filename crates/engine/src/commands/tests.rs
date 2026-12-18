@@ -191,3 +191,11 @@ fn macro_fires_the_command_for_both_facings() {
 fn macro_is_empty_for_a_command_without_steps() {
     assert!(input_macro(&parse_command("e", "", 15, 1), 1.0).is_empty());
 }
+#[test]
+fn socd_resolves_opposite_directions_to_neutral() {
+    assert_eq!(rel_dirs(L | R, 1), 0);
+    assert_eq!(rel_dirs(U | D, 1), 0);
+    assert_eq!(rel_dirs(U | D | R, 1), 8);
+    assert!(match_command(&feed(&[0, U | D], 1), &parse_command("n", "N", 1, 1)));
+    assert!(match_command(&feed(&[0, L | R], 1), &parse_command("n", "N", 1, 1)));
+}

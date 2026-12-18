@@ -83,9 +83,9 @@ pub fn build(m: &Match, i: usize, sc: &Controller) -> HitDefData {
     let l = f.lscl;
     let num = |k: &str, d: f64, idx: usize| m.num(i, sc, k, d, idx) as f32;
     let has = |k: &str, idx: usize| sc.has(k, idx);
-    let raw = |k: &str| sc.raw(k).map(|s| s.trim().to_string());
+    let raw = |k: &str| sc.raw(k).map(str::trim);
     let attr = raw("attr")
-        .unwrap_or("S,NA".into())
+        .unwrap_or("S,NA")
         .to_ascii_uppercase()
         .replace(char::is_whitespace, "");
     let mut parts = attr.split(',');
@@ -96,13 +96,13 @@ pub fn build(m: &Match, i: usize, sc: &Controller) -> HitDefData {
         num("pausetime", 0.0, 0) as i32,
         num("pausetime", 0.0, 1) as i32,
     );
-    let at = raw("animtype").and_then(|s| animtype(&s)).unwrap_or(0);
-    let gt = raw("ground.type").and_then(|s| groundtype(&s)).unwrap_or(1);
-    let spark = |r: Option<String>, d: i32| -> (i32, bool) {
+    let at = raw("animtype").and_then(animtype).unwrap_or(0);
+    let gt = raw("ground.type").and_then(groundtype).unwrap_or(1);
+    let spark = |r: Option<&str>, d: i32| -> (i32, bool) {
         match r {
             None => (d, false),
             Some(s) => {
-                let (value, own) = crate::value_ref::eval(m, i, &s, false);
+                let (value, own) = crate::value_ref::eval(m, i, s, false);
                 (value as i32, own)
             }
         }
@@ -166,24 +166,22 @@ pub fn build(m: &Match, i: usize, sc: &Controller) -> HitDefData {
     let guard_slide_time = if has("guard.slidetime", 0) { num("guard.slidetime", 0.0, 0) as i32 } else { guard_hit_time };
     let guard_ctrl_time = if has("guard.ctrltime", 0) { num("guard.ctrltime", 0.0, 0) as i32 } else { guard_slide_time };
     let hyper = attr_kind.iter().any(|k| k.starts_with('H'));
-    let life_mul = |name: &str| {
-        f.def.c(
-            &format!("{}.{name}", if hyper { "super" } else { "default" }),
-            0.0,
-        ) as f32
+    let life_mul = |name: (&str, &str)| {
+        f.def.c(if hyper { name.1 } else { name.0 }, 0.0) as f32
     };
+    let is_throw = attr_kind.iter().any(|k| k.ends_with('T'));
     HitDefData {
-        attr_state: attr_state.clone(),
-        attr_kind: attr_kind.clone(),
-        hitflag: raw("hitflag").unwrap_or("MAF".into()).to_ascii_uppercase(),
+        attr_state,
+        attr_kind,
+        hitflag: raw("hitflag").unwrap_or("MAF").to_ascii_uppercase(),
         guardflag: raw("guardflag").unwrap_or_default().to_ascii_uppercase(),
         animtype: at,
-        air_animtype: raw("air.animtype").and_then(|s| animtype(&s)).unwrap_or(at),
+        air_animtype: raw("air.animtype").and_then(animtype).unwrap_or(at),
         fall_animtype: raw("fall.animtype")
-            .and_then(|s| animtype(&s))
+            .and_then(animtype)
             .unwrap_or(if at >= 3 { at } else { 4 }),
         priority: (num("priority", 4.0, 0) as i32).clamp(1, 7),
-        priority_type: priority_type(raw("priority").as_deref()),
+        priority_type: priority_type(raw("priority")),
         damage,
         guard_damage: num("damage", 0.0, 1),
         pause_p1,
@@ -204,10 +202,10 @@ pub fn build(m: &Match, i: usize, sc: &Controller) -> HitDefData {
         guard_spark_own,
         spark_x: num("sparkxy", 0.0, 0) * l,
         spark_y: num("sparkxy", 0.0, 1) * l,
-        hit_sound: parse_sound_ref_expr(m, i, raw("hitsound").as_deref(), false).or(Some((5, 0, false))),
-        guard_sound: parse_sound_ref_expr(m, i, raw("guardsound").as_deref(), false).or(Some((6, 0, false))),
+        hit_sound: parse_sound_ref_expr(m, i, raw("hitsound"), false).or(Some((5, 0, false))),
+        guard_sound: parse_sound_ref_expr(m, i, raw("guardsound"), false).or(Some((6, 0, false))),
         ground_type: gt,
-        air_type: raw("air.type").and_then(|s| groundtype(&s)).unwrap_or(gt),
+        air_type: raw("air.type").and_then(groundtype).unwrap_or(gt),
         ground_slide_time: gst,
         guard_slide_time,
         ground_hit_time: ght,
@@ -297,15 +295,7 @@ pub fn build(m: &Match, i: usize, sc: &Controller) -> HitDefData {
             f.st_def.states.get(&f.state_no).and_then(|sd| sd.param("juggle")).and_then(|p| p.exprs.first()).map(|e| m.ev(i, e) as i32).unwrap_or(0)
         },
         no_chain_id: [0, 1].map(|k| Some(num("nochainid", -1.0, k) as i32).filter(|v| *v >= 0)),
-        hit_once: num(
-            "hitonce",
-            if attr_kind.iter().any(|k| k.ends_with('T')) {
-                1.0
-            } else {
-                0.0
-            },
-            0,
-        ) != 0.0,
+        hit_once: num("hitonce", if is_throw { 1.0 } else { 0.0 }, 0) != 0.0,
         snap: if has("snap", 0) {
             Some(V2 {
                 x: num("snap", 0.0, 0) * l,
@@ -356,19 +346,19 @@ pub fn build(m: &Match, i: usize, sc: &Controller) -> HitDefData {
         target_palfx,
         dizzy_points: num(
             "dizzypoints",
-            (life_mul("lifetodizzypointsmul") * damage) as f64,
+            (life_mul(("default.lifetodizzypointsmul", "super.lifetodizzypointsmul")) * damage) as f64,
             0,
         ),
         guard_points: num(
             "guardpoints",
-            (life_mul("lifetoguardpointsmul") * damage) as f64,
+            (life_mul(("default.lifetoguardpointsmul", "super.lifetoguardpointsmul")) * damage) as f64,
             0,
         ),
         red_life: [
-            num("redlife", (life_mul("lifetoredlifemul") * damage) as f64, 0),
+            num("redlife", (life_mul(("default.lifetoredlifemul", "super.lifetoredlifemul")) * damage) as f64, 0),
             num(
                 "redlife",
-                (life_mul("lifetoredlifemul") * num("damage", 0.0, 1)) as f64,
+                (life_mul(("default.lifetoredlifemul", "super.lifetoredlifemul")) * num("damage", 0.0, 1)) as f64,
                 1,
             ),
         ],

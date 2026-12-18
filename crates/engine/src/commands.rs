@@ -108,7 +108,7 @@ fn held(h: &InputHistory, t: i64, s: &CmdSymbol) -> bool {
     if bits & s.btns != s.btns {
         return false;
     }
-    if s.neutral && bits & 15 != 0 {
+    if s.neutral && rel_dirs(bits, h.face_at(t)) != 0 {
         return false;
     }
     if s.dir != 0 {

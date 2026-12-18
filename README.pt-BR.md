@@ -118,7 +118,7 @@ Teclado, vários controles e toque funcionam ao mesmo tempo. As listas de golpes
 | **Atalhos de golpe** (ligue no menu de pausa) | `1`, `2`, `3`, `4` | — | `L1`, `L2`, `R1`, `R2` | — |
 | **Transformação** | `T` | Numpad `0` | `L3` + `R3` / `SELECT` | — |
 | **Carregar ki** | `R` | Numpad `.` | `R3` (sozinho) | — |
-| **Pausa / Hitboxes** | `Esc` / `F2` | `Esc` / `F2` | `OPTIONS` / `START` | `❚❚` |
+| **Pausa / Hitboxes** | `Esc` / `Enter` / `F2` | `Esc` / `Enter` / `F2` | `OPTIONS` / `START` | `❚❚` |
 | **Tela cheia / FPS** | `F11` / `F3` | — | — | — |
 | **Trocar lutador (time paralelo)** | `Tab` | — | — | — |
 
@@ -130,9 +130,24 @@ DualShock 4 e DualSense usam relatórios HID nativos por USB e Bluetooth: vibra�
 
 ## Arquitetura
 
-A simulação determinística roda a 60 Hz e alimenta os replays e o rollback. O workspace Rust separa os parsers M.U.G.E.N (`crates/formats`), a simulação (`crates/engine`), o compilador UMF (`crates/native`), o renderizador wgpu (`crates/render`) e a camada de janela, áudio e entrada (`crates/shell`).
+A simulação determinística roda a 60 Hz e alimenta os replays e o rollback. O workspace Rust mantém cada responsabilidade em sua própria crate:
 
-O mesmo motor de combate executa lutadores M.U.G.E.N e UMF em uma única partida. O renderizador consulta a paleta na GPU para desenhar sprites indexados. [Arquitetura da engine](docs/wiki/pt-BR/Engine.md) · [Decisões de compatibilidade](docs/wiki/pt-BR/Decisoes-de-Compatibilidade.md)
+| Caminho | Responsabilidade |
+| --- | --- |
+| `crates/formats` | Parsers M.U.G.E.N (INI, SFF, AIR, SND, ACT, PCX, PNG, cenários) e o VFS |
+| `crates/engine` | Máquina de estados, triggers, controllers, HitDef, regras da luta e passivas |
+| `crates/native` | Compilador UMF JSON, kits, habilidades, elementos e efeitos |
+| `crates/content` | Elenco e cenários nativos embutidos ou relocados com `UME_CONTENT_ROOT` |
+| `crates/netplay` | Rollback GGRS, checksums de estado e formato de replay |
+| `crates/render` | Atlas de sprites/paletas em wgpu, PalFx e pós-processamento |
+| `crates/shell` | Janela, superfície, entrada, saída de áudio, controle de ritmo e API `quad` |
+| `crates/market` | Listagem do mercado GitHub, pacotes e limites de segurança |
+| `crates/charforge`, `crates/devtools`, `crates/model3d` | Forja de lutadores, CLI `ume-tools` e lutadores 3D |
+| `src/` | Telas do app, HUD, cenários, VFX, mixagem de áudio, configurações e registro |
+| `web/`, `server/signaling/` | Shell PWA, controle virtual, service worker e worker de sinalização WebRTC |
+| `tools/mugen2umf/` | Conversor M.U.G.E.N para UMF (CLI e servidor MCP) |
+
+O mesmo motor de combate executa lutadores M.U.G.E.N e UMF em uma única partida. O renderizador consulta a paleta na GPU para desenhar sprites indexados. [Arquitetura da engine](docs/wiki/pt-BR/Engine.md) · [Visão de arquitetura](docs/wiki/pt-BR/Arquitetura.md) · [Decisões de compatibilidade](docs/wiki/pt-BR/Decisoes-de-Compatibilidade.md)
 
 ## Desempenho
 
@@ -155,9 +170,11 @@ cargo test -p ume-engine --release --test it tick_alloc::
 Contribuições são bem-vindas. Antes de abrir um PR:
 
 ```bash
-cargo clippy --workspace --tests
-cargo test --workspace
-cargo check --target wasm32-unknown-unknown
+cargo check --workspace --locked
+cargo test --workspace --release
+node --test scripts/*.test.mjs scripts/web/*.test.mjs
+node scripts/file-size.mjs
+node scripts/crate-boundaries.mjs
 ```
 
 Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `perf:` …), pois eles geram os releases automáticos. Código, commits e docs são em inglês; o português fica em `*.pt-BR.md` e `docs/wiki/pt-BR/`.

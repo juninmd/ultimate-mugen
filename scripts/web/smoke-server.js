@@ -9,7 +9,7 @@ async function assetFile(root, requestUrl) {
   } catch (error) {
     return null;
   }
-  if (requestPath.includes('\\0')) return null;
+  if (requestPath.includes('\0')) return null;
   requestPath = requestPath.replace(/^[\\/]+/, '');
   requestPath = /[\\/]$/.test(requestPath) ? path.join(requestPath, 'index.html') : requestPath;
   const base = path.resolve(root);

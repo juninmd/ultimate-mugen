@@ -47,4 +47,4 @@ As chaves se escrevem `default.lifetoredlifemul` e `super.lifetoredlifemul` numa
 
 ## Triggers e controllers
 
-`RedLife`, `Dizzy`, `DizzyPoints`, `DizzyPointsMax`, `GuardBreak`, `GuardPoints`, `GuardPointsMax`, `GetHitVar(redlife)`, `GetHitVar(dizzypoints)` e `GetHitVar(guardpoints)` leem esses valores. `RedLifeSet`, `RedLifeAdd`, `DizzyPointsSet`, `DizzyPointsAdd`, `DizzySet`, `GuardPointsSet` e `GuardPointsAdd` os alteram (veja [Extensões do Ikemen](Ikemen-Extensions.md)).
+`RedLife`, `Dizzy`, `DizzyPoints`, `DizzyPointsMax`, `GuardBreak`, `GuardPoints`, `GuardPointsMax`, `GetHitVar(redlife)`, `GetHitVar(dizzypoints)` e `GetHitVar(guardpoints)` leem esses valores. `RedLifeSet`, `RedLifeAdd`, `DizzyPointsSet`, `DizzyPointsAdd`, `DizzySet`, `GuardPointsSet` e `GuardPointsAdd` os alteram (veja [Extensões do Ikemen](../Ikemen-Extensions.md)).

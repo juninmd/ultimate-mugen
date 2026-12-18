@@ -98,7 +98,8 @@ impl InputHistory {
 }
 
 pub fn rel_dirs(bits: u32, facing: i32) -> u32 {
-    let ud = bits & 3;
+    let ud = bits & (k::U | k::D);
+    let ud = if ud == (k::U | k::D) { 0 } else { ud };
     let lr = bits & (k::L | k::R);
     if lr == 0 || lr == (k::L | k::R) {
         return ud;

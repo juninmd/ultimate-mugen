@@ -801,7 +801,7 @@
       "kind": "normal",
       "anim": "strong",
       "hits": [{"at":3,"damage":50,"level":"heavy","pausetime":[10,10]}],
-      "cancels": ["hkick","sweep","volley","swallow","shadow","storm","spread","clone"],
+      "cancels": ["hkick","sweep","volley","swallow","shadow","storm","spread","clone","ex_swallow","veil","ult_judgement"],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
     {
@@ -822,7 +822,7 @@
       "anim": "hkick",
       "hits": [{"at":3,"damage":58,"level":"heavy","pausetime":[12,12]}],
       "sounds": [{"at":1,"snd":[200,1]}],
-      "cancels": ["volley","swallow","shadow","storm","spread","clone"]
+      "cancels": ["volley","swallow","shadow","storm","spread","clone","ex_swallow","veil","ult_judgement"]
     },
     {
       "id": "cjab",
@@ -833,7 +833,7 @@
       "when": "crouch",
       "hits": [{"at":2,"damage":19,"level":"light","pausetime":[6,6]}],
       "sounds": [{"at":1,"snd":[200,0]}],
-      "cancels": ["strong","lkick","clk","sweep","volley","swallow","shadow","spread"]
+      "cancels": ["strong","lkick","clk","sweep","volley","swallow","shadow","spread","ex_swallow","storm","veil","ult_judgement"]
     },
     {
       "id": "clk",
@@ -844,7 +844,7 @@
       "when": "crouch",
       "hits": [{"at":2,"damage":24,"level":"light","guard":"low","pausetime":[6,6]}],
       "sounds": [{"at":1,"snd":[200,0]}],
-      "cancels": ["strong","hkick","sweep","volley","swallow","shadow","spread"]
+      "cancels": ["strong","hkick","sweep","volley","swallow","shadow","spread","ex_swallow","storm","veil","ult_judgement"]
     },
     {
       "id": "sweep",
@@ -884,7 +884,7 @@
       "anim": "volley",
       "simple": "sp1",
       "projectile": {"at":2,"anim":"kunaiFx","hitAnim":"kunaiHit","speed":[9,0],"offset":[44,-70],"damage":62,"level":"light","element":"wind"},
-      "cancels": ["clone"],
+      "cancels": ["clone","storm","veil","ult_judgement"],
       "sounds": [{"at":2,"snd":[200,3]}],
       "flash": {"at":2,"time":4,"color":[190,90,255]},
       "shake": {"at":3,"time":8,"ampl":4,"freq":65}
@@ -975,7 +975,8 @@
       "shake": {"at":2,"time":18,"ampl":5,"freq":75},
       "flash": {"at":1,"time":12,"color":[22,8,34],"under":true,"superMove":true},
       "afterimage": {"time":45,"length":10,"framegap":2,"trans":"add","palContrast":[215,145,255]},
-      "superPause": {"at":1,"time":22,"darken":true}
+      "superPause": {"at":1,"time":22,"darken":true},
+      "invuln": [1,8]
     },
     {
       "id": "spread",
@@ -990,7 +991,8 @@
       ],
       "sounds": [{"at":2,"snd":[200,3]}],
       "flash": {"at":2,"time":4,"color":[190,90,255]},
-      "shake": {"at":3,"time":8,"ampl":4,"freq":65}
+      "shake": {"at":3,"time":8,"ampl":4,"freq":65},
+      "cancels": ["storm","veil","ult_judgement"]
     },
     {
       "id": "clone",
@@ -1135,7 +1137,8 @@
       "hits": [{"at":3,"damage":30,"level":"heavy","knockback":[-6,-4],"launch":true,"hitstop":12}],
       "sounds": [{"at":1,"snd":[200,5]}],
       "flash": {"at":2,"time":4,"color":[190,90,255]},
-      "shake": {"at":3,"time":8,"ampl":4,"freq":65}
+      "shake": {"at":3,"time":8,"ampl":4,"freq":65},
+      "afterimage": {"at":1,"time":20,"length":7,"framegap":2,"trans":"add","palAdd":[69,29,100],"palMul":[0.9,0.95,1]}
     },
     {
       "id": "slide",
@@ -1175,7 +1178,9 @@
       "fx": "aura",
       "sounds": [{"at":2,"snd":[200,3]}],
       "flash": {"at":2,"time":4,"color":[190,90,255]},
-      "shake": {"at":3,"time":8,"ampl":4,"freq":65}
+      "shake": {"at":3,"time":8,"ampl":4,"freq":65},
+      "cancels": ["ult_judgement"],
+      "afterimage": {"at":1,"time":20,"length":7,"framegap":2,"trans":"add","palAdd":[69,29,100],"palMul":[0.9,0.95,1]}
     },
     {"id":"overhead","name":"Veil Chop","input":"x+b","kind":"normal","anim":"overhead","hits":[{"at":3,"damage":55.1,"level":"medium","guard":"high","hitstun":20}],"sounds":[{"at":1,"snd":[200,1]}]},
     {
@@ -1186,7 +1191,8 @@
       "when": "crouch",
       "anim": "strong",
       "hits": [{"at":3,"damage":58,"level":"heavy","launch":true,"knockback":[-1,-6],"hitstun":22}],
-      "sounds": [{"at":1,"snd":[200,1]}]
+      "sounds": [{"at":1,"snd":[200,1]}],
+      "cancels": ["volley","spread","ex_swallow","storm","veil","ult_judgement"]
     },
     {
       "id": "divekick",
@@ -1209,7 +1215,8 @@
       "hits": [{"at":3,"damage":57.5,"level":"heavy","knockback":[-3,-1]}],
       "sounds": [{"at":1,"snd":[200,0]}],
       "flash": {"at":2,"time":4,"color":[190,90,255]},
-      "afterimage": {"at":1,"time":18,"length":6,"framegap":2,"trans":"add","palAdd":[65,20,95],"palMul":[0.92,0.8,1]}
+      "afterimage": {"at":1,"time":18,"length":6,"framegap":2,"trans":"add","palAdd":[65,20,95],"palMul":[0.92,0.8,1]},
+      "cancels": ["ex_swallow","storm","veil","ult_judgement"]
     },
     {
       "id": "falcondive",

@@ -22,7 +22,21 @@
     "shion": {"intro":"Força bruta sem técnica jamais tocará um nobre da Casa Sakuraba.","taunt":"Balança essa espada pesada o quanto quiser."}
   },
   "stats": {"life":1020,"power":3000,"attack":106,"defense":100,"walk":[4.35,2.5],"run":[7.2,5.2],"jump":[-8.8,-2.8,0,2.9],"height":102,"width":[16,15],"airJumps":1},
-  "passives": {"meterRegen":0.55,"stacks":{"damageGain":0.03,"defenceGain":0.02,"speedGain":0.025,"maxStacks":6,"decayTicks":360,"resetOnRound":true,"specials":true,"supers":true}},
+  "passives": {
+    "meterRegen": 0.55,
+    "stacks": {"damageGain":0.03,"defenceGain":0.02,"speedGain":0.025,"maxStacks":6,"decayTicks":360,"resetOnRound":true,"specials":true,"supers":true},
+    "signature": {
+      "name": "Senbonzakura",
+      "max": 100,
+      "gainHit": 6,
+      "gainSpecial": 12,
+      "gainHurt": 3,
+      "decayDelaySeconds": 2.6,
+      "decayPerSecond": 12,
+      "drainOnSuper": true,
+      "tiers": [{"at":34,"attack":1.08,"speed":1.05},{"at":67,"attack":1.18,"speed":1.1},{"at":100,"attack":1.3,"speed":1.15}]
+    }
+  },
   "art": {
     "type": "sprites",
     "style": {
@@ -895,7 +909,7 @@
       "kind": "normal",
       "anim": "strong",
       "hits": [{"at":3,"damage":80,"level":"heavy","pausetime":[10,10]}],
-      "cancels": ["hkick","sweep","chire_sakuramai","hado_1_sho","hado_4_byakurai","hado_33_sokatsui","bakudo_61_rikujokoro","bakudo_81_danku"],
+      "cancels": ["hkick","sweep","chire_sakuramai","hado_1_sho","hado_4_byakurai","hado_33_sokatsui","bakudo_61_rikujokoro","bakudo_81_danku","bankai_kageyoshi","senkei_ouka_ranbu","tenshi_hanafubuki"],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
     {
@@ -916,7 +930,7 @@
       "anim": "hkick",
       "hits": [{"at":3,"damage":74,"level":"heavy","launch":true,"knockback":[-2,-6],"pausetime":[12,12]}],
       "sounds": [{"at":1,"snd":[200,1]}],
-      "cancels": ["chire_sakuramai","hado_1_sho","hado_4_byakurai","hado_33_sokatsui","bakudo_61_rikujokoro","bakudo_81_danku"]
+      "cancels": ["chire_sakuramai","hado_1_sho","hado_4_byakurai","hado_33_sokatsui","bakudo_61_rikujokoro","bakudo_81_danku","bankai_kageyoshi","senkei_ouka_ranbu","tenshi_hanafubuki"]
     },
     {
       "id": "cjab",
@@ -926,7 +940,7 @@
       "anim": "cjab",
       "when": "crouch",
       "hits": [{"at":2,"damage":29,"level":"light","pausetime":[6,6]}],
-      "cancels": ["strong","lkick","clk","sweep","chire_sakuramai","hado_1_sho","hado_4_byakurai","hado_33_sokatsui"],
+      "cancels": ["strong","lkick","clk","sweep","chire_sakuramai","hado_1_sho","hado_4_byakurai","hado_33_sokatsui","bankai_kageyoshi","senkei_ouka_ranbu","tenshi_hanafubuki"],
       "sounds": [{"at":1,"snd":[200,0]}]
     },
     {
@@ -938,7 +952,7 @@
       "when": "crouch",
       "hits": [{"at":2,"damage":27,"level":"light","guard":"low","pausetime":[6,6]}],
       "sounds": [{"at":1,"snd":[200,0]}],
-      "cancels": ["strong","hkick","sweep","chire_sakuramai","hado_1_sho","hado_4_byakurai","hado_33_sokatsui"]
+      "cancels": ["strong","hkick","sweep","chire_sakuramai","hado_1_sho","hado_4_byakurai","hado_33_sokatsui","bankai_kageyoshi","senkei_ouka_ranbu","tenshi_hanafubuki"]
     },
     {
       "id": "sweep",
@@ -997,7 +1011,8 @@
       "when": "crouch",
       "anim": "strong",
       "hits": [{"at":3,"damage":58,"level":"heavy","launch":true,"hitstun":22,"knockback":[-1,-6]}],
-      "sounds": [{"at":1,"snd":[200,1]}]
+      "sounds": [{"at":1,"snd":[200,1]}],
+      "cancels": ["chire_sakuramai","hado_4_byakurai","hado_33_sokatsui","bakudo_61_rikujokoro","bankai_kageyoshi","senkei_ouka_ranbu","tenshi_hanafubuki"]
     },
     {
       "id": "divekick",
@@ -1029,7 +1044,8 @@
       "anim": "shunpo",
       "moves": [{"at":1,"vel":[5.5,0]},{"at":3,"vel":[1.5,0]}],
       "hits": [{"at":3,"damage":92,"level":"heavy","knockback":[-3,-1]}],
-      "sounds": [{"at":1,"snd":[200,0]}]
+      "sounds": [{"at":1,"snd":[200,0]}],
+      "cancels": ["bankai_kageyoshi","senkei_ouka_ranbu","tenshi_hanafubuki"]
     },
     {
       "id": "falcondive",
@@ -1170,7 +1186,8 @@
       "kind": "special",
       "anim": "frostArc",
       "projectile": {"at":3,"anim":"frostArcFx","hitAnim":"frostHit","speed":[6.4,0],"offset":[52,-52],"damage":78,"level":"heavy","element":"wind","hits":3,"removeTime":130,"priority":2},
-      "sounds": [{"at":2,"snd":[200,4]}]
+      "sounds": [{"at":2,"snd":[200,4]}],
+      "cancels": ["bankai_kageyoshi","senkei_ouka_ranbu","tenshi_hanafubuki"]
     },
     {
       "id": "hado_1_sho",
@@ -1191,7 +1208,8 @@
       "anim": "kido",
       "projectile": {"at":2,"anim":"frostArcFx","hitAnim":"frostHit","speed":[11.2,0],"offset":[56,-54],"damage":68,"level":"heavy","element":"lightning","hits":1,"removeTime":90,"priority":3},
       "flash": {"at":2,"time":4,"color":[220,240,255]},
-      "sounds": [{"at":2,"snd":[200,3]}]
+      "sounds": [{"at":2,"snd":[200,3]}],
+      "cancels": ["bankai_kageyoshi","senkei_ouka_ranbu","tenshi_hanafubuki"]
     },
     {
       "id": "hado_33_sokatsui",
@@ -1201,7 +1219,8 @@
       "anim": "kido",
       "projectile": {"at":3,"anim":"frostArcFx","hitAnim":"frostHit","speed":[5.4,0],"offset":[52,-50],"damage":94,"level":"heavy","element":"fire","hits":2,"removeTime":140,"priority":2},
       "shake": {"at":3,"time":10,"ampl":5,"freq":60},
-      "sounds": [{"at":2,"snd":[200,3]}]
+      "sounds": [{"at":2,"snd":[200,3]}],
+      "cancels": ["bankai_kageyoshi","senkei_ouka_ranbu","tenshi_hanafubuki"]
     },
     {
       "id": "bakudo_61_rikujokoro",
@@ -1211,7 +1230,8 @@
       "anim": "kido",
       "projectile": {"at":3,"anim":"frostArcFx","hitAnim":"frostHit","speed":[7.2,0],"offset":[50,-48],"damage":48,"level":"medium","element":"lightning","hits":2,"removeTime":110,"priority":2},
       "followUp": {"to":"shunpo_senka","on":"hit"},
-      "sounds": [{"at":2,"snd":[200,4]}]
+      "sounds": [{"at":2,"snd":[200,4]}],
+      "cancels": ["bankai_kageyoshi","senkei_ouka_ranbu","tenshi_hanafubuki"]
     },
     {
       "id": "bakudo_81_danku",
@@ -1291,7 +1311,8 @@
         {"at":9,"damage":165,"level":"heavy","launch":true,"knockback":[-3.5,-8.5]}
       ],
       "shake": {"at":9,"time":16,"ampl":8,"freq":70},
-      "sounds": [{"at":1,"snd":[200,2]},{"at":2,"snd":[200,0]},{"at":9,"snd":[200,1]}]
+      "sounds": [{"at":1,"snd":[200,2]},{"at":2,"snd":[200,0]},{"at":9,"snd":[200,1]}],
+      "flash": {"at":1,"time":12,"color":[42,20,30],"under":true,"superMove":true}
     },
     {
       "id": "hishou_sakura",
@@ -1319,7 +1340,8 @@
         {"at":6,"anim":"frostArcFx","hitAnim":"frostHit","speed":[6.4,1],"offset":[50,-32],"damage":44,"level":"heavy","element":"wind","hits":2,"removeTime":150}
       ],
       "shake": {"at":3,"time":16,"ampl":6,"freq":70},
-      "sounds": [{"at":1,"snd":[200,5]},{"at":3,"snd":[200,4]}]
+      "sounds": [{"at":1,"snd":[200,5]},{"at":3,"snd":[200,4]}],
+      "afterimage": {"time":45,"length":10,"framegap":2,"trans":"add","palContrast":[255,192,254]}
     }
   ]
 }

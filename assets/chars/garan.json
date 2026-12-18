@@ -1219,7 +1219,7 @@
       "kind": "normal",
       "anim": "strong",
       "hits": [{"at":3,"damage":70,"level":"heavy","pausetime":[10,10]}],
-      "cancels": ["hkick","sweep","hellorb","ascent","brimstone","gate","snare"],
+      "cancels": ["hkick","sweep","hellorb","ascent","brimstone","gate","snare","ex_ascent","onirush","ult_onirush"],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
     {
@@ -1240,7 +1240,7 @@
       "anim": "hkick",
       "hits": [{"at":3,"damage":80,"level":"heavy","pausetime":[12,12]}],
       "sounds": [{"at":1,"snd":[200,1]}],
-      "cancels": ["hellorb","ascent","brimstone","gate","snare"]
+      "cancels": ["hellorb","ascent","brimstone","gate","snare","ex_ascent","onirush","ult_onirush"]
     },
     {
       "id": "cjab",
@@ -1251,7 +1251,7 @@
       "when": "crouch",
       "hits": [{"at":2,"damage":21,"level":"light","pausetime":[6,6]}],
       "sounds": [{"at":1,"snd":[200,0]}],
-      "cancels": ["strong","lkick","clk","sweep","hellorb","ascent","brimstone","snare"]
+      "cancels": ["strong","lkick","clk","sweep","hellorb","ascent","brimstone","snare","ex_ascent","gate","onirush","ult_onirush"]
     },
     {
       "id": "clk",
@@ -1262,7 +1262,7 @@
       "when": "crouch",
       "hits": [{"at":2,"damage":26,"level":"light","guard":"low","pausetime":[6,6]}],
       "sounds": [{"at":1,"snd":[200,0]}],
-      "cancels": ["strong","hkick","sweep","hellorb","ascent","brimstone","snare"]
+      "cancels": ["strong","hkick","sweep","hellorb","ascent","brimstone","snare","ex_ascent","gate","onirush","ult_onirush"]
     },
     {
       "id": "sweep",
@@ -1302,7 +1302,7 @@
       "anim": "hellorb",
       "simple": "sp1",
       "projectile": {"at":3,"anim":"hellFx","hitAnim":"hellHit","speed":[2.8,0],"offset":[48,-66],"damage":40,"hits":2,"element":"fire"},
-      "cancels": ["gate"],
+      "cancels": ["gate","onirush","ult_onirush"],
       "sounds": [{"at":2,"snd":[200,3]}],
       "flash": {"at":2,"time":4,"color":[205,80,255]},
       "shake": {"at":3,"time":8,"ampl":4,"freq":65}
@@ -1329,7 +1329,8 @@
       "moves": [{"at":1,"vel":[4,0]},{"at":2,"vel":[6,0]}],
       "hits": [{"at":3,"damage":88,"level":"heavy","guard":"high","shake":10,"knockback":[-1,4],"launch":true,"element":"fire","groundBounce":true}],
       "armor": {"hits":1,"threshold":80},
-      "sounds": [{"at":2,"snd":[200,2]}]
+      "sounds": [{"at":2,"snd":[200,2]}],
+      "cancels": ["gate","onirush","ult_onirush"]
     },
     {
       "id": "gate",
@@ -1408,7 +1409,8 @@
       "projectile": {"at":3,"anim":"hellFx","hitAnim":"hellHit","speed":[0,0],"offset":[56,0],"damage":26,"hits":3,"removeTime":150,"level":"medium","element":"fire"},
       "sounds": [{"at":2,"snd":[200,3]}],
       "flash": {"at":2,"time":4,"color":[205,80,255]},
-      "shake": {"at":3,"time":8,"ampl":4,"freq":65}
+      "shake": {"at":3,"time":8,"ampl":4,"freq":65},
+      "cancels": ["gate","onirush","ult_onirush"]
     },
     {
       "id": "emberdive",
@@ -1472,7 +1474,9 @@
       "fx": "aura",
       "sounds": [{"at":2,"snd":[200,2]}],
       "flash": {"at":2,"time":4,"color":[205,80,255]},
-      "shake": {"at":3,"time":8,"ampl":4,"freq":65}
+      "shake": {"at":3,"time":8,"ampl":4,"freq":65},
+      "cancels": ["ult_onirush"],
+      "afterimage": {"at":1,"time":20,"length":7,"framegap":2,"trans":"add","palAdd":[69,21,108],"palMul":[0.9,0.95,1]}
     },
     {
       "id": "ult_onirush",
@@ -1507,7 +1511,8 @@
       "when": "crouch",
       "anim": "strong",
       "hits": [{"at":3,"damage":58,"level":"heavy","launch":true,"knockback":[-1,-6],"hitstun":22}],
-      "sounds": [{"at":1,"snd":[200,1]}]
+      "sounds": [{"at":1,"snd":[200,1]}],
+      "cancels": ["hellorb","brimstone","snare","ex_ascent","gate","onirush","ult_onirush"]
     },
     {
       "id": "divekick",
@@ -1544,7 +1549,8 @@
       "hits": [{"at":3,"damage":30,"level":"heavy","launch":true,"knockback":[-6,-4],"hitstop":12}],
       "sounds": [{"at":1,"snd":[200,5]}],
       "flash": {"at":2,"time":4,"color":[205,80,255]},
-      "shake": {"at":3,"time":8,"ampl":4,"freq":65}
+      "shake": {"at":3,"time":8,"ampl":4,"freq":65},
+      "afterimage": {"at":1,"time":20,"length":7,"framegap":2,"trans":"add","palAdd":[69,21,108],"palMul":[0.9,0.95,1]}
     },
     {
       "id": "shoulder",
@@ -1739,7 +1745,21 @@
   ],
   "country": "Submundo",
   "stage": "volcano",
-  "passives": {"lifeRegen":0.03,"enrageTime":{"maxMultiplier":5,"startSeconds":15,"rampSeconds":105,"exponent":1}},
+  "passives": {
+    "lifeRegen": 0.03,
+    "enrageTime": {"maxMultiplier":5,"startSeconds":15,"rampSeconds":105,"exponent":1},
+    "signature": {
+      "name": "Inferno",
+      "max": 100,
+      "gainHit": 7,
+      "gainSpecial": 13,
+      "gainHurt": 5,
+      "decayDelaySeconds": 2.8,
+      "decayPerSecond": 11,
+      "drainOnSuper": true,
+      "tiers": [{"at":34,"attack":1.1,"defence":1.04},{"at":67,"attack":1.2,"defence":1.08},{"at":100,"attack":1.34,"defence":1.12}]
+    }
+  },
   "abilities": {
     "forms": [
       {

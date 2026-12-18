@@ -639,6 +639,31 @@
       "axisX": 200.0,
       "axisY": 400.0,
       "refHeight": 399.0
+    },
+    "slide0": {
+      "axisX": 200.5,
+      "axisY": 400.0,
+      "refHeight": 399.0
+    },
+    "launch0": {
+      "axisX": 200.5,
+      "axisY": 400.0,
+      "refHeight": 399.0
+    },
+    "overhead0": {
+      "axisX": 200.5,
+      "axisY": 400.0,
+      "refHeight": 399.0
+    },
+    "dive0": {
+      "axisX": 200.5,
+      "axisY": 400.0,
+      "refHeight": 399.0
+    },
+    "ult0": {
+      "axisX": 200.5,
+      "axisY": 400.0,
+      "refHeight": 399.0
     }
   },
   "refHeight": 399,

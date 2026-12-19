@@ -983,7 +983,7 @@
       "kind": "normal",
       "anim": "strong",
       "hits": [{"at":3,"damage":96,"level":"heavy","hitstop":14,"pausetime":[10,10]}],
-      "cancels": ["hkick","sweep","crescent","moonrise","shadowstep","requiem","cleave","silentparry"],
+      "cancels": ["hkick","sweep","crescent","moonrise","shadowstep","requiem","cleave","silentparry","ex_moonrise","eclipse","ult_eclipse"],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
     {
@@ -1004,7 +1004,7 @@
       "anim": "hkick",
       "hits": [{"at":3,"damage":86,"level":"heavy","launch":true,"knockback":[-2,-6],"pausetime":[12,12]}],
       "sounds": [{"at":1,"snd":[200,1]}],
-      "cancels": ["crescent","moonrise","shadowstep","requiem","cleave","silentparry"]
+      "cancels": ["crescent","moonrise","shadowstep","requiem","cleave","silentparry","ex_moonrise","eclipse","ult_eclipse"]
     },
     {
       "id": "cjab",
@@ -1014,7 +1014,7 @@
       "anim": "cjab",
       "when": "crouch",
       "hits": [{"at":2,"damage":24,"level":"light","pausetime":[6,6]}],
-      "cancels": ["strong","lkick","clk","sweep","crescent","moonrise","shadowstep","cleave"],
+      "cancels": ["strong","lkick","clk","sweep","crescent","moonrise","shadowstep","cleave","ex_moonrise","requiem","eclipse","ult_eclipse"],
       "sounds": [{"at":1,"snd":[200,0]}]
     },
     {
@@ -1026,7 +1026,7 @@
       "when": "crouch",
       "hits": [{"at":2,"damage":30,"level":"light","guard":"low","pausetime":[6,6]}],
       "sounds": [{"at":1,"snd":[200,0]}],
-      "cancels": ["strong","hkick","sweep","crescent","moonrise","shadowstep","cleave"]
+      "cancels": ["strong","hkick","sweep","crescent","moonrise","shadowstep","cleave","ex_moonrise","requiem","eclipse","ult_eclipse"]
     },
     {
       "id": "sweep",
@@ -1069,7 +1069,8 @@
       "projectile": {"at":3,"anim":"crescentFx","hitAnim":"crescentHit","speed":[5,0],"offset":[52,-52],"damage":40,"level":"heavy","hits":2,"element":"ice"},
       "sounds": [{"at":2,"snd":[200,3]}],
       "flash": {"at":2,"time":4,"color":[235,55,85]},
-      "shake": {"at":3,"time":8,"ampl":4,"freq":65}
+      "shake": {"at":3,"time":8,"ampl":4,"freq":65},
+      "cancels": ["requiem","eclipse","ult_eclipse"]
     },
     {
       "id": "moonrise",
@@ -1095,7 +1096,8 @@
       "hits": [{"at":2,"damage":74,"level":"heavy","knockback":[-5,0],"guard":"low"}],
       "sounds": [{"at":1,"snd":[200,5]}],
       "flash": {"at":2,"time":4,"color":[235,55,85]},
-      "afterimage": {"at":1,"time":18,"length":6,"framegap":2,"trans":"add","palAdd":[95,12,28],"palMul":[1,0.75,0.8]}
+      "afterimage": {"at":1,"time":18,"length":6,"framegap":2,"trans":"add","palAdd":[95,12,28],"palMul":[1,0.75,0.8]},
+      "cancels": ["requiem","eclipse","ult_eclipse"]
     },
     {
       "id": "requiem",
@@ -1137,7 +1139,7 @@
       "armor": {"hits":1,"threshold":80},
       "moves": [{"at":2,"vel":[3.5,0]}],
       "hits": [{"at":3,"damage":80,"level":"heavy","knockback":[-5,-2],"element":"ice","wallBounce":true}],
-      "cancels": ["eclipse"],
+      "cancels": ["eclipse","requiem","ult_eclipse"],
       "sounds": [{"at":2,"snd":[200,2]}]
     },
     {
@@ -1199,7 +1201,9 @@
       "fx": "aura",
       "sounds": [{"at":2,"snd":[200,3]}],
       "flash": {"at":2,"time":4,"color":[235,55,85]},
-      "shake": {"at":3,"time":8,"ampl":4,"freq":65}
+      "shake": {"at":3,"time":8,"ampl":4,"freq":65},
+      "cancels": ["ult_eclipse"],
+      "afterimage": {"at":1,"time":20,"length":7,"framegap":2,"trans":"add","palAdd":[100,16,30],"palMul":[0.9,0.95,1]}
     },
     {
       "id": "ult_eclipse",
@@ -1242,7 +1246,8 @@
       "when": "crouch",
       "anim": "launcher",
       "hits": [{"at":3,"damage":58,"level":"heavy","launch":true,"knockback":[-1,-6],"hitstun":22}],
-      "sounds": [{"at":1,"snd":[200,1]}]
+      "sounds": [{"at":1,"snd":[200,1]}],
+      "cancels": ["crescent","shadowstep","cleave","ex_moonrise","requiem","eclipse","ult_eclipse"]
     },
     {
       "id": "divekick",
@@ -1279,7 +1284,8 @@
       "hits": [{"at":3,"damage":30,"level":"heavy","hitstop":12,"launch":true,"knockback":[-6,-4]}],
       "sounds": [{"at":1,"snd":[200,5]}],
       "flash": {"at":2,"time":4,"color":[235,55,85]},
-      "shake": {"at":3,"time":8,"ampl":4,"freq":65}
+      "shake": {"at":3,"time":8,"ampl":4,"freq":65},
+      "afterimage": {"at":1,"time":20,"length":7,"framegap":2,"trans":"add","palAdd":[100,16,30],"palMul":[0.9,0.95,1]}
     },
     {
       "id": "reckless",
@@ -1458,7 +1464,22 @@
   ],
   "country": "Egito",
   "stage": "bamboo",
-  "passives": {"meterRegen":0.45,"enrageTime":{"maxMultiplier":1.25,"startSeconds":18,"rampSeconds":45,"exponent":1},"rage":{"maxMultiplier":1.5,"exponent":1,"startRatio":0.5,"fullRatio":0.05}},
+  "passives": {
+    "meterRegen": 0.45,
+    "enrageTime": {"maxMultiplier":1.25,"startSeconds":18,"rampSeconds":45,"exponent":1},
+    "rage": {"maxMultiplier":1.5,"exponent":1,"startRatio":0.5,"fullRatio":0.05},
+    "signature": {
+      "name": "Eclipse",
+      "max": 100,
+      "gainHit": 6,
+      "gainSpecial": 12,
+      "gainHurt": 4,
+      "decayDelaySeconds": 2.5,
+      "decayPerSecond": 13,
+      "drainOnSuper": true,
+      "tiers": [{"at":34,"attack":1.09,"speed":1.03},{"at":67,"attack":1.19,"speed":1.06},{"at":100,"attack":1.32,"speed":1.1}]
+    }
+  },
   "abilities": {
     "fly": {"speed":3.6,"cost":50,"input":"x+z","fwdAnim":"flyForward"},
     "teleport": {"cost":200,"input":"b+c"},

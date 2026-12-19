@@ -881,7 +881,7 @@
       "kind": "normal",
       "anim": "strong",
       "hits": [{"at":3,"damage":46,"level":"medium","pausetime":[10,10]}],
-      "cancels": ["hkick","sweep","chakram","cyclone","mirage","gustdash","trap","tempest"],
+      "cancels": ["hkick","sweep","chakram","cyclone","mirage","gustdash","trap","tempest","ex_cyclone","shadowslash","ult_shadowslash"],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
     {
@@ -902,7 +902,7 @@
       "anim": "hkick",
       "hits": [{"at":3,"damage":56,"level":"medium","pausetime":[12,12]}],
       "sounds": [{"at":1,"snd":[200,1]}],
-      "cancels": ["chakram","cyclone","mirage","gustdash","trap","tempest"]
+      "cancels": ["chakram","cyclone","mirage","gustdash","trap","tempest","ex_cyclone","shadowslash","ult_shadowslash"]
     },
     {
       "id": "cjab",
@@ -913,7 +913,7 @@
       "when": "crouch",
       "hits": [{"at":2,"damage":20,"level":"light","pausetime":[6,6]}],
       "sounds": [{"at":1,"snd":[200,0]}],
-      "cancels": ["strong","lkick","clk","sweep","chakram","cyclone","mirage","gustdash"]
+      "cancels": ["strong","lkick","clk","sweep","chakram","cyclone","mirage","gustdash","ex_cyclone","tempest","shadowslash","ult_shadowslash"]
     },
     {
       "id": "clk",
@@ -924,7 +924,7 @@
       "when": "crouch",
       "hits": [{"at":2,"damage":24,"level":"light","guard":"low","pausetime":[6,6]}],
       "sounds": [{"at":1,"snd":[200,0]}],
-      "cancels": ["strong","hkick","sweep","chakram","cyclone","mirage","gustdash"]
+      "cancels": ["strong","hkick","sweep","chakram","cyclone","mirage","gustdash","ex_cyclone","tempest","shadowslash","ult_shadowslash"]
     },
     {
       "id": "sweep",
@@ -966,7 +966,8 @@
       "projectile": {"at":2,"anim":"chakramFx","hitAnim":"windHit","speed":[7,0],"offset":[44,-70],"damage":30,"level":"light","hits":3,"removeTime":90,"element":"wind"},
       "sounds": [{"at":2,"snd":[200,3]}],
       "flash": {"at":2,"time":4,"color":[75,240,210]},
-      "shake": {"at":3,"time":8,"ampl":4,"freq":65}
+      "shake": {"at":3,"time":8,"ampl":4,"freq":65},
+      "cancels": ["tempest","shadowslash","ult_shadowslash"]
     },
     {
       "id": "cyclone",
@@ -990,7 +991,7 @@
       "teleport": 3,
       "invuln": [2,3],
       "hits": [{"at":4,"damage":70,"level":"heavy","knockback":[-5,0]}],
-      "cancels": ["shadowslash"],
+      "cancels": ["shadowslash","tempest","ult_shadowslash"],
       "sounds": [{"at":1,"snd":[200,5]}]
     },
     {
@@ -1015,7 +1016,8 @@
       "projectile": {"at":3,"anim":"chakramFx","hitAnim":"windHit","speed":[2.2,0],"offset":[40,-60],"damage":16,"hits":5,"level":"light","removeTime":240},
       "sounds": [{"at":2,"snd":[200,3]}],
       "flash": {"at":2,"time":4,"color":[75,240,210]},
-      "shake": {"at":3,"time":8,"ampl":4,"freq":65}
+      "shake": {"at":3,"time":8,"ampl":4,"freq":65},
+      "cancels": ["tempest","shadowslash","ult_shadowslash"]
     },
     {
       "id": "shadowhold",
@@ -1087,7 +1089,8 @@
       "shake": {"at":2,"time":18,"ampl":5,"freq":75},
       "flash": {"at":1,"time":12,"color":[6,26,26],"under":true,"superMove":true},
       "afterimage": {"time":45,"length":10,"framegap":2,"trans":"add","palContrast":[120,245,235]},
-      "superPause": {"at":1,"time":22,"darken":true}
+      "superPause": {"at":1,"time":22,"darken":true},
+      "invuln": [1,8]
     },
     {
       "id": "shadowslash",
@@ -1140,7 +1143,9 @@
       "fx": "aura",
       "sounds": [{"at":1,"snd":[200,5]}],
       "flash": {"at":2,"time":4,"color":[75,240,210]},
-      "shake": {"at":3,"time":8,"ampl":4,"freq":65}
+      "shake": {"at":3,"time":8,"ampl":4,"freq":65},
+      "cancels": ["ult_shadowslash"],
+      "afterimage": {"at":1,"time":20,"length":7,"framegap":2,"trans":"add","palAdd":[13,84,80],"palMul":[0.9,0.95,1]}
     },
     {
       "id": "ult_shadowslash",
@@ -1177,7 +1182,8 @@
       "when": "crouch",
       "anim": "strong",
       "hits": [{"at":3,"damage":58,"level":"heavy","launch":true,"knockback":[-1,-6],"hitstun":22}],
-      "sounds": [{"at":1,"snd":[200,1]}]
+      "sounds": [{"at":1,"snd":[200,1]}],
+      "cancels": ["chakram","mirage","trap","ex_cyclone","tempest","shadowslash","ult_shadowslash"]
     },
     {
       "id": "divekick",
@@ -1225,7 +1231,8 @@
       "hits": [{"at":3,"damage":30,"level":"heavy","launch":true,"knockback":[-6,-4],"hitstop":12}],
       "sounds": [{"at":1,"snd":[200,5]}],
       "flash": {"at":2,"time":4,"color":[75,240,210]},
-      "shake": {"at":3,"time":8,"ampl":4,"freq":65}
+      "shake": {"at":3,"time":8,"ampl":4,"freq":65},
+      "afterimage": {"at":1,"time":20,"length":7,"framegap":2,"trans":"add","palAdd":[13,84,80],"palMul":[0.9,0.95,1]}
     },
     {
       "id": "lunge",
@@ -1237,7 +1244,8 @@
       "hits": [{"at":3,"damage":52.9,"level":"heavy","knockback":[-3,-1]}],
       "sounds": [{"at":1,"snd":[200,0]}],
       "flash": {"at":2,"time":4,"color":[75,240,210]},
-      "afterimage": {"at":1,"time":18,"length":6,"framegap":2,"trans":"add","palAdd":[15,85,75],"palMul":[0.82,1,0.95]}
+      "afterimage": {"at":1,"time":18,"length":6,"framegap":2,"trans":"add","palAdd":[15,85,75],"palMul":[0.82,1,0.95]},
+      "cancels": ["ex_cyclone","tempest","shadowslash","ult_shadowslash"]
     },
     {
       "id": "falcondive",

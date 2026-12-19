@@ -45,7 +45,7 @@ impl App {
             return;
         }
         if mode == 4 {
-            view.sort_by(|&a, &b| self.reg.chars[a].name.to_uppercase().cmp(&self.reg.chars[b].name.to_uppercase()));
+            view.sort_by_cached_key(|&a| self.reg.chars[a].name.to_uppercase());
             return;
         }
         let key = |s: CharStats| match mode {

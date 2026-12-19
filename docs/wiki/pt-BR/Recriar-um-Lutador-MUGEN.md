@@ -9,7 +9,7 @@ Receita usada na reconstrução do Captain Marlow Reyes, baseada na [dissecaçã
 3. Escolher os frames: só poses com PNG em `assets/chars/sprites/<id>/`. Um frame dado como pose de juntas inline é arte procedural e não é permitido nas anims.
 4. Escrever as anims como `{pose, ticks, hit?}` com os ticks da tabela da dissecação e depois os golpes. `at` é o frame (base 1) que carrega o acerto, projétil ou velocidade.
 5. Manter o primeiro especial como quarto de círculo mais `x` e entradas de carga só em golpes de chão: o smoke test do elenco e a auditoria de entradas dependem disso.
-6. Rodar as auditorias de [Dev tools](Dev-Tools.md), capturar o showcase de golpes e o smoke test no navegador.
+6. Rodar as auditorias de [Ferramentas de desenvolvimento](Ferramentas-de-Desenvolvimento.md), capturar o showcase de golpes e o smoke test no navegador.
 
 ## Mapeamento M.U.G.E.N para UMF
 

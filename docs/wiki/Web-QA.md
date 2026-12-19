@@ -1,10 +1,10 @@
 # Web QA pipeline
 
-Every pull request plays the real wasm build in headless Chromium, in parallel shards, and fails on any WebAssembly error. A failure leaves screenshots and logs as CI artifacts.
+The suite plays the real wasm build in headless Chromium, in parallel shards, and fails on any WebAssembly error. A failure leaves screenshots and logs as artifacts.
 
 ## What runs
 
-`scripts/web/qa.json` lists the scenarios; `scripts/web/qa.js` runs one shard of them. CI job `web-qa` (matrix of 8 `part`s, `fail-fast: false`, `--jobs 2`). Scenarios are spread over the parts by the durations in `scripts/web/qa-weights.json` (60 s when a scenario is not listed), so a new scenario needs no CI edit. `--shard <name>` still selects one group of the table below:
+`scripts/web/qa.json` lists the scenarios; `scripts/web/qa.js` runs one shard of them. The default CI gate is compile plus script checks, so run the browser matrix locally when a change touches gameplay, rendering, loading or input; it can also be wired as an on-demand 8-`part` matrix with `fail-fast: false` and `--jobs 2`. Scenarios are spread over the parts by the durations in `scripts/web/qa-weights.json` (60 s when a scenario is not listed), so a new scenario needs no CI edit. `--shard <name>` selects one group of the table below:
 
 | Shard | Scenarios |
 |---|---|
@@ -26,7 +26,7 @@ On the first problems it saves `problem-N.png` immediately, and a `final-N.png` 
 
 ## Artifacts
 
-Each shard uploads `web-qa-<shard>` (always, kept 7 days): `summary.md`, `summary.json` and one folder per scenario with `output.log`, `console.log`, `network.log`, `guard.json`, `shots/` and the `.png` files. The summary is also written to the job summary page with the failing problems and the last output lines.
+When run in CI, each shard uploads `web-qa-<shard>` (always, kept 7 days): `summary.md`, `summary.json` and one folder per scenario with `output.log`, `console.log`, `network.log`, `guard.json`, `shots/` and the `.png` files. The summary is also written to the job summary page with the failing problems and the last output lines.
 
 ## Run it locally
 
@@ -44,7 +44,7 @@ Software GL is slow: keep `--jobs` at 1 or 2 locally. For a one-off page add `?d
 1. Write `scripts/web/<name>-smoke.js` that takes the dist folder as its first argument and exits non-zero on failure.
 2. Add it to `scripts/web/qa.json` with a shard, or list it under `excluded` with the reason (network, manual tool).
 
-`scripts/web/qa.test.mjs` fails when a `web-*-smoke.js` is neither covered nor excluded, or when the `part` matrix in `ci.yml` does not cover every scenario exactly once.
+`scripts/web/qa.test.mjs` fails when a `web-*-smoke.js` is neither covered nor excluded.
 
 ## Visual tour
 

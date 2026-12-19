@@ -55,6 +55,16 @@ fn is_sha256_hex(s: &str) -> bool {
     s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
+pub(super) fn valid_version(version: &str) -> bool {
+    !version.is_empty()
+        && version.len() <= 64
+        && !version.contains("..")
+        && version
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'+'))
+        && parse_version(version).is_some()
+}
+
 fn asset_of(value: Option<&Value>) -> Option<Asset> {
     let v = value?;
     let url = v.get("url")?.as_str()?.trim();
@@ -81,7 +91,7 @@ fn parse_notes(value: Option<&Value>) -> String {
 pub fn parse_manifest(manifest: &str, current: &str, platform: Option<&str>) -> Option<Update> {
     let v: Value = serde_json::from_str(manifest).ok()?;
     let version = v.get("version")?.as_str()?.trim().trim_start_matches('v');
-    if !is_newer(current, version) {
+    if !valid_version(version) || !is_newer(current, version) {
         return None;
     }
     let binary = platform
@@ -141,6 +151,24 @@ mod tests {
         );
         assert_eq!(parse_manifest("not json", "0.3.0", None), None);
         assert_eq!(parse_manifest(r#"{"version":7}"#, "0.3.0", None), None);
+    }
+
+    #[test]
+    fn manifest_versions_cannot_smuggle_path_separators() {
+        for bad in [
+            "0.4.0-../../evil",
+            "0.4.0+/tmp/evil",
+            "0.4.0-rc\\..\\evil",
+            "0.4.0-rc\\nevil",
+        ] {
+            let raw = format!(r#"{{"version":"{bad}","platforms":{{}}}}"#);
+            assert_eq!(parse_manifest(&raw, "0.3.0", None), None, "{bad}");
+        }
+        let ok = r#"{"version":"v0.4.0-rc.1+build.2","platforms":{}}"#;
+        assert_eq!(
+            parse_manifest(ok, "0.3.0", None).map(|u| u.version),
+            Some("0.4.0-rc.1+build.2".into())
+        );
     }
 
     #[test]

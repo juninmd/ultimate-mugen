@@ -392,7 +392,7 @@
         {"pose":"run3","sprite":"01_idle","ticks":3}
       ]
     },
-    "hop": {"frames":[{"pose":"hop","sprite":"01_idle","ticks":2},{"pose":"hop","sprite":"01_idle","ticks":4},{"pose":"hop","sprite":"01_idle","ticks":2},{"pose":"hop","sprite":"01_idle","ticks":-1}]},
+    "hop": {"frames":["jumpStart*2","hop*4","jumpDown*3","land*2"]},
     "guardStart": {"frames":["guard*2"]},
     "crouchGuardStart": {"frames":["crouchGuard*2"]},
     "airGuardStart": {"frames":["airGuard*2"]},
@@ -624,7 +624,13 @@
     "titanSuplexUlt": {"frames":["sl0*8",{"pose":"sl1","ticks":6,"hit":{"part":"handF","radius":26}},"sl2*8","br0*12","br1*6","idle0*6"]},
     "stringA": {"frames":["jab0*6",{"pose":"jab1","ticks":4,"hit":{"part":"handF","radius":8}},"str0*8","str0*5",{"pose":"str1","ticks":5,"hit":{"part":"handF","radius":17}},"str1*4","str0*11","idle0*4"]},
     "stringB": {"frames":["str0*7","str0*4",{"pose":"str1","ticks":4,"hit":{"part":"handF","radius":17}},"str1*4","str0*11","idle0*4"]},
-    "stringC": {"frames":["hk0*7","hk0*5",{"pose":"hk1","ticks":6,"hit":{"part":"footF","radius":14}},"hk1*5","hk0*13","idle0*5"]}
+    "stringC": {"frames":["hk0*7","hk0*5",{"pose":"hk1","ticks":6,"hit":{"part":"footF","radius":14}},"hk1*5","hk0*13","idle0*5"]},
+    "taunt": {"frames":["taunt0*10","taunt1*14","taunt0*8"]},
+    "powerUp": {"frames":["powerup0*5","powerup1*6","powerup2*8","powerup1*5"]},
+    "defeat1": {"frames":["dfKneel0*8","dfKneel1*10","dfLie*-1"]},
+    "defeat2": {"frames":["dfSit0*8","dfSit1*10","dfProp*-1"]},
+    "defeat3": {"frames":["dfProp*8","dfProp2*10","dfLie*-1"]},
+    "defeat4": {"frames":["dfReach0*8","dfReach1*10","dfLie*-1"]}
   },
   "moves": [
     {

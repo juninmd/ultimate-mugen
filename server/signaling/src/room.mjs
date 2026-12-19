@@ -7,13 +7,20 @@ export function validCode(code) {
   return typeof code === 'string' && CODE.test(code);
 }
 
+function wildcardPortMatches(origin, rule) {
+  const prefix = rule.slice(0, -1);
+  if (!origin.startsWith(prefix)) return false;
+  const port = origin.slice(prefix.length);
+  return /^[1-9]\d{0,4}$/.test(port) && Number(port) <= 65535;
+}
+
 export function originAllowed(origin, allowed) {
   if (typeof origin !== 'string' || !origin) return false;
   return String(allowed || '')
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean)
-    .some((rule) => (rule.endsWith(':*') ? origin.startsWith(rule.slice(0, -1)) && /^\d+$/.test(origin.slice(rule.length - 1)) : origin === rule));
+    .some((rule) => (rule.endsWith(':*') ? wildcardPortMatches(origin, rule) : origin === rule));
 }
 
 export function freeRole(taken) {

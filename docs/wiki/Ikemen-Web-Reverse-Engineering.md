@@ -4,7 +4,7 @@
 
 What <https://w8.snokido.com/games/html5/dbz-vs-marvel-vs-capcom/> does with a 78-fighter M.U.G.E.N roster, how its animation system works, why it holds 60 fps, and what of all that we should copy — or not — in Ultimate MUGEN.
 
-Everything below was measured or read from the shipped artifacts. The scripts that produced it live in [`docs/research/ikemen-web/`](../../research/ikemen-web/), so every number can be re-run.
+Everything below was measured or read from the shipped artifacts. The scripts that produced it live in [`docs/research/ikemen-web/`](../research/ikemen-web/), so every number can be re-run.
 
 ## 1. What the page is
 

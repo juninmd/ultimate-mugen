@@ -14,6 +14,11 @@ test('only listed origins may open a socket', () => {
   assert.ok(!originAllowed('https://juninmd.github.io.evil.com', allowed));
   assert.ok(!originAllowed('http://127.0.0.1:8080.evil.com', allowed));
   assert.ok(!originAllowed('http://127.0.0.1:', allowed));
+  assert.ok(!originAllowed('http://127.0.0.1:0', allowed));
+  assert.ok(!originAllowed('http://127.0.0.1:65536', allowed));
+  assert.ok(!originAllowed('http://127.0.0.1:99999', allowed));
+  assert.ok(!originAllowed('http://127.0.0.1:08080', allowed));
+  assert.ok(originAllowed('http://127.0.0.1:65535', allowed));
   assert.ok(!originAllowed('https://evil.com', allowed));
   assert.ok(!originAllowed(null, allowed));
   assert.ok(!originAllowed('https://juninmd.github.io', ''));

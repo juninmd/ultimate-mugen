@@ -1,10 +1,10 @@
 # Pipeline de QA web
 
-Todo pull request joga o build wasm de verdade no Chromium headless, em shards paralelos, e falha em qualquer erro de WebAssembly. Uma falha deixa prints e logs como artefatos do CI.
+A suíte joga o build wasm de verdade no Chromium headless, em shards paralelos, e falha em qualquer erro de WebAssembly. Uma falha deixa prints e logs como artefatos.
 
 ## O que roda
 
-`scripts/web/qa.json` lista os cenários; `scripts/web/qa.js` roda um shard deles. Job `web-qa` do CI (matriz, `fail-fast: false`):
+`scripts/web/qa.json` lista os cenários; `scripts/web/qa.js` roda um shard deles. O gate padrão do CI é compilação mais verificações de script, então rode a matriz de navegador localmente quando a mudança tocar gameplay, renderização, carregamento ou entrada; ela também pode ser ligada sob demanda em uma matriz de 8 `part`s com `fail-fast: false` e `--jobs 2`:
 
 | Shard | Cenários |
 |---|---|
@@ -26,7 +26,7 @@ Nos primeiros problemas salva `problem-N.png` na hora, e um `final-N.png` antes 
 
 ## Artefatos
 
-Cada shard envia `web-qa-<shard>` (sempre, guardado 7 dias): `summary.md`, `summary.json` e uma pasta por cenário com `output.log`, `console.log`, `network.log`, `guard.json`, `shots/` e os `.png`. O resumo também vai para a página do job, com os problemas e as últimas linhas de saída.
+Quando rodado no CI, cada shard envia `web-qa-<shard>` (sempre, guardado 7 dias): `summary.md`, `summary.json` e uma pasta por cenário com `output.log`, `console.log`, `network.log`, `guard.json`, `shots/` e os `.png`. O resumo também vai para a página do job, com os problemas e as últimas linhas de saída.
 
 ## Rodar localmente
 
@@ -44,7 +44,7 @@ GL por software é lento: mantenha `--jobs` em 1 ou 2 localmente. Para uma pági
 1. Crie `scripts/web/<nome>-smoke.js` que receba a pasta dist como primeiro argumento e saia com código diferente de zero em falha.
 2. Inclua em `scripts/web/qa.json` com um shard, ou liste em `excluded` com o motivo (rede, ferramenta manual).
 
-`scripts/web/qa.test.mjs` falha quando um `web-*-smoke.js` não está coberto nem excluído, ou quando os shards do manifesto e do `ci.yml` divergem.
+`scripts/web/qa.test.mjs` falha quando um `web-*-smoke.js` não está coberto nem excluído.
 
 ## Tour visual
 

@@ -14,7 +14,7 @@ Uma feature precisa ser revisável e mesclável sem esperar as outras. Isso só 
 
 ## Arquivos legados (catraca)
 
-A árvore já tem arquivos acima do limite. Eles estão em [`scripts/file-size-baseline.json`](../../scripts/file-size-baseline.json) com a contagem exata de linhas no dia em que a regra entrou.
+A árvore já tem arquivos acima do limite. Eles estão em [`scripts/file-size-baseline.json`](../../../scripts/file-size-baseline.json) com a contagem exata de linhas no dia em que a regra entrou.
 
 - Um arquivo no baseline pode continuar grande, mas não pode crescer uma linha.
 - Um arquivo fora do baseline nasce com menos de 250 linhas.

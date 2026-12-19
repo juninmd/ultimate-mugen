@@ -1,3 +1,4 @@
+use super::hash::sha256_file;
 use super::manifest::{Asset, Update};
 use sha2::{Digest, Sha256};
 use std::io::{Read, Write};
@@ -37,14 +38,10 @@ pub fn fetch_manifest(current: &str) -> Result<Option<Update>, String> {
     ))
 }
 
-pub fn sha256_hex(bytes: &[u8]) -> String {
-    Sha256::digest(bytes)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
-}
-
 pub fn staged_path(version: &str) -> Result<PathBuf, String> {
+    if !super::manifest::valid_version(version) {
+        return Err(format!("invalid update version: {version:?}"));
+    }
     let exe = std::env::current_exe()
         .map_err(|e| format!("cannot locate the running executable: {e}"))?;
     let dir = exe
@@ -113,11 +110,11 @@ where
 }
 
 pub fn verify_staged(stage: &Path, version: &str, asset: &Asset) -> Result<(), String> {
-    let bytes = std::fs::read(stage).map_err(|e| e.to_string())?;
-    if bytes.len() as u64 != asset.size {
+    let size = std::fs::metadata(stage).map_err(|e| e.to_string())?.len();
+    if size != asset.size {
         return Err("staged update has the wrong size".into());
     }
-    let digest = sha256_hex(&bytes);
+    let digest = sha256_file(stage)?;
     if digest != asset.sha256 {
         return Err("staged update has the wrong sha256".into());
     }
@@ -161,6 +158,7 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::update::hash::sha256_hex;
 
     fn asset_for(bytes: &[u8]) -> Asset {
         Asset {
@@ -175,18 +173,6 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
-    }
-
-    #[test]
-    fn sha256_matches_the_reference_vector() {
-        assert_eq!(
-            sha256_hex(b"abc"),
-            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
-        );
-        assert_eq!(
-            sha256_hex(b""),
-            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-        );
     }
 
     #[test]
@@ -209,6 +195,15 @@ mod tests {
             .unwrap_err()
             .contains("size"));
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn staged_paths_reject_manifest_version_traversal() {
+        for bad in ["", "0.4.0/../../evil", "0.4.0-../../evil", "0.4.0\\..\\evil"] {
+            assert!(staged_path(bad).unwrap_err().contains("invalid update version"), "{bad}");
+        }
+        assert!(staged_path("0.4.0-rc.1").is_ok());
+        assert!(staged_path("0.4.0").is_ok());
     }
 
     #[test]

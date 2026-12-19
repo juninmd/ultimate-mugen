@@ -30,7 +30,7 @@ Restrições de stack que valem para todas as recomendações: renderer wgpu + w
 
 Ordenadas pelo impacto visível para o jogador e pelo custo de construir sobre o código de UI atual.
 
-1. **Tela de loading com barra de progresso e dicas.** O `progress_bar` do Fyrox e o painel simples do Macroquad mostram o padrão. Já existe `src/loading_tips.rs`; falta uma barra determinística ligada às etapas reais de carregamento (o carregamento paralelo já existe, veja [Performance](Performance.md)). Resultado esperado: o loading deixa de parecer travado.
+1. **Tela de loading com barra de progresso e dicas.** O `progress_bar` do Fyrox e o painel simples do Macroquad mostram o padrão. Já existe `src/loading_tips.rs`; falta uma barra determinística ligada às etapas reais de carregamento (o carregamento paralelo já existe, veja [Desempenho](Desempenho.md)). Resultado esperado: o loading deixa de parecer travado.
 2. **Navegação por foco com teclado e gamepad, com repetição de tecla.** `key_repeat.rs` do Macroquad e `navigation.rs` do Fyrox. Segurar cima e baixo nos menus deve andar suavemente, e o foco precisa estar visível em todas as telas.
 3. **Widgets de configuração: dropdown, abas e scroll.** `dropdown_list`, `tab_control`, `scroll_viewer` do Fyrox e o combobox do Macroquad definem o comportamento esperado (abrir, fechar ao clicar fora, seleção pelo teclado). Colocar em arquivos novos em `src/toolkit/ui/` ou `src/app/`, usando `ui_tokens`.
 4. **Diálogos de confirmação e tooltips.** `messagebox` e `popup` do Fyrox para "sair da partida?", "apagar replay?" e similares. Deixa ações destrutivas explícitas.

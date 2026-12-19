@@ -67,5 +67,6 @@ test('rejects encoded traversal and malformed escaped paths', async () => {
     assert.equal((await request(port, '/%2e%2e/dist-private/secret.txt')).status, 404);
     assert.equal((await request(port, '/bad%2')).status, 404);
     assert.equal((await request(port, '/%00bad')).status, 404);
+    assert.equal((await request(port, '/index.html%00.png')).status, 404);
   });
 });

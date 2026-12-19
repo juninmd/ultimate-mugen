@@ -130,9 +130,24 @@ DualShock 4 and DualSense get native USB and Bluetooth HID reports: proportional
 
 ## Architecture
 
-The deterministic simulation runs at 60 Hz and powers replays and rollback. The Rust workspace separates M.U.G.E.N parsers (`crates/formats`), the simulation (`crates/engine`), the UMF compiler (`crates/native`), the wgpu renderer (`crates/render`) and windowing, audio and input (`crates/shell`).
+The deterministic simulation runs at 60 Hz and powers replays and rollback. The Rust workspace keeps each responsibility in its own crate:
 
-The same combat engine runs M.U.G.E.N and UMF fighters in a single match. The renderer looks up palettes on the GPU when drawing indexed sprites. [Engine architecture](docs/wiki/Engine.md) · [Compatibility decisions](docs/wiki/Compatibility-Decisions.md)
+| Path | Responsibility |
+| --- | --- |
+| `crates/formats` | M.U.G.E.N parsers (INI, SFF, AIR, SND, ACT, PCX, PNG, stages) and the VFS |
+| `crates/engine` | Fighter VM, triggers, controllers, HitDef, match rules and passives |
+| `crates/native` | UMF JSON compiler, kits, abilities, elements and effects |
+| `crates/content` | Built-in roster and stage data, embedded or relocated with `UME_CONTENT_ROOT` |
+| `crates/netplay` | GGRS rollback, state checksums and replay format |
+| `crates/render` | wgpu sprite/palette atlases, palette FX and post-processing |
+| `crates/shell` | Window, surface, input, audio output, frame pacing and `quad` draw API |
+| `crates/market` | GitHub marketplace listing, bundles and safety limits |
+| `crates/charforge`, `crates/devtools`, `crates/model3d` | Character forge, `ume-tools` CLI and 3D fighters |
+| `src/` | App screens, HUD, stages, VFX, audio mixing, settings and registry |
+| `web/`, `server/signaling/` | PWA shell, virtual pad, service worker and WebRTC signaling worker |
+| `tools/mugen2umf/` | M.U.G.E.N to UMF converter CLI and MCP server |
+
+The same combat engine runs M.U.G.E.N and UMF fighters in a single match. The renderer looks up palettes on the GPU when drawing indexed sprites. [Engine architecture](docs/wiki/Engine.md) · [Architecture overview](docs/wiki/Architecture.md) · [Compatibility decisions](docs/wiki/Compatibility-Decisions.md)
 
 ## Performance
 
@@ -156,9 +171,11 @@ cargo test -p ume-engine --release --test it tick_alloc::
 Contributions are welcome. Read the [contributing guide](CONTRIBUTING.md) first. Before opening a PR:
 
 ```bash
-cargo clippy --workspace --tests
-cargo test --workspace
-cargo check --target wasm32-unknown-unknown
+cargo check --workspace --locked
+cargo test --workspace --release
+node --test scripts/*.test.mjs scripts/web/*.test.mjs
+node scripts/file-size.mjs
+node scripts/crate-boundaries.mjs
 ```
 
 Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `perf:` …), since they drive automatic releases. Code, commits and docs are in English; Portuguese lives in `*.pt-BR.md` and `docs/wiki/pt-BR/`.

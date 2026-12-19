@@ -481,7 +481,7 @@
         {"pose":"run3","sprite":"01_idle","ticks":3}
       ]
     },
-    "hop": {"frames":[{"pose":"hop","sprite":"01_idle","ticks":2},{"pose":"hop","sprite":"01_idle","ticks":4},{"pose":"hop","sprite":"01_idle","ticks":2},{"pose":"hop","sprite":"01_idle","ticks":-1}]},
+    "hop": {"frames":["jumpStart*2","hop*4","jumpDown*3","land*2"]},
     "guardStart": {"frames":["guard*2"]},
     "crouchGuardStart": {"frames":["crouchGuard*2"]},
     "airGuardStart": {"frames":["airGuard*2"]},
@@ -865,7 +865,13 @@
         "idle0*2"
       ]
     },
-    "stringC": {"frames":["hk0*4","hk0*2",{"pose":"hk1","ticks":4,"hit":{"part":"footF","radius":11}},"hk1*3","hk0*6","idle0*4"]}
+    "stringC": {"frames":["hk0*4","hk0*2",{"pose":"hk1","ticks":4,"hit":{"part":"footF","radius":11}},"hk1*3","hk0*6","idle0*4"]},
+    "taunt": {"frames":["taunt0*10","taunt1*14","taunt0*8"]},
+    "powerUp": {"frames":["powerup0*5","powerup1*6","powerup2*8","powerup1*5"]},
+    "defeat1": {"frames":["dfKneel0*8","dfKneel1*10","dfLie*-1"]},
+    "defeat2": {"frames":["dfSit0*8","dfSit1*10","dfProp*-1"]},
+    "defeat3": {"frames":["dfProp*8","dfProp2*10","dfLie*-1"]},
+    "defeat4": {"frames":["dfReach0*8","dfReach1*10","dfLie*-1"]}
   },
   "moves": [
     {

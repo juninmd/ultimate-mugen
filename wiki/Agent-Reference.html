@@ -1,0 +1,350 @@
+<!DOCTYPE HTML>
+<html lang="en" class="navy sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Agent reference - Ultimate MUGEN Wiki</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Guides for players, creators and contributors of Ultimate MUGEN">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "navy";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('navy')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Ultimate MUGEN Wiki</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/juninmd/ultimate-mugen" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="agent-reference"><a class="header" href="#agent-reference">Agent reference</a></h1>
+<p><strong>English</strong> · Short map in <a href="../../AGENTS.html">AGENTS.md</a>. Details moved here so agents load them on demand.</p>
+<h2 id="rendering-and-gpu"><a class="header" href="#rendering-and-gpu">Rendering and GPU</a></h2>
+<ul>
+<li>One command encoder and one submit per frame. Sprites are batched into a single vertex/index buffer (grown by <code>next_power_of_two</code>) and drawn in one render pass.</li>
+<li>Two atlases (8-bit index and RGBA) plus a palette texture (<code>256 x rows</code>), each with independent reset, so filling one never forces the other to re-upload.</li>
+<li>Indexed sprites upload 1 byte per pixel; <code>PalFx</code> (mul/add/color/invert/hue) and palette swaps happen per vertex/in the shader, so <code>RemapPal</code> never bakes a new RGBA image.</li>
+<li>Vertices are 40 bytes (positions and UVs as <code>f32</code>, PalFx multipliers packed as <code>unorm16</code>); indices switch to 16-bit while the frame stays under 65536 vertices, so a sprite quad costs 172 bytes instead of 248.</li>
+<li>Atlas side is 4096 on desktop and 2048 on Android/iOS (80 MB versus 20 MB of VRAM); <code>UME_ATLAS=&lt;side&gt;</code> overrides it and the device limit always wins.</li>
+<li>RGBA fighter frames are trimmed to their opaque bounds (<code>native/pixel_crop.rs</code>) and live in a transient atlas zone (bottom 70%, <code>Atlas::alloc_transient</code>) that clears alone, so a full zone never re-uploads UI/HUD art; shelves use bucketed heights so varied sprite sizes share rows. Measure with <code>scripts/web/atlas-probe.js</code>.</li>
+<li>Draw calls are split by blend state (alpha, add, sub) and scissor; pipeline switches are the main CPU cost of the batch loop.</li>
+<li>Vector shapes (<code>draw_convex</code>, circles, rings, ellipses, diagonal lines) carry a one-pixel alpha fringe built in <code>crates/render/src/canvas/shape.rs</code>; axis-aligned edges, <code>draw_triangle</code> and <code>draw_mesh</code> stay hard so mesh pieces never show seams. Draw a whole convex outline with <code>draw_convex</code> instead of two triangles.</li>
+<li>Post-processing (bright, separable blur, copy, composite) runs only when effects are enabled and reuses its targets; HUD glass reuses a quarter-resolution blurred copy.</li>
+<li>Adapter selection prefers the high-performance GPU and honours <code>WGPU_POWER_PREF</code>; vsync and frame cap are runtime toggles (<code>PresentMode::AutoVsync</code>/<code>AutoNoVsync</code>).</li>
+</ul>
+<h2 id="concurrency"><a class="header" href="#concurrency">Concurrency</a></h2>
+<ul>
+<li>The simulation is single-threaded on purpose: <code>Match</code> stays <code>Clone</code> with a stable checksum so ggrs rollback and replays keep working. Never parallelize <code>Match::tick</code>.</li>
+<li>Loading and decoding fan out through <code>ume_formats::par::map</code> (<code>std::thread::scope</code>, work-stealing chunks, <code>min(cores, 8)</code> workers); UMF frame raster uses the same rule in <code>native/frame_raster.rs</code>, which renders each frame and its form/awakening recolors in the same worker.</li>
+<li>Long jobs run on named threads: <code>char-load</code>, <code>char-preview</code>, <code>char-portrait</code>, <code>sfx-decode</code>, <code>music-synth</code>, <code>zip-import</code>, marketplace fetch.</li>
+<li>The render batch is built on the main thread; GPU uploads are budgeted by <code>Gfx::prefetch_step</code> (4 MiB per frame, up to 50% atlas).</li>
+<li>Audio: <code>symphonia</code> decodes, <code>quad-snd</code> plays; decode runs off the main thread.</li>
+</ul>
+<h2 id="performance-rules"><a class="header" href="#performance-rules">Performance rules</a></h2>
+<ul>
+<li>No allocation inside <code>Match::tick</code>; <code>cargo test -p ume-engine --release --test it tick_alloc::</code> must stay green.</li>
+<li>No clocks, threads or <code>rand</code> in <code>crates/engine</code> outside <code>Match::random</code>.</li>
+<li>New draw paths must go through the atlas budget and must not upload the same pixels every frame (<code>Gfx</code> caches by key and palette).</li>
+<li>Thread helpers keep the 8-worker cap and the <code>wasm32</code> single-thread path.</li>
+<li>Prefer measuring over guessing: a change that cannot be shown in <code>tick_bench</code>, <code>mugen_load_bench</code>, the watchdog summary or the F3 overlay is not an optimization.</li>
+<li>Enable probes with <code>UME_TRACE=1</code> (desktop), <code>?perf=1</code> (web), <code>UME_WATCHDOG=1</code> and <code>UME_HITCH_MS=&lt;ms&gt;</code> (frame hitch log).</li>
+</ul>
+<h2 id="localization"><a class="header" href="#localization">Localization</a></h2>
+<ul>
+<li><code>src/i18n.rs</code> plus <code>src/i18n/</code>: keyed catalogs <code>catalog.rs</code> (<code>EN</code>, <code>PT</code>) and <code>es_catalog.rs</code>/<code>es_phrases.rs</code> (<code>ES</code>), <code>Lang::{Pt,En,Es}</code>. Lookup is current locale, then English, then the key (a missing key is logged once). The system language is detected in <code>i18n/system.rs</code>. Every new UI string needs en, pt and es entries; <code>src/i18n/tests.rs</code> guards the catalogs.</li>
+</ul>
+<h2 id="native-fighter-data"><a class="header" href="#native-fighter-data">Native Fighter Data</a></h2>
+<ul>
+<li>Passives are data in <code>passives</code> of a UMF fighter: <code>PassiveSpec</code> and its parts in <code>crates/native/src/passive_spec.rs</code>, runtime rules in <code>crates/engine/src/passives.rs</code> and <code>passive_time.rs</code>. Fields: <code>meterRegen</code>, <code>lifeRegen</code> (compiled to <code>[Statedef -2]</code> by <code>compile_extras.rs::passives_cns</code>), <code>rage</code> (<code>maxMultiplier</code>, <code>exponent</code>, <code>startRatio</code>, <code>fullRatio</code>), <code>stacks</code> (<code>damageGain</code>, <code>defenceGain</code>, <code>speedGain</code>, <code>maxStacks</code>, <code>decayTicks</code>, <code>resetOnRound</code>, <code>specials</code>, <code>supers</code>) and <code>enrageTime</code> (<code>maxMultiplier</code>, <code>startSeconds</code>, <code>rampSeconds</code>, <code>exponent</code>; damage grows with fight time).</li>
+<li>Hard ceilings in <code>passives.rs</code>: <code>TOTAL_ATTACK_CAP</code> 8x total damage, <code>RAGE_MULTIPLIER_CAP</code> 6x per rule, <code>STACK_DEFENCE_CAP</code> 3x, <code>STACK_SPEED_CAP</code> 1.5x, <code>STACK_LIMIT</code> 30 stacks. Data cannot exceed them; tests are <code>tests/passives.rs</code> and <code>tests/passive_time.rs</code>.</li>
+<li>Reusable ability blocks live in <code>crates/native/src/blocks.rs</code> (<code>blink</code>, <code>vfx</code>, <code>quake</code>, <code>projectile.repeat</code>, compiled by <code>compile.rs</code>) and the library kit <code>crates/native/src/kits/abilities.json</code> (<code>"library": true</code>: only listed moves enter a fighter). Docs: <code>docs/wiki/Ability-Library.md</code>. A pattern repeated in two fighters or conversions becomes a block (field or kit move) with an expansion unit test and a run in <code>crates/engine/tests/native_ability_blocks.rs</code>; never copy controllers into a fighter. The converter (<code>mugen_fx.py</code> beside <code>mugen_moves.py</code>) maps <code>Explod</code>/<code>EnvShake</code> to <code>vfx</code>/<code>quake</code>; match MUGEN <code>command</code> names case-insensitively.</li>
+<li>Web MUGEN import is sliced: <code>ume_formats::vfs::zip_job::ZipJob::step(budget)</code> inflates a bounded amount per frame so the browser paints real progress and the user can cancel (<code>src/app/web_import.rs</code>, <code>src/webimport.rs</code>). Keep any new import work incremental on <code>wasm32</code>.</li>
+<li>Atlas side is 4096 on desktop/web and 2048 on Android/iOS, clamped by the device limit (<code>crates/shell/src/platform.rs</code>).</li>
+</ul>
+<h2 id="evidence-conventions"><a class="header" href="#evidence-conventions">Evidence Conventions</a></h2>
+<ul>
+<li><strong>Mandatory PR Visual Evidence</strong>: Every pull request MUST include visual evidence — screenshots (prints) and animated GIFs whenever possible — documenting features, bug fixes, UI/rendering changes, before/after states (<code>antes-depois</code>), or test execution runs. Attach them directly to the PR description and the thread reply.</li>
+<li>Screenshots and reports for a PR go to <code>/mnt/project-files/&lt;topic&gt;/</code> (for example <code>hud-glass/</code>, <code>menu/</code>, <code>mobile/</code>, <code>import-fix/</code>, <code>mugen-gogeta/</code>, <code>mugen-goku/</code>), with before/after images named <code>antes-depois</code>, and are attached to the thread reply and the PR.</li>
+<li>MUGEN compatibility QA uses real characters: frames per command in <code>frames/</code>, a <code>commands.md</code> and a <code>REPORT.md</code>/<code>engine/*.txt</code> audit per character.</li>
+</ul>
+<h2 id="character-directories"><a class="header" href="#character-directories">Character Directories</a></h2>
+<ul>
+<li>Built-in UMF: <code>assets/chars/</code> (embedded at compile time via <code>build.rs</code> and <code>index.json</code>).</li>
+<li>MUGEN Chars: <code>mugen/chars/&lt;char_name&gt;/</code> (auto-scanned by <code>scan_folders()</code> at startup, git-ignored).</li>
+<li>Bundled MUGEN packs: <code>assets/mugen/elecbyte.zip</code>.</li>
+<li>GitHub marketplace: logic in <code>crates/market</code> (listing, safety limits, bundles, downloads), app glue in <code>src/market.rs</code>, screen in <code>src/app/market.rs</code>, web storage in <code>web/market.js</code>. Docs: <code>docs/wiki/Marketplace.md</code>.</li>
+</ul>
+<h2 id="module-map-where-to-look"><a class="header" href="#module-map-where-to-look">Module Map (where to look)</a></h2>
+<p>Verified by grep; line numbers drift, search the symbol.</p>
+<h3 id="screens-srcapp"><a class="header" href="#screens-srcapp">Screens (<code>src/app/</code>)</a></h3>
+<ul>
+<li><code>Screen</code> enum: <code>src/app/screen.rs</code>. Frame dispatcher: <code>App::frame</code> in <code>src/app.rs</code> (<code>match &amp;mut self.screen</code>). Mode labels and keys: <code>src/app/mode.rs</code>. i18n helpers: <code>tr</code>, <code>tr3</code> in <code>src/i18n.rs</code>.</li>
+<li>Variant to handler: Title <code>title()</code>, Menu <code>menu()</code>, Select <code>select()</code> (inline in <code>app.rs</code>), Stages <code>stages()</code>, Vs <code>vs()</code>, Settings <code>settings_screen()</code>, Fight <code>fight()</code>, Results <code>results()</code>, Controls <code>controls_screen()</code>, CharTuning <code>char_tuning_screen()</code>, Mugen <code>mugen_screen()</code> then <code>mugen_catalog()</code>, Market <code>market_screen()</code>, Story <code>story_screen()</code>, Tower <code>tower_screen()</code>, SurvivalOver <code>survival_over_screen()</code>, Replays <code>replays_screen()</code>, PlayerCard <code>player_card_screen()</code>, Cutscene <code>cutscene()</code>.</li>
+</ul>
+<div class="table-wrapper"><table><thead><tr><th>Area</th><th>Files in <code>src/app/</code></th></tr></thead><tbody>
+<tr><td>Menu</td><td><code>title_screen</code>, <code>menu_screen</code>, <code>menu_view</code>, <code>menu_focus</code>, <code>menu_fighters</code>, <code>menu_icons</code>, <code>menu_bgm</code>, <code>update_banner</code></td></tr>
+<tr><td>Select</td><td><code>select_*</code> (chips, search, grid, marks, palette, profile, roster, stats, tags, view), <code>stage_select</code></td></tr>
+<tr><td>Fight glue</td><td><code>fight_screen</code>, <code>fighter_draw</code>, <code>load_plan</code>, <code>loading</code>, <code>holo_loading</code>, <code>vs_*</code>, <code>versus*</code>, <code>pause</code> and <code>pause/</code>, <code>trials_hud</code>, <code>netplay_session</code>, <code>photo_mode</code>, <code>photo_overlay</code>, <code>results_screen</code>, <code>results_stats</code></td></tr>
+<tr><td>Story / arcade</td><td><code>story</code>, <code>story_screen</code>, <code>story/</code> (advance, bonus, epilogue, hud), <code>arcade</code>, <code>arcade/</code>, <code>cutscene</code> and <code>cutscene/</code> (story, climax, endings, battle, skip), <code>survival</code>, <code>tower</code>, <code>tower_screen</code></td></tr>
+<tr><td>Settings</td><td><code>settings_screen</code> and <code>settings_screen/</code>, <code>controls_screen</code>, <code>keyedit</code>, <code>keyedit_note</code>, <code>char_tuning_screen</code></td></tr>
+<tr><td>Market / import</td><td><code>market</code>, <code>market_text</code> (<code>mt()</code>), <code>market_holo</code>, <code>market_links</code>, <code>empty_art</code>, <code>web_import</code>, <code>mugen_catalog</code> and <code>mugen_catalog/tabs.rs</code>, <code>mugen_gallery</code></td></tr>
+<tr><td>Player card / replays</td><td><code>player_card_screen</code>, <code>player_card_card</code>, <code>player_card_edit</code>, <code>player_card_lists</code>, <code>replay_browser</code></td></tr>
+</tbody></table>
+</div>
+<h3 id="cross-cutting-src"><a class="header" href="#cross-cutting-src">Cross-cutting (<code>src/</code>)</a></h3>
+<ul>
+<li>HUD: <code>hud.rs</code> and <code>hud/</code> (life bar, energy, form chip <code>form_status.rs</code>, passive meter). Fight VFX, banners, impact: <code>vfx.rs</code> and <code>vfx/</code> (<code>banner_stack.rs</code> keeps ribbons under banners). Easter eggs and achievement ribbons: <code>easter/</code>.</li>
+<li>Text and i18n: <code>i18n/</code> (<code>catalog.rs</code>, <code>es_*</code>, <code>fighter_lines.rs</code>, <code>cutscene_lines.rs</code> with <code>assets/i18n/*.json</code>). Keyboard bindings: <code>keybinds.rs</code> and <code>keybinds/names.rs</code>. Gamepad: <code>gamepad.rs</code>. Replays: <code>replays.rs</code>. Marketplace glue: <code>market.rs</code>.</li>
+<li>Screenshot and QA tours: <code>shots.rs</code> and <code>shots/</code>, <code>e2e.rs</code> (web test hooks), <code>smoke.rs</code>.</li>
+</ul>
+<h3 id="top-level-modules-srcrs"><a class="header" href="#top-level-modules-srcrs">Top-level modules (<code>src/*.rs</code>)</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>Concern</th><th>Modules</th></tr></thead><tbody>
+<tr><td>Fight runtime</td><td><code>session.rs</code> (60 Hz sim, inputs, events), <code>render.rs</code> (<code>Gfx</code>, <code>MatchRenderer</code>), <code>hud/</code>, <code>vfx/</code>, <code>voice.rs</code>, <code>match_stats.rs</code>, <code>passive_fx.rs</code>, <code>postfx.rs</code>, <code>photo.rs</code></td></tr>
+<tr><td>Stages</td><td><code>stages.rs</code> (<code>Stage</code>, MUGEN adapter), <code>stage_data.rs</code>, <code>stagefx.rs</code>, <code>stagelook.rs</code>, <code>stageprops.rs</code>, <code>texgen.rs</code>, <code>power_arena.rs</code></td></tr>
+<tr><td>Modes</td><td><code>story.rs</code>, <code>tower.rs</code>, <code>trials.rs</code>, <code>route/mod.rs</code> (arcade route), <code>boss.rs</code>, <code>netlink.rs</code> (ggrs link)</td></tr>
+<tr><td>UI toolkit</td><td><code>ui.rs</code> (1280x720 layout, <code>Ui</code>), <code>ui_adapted.rs</code> and <code>ui_adapted_panels.rs</code> (Adaptado widgets), <code>ui_progress.rs</code>, <code>ui_tokens.rs</code>, <code>spring.rs</code>, <code>glow.rs</code>, <code>poly.rs</code>, <code>title_crt.rs</code>, <code>menu_art.rs</code>, <code>screen_art.rs</code></td></tr>
+<tr><td>Input</td><td><code>controls.rs</code>, <code>gamepad.rs</code>, <code>keybinds.rs</code>, <code>web_input.rs</code>, <code>import_button.rs</code></td></tr>
+<tr><td>Data and persistence</td><td><code>registry.rs</code> (chars and stages), <code>registry_sprite_cache.rs</code>, <code>settings.rs</code>, <code>settings_labels.rs</code>, <code>storage.rs</code> (file or localStorage), <code>player_card.rs</code>, <code>profile.rs</code>, <code>char_tuning.rs</code>, <code>tweaks.rs</code>, <code>update.rs</code></td></tr>
+<tr><td>Web</td><td><code>web_sprites.rs</code>, <code>webimport.rs</code>, <code>panic_report.rs</code>, <code>e2e.rs</code>, <code>screen_art_fetch.rs</code></td></tr>
+<tr><td>Audio</td><td><code>audio.rs</code>, <code>sound_mix.rs</code></td></tr>
+<tr><td>QA tours (<code>--shots</code>)</td><td><code>shots.rs</code> and <code>shots/</code>, <code>moves_tour.rs</code>, <code>mugen_tour.rs</code>, <code>pixel_tour.rs</code>, <code>perf_tour.rs</code>, <code>stage_tour.rs</code>, <code>smoke.rs</code>, <code>scan_report.rs</code></td></tr>
+</tbody></table>
+</div>
+<h3 id="engine-and-crates"><a class="header" href="#engine-and-crates">Engine and crates</a></h3>
+<div class="table-wrapper"><table><thead><tr><th>Task</th><th>Where</th></tr></thead><tbody>
+<tr><td>Add a trigger</td><td><code>crates/engine/src/triggers.rs</code> (<code>trigger0</code> / <code>trigger1</code>), accessors in <code>triggers/vars.rs</code>, <code>triggers/hitvars.rs</code></td></tr>
+<tr><td>Add a controller</td><td><code>crates/engine/src/controllers.rs</code> <code>run()</code>, then <code>sctrl/mod.rs</code>, parsing in <code>cns.rs</code></td></tr>
+<tr><td>HitDef</td><td><code>crates/engine/src/hitdef.rs</code> <code>build()</code>; guard, priority and armor in <code>matchs/</code></td></tr>
+<tr><td>Round state machine</td><td><code>crates/engine/src/matchs.rs</code> <code>start_round</code>, <code>round_logic</code></td></tr>
+<tr><td>Input buffer and commands</td><td><code>crates/engine/src/input.rs</code> (<code>InputHistory</code>), <code>commands.rs</code> (<code>match_command</code>)</td></tr>
+<tr><td>Fighter state</td><td><code>crates/engine/src/fighter.rs</code> and <code>fighter/</code></td></tr>
+<tr><td>Passives</td><td><code>crates/engine/src/passives.rs</code>, <code>passive_time.rs</code></td></tr>
+<tr><td>Atlas</td><td><code>crates/render/src/atlas.rs</code>, <code>crates/shell/src/quad/zone.rs</code>, <code>crates/shell/src/sprites.rs</code></td></tr>
+<tr><td>Sprite batch, PalFx</td><td><code>crates/render/src/batch.rs</code>, <code>palette.rs</code>, <code>sprite.wgsl</code></td></tr>
+<tr><td>Window, input, quad API</td><td><code>crates/shell/src/lib.rs</code>, <code>platform.rs</code>, <code>quad.rs</code>, <code>quad/</code></td></tr>
+<tr><td>UMF compile</td><td><code>crates/native/src/</code> (<code>compile*.rs</code>, <code>kits/</code>, <code>blocks.rs</code>)</td></tr>
+<tr><td>Rollback, replay file</td><td><code>crates/netplay/src/</code> (<code>rollback</code>, <code>checksum</code>, <code>replay</code>)</td></tr>
+<tr><td>File decoders</td><td><code>crates/formats/src/</code> (<code>sff/</code>, <code>air/</code>, <code>snd</code>, <code>stage/</code>, <code>vfs/</code>)</td></tr>
+<tr><td>CLI tools</td><td><code>crates/devtools</code> (<code>ume-tools</code>), <code>crates/charforge</code></td></tr>
+</tbody></table>
+</div>
+<h3 id="search-recipes"><a class="header" href="#search-recipes">Search recipes</a></h3>
+<ul>
+<li>Find where a string is shown: <code>rg -n "&lt;text&gt;" src --glob '!src/i18n/**'</code>; if it is in a catalog, search the key.</li>
+<li>Find a screen's draw code: start at its handler in the table above, then <code>rg -n "fn &lt;handler&gt;" src/app</code>.</li>
+<li>Before adding a UI string: use <code>tr3(pt, en, es)</code>; fighter and cutscene lines go in <code>assets/i18n/*.json</code> (guarded by tests in <code>src/i18n/</code>).</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="Content-Pack.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="Dev-Commands.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="Content-Pack.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="Dev-Commands.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

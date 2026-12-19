@@ -647,7 +647,7 @@
         "04_special*6"
       ]
     },
-    "drawThrow": {"frames":["01_idle*2","shunpo0*2",{"pose":"02_attack1","ticks":4,"hit":{"part":"weapon","radius":12}},"03_attack2*5","01_idle*4"]},
+    "drawThrow": {"frames":["01_idle*2","shunpo0*2",{"pose":"02_attack1","ticks":4,"hit":{"part":"weapon","radius":20}},"03_attack2*5","01_idle*4"]},
     "needleBeam": {"frames":["05_projectile*8","05_projectile*4",{"pose":"05_projectile","ticks":4,"hit":{"part":"weapon","radius":5}},"05_projectile*14","05_projectile*5"]},
     "crimsonCannon": {"frames":["05_projectile*8","05_projectile*4",{"pose":"05_projectile","ticks":4,"hit":{"part":"weapon","radius":5}},"05_projectile*14","05_projectile*5"]},
     "flashStep": {"frames":["03_attack2*7",{"pose":"03_attack2","ticks":4,"hit":{"part":"weapon","radius":12}},"03_attack2*5","03_attack2*10","03_attack2*4"]},
@@ -951,7 +951,7 @@
       "kind": "normal",
       "anim": "sweep",
       "when": "crouch",
-      "hits": [{"at":2,"damage":66,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-4],"pausetime":[12,12]}],
+      "hits": [{"at":3,"damage":66,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-4],"pausetime":[12,12]}],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
     {
@@ -981,7 +981,7 @@
       "kind": "normal",
       "when": "stand",
       "anim": "drawThrow",
-      "throw": {"damage":88,"bind":[32,0],"launch":[-4,-6],"at":1},
+      "throw": {"damage":88,"bind":[32,0],"launch":[-4,-6],"at":3},
       "sounds": [{"at":1,"snd":[200,5]}]
     },
     {
@@ -1011,7 +1011,7 @@
       "kind": "normal",
       "anim": "divekick",
       "when": "air",
-      "hits": [{"at":2,"damage":68.2,"level":"heavy","guard":"high","groundBounce":true,"launch":true,"knockback":[-1,4]}],
+      "hits": [{"at":3,"damage":68.2,"level":"heavy","guard":"high","groundBounce":true,"launch":true,"knockback":[-1,4]}],
       "moves": [{"at":1,"vel":[1.8,2.5]}],
       "sounds": [{"at":1,"snd":[200,1]}]
     },
@@ -1022,7 +1022,7 @@
       "kind": "normal",
       "anim": "slide",
       "when": "stand",
-      "hits": [{"at":2,"damage":56.1,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-5]}],
+      "hits": [{"at":3,"damage":56.1,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-5]}],
       "moves": [{"at":1,"vel":[3,0]},{"at":3,"vel":[1.2,0]}],
       "sounds": [{"at":1,"snd":[200,5]}]
     },
@@ -1045,7 +1045,7 @@
       "when": "air",
       "anim": "divekick",
       "moves": [{"at":1,"vel":[4.5,2.2]}],
-      "hits": [{"at":2,"damage":68.2,"level":"medium","guard":"high"}],
+      "hits": [{"at":3,"damage":68.2,"level":"medium","guard":"high"}],
       "sounds": [{"at":1,"snd":[200,0]}]
     },
     {
@@ -1152,7 +1152,7 @@
       "hits": [
         {"at":2,"damage":20,"level":"light","knockback":[-0.5,0],"element":"ice"},
         {"at":4,"damage":26,"level":"light","guard":"low","knockback":[-0.5,0],"element":"ice"},
-        {"at":7,"damage":50,"level":"medium","element":"ice"}
+        {"at":6,"damage":50,"level":"medium","element":"ice"}
       ],
       "moves": [{"at":1,"vel":[1.5,0]},{"at":7,"vel":[0.5,0]}],
       "cancels": ["string_c","chire_sakuramai","shunpo_senka"],

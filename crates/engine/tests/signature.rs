@@ -95,7 +95,7 @@ fn volta_overload_costs_life_at_the_top_but_never_kills() {
 
 #[test]
 fn fighters_without_signature_are_untouched() {
-    let m = duel("bruno", "kaito");
+    let m = duel("npc_brute", "kaito");
     assert!(m.fighters[0].signature_view().is_none());
     assert_eq!(m.fighters[0].signature_attack(), 1.0);
 }

@@ -921,7 +921,17 @@
         "jumpDown*1"
       ]
     },
-    "eclipseCleaveUlt": {"frames":["sp0*10","mr0*4","mr1*4","sp1*4",{"pose":"ult0","ticks":8,"hit":{"part":"weapon","radius":18}},"ult0*10","idle0*6"]},
+    "eclipseCleaveUlt": {
+      "frames": [
+        "sp0*10",
+        {"pose":"mr0","ticks":4,"hit":{"part":"weapon","radius":18}},
+        {"pose":"mr1","ticks":4,"hit":{"part":"weapon","radius":18}},
+        {"pose":"sp1","ticks":4,"hit":{"part":"weapon","radius":18}},
+        {"pose":"ult0","ticks":8,"hit":{"part":"weapon","radius":18}},
+        {"pose":"ult0","ticks":10,"hit":{"part":"weapon","radius":18}},
+        "idle0*6"
+      ]
+    },
     "stringA": {
       "frames": [
         "str0*8",
@@ -1202,7 +1212,7 @@
       "sounds": [{"at":2,"snd":[200,3]}],
       "flash": {"at":2,"time":4,"color":[235,55,85]},
       "shake": {"at":3,"time":8,"ampl":4,"freq":65},
-      "cancels": ["ult_eclipse"],
+      "cancels": [],
       "afterimage": {"at":1,"time":20,"length":7,"framegap":2,"trans":"add","palAdd":[100,16,30],"palMul":[0.9,0.95,1]}
     },
     {
@@ -1267,7 +1277,7 @@
       "kind": "normal",
       "anim": "slide",
       "when": "stand",
-      "hits": [{"at":2,"damage":59.5,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-5]}],
+      "hits": [{"at":3,"damage":59.5,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-5]}],
       "moves": [{"at":1,"vel":[3,0]},{"at":3,"vel":[1.2,0]}],
       "sounds": [{"at":1,"snd":[200,5]}]
     },

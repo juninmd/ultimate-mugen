@@ -1144,7 +1144,7 @@
       "sounds": [{"at":1,"snd":[200,5]}],
       "flash": {"at":2,"time":4,"color":[75,240,210]},
       "shake": {"at":3,"time":8,"ampl":4,"freq":65},
-      "cancels": ["ult_shadowslash"],
+      "cancels": [],
       "afterimage": {"at":1,"time":20,"length":7,"framegap":2,"trans":"add","palAdd":[13,84,80],"palMul":[0.9,0.95,1]}
     },
     {

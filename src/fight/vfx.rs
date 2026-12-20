@@ -8,6 +8,7 @@ use crate::ui::Ui;
 use ume_engine::matchs::{Event, Match};
 
 mod awaken;
+mod aura_anchor;
 mod final_form;
 mod elixir;
 mod crack;
@@ -695,18 +696,16 @@ impl Vfx {
         self.overdrive_embers(m);
         // awakened fighters burn with rising embers and crackling arcs; defeats get their own beat
         for f in m.fighters.iter().filter(|f| !f.is_helper) {
-            if (f.form > 0 || f.def.boss)
-                && f.alive
-                && self.tick.is_multiple_of(if f.form > 0 { 2 } else { 4 })
-            {
+            let anchor = aura_anchor::aura_anchor(f).filter(|_| f.form > 0 || f.def.boss);
+            if let Some(at) = anchor.filter(|_| self.tick.is_multiple_of(if f.form > 0 { 2 } else { 4 })) {
                 let col = Self::form_color(f);
-                let (px, life) = (f.pos.x + self.rr(-14.0, 14.0), self.rr(0.5, 1.0));
+                let (px, life) = (at.x + self.rr(-14.0, 14.0), self.rr(0.5, 1.0));
                 let (vy, sz) = (-self.rr(0.8, 2.4), self.rr(0.7, 1.6));
-                let (ey, vx) = (f.pos.y + self.rr(-90.0, -5.0), self.rr(-0.2, 0.2));
+                let (ey, vx) = (at.y + self.rr(-90.0, -5.0), self.rr(-0.2, 0.2));
                 self.ember(px, ey, vx, vy, -0.01, life, sz, col);
                 if self.tick.is_multiple_of(18) {
-                    let (x, y, _) = Self::chest_of(f);
-                    self.slashes(x, y, 1.0, 3, 34.0, col);
+                    let (_, y, _) = Self::chest_of(f);
+                    self.slashes(at.x, y + at.y - f.pos.y, 1.0, 3, 34.0, col);
                 }
             }
             if (5190..=5193).contains(&f.state_no) && !f.alive {
@@ -961,10 +960,11 @@ impl Vfx {
             )
         };
         self.sheets.draw(&tp, s, g.fx_gain, sheet::SheetLayer::BehindFighters);
-        for f in m
+        for (f, at) in m
             .fighters
             .iter()
-            .filter(|f| !f.is_helper && (f.form > 0 || f.def.boss || crate::passive_fx::aura(f) > 0.0) && f.alive)
+            .filter(|f| !f.is_helper && (f.form > 0 || f.def.boss || crate::passive_fx::aura(f) > 0.0))
+            .filter_map(|f| aura_anchor::aura_anchor(f).map(|at| (f, at)))
         {
             let col = if f.form > 0 || f.def.boss { Self::form_color(f) } else { crate::passive_fx::color(f) };
             let amb = if f.form > 0 { 1.0 } else { 0.55f32.max(crate::passive_fx::aura(f)) };
@@ -974,10 +974,10 @@ impl Vfx {
                 let k = (f.form_time as f32 / 85.0).min(1.0);
                 let a = (1.0 - k).powf(0.6) * (f.form_time as f32 / 8.0).min(1.0);
                 let (l, r, top, bot) = (
-                    tp(f.pos.x - 26.0 * (1.0 - k * 0.4), f.pos.y),
-                    tp(f.pos.x + 26.0 * (1.0 - k * 0.4), f.pos.y),
-                    tp(f.pos.x, f.pos.y - 600.0).y,
-                    tp(f.pos.x, f.pos.y).y,
+                    tp(at.x - 26.0 * (1.0 - k * 0.4), at.y),
+                    tp(at.x + 26.0 * (1.0 - k * 0.4), at.y),
+                    tp(at.x, at.y - 600.0).y,
+                    tp(at.x, at.y).y,
                 );
                 let cx = (l.x + r.x) / 2.0;
                 let half = (r.x - l.x) / 2.0;
@@ -1000,7 +1000,7 @@ impl Vfx {
                 );
             }
             if final_form::is_final(f) {
-                self.draw_final_aura(&tp, s, f, col, hgt);
+                self.draw_final_aura(&tp, s, f, at, col, hgt);
             }
             let big = if final_form::is_final(f) { 1.45 } else { 1.0 };
             for layer in 0..2 {
@@ -1008,7 +1008,7 @@ impl Vfx {
                 for i in 0..n {
                     let u = i as f32 / (n - 1) as f32;
                     let ph = t * (5.0 + i as f32 * 0.7) + i as f32 * 1.9;
-                    let x0 = f.pos.x + (u - 0.5) * 34.0 * big * if layer == 0 { 1.0 } else { 0.55 };
+                    let x0 = at.x + (u - 0.5) * 34.0 * big * if layer == 0 { 1.0 } else { 0.55 };
                     let h = hgt
                         * big
                         * (0.55 + 0.45 * (ph).sin().abs())
@@ -1016,9 +1016,9 @@ impl Vfx {
                         * if layer == 0 { 1.0 } else { 0.62 };
                     let w = (9.5 - layer as f32 * 3.0) * s;
                     let (a, tip, b) = (
-                        tp(x0, f.pos.y),
-                        tp(x0 + (ph * 0.8).sin() * 6.0, f.pos.y - h),
-                        tp(x0, f.pos.y),
+                        tp(x0, at.y),
+                        tp(x0 + (ph * 0.8).sin() * 6.0, at.y - h),
+                        tp(x0, at.y),
                     );
                     let (a, b) = (vec2(a.x - w, a.y), vec2(b.x + w, b.y));
                     let (topy, boty) = (tip.y, a.y);

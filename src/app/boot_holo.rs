@@ -1,13 +1,20 @@
 use super::*;
 use crate::i18n::tr3;
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
+use reveal::GateReveal;
+#[cfg(not(target_arch = "wasm32"))]
+use std::sync::atomic::Ordering::Relaxed;
+use std::sync::{Mutex, MutexGuard};
 
-static WARM_PENDING: AtomicBool = AtomicBool::new(false);
-static WARM_CURSOR: AtomicUsize = AtomicUsize::new(0);
+mod reveal;
+
+static GATE: Mutex<GateReveal> = Mutex::new(GateReveal::new());
+
+fn gate() -> MutexGuard<'static, GateReveal> {
+    GATE.lock().unwrap_or_else(|e| e.into_inner())
+}
 
 pub(super) fn request_warm() {
-    WARM_CURSOR.store(0, Relaxed);
-    WARM_PENDING.store(true, Relaxed);
+    gate().request();
 }
 
 const MAX_CARDS: usize = 240;
@@ -29,32 +36,34 @@ impl App {
         self.reg.reap_streams();
         let plan = self.gate_plan();
         let slice = get_time();
-        let mut cur = WARM_CURSOR.load(Relaxed).min(plan.len());
+        let mut cur = gate().warm_from(plan.len());
         while cur < plan.len() && get_time() - slice < SLICE_SECS {
             self.warm_portrait(plan[cur].2);
             cur += 1;
         }
-        WARM_CURSOR.store(cur, Relaxed);
-        self.holo_mosaic_screen(&plan, cur, p, label);
+        let shown = gate().advance(cur, cur, plan.len());
+        self.holo_mosaic_screen(&plan, shown, p, label);
         cur >= plan.len()
     }
 
     pub(super) fn holo_gate_frame(&mut self) -> bool {
         if matches!(self.screen, Screen::Fight | Screen::Vs { .. } | Screen::Results { .. } | Screen::Cutscene { .. }) {
+            gate().hide();
             return false;
         }
         #[cfg(not(target_arch = "wasm32"))]
         let import = (!self.import_jobs.is_empty()).then(|| self.import_gate_label());
         #[cfg(target_arch = "wasm32")]
         let import: Option<(f32, String)> = None;
-        if import.is_none() && !WARM_PENDING.load(Relaxed) {
+        if import.is_none() && !gate().pending() {
+            gate().hide();
             return false;
         }
         let importing = import.is_some();
         let (p, label) = import.unwrap_or((1.0, tr3("Preparando lutadores…", "Preparing fighters…", "Preparando luchadores…").into()));
         let warmed = self.holo_gate_draw(p, &label);
         if !importing && warmed {
-            WARM_PENDING.store(false, Relaxed);
+            gate().finish();
         }
         true
     }
@@ -76,6 +85,7 @@ impl App {
     }
 
     async fn boot_external(&mut self) {
+        gate().request();
         let started = get_time();
         while self.market.loading_installed() && get_time() - started < EXTERNAL_TIMEOUT {
             self.market.poll();
@@ -95,16 +105,18 @@ impl App {
         let plan = self.gate_plan();
         let label = tr3("Preparando lutadores…", "Preparing fighters…", "Preparando luchadores…");
         let started = get_time();
-        let mut done = 0;
-        let mut shown = 0;
-        while shown < plan.len() && get_time() - started < BUDGET_SECS {
+        let base = gate().shown(plan.len());
+        let mut done = gate().warm_from(plan.len());
+        let mut shown = base;
+        while (shown < plan.len() || done < plan.len()) && get_time() - started < BUDGET_SECS {
             self.reg.reap_streams();
             let slice = get_time();
             while done < plan.len() && get_time() - slice < SLICE_SECS {
                 self.warm_portrait(plan[done].2);
                 done += 1;
             }
-            shown = done.min(((get_time() - started) * CARDS_PER_SEC) as usize);
+            let paced = base + ((get_time() - started) * CARDS_PER_SEC) as usize;
+            shown = gate().advance(done, done.min(paced), plan.len());
             self.ui.begin();
             let p = 0.9 + 0.1 * shown as f32 / plan.len() as f32;
             self.holo_mosaic_screen(&plan, shown, p, label);
@@ -123,7 +135,7 @@ impl App {
         self.ui.begin();
         self.holo_mosaic_screen(&plan, plan.len(), 1.0, tr3("Pronto!", "Ready!", "¡Listo!"));
         next_frame().await;
-        WARM_PENDING.store(false, Relaxed);
+        gate().finish();
     }
 
     fn warm_portrait(&self, index: usize) {

@@ -49,3 +49,15 @@ fn explicit_impulses_are_queued() {
     }]);
     assert!(fx.explicit && fx.queue.len() == 1);
 }
+#[test]
+fn clean_floor_keeps_impact_feedback_but_leaves_no_lasting_marks() {
+    let mut fx = StageReact::new(StageKind::Arena);
+    fx.keep_floor_clean();
+    fx.apply(Impulse {
+        x: 10.0,
+        strength: 1.0,
+        kind: ImpulseKind::Hit,
+    });
+    assert!(fx.decals.is_empty(), "no cracks or scorch marks left behind");
+    assert!(!fx.shocks.is_empty(), "the hit still sends a shock wave");
+}

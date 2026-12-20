@@ -1879,6 +1879,7 @@ impl App {
                 .map(|r| r.rules)
                 .unwrap_or_else(|| self.settings.rules());
             sess.apply_rules(self.fight_rules); if self.mode == Mode::PowerArena { sess.m.enable_power_arena(); sess.m.enable_swarm(self.arena.total as u32); }
+            if self.mode.arena_props() { crate::stages::interactive::populate(&mut sess.m, &sess.stage); } else { sess.r.fx.keep_floor_clean(); }
             self.story_tune(&mut sess);
             self.tower_tune(&mut sess);
             if seq {

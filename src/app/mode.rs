@@ -36,6 +36,9 @@ impl Mode {
     pub fn is_team(self) -> bool {
         matches!(self, Mode::TeamSeq | Mode::TeamSimul | Mode::TeamTag | Mode::PowerArena)
     }
+    pub fn arena_props(self) -> bool {
+        !matches!(self, Mode::Cpu | Mode::Versus | Mode::Watch | Mode::TeamSeq | Mode::TeamSimul | Mode::TeamTag)
+    }
     /// Stable key used by replay files.
     pub fn key(self) -> &'static str {
         match self {
@@ -69,6 +72,21 @@ impl Mode {
             "TeamSimul" => Mode::TeamSimul,
             "TeamTag" => Mode::TeamTag,
             _ => Mode::Cpu,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Mode;
+
+    #[test]
+    fn versus_family_fights_on_a_clean_stage_while_campaigns_keep_their_props() {
+        for mode in [Mode::Cpu, Mode::Versus, Mode::Watch, Mode::TeamSeq, Mode::TeamSimul, Mode::TeamTag] {
+            assert!(!mode.arena_props(), "{mode:?}");
+        }
+        for mode in [Mode::Arcade, Mode::Story, Mode::Survival, Mode::Tower, Mode::Tournament] {
+            assert!(mode.arena_props(), "{mode:?}");
         }
     }
 }

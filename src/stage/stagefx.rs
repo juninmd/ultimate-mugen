@@ -30,6 +30,7 @@ mod dojo_lantern;
 mod spirit_charm;
 mod spirit_front;
 mod illustrated;
+mod scene_light;
 #[cfg(test)]
 mod tests;
 pub use primitives::*;
@@ -169,6 +170,7 @@ pub struct StageReact {
     rotor: f32,
     shocks: Vec<Shock>,
     decals: Vec<Decal>,
+    clean_floor: bool,
     ripples: Vec<Ripple>,
     bits: Vec<Bit>,
     prev: Vec<FSnap>,

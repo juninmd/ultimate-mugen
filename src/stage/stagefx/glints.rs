@@ -50,6 +50,9 @@ impl StageReact {
         }
     }
     pub(super) fn decal(&mut self, x: f32, size: f32, kind: DecalKind) {
+        if self.clean_floor {
+            return;
+        }
         if self.decals.len() >= 9 {
             self.decals.remove(0);
         }

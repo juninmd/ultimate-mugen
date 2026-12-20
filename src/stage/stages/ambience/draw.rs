@@ -123,7 +123,7 @@ pub fn draw_profile(profile: &Profile, rect: ImageRect, scale: f32, origin: (f32
         return;
     }
     if !front {
-        profile.parallax.iter().filter(|p| !p.front).for_each(|p| super::parallax_draw::draw_parallax(&f, p));
+        profile.parallax.iter().for_each(|p| super::parallax_draw::draw_parallax(&f, p));
         set_blend(GfxBlend::Add);
         profile.beams.iter().for_each(|b| draw_beam(&f, b));
         profile.glows.iter().for_each(|g| draw_glow(&f, g));
@@ -133,8 +133,5 @@ pub fn draw_profile(profile: &Profile, rect: ImageRect, scale: f32, origin: (f32
     for m in profile.motes.iter().filter(|m| m.front == front) {
         let n = ((m.count as f32 * f.density).round() as usize).min(m.count as usize);
         (0..n).for_each(|i| draw_mote(&f, m, i));
-    }
-    if front {
-        profile.parallax.iter().filter(|p| p.front).for_each(|p| super::parallax_draw::draw_parallax(&f, p));
     }
 }

@@ -1,7 +1,8 @@
 name: CI
 on:
-  push: { branches: [master] }
   pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
+  workflow_dispatch:
 concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
 env:
   CARGO_INCREMENTAL: 0
@@ -9,22 +10,7 @@ env:
   CARGO_NET_RETRY: 10
   CARGO_PROFILE_DEV_DEBUG: 0
 jobs:
-  check:
-    # Single fast gate: compile the workspace and run the cheap node checks.
-    # Heavy suites (wasm build, web smoke, android/ios/desktop packaging)
-    # run on demand or in the release pipeline.
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-      - run: sudo apt-get update && sudo apt-get install -y libudev-dev libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev pkg-config
-      - uses: Swatinem/rust-cache@v2
-        with: { save-if: "${{ github.ref == 'refs/heads/master' }}" }
-      - run: cargo check --workspace --locked
-      - run: node --test scripts/*.test.mjs scripts/web/*.test.mjs
-      - run: node scripts/file-size.mjs
-  test:
+  ci:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -32,5 +18,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: sudo apt-get update && sudo apt-get install -y libudev-dev libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev pkg-config
       - uses: Swatinem/rust-cache@v2
-        with: { save-if: "${{ github.ref == 'refs/heads/master' }}" }
+        with: { save-if: "${{ github.event_name == 'pull_request' }}" }
+      - run: node --test scripts/*.test.mjs scripts/web/*.test.mjs
+      - run: node scripts/file-size.mjs
+      - run: cargo check --workspace --locked
       - run: cargo test --workspace --locked

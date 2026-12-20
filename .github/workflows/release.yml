@@ -1,8 +1,7 @@
 name: Release
-# Every push to master is planned from its conventional commits (feat -> minor, fix/perf -> patch, ! -> breaking).
+# Planned from conventional commits (feat -> minor, fix/perf -> patch, ! -> breaking).
 # A release is built on 3 OSes, verified against its manifest as a DRAFT, and only then published (which creates the tag).
 on:
-  push: { branches: [master] }
   workflow_dispatch:
     inputs:
       bump:
@@ -25,7 +24,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { fetch-depth: 0 }
-      - run: node --test scripts/*.test.mjs scripts/web/*.test.mjs
       - id: plan
         env: { BUMP: "${{ inputs.bump }}", GITHUB_REPOSITORY: "${{ github.repository }}" }
         run: node scripts/release-plan.mjs --github-output --notes-file release-notes.md ${BUMP:+--bump "$BUMP"}

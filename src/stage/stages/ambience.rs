@@ -125,6 +125,18 @@ mod tests {
     }
 
     #[test]
+    fn foreground_props_fade_out_of_the_way_of_fighters() {
+        let behind = parallax_draw::veil(&[100.0], 90.0, 110.0);
+        let near = parallax_draw::veil(&[160.0], 90.0, 110.0);
+        let far = parallax_draw::veil(&[400.0], 90.0, 110.0);
+        assert!(behind < 0.3, "a fighter behind a pillar must stay visible, got {behind}");
+        assert!(behind < near && near < far);
+        assert_eq!(far, 1.0);
+        assert_eq!(parallax_draw::veil(&[], 90.0, 110.0), 1.0);
+        assert_eq!(parallax_draw::veil(&[400.0, 100.0], 90.0, 110.0), behind);
+    }
+
+    #[test]
     fn profile_values_stay_inside_their_valid_ranges() {
         for id in profiles::ALL_STAGE_IDS {
             let p = profile_for(id);

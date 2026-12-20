@@ -3,6 +3,7 @@ use super::super::Profile;
 use super::*;
 
 static GREAT_WALL: Profile = Profile {
+    floor: 0.8,
     parallax: super::super::parallax::GREAT_WALL,
     mist: &[mist(0.50, 0.24, 4.0, 0.2, 0xe8e0f0, 0.14, 6)],
     motes: &[
@@ -14,6 +15,7 @@ static GREAT_WALL: Profile = Profile {
 };
 
 static PETRA: Profile = Profile {
+    floor: 0.79,
     parallax: super::super::parallax::PETRA,
     mist: &[mist(0.82, 0.12, 5.0, 0.6, 0xe0a070, 0.10, 4)],
     motes: &[
@@ -29,6 +31,7 @@ static PETRA: Profile = Profile {
 };
 
 static CHRIST: Profile = Profile {
+    floor: 0.765,
     parallax: super::super::parallax::CHRIST,
     mist: &[mist(0.60, 0.28, 4.5, 0.2, 0xe0c8e8, 0.12, 6)],
     motes: &[motes(Bird, 4, 0.0, 14.0, 6.0, [0.15, 0.4], 0x303040, 0.7)],
@@ -44,6 +47,7 @@ static CHRIST: Profile = Profile {
 };
 
 static TEXAS: Profile = Profile {
+    floor: 0.73,
     parallax: super::super::parallax::TEXAS,
     mist: &[
         mist(0.36, 0.12, 3.0, 0.3, 0xffb0b0, 0.08, 4),
@@ -58,6 +62,7 @@ static TEXAS: Profile = Profile {
 };
 
 static CHICHEN: Profile = Profile {
+    floor: 0.775,
     parallax: super::super::parallax::CHICHEN,
     mist: &[
         mist(0.72, 0.22, 3.0, 0.3, 0xc0d8c0, 0.10, 5),
@@ -72,6 +77,7 @@ static CHICHEN: Profile = Profile {
 };
 
 static COLOSSEUM: Profile = Profile {
+    floor: 0.745,
     parallax: super::super::parallax::COLOSSEUM,
     mist: &[mist(0.42, 0.14, 4.0, 0.5, 0xf0d0a8, 0.10, 4)],
     motes: &[
@@ -86,6 +92,7 @@ static COLOSSEUM: Profile = Profile {
 };
 
 static TAJ: Profile = Profile {
+    floor: 0.755,
     parallax: super::super::parallax::TAJ,
     mist: &[
         mist(0.60, 0.20, 3.0, 0.3, 0xffe8ee, 0.10, 5),
@@ -103,6 +110,7 @@ static TAJ: Profile = Profile {
 };
 
 static GIZA: Profile = Profile {
+    floor: 0.787,
     parallax: super::super::parallax::PYRAMIDS,
     mist: &[
         mist(0.55, 0.16, 5.0, 0.3, 0xf0c080, 0.14, 5),
@@ -114,6 +122,7 @@ static GIZA: Profile = Profile {
 };
 
 static HANGING: Profile = Profile {
+    floor: 0.795,
     parallax: super::super::parallax::GARDENS,
     mist: &[mist(0.65, 0.24, 3.0, 0.3, 0xe0f4ec, 0.12, 5)],
     motes: &[
@@ -130,6 +139,7 @@ static HANGING: Profile = Profile {
 };
 
 static ARTEMIS: Profile = Profile {
+    floor: 0.8,
     parallax: super::super::parallax::ARTEMIS,
     mist: &[
         mist(0.60, 0.18, 3.0, 0.3, 0x9ccfd8, 0.12, 5),
@@ -154,6 +164,7 @@ static ARTEMIS: Profile = Profile {
 };
 
 static ZEUS: Profile = Profile {
+    floor: 0.805,
     parallax: super::super::parallax::ZEUS,
     mist: &[mist(0.55, 0.25, 2.0, 0.2, 0xffe0b0, 0.08, 4)],
     motes: &[motes(Dust, 18, 1.0, 4.0, 1.5, [0.1, 0.8], 0xfff0d0, 0.4)],
@@ -169,6 +180,7 @@ static ZEUS: Profile = Profile {
 };
 
 static MAUSOLEUM: Profile = Profile {
+    floor: 0.815,
     parallax: super::super::parallax::MAUSOLEUM,
     mist: &[
         mist(0.52, 0.12, 4.0, 0.5, 0xf8d8b8, 0.12, 4),
@@ -183,6 +195,7 @@ static MAUSOLEUM: Profile = Profile {
 };
 
 static RHODES: Profile = Profile {
+    floor: 0.745,
     parallax: super::super::parallax::COLOSSUS,
     mist: &[
         mist(0.25, 0.30, 4.0, 0.2, 0x3a7a88, 0.14, 6),
@@ -198,6 +211,7 @@ static RHODES: Profile = Profile {
 };
 
 static PHAROS: Profile = Profile {
+    floor: 0.787,
     parallax: super::super::parallax::LIGHTHOUSE,
     mist: &[mist(0.55, 0.12, 4.0, 0.3, 0x9ab8d0, 0.10, 5), mist(0.72, 0.10, 6.0, 0.5, 0x6a8ab0, 0.08, 4)],
     motes: &[motes(Dust, 30, -2.0, 0.0, 1.0, [0.0, 0.5], 0xf0f8ff, 0.35)],

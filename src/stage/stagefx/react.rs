@@ -18,6 +18,7 @@ impl StageReact {
             rotor: 0.0,
             shocks: vec![],
             decals: vec![],
+            clean_floor: false,
             ripples: vec![],
             bits: vec![],
             prev: vec![],
@@ -35,6 +36,10 @@ impl StageReact {
     }
     pub fn active(&self) -> bool {
         self.kind != StageKind::Custom && !self.off
+    }
+    pub fn keep_floor_clean(&mut self) {
+        self.clean_floor = true;
+        self.decals.clear();
     }
     /// Queue explicit impulses (switches off the automatic detection from the `Match`).
     pub fn react(&mut self, imps: &[Impulse]) {

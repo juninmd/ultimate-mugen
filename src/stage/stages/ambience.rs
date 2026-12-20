@@ -83,10 +83,11 @@ pub struct Profile {
     pub glows: &'static [Glow],
     pub beams: &'static [Beam],
     pub parallax: &'static [ParallaxProp],
+    pub floor: f32,
 }
 
 impl Profile {
-    pub const EMPTY: Profile = Profile { mist: &[], motes: &[], glows: &[], beams: &[], parallax: &[] };
+    pub const EMPTY: Profile = Profile { mist: &[], motes: &[], glows: &[], beams: &[], parallax: &[], floor: 0.0 };
 
     pub fn primitives(&self) -> usize {
         self.mist.iter().map(|m| m.blobs as usize).sum::<usize>()
@@ -125,21 +126,10 @@ mod tests {
     }
 
     #[test]
-    fn foreground_props_fade_out_of_the_way_of_fighters() {
-        let behind = parallax_draw::veil(&[100.0], 90.0, 110.0);
-        let near = parallax_draw::veil(&[160.0], 90.0, 110.0);
-        let far = parallax_draw::veil(&[400.0], 90.0, 110.0);
-        assert!(behind < 0.3, "a fighter behind a pillar must stay visible, got {behind}");
-        assert!(behind < near && near < far);
-        assert_eq!(far, 1.0);
-        assert_eq!(parallax_draw::veil(&[], 90.0, 110.0), 1.0);
-        assert_eq!(parallax_draw::veil(&[400.0, 100.0], 90.0, 110.0), behind);
-    }
-
-    #[test]
     fn profile_values_stay_inside_their_valid_ranges() {
         for id in profiles::ALL_STAGE_IDS {
             let p = profile_for(id);
+            assert!((0.7..0.84).contains(&p.floor), "{id} floor line {}", p.floor);
             for m in p.mist {
                 assert!((0.0..=1.0).contains(&m.v) && (0.0..=1.0).contains(&m.alpha) && m.blobs >= 1 && (0.0..=1.0).contains(&m.depth), "{id} mist {m:?}");
             }

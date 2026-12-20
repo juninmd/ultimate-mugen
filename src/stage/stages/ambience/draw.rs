@@ -14,9 +14,8 @@ pub struct ImageRect {
     pub cam_x: f32,
 }
 
-pub(super) struct Frame<'a> {
+pub(super) struct Frame {
     pub(super) rect: ImageRect,
-    pub(super) fighters: &'a [f32],
     pub(super) ox: f32,
     pub(super) oy: f32,
     pub(super) s: f32,
@@ -118,14 +117,13 @@ fn draw_beam(f: &Frame, b: &Beam) {
 }
 
 /// Draws the back (`front == false`) or front half of the ambience. `density` scales particle counts (effects setting).
-#[allow(clippy::too_many_arguments)]
-pub fn draw_profile(profile: &Profile, rect: ImageRect, fighters: &[f32], scale: f32, origin: (f32, f32), game_time: i32, density: f32, front: bool) {
-    let f = Frame { rect, fighters, ox: origin.0, oy: origin.1, s: scale, t: game_time as f32 / 60.0, density: density.clamp(0.0, 1.3) };
+pub fn draw_profile(profile: &Profile, rect: ImageRect, scale: f32, origin: (f32, f32), game_time: i32, density: f32, front: bool) {
+    let f = Frame { rect, ox: origin.0, oy: origin.1, s: scale, t: game_time as f32 / 60.0, density: density.clamp(0.0, 1.3) };
     if f.density <= 0.0 || !super::enabled() {
         return;
     }
     if !front {
-        profile.parallax.iter().filter(|p| !p.front).for_each(|p| super::parallax_draw::draw_parallax(&f, p));
+        profile.parallax.iter().for_each(|p| super::parallax_draw::draw_parallax(&f, p));
         set_blend(GfxBlend::Add);
         profile.beams.iter().for_each(|b| draw_beam(&f, b));
         profile.glows.iter().for_each(|g| draw_glow(&f, g));
@@ -135,8 +133,5 @@ pub fn draw_profile(profile: &Profile, rect: ImageRect, fighters: &[f32], scale:
     for m in profile.motes.iter().filter(|m| m.front == front) {
         let n = ((m.count as f32 * f.density).round() as usize).min(m.count as usize);
         (0..n).for_each(|i| draw_mote(&f, m, i));
-    }
-    if front {
-        profile.parallax.iter().filter(|p| p.front).for_each(|p| super::parallax_draw::draw_parallax(&f, p));
     }
 }

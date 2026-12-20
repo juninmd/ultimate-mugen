@@ -13,6 +13,7 @@ use ume_engine::matchs::Match;
 use ume_engine::palette::{BlendMode, PalParams};
 
 mod debug;
+mod floor_scroll;
 mod layers;
 mod mugen_layers;
 mod rim;
@@ -199,12 +200,18 @@ impl MatchRenderer {
             StageArt::Procedural { particles, .. } => particles.clone(),
             _ => vec![],
         };
+        let mut fx = StageReact::new(stage.kind);
+        if let StageArt::Illustrated { image, span, .. } = &stage.art {
+            if *span <= 0.0 {
+                fx.light_from(image);
+            }
+        }
         MatchRenderer {
             debug: false,
             particles,
             human: vec![],
             squash: vec![],
-            fx: StageReact::new(stage.kind),
+            fx,
             sky: Default::default(),
         }
     }
@@ -1110,11 +1117,12 @@ impl MatchRenderer {
                     .max(m.view_h);
                 let (h, w, x) = crate::stages::illustration_layout(*span, image.w as f32 / image.h as f32, h, m.view_w, m.camera.x, m.stage.bound_left.abs().max(m.stage.bound_right.abs()));
                 let rect = ImageRect { x: x + shx, y: ground - h * 0.85 + shy, w, h, view_w: m.view_w, view_h: m.view_h, cam_x: m.camera.x };
-                if front { self.fx.draw_illustrated(g, m, true, shx, shy); return if *span > 0.0 { } else { let fighters: Vec<f32> = m.fighters.iter().filter(|f| !f.destroyed && !f.has_assert(ume_engine::flags::asf::INVISIBLE)).map(|f| Self::sx(m, f.pos.x) + shx).collect(); draw_profile(ambience, rect, &fighters, s, (g.ox, g.oy), m.game_time as i32, g.fx_gain, true) }; }
+                if front { self.fx.draw_illustrated(g, m, true, shx, shy); return if *span > 0.0 { } else { draw_profile(ambience, rect, s, (g.ox, g.oy), m.game_time as i32, g.fx_gain, true) }; }
                 let (bx, by, bw, bh) = (g.ox + rect.x * s, g.oy + rect.y * s, w * s, h * s);
                 let live = st.kind == StageKind::Airport && crate::lite::backdrop() && crate::model3d::airport_backdrop(m.game_time, bx, by, bw, bh);
                 if !live { g.draw_backdrop(image, frames, *span, m.game_time as usize, bx, by, bw, bh); }
-                self.fx.draw_illustrated(g, m, false, shx, shy); if *span <= 0.0 { draw_profile(ambience, rect, &[], s, (g.ox, g.oy), m.game_time as i32, g.fx_gain, false); }
+                if !live && *span <= 0.0 { g.draw_floor_scroll(image, frames, m.game_time as usize, &floor_scroll::FloorView { rect: (bx, by, bw, bh), floor: ambience.floor, cam_px: m.camera.x * s, reach_px: m.stage.bound_left.abs().max(m.stage.bound_right.abs()) * s, clip: (g.ox, g.ox + m.view_w * s) }); }
+                self.fx.draw_illustrated(g, m, false, shx, shy); if *span <= 0.0 { draw_profile(ambience, rect, s, (g.ox, g.oy), m.game_time as i32, g.fx_gain, false); }
             }
             StageArt::Mugen(bg) => mugen_layers::draw_mugen_stage(g, m, bg, front, shx, shy, &mut self.sky),
         }

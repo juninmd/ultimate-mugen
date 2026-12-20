@@ -12,6 +12,7 @@ mod camera_depth;
 mod camera_zoom;
 mod changeanim2_mirror_palette;
 mod changeanim2_missing_anim;
+mod changeanim2_victim_sprites;
 mod char_coverage;
 mod char_duel;
 mod char_fuzz;

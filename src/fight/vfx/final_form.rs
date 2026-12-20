@@ -55,9 +55,9 @@ impl Vfx {
         self.radial = 0.9;
     }
 
-    pub(super) fn draw_final_aura(&self, tp: &dyn Fn(f32, f32) -> Vec2, s: f32, f: &Fighter, col: [f32; 3], hgt: f32) {
+    pub(super) fn draw_final_aura(&self, tp: &dyn Fn(f32, f32) -> Vec2, s: f32, f: &Fighter, at: super::aura_anchor::AuraAnchor, col: [f32; 3], hgt: f32) {
         let k = surge(f);
-        let body = tp(f.pos.x, f.pos.y - hgt * 0.38);
+        let body = tp(at.x, at.y - hgt * 0.38);
         let rx = 30.0 * s * (1.0 + 0.2 * (k - 1.0));
         let ry = hgt * 0.72 * s;
         let pulse = 0.85 + 0.15 * (self.clock * 9.0).sin();

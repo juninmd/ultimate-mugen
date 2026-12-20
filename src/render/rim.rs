@@ -38,7 +38,7 @@ pub fn draw(
         MatchRenderer::draw_sprite(
             g,
             m,
-            &f.anim_def,
+            f.sprite_def(),
             fr,
             x + dx * side,
             f.pos.y + f.lane + f.draw_offset.y + dy,

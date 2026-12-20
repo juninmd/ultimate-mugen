@@ -2,9 +2,28 @@ use super::draw::{blob, quad, rgb, wave, Frame};
 use super::parallax::{ParallaxKind, ParallaxProp};
 use crate::gfx::*;
 
+const VEIL_CLEAR: f32 = 30.0;
+const VEIL_RAMP: f32 = 90.0;
+const VEIL_MIN: f32 = 0.22;
+
+pub(super) fn veil(fighters: &[f32], left: f32, right: f32) -> f32 {
+    let gap = fighters.iter().map(|&x| (left - x).max(x - right).max(0.0)).fold(f32::INFINITY, f32::min);
+    let t = ((gap - VEIL_CLEAR) / VEIL_RAMP).clamp(0.0, 1.0);
+    VEIL_MIN + (1.0 - VEIL_MIN) * t * t * (3.0 - 2.0 * t)
+}
+
 pub(super) fn draw_parallax(f: &Frame, p: &ParallaxProp) {
     let r = &f.rect;
     let pan = -r.cam_x * p.depth * 0.45;
+    let faded;
+    let p = if p.front {
+        let cx = r.x + p.u * r.w + pan;
+        let half = r.view_w * p.width;
+        faded = ParallaxProp { alpha: p.alpha * veil(f.fighters, cx - half, cx + half), ..*p };
+        &faded
+    } else {
+        p
+    };
     let sx = |vx: f32| f.ox + vx * f.s;
     let sy = |vy: f32| f.oy + vy * f.s;
     match p.kind {

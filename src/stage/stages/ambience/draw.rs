@@ -14,8 +14,9 @@ pub struct ImageRect {
     pub cam_x: f32,
 }
 
-pub(super) struct Frame {
+pub(super) struct Frame<'a> {
     pub(super) rect: ImageRect,
+    pub(super) fighters: &'a [f32],
     pub(super) ox: f32,
     pub(super) oy: f32,
     pub(super) s: f32,
@@ -117,8 +118,9 @@ fn draw_beam(f: &Frame, b: &Beam) {
 }
 
 /// Draws the back (`front == false`) or front half of the ambience. `density` scales particle counts (effects setting).
-pub fn draw_profile(profile: &Profile, rect: ImageRect, scale: f32, origin: (f32, f32), game_time: i32, density: f32, front: bool) {
-    let f = Frame { rect, ox: origin.0, oy: origin.1, s: scale, t: game_time as f32 / 60.0, density: density.clamp(0.0, 1.3) };
+#[allow(clippy::too_many_arguments)]
+pub fn draw_profile(profile: &Profile, rect: ImageRect, fighters: &[f32], scale: f32, origin: (f32, f32), game_time: i32, density: f32, front: bool) {
+    let f = Frame { rect, fighters, ox: origin.0, oy: origin.1, s: scale, t: game_time as f32 / 60.0, density: density.clamp(0.0, 1.3) };
     if f.density <= 0.0 || !super::enabled() {
         return;
     }

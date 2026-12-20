@@ -22,8 +22,8 @@ fn keys(f: &Frame) -> u32 {
 }
 
 fn draw_fighter(cache: &mut SpriteCache, gpu: &mut Gpu, canvas: &mut Canvas, m: &Match, fi: &Fighter, scale: f32, origin: [f32; 2]) {
-    let Some(fr) = fi.frame() else { return };
-    let def: &CharDef = &fi.anim_def;
+    let Some(fr) = fi.sprite_frame() else { return };
+    let def: &CharDef = fi.sprite_def();
     let Some(spr) = def.sprites.get(&(fr.group, fr.index)) else { return };
     let Some(img) = spr.image.as_ref() else { return };
     let Some(src) = cache.get(gpu, img.id, img.w, img.h, img.rgba()) else { return };

@@ -104,6 +104,8 @@ Parâmetros de vida do HitDef: `redlife` é subtraído do red life do defensor (
 
 Notas de helper: um helper congela durante `Pause` e `SuperPause`, a menos que ainda tenha ticks de `pausemovetime` / `supermovetime` ou tenha nascido com `pausebool = 1`, que o faz ignorar qualquer pausa. Helpers com `keyctrl = 1` só recebem os comandos do root enquanto o round é lutado; decidido o round, não recebem nenhum. Um helper roda o próprio `-1` (só com `keyctrl = 1`), mas nunca o `-2` ou `-3` do root. Na tela de vitória (estado de round 4) os helpers ficam congelados e ocultos.
 
+`ChangeAnim2` toca a animação do AIR do dono do estado com os sprites e a paleta do jogador que está no estado, como no M.U.G.E.N., então o oponente arremessado mantém a própria aparência (os grupos padrão de hit 5000+). Um lutador nativo sem esse sprite mostra o primeiro frame da própria animação com esse número (ou da cadeia de fallback).
+
 ## Controllers Ikemen, de cenário e de jogador
 
 `PlayBGM` `StopBGM` `ModifyBGM` `ModifyStageVar` `ModifyStageBG` `ModifyBGCtrl` `ModifyPlayer` `PrintToConsole` `RunState` `Height` `GetHitVarSet` `ModifyHitDef` `ModifyReversalDef` `OverrideClsn` `ResizeClsn` `TransformClsn` `TargetAdd` `TargetScoreAdd` `TargetRedLifeAdd` `TargetDizzyPointsAdd` `TargetGuardPointsAdd` `ScoreAdd` `RoundTimeSet` `RoundTimeAdd` `AssertCommand` `AssertInput` `ShiftInput` `RemapSprite` `TransformSprite` `MatchRestart`

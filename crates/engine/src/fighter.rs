@@ -4,7 +4,7 @@ use crate::commands::CommandState;
 use crate::input::InputHistory;
 use std::sync::Arc;
 
-mod anim_change; mod anim_time; mod data; mod sprite_scale;
+mod anim_change; mod anim_time; mod data; mod sprite_scale; mod sprite_source;
 pub use data::*;
 use crate::palette::Trans;
 pub use crate::flags::asf;

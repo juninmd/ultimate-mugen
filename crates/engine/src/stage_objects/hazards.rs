@@ -21,11 +21,11 @@ impl Match {
                 }
             };
             if detonate {
-                let (bx, life) = {
+                let (bx, life, by) = {
                     let b = &self.objects.breakables[bi];
-                    (b.x, b.life.max(1.0))
+                    (b.x, b.life.max(1.0), b.fuse_by)
                 };
-                self.damage_breakable(bi, life + 1.0, (bx, -26.0), 0);
+                self.damage_breakable(bi, life + 1.0, (bx, -26.0), by);
             }
         }
     }
@@ -68,6 +68,7 @@ impl Match {
         radius: f32,
         damage: f32,
         launch: [f32; 2],
+        attacker: usize,
     ) {
         self.objects.emit(ObjectEvent::Blast {
             x,
@@ -136,10 +137,11 @@ impl Match {
                 let b = &mut self.objects.breakables[bi];
                 if b.fuse == 0 {
                     b.fuse = CHAIN_FUSE_TICKS;
+                    b.fuse_by = attacker;
                     b.shake = SHAKE_TICKS;
                 }
             } else if self.objects.breakables[bi].rehit == 0 {
-                self.damage_breakable(bi, splash, (bx, -26.0), 0);
+                self.damage_breakable(bi, splash, (bx, -26.0), attacker);
             }
         }
     }

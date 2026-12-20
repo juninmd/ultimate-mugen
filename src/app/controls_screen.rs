@@ -51,7 +51,7 @@ impl App {
             (7, Glyphs::Pad(_)) => None,
             _ => None,
         };
-        let xs = [60.0, 280.0, 520.0, 760.0, 1000.0];
+        let xs = [60.0, 260.0, 470.0, 700.0, 960.0];
         let (top, rh) = (140.0, 52.0);
         for (j, g) in cols.iter().enumerate() {
             let on = matches!((self.c.glyphs, g), (a, b) if a == *b);

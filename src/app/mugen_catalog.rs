@@ -23,6 +23,18 @@ pub(super) fn short(s: &str, max: usize) -> String {
 }
 
 impl App {
+    pub(super) fn mugen_screen_step(&mut self) {
+        let super::Screen::Mugen { view, page } = self.screen else { return };
+        let next = match self.mugen_catalog(view, page) {
+            Some((view, page)) => super::Screen::Mugen { view, page },
+            None => super::Screen::Menu { cur: super::menu_return::slot() },
+        };
+        self.screen = next;
+        if let Some(i) = super::mugen_roster::take_train() {
+            self.start_training_with(i);
+        }
+    }
+
     pub(crate) fn mugen_catalog(&mut self, view: u8, page: usize) -> Option<(u8, usize)> {
         crate::screen_art::ScreenArt::Archive.background(&self.ui);
         self.reg.reap_streams();

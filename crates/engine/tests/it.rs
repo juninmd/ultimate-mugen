@@ -134,6 +134,7 @@ mod stage_bgctrl;
 mod stage_camera;
 mod stage_combat_smoke;
 mod stage_interactivity;
+mod stage_blast_credit;
 mod stage_objects;
 mod stage_objects_goal;
 mod stage_player_sctrls;

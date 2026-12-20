@@ -75,7 +75,7 @@ mod title_screen; mod title_epic;
 use select_category::CATEGORY_COUNT;
 #[cfg(target_arch = "wasm32")]
 mod web_import;
-mod mugen_roster; mod mugen_roster_nav; mod mugen_sheet; mod mugen_sheet_compat; mod mugen_sheet_moves; mod online_lobby; #[cfg(target_arch = "wasm32")] mod online_match; #[cfg(any(target_arch = "wasm32", test))] mod online_note; #[cfg(target_arch = "wasm32")] mod online_pick; #[cfg(target_arch = "wasm32")] mod online_wait; mod replay_link; mod controls_screen; mod holo_loading; mod market_holo; mod boot_holo;
+mod mugen_roster; mod mugen_roster_nav; mod mugen_sheet; mod mugen_sheet_compat; mod mugen_sheet_moves; mod mugen_sheet_preview; mod online_lobby; #[cfg(target_arch = "wasm32")] mod online_match; #[cfg(any(target_arch = "wasm32", test))] mod online_note; #[cfg(target_arch = "wasm32")] mod online_pick; #[cfg(target_arch = "wasm32")] mod online_wait; mod replay_link; mod controls_screen; mod holo_loading; mod market_holo; mod boot_holo;
 mod empty_art; mod menu_bgm; mod music_pick;
 pub(crate) use keyedit::KeyEdit;
 
@@ -1974,13 +1974,7 @@ impl App {
         self.screen = Screen::Menu { cur: menu_return::slot() };
     }
 
-    fn mugen_screen(&mut self) {
-        let Screen::Mugen { view, page } = self.screen else { return };
-        self.screen = match self.mugen_catalog(view, page) {
-            Some((view, page)) => Screen::Mugen { view, page },
-            None => Screen::Menu { cur: menu_return::slot() },
-        };
-    }
+    fn mugen_screen(&mut self) { self.mugen_screen_step(); }
 
     // used by the screenshot tour
     pub fn draw_session_only(&mut self) {

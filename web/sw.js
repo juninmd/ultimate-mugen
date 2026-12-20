@@ -1,14 +1,16 @@
 // Offline cache. Versioned files (?v=<build>, the wasm and its JS glue) are immutable: cache-first, so the 30+ MB wasm is downloaded once per build.
 // Everything else (index.html, scripts, manifest) is network-first, so a new build is always picked up with a matching JS/wasm pair.
-// Unversioned data (character packs, stage art) is never cached here: it grew the cache past 200 MB. Only the menu packs are kept for offline use.
-const CACHE = 'ume-v5';
-const SHELL = /(\/|\.html|\.js|\.webmanifest|\.svg|\.menu\.pack)$/;
+// Fighter packs and stage art are network-first into a separate cache capped at DATA_BUDGET bytes, oldest out first, so what you played works offline.
+importScripts('offline-data.js');
+const CACHE = 'ume-v6';
+const SHELL = /(\/|\.html|\.js|\.webmanifest|\.svg|\/icon-\d+\.png|\.menu\.pack)$/;
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil((async () => { for (const k of await caches.keys()) if (/^ume-v\d+$/.test(k) && k !== CACHE) await caches.delete(k); await self.clients.claim(); })()); });
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
+  if (self.umeOfflineData.isData(url.pathname)) { e.respondWith(self.umeOfflineData.serve(req, (p) => e.waitUntil(p))); return; }
   e.respondWith((async () => {
     const cache = await caches.open(CACHE).catch(() => null);
     if (!cache) return fetch(req);

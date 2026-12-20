@@ -34,11 +34,13 @@ Motor de jogos de luta 2D de código aberto, escrito em Rust.<br>Jogue com o ele
 
 Importe qualquer lutador M.U.G.E.N e ele mantém os golpes, efeitos e supers originais, enquanto o motor acrescenta o próprio HUD, contador de combos, faixas de super art e o despertar.
 
-| Escolha seu lutador | Visão de calor |
+| Escolha seu lutador | Combo de 9 golpes |
 | --- | --- |
-| ![Tela de seleção do Versus CPU com o Batman em destaque e a ficha M.U.G.E.N dele](docs/assets/readme/bvs-select.webp) | ![Superman dispara a visão de calor em Gotham depois de um combo de 9 golpes](docs/assets/readme/bvs-heat-vision.webp) |
-| **Super art** | **Despertar** |
-| ![A faixa de super art do Batman entra enquanto ele acerta o golpe no Superman](docs/assets/readme/bvs-super-art.webp) | ![Superman desperta envolto em raios enquanto o Batman se aproxima](docs/assets/readme/bvs-awakening.webp) |
+| ![Tela de seleção do Versus CPU com o Batman em destaque e a ficha M.U.G.E.N dele](docs/assets/readme/bvs-select.webp) | ![Superman e Batman trocam golpes enquanto o contador marca 9 hits e 388 de dano](docs/assets/readme/bvs-combo.webp) |
+| **Visão de calor** | **Super art** |
+| ![Superman dispara a visão de calor em Gotham depois de um combo de 9 golpes](docs/assets/readme/bvs-heat-vision.webp) | ![A faixa de super art do Superman entra enquanto raios estalam aos pés dele](docs/assets/readme/bvs-super-art.webp) |
+| **Despertar** | **K.O.** |
+| ![Superman desperta envolto em raios enquanto o Batman se aproxima](docs/assets/readme/bvs-awakening.webp) | ![O super final do Superman fecha o round com K.O. no telhado de Gotham](docs/assets/readme/bvs-ko.webp) |
 
 <sub>Batman por red hood e odin123 · Superman por Logansam · personagens e cenário do <a href="https://github.com/juninmd/mugen-assets">mugen-assets</a>. Personagens de terceiros não vêm com o motor; você mesmo os importa.</sub>
 

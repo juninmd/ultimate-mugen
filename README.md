@@ -34,11 +34,13 @@ An open-source 2D fighting game engine written in Rust.<br>Play with the origina
 
 Drop in any M.U.G.E.N fighter and it keeps its original moves, effects and supers, while the engine adds its own HUD, combo counter, super-art banners and awakening.
 
-| Pick your fighter | Heat vision |
+| Pick your fighter | 9-hit combo |
 | --- | --- |
-| ![Versus CPU select screen with Batman highlighted and his M.U.G.E.N profile](docs/assets/readme/bvs-select.webp) | ![Superman fires his heat vision across Gotham after a 9-hit combo](docs/assets/readme/bvs-heat-vision.webp) |
-| **Super art** | **Awakening** |
-| ![Batman’s super-art banner slides in as he lands the move on Superman](docs/assets/readme/bvs-super-art.webp) | ![Superman powers up with the awakening lightning while Batman closes in](docs/assets/readme/bvs-awakening.webp) |
+| ![Versus CPU select screen with Batman highlighted and his M.U.G.E.N profile](docs/assets/readme/bvs-select.webp) | ![Superman and Batman trade blows as the combo counter hits 9 hits for 388 damage](docs/assets/readme/bvs-combo.webp) |
+| **Heat vision** | **Super art** |
+| ![Superman fires his heat vision across Gotham after a 9-hit combo](docs/assets/readme/bvs-heat-vision.webp) | ![Superman’s super-art banner slides in as lightning cracks at his feet](docs/assets/readme/bvs-super-art.webp) |
+| **Awakening** | **K.O.** |
+| ![Superman powers up with the awakening lightning while Batman closes in](docs/assets/readme/bvs-awakening.webp) | ![Superman’s final super ends the round with a K.O. on the Gotham rooftop](docs/assets/readme/bvs-ko.webp) |
 
 <sub>Batman by red hood and odin123 · Superman by Logansam · characters and stage from <a href="https://github.com/juninmd/mugen-assets">mugen-assets</a>. Third-party characters are not bundled with the engine; you import them yourself.</sub>
 

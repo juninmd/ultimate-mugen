@@ -15,6 +15,7 @@ pub(super) struct Roster {
     pub button: bool,
     pub all: bool,
     pub sheet: bool,
+    pub direct: bool,
     pub move_cur: usize,
     pub asked: bool,
     started: bool,
@@ -22,7 +23,7 @@ pub(super) struct Roster {
 }
 
 thread_local! {
-    static STATE: Cell<Roster> = const { Cell::new(Roster { cur: 0, button: false, all: false, sheet: false, move_cur: 0, asked: false, started: false, mouse: (0.0, 0.0) }) };
+    static STATE: Cell<Roster> = const { Cell::new(Roster { cur: 0, button: false, all: false, sheet: false, direct: false, move_cur: 0, asked: false, started: false, mouse: (0.0, 0.0) }) };
 }
 
 pub(super) fn state() -> Roster {
@@ -35,6 +36,17 @@ pub(super) fn set(r: Roster) {
 
 pub(super) fn sheet_open() -> bool {
     state().sheet
+}
+
+pub(super) fn leave_direct_sheet() -> bool {
+    let mut ui = state();
+    if ui.sheet || !ui.direct {
+        return true;
+    }
+    ui.direct = false;
+    ui.all = false;
+    set(ui);
+    false
 }
 
 pub(super) fn button_focused() -> bool {
@@ -193,5 +205,13 @@ impl App {
         ui.button = false;
         ui.started = true;
         set(ui);
+    }
+
+    pub(super) fn open_character_sheets(&mut self) {
+        self.roster_tour_focus(0, true, true);
+        let mut ui = state();
+        ui.direct = true;
+        set(ui);
+        self.go(Screen::Mugen { view: 0, page: 0 });
     }
 }

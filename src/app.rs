@@ -239,7 +239,7 @@ pub struct App {
     warm_key: String,
 }
 
-const MENU: [(&str, &str); 15] = [
+const MENU: [(&str, &str); 16] = [
     ("menu.story", "desc.story"),
     ("menu.arcade", "desc.arcade"),
     ("menu.survival", "desc.survival"),
@@ -250,7 +250,7 @@ const MENU: [(&str, &str); 15] = [
     ("menu.settings", "desc.settings"),
     ("menu.replays", "desc.replays"),
     ("menu.player_card", "desc.player_card"),
-    ("menu.power_arena", "desc.power_arena"), ("menu.tower", "desc.tower"), ("menu.tournament", "desc.tournament"), ("menu.online", "desc.online"), ("menu.quit", "desc.quit"),
+    ("menu.power_arena", "desc.power_arena"), ("menu.tower", "desc.tower"), ("menu.tournament", "desc.tournament"), ("menu.online", "desc.online"), ("menu.sheets", "desc.sheets"), ("menu.quit", "desc.quit"),
 ];
 
 impl App {
@@ -1977,7 +1977,7 @@ impl App {
         let Screen::Mugen { view, page } = self.screen else { return };
         self.screen = match self.mugen_catalog(view, page) {
             Some((view, page)) => Screen::Mugen { view, page },
-            None => Screen::Menu { cur: 5 },
+            None => Screen::Menu { cur: menu_return::slot() },
         };
     }
 

@@ -31,7 +31,7 @@ impl App {
             let keep = list.get(super::mugen_roster::state().cur).copied();
             self.reg.trim_cache(keep.as_slice());
             self.mugen_sheet(&list);
-            return Some((view, page));
+            return super::mugen_roster::leave_direct_sheet().then_some((view, page));
         }
         self.reg.trim_cache(&[]);
         let loaded = self.reg.chars.iter().filter(|c| c.mugen).count();

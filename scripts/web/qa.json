@@ -267,6 +267,22 @@
       "args": [
         "{dist}"
       ]
+    },
+    {
+      "name": "sheets-menu",
+      "shard": "ui",
+      "script": "sheets-menu-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
+      "name": "offline-play",
+      "shard": "loading",
+      "script": "offline-smoke.js",
+      "args": [
+        "{dist}"
+      ]
     }
   ]
 }

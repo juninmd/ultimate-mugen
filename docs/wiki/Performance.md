@@ -118,7 +118,7 @@ The browser WASM embeds 240×135 stage thumbnails, rather than the seven full PN
 
 The native build keeps full images embedded, decoding each stage separately on first use. UMF definitions and the bundled Elecbyte archive still ship inside the WASM; this change only splits stage artwork. Fighter compilation and audio preparation remain on the main browser thread.
 
-`scripts/build-web.sh` copies the external PNGs and `assets.js` into `web/dist/`. Deploy the entire directory, including `assets/stages/`. Offline play requires the selected stage to have been downloaded previously. When replacing stage art, regenerate its thumbnail under `assets/stages/thumbs/` as a 240×135 RGB PNG with `python scripts/generate-stage-thumbnails.py` (Pillow required).
+`scripts/build-web.sh` copies the external PNGs and `assets.js` into `web/dist/`. Deploy the entire directory, including `assets/stages/`. Offline play: `web/offline-data.js` (loaded by `sw.js`) keeps fighter packs, stage art and UI art fetched while online in the `ume-data-v1` cache, network-first, refreshed when the ETag changes and capped at 160 MB (oldest out first), so any fighter and stage opened once works offline; `web/install.js` offers "Install the game" when the browser fires `beforeinstallprompt`. Check with `node scripts/web/offline-smoke.js web/dist`. When replacing stage art, regenerate its thumbnail under `assets/stages/thumbs/` as a 240×135 RGB PNG with `python scripts/generate-stage-thumbnails.py` (Pillow required).
 
 Run `node scripts/web/smoke.js web/dist` after the web build (requires Playwright and Chromium). It rejects full stage downloads before confirmation and requires exactly one during the first match. This checks transfer scope, not a latency percentile or FPS improvement.
 

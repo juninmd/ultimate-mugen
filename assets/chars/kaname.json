@@ -1112,7 +1112,7 @@
       "shake": {"at":2,"time":18,"ampl":5,"freq":75},
       "flash": {"at":1,"time":12,"color":[10,20,40],"under":true,"superMove":true},
       "afterimage": {"time":45,"length":10,"framegap":2,"trans":"add","palContrast":[165,220,255]},
-      "cancels": ["winterfang","kageyoshi","ult_thousand"]
+      "cancels": []
     },
     {
       "id": "drawThrow",
@@ -1151,7 +1151,7 @@
       "sounds": [{"at":2,"snd":[200,2]}],
       "flash": {"at":2,"time":4,"color":[155,215,255]},
       "shake": {"at":3,"time":8,"ampl":4,"freq":65},
-      "cancels": ["ult_thousand"],
+      "cancels": [],
       "afterimage": {"at":1,"time":20,"length":7,"framegap":2,"trans":"add","palAdd":[29,61,108],"palMul":[0.9,0.95,1]}
     },
     {

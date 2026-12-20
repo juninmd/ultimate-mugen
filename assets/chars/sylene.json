@@ -1313,7 +1313,7 @@
       "shake": {"at":2,"time":18,"ampl":5,"freq":75},
       "flash": {"at":1,"time":12,"color":[12,26,38],"under":true,"superMove":true},
       "afterimage": {"time":45,"length":10,"framegap":2,"trans":"add","palContrast":[175,235,255]},
-      "cancels": ["winter","ult_crown"]
+      "cancels": ["winter"]
     },
     {
       "id": "ex_lance",
@@ -1336,7 +1336,7 @@
       "anim": "spireEx",
       "invuln": [1,6],
       "projectile": [{"at":3,"anim":"spireFx","hitAnim":"iceHit","speed":[0,0],"offset":[34,0],"damage":52,"hits":3,"removeTime":220,"level":"heavy","launch":true,"knockback":[-2,-8],"priority":4,"element":"ice"}],
-      "cancels": ["winter","crown","ult_crown"],
+      "cancels": ["winter","crown"],
       "cost": 500,
       "fx": "aura",
       "sounds": [{"at":2,"snd":[200,3]}],

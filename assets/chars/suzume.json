@@ -1147,7 +1147,7 @@
       "kind": "normal",
       "when": "stand",
       "anim": "slide",
-      "hits": [{"at":2,"damage":54,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-5]}],
+      "hits": [{"at":3,"damage":54,"level":"heavy","guard":"low","launch":true,"knockback":[-2,-5]}],
       "moves": [{"at":1,"vel":[3,0]},{"at":3,"vel":[1.2,0]}],
       "sounds": [{"at":1,"snd":[200,5]}]
     },
@@ -1179,7 +1179,7 @@
       "sounds": [{"at":2,"snd":[200,3]}],
       "flash": {"at":2,"time":4,"color":[190,90,255]},
       "shake": {"at":3,"time":8,"ampl":4,"freq":65},
-      "cancels": ["ult_judgement"],
+      "cancels": [],
       "afterimage": {"at":1,"time":20,"length":7,"framegap":2,"trans":"add","palAdd":[69,29,100],"palMul":[0.9,0.95,1]}
     },
     {"id":"overhead","name":"Veil Chop","input":"x+b","kind":"normal","anim":"overhead","hits":[{"at":3,"damage":55.1,"level":"medium","guard":"high","hitstun":20}],"sounds":[{"at":1,"snd":[200,1]}]},

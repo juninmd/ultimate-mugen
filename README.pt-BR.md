@@ -38,7 +38,7 @@ Importe qualquer lutador M.U.G.E.N e ele mantém os golpes, efeitos e supers ori
 | --- | --- |
 | ![Tela de seleção do Versus CPU com o Batman em destaque e a ficha M.U.G.E.N dele](docs/assets/readme/bvs-select.webp) | ![Superman e Batman trocam golpes enquanto o contador marca 9 hits e 388 de dano](docs/assets/readme/bvs-combo.webp) |
 | **Visão de calor** | **Super art** |
-| ![Superman dispara a visão de calor em Gotham depois de um combo de 9 golpes](docs/assets/readme/bvs-heat-vision.webp) | ![A faixa de super art do Superman entra enquanto raios estalam aos pés dele](docs/assets/readme/bvs-super-art.webp) |
+| ![Superman dispara a visão de calor em Gotham depois de um combo de 9 golpes](docs/assets/readme/bvs-heat-vision.webp) | ![A faixa de super art do Superman entra enquanto raios estalam aos pés dele](docs/assets/readme/bvs-super.webp) |
 | **Despertar** | **K.O.** |
 | ![Superman desperta envolto em raios enquanto o Batman se aproxima](docs/assets/readme/bvs-awakening.webp) | ![O super final do Superman fecha o round com K.O. no telhado de Gotham](docs/assets/readme/bvs-ko.webp) |
 

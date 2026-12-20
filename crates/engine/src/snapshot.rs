@@ -124,14 +124,14 @@ pub fn frame(m: &Match, boxes: bool) -> Pixmap {
             for k in ai.params.shown(ai.trail.len(), ai.length) {
                 let t = &ai.trail[k];
                 let ghost = AnimFrame { group: t.group, index: t.index, x: t.fx, y: t.fy, time: 1, flip_h: t.flip_h, flip_v: false, blend: Blend::None, alpha: None, xscale: 1.0, yscale: 1.0, angle: 0.0, clsn1: vec![], clsn2: vec![] };
-                blit(&mut c, &f.anim_def, &ghost, (t.x, t.y), t.facing, scale, camx, (0.55 - 0.05 * k as f32).max(0.12));
+                blit(&mut c, f.sprite_def(), &f.own_sprite(&ghost), (t.x, t.y), t.facing, scale, camx, (0.55 - 0.05 * k as f32).max(0.12));
             }
         }
-        if let Some(fr) = f.frame() {
+        if let Some(fr) = f.sprite_frame() {
             blit(
                 &mut c,
-                &f.anim_def,
-                fr,
+                f.sprite_def(),
+                &fr,
                 (f.pos.x, f.pos.y),
                 f.facing,
                 scale,

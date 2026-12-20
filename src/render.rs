@@ -410,7 +410,8 @@ impl MatchRenderer {
                 {
                     continue;
                 }
-                let Some(fr) = f.frame() else { continue };
+                let Some(fr) = f.sprite_frame() else { continue };
+                let fr = &*fr;
                 if sh.intensity > 0.0 {
                     let tint = Color::new(
                         sh.color[0] / 255.0,
@@ -427,7 +428,7 @@ impl MatchRenderer {
                     Self::draw_sprite(
                         g,
                         m,
-                        &f.anim_def,
+                        f.sprite_def(),
                         fr,
                         f.pos.x,
                         -f.pos.y * sh.yscale + f.lane,
@@ -449,7 +450,7 @@ impl MatchRenderer {
                     Self::draw_sprite(
                         g,
                         m,
-                        &f.anim_def,
+                        f.sprite_def(),
                         fr,
                         f.pos.x,
                         -f.pos.y + f.lane,
@@ -727,7 +728,8 @@ impl MatchRenderer {
     /// Glossy floor reflection: the sprite mirrored about the floor line as a vertex-coloured strip mesh — it fades out with distance
     /// from the feet (per-vertex alpha) and wobbles horizontally on water / wet stages. Strength comes from the stage look.
     fn draw_reflection(&self, g: &mut Gfx, m: &Match, f: &Fighter, shx: f32, shy: f32) {
-        let Some(fr) = f.frame() else { return };
+        let Some(fr) = f.sprite_frame() else { return };
+        let fr = &*fr;
         let (gloss, wobble) = self.fx.gloss();
         let hgt = (-f.pos.y).max(0.0);
         let a0 = gloss.max(0.12) * (1.0 - hgt / 170.0).max(0.0);
@@ -737,10 +739,10 @@ impl MatchRenderer {
         if f.def.source == ume_engine::chardef::Source::Mugen {
             let tint = self.fx.ambient(f.pos.x, m.camera.x);
             let o = DrawOpts { alpha: a0, tint, vflip: true, ..Default::default() };
-            Self::draw_sprite(g, m, &f.anim_def, fr, f.pos.x, -f.pos.y + f.lane, f.facing, f.lscl, f.sprite_scale(), &o, shx, shy);
+            Self::draw_sprite(g, m, f.sprite_def(), fr, f.pos.x, -f.pos.y + f.lane, f.facing, f.lscl, f.sprite_scale(), &o, shx, shy);
             return;
         }
-        let def = &f.anim_def;
+        let def = f.sprite_def();
         let Some(spr) = def.sprites.get(&(fr.group, fr.index)) else { return };
         let Some(img) = def.rgba_sprite((fr.group, fr.index)) else { return };
         let s = g.view_scale;
@@ -849,8 +851,8 @@ impl MatchRenderer {
                 Self::draw_sprite(
                     g,
                     m,
-                    &f.anim_def,
-                    &fr,
+                    f.sprite_def(),
+                    &f.own_sprite(&fr),
                     t.x,
                     t.y,
                     t.facing,
@@ -862,8 +864,8 @@ impl MatchRenderer {
                 );
             }
         }
-        let Some(fr) = f.frame() else { return };
-        let mut frame = fr.clone();
+        let Some(fr) = f.sprite_frame() else { return };
+        let mut frame = fr.into_owned();
         if let Some((_, to, _t)) = f
             .sprite_remap
             .iter()
@@ -880,7 +882,7 @@ impl MatchRenderer {
                 angle_extra = angle;
             }
         }
-        let fr = { if f.form > 0 && frame.group == 1 { let g = 1 + f.form as i32; if f.anim_def.sprites.contains_key(&(g, frame.index)) { frame.group = g; } else if f.anim_def.sprites.contains_key(&(2, frame.index)) { frame.group = 2; } } &frame };
+        let fr = { if f.form > 0 && frame.group == 1 { let g = 1 + f.form as i32; if f.sprite_def().sprites.contains_key(&(g, frame.index)) { frame.group = g; } else if f.sprite_def().sprites.contains_key(&(2, frame.index)) { frame.group = 2; } } &frame };
         let mut x = f.pos.x + f.draw_offset.x * f.facing;
         let hit = f.hit_shake > 0 && f.move_type == 'H';
         if hit {
@@ -929,7 +931,7 @@ impl MatchRenderer {
                 Self::draw_sprite(
                     g,
                     m,
-                    &f.anim_def,
+                    f.sprite_def(),
                     fr,
                     x + dx,
                     f.pos.y + f.lane + dy,
@@ -972,7 +974,7 @@ impl MatchRenderer {
                 Self::draw_sprite(
                     g,
                     m,
-                    &f.anim_def,
+                    f.sprite_def(),
                     fr,
                     x + dx,
                     f.pos.y + f.lane + dy,
@@ -998,7 +1000,7 @@ impl MatchRenderer {
         Self::draw_sprite(
             g,
             m,
-            &f.anim_def,
+            f.sprite_def(),
             fr,
             x,
             f.pos.y + f.lane + f.draw_offset.y,

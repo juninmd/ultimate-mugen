@@ -25,8 +25,22 @@ Motor de jogos de luta 2D de código aberto, escrito em Rust.<br>Jogue com o ele
 </div>
 
 <p align="center">
-  <img src="docs/assets/readme/gameplay.webp" alt="A aura da forma final de Bruno ilumina o dojo enquanto Kaito bloqueia um golpe" width="860">
+  <img src="docs/assets/readme/bvs-fight.webp" alt="Batman vs Superman no telhado de Gotham City: combo de 9 golpes, a visão de calor do Superman e o super final até o K.O." width="860">
+  <br>
+  <sub><b>Batman vs Superman</b> · dois lutadores M.U.G.E.N importados no motor, lutando ao vivo no cenário Gotham City</sub>
 </p>
+
+## Batman vs Superman
+
+Importe qualquer lutador M.U.G.E.N e ele mantém os golpes, efeitos e supers originais, enquanto o motor acrescenta o próprio HUD, contador de combos, faixas de super art e o despertar.
+
+| Escolha seu lutador | Visão de calor |
+| --- | --- |
+| ![Tela de seleção do Versus CPU com o Batman em destaque e a ficha M.U.G.E.N dele](docs/assets/readme/bvs-select.webp) | ![Superman dispara a visão de calor em Gotham depois de um combo de 9 golpes](docs/assets/readme/bvs-heat-vision.webp) |
+| **Super art** | **Despertar** |
+| ![A faixa de super art do Batman entra enquanto ele acerta o golpe no Superman](docs/assets/readme/bvs-super-art.webp) | ![Superman desperta envolto em raios enquanto o Batman se aproxima](docs/assets/readme/bvs-awakening.webp) |
+
+<sub>Batman por red hood e odin123 · Superman por Logansam · personagens e cenário do <a href="https://github.com/juninmd/mugen-assets">mugen-assets</a>. Personagens de terceiros não vêm com o motor; você mesmo os importa.</sub>
 
 ## Como jogar
 
@@ -41,6 +55,8 @@ As capturas foram feitas no próprio jogo, nas versões para desktop e navegador
 | Seleção de lutadores | Seleção de arenas |
 | --- | --- |
 | ![Elenco de lutadores com retrato e ficha do personagem selecionado](docs/assets/readme/fighter-select.webp) | ![Seleção de arenas com prévia do cenário](docs/assets/readme/arena-select.webp) |
+
+![A aura da forma final de Bruno ilumina o dojo enquanto Kaito bloqueia um golpe](docs/assets/readme/gameplay.webp)
 
 ![Luta do modo História com o cenário e o HUD da fase](docs/assets/readme/story-mode.webp)
 

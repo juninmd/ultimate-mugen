@@ -33,6 +33,8 @@ impl App {
         self.sheet_facts(i, def.as_deref());
         self.sheet_compat(i, def.as_deref());
         self.sheet_moves(def.as_deref(), failed, &mut ui);
+        self.sheet_preview(def.as_deref(), &mut ui);
+        self.sheet_train_button(i, &mut ui);
         self.sheet_footer();
         mugen_roster::set(ui);
     }
@@ -143,9 +145,9 @@ impl App {
 
     fn sheet_footer(&self) {
         let hint = tr3(
-            "ESQ/DIR personagem anterior/próximo   ·   CIMA/BAIXO golpes   ·   ESC voltar",
-            "LEFT/RIGHT previous/next character   ·   UP/DOWN moves   ·   ESC back",
-            "IZQ/DER personaje anterior/siguiente   ·   ARRIBA/ABAJO golpes   ·   ESC volver",
+            "ESQ/DIR personagem anterior/próximo   ·   CIMA/BAIXO golpes   ·   ENTER treinar   ·   ESC voltar",
+            "LEFT/RIGHT previous/next character   ·   UP/DOWN moves   ·   ENTER train   ·   ESC back",
+            "IZQ/DER personaje anterior/siguiente   ·   ARRIBA/ABAJO golpes   ·   ENTER entrenar   ·   ESC volver",
         );
         self.ui.text(hint, 156.0, 686.0, 15.0, hex("#8a8fa6"), Align::Left, false);
     }

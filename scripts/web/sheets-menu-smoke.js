@@ -32,9 +32,20 @@ async function until(session, what, test, ms = 60000) {
     await session.tap('ArrowRight');
     await wait(2500);
     await session.shot('second');
+    await session.tap('ArrowRight');
+    for (let i = 0; i < 3; i++) await session.tap('ArrowDown');
+    await wait(1500);
+    await session.shot('move-preview');
     await session.tap('Escape');
     const back = await until(session, 'menu after the sheet', s => s.screen === 'menu');
     if (back.menu_cur !== SHEETS) problems.push(`back from the sheet landed on menu slot ${back.menu_cur}, expected ${SHEETS}`);
+    await session.tap('Enter');
+    await until(session, 'sheet screen again', s => s.screen === 'mugen');
+    await wait(1500);
+    await session.tap('Enter');
+    await until(session, 'training select from the sheet', s => s.screen === 'select');
+    await wait(1200);
+    await session.shot('train-select');
   } catch (e) {
     problems.push(e.message);
   } finally {

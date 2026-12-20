@@ -2,6 +2,8 @@
 use crate::gamepad::{PadInfo, PadKind, Pads};
 mod nav_keys;
 mod nav_repeat;
+#[cfg(test)]
+mod pad_labels_tests;
 mod touch;
 pub mod shortcuts;
 use crate::gfx::*;
@@ -52,8 +54,8 @@ pub fn face(g: Glyphs, keys: &KeyMap, bit: u32) -> Face {
             k::B => Face::mark(Mark::Circle, hex("#ff5a6e")),
             k::Z => Face::chip("R1", dark),
             k::C => Face::chip("R2", dark),
-            k::D2 => Face::chip("L1", dark),
-            k::W => Face::chip("L2", dark),
+            k::D2 => Face::chip("OPTIONS", dark),
+            k::W => Face::chip("SELECT", dark),
             k::T => Face::chip("SELECT", dark),
             _ => Face::chip("OPTIONS", dark),
         },
@@ -64,8 +66,8 @@ pub fn face(g: Glyphs, keys: &KeyMap, bit: u32) -> Face {
             k::B => Face::round("B", hex("#e53935")),
             k::Z => Face::chip("RB", dark),
             k::C => Face::chip("RT", dark),
-            k::D2 => Face::chip("LB", dark),
-            k::W => Face::chip("LT", dark),
+            k::D2 => Face::chip("MENU", dark),
+            k::W => Face::chip("SELECT", dark),
             k::T => Face::chip("SELECT", dark),
             _ => Face::chip("MENU", dark),
         },

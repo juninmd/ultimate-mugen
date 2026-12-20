@@ -77,6 +77,13 @@ impl App {
         ui.text(&cost, pr.x + tw / 2.0, pr.y + 17.0 * f, 15.0 * f, fade(ink, a), Align::Center, true);
     }
 
+    pub(in crate::app) fn draw_move_loop(&mut self, def: &CharDef, mv: &MoveInfo, ticks: u32, area: (f32, f32, f32, f32)) -> bool {
+        let Some(anim) = preview_anim(def, mv) else { return false };
+        let fr = &anim.frames[frame_at(anim, ticks)];
+        self.draw_preview_frame(def, &anim.frames, fr, Rect::new(area.0, area.1, area.2, area.3), 1.0);
+        true
+    }
+
     fn draw_preview_frame(&mut self, def: &CharDef, frames: &[AnimFrame], fr: &AnimFrame, stage: Rect, a: f32) {
         let Some(b) = union(def, frames) else { return };
         let Some(spr) = def.sprites.get(&(fr.group, fr.index)) else { return };

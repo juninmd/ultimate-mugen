@@ -16,6 +16,9 @@ pub(super) struct Roster {
     pub all: bool,
     pub sheet: bool,
     pub direct: bool,
+    pub train: Option<usize>,
+    pub preview_t: f32,
+    pub preview_for: (usize, usize),
     pub move_cur: usize,
     pub asked: bool,
     started: bool,
@@ -23,7 +26,7 @@ pub(super) struct Roster {
 }
 
 thread_local! {
-    static STATE: Cell<Roster> = const { Cell::new(Roster { cur: 0, button: false, all: false, sheet: false, direct: false, move_cur: 0, asked: false, started: false, mouse: (0.0, 0.0) }) };
+    static STATE: Cell<Roster> = const { Cell::new(Roster { cur: 0, button: false, all: false, sheet: false, direct: false, train: None, preview_t: 0.0, preview_for: (usize::MAX, 0), move_cur: 0, asked: false, started: false, mouse: (0.0, 0.0) }) };
 }
 
 pub(super) fn state() -> Roster {
@@ -47,6 +50,16 @@ pub(super) fn leave_direct_sheet() -> bool {
     ui.all = false;
     set(ui);
     false
+}
+
+pub(super) fn take_train() -> Option<usize> {
+    let mut ui = state();
+    let picked = ui.train.take()?;
+    ui.sheet = false;
+    ui.direct = false;
+    ui.all = false;
+    set(ui);
+    Some(picked)
 }
 
 pub(super) fn button_focused() -> bool {

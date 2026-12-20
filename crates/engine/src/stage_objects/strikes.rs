@@ -155,7 +155,7 @@ impl Match {
             self.fighters[root].score_total += score as f64;
         }
         if blast_radius > 0.0 {
-            self.trigger_blast(x, lane, blast_radius, blast_damage, blast_launch);
+            self.trigger_blast(x, lane, blast_radius, blast_damage, blast_launch, attacker);
         }
         let Some(spec) = drop else { return };
         if self.objects.pickups.len() == self.objects.pickups.capacity() {

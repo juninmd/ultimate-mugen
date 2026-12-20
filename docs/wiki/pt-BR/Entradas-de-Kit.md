@@ -13,6 +13,8 @@ Golpes com variante aérea mantêm entradas que podem ser feitas no ar.
 
 `stats.airDashes` define quantos air dashes o lutador tem antes de pousar (padrão 1). Rushdown e aéreos ganham mais, grapplers menos: Suzume, Jin, Akio, Lian e Kaito têm 2, Bruno tem 0 e os demais têm 1.
 
+Personagens MUGEN importados que definem os próprios estados 110 ou 115 (os antigos `RUN_UP`/`RUN_DOWN` do eixo z em algumas cópias de `common1.cns`) nunca recebem o air dash embutido, então um toque duplo no ar não toca uma animação que não tem nada a ver.
+
 ## Continuações rekka
 
 Um golpe só começa a partir de outro declarando `rekka` no JSON do personagem:

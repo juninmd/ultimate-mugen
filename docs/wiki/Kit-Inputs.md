@@ -23,6 +23,8 @@ Charge motions use the `~40$B, F, x` syntax and work in the training mode, versu
 | Bruno | 0 |
 | Everyone else | 1 |
 
+Imported MUGEN characters that define their own states 110 or 115 (old `RUN_UP`/`RUN_DOWN` z-axis states in some `common1.cns` copies) never get the built-in air dash, so a double tap in the air cannot play an unrelated animation.
+
 ## Rekka follow-ups
 
 A move can only start from another move by declaring `rekka` in the character JSON:

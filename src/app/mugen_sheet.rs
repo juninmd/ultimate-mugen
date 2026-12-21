@@ -123,7 +123,7 @@ impl App {
         let palettes = def.map(|d| d.palettes.keys().filter(|k| k.0 == 1).count().max(1).to_string()).unwrap_or_else(|| "…".into());
         let rows = [
             (tr3("Autor", "Author", "Autor"), author),
-            (tr3("Série", "Series", "Serie"), if e.series.is_empty() { "—".into() } else { e.series.clone() }),
+            (tr3("Série", "Series", "Serie"), if e.series.is_empty() { "—".into() } else { crate::i18n::fighter_lines::shown(&e.series).to_string() }),
             (tr3("Fonte", "Source", "Fuente"), source),
             (tr3("Versão", "Version", "Versión"), version),
             (tr3("Paletas", "Palettes", "Paletas"), palettes),

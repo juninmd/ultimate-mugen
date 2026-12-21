@@ -1,9 +1,13 @@
 //! Browser import queue: JS writes `.zip` bytes into wasm memory, the app drains one pack per frame.
-use std::collections::VecDeque;
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::collections::{BTreeSet, VecDeque};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 use std::sync::Mutex;
 
 pub static QUEUE: Mutex<VecDeque<Vec<u8>>> = Mutex::new(VecDeque::new());
+static IDS: Mutex<VecDeque<String>> = Mutex::new(VecDeque::new());
+static DONE: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
+static CANCELS: AtomicU32 = AtomicU32::new(0);
+static WORKING: AtomicBool = AtomicBool::new(false);
 static BATCHES: AtomicUsize = AtomicUsize::new(0);
 static DISCARD: AtomicBool = AtomicBool::new(false);
 
@@ -28,13 +32,42 @@ pub fn ume_import_end() {
 }
 
 #[wasm_bindgen::prelude::wasm_bindgen]
-pub fn ume_import(bytes: Vec<u8>) {
+pub fn ume_import(bytes: Vec<u8>, id: String) -> bool {
     if DISCARD.load(Ordering::Relaxed) {
-        return;
+        return false;
     }
-    if let Ok(mut q) = QUEUE.lock() {
-        q.push_back(bytes);
+    let (Ok(mut q), Ok(mut ids)) = (QUEUE.lock(), IDS.lock()) else { return false };
+    q.push_back(bytes);
+    ids.push_back(id);
+    true
+}
+
+/// Bumped on every user cancel, so the JS loader can drop a cancelled batch from IndexedDB.
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub fn ume_import_cancels() -> u32 {
+    CANCELS.load(Ordering::Relaxed)
+}
+
+/// No pack is queued or being unpacked, so every pack of a finished batch has its outcome.
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub fn ume_import_settled() -> bool {
+    !WORKING.load(Ordering::Relaxed) && queued_imports() == 0
+}
+
+/// The pack reached the registry before any cancel: it stays installed after a reload.
+#[wasm_bindgen::prelude::wasm_bindgen]
+pub fn ume_import_done(id: String) -> bool {
+    DONE.lock().map(|done| done.contains(&id)).unwrap_or(false)
+}
+
+pub fn mark_done(id: String) {
+    if let Ok(mut done) = DONE.lock() {
+        done.insert(id);
     }
+}
+
+pub fn set_working(on: bool) {
+    WORKING.store(on, Ordering::Relaxed);
 }
 
 /// Backpressure for the JS loader: keep at most a couple of raw packs in wasm memory.
@@ -44,8 +77,10 @@ pub fn ume_import_pending() -> usize {
 }
 
 /// Next pack for the incremental web importer (one per frame, never the whole batch).
-pub fn take_import() -> Option<Vec<u8>> {
-    QUEUE.lock().ok().and_then(|mut q| q.pop_front())
+pub fn take_import() -> Option<(Vec<u8>, String)> {
+    let bytes = QUEUE.lock().ok().and_then(|mut q| q.pop_front())?;
+    let id = IDS.lock().ok().and_then(|mut ids| ids.pop_front()).unwrap_or_default();
+    Some((bytes, id))
 }
 
 pub fn queued_imports() -> usize {
@@ -55,8 +90,12 @@ pub fn queued_imports() -> usize {
 /// User cancelled: drop what is queued and ignore the rest of the current JS batches.
 pub fn cancel() {
     DISCARD.store(true, Ordering::Relaxed);
+    CANCELS.fetch_add(1, Ordering::Relaxed);
     if let Ok(mut q) = QUEUE.lock() {
         q.clear();
+    }
+    if let Ok(mut ids) = IDS.lock() {
+        ids.clear();
     }
 }
 

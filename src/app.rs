@@ -250,7 +250,7 @@ const MENU: [(&str, &str); 16] = [
     ("menu.settings", "desc.settings"),
     ("menu.replays", "desc.replays"),
     ("menu.player_card", "desc.player_card"),
-    ("menu.power_arena", "desc.power_arena"), ("menu.tower", "desc.tower"), ("menu.tournament", "desc.tournament"), ("menu.online", "desc.online"), ("menu.sheets", "desc.sheets"), ("menu.quit", "desc.quit"),
+    ("menu.power_arena", "desc.power_arena"), ("menu.tower", "desc.tower"), ("menu.tournament", "desc.tournament"), ("menu.online", "desc.online"), ("menu.sheets", "desc.sheets"), ("menu.quit", menu_screen::QUIT_DESC),
 ];
 
 impl App {

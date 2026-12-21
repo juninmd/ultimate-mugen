@@ -107,17 +107,31 @@
       const id = knownId || await digest(buf);
       if (seen.has(id)) return false;
       seen.add(id);
-      wasm.ume_import(buf);
+      if (!wasm.ume_import(buf, id)) { seen.delete(id); return false; }
       await importSlot();
       return id;
     }
-    async function send(file) { const buf = new Uint8Array(await file.arrayBuffer()); const id = await accept(buf); if (id) store(id, buf); }
+    async function send(file, kept) { const buf = new Uint8Array(await file.arrayBuffer()); const id = await accept(buf); if (id) { kept.push(id); await store(id, buf); } }
+    async function settle(epoch, kept) {
+      for (let waited = 0; waited < 300000 && !wasm.ume_import_settled(); waited += 250) await new Promise((r) => setTimeout(r, 250));
+      if (wasm.ume_import_cancels() === epoch) return;
+      for (const id of kept) if (!wasm.ume_import_done(id)) { seen.delete(id); await remove(id); }
+    }
     window.umeImport = (files) => {
       files = Array.from(files).filter((file) => /\.zip$/i.test(file.name));
       if (!files.length) return;
       wasm.ume_import_begin();
       // One unreadable file (moved or deleted after picking) must not drop the rest of the batch.
-      (async () => { try { for (const f of files) { try { await send(f); } catch (e) { console.warn('[import] skipped ' + f.name + ': ' + (e && e.message)); } } } finally { wasm.ume_import_end(); } })();
+      const epoch = wasm.ume_import_cancels(), kept = [];
+      (async () => {
+        try {
+          for (const f of files) {
+            if (wasm.ume_import_cancels() !== epoch) break;
+            try { await send(f, kept); } catch (e) { console.warn('[import] skipped ' + f.name + ': ' + (e && e.message)); }
+          }
+        } finally { wasm.ume_import_end(); }
+        await settle(epoch, kept);
+      })();
     };
     window.umeClearImports = async () => { seen.clear(); const d = await db(); d.transaction(ST, 'readwrite').objectStore(ST).clear(); };
     (async () => {

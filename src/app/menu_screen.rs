@@ -3,6 +3,7 @@ use super::*;
 
 const MENU_SPAN: f32 = 456.0;
 const MENU_FOCUS_H: f32 = 70.0;
+pub(super) const QUIT_DESC: &str = if cfg!(target_arch = "wasm32") { "desc.quit_web" } else { "desc.quit" };
 
 impl App {
     pub(super) fn menu(&mut self) {
@@ -165,6 +166,7 @@ impl App {
                 9 => self.open_player_card(),
                 13 => self.open_online(),
                 14 => self.open_character_sheets(),
+                _ if cfg!(target_arch = "wasm32") => self.screen = Screen::Title,
                 _ => self.quit = true,
             }
         }

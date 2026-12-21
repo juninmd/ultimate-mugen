@@ -51,6 +51,7 @@ catalog! {
     "desc.replays" => "Watch, rename and delete recorded fights", "Assista, renomeie e apague lutas gravadas";
     "desc.player_card" => "Your local card: record, fighters, rivals and achievements", "Seu card local: partidas, lutadores, rivais e conquistas";
     "desc.quit" => "Close the game", "Fechar o jogo";
+    "desc.quit_web" => "Back to the title screen", "Voltar para a tela inicial";
 
     "mode.arcade" => "ARCADE", "ARCADE";
     "mode.survival" => "SURVIVAL", "SOBREVIVÊNCIA";

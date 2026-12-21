@@ -97,6 +97,7 @@ const checks = [];
   const seen = new Set(['select']);
   for (let i = 0; i < 20 && (await state()).screen !== 'fight'; i++) {
     const s = (await state()).screen;
+    if (s === 'fight') break;
     if (!seen.has(s)) { seen.add(s); await padVisible(s); }
     await tapSel(btn('OK'));
     await wait(500);

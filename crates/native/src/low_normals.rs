@@ -88,9 +88,24 @@ fn replace_inline_recovery(nc: &mut NativeChar, animation: &str, frame: usize, s
     else {
         return;
     };
-    if frame.sprite.is_none() && frame.pose.as_ref().is_some_and(Value::is_object) {
+    if frame.pose.as_ref().is_some_and(Value::is_object) {
         set_sprite(frame, sprite);
         frame.hit = None;
+    }
+}
+
+fn replace_recovery_sprite(nc: &mut NativeChar, animation: &str, frame: usize, sprite: &str) {
+    let Some(frame) = nc
+        .anims
+        .0
+        .iter_mut()
+        .find(|(name, _)| name == animation)
+        .and_then(|(_, animation)| animation.frames.get_mut(frame))
+    else {
+        return;
+    };
+    if frame.sprite.is_none() {
+        set_sprite(frame, sprite);
     }
 }
 
@@ -132,6 +147,7 @@ pub(super) fn complete(mut nc: NativeChar) -> NativeChar {
     replace_inline_recovery(&mut nc, "clk", 2, "crouch1");
     replace_inline_recovery(&mut nc, "ajab", 2, "jumpDown");
     replace_inline_recovery(&mut nc, "akick", 2, "jumpDown");
+    replace_recovery_sprite(&mut nc, "slide", 3, "crouch1");
     if let Some(base) = move_by_id(&nc, "clk").filter(|m| m.when.as_deref() == Some("crouch")) {
         if !taken(&nc, "lowkick", "crouch") {
             add_animation(&mut nc, "lowKick", &base.anim);

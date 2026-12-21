@@ -438,11 +438,11 @@
     "land": {"frames":["land*2","jumpStart*2","idle0*1"]},
     "run": {
       "frames": [
-        {"pose":"run0","ticks":4,"sprite":"01_idle"},
-        {"pose":"run1","ticks":3,"sprite":"01_idle"},
-        {"pose":"runMid","sprite":"01_idle","ticks":3},
-        {"pose":"run2","ticks":3,"sprite":"01_idle"},
-        {"pose":"run3","ticks":3,"sprite":"01_idle"}
+        {"pose":"run0","ticks":4,"sprite":"sg_run_run0"},
+        {"pose":"run1","ticks":3,"sprite":"sg_run_run1"},
+        {"pose":"runMid","sprite":"sg_run_mid","ticks":3},
+        {"pose":"run2","ticks":3,"sprite":"sg_run_run2"},
+        {"pose":"run3","ticks":3,"sprite":"sg_run_run3"}
       ]
     },
     "hop": {"frames":["jumpStart*2","hop*4","jumpDown*3","land*2"]},

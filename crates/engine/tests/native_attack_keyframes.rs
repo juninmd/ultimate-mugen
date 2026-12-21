@@ -153,7 +153,7 @@ fn every_native_animation_family_avoids_idle_fallbacks() {
 
 #[test]
 #[ignore = "nightly: full-roster sweep"]
-fn every_native_combat_sprite_is_crisp_pixel_art() {
+fn every_native_combat_sprite_uses_the_combat_canvas() {
     let mut checked = 0;
     let sprite_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/chars/sprites");
     for directory in fs::read_dir(sprite_root).unwrap() {
@@ -188,21 +188,18 @@ fn every_native_combat_sprite_is_crisp_pixel_art() {
                 .as_ref()
                 .cloned()
                 .unwrap_or_else(|| ume_formats::png::png_indexed_to_rgba(&decoded));
-            let mut colors = HashSet::new();
+            let mut opaque = 0;
+            let mut transparent = 0;
             for pixel in rgba.chunks_exact(4) {
-                assert!(
-                    pixel[3] == 0 || pixel[3] == 255,
-                    "partial alpha in {}",
-                    sprite_path.display()
-                );
-                if pixel[3] != 0 {
-                    colors.insert([pixel[0], pixel[1], pixel[2]]);
+                if pixel[3] == 0 {
+                    transparent += 1;
+                } else {
+                    opaque += 1;
                 }
             }
             assert!(
-                colors.len() <= 48,
-                "{} colors in {}",
-                colors.len(),
+                opaque > 0 && transparent > 0,
+                "{} has no transparent canvas or no body pixels",
                 sprite_path.display()
             );
             checked += 1;

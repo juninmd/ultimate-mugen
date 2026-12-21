@@ -9,9 +9,13 @@ const SIDE_B: [&str; 7] = [
 pub(crate) async fn run(app: &mut App, dir: &str) {
     let _ = std::fs::create_dir_all(dir);
     let stage_id = std::env::var("UME_STAGE").unwrap_or_else(|_| "dojo".into());
-    let n = std::env::var("UME_TEAM_N").ok().and_then(|v| v.parse().ok()).unwrap_or(7usize).clamp(1, 7);
-    let team_a: Vec<usize> = SIDE_A.iter().take(n).map(|c| find(app, c)).collect();
-    let team_b: Vec<usize> = SIDE_B.iter().take(n).map(|c| find(app, c)).collect();
+    let n = std::env::var("UME_TEAM_N")
+        .ok()
+        .and_then(|v| v.parse::<usize>().ok())
+        .unwrap_or(7)
+        .clamp(2, 7);
+    let team_a: Vec<usize> = SIDE_A[..n].iter().map(|c| find(app, c)).collect();
+    let team_b: Vec<usize> = SIDE_B[..n].iter().map(|c| find(app, c)).collect();
     app.mode = Mode::TeamSimul;
     app.team_n = n;
     app.team = Some(Team::new(team_a.clone(), team_b.clone(), true));

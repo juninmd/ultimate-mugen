@@ -21,6 +21,10 @@ async function run() {
     const foes = first.fighters.filter(f => f.side === 1).length;
     assert.equal(squad, 3);
     assert.ok(foes >= 8 && foes <= 12, `active enemies ${foes}`);
+    const kinds = new Set(first.fighters.filter(f => f.side === 1).map(f => f.char)).size;
+    const most = Math.max(...Object.values(first.fighters.filter(f => f.side === 1).reduce((n, f) => ({ ...n, [f.char]: (n[f.char] || 0) + 1 }), {})));
+    assert.ok(kinds >= 6, `a squad of 3 meets at least 6 different enemies, got ${kinds}`);
+    assert.ok(most <= 2, `no enemy is repeated more than twice on the field, got ${most}`);
     assert.equal(first.clock.elixir_y, -414, 'elixir waits on the highest platform');
     assert.equal(first.clock.elixir_taken, false);
     await match.shot('start');
@@ -32,7 +36,7 @@ async function run() {
     const alive = later.fighters.filter(f => f.side === 1 && f.alive).length;
     assert.ok(alive <= 12, `enemies on the field stay capped, got ${alive}`);
     assert.deepEqual(match.problems, []);
-    console.log(`ARENA SWARM OK ${squad} vs ${later.clock.foes_total}, tick ${later.clock.tick}, map ${later.clock.arena_half * 2}px, wasm ${later.wasm_mb} MB`);
+    console.log(`ARENA SWARM OK ${squad} vs ${later.clock.foes_total}, ${kinds} enemy kinds (max ${most} copies), tick ${later.clock.tick}, map ${later.clock.arena_half * 2}px, wasm ${later.wasm_mb} MB`);
   } finally {
     await match.close();
   }

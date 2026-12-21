@@ -40,6 +40,7 @@ pub(super) fn draw_rings(g: &Gfx, m: &Match, human: &[u32], shx: f32, shy: f32) 
         let r = RING_RADIUS * f.lscl.max(0.5) * (1.0 - hgt / 260.0).max(0.6) * s;
         let cx = g.ox + (MatchRenderer::sx(m, f.pos.x) + shx) * s;
         let cy = g.oy + (MatchRenderer::sy(m, f.lane) + shy) * s;
+        draw_mesh(&ring(cx, cy, r * 1.06, Color::new(0.02, 0.02, 0.06, alpha * 0.55)));
         draw_mesh(&ring(cx, cy, r, team_color(f.side, alpha)));
     }
 }

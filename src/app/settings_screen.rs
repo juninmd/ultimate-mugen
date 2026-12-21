@@ -320,7 +320,7 @@ impl App {
             Act::SurvivalRecovery if go => {
                 s.survival_recovery = cycle(s.survival_recovery, step, SURVIVAL_RECOVERY.len())
             }
-            Act::ShowBoxes if go => { s.show_boxes = !s.show_boxes; self.debug_boxes = s.show_boxes; if let Some(sess) = self.session.as_mut() { sess.r.debug = s.show_boxes; } crate::hud::debug_panel::set(s.show_boxes); }
+            Act::ShowBoxes if go => s.show_boxes = !s.show_boxes,
             Act::StoryEnabled if go => s.story_enabled = !s.story_enabled,
             Act::SkipIntros if go => s.skip_intros = !s.skip_intros,
             Act::Language if go => s.lang = s.lang.next(step),
@@ -334,7 +334,7 @@ impl App {
                 changed = false;
             }
             Act::Reset if ok => {
-                *s = Settings { survival_best: s.survival_best, ..Settings::default() };
+                *s = Settings { survival_best: s.survival_best, lang: s.lang, ..Settings::default() };
                 self.ai_level = s.difficulty;
                 self.msg = tr("Configurações restauradas", "Settings restored").into();
             }
@@ -363,7 +363,19 @@ impl App {
             }
             _ => changed = false,
         }
+        if changed && matches!(act, Act::ShowBoxes | Act::Reset) {
+            self.apply_show_boxes();
+        }
         changed
+    }
+
+    fn apply_show_boxes(&mut self) {
+        let on = self.settings.show_boxes;
+        self.debug_boxes = on;
+        if let Some(sess) = self.session.as_mut() {
+            sess.r.debug = on;
+        }
+        crate::hud::debug_panel::set(on);
     }
 
     pub(super) fn settings_screen(&mut self) {

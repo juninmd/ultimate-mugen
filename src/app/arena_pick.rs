@@ -80,17 +80,71 @@ impl App {
             pool = self.team_pick.clone();
         }
         let mut seed = (get_time() * 1000.0) as u32 | 1;
-        let mut roll = move || {
+        let roll = move || {
             seed ^= seed << 13;
             seed ^= seed >> 17;
             seed ^= seed << 5;
             seed as usize
         };
-        let mut distinct = Vec::new();
-        while distinct.len() < pool_cap().min(pool.len()) {
-            let pick = pool.swap_remove(roll() % pool.len());
-            distinct.push(pick);
+        spread_foes(pool, pool_cap(self.team_pick.len()), slots, roll)
+    }
+}
+
+pub(crate) fn spread_foes(mut pool: Vec<usize>, cap: usize, slots: usize, mut roll: impl FnMut() -> usize) -> Vec<usize> {
+    let wanted = cap.min(pool.len());
+    let mut distinct = Vec::with_capacity(wanted);
+    while distinct.len() < wanted {
+        distinct.push(pool.swap_remove(roll() % pool.len()));
+    }
+    if distinct.is_empty() {
+        return Vec::new();
+    }
+    (0..slots).map(|k| distinct[k % distinct.len()]).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::spread_foes;
+    use crate::app::arena_setup::pool_cap;
+
+    fn counter() -> impl FnMut() -> usize {
+        let mut n = 7usize;
+        move || {
+            n = n.wrapping_mul(2_654_435_761).wrapping_add(11);
+            n >> 3
         }
-        (0..slots).map(|k| distinct[k % distinct.len()]).collect()
+    }
+
+    #[test]
+    fn a_large_roster_fills_the_field_with_as_many_different_foes_as_the_cap_allows() {
+        let slots = 12;
+        let foes = spread_foes((0..40).collect(), 6, slots, counter());
+        assert_eq!(foes.len(), slots);
+        let mut kinds = foes.clone();
+        kinds.sort_unstable();
+        kinds.dedup();
+        assert_eq!(kinds.len(), 6);
+        for k in &kinds {
+            assert_eq!(foes.iter().filter(|f| *f == k).count(), 2, "copies are spread evenly, no fighter floods the field");
+        }
+    }
+
+    #[test]
+    fn a_small_roster_uses_every_fighter_it_has() {
+        let foes = spread_foes(vec![3, 9], 6, 5, counter());
+        assert_eq!(foes.len(), 5);
+        assert!(foes.contains(&3) && foes.contains(&9));
+    }
+
+    #[test]
+    fn an_empty_roster_yields_no_foes_instead_of_panicking() {
+        assert!(spread_foes(Vec::new(), 6, 12, counter()).is_empty());
+    }
+
+    #[test]
+    fn a_smaller_squad_leaves_room_for_more_distinct_enemies() {
+        assert!(pool_cap(1) >= pool_cap(5));
+        assert!(pool_cap(5) >= 3, "even a full squad keeps some enemy variety");
+        assert!(pool_cap(1) > 3, "a solo player faces more than three different enemies");
     }
 }

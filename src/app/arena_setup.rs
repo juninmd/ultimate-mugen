@@ -15,14 +15,21 @@ pub(crate) const fn active_cap() -> usize {
     }
 }
 
-pub(crate) const fn pool_cap() -> usize {
+const MIN_POOL: usize = 3;
+
+const fn distinct_budget() -> usize {
     if cfg!(any(target_os = "android", target_os = "ios")) {
-        3
-    } else if cfg!(target_arch = "wasm32") {
-        3
-    } else {
         8
+    } else if cfg!(target_arch = "wasm32") {
+        11
+    } else {
+        16
     }
+}
+
+pub(crate) const fn pool_cap(squad: usize) -> usize {
+    let left = distinct_budget().saturating_sub(squad);
+    if left > MIN_POOL { left } else { MIN_POOL }
 }
 
 #[derive(Clone, Copy, Debug)]

@@ -106,16 +106,25 @@ test('gamepad buttons map to engine bits and idle pads are ignored', () => {
   assert.equal(window.ume_gp_state(1), 0);
 });
 
+function fakeImportWasm(pushed, { begin, end, onPush } = {}) {
+  const wasm = {
+    cancels: 0,
+    ume_import_begin: () => begin && begin(),
+    ume_import_end: () => end && end(),
+    ume_import_pending: () => 0,
+    ume_import_cancels: () => wasm.cancels,
+    ume_import_settled: () => true,
+    ume_import_done: () => true,
+    ume_import: (bytes) => { pushed.push(bytes.length); if (onPush) onPush(wasm); return true; },
+  };
+  return wasm;
+}
+
 test('a multi-file import keeps every file after the file input is cleared', async () => {
   const { window } = load();
   const pushed = [];
   let open = 0;
-  const wasm = {
-    ume_import_begin: () => { open++; },
-    ume_import_end: () => { open--; },
-    ume_import_pending: () => 0,
-    ume_import: (bytes) => pushed.push(bytes.length),
-  };
+  const wasm = fakeImportWasm(pushed, { begin: () => { open++; }, end: () => { open--; } });
   window.umeStartImports(wasm);
   await new Promise((r) => setTimeout(r, 0));
   const picked = [
@@ -137,12 +146,7 @@ test('an unreadable file in a multi-file import does not drop the files after it
   const { window } = load({ globals: { console: { warn: (...args) => warnings.push(args.join(' ')) } } });
   const pushed = [];
   let open = 0;
-  window.umeStartImports({
-    ume_import_begin: () => { open++; },
-    ume_import_end: () => { open--; },
-    ume_import_pending: () => 0,
-    ume_import: (bytes) => pushed.push(bytes.length),
-  });
+  window.umeStartImports(fakeImportWasm(pushed, { begin: () => { open++; }, end: () => { open--; } }));
   await new Promise((r) => setTimeout(r, 0));
   window.umeImport([
     { name: 'a.zip', arrayBuffer: async () => new Uint8Array(3).buffer },
@@ -153,4 +157,20 @@ test('an unreadable file in a multi-file import does not drop the files after it
   assert.deepEqual(pushed, [3, 5], 'the file after the unreadable one is still imported');
   assert.equal(open, 0, 'the batch is closed');
   assert.ok(warnings.some((w) => w.includes('moved.zip')), 'the skipped file is named in the console');
+});
+
+test('a cancelled import stops handing files to the game', async () => {
+  const { window } = load();
+  const pushed = [];
+  let open = 0;
+  const wasm = fakeImportWasm(pushed, { begin: () => { open++; }, end: () => { open--; }, onPush: (w) => { w.cancels++; } });
+  window.umeStartImports(wasm);
+  await new Promise((r) => setTimeout(r, 0));
+  window.umeImport([
+    { name: 'a.zip', arrayBuffer: async () => new Uint8Array(3).buffer },
+    { name: 'b.zip', arrayBuffer: async () => new Uint8Array(5).buffer },
+  ]);
+  await new Promise((r) => setTimeout(r, 20));
+  assert.deepEqual(pushed, [3], 'the file after the cancel is never read into the game');
+  assert.equal(open, 0, 'the cancelled batch is closed');
 });

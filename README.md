@@ -64,7 +64,7 @@ These screenshots come from the desktop and browser builds.
 
 ## Game modes and creation tools
 
-- **Matches and training.** Arcade, Versus CPU, 2 Players, Training, CPU vs CPU, Survival, Tower, Power Arena, and Sequence, Parallel and Tag teams. The game also includes online rollback, replays, Combo Trials and Photo Mode. [Game modes](docs/wiki/Game-Modes.md) · [Netplay and replays](docs/wiki/Netplay-and-Replays.md)
+- **Matches and training.** Arcade, Versus CPU, 2 Players, Training, CPU vs CPU, Survival, Tower, Power Arena, Boss Mode (up to 20 vs 1), and Sequence, Parallel and Tag teams. The game also includes online rollback, replays, Combo Trials and Photo Mode. [Game modes](docs/wiki/Game-Modes.md) · [Netplay and replays](docs/wiki/Netplay-and-Replays.md)
 - **Story Mode.** Progress through five side-scrolling stages with enemy waves, bosses, breakable objects and bonus rounds. Each native fighter has a dedicated epilogue. [Story Mode](docs/wiki/Story-Mode.md)
 - **Community content.** Import M.U.G.E.N fighters and stages and use the GitHub Marketplace to install characters, stages and music from public repositories. [M.U.G.E.N content](docs/wiki/MUGEN-Content.md) · [Marketplace](docs/wiki/Marketplace.md)
 - **Fighter creation.** UMF defines moves, animations, passives and transformations in JSON and uses PNG sprites. The `mugen2umf` converter provides a CLI, an MCP server and parity checks against the source character. [UMF guide](docs/wiki/UMF-Character.md)

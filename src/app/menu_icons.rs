@@ -5,7 +5,7 @@ use super::*;
 const CELL: f32 = 48.0;
 const DRAW_SIZE: f32 = 28.0;
 
-pub(super) const ICON_OF: [usize; 16] = [0, 1, 4, 2, 5, 8, 9, 13, 10, 11, 7, 3, 12, 2, 6, 15];
+pub(super) const ICON_OF: [usize; 17] = [0, 1, 4, 2, 5, 8, 9, 13, 10, 11, 7, 3, 12, 2, 6, 14, 15];
 
 thread_local! {
     static SHEET: Option<Texture2D> = load_sheet();

@@ -24,7 +24,7 @@ impl App {
     }
 
     pub(crate) fn adjust_team_n(&mut self, delta: isize) {
-        if self.mode == Mode::PowerArena {
+        if matches!(self.mode, Mode::PowerArena | Mode::Boss) {
             return;
         }
         let cap = if self.mode == Mode::TeamTag { TAG_MAX } else { TEAM_MAX };

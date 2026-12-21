@@ -6,6 +6,7 @@ pub enum Mode {
     Cpu,
     Versus,
     PowerArena,
+    Boss,
     Tower,
     Tournament,
     Training,
@@ -23,6 +24,7 @@ impl Mode {
             Mode::Cpu => "mode.cpu",
             Mode::Versus => "mode.versus",
             Mode::PowerArena => return crate::i18n::tr3("ARENA DO PODER", "POWER ARENA", "ARENA DEL PODER"),
+            Mode::Boss => return crate::i18n::tr3("MODO BOSS", "BOSS MODE", "MODO JEFE"),
             Mode::Tower => "mode.tower",
             Mode::Tournament => "mode.tournament",
             Mode::Training => "mode.training",
@@ -34,7 +36,7 @@ impl Mode {
     }
     /// Team size (1 for the regular modes).
     pub fn is_team(self) -> bool {
-        matches!(self, Mode::TeamSeq | Mode::TeamSimul | Mode::TeamTag | Mode::PowerArena)
+        matches!(self, Mode::TeamSeq | Mode::TeamSimul | Mode::TeamTag | Mode::PowerArena | Mode::Boss)
     }
     pub fn arena_props(self) -> bool {
         !matches!(self, Mode::Cpu | Mode::Versus | Mode::Watch | Mode::TeamSeq | Mode::TeamSimul | Mode::TeamTag)
@@ -48,6 +50,7 @@ impl Mode {
             Mode::Cpu => "Cpu",
             Mode::Versus => "Versus",
             Mode::PowerArena => "PowerArena",
+            Mode::Boss => "Boss",
             Mode::Tower => "Tower",
             Mode::Tournament => "Tournament",
             Mode::Training => "Training",
@@ -64,6 +67,7 @@ impl Mode {
             "Survival" => Mode::Survival,
             "Versus" => Mode::Versus,
             "PowerArena" => Mode::PowerArena,
+            "Boss" => Mode::Boss,
             "Tower" => Mode::Tower,
             "Tournament" => Mode::Tournament,
             "Training" => Mode::Training,

@@ -8,7 +8,7 @@ use ume_engine::fighter::Fighter;
 use ume_engine::flags::{asf, gsf};
 use ume_engine::matchs::{Match, BASE_H, BASE_W};
 
-mod elements; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod art; mod badge_art; mod combo_tier; mod danger; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod taunts; mod timer_ring; mod training_panel; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use palette::side_tint; use palette::{poly_pt, side_color};
+mod elements; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod art; mod badge_art; mod combo_tier; mod danger; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod boss_bar; mod taunts; mod timer_ring; mod training_panel; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use palette::side_tint; use palette::{poly_pt, side_color};
 
 pub struct Hud {
     pub replay: bool,
@@ -94,7 +94,7 @@ impl Hud {
             Vec::new()
         };
         let w = BASE_W;
-        if m.lanes.active && m.lanes.show_foe_hud { story_hud::draw_boss_bar(ui, g, r1); }
+        if m.lanes.active && m.lanes.show_foe_hud { story_hud::draw_boss_bar(ui, g, r1); } else if let Some(b) = m.boss_index() { boss_bar::draw(ui, g, &m.fighters[b]); }
         let text = |t: &str, x: f32, y: f32, size: f32, c: Color, al: Align, disp: bool| {
             let font = if disp { &ui.display } else { &ui.body };
             let fs = (size * s).max(9.0) as u16;

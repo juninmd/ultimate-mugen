@@ -64,7 +64,7 @@ As capturas foram feitas no próprio jogo, nas versões para desktop e navegador
 
 ## Modos de jogo e criação
 
-- **Partidas e treino.** Arcade, Versus CPU, 2 Jogadores, Treino, CPU vs CPU, Sobrevivência, Torre, Arena do Poder e equipes em Sequência, Paralelo e Tag. O jogo também inclui rollback online, replays, Desafios de Combo e Modo Foto. [Modos de jogo](docs/wiki/pt-BR/Modos-de-Jogo.md) · [Rede e replays](docs/wiki/pt-BR/Replays-Rede.md)
+- **Partidas e treino.** Arcade, Versus CPU, 2 Jogadores, Treino, CPU vs CPU, Sobrevivência, Torre, Arena do Poder, Modo Boss (até 20 contra 1) e equipes em Sequência, Paralelo e Tag. O jogo também inclui rollback online, replays, Desafios de Combo e Modo Foto. [Modos de jogo](docs/wiki/pt-BR/Modos-de-Jogo.md) · [Rede e replays](docs/wiki/pt-BR/Replays-Rede.md)
 - **História.** Avance por cinco fases com rolagem lateral, ondas de inimigos, chefes, objetos quebráveis e rodadas bônus. Cada lutador nativo tem seu próprio epílogo. [Modo História](docs/wiki/Story-Mode.md)
 - **Conteúdo da comunidade.** Importe lutadores e cenários M.U.G.E.N e use o Mercado GitHub para instalar personagens, cenários e músicas de repositórios públicos. [Importação](docs/wiki/MUGEN-Content.md) · [Mercado GitHub](docs/wiki/pt-BR/Mercado.md)
 - **Criação de lutadores.** O UMF define golpes, animações, passivas e transformações em JSON e usa sprites PNG. O conversor `mugen2umf` oferece CLI, servidor MCP e verificações de paridade com o personagem de origem. [Guia UMF](docs/wiki/pt-BR/Personagem-UMF.md)

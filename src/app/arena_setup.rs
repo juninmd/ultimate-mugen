@@ -17,7 +17,7 @@ pub(crate) const fn active_cap() -> usize {
 
 const MIN_POOL: usize = 3;
 
-const fn distinct_budget() -> usize {
+pub(crate) const fn distinct_budget() -> usize {
     if cfg!(any(target_os = "android", target_os = "ios")) {
         8
     } else if cfg!(target_arch = "wasm32") {
@@ -64,7 +64,11 @@ const ROW_Y: [f32; 3] = [170.0, 262.0, 354.0];
 
 impl App {
     pub(crate) fn arena_opponents(&self) -> usize {
-        if self.mode == Mode::PowerArena { self.arena.total } else { self.team_n }
+        match self.mode {
+            Mode::PowerArena => self.arena.total,
+            Mode::Boss => 1,
+            _ => self.team_n,
+        }
     }
 
     pub(crate) fn open_arena_setup(&mut self) {
@@ -74,7 +78,7 @@ impl App {
         self.screen = Screen::ArenaSetup { row: ROW_GO };
     }
 
-    fn arena_chip(&self, x: f32, y: f32, w: f32, label: &str, on: bool) -> bool {
+    pub(super) fn arena_chip(&self, x: f32, y: f32, w: f32, label: &str, on: bool) -> bool {
         let hot = self.hover_rect(x, y, w, CHIP_H);
         let tint = if on { Some(crate::tweaks::accent(0.9)) } else if hot { Some(Color::new(1.0, 1.0, 1.0, 0.22)) } else { None };
         self.ui.adapted_plate(x, y, w, CHIP_H, tint);
@@ -82,7 +86,7 @@ impl App {
         self.clicked_rect(x, y, w, CHIP_H)
     }
 
-    fn arena_row<T: PartialEq + Copy>(&mut self, row: usize, cur_row: usize, title: &str, values: &[(T, String)], now: T) -> Option<T> {
+    pub(super) fn arena_row<T: PartialEq + Copy>(&mut self, row: usize, cur_row: usize, title: &str, values: &[(T, String)], now: T) -> Option<T> {
         let y = ROW_Y[row];
         let focus = cur_row == row;
         let ink = if focus { hex("#ffcc33") } else { hex("#c9c2e2") };
@@ -103,6 +107,9 @@ impl App {
         let Screen::ArenaSetup { mut row } = self.screen else {
             return;
         };
+        if self.mode == Mode::Boss {
+            return self.boss_setup_screen(row);
+        }
         crate::screen_art::ScreenArt::Select.background(&self.ui);
         self.ui.motes(24, 0.8);
         let squad = self.arena.squad;

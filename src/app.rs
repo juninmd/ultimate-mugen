@@ -54,7 +54,7 @@ mod first_fight_hint;
 mod screen_fade;
 mod mode;
 mod screen;
-mod team; pub(crate) mod arena_setup; mod arena_pick;
+mod team; pub(crate) mod arena_setup; mod arena_pick; pub(crate) mod boss_pick; mod boss_setup;
 pub use mode::Mode;
 pub use screen::Screen;
 pub use team::Team;
@@ -196,7 +196,7 @@ pub struct App {
     /// fighters per team in the team modes (2..=5)
     pub team_n: usize,
     pub team_pick: Vec<usize>,
-    pub arena: arena_setup::ArenaCfg,
+    pub arena: arena_setup::ArenaCfg, pub boss: boss_pick::BossCfg,
     /// select-screen state: filter (0 all · 1 originals · 2 MUGEN), first visible row, cursor dwell timer
     sel_filter: u8,
     pub ending_shown: bool,
@@ -239,7 +239,7 @@ pub struct App {
     warm_key: String,
 }
 
-const MENU: [(&str, &str); 16] = [
+const MENU: [(&str, &str); 17] = [
     ("menu.story", "desc.story"),
     ("menu.arcade", "desc.arcade"),
     ("menu.survival", "desc.survival"),
@@ -250,7 +250,7 @@ const MENU: [(&str, &str); 16] = [
     ("menu.settings", "desc.settings"),
     ("menu.replays", "desc.replays"),
     ("menu.player_card", "desc.player_card"),
-    ("menu.power_arena", "desc.power_arena"), ("menu.tower", "desc.tower"), ("menu.tournament", "desc.tournament"), ("menu.online", "desc.online"), ("menu.sheets", "desc.sheets"), ("menu.quit", menu_screen::QUIT_DESC),
+    ("menu.power_arena", "desc.power_arena"), ("menu.tower", "desc.tower"), ("menu.tournament", "desc.tournament"), ("menu.online", "desc.online"), ("menu.sheets", "desc.sheets"), ("menu.boss", "desc.boss"), ("menu.quit", menu_screen::QUIT_DESC),
 ];
 
 impl App {
@@ -384,7 +384,7 @@ impl App {
             last_fight: None,
             replaying: None, photo: None, trials: None,
             team_n: 3,
-            team_pick: vec![], arena: Default::default(),
+            team_pick: vec![], arena: Default::default(), boss: Default::default(),
             sel_filter: 0,
             ending_shown: false,
             char_tint: WHITE,
@@ -750,7 +750,7 @@ impl App {
         let screen = get("tela");
         if p1.is_none() && p2.is_none() && screen.is_none() { return; }
         let mode = match get("modo").as_deref() {
-            Some("versus") => Mode::Versus, Some("arena") => Mode::PowerArena,
+            Some("versus") => Mode::Versus, Some("arena") => Mode::PowerArena, Some("boss") => Mode::Boss,
             Some("treino") => Mode::Training,
             Some("watch") => Mode::Watch,
             _ => Mode::Cpu,
@@ -1462,7 +1462,7 @@ impl App {
             }
             self.audio.sfx("confirm");
             self.sel_flash = (picking, 1.0);
-            if self.mode == Mode::PowerArena {
+            if matches!(self.mode, Mode::PowerArena | Mode::Boss) {
                 self.arena_take_pick(cur);
                 return;
             }
@@ -1878,7 +1878,7 @@ impl App {
                 .as_ref()
                 .map(|r| r.rules)
                 .unwrap_or_else(|| self.settings.rules());
-            sess.apply_rules(self.fight_rules); if self.mode == Mode::PowerArena { sess.m.enable_power_arena(); sess.m.enable_swarm(self.arena.total as u32); }
+            sess.apply_rules(self.fight_rules); self.arena_session(&mut sess);
             if self.mode.arena_props() { crate::stages::interactive::populate(&mut sess.m, &sess.stage); } else { sess.r.fx.keep_floor_clean(); }
             self.story_tune(&mut sess);
             self.tower_tune(&mut sess);

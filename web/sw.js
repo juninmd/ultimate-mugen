@@ -18,18 +18,20 @@ self.addEventListener('fetch', (e) => {
       const hit = await cache.match(req).catch(() => null);
       if (hit) return hit;
       const res = await fetch(req);
+      // Hand the response over at once so the boot bar streams the wasm; the cache copy finishes in the background.
       if (res.ok) {
-        await (async () => {
-          const old = (await cache.keys()).filter((k) => new URL(k.url).pathname === url.pathname);
-          await cache.put(req, res.clone());
+        const copy = res.clone();
+        e.waitUntil((async () => {
+          const old = (await cache.keys()).filter((k) => k.url !== req.url && new URL(k.url).pathname === url.pathname);
+          await cache.put(req, copy);
           await Promise.all(old.map((k) => cache.delete(k)));
-        })().catch(() => {});
+        })().catch(() => {}));
       }
       return res;
     }
     try {
       const res = await fetch(req);
-      if (res.ok && SHELL.test(url.pathname)) await cache.put(req, res.clone()).catch(() => {});
+      if (res.ok && SHELL.test(url.pathname)) e.waitUntil(cache.put(req, res.clone()).catch(() => {}));
       return res;
     } catch {
       const hit = await cache.match(req, { ignoreSearch: true });

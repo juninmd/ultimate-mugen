@@ -49,6 +49,20 @@ fn mugen_previews_stream_without_blocking_the_caller() {
 }
 
 #[test]
+fn a_pack_with_only_broken_characters_reports_errors_not_a_duplicate() {
+    let mut vfs = Vfs::new();
+    vfs.insert(
+        "c/broken/broken.def".into(),
+        b"[Info]\nname = \"Broken\"\n[Files]\nsprite = gone.sff\nanim = b.air\ncns = b.cns\n".to_vec(),
+    );
+    vfs.insert("c/broken/b.air".into(), b"x".to_vec());
+    vfs.insert("c/broken/b.cns".into(), b"x".to_vec());
+    let r = Registry::new().finish_import("broken-pack".into(), vfs);
+    assert!(!r.duplicate_pack);
+    assert_eq!((r.chars, r.errors), (0, 1), "the quarantined fighter is an error the user must see");
+}
+
+#[test]
 fn read_zip_matches_import_zip() {
     let zip = include_bytes!("../../../assets/mugen/elecbyte.zip");
     let (pack, vfs) = read_zip(zip).unwrap();

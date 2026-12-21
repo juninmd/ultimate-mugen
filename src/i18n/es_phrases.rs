@@ -166,4 +166,13 @@ pub(super) const ES_PHRASES: &[(&str, &str)] = &[
     ("GRAB!", "¡AGARRE!"),
     ("HITS", "GOLPES"),
     ("+POWER", "+PODER"),
+    ("Life", "Vida"),
+    ("Damage dealt", "Daño causado"),
+    ("Damage taken", "Daño recibido"),
+    ("Walk speed", "Velocidad al caminar"),
+    ("Run speed", "Velocidad al correr"),
+    ("Jump force", "Fuerza del salto"),
+    ("Gravity", "Gravedad"),
+    ("Power bar", "Barra de poder"),
+    ("Energy cost", "Coste de energía"),
 ];

@@ -23,10 +23,10 @@ impl App {
             cur_v = (cur_v + MENU.len() - 1) % MENU.len();
             self.audio.sfx("select");
         }
-        if self.c.pressed(nav::LEFT) {
+        if self.c.pressed(nav::LEFT) && cur_v <= 4 {
             self.ai_level = (self.ai_level - 1).max(1);
         }
-        if self.c.pressed(nav::RIGHT) {
+        if self.c.pressed(nav::RIGHT) && cur_v <= 4 {
             self.ai_level = (self.ai_level + 1).min(8);
         }
         let mut chosen = if self.c.pressed(nav::OK | nav::START) {

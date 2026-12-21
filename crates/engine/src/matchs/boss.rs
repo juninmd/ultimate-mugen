@@ -24,7 +24,7 @@ impl Match {
         self.enable_power_arena();
         self.elixir = None;
         let squad: Vec<usize> = self.root_indices().into_iter().filter(|&i| self.fighters[i].side == 0).collect();
-        let tiles = super::arena_tiles(squad.len() + 1).max(BOSS_MIN_TILES);
+        let tiles = (super::arena_tiles(squad.len() + 1) / super::ARENA_MAP_SCALE).max(BOSS_MIN_TILES);
         self.arena_half = super::ARENA_HALF_WIDTH * tiles as f32;
         self.stage.bound_left = -self.arena_half;
         self.stage.bound_right = self.arena_half;

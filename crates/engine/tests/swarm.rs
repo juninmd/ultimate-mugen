@@ -1,9 +1,9 @@
 use crate::support;
 
 use support::{mugen_char, ticks};
-use ume_engine::matchs::{arena_tiles, Match, ARENA_HALF_WIDTH, SWARM_MAX_TOTAL};
+use ume_engine::matchs::{arena_tiles, Match, ARENA_HALF_WIDTH, ARENA_MAP_SCALE, SWARM_MAX_TOTAL};
 
-fn swarm_match(team: usize, slots: usize, total: u32) -> Match {
+pub(crate) fn swarm_match(team: usize, slots: usize, total: u32) -> Match {
     let fighter = mugen_char("swarm fighter", "");
     let mut m = Match::new(ume_engine::common::common_def(), None, ume_engine::common::flat_stage());
     for k in 0..team.max(slots) {
@@ -32,9 +32,10 @@ fn knock_out(m: &mut Match, side: usize, count: usize) {
 
 #[test]
 fn map_grows_with_the_crowd_and_stays_a_whole_number_of_tiles() {
-    assert_eq!(arena_tiles(2), 1);
-    assert_eq!(arena_tiles(7), 3);
-    assert_eq!(arena_tiles(60), 7);
+    assert_eq!(ARENA_MAP_SCALE, 5, "the arena is five times wider than one tile per crowd step");
+    assert_eq!(arena_tiles(2), 5);
+    assert_eq!(arena_tiles(7), 15);
+    assert_eq!(arena_tiles(60), 35);
     for n in 1..200 {
         assert_eq!(arena_tiles(n) % 2, 1);
     }

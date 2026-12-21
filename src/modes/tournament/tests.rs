@@ -33,6 +33,7 @@ fn losing_still_resolves_the_whole_bracket_without_the_player() {
     b.won_round();
     b.lost_round();
     assert_eq!(b.phase, Phase::Eliminated);
+    assert_eq!(b.round, 1, "the header names the round the player lost in, not the final");
     assert!(b.champion().is_some_and(|c| c != 3));
     assert!(b.rounds.iter().all(|r| r.iter().all(|e| e.is_some())));
 }

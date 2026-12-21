@@ -348,14 +348,16 @@ impl App {
             }
             return;
         }
+        let first = cur.saturating_sub(11);
         if count > 0 {
-            self.replay_selection_bar(cur);
+            self.replay_selection_bar(cur - first);
         }
-        for (i, e) in self.replay_list.iter().enumerate().take(12) {
-            let y = 100.0 + i as f32 * 46.0;
+        for (i, e) in self.replay_list.iter().enumerate().skip(first).take(12) {
+            let y = 100.0 + (i - first) as f32 * 46.0;
             let selected = i == cur;
-            if self.hover_rect(50.0, y, 1180.0, 40.0) && mouse_delta_position().length() > 0.0 {
+            if self.hover_rect(50.0, y, 1180.0, 40.0) && mouse_delta_position().length() > 0.0 && cur != i {
                 cur = i;
+                self.replay_confirm = false;
             }
             if self.clicked_rect(50.0, y, 1180.0, 40.0) {
                 self.play_stored(i);
@@ -412,7 +414,7 @@ impl App {
         }
         if count > 12 {
             self.ui.text(
-                &format!("{} replays · use ↑/↓", count),
+                &format!("{} replays · {}", count, crate::i18n::tr3("use ↑/↓", "use ↑/↓", "usa ↑/↓")),
                 VW / 2.0,
                 660.0,
                 16.0,

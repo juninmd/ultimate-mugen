@@ -16,7 +16,7 @@ async function run() {
     await until(() => { const s = JSON.parse(window.__ume_state || 'null'); return s?.screen === 'fight' && s.clock?.round_state === 2; });
     const first = await match.state();
     assert.equal(first.clock.foes_total, 100);
-    assert.ok(first.clock.arena_half > 1108, `map should be wider than the base arena, got ${first.clock.arena_half}`);
+    assert.ok(first.clock.arena_half >= 1108 * 5 / 2, `map should be at least five arena tiles wide, got ${first.clock.arena_half * 2}`);
     const squad = first.fighters.filter(f => f.side === 0).length;
     const foes = first.fighters.filter(f => f.side === 1).length;
     assert.equal(squad, 3);

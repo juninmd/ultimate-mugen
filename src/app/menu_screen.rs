@@ -166,6 +166,7 @@ impl App {
                 9 => self.open_player_card(),
                 13 => self.open_online(),
                 14 => self.open_character_sheets(),
+                15 => self.open_boss_setup(),
                 _ if cfg!(target_arch = "wasm32") => self.screen = Screen::Title,
                 _ => self.quit = true,
             }

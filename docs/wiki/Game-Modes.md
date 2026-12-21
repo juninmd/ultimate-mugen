@@ -153,3 +153,16 @@ The menu entry opens a setup screen before the fighter select: **your squad** (1
 
 Code: simulation in `crates/engine/src/matchs/swarm.rs` (`Match::enable_swarm`, `swarm_step`) and `crates/engine/src/matchs/power_arena.rs`, opening climb in `crates/engine/src/ai/arena.rs`, setup screen in `src/app/arena_setup.rs` and `arena_pick.rs`, minimap and tiled platforms in `src/stage/power_arena.rs`. Evidence capture: `UME_SHOTS_ONLY=arena ultimate-mugen --shots <dir> --res 1280x720 --mute` also prints step and draw times, atlas fill and upload size (`UME_ARENA_SLOTS`, `UME_ARENA_POOL` and `UME_ARENA_TOTAL` override the profile).
 
+## Boss Mode
+
+Choose **Boss Mode** in the main menu. A squad of up to 20 fighters (10 on Android/iOS) takes on a single boss on a special arena: the Power Arena platforms, at least 5 tiles wide (5,540 px), in a blood-red tint.
+
+- **Boss rules:** 100x life, 10x attack, 3x speed (the boss runs three state-machine and physics steps per frame), infinite meter (always full). It never gets stunned and never falls: hits take life, but the boss keeps its current move, takes no hit freeze, is never thrown or juggled and never enters hit or knockdown states. Only the hit that empties its life knocks it out.
+- **Setup:** pick the squad size (1, 3, 5, 10, 15 or 20) and the boss: **daily** (a random fighter that changes every day at 00:00 UTC, the same for everyone with the same roster) or **choose** (picked in the fighter select after your squad). You choose up to 4 fighters yourself; CPU allies fill the rest of the squad.
+- **Memory and frame time:** at most 8 different fighters are on the field, boss included (your picks first, then random CPU allies repeated evenly), and copies of one fighter share its palette, so they share one sprite set. Measured 20 vs 1 on desktop: 16 different fighters cost 9.5 ms of drawing per frame against 2.3 ms with 8; in the browser shared palettes took 20 vs 1 from 1.9 GB to 1.4 GB of wasm memory. Squad portraits in the HUD strip use cached 128 px thumbnails, so 19 tiles do not re-upload full portraits every frame (28 ms to 2.3 ms of drawing).
+- **HUD:** a stacked boss bar at the bottom shows how many of the 100 life bars are left; the round ends when the boss or the whole squad is down (20-minute clock).
+
+Open a match directly on the web with `?modo=boss&p1=kaito&p2=garan&luta=1&time=20` (`p2` is the boss, `time` the squad size).
+
+Code: rules in `crates/engine/src/matchs/boss.rs` (`Match::enable_boss`, `absorb_boss_hit`, `boss_step`), setup and picks in `src/app/boss_setup.rs` and `src/app/boss_pick.rs`, bar in `src/fight/hud/boss_bar.rs`. Evidence: `UME_SHOTS_ONLY=boss ultimate-mugen --shots <dir>` prints step and draw times for 20 vs 1 (`UME_BOSS=<id>`, `UME_BOSS_SQUAD`, `UME_BOSS_FRAMES`); web smoke `node scripts/web/boss-smoke.js web/dist`.
+

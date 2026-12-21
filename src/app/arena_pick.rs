@@ -5,6 +5,9 @@ use crate::i18n::tr3;
 
 impl App {
     pub(crate) fn arena_take_pick(&mut self, cur: [usize; 2]) {
+        if self.mode == Mode::Boss {
+            return self.boss_take_pick(cur);
+        }
         let me = cur[0];
         let stay = Screen::Select { cur, picking: 0, picked: [None, None] };
         if self.team_pick.len() >= self.team_n && !self.arena.random {
@@ -49,11 +52,15 @@ impl App {
         }
         if let Some(n) = squad {
             self.arena.squad = n.clamp(1, super::arena_setup::SQUADS.len());
+            self.boss.squad = n.clamp(1, super::boss_pick::squad_cap());
         }
     }
 
     #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
     pub(crate) fn arena_link_team(&mut self) {
+        if self.mode == Mode::Boss {
+            return self.boss_link_team();
+        }
         if self.mode != Mode::PowerArena || (self.arena.total <= 1 && self.arena.squad <= 1) {
             return;
         }

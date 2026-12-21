@@ -55,3 +55,28 @@ fn ten_fighters_tick_time() {
     println!("10-fighter tick: {us:.1} us");
     if !cfg!(debug_assertions) { assert!(us < 1000.0, "10-fighter tick took {us:.1} us"); }
 }
+
+#[test]
+fn boss_mode_twenty_vs_one_ticks_without_allocating() {
+    let mut v = Vfs::new();
+    add_zip(&mut v, include_bytes!("../../../assets/mugen/elecbyte.zip"), "").unwrap();
+    let def = find_char_defs(&v).into_iter().next().unwrap();
+    let d = Arc::new(load_mugen_char(&v, &def, 1, false).unwrap());
+    let mut m = Match::new(common_def(), None, flat_stage());
+    m.team_simul = true;
+    m.add_player(d.clone(), 1, 8, 2);
+    for _ in 0..20 { m.add_player(d.clone(), 0, 8, 1); }
+    m.start_round();
+    assert!(m.enable_boss());
+    let inputs = [0u32; 21];
+    for _ in 0..200 { m.tick(&inputs); }
+    let before = allocs();
+    let n = 600;
+    let t = std::time::Instant::now();
+    for _ in 0..n { m.tick(&inputs); }
+    let us = t.elapsed().as_secs_f64() * 1e6 / n as f64;
+    let per = (allocs() - before) as f64 / n as f64;
+    println!("boss 20v1 tick: {us:.1} us, {per:.2} allocations");
+    assert!(per <= 0.5, "boss tick allocates {per:.2} times per tick");
+    if !cfg!(debug_assertions) { assert!(us < 2000.0, "boss 20v1 tick took {us:.1} us"); }
+}

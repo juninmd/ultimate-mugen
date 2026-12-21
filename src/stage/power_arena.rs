@@ -5,6 +5,8 @@ use crate::ui::{alpha, Ui, VH, VW};
 use std::cell::Cell;
 use ume_engine::matchs::{Match, ARENA_HALF_WIDTH, ARENA_PLATFORMS};
 
+const BOSS_TINT: Color = Color::new(1.0, 0.5, 0.56, 1.0);
+
 thread_local! {
     static PLATFORM: Option<Texture2D> = load_texture(ume_content::art::POWER_ARENA_PLATFORM);
 }
@@ -18,8 +20,9 @@ pub(crate) fn load_texture(bytes: &[u8]) -> Option<Texture2D> {
 
 pub(crate) fn draw(g: &Gfx, battle: &Match, shx: f32, shy: f32) {
     let scale = g.view_scale;
+    let tint = if battle.boss.is_some() { BOSS_TINT } else { WHITE };
     if let Some(texture) = crate::power_arena_backdrop::get() {
-        draw_texture_ex(&texture, g.ox, g.oy, WHITE, DrawTextureParams {
+        draw_texture_ex(&texture, g.ox, g.oy, tint, DrawTextureParams {
             dest_size: Some(vec2(battle.view_w * scale, battle.view_h * scale)),
             ..Default::default()
         });
@@ -34,7 +37,7 @@ pub(crate) fn draw(g: &Gfx, battle: &Match, shx: f32, shy: f32) {
         for section in 0..sections {
             let left = -battle.arena_half + section as f32 * base_width;
             if left + base_width >= first && left <= last {
-                draw_platform(platform.as_ref(), x(left), y(0.0), base_width * scale, 30.0 * scale);
+                draw_platform(platform.as_ref(), x(left), y(0.0), base_width * scale, 30.0 * scale, tint);
             }
         }
         let period = ARENA_HALF_WIDTH * 2.0;
@@ -48,7 +51,7 @@ pub(crate) fn draw(g: &Gfx, battle: &Match, shx: f32, shy: f32) {
                 let depth = ((right - left) * 0.13).clamp(15.0, 22.0);
                 let screen_y = y(top);
                 if screen_y + depth * scale >= g.oy && screen_y <= g.oy + battle.view_h * scale {
-                    draw_platform(platform.as_ref(), x(left + shift), screen_y, (right - left) * scale, depth * scale);
+                    draw_platform(platform.as_ref(), x(left + shift), screen_y, (right - left) * scale, depth * scale, tint);
                 }
             }
         }
@@ -56,9 +59,9 @@ pub(crate) fn draw(g: &Gfx, battle: &Match, shx: f32, shy: f32) {
     crate::power_arena_elixir::draw(g, battle, shx, shy);
 }
 
-fn draw_platform(texture: Option<&Texture2D>, x: f32, y: f32, width: f32, depth: f32) {
+fn draw_platform(texture: Option<&Texture2D>, x: f32, y: f32, width: f32, depth: f32, tint: Color) {
     if let Some(texture) = texture {
-        draw_texture_ex(texture, x, y, WHITE, DrawTextureParams {
+        draw_texture_ex(texture, x, y, tint, DrawTextureParams {
             dest_size: Some(vec2(width, depth)),
             ..Default::default()
         });

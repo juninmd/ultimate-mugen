@@ -22,6 +22,8 @@ pub(super) const ES: &[(&str, &str)] = &[
     ("menu.online", "En línea"),
     ("menu.sheets", "Fichas de personajes"),
     ("desc.sheets", "Todos los luchadores: bio, atributos, golpes y compatibilidad MUGEN"),
+    ("menu.boss", "Modo Jefe"),
+    ("desc.boss", "Hasta 20 luchadores contra un jefe gigante: 100x vida, 10x fuerza, 3x velocidad."),
     ("desc.online", "Crea una sala, envía el enlace y pelea con un amigo de navegador a navegador"),
     ("desc.tournament", "Llave eliminatoria de 8 luchadores: gana tres rondas por la copa"),
     ("mode.tournament", "TORNEO"),

@@ -244,6 +244,14 @@
       ]
     },
     {
+      "name": "boss-mode",
+      "shard": "loading",
+      "script": "boss-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
       "name": "audio-unlock",
       "shard": "loading",
       "script": "audio-smoke.js",

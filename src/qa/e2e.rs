@@ -187,10 +187,11 @@ mod web {
             },
         );
         let roster = format!(
-            "{{\"chars\":{},\"stages\":{},\"errors\":{},\"tail\":[{}]}}",
+            "{{\"chars\":{},\"stages\":{},\"errors\":{},\"sheet_frames\":{},\"tail\":[{}]}}",
             app.reg.chars.len(),
             app.reg.stages.len(),
             app.reg.import_errors.len(),
+            App::sheet_preview_frames(),
             app.reg.chars.iter().rev().take(3).map(|c| format!("\"{}\"", c.id.replace('"', ""))).collect::<Vec<_>>().join(",")
         );
         let import = format!("{{\"busy\":{},\"queued\":{}}}", crate::webimport::busy(), crate::webimport::queued_imports());

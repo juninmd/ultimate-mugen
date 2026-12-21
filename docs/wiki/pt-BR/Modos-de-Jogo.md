@@ -10,6 +10,8 @@ O menu principal oferece lutas individuais (Arcade, Versus CPU, 2 Jogadores, Tre
 | Equipe · Paralelo | a equipe inteira ao mesmo tempo (2 a 7), cada lutador nasce em um ponto aleatório do cenário (com semente, então replays batem); `Tab` passa o controle ao próximo | todos os membros de um lado caem |
 | Equipe · Tag | 1 ativo + os demais em espera (2 ou 3 por lado) | todos os membros de um lado caem |
 
+Com mais de dois lutadores na tela, cada um leva a cor do seu lado (`p1_tint` / `p2_tint` em `[hud]`, ou azul/laranja com `colorblind`): um anel no chão sob os pés, que fica no chão durante o pulo, um ▼ e uma barrinha de vida sobre a cabeça, e a etiqueta `P1` / `P2` sobre o lutador que cada jogador controla.
+
 ## Arcade / Modo História
 
 `Arcade` no menu principal executa a campanha narrativa do Torneio do Eclipse Escarlate com cutscenes completas, progressão dinâmica de vilões e desbloqueio de lutador secreto:

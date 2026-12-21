@@ -19,6 +19,7 @@ mod mugen_layers;
 mod rim;
 mod sky;
 mod story_loop;
+mod team_marker;
 mod warm;
 mod wide_image;
 use layers::draw_explod_shadow;
@@ -490,6 +491,7 @@ impl MatchRenderer {
                 self.draw_reflection(g, m, f, shx, shy);
             }
         }
+        team_marker::draw_rings(g, m, &self.human, shx, shy);
         if let Some((t, c)) = m.flash.filter(|(_, c)| c[3] > 0.0 && gain > 0.2) {
             draw_rectangle(
                 ox0,
@@ -613,7 +615,7 @@ impl MatchRenderer {
             }
         }
         if !m.power_arena { crate::story::objects_art::draw(g, m, true, shx, shy); self.draw_stage(g, m, stage, true, shx, shy); crate::stageprops::draw(g, stage.kind, true, m.camera.x, (m.view_w, m.view_h), m.game_time as f32 / 60.0); }
-        self.draw_markers(g, m, shx, shy);
+        team_marker::draw_overhead(g, m, &self.human, ui, shx, shy);
         if gain > 0.0 {
             vfx.draw_world(g, m, shx, shy, ui);
         }
@@ -666,70 +668,6 @@ impl MatchRenderer {
         );
         self.fx.grade(&mut p, gain); crate::stagelook::grade(&mut p, stage.kind, m.game_time as f32);
         p
-    }
-
-    /// Team brawls (more than 2 fighters): a floating life bar over every fighter and a bobbing ▼ over the one you control.
-    fn draw_markers(&self, g: &Gfx, m: &Match, shx: f32, shy: f32) {
-        let roots: Vec<&Fighter> = m.roots().collect();
-        if roots.len() <= 2 {
-            return;
-        }
-        let s = g.view_scale;
-        for f in roots {
-            if !f.alive || f.destroyed || f.has_assert(ume_engine::flags::asf::INVISIBLE) || (m.lanes.active && f.side == 1) {
-                continue;
-            }
-            let hgt = f.def.c("size.height", 60.0) as f32 * f.lscl + 14.0;
-            let (cx, cy) = (
-                g.ox + (Self::sx(m, f.pos.x) + shx) * s,
-                g.oy + (Self::sy(m, f.pos.y + f.lane - hgt) + shy) * s,
-            );
-            let mine = self.human.contains(&f.id);
-            let (w, h) = (
-                (if mine { 26.0 } else { 20.0 }) * s,
-                (if mine { 3.0 } else { 2.2 }) * s,
-            );
-            let ratio = (f.life / f.life_max).clamp(0.0, 1.0);
-            let team = if f.side == 0 {
-                Color::new(0.13, 0.9, 1.0, 1.0)
-            } else {
-                Color::new(1.0, 0.3, 0.43, 1.0)
-            };
-            draw_rectangle(
-                cx - w / 2.0 - s * 0.6,
-                cy - s * 0.6,
-                w + s * 1.2,
-                h + s * 1.2,
-                Color::new(0.03, 0.03, 0.08, 0.85),
-            );
-            draw_rectangle(
-                cx - w / 2.0,
-                cy,
-                w * ratio,
-                h,
-                if ratio < 0.25 {
-                    Color::new(1.0, 0.48, 0.16, 1.0)
-                } else {
-                    team
-                },
-            );
-            if mine {
-                let bob = (m.game_time as f32 * 0.25).sin() * 1.6 * s;
-                let (ty, a) = (cy - 4.0 * s + bob, 4.4 * s);
-                draw_triangle(
-                    vec2(cx - a, ty - a),
-                    vec2(cx + a, ty - a),
-                    vec2(cx, ty + a * 0.4),
-                    Color::new(1.0, 0.8, 0.2, 1.0),
-                );
-                draw_triangle(
-                    vec2(cx - a * 0.55, ty - a * 0.8),
-                    vec2(cx + a * 0.55, ty - a * 0.8),
-                    vec2(cx, ty),
-                    Color::new(1.0, 0.95, 0.6, 1.0),
-                );
-            }
-        }
     }
 
     /// Glossy floor reflection: the sprite mirrored about the floor line as a vertex-coloured strip mesh — it fades out with distance

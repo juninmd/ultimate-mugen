@@ -8,7 +8,7 @@ use ume_engine::fighter::Fighter;
 use ume_engine::flags::{asf, gsf};
 use ume_engine::matchs::{Match, BASE_H, BASE_W};
 
-mod elements; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod art; mod badge_art; mod combo_tier; mod danger; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod boss_bar; mod taunts; mod timer_ring; mod training_panel; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use palette::side_tint; use palette::{poly_pt, side_color};
+mod elements; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod art; mod badge_art; mod combo_tier; mod danger; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod boss_bar; mod portrait_thumb; mod taunts; mod timer_ring; mod training_panel; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use palette::side_tint; use palette::{poly_pt, side_color};
 
 pub struct Hud {
     pub replay: bool,
@@ -1105,7 +1105,7 @@ fn glass(
 /// Round avatar on a soft character-coloured glow: head crop of the idle sprite (M.U.G.E.N.: the 9000,x portrait) with a transparent background.
 fn portrait(g: &mut Gfx, f: &Fighter, pc: Vec2, half: f32, side: usize) {
     if let Some((sp, img, full)) = crate::model3d::hud_portrait(&f.def).or_else(|| f.def.portrait_pick()) {
-        let tex = g.texture(&img, sp.scale >= 0.99);
+        let img = portrait_thumb::fit(&img); let tex = g.texture(&img, sp.scale >= 0.99);
         let (iw, ih) = (img.w as f32, img.h as f32);
         let src = Rect::new(0.0, 0.0, iw, ih);
         let hh = half * 2.0;

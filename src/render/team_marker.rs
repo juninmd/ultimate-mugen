@@ -79,9 +79,11 @@ pub(super) fn draw_overhead(g: &Gfx, m: &Match, human: &[u32], ui: &Ui, shx: f32
         let ratio = (f.life / f.life_max).clamp(0.0, 1.0);
         let team = team_color(f.side, 1.0);
         let edge = s * 0.9;
-        draw_rectangle(cx - w / 2.0 - edge, cy - edge, w + edge * 2.0, h + edge * 2.0, team);
-        draw_rectangle(cx - w / 2.0, cy, w, h, Color::new(0.03, 0.03, 0.08, 0.9));
-        draw_rectangle(cx - w / 2.0, cy, w * ratio, h, team);
+        if m.boss.is_none_or(|rules| rules.id != f.id) {
+            draw_rectangle(cx - w / 2.0 - edge, cy - edge, w + edge * 2.0, h + edge * 2.0, team);
+            draw_rectangle(cx - w / 2.0, cy, w, h, Color::new(0.03, 0.03, 0.08, 0.9));
+            draw_rectangle(cx - w / 2.0, cy, w * ratio, h, team);
+        }
         let label = slot.map(|k| if k == 0 { "P1" } else { "P2" });
         pointer(cx, cy - edge, s, m.game_time, label, team, ui);
     }

@@ -53,6 +53,7 @@ pub(super) struct Bar {
     pub h: f32,
     pub ratio: f32,
     pub low: bool,
+    pub stack: Option<super::boss_bar::Layers>,
 }
 
 impl LifeFx {
@@ -152,8 +153,11 @@ impl LifeFx {
             Color::new(0.01, 0.0, 0.03, 0.85),
             Color::new(0.16, 0.08, 0.2, 0.75),
         );
+        if let Some(under) = b.stack.and_then(|l| l.under()) {
+            poly::solid(&cap(x, w), under);
+        }
         let trail = self.trail[side];
-        if trail > b.ratio + 0.002 {
+        if b.stack.is_none() && trail > b.ratio + 0.002 {
             let (fx, fw) = span(b.ratio, trail);
             let hot = (self.hold[side] * 2.5).min(1.0);
             let (top, bot) = crate::tweaks::life_trail();
@@ -165,7 +169,7 @@ impl LifeFx {
         }
         if b.ratio > 0.002 {
             let (fx, fw) = span(0.0, b.ratio);
-            let (top, bot) = super::life_paint::fill_colors(b.ratio, b.low);
+            let (top, bot) = b.stack.map_or_else(|| super::life_paint::fill_colors(b.ratio, b.low), |l| (l.top(), poly::shade(l.top(), 0.7)));
             poly::grad_v(&cap(fx, fw), top, bot);
             if b.low {
                 let pulse = 0.5 + 0.5 * (gt * 9.0).sin();

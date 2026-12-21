@@ -789,7 +789,7 @@
             "phase": 2
           },
           "ticks": -1,
-          "sprite": "pw1"
+          "sprite": "01_idle"
         }
       ]
     },

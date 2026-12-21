@@ -174,3 +174,49 @@ test('a cancelled import stops handing files to the game', async () => {
   assert.deepEqual(pushed, [3], 'the file after the cancel is never read into the game');
   assert.equal(open, 0, 'the cancelled batch is closed');
 });
+
+function fakeIndexedDb({ failPut = false } = {}) {
+  const data = new Map();
+  let open = 0;
+  const later = (fn) => setTimeout(fn, 0);
+  const request = (fn) => { const rq = {}; later(() => { rq.result = fn(); rq.onsuccess && rq.onsuccess(); }); return rq; };
+  const db = {
+    close: () => { open--; },
+    transaction: () => {
+      const t = { error: null };
+      const fail = (name) => { t.error = { name }; later(() => t.onerror && t.onerror()); };
+      t.objectStore = () => ({
+        put: (v, k) => (failPut ? fail('QuotaExceededError') : (data.set(k, v), later(() => t.oncomplete && t.oncomplete()))),
+        delete: (k) => { data.delete(k); later(() => t.oncomplete && t.oncomplete()); },
+        clear: () => { data.clear(); later(() => t.oncomplete && t.oncomplete()); },
+        getAllKeys: () => request(() => [...data.keys()]),
+        get: (k) => request(() => data.get(k)),
+      });
+      return t;
+    },
+  };
+  return { data, open: () => open, indexedDB: { open: () => request(() => { open++; return db; }) } };
+}
+
+test('an imported pack is saved and the database connection is closed', async () => {
+  const idb = fakeIndexedDb();
+  const { window } = load({ globals: { indexedDB: idb.indexedDB, setTimeout } });
+  window.umeStartImports(fakeImportWasm([]));
+  await new Promise((r) => setTimeout(r, 20));
+  window.umeImport([{ name: 'a.zip', arrayBuffer: async () => new Uint8Array(3).buffer }]);
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(idb.data.size, 1, 'the pack survives a reload');
+  assert.ok(idb.open() <= 1, 'writes do not leak open connections');
+});
+
+test('a pack the browser refuses to store is reported instead of vanishing on reload', async () => {
+  const warnings = [];
+  const idb = fakeIndexedDb({ failPut: true });
+  const { window } = load({ globals: { indexedDB: idb.indexedDB, setTimeout, console: { warn: (...a) => warnings.push(a.join(' ')) } } });
+  window.umeStartImports(fakeImportWasm([]));
+  await new Promise((r) => setTimeout(r, 20));
+  window.umeImport([{ name: 'a.zip', arrayBuffer: async () => new Uint8Array(3).buffer }]);
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(idb.data.size, 0);
+  assert.ok(warnings.some((w) => w.includes('saving pack') && w.includes('QuotaExceededError')), 'the quota error reaches the console');
+});

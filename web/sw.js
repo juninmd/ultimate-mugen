@@ -20,9 +20,10 @@ self.addEventListener('fetch', (e) => {
       const res = await fetch(req);
       // Hand the response over at once so the boot bar streams the wasm; the cache copy finishes in the background.
       if (res.ok) {
+        const copy = res.clone();
         e.waitUntil((async () => {
-          const old = (await cache.keys()).filter((k) => new URL(k.url).pathname === url.pathname);
-          await cache.put(req, res.clone());
+          const old = (await cache.keys()).filter((k) => k.url !== req.url && new URL(k.url).pathname === url.pathname);
+          await cache.put(req, copy);
           await Promise.all(old.map((k) => cache.delete(k)));
         })().catch(() => {}));
       }

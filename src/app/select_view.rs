@@ -61,10 +61,11 @@ impl App {
         }
         if let Some(sp) = &self.sp {
             v.sort_by_key(|&i| {
-                let e = &self.reg.chars[i];
-                sp.roster_pos(&e.id)
-                    .or_else(|| sp.roster_pos(&e.name))
-                    .unwrap_or(usize::MAX)
+                match &self.reg.chars[i].src {
+                    crate::registry::Src::Mugen { def, .. } => sp.roster_pos(def),
+                    crate::registry::Src::Native(_) => None,
+                }
+                .unwrap_or(usize::MAX)
             });
         }
         self.sort_view(&mut v);

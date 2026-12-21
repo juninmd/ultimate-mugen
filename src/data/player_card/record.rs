@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 pub(crate) const FILE: &str = "player-card.json";
+pub(crate) const BACKUP: &str = "player-card.corrupt.json";
 pub(crate) const SEEKING_COUNT: u8 = 4;
 pub(crate) const SETS_KEPT: usize = 10;
 
@@ -75,8 +76,15 @@ impl Record {
 
     pub(crate) fn load() -> Self {
         storage::read(FILE)
-            .map(|text| Self::parse(&text))
+            .map(|text| Self::parse_or_keep(&text, |bad| storage::write(BACKUP, bad)))
             .unwrap_or_default()
+    }
+
+    pub(crate) fn parse_or_keep(text: &str, keep: impl FnOnce(&str)) -> Self {
+        serde_json::from_str(text).unwrap_or_else(|_| {
+            keep(text);
+            Self::default()
+        })
     }
 
     pub(crate) fn save(&self) {

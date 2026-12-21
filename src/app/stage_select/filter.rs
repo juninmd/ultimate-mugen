@@ -144,7 +144,8 @@ impl App {
         let (shown, ink) = if q.is_empty() && !typing {
             (
                 format!(
-                    "[/] {}",
+                    "{}{}",
+                    self.key_tag("/"),
                     tr3("Buscar cenário…", "Search stage…", "Buscar escenario…")
                 ),
                 Color::new(1.0, 1.0, 1.0, 0.55),

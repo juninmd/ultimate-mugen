@@ -19,7 +19,7 @@ pub fn content_hash(bytes: &[u8]) -> String {
 
 /// Resolve a file name referenced from a .def in `base_dir` to its VFS key.
 /// Tries `base_dir/name`, `name`, `data/name`, then the basename anywhere under
-/// `base_dir`, then the basename anywhere.
+/// `base_dir`, then the basename anywhere outside another character's folder.
 pub fn resolve_key(vfs: &Vfs, base_dir: &str, name: &str) -> Option<String> {
     if name.is_empty() {
         return None;
@@ -43,7 +43,30 @@ pub fn resolve_key(vfs: &Vfs, base_dir: &str, name: &str) -> Option<String> {
             return Some(k.clone());
         }
     }
-    vfs.keys().find(|k| k.ends_with(&suffix) || k.as_str() == base).cloned()
+    vfs.keys()
+        .find(|k| (k.ends_with(&suffix) || k.as_str() == base) && !in_other_char_dir(vfs, &base_dir, k))
+        .cloned()
+}
+
+fn in_other_char_dir(vfs: &Vfs, base_dir: &str, key: &str) -> bool {
+    let Some((dir, _)) = key.rsplit_once('/') else { return false };
+    if base_dir == dir || base_dir.strip_prefix(dir).is_some_and(|rest| rest.starts_with('/')) {
+        return false;
+    }
+    let folder = format!("{dir}/");
+    vfs.keys_from(&folder)
+        .take_while(|k| k.starts_with(&folder))
+        .filter(|k| k.ends_with(".def") && !k[folder.len()..].contains('/'))
+        .any(|k| is_char_def(vfs, k))
+}
+
+fn is_char_def(vfs: &Vfs, key: &str) -> bool {
+    let Some(bytes) = vfs.get(key) else { return false };
+    if bytes.len() > 1 << 20 {
+        return false;
+    }
+    let t = text(&bytes).to_ascii_lowercase();
+    t.contains("[files]") && has_key(&t, "cns") && has_key(&t, "sprite")
 }
 
 pub fn resolve<'a>(vfs: &'a Vfs, base_dir: &str, name: &str) -> Option<VfsFile<'a>> {
@@ -80,14 +103,7 @@ fn has_key(t: &str, word: &str) -> bool {
 /// Character .def files (has `[Files]` with `cns =` and `sprite =`).
 pub fn find_char_defs(vfs: &Vfs) -> Vec<String> {
     let candidates: Vec<&String> = vfs.keys().filter(|k| k.ends_with(".def") && !in_backup_dir(k)).collect();
-    let hits = crate::par::map(&candidates, |key| {
-        let Some(bytes) = vfs.get(key) else { return false };
-        if bytes.len() > 1 << 20 {
-            return false;
-        }
-        let t = text(&bytes).to_ascii_lowercase();
-        t.contains("[files]") && has_key(&t, "cns") && has_key(&t, "sprite")
-    });
+    let hits = crate::par::map(&candidates, |key| is_char_def(vfs, key));
     candidates.into_iter().zip(hits).filter(|(_, hit)| *hit).map(|(k, _)| k.clone()).collect()
 }
 

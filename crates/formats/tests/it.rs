@@ -15,6 +15,7 @@ mod stage_3d;
 mod stage_backup_dirs;
 mod stage_bounds;
 mod umsff;
+mod vfs_fallback;
 mod wiki_examples;
 mod zip_limits;
 

@@ -30,6 +30,7 @@ mod png_unfilter;
 pub mod perf;
 pub mod sff;
 pub mod screenpack;
+pub mod select_roster;
 pub mod snd;
 pub mod stage;
 pub mod umsff;

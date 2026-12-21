@@ -1,6 +1,6 @@
 # Agents Guide - Ultimate MUGEN
 
-Rust 2D fighting engine, M.U.G.E.N compatible (`.def/.sff/.air/.cmd/.cns/.snd`) plus native UMF (`assets/chars/*.json`). Targets: Windows, Linux, macOS, `wasm32` (WebGL2), Android. Own `wgpu` 30 renderer and `winit` 0.30 shell; no game framework.
+Rust 2D fighting engine, M.U.G.E.N compatible (`.def/.sff/.air/.cmd/.cns/.snd`) plus native UMF (`assets/chars/*.json`, fetched). Targets: Windows, Linux, macOS, `wasm32` (WebGL2), Android. Own `wgpu` 30 renderer and `winit` 0.30 shell; no game framework.
 
 Look up a task in the context table, open only that path, and read the wiki page on demand. Details live in `docs/wiki/`: [Agent-Reference](docs/wiki/Agent-Reference.md) (GPU, concurrency, native data, module map), [Dev-Commands](docs/wiki/Dev-Commands.md) (audits, benchmarks, tours), [File-Layout](docs/wiki/File-Layout.md), [Sprite-Art-Standard](docs/wiki/Sprite-Art-Standard.md).
 
@@ -13,7 +13,7 @@ Look up a task in the context table, open only that path, and read the wiki page
 | Render | `crates/render` | Atlas, sprite batch, PalFx, post-processing (wgpu). No winit, no app state |
 | Shell | `crates/shell` | Window, surface, input, `quad` draw API, audio out, pacer. No game rules |
 | Netplay | `crates/netplay` | ggrs rollback, checksum, replay format |
-| Content pack | `crates/content` | Embeds built-in fighters and stage data (`BUILTIN`, `STAGE_DATA`, `STAGE_LOOP_*`); feature `builtin-content` (default on) or `--no-default-features` ships without them; `UME_CONTENT_ROOT` relocates assets. See Content-Pack wiki page |
+| Content pack | `crates/content` | Embeds built-in fighters and stage data (`BUILTIN`, `STAGE_DATA`, `STAGE_LOOP_*`); features `builtin-fighters` and `builtin-stages` (default on). Fighters are not versioned here: `node scripts/fetch-fighters.mjs` unpacks them from mugen-assets at the commit in `fighters.lock.json`; `UME_CONTENT_ROOT` relocates assets. See Content-Pack wiki page |
 | Market | `crates/market` | GitHub marketplace listing, bundles, safety limits. No UI |
 | Tools | `crates/devtools`, `crates/charforge`, `crates/model3d` | `ume-tools` CLI, character forge, 3D fighters (feature `model3d`) |
 | Screens | `src/app.rs`, `src/app/` | `App` state, frame dispatcher, one file per screen |
@@ -39,13 +39,14 @@ Quick lookups (full table in Agent-Reference): trigger `crates/engine/src/trigge
 - Performance: no allocation in `Match::tick` (`cargo test -p ume-engine --release --test it tick_alloc::`); no clocks, threads or `rand` in `crates/engine`; never parallelize `Match::tick`; new draw paths go through the atlas budget; keep the 8-worker cap and the `wasm32` single-thread path. Measure with `tick_bench`, `mugen_load_bench`, F3 overlay, `UME_TRACE=1`, `?perf=1`.
 - Files: hard ceiling 250 lines (`node scripts/file-size.mjs`). Grandfathered files in `scripts/file-size-baseline.json` may not grow: put new logic in a new file and wire it with one line. Remove a baseline entry by hand when a file drops under 250; never `--update` blindly, never raise a number. One responsibility per file; `mod.rs` is a facade; no `utils.rs`, `helpers.rs`, `misc.rs`, `common.rs`, `manager.rs`.
 - Moves and splits change no behavior: keep the old path working with a re-export, one concern per PR. After a move run `cargo check --workspace --examples` and the whole `cargo test --release` (CI skips examples and release tests; tests and examples read `src/` paths), then the browser smoke.
-- Content is separable: fighters and stages live behind `crates/content` (see Content pack row). Build the engine alone with `cargo build --no-default-features` (web: `UME_CARGO_FLAGS="--no-default-features" scripts/build-web.sh`); never `include_bytes!` stage or fighter assets outside `ume-content`. To move assets to another checkout set `UME_CONTENT_ROOT`.
+- Content is separable: fighters and stages live behind `crates/content` (see Content pack row). Tests need the fighters (fetch first); an empty `assets/chars` must still build and play. M.U.G.E.N only: `cargo build --no-default-features --features builtin-stages` (web: `UME_FIGHTERS=off scripts/build-web.sh`). Build the engine alone with `cargo build --no-default-features` (web: `UME_CARGO_FLAGS="--no-default-features" scripts/build-web.sh`); never `include_bytes!` stage or fighter assets outside `ume-content`. To move assets to another checkout set `UME_CONTENT_ROOT`.
 - Art: fighters are PNG pixel-art sprites only; procedural or code-generated fighter art is FORBIDDEN (see Sprite-Art-Standard). Do not touch native character sprites or stages unless asked.
 - Imports go through `Registry::import_zip` or `add_vfs_lazy`; never push registry entries directly.
 - Every UI string needs `en`, `pt`, `es` (`tr3(pt, en, es)`).
 - Never write that the engine will "beat" or "surpass" Ikemen GO; only credit it (and Elecbyte) as inspiration. Never bypass logins or Cloudflare challenges.
 - Never run `cargo fmt --all` (master is not rustfmt-clean); format only new files with `rustfmt --edition 2021 <file>`.
 - Only run `cargo` or build commands (`cargo check`, `cargo test`, `cargo build`, `scripts/build-web.sh`) when preparing to open a PR, not during intermediate edits; iterate with fast JSON/schema/lint checks first and run compilation and tests once before opening the PR.
+- To change a fighter, change its zip in mugen-assets, then `node scripts/fetch-fighters.mjs --pin <commit>`; edits in `assets/chars` are local only.
 - Cloud build deps: `libudev-dev libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev pkg-config`.
 
 ## CI and release

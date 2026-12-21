@@ -33,10 +33,7 @@ This document presents the complete biographical dossiers, martial backgrounds, 
 
 | Visual Identity | Combat Profile |
 |---|---|
-| ![Kaito Portrait](../../assets/chars/sprites/kaito/portrait.png)<br/>*Avatar Portrait* | **Series:** Chronicles of the Storm Road (*Crônicas da Estrada da Tempestade*)<br/>**ID:** `kaito` \| **Author:** Ultimate MUGEN<br/>**Origin:** Storm Road, Izu, Japan 🇯🇵<br/>**Alignment:** **Hero / Vanguard of Balance**<br/>**Theme Color:** `#2f8f9d` (Teal / Sea-green)<br/>**Awakened Form:** Eye of the Storm (*Olho da Tempestade*)<br/>**Home Stage:** Sunset Dojo Roof (`dojo`)<br/>**Fighting Style:** Arashi-ryu Karate (Wind & Gale Striking) |
-
-![Kaito Battle Sprite](../../assets/chars/sprites/kaito/01_idle.png)
-*Standard In-Game Combat Stance*
+| ![Kaito Portrait](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Kaito_UMF.png)<br/>*Avatar Portrait* | **Series:** Chronicles of the Storm Road (*Crônicas da Estrada da Tempestade*)<br/>**ID:** `kaito` \| **Author:** Ultimate MUGEN<br/>**Origin:** Storm Road, Izu, Japan 🇯🇵<br/>**Alignment:** **Hero / Vanguard of Balance**<br/>**Theme Color:** `#2f8f9d` (Teal / Sea-green)<br/>**Awakened Form:** Eye of the Storm (*Olho da Tempestade*)<br/>**Home Stage:** Sunset Dojo Roof (`dojo`)<br/>**Fighting Style:** Arashi-ryu Karate (Wind & Gale Striking) |
 
 #### Biography & Background
 Kaito Arashi is a wandering martial artist who journeys wherever the trade winds blow. Clad in a sea-green kimono that has witnessed hundreds of grueling matches across Asia, Kaito considers fighting not a sport of vanity, but a profound form of spiritual communication. Raised on the cliffs of Izu and trained by an ascetic master on the Izu Peninsula, he learned to synchronize his breathing with coastal typhoons, generating sonic shockwaves and gale-force momentum through disciplined fist thrusts.
@@ -67,10 +64,7 @@ When the Scarlet Eclipse fractured reality, Kaito was among the first to witness
 
 | Visual Identity | Combat Profile |
 |---|---|
-| ![Shion Portrait](../../assets/chars/sprites/shion/portrait.png)<br/>*Avatar Portrait* | **Series:** Requiem of the Pale Moon (*Réquiem da Lua Pálida*)<br/>**ID:** `shion` \| **Author:** Ultimate MUGEN<br/>**Origin:** Black Moon Valley, Egypt 🇪🇬<br/>**Alignment:** **Anti-Hero / Melancholic Guardian**<br/>**Theme Color:** `#4a3b68` (Deep Lunar Indigo)<br/>**Awakened Form:** Full Moon (*Lua Cheia*)<br/>**Home Stage:** Moonlit Bamboo Grove (`bamboo`)<br/>**Fighting Style:** Kurogane Lunar Greatsword Severance |
-
-![Shion Battle Sprite](../../assets/chars/sprites/shion/01_idle.png)
-*Standard In-Game Combat Stance*
+| ![Shion Portrait](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Shion_UMF.png)<br/>*Avatar Portrait* | **Series:** Requiem of the Pale Moon (*Réquiem da Lua Pálida*)<br/>**ID:** `shion` \| **Author:** Ultimate MUGEN<br/>**Origin:** Black Moon Valley, Egypt 🇪🇬<br/>**Alignment:** **Anti-Hero / Melancholic Guardian**<br/>**Theme Color:** `#4a3b68` (Deep Lunar Indigo)<br/>**Awakened Form:** Full Moon (*Lua Cheia*)<br/>**Home Stage:** Moonlit Bamboo Grove (`bamboo`)<br/>**Fighting Style:** Kurogane Lunar Greatsword Severance |
 
 #### Biography & Background
 Shion Kurogane is a brooding exile wrapped in a midnight-black cloak. He wields an ancient greatsword forged from fallen lunar meteorite iron — a blade so unimaginably dense that ordinary warriors cannot lift it even an inch off the ground. Shion was once the supreme champion of the Kurogane Clan, but was banished after refusing to slaughter innocent pilgrims in a ritual designed to feed the blood moon.
@@ -99,10 +93,7 @@ Haunted by the ghosts of his fallen kin, Shion wanders between the bamboo forest
 
 | Visual Identity | Combat Profile |
 |---|---|
-| ![Akio Portrait](../../assets/chars/sprites/akio/portrait.png)<br/>*Avatar Portrait* | **Series:** Starfall Dojo (*Dojo da Queda Estelar*)<br/>**ID:** `akio` \| **Author:** Ultimate MUGEN<br/>**Origin:** Starfall Dojo, Mérida / Chicxulub Crater, Mexico 🇲🇽<br/>**Alignment:** **Hero / Fiery Striker**<br/>**Theme Color:** `#e63946` (Starlight Crimson)<br/>**Awakened Form:** Starlight (*Luz Estelar*)<br/>**Home Stage:** Sunset Dojo Roof (`dojo`)<br/>**Fighting Style:** Hoshi-ryu Starlight Striking & Plasma Ki |
-
-![Akio Battle Sprite](../../assets/chars/sprites/akio/01_idle.png)
-*Standard In-Game Combat Stance*
+| ![Akio Portrait](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Akio_UMF.png)<br/>*Avatar Portrait* | **Series:** Starfall Dojo (*Dojo da Queda Estelar*)<br/>**ID:** `akio` \| **Author:** Ultimate MUGEN<br/>**Origin:** Starfall Dojo, Mérida / Chicxulub Crater, Mexico 🇲🇽<br/>**Alignment:** **Hero / Fiery Striker**<br/>**Theme Color:** `#e63946` (Starlight Crimson)<br/>**Awakened Form:** Starlight (*Luz Estelar*)<br/>**Home Stage:** Sunset Dojo Roof (`dojo`)<br/>**Fighting Style:** Hoshi-ryu Starlight Striking & Plasma Ki |
 
 #### Biography & Background
 Akio Hoshi is a passionate prodigy whose spiky crimson hair flares upward like a solar flare whenever his internal stellar radiance overflows. Raised inside the ancient Starfall Dojo built alongside an ancient celestial crater, Akio was trained to absorb cosmic photons and store solar kinetic energy inside his muscle fibers.
@@ -131,10 +122,7 @@ Brash, loud, and bursting with optimism, Akio treats every tournament match as t
 
 | Visual Identity | Combat Profile |
 |---|---|
-| ![Suzume Portrait](../../assets/chars/sprites/suzume/portrait.png)<br/>*Avatar Portrait* | **Series:** Shinobi of the Crimson Lotus (*Shinobi do Lótus Carmesim*)<br/>**ID:** `suzume` \| **Author:** Ultimate MUGEN<br/>**Origin:** Fallen Kagerou Village, Huế, Vietnam 🇻🇳<br/>**Alignment:** **Anti-Hero / Lone Avenger**<br/>**Theme Color:** `#9b2226` (Crimson Lotus & Shadow Black)<br/>**Awakened Form:** Dark Lotus (*Lótus Sombrio*)<br/>**Home Stage:** Moonlit Bamboo Grove (`bamboo`)<br/>**Fighting Style:** Kagerou Shadow Assassination & Kunai Arts |
-
-![Suzume Battle Sprite](../../assets/chars/sprites/suzume/01_idle.png)
-*Standard In-Game Combat Stance*
+| ![Suzume Portrait](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Suzume_UMF.png)<br/>*Avatar Portrait* | **Series:** Shinobi of the Crimson Lotus (*Shinobi do Lótus Carmesim*)<br/>**ID:** `suzume` \| **Author:** Ultimate MUGEN<br/>**Origin:** Fallen Kagerou Village, Huế, Vietnam 🇻🇳<br/>**Alignment:** **Anti-Hero / Lone Avenger**<br/>**Theme Color:** `#9b2226` (Crimson Lotus & Shadow Black)<br/>**Awakened Form:** Dark Lotus (*Lótus Sombrio*)<br/>**Home Stage:** Moonlit Bamboo Grove (`bamboo`)<br/>**Fighting Style:** Kagerou Shadow Assassination & Kunai Arts |
 
 #### Biography & Background
 Soft-spoken, calculating, and lethal, Suzume is the sole survivor of the Kagerou ninja clan, which was annihilated in a single night by Oboro's shadow puppets. She attacks in the blind spot between two heartbeats, leaving only a drifting crimson lotus petal in her wake.
@@ -163,10 +151,7 @@ Suzume does not fight for trophies or glory. Her heart is cold iron, completely 
 
 | Visual Identity | Combat Profile |
 |---|---|
-| ![Bruno Portrait](../../assets/chars/sprites/bruno/portrait.png)<br/>*Avatar Portrait* | **Series:** Iron Ring Federation (*Federação do Ringue de Ferro*)<br/>**ID:** `bruno` \| **Author:** Ultimate MUGEN<br/>**Origin:** Minas Gerais & São Paulo Countryside, Brazil 🇧🇷<br/>**Alignment:** **Hero / The People's Champion**<br/>**Theme Color:** `#fca311` (Golden Amber & Ring Bronze)<br/>**Awakened Form:** Ring Fury (*Fúria do Ringue*)<br/>**Home Stage:** Hinterland Plaza — Brazil (`brazil`)<br/>**Fighting Style:** Heavyweight Boxing & Vale-Tudo Brawling |
-
-![Bruno Battle Sprite](../../assets/chars/sprites/bruno/01_idle.png)
-*Standard In-Game Combat Stance*
+| ![Bruno Portrait](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Bruno_UMF.png)<br/>*Avatar Portrait* | **Series:** Iron Ring Federation (*Federação do Ringue de Ferro*)<br/>**ID:** `bruno` \| **Author:** Ultimate MUGEN<br/>**Origin:** Minas Gerais & São Paulo Countryside, Brazil 🇧🇷<br/>**Alignment:** **Hero / The People's Champion**<br/>**Theme Color:** `#fca311` (Golden Amber & Ring Bronze)<br/>**Awakened Form:** Ring Fury (*Fúria do Ringue*)<br/>**Home Stage:** Hinterland Plaza — Brazil (`brazil`)<br/>**Fighting Style:** Heavyweight Boxing & Vale-Tudo Brawling |
 
 #### Biography & Background
 Standing over two meters tall with fists the size of cinderblocks, Bruno "Bulldozer" Volk is the reigning three-time heavyweight champion of the Iron Ring circuit. Born in a working-class town in the Brazilian interior, Bruno spent his youth swinging sledgehammers in stone quarries and loading freight trucks. When he took up boxing, his natural bone density, relentless stamina, and bone-shattering punching power made him a nationwide legend.
@@ -195,10 +180,7 @@ Beneath his intimidating physique and booming laughter lies a man with a heart o
 
 | Visual Identity | Combat Profile |
 |---|---|
-| ![Sylene Portrait](../../assets/chars/sprites/sylene/portrait.png)<br/>*Avatar Portrait* | **Series:** Saga of the Glacial Crown (*Saga da Coroa Glacial*)<br/>**ID:** `sylene` \| **Author:** Ultimate MUGEN<br/>**Origin:** Svalbard & Arctic Fjords, Norway 🇳🇴<br/>**Alignment:** **Neutral / Sovereign Restorationist**<br/>**Theme Color:** `#00b4d8` (Glacial Azure & Silver Frost)<br/>**Awakened Form:** Winter Queen (*Rainha do Inverno*)<br/>**Home Stage:** Rocky Plateau (`plains`) / Volcanic Crater (`volcano`)<br/>**Fighting Style:** Royal Cryomancy & Glacial Lance Arts |
-
-![Sylene Battle Sprite](../../assets/chars/sprites/sylene/01_idle.png)
-*Standard In-Game Combat Stance*
+| ![Sylene Portrait](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Sylene_UMF.png)<br/>*Avatar Portrait* | **Series:** Saga of the Glacial Crown (*Saga da Coroa Glacial*)<br/>**ID:** `sylene` \| **Author:** Ultimate MUGEN<br/>**Origin:** Svalbard & Arctic Fjords, Norway 🇳🇴<br/>**Alignment:** **Neutral / Sovereign Restorationist**<br/>**Theme Color:** `#00b4d8` (Glacial Azure & Silver Frost)<br/>**Awakened Form:** Winter Queen (*Rainha do Inverno*)<br/>**Home Stage:** Rocky Plateau (`plains`) / Volcanic Crater (`volcano`)<br/>**Fighting Style:** Royal Cryomancy & Glacial Lance Arts |
 
 #### Biography & Background
 Sylene Vashti is the rightful heir to the Glacial Crown of Borealia, an ancient kingdom hidden within the eternal ice shelves of the far north. Her royal court was overthrown and encased in cursed volcanic ash when cultists aligned with Garan the Ashen Oni broke the seals of the underworld. Exiled with only her ceremonial frost tiara and ancestral royal ice magic, Sylene travels the world to gather sufficient thermodynamic energy to freeze the volcanic demons and liberate her frozen homeland.
@@ -227,10 +209,7 @@ Sylene carries herself with regal elegance and an icy temperament. She dislikes 
 
 | Visual Identity | Combat Profile |
 |---|---|
-| ![Volta Portrait](../../assets/chars/sprites/volta/portrait.png)<br/>*Avatar Portrait* | **Series:** Neon Grid Protocol (*Protocolo Grade Neon*)<br/>**ID:** `volta` \| **Author:** Ultimate MUGEN<br/>**Origin:** Neo-Metropolis Sector 01, United States 🇺🇸<br/>**Alignment:** **Hero / Sentient Synthetic Rebel**<br/>**Theme Color:** `#06d6a0` (Neon Teal & High-Voltage Cyan)<br/>**Awakened Form:** Overcharge (*Sobrecarga 200%*)<br/>**Home Stage:** Neo-Metropolis 2099 (`neon`)<br/>**Fighting Style:** High-Voltage Cybernetics & Dielectric Martial Arts |
-
-![Volta Battle Sprite](../../assets/chars/sprites/volta/01_idle.png)
-*Standard In-Game Combat Stance*
+| ![Volta Portrait](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Volta_UMF.png)<br/>*Avatar Portrait* | **Series:** Neon Grid Protocol (*Protocolo Grade Neon*)<br/>**ID:** `volta` \| **Author:** Ultimate MUGEN<br/>**Origin:** Neo-Metropolis Sector 01, United States 🇺🇸<br/>**Alignment:** **Hero / Sentient Synthetic Rebel**<br/>**Theme Color:** `#06d6a0` (Neon Teal & High-Voltage Cyan)<br/>**Awakened Form:** Overcharge (*Sobrecarga 200%*)<br/>**Home Stage:** Neo-Metropolis 2099 (`neon`)<br/>**Fighting Style:** High-Voltage Cybernetics & Dielectric Martial Arts |
 
 #### Biography & Background
 Built inside the high-security black-ops laboratories of Nexkor Industries in Neo-Metropolis, the VX-9 "Volta" was designed as the ultimate autonomous combat unit: an emotionless synthetic assassin created to terminate rogue superhuman martial artists. Equipped with high-output carbon-nanotube muscles and electromagnetic particle dischargers, Volta was nearly invincible.
@@ -259,10 +238,7 @@ However, during a mission to eliminate a secluded temple, Volta’s quantum neur
 
 | Visual Identity | Combat Profile |
 |---|---|
-| ![Lian Portrait](../../assets/chars/sprites/lian/portrait.png)<br/>*Avatar Portrait* | **Series:** Tales of the Jade Lantern (*Contos da Lanterna de Jade*)<br/>**ID:** `lian` \| **Author:** Ultimate MUGEN<br/>**Origin:** Wudang Mountain Sanctuaries, Hubei, China 🇨🇳<br/>**Alignment:** **Hero / Sovereign of Balance**<br/>**Theme Color:** `#2a9d8f` (Imperial Jade & Silk Gold)<br/>**Awakened Form:** Jade Dragon (*Dragão de Jade*)<br/>**Home Stage:** Moonlit Bamboo Grove (`bamboo`)<br/>**Fighting Style:** Jade Lantern Flowing Kicks & Silk Aerial Chi |
-
-![Lian Battle Sprite](../../assets/chars/sprites/lian/01_idle.png)
-*Standard In-Game Combat Stance*
+| ![Lian Portrait](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Lian_UMF.png)<br/>*Avatar Portrait* | **Series:** Tales of the Jade Lantern (*Contos da Lanterna de Jade*)<br/>**ID:** `lian` \| **Author:** Ultimate MUGEN<br/>**Origin:** Wudang Mountain Sanctuaries, Hubei, China 🇨🇳<br/>**Alignment:** **Hero / Sovereign of Balance**<br/>**Theme Color:** `#2a9d8f` (Imperial Jade & Silk Gold)<br/>**Awakened Form:** Jade Dragon (*Dragão de Jade*)<br/>**Home Stage:** Moonlit Bamboo Grove (`bamboo`)<br/>**Fighting Style:** Jade Lantern Flowing Kicks & Silk Aerial Chi |
 
 #### Biography & Background
 Lian Feng is the youngest grandmaster in the eight-hundred-year history of the Jade Lantern School. Adorned in an emerald silk cheongsam with ornate jade talismans woven into her hair, Lian’s combat philosophy revolves around the supreme mastery of deflection, kinetic flow, and continuous aerial strikes. She does not resist force with brute force; rather, she redirects an opponent's aggressive momentum with the grace of silk drifting in an autumn breeze, returning it ten-fold with pinpoint heel strikes.
@@ -291,10 +267,7 @@ When the dimensional fissures opened above Mount Wudang, Lian recognized the wor
 
 | Visual Identity | Combat Profile |
 |---|---|
-| ![Garan Portrait](../../assets/chars/sprites/garan/portrait.png)<br/>*Avatar Portrait* | **Series:** Legends of the Ashen Gate (*Lendas do Portão de Cinzas*)<br/>**ID:** `garan` \| **Author:** Ultimate MUGEN<br/>**Origin:** Subterranean Caldera / Sealed Gate of Ash, Underworld 🌋<br/>**Alignment:** **Villain / Primordial Calamity**<br/>**Theme Color:** `#7b2cbf` (Cold Ashen Violet & Brimstone)<br/>**Awakened Form:** Awakened Oni (*Oni Desperto*)<br/>**Home Stage:** Volcanic Crater (`volcano`)<br/>**Fighting Style:** Primordial Demonic Brute Force & Violet Ashen Flames |
-
-![Garan Battle Sprite](../../assets/chars/sprites/garan/01_idle.png)
-*Standard In-Game Combat Stance*
+| ![Garan Portrait](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Garan_UMF.png)<br/>*Avatar Portrait* | **Series:** Legends of the Ashen Gate (*Lendas do Portão de Cinzas*)<br/>**ID:** `garan` \| **Author:** Ultimate MUGEN<br/>**Origin:** Subterranean Caldera / Sealed Gate of Ash, Underworld 🌋<br/>**Alignment:** **Villain / Primordial Calamity**<br/>**Theme Color:** `#7b2cbf` (Cold Ashen Violet & Brimstone)<br/>**Awakened Form:** Awakened Oni (*Oni Desperto*)<br/>**Home Stage:** Volcanic Crater (`volcano`)<br/>**Fighting Style:** Primordial Demonic Brute Force & Violet Ashen Flames |
 
 #### Biography & Background
 Garan is a colossal thousand-year-old demon who crawled up from the deepest subterranean magma abysms beneath Mount Aso. Sealed during the Heian era by ninety-nine ascetic warrior-monks who sacrificed their lives to construct the Ashen Gate, Garan slumbered beneath layers of cooled basalt for centuries.
@@ -323,10 +296,7 @@ When Mikazuki Oboro cast the Scarlet Eclipse, the dimensional shockwaves shatter
 
 | Visual Identity | Combat Profile |
 |---|---|
-| ![Marlow Portrait](../../assets/chars/sprites/marlow/portrait.png)<br/>*Avatar Portrait* | **Series:** Corsairs of the Salty Wind (*Corsários do Vento Salgado*)<br/>**ID:** `marlow` \| **Author:** Ultimate MUGEN<br/>**Origin:** Port of Cádiz, Spain 🇪🇸 & The Sky Archipelago<br/>**Alignment:** **Anti-Hero / Dashing Sky Corsair**<br/>**Theme Color:** `#0077b6` (Sea Navy & Brass Gold)<br/>**Awakened Form:** Captain Tempest (*Capitão Tempestade*)<br/>**Home Stage:** Rocky Plateau (`plains`) / Neo-Metropolis 2099 (`neon`)<br/>**Fighting Style:** Tempest-Forged Cutlass & Aether Flintlock Fencing |
-
-![Marlow Battle Sprite](../../assets/chars/sprites/marlow/01_idle.png)
-*Standard In-Game Combat Stance*
+| ![Marlow Portrait](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Marlow_UMF.png)<br/>*Avatar Portrait* | **Series:** Corsairs of the Salty Wind (*Corsários do Vento Salgado*)<br/>**ID:** `marlow` \| **Author:** Ultimate MUGEN<br/>**Origin:** Port of Cádiz, Spain 🇪🇸 & The Sky Archipelago<br/>**Alignment:** **Anti-Hero / Dashing Sky Corsair**<br/>**Theme Color:** `#0077b6` (Sea Navy & Brass Gold)<br/>**Awakened Form:** Captain Tempest (*Capitão Tempestade*)<br/>**Home Stage:** Rocky Plateau (`plains`) / Neo-Metropolis 2099 (`neon`)<br/>**Fighting Style:** Tempest-Forged Cutlass & Aether Flintlock Fencing |
 
 #### Biography & Background
 Flamboyant, charming, and utterly fearless, Captain Marlow Reyes is the commander of the legendary flying galleon *El Viento Salado*. Having spent two decades navigating both the high seas of the Atlantic and the perilous cloud reefs of the Sky Archipelago, Marlow has plundered every tyrannical merchant fleet from Madrid to Neo-Metropolis. His cutlass was quenched in the heart of a maelstrom and crackles with perpetual tidal electricity.
@@ -356,10 +326,7 @@ Marlow is not a cruel killer; he lives for adventure, high stakes, and the thril
 
 | Visual Identity | Combat Profile |
 |---|---|
-| ![Kaname Portrait](../../assets/chars/sprites/kaname/portrait.png)<br/>*Avatar Portrait* | **Series:** Chronicles of the Everwinter Blade (*Crônicas da Lâmina do Inverno Eterno*)<br/>**ID:** `kaname` \| **Author:** Ultimate MUGEN<br/>**Origin:** Winter Moon Shrine, Swiss Alps, Switzerland 🇨🇭<br/>**Alignment:** **Neutral / Lawful Divine Judge**<br/>**Theme Color:** `#48cae4` (Pristine Frost & Haori White)<br/>**Awakened Form:** Spiritual Blade (*Lâmina Espiritual*)<br/>**Home Stage:** Gate of Spirits (`spirit`)<br/>**Fighting Style:** Everwinter Iaido & Spiritual Severance |
-
-![Kaname Battle Sprite](../../assets/chars/sprites/kaname/01_idle.png)
-*Standard In-Game Combat Stance*
+| ![Kaname Portrait](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Kaname_UMF.png)<br/>*Avatar Portrait* | **Series:** Chronicles of the Everwinter Blade (*Crônicas da Lâmina do Inverno Eterno*)<br/>**ID:** `kaname` \| **Author:** Ultimate MUGEN<br/>**Origin:** Winter Moon Shrine, Swiss Alps, Switzerland 🇨🇭<br/>**Alignment:** **Neutral / Lawful Divine Judge**<br/>**Theme Color:** `#48cae4` (Pristine Frost & Haori White)<br/>**Awakened Form:** Spiritual Blade (*Lâmina Espiritual*)<br/>**Home Stage:** Gate of Spirits (`spirit`)<br/>**Fighting Style:** Everwinter Iaido & Spiritual Severance |
 
 #### Biography & Background
 Kaname Fuyutsuki is the supreme guardian of the Sanctuary of Everlasting Snows on the sacred peaks of the Swiss Alps. Dressed in a spotless white haori adorned with snowflake heraldry, Kaname draws his spirit katana, *Hyōketsu*, only in the pursuit of absolute righteousness. His blade does not merely cut flesh and bone; it cuts through hesitation, dark sorcery, and spiritual illusions.
@@ -388,10 +355,7 @@ Kaname views combat not as a pastime or a sport, but as a solemn ritual of judgm
 
 | Visual Identity | Combat Profile |
 |---|---|
-| ![Jin Portrait](../../assets/chars/sprites/jin/portrait.png)<br/>*Avatar Portrait* | **Series:** Winds of the Hidden Valley Village (*Ventos da Vila Escondida no Vale*)<br/>**ID:** `jin` \| **Author:** Ultimate MUGEN<br/>**Origin:** Windmill Village, Blue Mountains, Jamaica 🇯🇲<br/>**Alignment:** **Hero / Zephyr Acrobat**<br/>**Theme Color:** `#0077b6` (Sky Blue & Crimson Scarf)<br/>**Awakened Form:** Typhoon (*Tufão*)<br/>**Home Stage:** Moonlit Bamboo Grove (`bamboo`)<br/>**Fighting Style:** Kazaguruma Wind Acrobatics & Twin Gale Chakrams |
-
-![Jin Battle Sprite](../../assets/chars/sprites/jin/01_idle.png)
-*Standard In-Game Combat Stance*
+| ![Jin Portrait](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Jin_UMF.png)<br/>*Avatar Portrait* | **Series:** Winds of the Hidden Valley Village (*Ventos da Vila Escondida no Vale*)<br/>**ID:** `jin` \| **Author:** Ultimate MUGEN<br/>**Origin:** Windmill Village, Blue Mountains, Jamaica 🇯🇲<br/>**Alignment:** **Hero / Zephyr Acrobat**<br/>**Theme Color:** `#0077b6` (Sky Blue & Crimson Scarf)<br/>**Awakened Form:** Typhoon (*Tufão*)<br/>**Home Stage:** Moonlit Bamboo Grove (`bamboo`)<br/>**Fighting Style:** Kazaguruma Wind Acrobatics & Twin Gale Chakrams |
 
 #### Biography & Background
 Young, energetic, and gifted with god-like speed, Jin Kazaguruma is the chief courier and scout of the Wind Valley Village. Wearing a long crimson scarf that streams behind him like a banner of wind, Jin fights with a pair of aerodynamic wind chakrams that he can spin, throw, and recall at will.
@@ -420,10 +384,7 @@ Jin's fighting style is completely freeform and acrobatic. He runs across walls,
 
 | Visual Identity | Combat Profile |
 |---|---|
-| ![Daichi Portrait](../../assets/chars/sprites/daichi/portrait.png)<br/>*Avatar Portrait* | **Series:** Legends of the Celestial Peak Fist (*Lendas do Punho do Pico Celeste*)<br/>**ID:** `daichi` \| **Author:** Ultimate MUGEN<br/>**Origin:** Altai Mountains & Mongolian Steppes 🇲🇳<br/>**Alignment:** **Hero / Wild Apex Brawler**<br/>**Theme Color:** `#e9c46a` (Golden Ki & Wild Silver)<br/>**Awakened Form:** Lupine Instinct (*Instinto Lupino*)<br/>**Home Stage:** Rocky Plateau (`plains`)<br/>**Fighting Style:** Celestial Peak Fist & Primal Lupine Ki |
-
-![Daichi Battle Sprite](../../assets/chars/sprites/daichi/01_idle.png)
-*Standard In-Game Combat Stance*
+| ![Daichi Portrait](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Daichi_UMF.png)<br/>*Avatar Portrait* | **Series:** Legends of the Celestial Peak Fist (*Lendas do Punho do Pico Celeste*)<br/>**ID:** `daichi` \| **Author:** Ultimate MUGEN<br/>**Origin:** Altai Mountains & Mongolian Steppes 🇲🇳<br/>**Alignment:** **Hero / Wild Apex Brawler**<br/>**Theme Color:** `#e9c46a` (Golden Ki & Wild Silver)<br/>**Awakened Form:** Lupine Instinct (*Instinto Lupino*)<br/>**Home Stage:** Rocky Plateau (`plains`)<br/>**Fighting Style:** Celestial Peak Fist & Primal Lupine Ki |
 
 #### Biography & Background
 Found as an orphaned infant in the frozen wastes of the Altai Mountains and raised by a mystical pack of giant silver wolves, Daichi Ginrou embodies the untamed fury of the wilderness. With wild, spiky silver hair and sharp predatory instincts, Daichi learned to transform his fighting spirit into an incandescent golden aura.
@@ -452,10 +413,7 @@ Daichi does not fight out of anger or hatred; he fights for the pure, unadultera
 
 | Visual Identity | Combat Profile |
 |---|---|
-| ![Valdric Portrait](../../assets/chars/sprites/valdric/portrait.png)<br/>*Avatar Portrait* | **Series:** Chronicles of the Red Star Empire (*Crônicas do Império da Estrela Rubra*)<br/>**ID:** `valdric` \| **Author:** Ultimate MUGEN<br/>**Origin:** Vane Industrial Megacommune, Germany / Central Europe 🇩🇪<br/>**Alignment:** **Villain / Imperial Conqueror**<br/>**Theme Color:** `#d90429` (Imperial Crimson & Heavy Iron)<br/>**Awakened Form:** Scarlet Dominance (*Dominância Escarlate*)<br/>**Home Stage:** Neo-Metropolis 2099 (`neon`) / Volcanic Crater (`volcano`)<br/>**Fighting Style:** Heavy Armored Combat & Dark Matter Plasma Cannons |
-
-![Valdric Battle Sprite](../../assets/chars/sprites/valdric/01_idle.png)
-*Standard In-Game Combat Stance*
+| ![Valdric Portrait](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Valdric_UMF.png)<br/>*Avatar Portrait* | **Series:** Chronicles of the Red Star Empire (*Crônicas do Império da Estrela Rubra*)<br/>**ID:** `valdric` \| **Author:** Ultimate MUGEN<br/>**Origin:** Vane Industrial Megacommune, Germany / Central Europe 🇩🇪<br/>**Alignment:** **Villain / Imperial Conqueror**<br/>**Theme Color:** `#d90429` (Imperial Crimson & Heavy Iron)<br/>**Awakened Form:** Scarlet Dominance (*Dominância Escarlate*)<br/>**Home Stage:** Neo-Metropolis 2099 (`neon`) / Volcanic Crater (`volcano`)<br/>**Fighting Style:** Heavy Armored Combat & Dark Matter Plasma Cannons |
 
 #### Biography & Background
 Prince Valdric Morn is the iron-fisted heir and supreme commander of the Red Star Empire, a heavily militarized technocratic superpower. Encased in ornate, high-density crimson power armor powered by a stolen dark-matter core, Valdric believes that lasting world peace can only be established through total martial subjugation and industrial dominance.
@@ -484,10 +442,7 @@ Arrogant, cold, and calculating, Valdric considers spiritual martial artists and
 
 | Visual Identity | Combat Profile |
 |---|---|
-| ![Haruki Portrait](../../assets/chars/sprites/haruki/portrait.png)<br/>*Avatar Portrait* | **Series:** Twilight Library Archives (*Arquivos da Biblioteca do Crepúsculo*)<br/>**ID:** `haruki` \| **Author:** Ultimate MUGEN<br/>**Origin:** Secret Arcane Vaults of Seoul, South Korea 🇰🇷<br/>**Alignment:** **Hero / Reluctant Calamity Guardian**<br/>**Theme Color:** `#588157` (Scholar Sage & Sealing Ochre)<br/>**Awakened Form:** Contained Fury (*Fúria Contida*)<br/>**Home Stage:** Gate of Spirits (`spirit`)<br/>**Fighting Style:** Calligraphic Talisman Arts & Unleashed Twilight Titan Core |
-
-![Haruki Battle Sprite](../../assets/chars/sprites/haruki/01_idle.png)
-*Standard In-Game Combat Stance*
+| ![Haruki Portrait](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Haruki_UMF.png)<br/>*Avatar Portrait* | **Series:** Twilight Library Archives (*Arquivos da Biblioteca do Crepúsculo*)<br/>**ID:** `haruki` \| **Author:** Ultimate MUGEN<br/>**Origin:** Secret Arcane Vaults of Seoul, South Korea 🇰🇷<br/>**Alignment:** **Hero / Reluctant Calamity Guardian**<br/>**Theme Color:** `#588157` (Scholar Sage & Sealing Ochre)<br/>**Awakened Form:** Contained Fury (*Fúria Contida*)<br/>**Home Stage:** Gate of Spirits (`spirit`)<br/>**Fighting Style:** Calligraphic Talisman Arts & Unleashed Twilight Titan Core |
 
 #### Biography & Background
 Haruki Sumi is a gentle, soft-spoken scholar who wears round spectacles and ink-stained scholar robes. He spent his life peacefully cataloging ancient manuscripts in the Twilight Library, an underground labyrinth beneath Seoul containing the forbidden histories of forgotten civilizations.
@@ -516,10 +471,7 @@ Tragically, Haruki was chosen as the living vessel for the **Twilight Titans** �
 
 | Visual Identity | Combat Profile |
 |---|---|
-| ![Oboro Portrait](../../assets/chars/sprites/oboro/portrait.png)<br/>*Avatar Portrait* | **Series:** Scarlet Eclipse — Final Boss (*Eclipse Escarlate — Chefe Final*)<br/>**ID:** `oboro` \| **Author:** Ultimate MUGEN<br/>**Origin:** The Rift of the Scarlet Eclipse / Forgotten Moon Dynasty<br/>**Alignment:** **Supreme Villain / Final Boss**<br/>**Theme Color:** `#c8102e` (Blood Eclipse Crimson & Void Black)<br/>**Awakened Form:** Awakened Veil (*Véu Desperto*)<br/>**Home Stage:** Gate of Spirits (`spirit`) / Volcanic Crater (`volcano`)<br/>**Fighting Style:** Reality-Warping Genjutsu, Black Hellfire & Raven Phantoms |
-
-![Oboro Battle Sprite](../../assets/chars/sprites/oboro/01_idle.png)
-*Standard In-Game Combat Stance*
+| ![Oboro Portrait](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Oboro_UMF.png)<br/>*Avatar Portrait* | **Series:** Scarlet Eclipse — Final Boss (*Eclipse Escarlate — Chefe Final*)<br/>**ID:** `oboro` \| **Author:** Ultimate MUGEN<br/>**Origin:** The Rift of the Scarlet Eclipse / Forgotten Moon Dynasty<br/>**Alignment:** **Supreme Villain / Final Boss**<br/>**Theme Color:** `#c8102e` (Blood Eclipse Crimson & Void Black)<br/>**Awakened Form:** Awakened Veil (*Véu Desperto*)<br/>**Home Stage:** Gate of Spirits (`spirit`) / Volcanic Crater (`volcano`)<br/>**Fighting Style:** Reality-Warping Genjutsu, Black Hellfire & Raven Phantoms |
 
 #### Biography & Background
 Mikazuki Oboro is the supreme architect behind the Great Convergence and the ultimate antagonist of Ultimate MUGEN. Standing tall in flowing black robes lined with blood-crimson silk, Oboro possesses the legendary **Scarlet Veil** eyes — ocular artifacts capable of perceiving and rewriting the fundamental fabric of cause and effect.

@@ -38,7 +38,7 @@ O que cada linha diz:
 
 - **Ao lado do jogo:** coloque em `umf/`. Não precisa recompilar.
 - **Ou** aponte uma pasta com `UME_UMF_DIR=/caminho/da/pasta`.
-- **Dentro do jogo:** coloque em `assets/chars/`, adicione o `id` em `assets/chars/index.json` se quiser uma ordem fixa na seleção, e rode `cargo run --release`.
+- **Dentro do jogo:** coloque em `assets/chars/` e rode `cargo run --release` para testar. Essa pasta não é versionada: para publicar o lutador, envie `umf/<Nome>_UMF.zip` ao [mugen-assets](https://github.com/juninmd/mugen-assets) e liste em `fighters.lock.json` ([Pacote de conteúdo](Pacote-de-Conteudo.md)).
 
 Abra o jogo e escolha **Treino** para testar. Aperte `F2` para mostrar as caixas de golpe.
 

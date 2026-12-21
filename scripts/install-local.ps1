@@ -61,6 +61,12 @@ if (-not $NoBuild) {
     Write-Host "== Compilando release =="
     Push-Location $root
     try {
+        if (Get-Command node -ErrorAction SilentlyContinue) {
+            & node scripts/fetch-fighters.mjs
+            if ($LASTEXITCODE -ne 0) { throw "download dos lutadores falhou (exit $LASTEXITCODE)" }
+        } else {
+            Write-Warning "Node.js nao encontrado: compilando sem os lutadores do UME, so com personagens M.U.G.E.N"
+        }
         & cargo build --release --bin ultimate-mugen
         if ($LASTEXITCODE -ne 0) { throw "cargo build falhou (exit $LASTEXITCODE)" }
     } finally {

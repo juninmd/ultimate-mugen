@@ -86,7 +86,7 @@ A screen file is `use super::*;` plus one `impl App` block; its entry method is 
 ## Working in parallel
 
 - Prefer new files. A feature adds `feat/<thing>.rs` and one registration line; it does not append a block to a hot file.
-- Registration points are the only files two features legitimately share. Add one line, in alphabetical order, and never reformat the file: `controllers.rs` and `triggers.rs` match arms, `mod.rs` declarations, `assets/chars/index.json`, route tables.
+- Registration points are the only files two features legitimately share. Add one line, in alphabetical order, and never reformat the file: `controllers.rs` and `triggers.rs` match arms, `mod.rs` declarations, `fighters.lock.json`, route tables.
 - If a feature must touch a hot file, land the logic in its own file first and rebase the one-line wiring last, so the conflict is a single line.
 - Do not rename or reformat a shared file in a feature pull request. Do it alone, with no behavior change.
 - One wiki page per feature, linked from [Home](Home.md), so two features do not edit the same paragraph.

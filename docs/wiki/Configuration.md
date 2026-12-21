@@ -21,6 +21,7 @@ Lives next to the executable and is written by the **Settings** menu (main menu 
 | `round_time` | `0` 99 s, `1` 60 s, `2` 30 s, `3` infinite | Round timer |
 | `rounds` | `0` first to 1, `1` first to 2, `2` first to 3 | Rounds needed to win |
 | `life` | `0` 50%, `1` 75%, `2` 100%, `3` 150%, `4` 200% | Life bar multiplier |
+| `mugen_only` | `0` (default) / `1` | Hides the bundled Ultimate MUGEN fighters from every screen and mode ([Content Pack](Content-Pack.md)) |
 | `lang` | `en` / `pt` / `es` | Language of the whole interface |
 | `keep_aspect` | `1` (default) / `0` | `1` letterboxes the 16:9 picture inside any window shape; `0` stretches it to fill the window |
 | `filter` | `nearest` (default) / `linear` | Sprite sampling when scaled: crisp pixels or bilinear smoothing |

@@ -38,7 +38,7 @@ impl App {
         let wr = format!("{:.0}%", self.player.win_rate() * 100.0);
         let stats = [
             (tr3("Partidas", "Matches", "Partidas"), self.player.matches.to_string()),
-            (tr3("Taxa de vitória", "Win rate", "Victorias"), wr),
+            (tr3("Taxa de vitória", "Win rate", "Tasa de victorias"), wr),
             (tr3("Maior sequência", "Best streak", "Mejor racha"), self.player.best_streak.to_string()),
             (tr3("Lutadores usados", "Fighters used", "Luchadores"), self.player.roster.len().to_string()),
         ];

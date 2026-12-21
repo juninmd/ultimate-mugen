@@ -8,6 +8,8 @@ pub const ARENA_P2_SPAWN_X: f32 = 220.0;
 pub(super) const ARENA_ROOF_Y: f32 = -414.0;
 const CAMERA_HEADROOM: f32 = 134.0;
 const CAMERA_FLOOR_MARGIN: f32 = 34.0;
+const ARENA_KNOCKOUT_SLACK: f32 = 120.0;
+const ARENA_ZOOM_SLACK: f32 = 1.25;
 pub const ARENA_PLATFORMS: [(f32, f32, f32); 40] = [
     (-508.0, -368.0, -50.0),
     (-263.0, -121.0, -50.0),
@@ -98,6 +100,16 @@ impl Match {
         self.power_arena && arena_exit_complete(&self.fighters[index], self.arena_half)
     }
 
+    pub(crate) fn mugen_screen_edge(&self, right: bool) -> f32 {
+        let half = self.view_w / 2.0;
+        let edge = if right { self.camera.x + half } else { self.camera.x - half };
+        match (self.power_arena, right) {
+            (false, _) => edge,
+            (true, true) => edge.min(self.arena_half),
+            (true, false) => edge.max(-self.arena_half),
+        }
+    }
+
     pub(super) fn arena_exit_pending(&self) -> bool {
         self.power_arena && self.roots().any(|f| f.state_no == ENGINE_STATE_ARENA_EXIT && f.alive)
     }
@@ -120,7 +132,8 @@ impl Match {
                 }
                 continue;
             }
-            if f.pos.x.abs() <= half || f.pos.y < 6.0 {
+            let swept_away = f.move_type == 'H' && f.pos.x.abs() > half + ARENA_KNOCKOUT_SLACK;
+            if f.pos.x.abs() <= half || (f.pos.y < 6.0 && !swept_away) {
                 continue;
             }
             self.change_engine_state(i, ENGINE_STATE_ARENA_EXIT);
@@ -156,7 +169,7 @@ impl Match {
                 (high.min(y), low.max(y))
             });
         let vertical_zoom = (lowest - highest + CAMERA_HEADROOM + CAMERA_FLOOR_MARGIN) / super::BASE_H;
-        let needed = vertical_zoom.max((span + 112.0) / super::BASE_W);
+        let needed = vertical_zoom.max((span + 112.0) / super::BASE_W).min(self.zoom_max * ARENA_ZOOM_SLACK);
         let target = target.max(needed);
         self.zoom = (self.zoom + (target - self.zoom) * 0.15).max(needed);
         self.apply_zoom();
@@ -172,6 +185,7 @@ impl Match {
         let target_y = 0.0_f32.clamp(bottom, top.max(bottom));
         self.camera.y += (target_y - self.camera.y) * 0.22;
         self.camera.y = self.camera.y.clamp(bottom, top.max(bottom));
+        self.keep_pilots_framed(true);
     }
 }
 

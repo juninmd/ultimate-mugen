@@ -7,7 +7,7 @@ A screenpack is the set of files that draws everything around a fight: title men
 **Status:** the runtime now loads a screenpack when one is present (`mugen/data/system.def`, `mugen/screenpacks/<pack>/system.def` or `UME_SCREENPACK`). The native UI stays as the fallback for anything a pack does not provide:
 
 - `system.def` `menu.itemname.*` labels replace the main-menu titles (Arcade, Survival, teams, Training, Watch, Exit).
-- `select.def` `[Characters]` order drives the select grid order.
+- `select.def` `[Characters]` order drives the select grid order. A row names a fighter by folder (`kfm` is `kfm/kfm.def`, any `.def` in `kfm/` as a fallback) or by an explicit `.def` path (`kfm/kfm720.def`), with or without the `chars/` prefix.
 - `intro.storyboard` text scenes are played over the arcade opening cutscene, timed by each scene's `end.time`.
 - `fight.def` lifebar `pos`/`range.x` place and size the life bars (converted from the pack `localcoord` to the 426×240 HUD space); the rest of the HUD stays native.
 - Parsed sprites/fonts/sounds are kept in `ume_formats::screenpack::Screenpack` for the remaining screens, but system/fight sprite drawing (backgrounds, bar sprites, fonts) is still native.

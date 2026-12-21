@@ -75,12 +75,11 @@ impl ScreenpackUi {
         &self.characters
     }
 
-    /// Position of a fighter row in the screenpack's `select.def`, if it lists it.
-    pub fn roster_pos(&self, folder: &str) -> Option<usize> {
-        let folder = folder.to_ascii_lowercase();
+    /// Position of the `select.def` row naming the fighter whose `.def` is at `def_path`.
+    pub fn roster_pos(&self, def_path: &str) -> Option<usize> {
         self.characters
             .iter()
-            .position(|c| c == &folder || c.ends_with(&format!("/{folder}")) || c.contains(&folder))
+            .position(|row| ume_formats::select_roster::row_names_def(row, def_path))
     }
 
     /// (x offset, width) of the life/power bar in the engine's 426x240 HUD space, from `fight.def`.
@@ -222,8 +221,8 @@ mod tests {
             "missing labels stay absent so the native text is used"
         );
         assert_eq!(ui.roster(), ["kfm", "kfm"]);
-        assert_eq!(ui.roster_pos("kfm"), Some(0));
-        assert_eq!(ui.roster_pos("nope"), None);
+        assert_eq!(ui.roster_pos("chars/kfm/kfm.def"), Some(0));
+        assert_eq!(ui.roster_pos("chars/nope/nope.def"), None);
         let (x, width) = ui.bar_span(0, false, [320.0, 240.0]).unwrap();
         assert!(
             (width - 133.125).abs() < 0.5,

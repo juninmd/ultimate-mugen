@@ -20,7 +20,7 @@ impl App {
                 .flat_map(|w| w.iter().copied())
                 .chain([def.boss, def.alt_boss]);
             for id in ids {
-                if let Some(idx) = self.story_char(id) {
+                if let Some(idx) = self.story_char(id).filter(|&idx| !self.reg.chars[idx].mugen) {
                     let pack = crate::web_sprites::pack_name(&self.reg.chars[idx]);
                     if !packs.contains(&pack) {
                         packs.push(pack);

@@ -35,7 +35,7 @@ impl App {
 
     pub(super) fn menu_fighter_index(&self, item: usize) -> Option<usize> {
         let id = FEATURED[item % FEATURED.len()];
-        self.reg.chars.iter().position(|c| !c.mugen && c.id.ends_with(id))
+        self.reg.chars.iter().position(|c| !c.mugen && c.id.ends_with(id)).or_else(|| self.menu_stand_in(item))
     }
 
     pub(super) fn menu_fighter_load(&mut self, item: usize, e: f32) {
@@ -45,7 +45,7 @@ impl App {
         for &slot in wanted.iter().take(count) {
             let Some(i) = self.menu_fighter_index(slot) else { continue };
             if self.reg.chars[i].peek(1).is_none() && !self.reg.chars[i].broken.get() {
-                let _ = self.reg.chars[i].load_preview(1);
+                self.reg.chars[i].stream_preview(1);
                 return;
             }
         }

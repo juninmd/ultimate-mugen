@@ -76,7 +76,7 @@ use select_category::CATEGORY_COUNT;
 #[cfg(target_arch = "wasm32")]
 mod web_import;
 mod mugen_roster; mod mugen_roster_nav; mod mugen_sheet; mod mugen_sheet_compat; mod mugen_sheet_moves; mod mugen_sheet_preview; mod online_lobby; #[cfg(target_arch = "wasm32")] mod online_match; #[cfg(any(target_arch = "wasm32", test))] mod online_note; #[cfg(target_arch = "wasm32")] mod online_pick; #[cfg(target_arch = "wasm32")] mod online_wait; mod replay_link; mod controls_screen; mod holo_loading; mod market_holo; mod boot_holo;
-mod empty_art; mod menu_bgm; mod music_pick; mod key_hint;
+mod empty_art; mod menu_bgm; mod music_pick; mod key_hint; mod mugen_only;
 pub(crate) use keyedit::KeyEdit;
 
 
@@ -328,7 +328,7 @@ impl App {
             reg.sort_mugen();
             reg
         };
-        reg.add_stress_roster(); let import_msg = if reg.import_errors.is_empty() {
+        reg.set_mugen_only(settings.mugen_only); reg.add_stress_roster(); let import_msg = if reg.import_errors.is_empty() {
             String::new()
         } else {
             let first: Vec<&str> = reg
@@ -430,7 +430,7 @@ impl App {
             updater: crate::update::Updater::start(&std::env::args().collect::<Vec<_>>()),
         };
         #[cfg(not(target_arch = "wasm32"))]
-        if !ume_native::sprite_assets_found("kaito") {
+        if app.reg.has_bundled_fighters() && !ume_native::sprite_assets_found("kaito") {
             eprintln!("native fighter sprites not found: copy assets/chars/sprites next to the executable (or run from the repository root)");
         }
         app.boot_mosaic().await; app

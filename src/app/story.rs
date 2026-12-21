@@ -57,6 +57,10 @@ fn story_scroll(sess: &mut Session, def: &crate::story::StageDef, fight: usize) 
 mod checkpoint_menu;
 impl App {
     pub(super) fn story_char(&self, id: &str) -> Option<usize> {
+        self.story_original(id).or_else(|| self.reg.stand_in(id, self.sel.0))
+    }
+
+    fn story_original(&self, id: &str) -> Option<usize> {
         (0..self.reg.chars.len()).find(|&i| {
             let entry = &self.reg.chars[i];
             entry.id.strip_prefix("umf:").unwrap_or(&entry.id) == id && !entry.broken.get()

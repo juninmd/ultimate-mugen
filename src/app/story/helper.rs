@@ -14,7 +14,7 @@ impl App {
                 let id = entry.id.strip_prefix("umf:").unwrap_or(&entry.id);
                 i != hero
                     && id != boss
-                    && !entry.mugen
+                    && (!entry.mugen || self.reg.only_mugen_fighters())
                     && !entry.boss
                     && !entry.broken.get()
                     && !id.starts_with("npc_")

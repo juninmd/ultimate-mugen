@@ -47,6 +47,7 @@ enum Act {
     ShowBoxes,
     StoryEnabled,
     SkipIntros,
+    MugenOnly,
     Language,
     CheckUpdate,
     AutoUpdate,
@@ -322,6 +323,7 @@ impl App {
             }
             Act::ShowBoxes if go => s.show_boxes = !s.show_boxes,
             Act::StoryEnabled if go => s.story_enabled = !s.story_enabled,
+            Act::MugenOnly if go => return self.toggle_mugen_only(),
             Act::SkipIntros if go => s.skip_intros = !s.skip_intros,
             Act::Language if go => s.lang = s.lang.next(step),
             Act::AutoUpdate if go => s.auto_update = !s.auto_update,
@@ -334,7 +336,7 @@ impl App {
                 changed = false;
             }
             Act::Reset if ok => {
-                *s = Settings { survival_best: s.survival_best, lang: s.lang, ..Settings::default() };
+                *s = Settings { survival_best: s.survival_best, lang: s.lang, mugen_only: s.mugen_only, ..Settings::default() };
                 self.ai_level = s.difficulty;
                 self.msg = tr("Configurações restauradas", "Settings restored").into();
             }

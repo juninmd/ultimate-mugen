@@ -1,15 +1,23 @@
 use super::mugen_roster::Roster;
 use super::*;
 use crate::i18n::tr3;
+use std::sync::atomic::{AtomicU32, Ordering};
 use ume_engine::chardef::CharDef;
 
 const BOX: (f32, f32, f32, f32) = (930.0, 150.0, 310.0, 172.0);
 const TRAIN: (f32, f32, f32, f32) = (700.0, 64.0, 280.0, 34.0);
 
+static DRAWN: AtomicU32 = AtomicU32::new(0);
+
 impl App {
-    pub(super) fn sheet_preview(&mut self, def: Option<&CharDef>, ui: &mut Roster) {
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) fn sheet_preview_frames() -> u32 {
+        DRAWN.load(Ordering::Relaxed)
+    }
+
+    pub(super) fn sheet_preview(&mut self, i: usize, def: Option<&CharDef>, ui: &mut Roster) {
         let (x, y, w, h) = BOX;
-        self.ui.rect(x, y, w, h, Color::new(0.0, 0.0, 0.0, 0.34));
+        crate::menu_art::glass(&self.ui, x, y, w, h, 1.0);
         self.ui.text(
             tr3("PRÉVIA", "PREVIEW", "VISTA PREVIA"),
             x + 10.0,
@@ -25,6 +33,19 @@ impl App {
             ui.preview_t = 0.0;
         }
         ui.preview_t += get_frame_time();
+        if !self.sheet_art_ready(i) {
+            let text = tr3("Carregando…", "Loading…", "Cargando…");
+            self.ui.text(
+                text,
+                x + w / 2.0,
+                y + h / 2.0 + 6.0,
+                16.0,
+                hex("#a49cc0"),
+                Align::Center,
+                false,
+            );
+            return;
+        }
         let drawn = def
             .and_then(|d| d.movelist.get(ui.move_cur).map(|mv| (d, mv)))
             .filter(|(d, _)| !crate::model3d::is_3d(&d.id))
@@ -36,7 +57,9 @@ impl App {
                     (x + 6.0, y + 26.0, w - 12.0, h - 32.0),
                 )
             });
-        if !drawn {
+        if drawn {
+            DRAWN.fetch_add(1, Ordering::Relaxed);
+        } else {
             let text = tr3("Sem prévia", "No preview", "Sin vista previa");
             self.ui.text(
                 text,
@@ -47,6 +70,18 @@ impl App {
                 Align::Center,
                 false,
             );
+        }
+    }
+
+    fn sheet_art_ready(&self, i: usize) -> bool {
+        #[cfg(target_arch = "wasm32")]
+        {
+            crate::web_sprites::ready(&self.reg.chars[i]).unwrap_or(true)
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let _ = i;
+            true
         }
     }
 
@@ -103,7 +138,10 @@ mod tests {
         set(ui);
         assert_eq!(take_train(), Some(7));
         let after = state();
-        assert!(!after.sheet && !after.direct && !after.all, "the catalog must not reopen the sheet on return");
+        assert!(
+            !after.sheet && !after.direct && !after.all,
+            "the catalog must not reopen the sheet on return"
+        );
         assert_eq!(take_train(), None, "a request fires only once");
     }
 }

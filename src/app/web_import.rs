@@ -58,7 +58,7 @@ impl App {
                 Err(e) => {
                     state.job = None;
                     state.problems += 1;
-                    self.msg = format!("{}: {e}", tr("Zip inválido", "Invalid zip"));
+                    self.msg = format!("{}: {e}", crate::i18n::tr3("Zip inválido", "Invalid zip", "Zip no válido"));
                 }
             }
             return;
@@ -71,7 +71,7 @@ impl App {
                 Ok(job) => state.job = Some(job),
                 Err(e) => {
                     state.problems += 1;
-                    self.msg = format!("{}: {e}", tr("Zip inválido", "Invalid zip"));
+                    self.msg = format!("{}: {e}", crate::i18n::tr3("Zip inválido", "Invalid zip", "Zip no válido"));
                 }
             }
             return;

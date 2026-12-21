@@ -338,8 +338,9 @@ impl App {
                 .map(|s| s.as_str())
                 .collect();
             format!(
-                "{} erro(s) ao ler mugen/: {}",
+                "{} {}: {}",
                 reg.import_errors.len(),
+                crate::i18n::tr3("erro(s) ao ler mugen/", "error(s) reading mugen/", "error(es) al leer mugen/"),
                 first.join(" | ")
             )
         };

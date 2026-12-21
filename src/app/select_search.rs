@@ -58,12 +58,9 @@ impl App {
     }
 
     fn search_hits(&self) -> Vec<usize> {
-        let base = self.playable();
-        if query().is_empty() {
-            return base;
-        }
-        base.into_iter()
-            .filter(|&i| self.search_matches(i))
+        self.playable()
+            .into_iter()
+            .filter(|&i| self.category_matches(i))
             .collect()
     }
 
@@ -153,10 +150,7 @@ impl App {
             return;
         };
         let view = self.char_view();
-        if let Some(first) = chosen
-            .filter(|i| view.contains(i))
-            .or_else(|| view.first().copied())
-        {
+        if let Some(first) = chosen.filter(|i| view.contains(i)) {
             cur[picking.min(1)] = first;
             self.screen = Screen::Select {
                 cur,

@@ -98,10 +98,18 @@
       catch (e) { let h = 2166136261; for (let i = 0; i < buf.length; i++) { h ^= buf[i]; h = Math.imul(h, 16777619) >>> 0; } return 'f' + buf.length + '-' + h.toString(16); }
     }
     const seen = new Set();
-    async function store(key, buf) { try { const d = await db(); d.transaction(ST, 'readwrite').objectStore(ST).put(buf, key); } catch (e) {} }
+    // A write counts only once its transaction commits; a full quota must not pass for a saved pack.
+    async function write(op, label) {
+      try {
+        const d = await db();
+        try { await new Promise((res, rej) => { const t = d.transaction(ST, 'readwrite'); op(t.objectStore(ST)); t.oncomplete = res; t.onerror = t.onabort = () => rej(t.error); }); } finally { d.close(); }
+        return true;
+      } catch (e) { console.warn('[import] ' + label + ' failed: ' + ((e && e.name) || e)); return false; }
+    }
+    const store = (key, buf) => write((s) => s.put(buf, key), 'saving pack ' + key);
     async function keys() { try { const d = await db(); return await new Promise((res) => { const rq = d.transaction(ST).objectStore(ST).getAllKeys(); rq.onsuccess = () => res(rq.result || []); rq.onerror = () => res([]); }); } catch (e) { return []; } }
     async function get(key) { try { const d = await db(); return await new Promise((res) => { const rq = d.transaction(ST).objectStore(ST).get(key); rq.onsuccess = () => res(rq.result); rq.onerror = () => res(null); }); } catch (e) { return null; } }
-    async function remove(key) { try { const d = await db(); d.transaction(ST, 'readwrite').objectStore(ST).delete(key); } catch (e) {} }
+    const remove = (key) => write((s) => s.delete(key), 'removing pack ' + key);
     async function importSlot() { while (wasm.ume_import_pending() >= 2) await new Promise((r) => setTimeout(r, 40)); }
     async function accept(buf, knownId) {
       const id = knownId || await digest(buf);
@@ -133,7 +141,7 @@
         await settle(epoch, kept);
       })();
     };
-    window.umeClearImports = async () => { seen.clear(); const d = await db(); d.transaction(ST, 'readwrite').objectStore(ST).clear(); };
+    window.umeClearImports = async () => { seen.clear(); await write((s) => s.clear(), 'clearing packs'); };
     (async () => {
       const ks = await keys();
       wasm.ume_import_begin();
@@ -144,7 +152,7 @@
           const buf = new Uint8Array(value);
           // The IndexedDB key is the content digest, so the bootstrap does not hash every pack again.
           const id = await accept(buf, key);
-          if (id && key !== id) { await remove(key); await store(id, buf); }
+          if (id && key !== id && await store(id, buf)) await remove(key);
         }
       } finally { wasm.ume_import_end(); }
     })();

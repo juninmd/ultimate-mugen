@@ -59,14 +59,27 @@ impl Lang {
     }
 }
 
+#[cfg(not(test))]
 static CURRENT: AtomicU8 = AtomicU8::new(1);
+// Tests run on parallel threads: a per-thread language keeps one test's set() out of another's asserts.
+#[cfg(test)]
+thread_local!(static CURRENT: AtomicU8 = const { AtomicU8::new(1) });
 static MISSING: Mutex<BTreeSet<&'static str>> = Mutex::new(BTreeSet::new());
 
+#[cfg(test)]
+fn current<R>(f: impl FnOnce(&AtomicU8) -> R) -> R {
+    CURRENT.with(f)
+}
+#[cfg(not(test))]
+fn current<R>(f: impl FnOnce(&AtomicU8) -> R) -> R {
+    f(&CURRENT)
+}
+
 pub fn set(l: Lang) {
-    CURRENT.store(l.slot(), Ordering::Relaxed);
+    current(|c| c.store(l.slot(), Ordering::Relaxed));
 }
 pub fn get() -> Lang {
-    match CURRENT.load(Ordering::Relaxed) {
+    match current(|c| c.load(Ordering::Relaxed)) {
         0 => Lang::Pt,
         2 => Lang::Es,
         _ => Lang::En,

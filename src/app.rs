@@ -338,8 +338,9 @@ impl App {
                 .map(|s| s.as_str())
                 .collect();
             format!(
-                "{} erro(s) ao ler mugen/: {}",
+                "{} {}: {}",
                 reg.import_errors.len(),
+                crate::i18n::tr3("erro(s) ao ler mugen/", "error(s) reading mugen/", "error(es) al leer mugen/"),
                 first.join(" | ")
             )
         };
@@ -538,7 +539,7 @@ impl App {
             Screen::Tower { .. } => self.tower_screen(dt),
             Screen::Tournament { .. } => self.tournament_screen(dt),
             Screen::ArenaSetup { .. } => self.arena_setup_screen(),
-            Screen::SurvivalOver { .. } => self.survival_over_screen(),
+            Screen::SurvivalOver { .. } => self.survival_over_screen().await,
             Screen::Replays { .. } => self.replays_screen(),
             Screen::PlayerCard { .. } => self.player_card_screen(),
             Screen::Cutscene { .. } => self.cutscene(),

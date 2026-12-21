@@ -452,11 +452,12 @@ impl Registry {
                 ..Default::default()
             };
         }
+        let quarantined = self.quarantined.len();
         let (chars, stages, errors) = self.add_vfs_lazy(vfs, &format!("pack-{pack}"));
         ImportReport {
             chars: chars.len(),
             stages: stages.len(),
-            errors: errors.len(),
+            errors: errors.len() + self.quarantined.len() - quarantined,
             duplicate_pack: false,
         }
     }

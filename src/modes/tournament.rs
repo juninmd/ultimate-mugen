@@ -96,11 +96,13 @@ impl Bracket {
     }
 
     pub fn lost_round(&mut self) {
+        let out = self.round;
         self.settle_round(false);
         while self.round + 1 < ROUNDS {
             self.round += 1;
             self.settle_round(false);
         }
+        self.round = out;
         self.phase = Phase::Eliminated;
     }
 

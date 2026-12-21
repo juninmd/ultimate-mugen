@@ -8,10 +8,10 @@ pub(crate) const SETS_KEPT: usize = 10;
 
 pub(crate) fn matches_word(n: u32) -> &'static str {
     use crate::i18n::tr3;
-    match (n == 1, crate::i18n::get()) {
-        (true, crate::i18n::Lang::En) => "match",
-        (false, crate::i18n::Lang::En) => "matches",
-        _ => tr3("partidas", "matches", "partidas"),
+    if n == 1 {
+        tr3("partida", "match", "partida")
+    } else {
+        tr3("partidas", "matches", "partidas")
     }
 }
 const XP_WIN: u32 = 10;

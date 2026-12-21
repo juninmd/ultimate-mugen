@@ -93,6 +93,15 @@ Cada lado tem 2 ou 3 lutadores. No início de todo round só o primeiro está em
 
 Chaves da engine (`Match`): `team_tag`, `tag_cooldown_max`, `tag_cancel_window`. Evento: `Event::Tag { side, fighter }`.
 
+## Lutas maiores que 1 contra 1
+
+Toda luta com mais de dois lutadores (`Match::crowded`: equipe simultânea e tag, cooperativo, ondas do modo história, Arena do Poder) perde as paradas cinematográficas para o resto do campo continuar lutando:
+
+- `SuperPause` ainda gasta energia, toca o efeito e o som e emite `Event::Super`, mas não congela a luta, não escurece a tela e não dá `unhittable`; `Pause`, `SlowMo`, a câmera lenta de `Cinema`, a câmera lenta do rush cancel e os pedidos de `Zoom` / `Camera` são ignorados.
+- A faixa SUPER ART, o flash de tela, o desfoque radial e o foco de arremesso só aparecem no super de um lutador humano; super da CPU fica só com o efeito local.
+- A câmera sempre enquadra os lutadores controlados por humanos. Cada vaga humana envia `k::PILOT` junto com o input, o motor guarda em `Fighter::piloted` e remove o bit antes do buffer de comandos, então o replay reproduz a mesma câmera.
+- Na Arena do Poder a borda da plataforma conta como borda de tela para `FrontEdgeBodyDist` / `BackEdgeBodyDist`, então estados MUGEN de bater na parede quicam ali em vez de perseguir uma borda que se afasta; um lutador em estado de golpe que passa 120 px da borda sai da arena (ring out), e a câmera nunca abre mais que 1,25 × `zoom_max`.
+
 ## Boneco de treino
 
 No Treino, o menu de pausa (aba Jogo) tem a linha **Comportamento do boneco**. Confirmar alterna o plano, que vale na hora e é mantido ao reiniciar a luta:

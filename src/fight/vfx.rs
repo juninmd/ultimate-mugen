@@ -20,7 +20,7 @@ mod ko;
 mod rush;
 mod shock;
 mod sheet;
-mod speed_lines; mod spark; mod stage_objects; mod story_juice; mod cinema; mod cutin; mod banner_stack; mod round_reset;
+mod speed_lines; mod spark; mod stage_objects; mod story_juice; mod cinema; mod cutin; mod banner_stack; mod round_reset; mod team_focus;
 pub mod quality;
 pub use speed_lines::speed_lines;
 
@@ -173,6 +173,7 @@ pub struct Vfx {
     rng: u32,
     tick: u32,
     pub cinema: cinema::CinemaDirector,
+    pub human: Vec<u32>,
 }
 
 const MAX_FLOATS: usize = 6;
@@ -227,6 +228,7 @@ impl Vfx {
             rng: 0x9e37_79b9,
             tick: 0,
             cinema: cinema::CinemaDirector::default(),
+            human: vec![],
         }
     }
     fn r(&mut self) -> f32 {
@@ -868,7 +870,7 @@ impl Vfx {
 
     /// Camera: zoom factor and focus in game-view coordinates.
     pub fn camera(&self, m: &Match, gain: f32) -> (f32, (f32, f32)) {
-        let mid = {
+        let mid = if let Some(at) = self.crowd_focus(m) { at } else {
             let live: Vec<_> = m.roots().filter(|f| f.alive).collect();
             let all: Vec<_> = if live.is_empty() {
                 m.roots().collect()

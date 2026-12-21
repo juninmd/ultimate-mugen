@@ -4,7 +4,7 @@ use crate::matchs::{Event, Match, PauseState};
 
 pub fn pause(m: &mut Match, i: usize, sc: &Controller) {
     let time = m.num(i, sc, "time", 0.0, 0) as i32;
-    if time <= 0 { return; }
+    if time <= 0 || m.crowded() { return; }
     let move_time = m.num(i, sc, "movetime", 0.0, 0) as i32;
     let end_cmd_buf_time = m.num(i, sc, "endcmdbuftime", 0.0, 0) as i32;
     let pause_bg = m.num(i, sc, "pausebg", 1.0, 0) != 0.0;
@@ -23,11 +23,7 @@ pub fn super_pause(m: &mut Match, i: usize, sc: &Controller) {
     let p2_def_mul = n(m, "p2defmul", 1.5, 0) as f32;
     let end_cmd_buf_time = n(m, "endcmdbuftime", 0.0, 0) as i32;
     let by = m.fighters[i].id;
-    m.pause = Some(PauseState { by, time, move_time, is_super: true, darken, unhittable, p2_def_mul, end_cmd_buf_time, pause_bg: true });
-    if unhittable { m.fighters[i].unhittable = time + move_time.max(0); }
-    if p2_def_mul > 0.0 && p2_def_mul != 1.0 {
-        for t in m.fighters[i].targets.iter().filter_map(|t| m.idx(t.0)).collect::<Vec<_>>() { m.fighters[t].super_defence_mul = p2_def_mul; }
-    }
+    if !m.crowded() { freeze_for_super(m, i, PauseState { by, time, move_time, is_super: true, darken, unhittable, p2_def_mul, end_cmd_buf_time, pause_bg: true }); }
     let power = n(m, "poweradd", 0.0, 0) as f32;
     m.add_power(i, power);
     let (no, own) = sc.raw("anim").map_or((30, false), |a| {
@@ -46,4 +42,12 @@ pub fn super_pause(m: &mut Match, i: usize, sc: &Controller) {
     let (side, fighter) = (f.side, f.root);
     m.events.push(ev);
     m.events.push(Event::Super { side, fighter });
+}
+
+fn freeze_for_super(m: &mut Match, i: usize, p: PauseState) {
+    if p.unhittable { m.fighters[i].unhittable = p.time + p.move_time.max(0); }
+    if p.p2_def_mul > 0.0 && p.p2_def_mul != 1.0 {
+        for t in m.fighters[i].targets.iter().filter_map(|t| m.idx(t.0)).collect::<Vec<_>>() { m.fighters[t].super_defence_mul = p.p2_def_mul; }
+    }
+    m.pause = Some(p);
 }

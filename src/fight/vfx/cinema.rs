@@ -45,7 +45,8 @@ impl CinemaDirector {
     pub fn tick_match(&mut self, m: &Match) {
         let super_on = m.pause.as_ref().is_some_and(|p| p.is_super);
         let zoom_on = m.zoom_request.as_ref().is_some_and(|z| z.scale > 1.08);
-        let throw_on = m
+        let throw_on = !m.crowded()
+            && m
             .fighters
             .iter()
             .any(|f| !f.destroyed && (3800..3950).contains(&f.state_no));

@@ -94,7 +94,7 @@ impl Hud {
             Vec::new()
         };
         let w = BASE_W;
-        if m.lanes.active && m.lanes.show_foe_hud { story_hud::draw_boss_bar(ui, g, r1); } else if let Some(b) = m.boss_index() { boss_bar::draw(ui, g, &m.fighters[b]); }
+        if m.lanes.active && m.lanes.show_foe_hud { story_hud::draw_boss_bar(ui, g, r1); }
         let text = |t: &str, x: f32, y: f32, size: f32, c: Color, al: Align, disp: bool| {
             let font = if disp { &ui.display } else { &ui.body };
             let fs = (size * s).max(9.0) as u16;
@@ -212,9 +212,9 @@ impl Hud {
                 } else {
                     poly::grad_h(&quad(fade_x0, fade_x1), cl, dk);
                 }
-                let ratio = (f.life / f.life_max).max(0.0);
-                self.life.track(side, ratio, gt, f.move_type == 'H' && f.hit_shake > 0);
-                let low = ratio < 0.25;
+                let stack = boss_bar::stack(m, f); let ratio = boss_bar::shown_ratio(f, stack.as_ref());
+                self.life.track(side, (f.life / f.life_max).max(0.0), gt, f.move_type == 'H' && f.hit_shake > 0);
+                let low = ratio < 0.25 && stack.is_none_or(|l| l.count <= 1);
                 let sp = |pts: Vec<Vec2>| -> Vec<Vec2> {
                     pts.into_iter().map(|q| p(q.x, q.y)).collect()
                 };
@@ -229,7 +229,7 @@ impl Hud {
                             Color::new(1.0, 0.1, 0.1, pul),
                         );
                     }
-                    self.life.draw(&p, s, gt, life_bar::Bar { side, x: bx, y: by, w: bw, h: bh, ratio, low });
+                    self.life.draw(&p, s, gt, life_bar::Bar { side, x: bx, y: by, w: bw, h: bh, ratio, low, stack }); boss_bar::draw_count(&outlined, stack.as_ref(), bx + 2.5, by + bh - 0.1);
                     let acx = if side == 0 {
                         px0 + 12.0
                     } else {

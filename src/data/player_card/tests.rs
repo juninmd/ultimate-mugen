@@ -60,3 +60,14 @@ fn broken_saved_text_falls_back_to_empty_record() {
     assert_eq!(card.name, "Ana");
     assert_eq!(card.flag, "BR");
 }
+
+#[test]
+fn a_corrupt_card_is_kept_aside_before_starting_over() {
+    let mut kept = None;
+    let r = Record::parse_or_keep("{\"wins\": 12, \"matches\": ", |bad| kept = Some(bad.to_string()));
+    assert_eq!(r, Record::default());
+    assert_eq!(kept.as_deref(), Some("{\"wins\": 12, \"matches\": "));
+    let mut touched = false;
+    let r = Record::parse_or_keep("{\"wins\": 3, \"matches\": 5}", |_| touched = true);
+    assert_eq!((r.wins, r.matches, touched), (3, 5, false));
+}

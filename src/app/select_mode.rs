@@ -58,10 +58,11 @@ impl App {
         let pages = total_rows.div_ceil(rows).max(1);
         let page = (self.sel_row.div_ceil(rows)).min(pages - 1) + 1;
         let search = format!("{} {page}/{pages} · {}", tr3("pág", "page", "pág"), self.search_label());
+        let slash = self.key_tag("/");
         if FAMILY.contains(&self.mode) {
-            format!("[/] {search} · [M] {}", tr3("modo", "mode", "modo"))
+            format!("{slash}{search} · {}{}", self.key_tag("M"), tr3("modo", "mode", "modo"))
         } else {
-            format!("[/] {search}")
+            format!("{slash}{search}")
         }
     }
 }

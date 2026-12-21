@@ -159,6 +159,7 @@ impl App {
                     slot: 0,
                     cur: 0,
                     waiting: false,
+                    reset_armed: false,
                     msg: String::new(),
                 });
             }

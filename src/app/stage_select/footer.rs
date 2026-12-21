@@ -19,15 +19,18 @@ impl App {
     pub(super) fn stage_footer(&self, view: &[usize], pos: usize) {
         let n = view.len();
         let tr = crate::i18n::tr3;
-        let text = format!(
-            "{} {} · [Tab] {} · [/] {} · [M] {}: {} · PgUp/PgDn · Home/End",
-            tr("Cenário", "Stage", "Escenario"),
-            super::carousel::counter_label(view, pos),
-            tr("filtro", "filter", "filtro"),
-            tr("buscar", "search", "buscar"),
-            tr("música", "music", "música"),
-            super::super::music_pick::label(),
-        );
+        let counter = format!("{} {}", tr("Cenário", "Stage", "Escenario"), super::carousel::counter_label(view, pos));
+        let text = if self.c.touch.enabled {
+            counter
+        } else {
+            format!(
+                "{counter} · [Tab] {} · [/] {} · [M] {}: {} · PgUp/PgDn · Home/End",
+                tr("filtro", "filter", "filtro"),
+                tr("buscar", "search", "buscar"),
+                tr("música", "music", "música"),
+                super::super::music_pick::label(),
+            )
+        };
         self.ui
             .text(&text, 156.0, 700.0, 15.0, hex("#a79fc4"), Align::Left, false);
         let (bx, by, bw, bh) = (VW - 330.0, 680.0, 300.0, 28.0);

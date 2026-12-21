@@ -124,6 +124,7 @@ pub async fn run(app: &mut App, dir: &str) {
         slot: 0,
         cur: 4,
         waiting: false,
+        reset_armed: false,
         msg: String::new(),
     });
     for _ in 0..45 {

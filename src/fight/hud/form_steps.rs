@@ -7,6 +7,8 @@ const SQUARE: f32 = 4.2;
 const GAP: f32 = 1.6;
 const LABEL_W: f32 = 6.5;
 const TEXT_SIZE: f32 = 3.2;
+const PIP_W: f32 = 0.9;
+const PIP_H: f32 = 2.3;
 
 fn bars(cost: f32) -> String {
     let value = cost / 1000.0;
@@ -107,14 +109,19 @@ pub(super) fn draw<P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Color, Al
         } else {
             Color::new(1.0, 1.0, 1.0, if current { 0.9 } else { 0.5 })
         };
+        let mut label_x = x + SQUARE + 0.9;
         let label = if reached {
             "OK".to_string()
         } else {
-            format!("{}B", bars(cost))
+            let (top, bottom) = (row.y + SQUARE - 0.7 - PIP_H, row.y + SQUARE - 0.7);
+            let pip = [(row.p)(label_x, top), (row.p)(label_x + PIP_W, top), (row.p)(label_x + PIP_W, bottom), (row.p)(label_x, bottom)];
+            poly::solid(&pip, label_color);
+            label_x += PIP_W + 0.5;
+            bars(cost)
         };
         (row.text)(
             &label,
-            x + SQUARE + 0.9,
+            label_x,
             row.y + SQUARE - 0.7,
             TEXT_SIZE,
             label_color,

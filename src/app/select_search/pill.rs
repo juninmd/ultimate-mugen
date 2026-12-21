@@ -34,7 +34,8 @@ impl App {
             )
         } else {
             format!(
-                "[/] {}",
+                "{}{}",
+                self.key_tag("/"),
                 tr3(
                     "Buscar nome, autor ou série…",
                     "Search name, author or series…",

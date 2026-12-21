@@ -7,6 +7,7 @@ pub struct KeyEdit {
     pub slot: usize,
     pub cur: usize,
     pub waiting: bool,
+    pub reset_armed: bool,
     pub msg: String,
 }
 
@@ -35,6 +36,10 @@ impl App {
                 }
             }
         } else {
+            if ed.reset_armed && get_last_key_pressed().is_some_and(|k| k != KeyCode::Delete) {
+                ed.reset_armed = false;
+                ed.msg.clear();
+            }
             if self.c.pressed(nav::DOWN) {
                 ed.cur = (ed.cur + 1) % n;
             }
@@ -50,9 +55,7 @@ impl App {
                 while get_last_key_pressed().is_some() {}
             }
             if is_key_pressed(KeyCode::Delete) {
-                self.c.keys.reset_slot(ed.slot);
-                self.c.keys.save();
-                ed.msg = format!("{} {} {}", crate::i18n::tr3("Jogador", "Player", "Jugador"), ed.slot + 1, crate::i18n::tr3("restaurado ao padrão.", "reset to default.", "restaurado por defecto."));
+                ed.msg = super::keyedit_note::reset_press(&mut self.c.keys, ed.slot, &mut ed.reset_armed);
             }
             if self.c.pressed(nav::BACK) {
                 close = true;
@@ -114,12 +117,14 @@ impl App {
                 560.0,
                 54.0,
                 20.0,
-                hex("#6dff9e"),
+                hex(if ed.reset_armed { "#ffcc33" } else { "#6dff9e" }),
                 Align::Left,
                 false,
             );
         }
-        self.ui.text(crate::i18n::tr3("Cima/Baixo: ação · Esq/Dir: jogador · Enter ou clique: trocar tecla · Del: restaurar padrão do jogador · Esc: voltar", "Up/Down: action · Left/Right: player · Enter or click: rebind key · Del: reset player defaults · Esc: back", "Arriba/Abajo: acción · Izq/Der: jugador · Enter o clic: cambiar tecla · Supr: restaurar jugador · Esc: volver"), 40.0, 648.0, 18.0, hex("#a49cc0"), Align::Left, false);
+        let hint = crate::i18n::tr3("Cima/Baixo: ação · Esq/Dir: jogador · Enter ou clique: trocar tecla · Del: restaurar padrão do jogador · Esc: voltar", "Up/Down: action · Left/Right: player · Enter or click: rebind key · Del: reset player defaults · Esc: back", "Arriba/Abajo: acción · Izq/Der: jugador · Enter o clic: cambiar tecla · Supr: restaurar jugador · Esc: volver");
+        let size = self.fit_size(hint, 18.0, 13.0, VW - 186.0);
+        self.ui.text(hint, 156.0, 700.0, size, hex("#a49cc0"), Align::Left, false);
         if !close {
             self.key_edit = Some(ed);
         }

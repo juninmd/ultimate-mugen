@@ -8,9 +8,10 @@ fn root() -> PathBuf {
 }
 
 fn main() {
-    let builtin = env::var_os("CARGO_FEATURE_BUILTIN").is_some();
-    let mut generated = if builtin { embedded() } else { empty() };
-    generated += &art(builtin);
+    let stages = env::var_os("CARGO_FEATURE_STAGES").is_some();
+    let mut generated = if env::var_os("CARGO_FEATURE_FIGHTERS").is_some() { fighters() } else { String::from("pub const BUILTIN: &[(&str, &str)] = &[];\n") };
+    generated += &if stages { stage_data() + &stage_loops() } else { no_stages() };
+    generated += &art(stages);
     fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("content_gen.rs"), generated).unwrap();
 }
 
@@ -45,10 +46,9 @@ fn art(builtin: bool) -> String {
     out
 }
 
-fn empty() -> String {
+fn no_stages() -> String {
     String::from(
-        "pub const BUILTIN: &[(&str, &str)] = &[];\n\
-         pub static STAGE_DATA: &[(&str, &[(&str, &[u8])])] = &[];\n\
+        "pub static STAGE_DATA: &[(&str, &[(&str, &[u8])])] = &[];\n\
          pub const STAGE_LOOP_IDS: &[&str] = &[];\n\
          #[cfg(target_arch = \"wasm32\")]\n\
          pub const STAGE_LOOP_MIDPOINT_IDS: &[&str] = &[];\n\
@@ -57,7 +57,7 @@ fn empty() -> String {
     )
 }
 
-fn embedded() -> String {
+fn fighters() -> String {
     let dir = root().join("assets/chars");
     println!("cargo:rerun-if-changed={}", dir.display());
     let mut ids: Vec<String> = fs::read_to_string(dir.join("index.json"))
@@ -75,7 +75,8 @@ fn embedded() -> String {
         })
         .unwrap_or_default();
     let mut rest: Vec<String> = fs::read_dir(&dir)
-        .unwrap()
+        .into_iter()
+        .flatten()
         .filter_map(|e| e.ok())
         .map(|e| e.file_name().to_string_lossy().to_string())
         .filter(|n| n.ends_with(".json") && n != "index.json")
@@ -85,6 +86,10 @@ fn embedded() -> String {
     rest.sort();
     ids.retain(|id| dir.join(format!("{id}.json")).exists());
     ids.extend(rest);
+    if ids.is_empty() {
+        println!("cargo:warning=no UME fighters in assets/chars: building a M.U.G.E.N only engine (run node scripts/fetch-fighters.mjs to add them)");
+        return String::from("pub const BUILTIN: &[(&str, &str)] = &[];\n");
+    }
     let mut out = String::from("pub const BUILTIN: &[(&str, &str)] = &[\n");
     for id in &ids {
         let p = dir.join(format!("{id}.json"));
@@ -105,8 +110,6 @@ fn embedded() -> String {
         }
     }
     out += "];\n";
-    out += &stage_data();
-    out += &stage_loops();
     out
 }
 

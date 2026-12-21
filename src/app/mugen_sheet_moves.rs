@@ -37,7 +37,7 @@ impl App {
             let on = row == ui.move_cur;
             let fill = if on { Color::new(0.13, 0.91, 1.0, 0.2) } else { Color::new(0.06, 0.04, 0.12, 0.7) };
             self.ui.rect(LIST_X, y, LIST_W, ROW_H - 3.0, fill);
-            let name = super::mugen_catalog::short(&mv.name, 26);
+            let name = super::mugen_catalog::short(crate::i18n::fighter_lines::shown(&mv.name), 26);
             self.ui.text(&name, LIST_X + 10.0, y + 17.0, 16.0, WHITE, Align::Left, true);
             let input = super::mugen_catalog::short(&mv.input, 34);
             self.ui.text(&input, LIST_X + 300.0, y + 17.0, 15.0, hex("#9fe8a8"), Align::Left, false);

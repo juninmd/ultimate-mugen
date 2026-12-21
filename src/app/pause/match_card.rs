@@ -28,10 +28,15 @@ impl App {
         let fit = |text: String| super::labels::truncate_to(&text, max_w, &|t| ui.measure(t, 24.0 * f, true));
         ui.text(&fit(name_of(0)), card.x + 24.0, mid + 8.0 * f, 24.0 * f, fade(hex(INK), a), Align::Left, true);
         ui.text(&fit(name_of(1)), card.right() - 24.0, mid + 8.0 * f, 24.0 * f, fade(hex(INK), a), Align::Right, true);
+        if m.training {
+            let label = crate::i18n::tr3("TREINO", "TRAINING", "ENTRENAMIENTO");
+            ui.text(label, cx, mid + 6.0 * f, 18.0 * f, fade(hex(CYAN), a), Align::Center, true);
+            return;
+        }
         let round = format!("{} {}", crate::i18n::tr("ROUND", "ROUND"), m.round_no.max(1));
         ui.text(&round, cx, mid - 12.0 * f, 18.0 * f, fade(hex(CYAN), a), Align::Center, true);
         let to_win = m.rounds_to_win.max(1);
-        let sub = format!("{} {}", crate::i18n::tr("Vence quem fizer", "First to"), to_win);
+        let sub = format!("{} {}", crate::i18n::tr3("Vence quem fizer", "First to", "Gana quien llegue a"), to_win);
         ui.text(&sub, cx, mid + 22.0 * f, 14.0 * f, fade(hex(MUTED), a), Align::Center, false);
         let pip = 14.0 * f;
         for side in 0..2usize {

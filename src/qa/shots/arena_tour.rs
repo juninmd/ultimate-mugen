@@ -17,7 +17,7 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
 
     let squad: Vec<usize> = ["kaito", "lian", "suzume"].iter().map(|id| find(app, id)).collect();
     let slots = env_n("UME_ARENA_SLOTS", arena_setup::active_cap());
-    let pool_n = env_n("UME_ARENA_POOL", arena_setup::pool_cap());
+    let pool_n = env_n("UME_ARENA_POOL", arena_setup::pool_cap(squad.len()));
     let pool: Vec<usize> = (0..app.reg.chars.len())
         .filter(|i| !app.reg.chars[*i].mugen && !app.reg.chars[*i].boss && !squad.contains(i))
         .take(pool_n)

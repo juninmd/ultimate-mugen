@@ -22,6 +22,7 @@ async function until(session, what, test, ms = 60000) {
     await until(session, 'menu', s => s.screen === 'menu');
     await session.tap('ArrowUp');
     await session.tap('ArrowUp');
+    await session.tap('ArrowUp');
     await until(session, 'sheets slot', s => s.menu_cur === SHEETS);
     await wait(600);
     await session.shot('menu');

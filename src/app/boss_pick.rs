@@ -9,6 +9,7 @@ use ume_engine::matchs::{BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_SPEED_FACTOR
 
 pub(crate) const BOSS_SQUADS: [usize; 6] = [1, 3, 5, 10, 15, 20];
 pub(crate) const BOSS_PICKS: usize = 4;
+const BOSS_DISTINCT: usize = 8;
 
 #[derive(Clone, Copy, Debug)]
 pub struct BossCfg {
@@ -127,7 +128,7 @@ impl App {
                 .into_iter()
                 .filter(|&i| i != boss && !squad.contains(&i) && !self.reg.chars[i].boss)
                 .collect();
-            let cap = distinct_budget().saturating_sub(squad.len() + 1).max(1);
+            let cap = distinct_budget().min(BOSS_DISTINCT).saturating_sub(squad.len() + 1).max(1);
             let mut seed = (get_time() * 1000.0) as u32 | 1;
             let roll = move || {
                 seed ^= seed << 13;

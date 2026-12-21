@@ -5,6 +5,8 @@ use std::time::Instant;
 
 pub(crate) async fn run(app: &mut App, dir: &str) {
     let _ = std::fs::create_dir_all(dir);
+    app.screen = Screen::Menu { cur: 15 };
+    screen(app, dir, "boss-menu", 40).await;
     app.mode = Mode::Boss;
     app.boss.squad = std::env::var("UME_BOSS_SQUAD").ok().and_then(|v| v.parse().ok()).unwrap_or(20);
     app.boss.daily = true;
@@ -48,6 +50,8 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         draw += dr;
         worst = worst.max(st + dr);
     }
+    let atlas = stats();
+    println!("boss: atlas rgba {:.0}% index {:.0}% · resets {} · up {:.0} KB/frame", atlas.rgba_fill * 100.0, atlas.index_fill * 100.0, atlas.rgba_resets, atlas.upload_kb);
     let s = app.session.as_ref().unwrap();
     let b = s.m.boss_index().map(|i| &s.m.fighters[i]);
     println!(

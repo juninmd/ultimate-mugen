@@ -6,7 +6,7 @@ const TAU: f32 = std::f32::consts::TAU;
 
 impl Vfx {
     pub(super) fn on_super(&mut self, fighter: u32, m: &Match) {
-        self.super_t = 1.0;
+        let spotlight = self.owns_the_spotlight(m, fighter);
         self.super_owner = fighter;
         if let Some(f) = m.fighters.iter().find(|f| f.id == fighter) {
             let (x, y, _) = Self::chest_of(f);
@@ -35,10 +35,14 @@ impl Vfx {
                 self.cracks(f.pos.x, feet, -1.0, 54.0);
             }
             self.sfx.push("super");
-            self.cinema.trigger_cutin(fighter, f.side, gold, 0.92);
+            if spotlight { self.cinema.trigger_cutin(fighter, f.side, gold, 0.92); }
             let nm = f.def.display_name.to_uppercase();
             self.tag(x, y - 46.0, &format!("SUPER · {nm}"), gold);
         }
+        if !spotlight {
+            return;
+        }
+        self.super_t = 1.0;
         self.flash_add(0.25);
         self.chroma = self.chroma.max(0.55);
         self.radial = 0.5;

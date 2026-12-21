@@ -102,6 +102,15 @@ Each side lists 2 or 3 fighters. Only the first one is in play at the start of e
 
 Engine switches (`Match`): `team_tag`, `tag_cooldown_max`, `tag_cancel_window`. Events: `Event::Tag { side, fighter }`.
 
+## Fights bigger than 1 vs 1
+
+Any match with more than two fighters on the card (`Match::crowded`: simultaneous and tag teams, co-op, story waves, Power Arena) drops the cinematic stops so the rest of the field keeps fighting:
+
+- `SuperPause` still spends power, plays its spark and sound and raises `Event::Super`, but it does not freeze the match, darken the screen or grant `unhittable`; `Pause`, `SlowMo`, the slow part of `Cinema`, the rush-cancel slow motion and `Zoom` / `Camera` requests are ignored.
+- The SUPER ART cut-in, screen flash, radial blur and throw focus only play for supers of a human-controlled fighter; CPU supers keep their local spark.
+- The camera always keeps the human-controlled fighters framed. Each human slot sends `k::PILOT` with its input, the engine stores it in `Fighter::piloted` and strips it before the command buffer, so replays reproduce the same camera.
+- In the Power Arena the platform rim counts as the screen edge for `FrontEdgeBodyDist` / `BackEdgeBodyDist`, so MUGEN wall-splat states bounce there instead of chasing a receding screen edge; a fighter in a hit state that slides more than 120 px past the rim rings out, and the camera never zooms past 1.25 × `zoom_max`.
+
 ## Training dummy
 
 In Training the pause menu (Game tab) has a **Dummy behaviour** row. Confirming it cycles the plan, which applies at once and is kept across restarts of the fight:

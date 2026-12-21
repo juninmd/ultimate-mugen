@@ -14,7 +14,7 @@ pub fn zoom(m: &mut Match, i: usize, sc: &Controller) {
         time: m.num(i, sc, "time", 1.0, 0) as i32,
         bound: m.num(i, sc, "bound", 1.0, 0) != 0.0,
     };
-    if request.scale > 0.0 { m.request_zoom(request); }
+    if request.scale > 0.0 && !m.crowded() { m.request_zoom(request); }
 }
 
 pub fn camera(m: &mut Match, i: usize, sc: &Controller) {
@@ -29,7 +29,7 @@ pub fn camera(m: &mut Match, i: usize, sc: &Controller) {
         time: m.num(i, sc, "time", 1.0, 0) as i32,
         bound: m.num(i, sc, "bound", 1.0, 0) != 0.0,
     };
-    if request.scale > 0.0 { m.request_zoom(request); }
+    if request.scale > 0.0 && !m.crowded() { m.request_zoom(request); }
 }
 
 pub fn ground_level_offset(m: &mut Match, i: usize, sc: &Controller) {
@@ -46,13 +46,13 @@ pub fn unsupported_depth(m: &mut Match, sc: &Controller) {
 pub fn slowmo(m: &mut Match, i: usize, sc: &Controller) {
     let ticks = m.num(i, sc, "time", 0.0, 0).max(0.0) as i32;
     if ticks > 0 {
-        m.slow_mo = m.slow_mo.max(ticks);
+        m.add_slow_mo(ticks);
     }
 }
 
 pub fn cinema(m: &mut Match, i: usize, sc: &Controller) {
     let bars = m.num(i, sc, "bars", 1.0, 0).clamp(0.0, 1.0) as f32;
-    let slow = m.num(i, sc, "slow", 0.0, 0).max(0.0) as i32;
+    let slow = if m.crowded() { 0 } else { m.num(i, sc, "slow", 0.0, 0).max(0.0) as i32 };
     let invert = m.num(i, sc, "invert", 0.0, 0) != 0.0;
     let lines = m.num(i, sc, "lines", 0.0, 0).clamp(0.0, 1.0) as f32;
     let flash = [
@@ -61,7 +61,7 @@ pub fn cinema(m: &mut Match, i: usize, sc: &Controller) {
         m.num(i, sc, "flash", 0.0, 2).clamp(0.0, 255.0) as u8,
     ];
     if slow > 0 {
-        m.slow_mo = m.slow_mo.max(slow);
+        m.add_slow_mo(slow);
     }
     let fighter = m.fighters[i].root;
     m.events.push(crate::matchs::Event::Cinema { fighter, bars, slow, invert, lines, flash });

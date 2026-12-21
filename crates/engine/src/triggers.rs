@@ -19,7 +19,7 @@ impl<'a> Ctx<'a> {
     }
     fn screen_edge(&self, right: bool) -> f32 {
         let m = self.m;
-        if right { m.camera.x + m.view_w / 2.0 } else { m.camera.x - m.view_w / 2.0 }
+        m.mugen_screen_edge(right)
     }
     fn edge_dist(&self, front: bool) -> f32 {
         let f = self.f();

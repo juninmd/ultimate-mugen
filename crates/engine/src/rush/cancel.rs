@@ -125,7 +125,7 @@ impl Match {
             rival.hit_over_time += VICTIM_STUN_BONUS;
             rival.ghv.hittime += VICTIM_STUN_BONUS;
         }
-        self.slow_mo = self.slow_mo.max(SLOW_MOTION_TICKS);
+        self.add_slow_mo(SLOW_MOTION_TICKS);
         self.events.push(Event::Rush {
             fighter: id,
             side,

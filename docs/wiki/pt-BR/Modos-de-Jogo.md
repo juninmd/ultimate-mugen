@@ -7,7 +7,7 @@ O menu principal oferece lutas individuais (Arcade, Versus CPU, 2 Jogadores, Tre
 | Modo | Lutadores em campo | O round acaba quando |
 |---|---|---|
 | Equipe · Sequência | 1 por lado, o próximo entra após um KO; o vencedor mantém a vida | um lado fica sem lutadores |
-| Equipe · Paralelo | a equipe inteira ao mesmo tempo (2 a 7), cada lutador nasce em um ponto aleatório do cenário (com semente, então replays batem); `Tab` passa o controle ao próximo | todos os membros de um lado caem |
+| Equipe · Paralelo | a equipe inteira ao mesmo tempo (2 a 7), cada time começa no seu lado da tela, líder na frente e o resto em pontos aleatórios atrás dele (com semente, então replays batem); `Tab` passa o controle ao próximo | todos os membros de um lado caem |
 | Equipe · Tag | 1 ativo + os demais em espera (2 ou 3 por lado) | todos os membros de um lado caem |
 
 ## Arcade / Modo História

@@ -5,10 +5,13 @@ use crate::fighter::GetHitVars;
 pub const SWARM_MAX_TOTAL: u32 = 100;
 const RESPAWN_DELAY: u32 = 90;
 const SPAWN_GRACE: i32 = 40;
-const SAFE_DISTANCE: f32 = 220.0;
+const SPAWN_NEAR: f32 = 600.0;
+const SPAWN_FAR: f32 = 1500.0;
+const SPAWN_TRIES: usize = 8;
 const TEAM_SPACING: f32 = 44.0;
 const FIGHTERS_PER_TILE: f32 = 6.0;
 const MAX_TILES: u32 = 7;
+pub const ARENA_MAP_SCALE: u32 = 5;
 const ROUND_TICKS: i32 = 20 * 60 * 60;
 
 #[derive(Clone, Debug)]
@@ -17,6 +20,7 @@ pub struct Swarm {
     pub spawned: u32,
     pub kills: u32,
     slots: Vec<Slot>,
+    pub(super) duels: super::duel::Duels,
 }
 
 #[derive(Clone, Debug)]
@@ -34,7 +38,7 @@ impl Swarm {
 
 pub fn arena_tiles(fighters: usize) -> u32 {
     let wanted = (fighters as f32 / FIGHTERS_PER_TILE).ceil().max(1.0) as u32;
-    (wanted | 1).min(MAX_TILES)
+    (wanted | 1).min(MAX_TILES) * ARENA_MAP_SCALE
 }
 
 impl Match {
@@ -56,8 +60,9 @@ impl Match {
             spawned: foes.len() as u32,
             kills: 0,
             slots: foes.iter().map(|&fighter| Slot { fighter, counted: false, cooldown: 0 }).collect(),
+            duels: Default::default(),
         });
-        let crowd = tiles > 1 || foes.len() > 1 || players.len() > 1;
+        let crowd = foes.len() > 1 || players.len() > 1;
         for (k, &i) in players.iter().enumerate() {
             let step = (k as f32 / 2.0).ceil() * TEAM_SPACING;
             let x = if k % 2 == 0 { -step } else { step };
@@ -66,13 +71,14 @@ impl Match {
         }
         if crowd {
             for &i in &foes {
-                let (x, y) = self.spawn_point();
+                let (x, y) = self.spawn_point(i);
                 self.place_foe(i, x, y);
             }
         } else if let Some(&i) = foes.first() {
             self.fighters[i].pos.x = ARENA_P2_SPAWN_X;
             self.fighters[i].facing = -1.0;
         }
+        self.refresh_duels();
         self.update_camera();
     }
 
@@ -93,6 +99,7 @@ impl Match {
     }
 
     pub(super) fn swarm_step(&mut self) {
+        self.refresh_duels();
         if self.swarm.is_none() || self.round_state < 2 {
             return;
         }
@@ -120,18 +127,25 @@ impl Match {
             }
         }
         for i in respawn {
-            let (x, y) = self.spawn_point();
+            let (x, y) = self.spawn_point(i);
             self.place_foe(i, x, y);
         }
     }
 
-    fn spawn_point(&mut self) -> (f32, f32) {
+    fn spawn_point(&mut self, spawning: usize) -> (f32, f32) {
         let half = self.arena_half - 70.0;
-        let mut x = 0.0;
-        for _ in 0..8 {
-            x = (self.random() * 2.0 - 1.0) * half;
-            if self.roots().filter(|f| f.side == 0 && f.alive).all(|f| (f.pos.x - x).abs() >= SAFE_DISTANCE) {
-                break;
+        let (lo, hi) = self.swarm_focus().unwrap_or((0.0, 0.0));
+        let (mut x, mut widest) = (0.0, f32::MIN);
+        for _ in 0..SPAWN_TRIES {
+            let reach = SPAWN_NEAR + self.random() * (SPAWN_FAR - SPAWN_NEAR);
+            let candidate = (if self.random() < 0.5 { lo - reach } else { hi + reach }).clamp(-half, half);
+            let gap = self
+                .roots()
+                .filter(|f| f.alive && !f.destroyed && f.id != self.fighters[spawning].id)
+                .map(|f| (f.pos.x - candidate).abs())
+                .fold(f32::MAX, f32::min);
+            if gap > widest {
+                (x, widest) = (candidate, gap);
             }
         }
         let local = tile_local(x);

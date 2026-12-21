@@ -2,6 +2,7 @@ use crate::input::{k, InputSource};
 use crate::matchs::Match;
 
 mod arena;
+mod arena_wait;
 mod charge;
 mod guard_budget;
 mod reading;
@@ -114,7 +115,7 @@ impl Ai {
                 }
             }
         }
-        if let Some(bits) = self.arena_opening(m, me) {
+        if let Some(bits) = self.arena_wait(m, me).or_else(|| self.arena_opening(m, me)) {
             return bits;
         }
         if let Some(b) = self.queue.pop_front() {
@@ -123,7 +124,7 @@ impl Ai {
         if m.round_state != 2 {
             return 0;
         }
-        let Some(ei) = m.enemy(me, 0) else { return 0 };
+        let Some(ei) = m.duel_partner(me).or_else(|| m.enemy(me, 0)) else { return 0 };
         let e = &m.fighters[ei];
         let foe_wins = m.wins[e.side.min(1)];
         let max_form = f.base_def.forms.len().max(1) as u8;

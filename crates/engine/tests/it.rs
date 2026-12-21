@@ -145,6 +145,7 @@ mod stress;
 mod stress_resilience;
 mod suzume_abilities;
 mod swarm;
+mod arena_duel;
 mod tag_team;
 mod team_mode_trigger;
 mod team_noko;

@@ -91,7 +91,7 @@ fn scripted_qa_climb_rings_out_against_the_loading_cpu() {
     let (mut battle, mut cpu, roots) = arena(QA_CPU_LEVEL, DEFAULT_CPU_SEED);
     let mut phase = 0u8;
     let mut up = 0i32;
-    for _ in 0..20 * 60 {
+    for _ in 0..60 * 60 {
         let foe = cpu.poll(&battle, roots[1]);
         let bits = match phase {
             0 | 5 | 6 => k::L,
@@ -133,7 +133,7 @@ fn scripted_qa_climb_rings_out_against_the_loading_cpu() {
             {
                 phase = 5
             }
-            5 if p.pos.x < -510.0 && battle.round_state == 2 => phase = 6,
+            5 if p.pos.x < -battle.arena_half + 44.0 && battle.round_state == 2 => phase = 6,
             6 if p.state_no == ENGINE_STATE_ARENA_EXIT || battle.winner_side == 1 => phase = 7,
             _ => {}
         }

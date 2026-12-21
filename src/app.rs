@@ -538,7 +538,7 @@ impl App {
             Screen::Tower { .. } => self.tower_screen(dt),
             Screen::Tournament { .. } => self.tournament_screen(dt),
             Screen::ArenaSetup { .. } => self.arena_setup_screen(),
-            Screen::SurvivalOver { .. } => self.survival_over_screen(),
+            Screen::SurvivalOver { .. } => self.survival_over_screen().await,
             Screen::Replays { .. } => self.replays_screen(),
             Screen::PlayerCard { .. } => self.player_card_screen(),
             Screen::Cutscene { .. } => self.cutscene(),

@@ -39,6 +39,10 @@ impl Survival {
         self.life = (self.life + percent as f32 / 100.0).clamp(0.0, 1.0);
     }
 
+    pub fn fights_won(&self) -> usize {
+        self.round.saturating_sub(1)
+    }
+
     /// Advance to the next opponent after a win.
     pub fn advance(&mut self, fight_score: i64, recovery: u32) {
         self.score += self.payout(fight_score);
@@ -56,13 +60,13 @@ impl App {
     }
 
     /// Pick an opponent other than `me`: playable, loaded and not the hidden boss.
-    pub(crate) fn survival_opponent(&self, me: usize, avoid: Option<usize>) -> usize {
+    pub(crate) fn survival_opponent(&self, me: usize, avoid: &[usize]) -> usize {
         let pool: Vec<usize> = (0..self.reg.chars.len())
             .filter(|&i| {
                 i != me
                     && !self.reg.chars[i].broken.get()
                     && !self.reg.chars[i].boss
-                    && Some(i) != avoid
+                    && !avoid.contains(&i)
             })
             .collect();
         if pool.is_empty() {
@@ -80,7 +84,7 @@ impl App {
     pub(crate) fn survival_begin(&mut self, me: usize, mate: Option<usize>) {
         self.survival = Some(Survival::default());
         self.sel.0 = me;
-        self.sel.1 = self.survival_opponent(me, mate);
+        self.sel.1 = self.survival_opponent(me, mate.as_slice());
         self.arcade = None;
         self.team = mate.map(|m| Team::new(vec![me, m], vec![self.sel.1], true));
         self.team_pal = if mate.is_some() {
@@ -116,8 +120,8 @@ impl App {
         };
         s.advance(gained, recovery);
         let round = s.round;
-        let me = self.sel.0;
-        self.sel.1 = self.survival_opponent(me, Some(self.sel.1));
+        let avoid = [self.survival_mates(), vec![self.sel.1]].concat();
+        self.sel.1 = self.survival_opponent(self.sel.0, &avoid);
         if let Some(t) = self.team.as_mut() {
             t.members[1] = vec![self.sel.1];
         }
@@ -134,16 +138,24 @@ impl App {
             return;
         };
         s.score += gained.max(0);
-        let (score, rounds) = (s.score, s.round);
-        if score as u64 > self.settings.survival_best {
-            self.settings.survival_best = score as u64;
+        if s.score as u64 > self.settings.survival_best {
+            self.settings.survival_best = s.score as u64;
             self.settings.save();
         }
-        self.session = None;
-        self.screen = Screen::SurvivalOver { score, rounds, cur: 0 };
+        self.survival_over(0);
     }
 
-    pub(crate) fn survival_over_screen(&mut self) {
+    pub(crate) fn survival_over(&mut self, cur: usize) {
+        let Some(s) = self.survival else { return };
+        self.session = None;
+        self.screen = Screen::SurvivalOver { score: s.score, rounds: s.fights_won(), cur };
+    }
+
+    fn survival_mates(&self) -> Vec<usize> {
+        self.team.as_ref().map(|t| t.members[0].clone()).unwrap_or_default()
+    }
+
+    pub(crate) async fn survival_over_screen(&mut self) {
         let Screen::SurvivalOver { score, rounds, cur: start } = self.screen else {
             return;
         };
@@ -238,14 +250,14 @@ impl App {
                 x if x == crate::i18n::t("survival.retry") => {
                     self.replaying = None;
                     self.survival = Some(Survival::default());
-                    self.sel.1 = self.survival_opponent(self.sel.0, None);
+                    self.sel.1 = self.survival_opponent(self.sel.0, &self.survival_mates());
                     if let Some(t) = self.team.as_mut() {
                         t.members[1] = vec![self.sel.1];
                     }
                     self.screen = Screen::Vs { t: 0.0, step: 0 };
                 }
                 x if x == crate::i18n::t("survival.watch") => {
-                    self.screen = Screen::Results { winner: 1, cur: 0 };
+                    self.start_replay().await;
                 }
                 x if x == crate::i18n::t("results.characters") => {
                     self.replaying = None;
@@ -317,45 +329,4 @@ impl App {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::Survival;
-
-    #[test]
-    fn difficulty_climbs_every_two_rounds() {
-        let mut s = Survival::default();
-        let start = s.ai_level(4);
-        s.round = 3;
-        assert!(s.ai_level(4) > start);
-        s.round = 40;
-        assert_eq!(s.ai_level(8), 8, "the AI level is capped at 8");
-    }
-
-    #[test]
-    fn score_banks_the_fight_and_the_round_bonus() {
-        let mut s = Survival::default();
-        s.advance(250, 35);
-        assert_eq!(s.score, 1_250, "fight score plus the round-1 clear bonus");
-        assert_eq!(s.round, 2);
-        s.advance(1_000, 35);
-        assert_eq!(s.score, 1_250 + 2_000 + 1_000);
-    }
-
-    #[test]
-    fn recovery_is_partial_and_clamped() {
-        let mut s = Survival::default();
-        s.life = 0.2;
-        s.recover(35);
-        assert!((s.life - 0.55).abs() < 1e-6);
-        s.recover(100);
-        assert_eq!(s.life, 1.0, "life never goes above the bar");
-        s.life = 0.0;
-        s.recover(0);
-        assert_eq!(s.life, 0.0, "0% recovery keeps the bar where it was");
-    }
-
-    #[test]
-    fn a_negative_fight_score_never_subtracts() {
-        let s = Survival::default();
-        assert!(s.payout(-500) >= 0);
-    }
-}
+mod tests;

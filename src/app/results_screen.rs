@@ -9,6 +9,10 @@ impl App {
         if let Some(s) = self.session.as_mut() {
             s.draw(&mut self.g, &self.ui);
         }
+        if self.mode == Mode::Survival && self.replaying.take().is_some() {
+            self.survival_over(1);
+            return;
+        }
         // survival: win advances to the next opponent, loss ends the run
         if matches!(self.mode, Mode::Survival | Mode::Story | Mode::Tower | Mode::Tournament) && self.replaying.is_none() {
             if winner == 0 {

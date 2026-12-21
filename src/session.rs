@@ -286,7 +286,7 @@ impl Session {
             let Some(target) = roots.iter().position(|&r| r == fi) else {
                 continue;
             };
-            bits[target] = b;
+            bits[target] = if matches!(self.pilots[slot], Pilot::Human(_)) { b | k::PILOT } else { b };
             if matches!(self.pilots[slot], Pilot::Human(0)) {
                 self.learner.observe(b, self.m.fighters[fi].facing); human_bits = Some(dummy_tape::record(b, self.m.fighters[fi].facing));
             }
@@ -305,6 +305,7 @@ impl Session {
         self.rec.push(bits.clone());
         self.vfx.pre_tick(&self.m);
         self.m.tick(&bits);
+        self.vfx.human = self.human_ids();
         self.vfx.tick(&self.m); self.vfx.stage_objects(&mut self.m);
         crate::match_stats::observe(&self.m);
         self.drain_events(c, audio);

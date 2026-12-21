@@ -1,7 +1,7 @@
-use std::cell::{Cell, RefCell};
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
-use std::sync::{Arc, Mutex};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex, RwLock, RwLockReadGuard};
 
 const MAGIC: &[u8; 4] = b"UMEP";
 const VERSION: u8 = 2;
@@ -16,7 +16,7 @@ pub struct SpritePack {
 }
 
 impl SpritePack {
-    pub(super) fn file(&self, name: &str) -> Option<Arc<Vec<u8>>> { self.files.get(name).cloned() }
+    pub(super) fn file(&self, name: &str) -> Option<Arc<Vec<u8>>> { self.files.get(name).or_else(|| self.files.get(&name.to_ascii_lowercase())).cloned() }
 
     pub fn parse(bytes: &[u8]) -> Result<Self, String> {
         if bytes.len() > MAX_PACK_BYTES { return Err(format!("sprite pack: {} MiB exceeds the {} MiB limit", bytes.len() >> 20, MAX_PACK_BYTES >> 20)); }
@@ -65,9 +65,15 @@ pub(super) fn trace_reads(work: impl FnOnce()) -> Vec<String> {
     TRACE.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).take().unwrap_or_default().into_iter().collect()
 }
 
-thread_local! {
-    static PACKS: RefCell<Vec<(String, Arc<SpritePack>)>> = RefCell::new(Vec::new());
-    static REVISION: Cell<u64> = const { Cell::new(0) };
+static PACKS: RwLock<Vec<(String, Arc<SpritePack>)>> = RwLock::new(Vec::new());
+static REVISION: AtomicU64 = AtomicU64::new(1);
+
+fn packs() -> RwLockReadGuard<'static, Vec<(String, Arc<SpritePack>)>> {
+    PACKS.read().unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+fn find(character: &str) -> Option<Arc<SpritePack>> {
+    packs().iter().find(|(name, _)| name == character).map(|(_, pack)| pack.clone())
 }
 
 pub fn insert(character: &str, bytes: &[u8]) -> Result<(), String> {
@@ -80,38 +86,32 @@ pub fn insert_menu(character: &str, bytes: &[u8]) -> Result<(), String> {
 }
 
 pub fn complete(character: &str) -> bool {
-    PACKS.with(|packs| packs.borrow().iter().any(|(name, pack)| name == character && !pack.partial))
+    packs().iter().any(|(name, pack)| name == character && !pack.partial)
 }
 
 fn store(character: &str, bytes: &[u8], partial: bool) -> Result<(), String> {
     let mut pack = SpritePack::parse(bytes)?;
     pack.partial = partial;
     if pack.character != character { return Err(format!("sprite pack: {} sent for {character}", pack.character)); }
-    pack.revision = REVISION.with(|revision| {
-        let next = revision.get().wrapping_add(1).max(1);
-        revision.set(next);
-        next
-    });
+    pack.revision = REVISION.fetch_add(1, Ordering::Relaxed);
     let pack = Arc::new(pack);
-    PACKS.with(|packs| {
-        let mut packs = packs.borrow_mut();
-        packs.retain(|(name, _)| name != character);
-        if packs.len() >= MAX_PACKS { packs.remove(0); }
-        packs.push((character.to_string(), pack));
-    });
+    let mut packs = PACKS.write().unwrap_or_else(|poisoned| poisoned.into_inner());
+    packs.retain(|(name, _)| name != character);
+    if packs.len() >= MAX_PACKS { packs.remove(0); }
+    packs.push((character.to_string(), pack));
     Ok(())
 }
 
 pub fn contains(character: &str) -> bool {
-    PACKS.with(|packs| packs.borrow().iter().any(|(name, _)| name == character))
+    packs().iter().any(|(name, _)| name == character)
 }
 
 pub fn revision(character: &str) -> u64 {
-    PACKS.with(|packs| packs.borrow().iter().find(|(name, _)| name == character).map_or(0, |(_, pack)| pack.revision))
+    find(character).map_or(0, |pack| pack.revision)
 }
 
 pub fn read(character: &str, name: &str) -> Option<Arc<Vec<u8>>> {
-    PACKS.with(|packs| packs.borrow().iter().find(|(id, _)| id == character).and_then(|(_, pack)| pack.files.get(name).cloned()))
+    find(character)?.file(name)
 }
 
 #[cfg(test)]

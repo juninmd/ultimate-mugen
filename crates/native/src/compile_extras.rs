@@ -106,11 +106,6 @@ pub(super) fn awakening_palette(nc: &NativeChar, palette: Option<&Value>) -> Opt
 
 pub(super) fn insert_voices(d: &mut CharDef, nc: &NativeChar) {
     for (key, wav) in crate::mugen_parity::pack_sounds(nc) { d.sounds.insert(key, wav); }
-    if nc.id != "kaito" { return; }
-    d.sounds.insert((1000, 0), include_bytes!("../../../assets/chars/voices/kaito/dragon.wav").to_vec());
-    d.sounds.insert((1000, 1), include_bytes!("../../../assets/chars/voices/kaito/rush.wav").to_vec());
-    d.sounds.insert((1000, 2), include_bytes!("../../../assets/chars/voices/kaito/gale.wav").to_vec());
-    d.sounds.insert((1000, 3), include_bytes!("../../../assets/chars/voices/kaito/awake.wav").to_vec());
 }
 
 pub fn anim_numbers(nc: &NativeChar) -> std::collections::HashMap<String, i32> {

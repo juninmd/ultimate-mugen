@@ -8,7 +8,7 @@ use ume_engine::fighter::Fighter;
 use ume_engine::flags::{asf, gsf};
 use ume_engine::matchs::{Match, BASE_H, BASE_W};
 
-mod elements; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod art; mod badge_art; mod combo_tier; mod danger; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod taunts; mod timer_ring; mod training_panel; pub mod debug_panel; mod debug_tabs; mod debug_bars; use palette::{poly_pt, side_color, side_tint};
+mod elements; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod art; mod badge_art; mod combo_tier; mod danger; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod taunts; mod timer_ring; mod training_panel; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use palette::side_tint; use palette::{poly_pt, side_color};
 
 pub struct Hud {
     pub replay: bool,
@@ -925,7 +925,7 @@ impl Hud {
                 true,
             );
         }
-        debug_panel::draw(&p, &text, s, w, m); if m.training {
+        if !self.paused { debug_panel::draw(&p, &text, s, w, m); } if m.training {
             text(
                 crate::i18n::tr3("TREINO", "TRAINING", "ENTRENAMIENTO"),
                 w / 2.0,

@@ -38,6 +38,7 @@ mod update;
 mod web_sprites;
 #[cfg(not(target_arch = "wasm32"))]
 mod scan_report;
+mod cli_help;
 #[cfg(test)]
 mod vfx_camera_tests;
 mod toolkit; use toolkit::{glow, holo, menu_art, poly, spring, title_crt, ui, ui_adapted, ui_adapted_panels, ui_back, ui_progress, ui_tokens};
@@ -51,6 +52,7 @@ fn conf() -> WindowConf {
     // window size: saved setting, overridable with `--res 3840x2160`, `--4k`, `--fullscreen`
     let args: Vec<String> = std::env::args().collect();
     // headless probes (no window): used by the release pipeline to verify the stamped version and the published manifest
+    if cli_help::requested(&args) { print!("{}", cli_help::USAGE); std::process::exit(0); }
     if args.iter().any(|a| a == "--version") {
         println!("ultimate-mugen {}", update::VERSION);
         std::process::exit(0);

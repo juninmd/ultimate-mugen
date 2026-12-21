@@ -36,6 +36,13 @@ async function until(session, what, test, ms = 60000) {
     for (let i = 0; i < 3; i++) await session.tap('ArrowDown');
     await wait(1500);
     await session.shot('move-preview');
+    for (let i = 0; i < 3; i++) {
+      const before = (await session.state()).roster.sheet_frames;
+      await session.tap('ArrowDown');
+      await wait(1500);
+      const drawn = (await session.state()).roster.sheet_frames - before;
+      if (drawn < 10) problems.push(`move preview drew ${drawn} frames in 1.5 s for move ${i + 1}`);
+    }
     await session.tap('Escape');
     const back = await until(session, 'menu after the sheet', s => s.screen === 'menu');
     if (back.menu_cur !== SHEETS) problems.push(`back from the sheet landed on menu slot ${back.menu_cur}, expected ${SHEETS}`);

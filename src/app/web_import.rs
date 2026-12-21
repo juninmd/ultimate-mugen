@@ -11,6 +11,7 @@ const STALL_SECS: f32 = 25.0;
 pub(crate) struct WasmImport {
     job: Option<ZipJob>,
     pack: String,
+    pack_id: String,
     ready: Option<(String, ume_formats::vfs::Vfs)>,
     packs_done: usize,
     stalled: f32,
@@ -20,12 +21,17 @@ pub(crate) struct WasmImport {
 
 impl WasmImport {
     pub(super) fn new() -> Self {
-        WasmImport { job: None, pack: String::new(), ready: None, packs_done: 0, stalled: 0.0, problems: 0, registering: false }
+        WasmImport { job: None, pack: String::new(), pack_id: String::new(), ready: None, packs_done: 0, stalled: 0.0, problems: 0, registering: false }
     }
 }
 
 impl App {
     pub(super) fn wasm_import_step(&mut self, dt: f32) {
+        self.wasm_import_tick(dt);
+        crate::webimport::set_working(self.wasm_import.is_some());
+    }
+
+    fn wasm_import_tick(&mut self, dt: f32) {
         if is_key_pressed(KeyCode::Escape) {
             crate::webimport::cancel();
             self.wasm_import = None;
@@ -35,6 +41,7 @@ impl App {
         let state = self.wasm_import.as_mut().unwrap();
         if let Some((pack, vfs)) = state.ready.take() {
             state.registering = false;
+            crate::webimport::mark_done(std::mem::take(&mut state.pack_id));
             self.finish_import(Ok((pack, vfs)));
             self.wasm_import.as_mut().unwrap().packs_done += 1;
             return;
@@ -56,8 +63,9 @@ impl App {
             }
             return;
         }
-        if let Some(zip) = crate::webimport::take_import() {
+        if let Some((zip, id)) = crate::webimport::take_import() {
             state.stalled = 0.0;
+            state.pack_id = id;
             state.pack = content_hash(&zip);
             match ZipJob::new(zip) {
                 Ok(job) => state.job = Some(job),
@@ -101,7 +109,7 @@ impl App {
         };
         let total_packs = state.packs_done + queued + usize::from(state.job.is_some() || state.ready.is_some());
         let label = format!("{} {}/{}", tr("pacote", "pack"), (state.packs_done + 1).min(total_packs.max(1)), total_packs.max(1));
-        let full = format!("{} · {label} · {detail}", tr("IMPORTANDO", "IMPORTING"));
+        let full = format!("{} · {label} · {detail}", crate::i18n::tr3("IMPORTANDO", "IMPORTING", "IMPORTANDO"));
         self.holo_gate_draw(ratio.clamp(0.0, 1.0), &full);
         self.ui.text(
             tr("ESC cancela · o jogo volta sozinho ao terminar", "ESC cancels · the game returns when done"),

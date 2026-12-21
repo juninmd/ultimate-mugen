@@ -48,8 +48,8 @@ mod web {
 
     fn fighter_json(f: &ume_engine::fighter::Fighter) -> String {
         format!(
-            "{{\"side\":{},\"x\":{:.1},\"y\":{:.1},\"ground\":{:.1},\"lane\":{:.1},\"facing\":{},\"life\":{:.1},\"max\":{:.1},\"state\":{},\"alive\":{},\"anim\":{},\"anim_elem\":{},\"form\":{}}}",
-            f.side, f.pos.x, f.pos.y, f.ground_level, f.lane, f.facing, f.life, f.life_max, f.state_no, f.alive, f.anim_real, f.elem, f.form
+            "{{\"char\":{:?},\"side\":{},\"x\":{:.1},\"y\":{:.1},\"ground\":{:.1},\"lane\":{:.1},\"facing\":{},\"life\":{:.1},\"max\":{:.1},\"state\":{},\"alive\":{},\"anim\":{},\"anim_elem\":{},\"form\":{}}}",
+            f.def.id, f.side, f.pos.x, f.pos.y, f.ground_level, f.lane, f.facing, f.life, f.life_max, f.state_no, f.alive, f.anim_real, f.elem, f.form
         )
     }
 
@@ -187,10 +187,11 @@ mod web {
             },
         );
         let roster = format!(
-            "{{\"chars\":{},\"stages\":{},\"errors\":{},\"tail\":[{}]}}",
+            "{{\"chars\":{},\"stages\":{},\"errors\":{},\"sheet_frames\":{},\"tail\":[{}]}}",
             app.reg.chars.len(),
             app.reg.stages.len(),
             app.reg.import_errors.len(),
+            App::sheet_preview_frames(),
             app.reg.chars.iter().rev().take(3).map(|c| format!("\"{}\"", c.id.replace('"', ""))).collect::<Vec<_>>().join(",")
         );
         let import = format!("{{\"busy\":{},\"queued\":{}}}", crate::webimport::busy(), crate::webimport::queued_imports());

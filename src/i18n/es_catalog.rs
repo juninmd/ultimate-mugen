@@ -43,6 +43,7 @@ pub(super) const ES: &[(&str, &str)] = &[
     ("desc.replays", "Mira, renombra y borra combates grabados"),
     ("desc.player_card", "Tu ficha local: partidas, luchadores, rivales y logros"),
     ("desc.quit", "Cerrar el juego"),
+    ("desc.quit_web", "Volver a la pantalla de título"),
     ("mode.arcade", "ARCADE"),
     ("mode.survival", "SUPERVIVENCIA"),
     ("mode.cpu", "VERSUS CPU"),

@@ -7,8 +7,10 @@ The main menu offers single fights (Arcade, Versus CPU, 2 Players, Training, CPU
 | Mode | Fighters in play | Round ends when |
 |---|---|---|
 | Team · Sequence | 1 per side, the next teammate enters after a KO; the winner keeps its life | one side runs out of fighters |
-| Team · Parallel | the whole team at once (2 to 7), each fighter spawning at a random spot of the stage (seeded, so replays match); `Tab` hands your controller to the next teammate | every member of a side is KO'd |
+| Team · Parallel | the whole team at once (2 to 7), each team starting on its own side of the screen, leader in front and the rest at random spots behind it (seeded, so replays match); `Tab` hands your controller to the next teammate | every member of a side is KO'd |
 | Team · Tag | 1 active + the rest on standby (2 or 3 per side) | every member of a side is KO'd |
+
+With more than two fighters on screen every fighter carries its side color (the `[hud]` `p1_tint` / `p2_tint`, or blue/orange with `colorblind`): a ring on the floor under its feet that stays on the ground during jumps, a ▼ and a small life bar over its head, and a `P1` / `P2` tag over the fighter each player controls.
 
 ## Arcade / Story Mode
 
@@ -141,7 +143,7 @@ Open a match directly on the web with `?modo=arena&p1=kaito&p2=shion&luta=1`.
 The menu entry opens a setup screen before the fighter select: **your squad** (1 to 5 fighters), **enemies** (1, 5, 10, 25, 50 or 100) and the enemy **type** (random fighters, or pick one fighter who is repeated). Mouse, touch, keyboard and gamepad all work on it.
 
 - Only a capped number of enemies is on the field at once (16 on desktop, 12 in the browser, 8 on Android/iOS). When one falls, a fresh one enters after a short delay at a random spot of the stage (floor or platform) away from your squad, until the chosen total is spent. The round ends when the last enemy is down or your whole squad is.
-- Random enemies come from at most 8 distinct fighters (6 in the browser, 3 on mobile) that share their sprites, so the sprite atlas and memory stay flat no matter how many enemies you choose.
+- Random enemies are drawn from a budget of distinct fighters shared with your squad (16 on desktop, 11 in the browser, 8 on mobile, never fewer than 3 enemy kinds): a solo player in the browser meets up to 10 different enemies, a squad of 5 meets 6. Copies of one fighter share their sprites and are spread evenly over the field, so the sprite atlas and memory stay flat no matter how many enemies you choose.
 - The map grows with the crowd: it is built from an odd number of tiles of the original 1,108 px arena (1, 3, 5 or 7), with the platform layout repeated. Ring-out edges follow the wider map.
 - The camera follows your squad only, so far-away enemies do not stretch the zoom. Fighters outside the view are not drawn.
 - A **minimap** appears under the top HUD whenever the map is wider than the view: green and cyan dots are your squad, red dots the enemies, and the yellow frame is the camera. The HUD shows enemies left over the chosen total.

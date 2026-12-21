@@ -925,7 +925,7 @@ impl Hud {
                 true,
             );
         }
-        debug_panel::draw(&p, &text, s, w, m); if m.training {
+        if !self.paused { debug_panel::draw(&p, &text, s, w, m); } if m.training {
             text(
                 crate::i18n::tr3("TREINO", "TRAINING", "ENTRENAMIENTO"),
                 w / 2.0,

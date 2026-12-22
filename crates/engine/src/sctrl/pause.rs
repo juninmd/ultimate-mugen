@@ -22,8 +22,9 @@ pub fn super_pause(m: &mut Match, i: usize, sc: &Controller) {
     let unhittable = n(m, "unhittable", 1.0, 0) != 0.0;
     let p2_def_mul = n(m, "p2defmul", 1.5, 0) as f32;
     let end_cmd_buf_time = n(m, "endcmdbuftime", 0.0, 0) as i32;
+    let pause_bg = n(m, "pausebg", 1.0, 0) != 0.0;
     let by = m.fighters[i].id;
-    if !m.crowded() { freeze_for_super(m, i, PauseState { by, time, move_time, is_super: true, darken, unhittable, p2_def_mul, end_cmd_buf_time, pause_bg: true }); }
+    if !m.crowded() { freeze_for_super(m, i, PauseState { by, time, move_time, is_super: true, darken, unhittable, p2_def_mul, end_cmd_buf_time, pause_bg }); }
     let power = n(m, "poweradd", 0.0, 0) as f32;
     m.add_power(i, power);
     let (no, own) = sc.raw("anim").map_or((30, false), |a| {

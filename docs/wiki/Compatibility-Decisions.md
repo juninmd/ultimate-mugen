@@ -40,7 +40,7 @@ Ikemen GO ships basic glTF (`.glb`/`.gltf`) stage support. It is credited as the
 
 | Behaviour | M.U.G.E.N | Ultimate MUGEN | Reason |
 |---|---|---|---|
-| Airborne hit state with `physics = N` | No gravity: a fighter hit by repeated `yvel = 0` attacks stays in mid-air | The fighter falls, as if its state had ground-or-air gravity | Stops fighters from hovering while a projectile keeps hitting them. Attack states with `physics = N` (hover and flight moves) keep their scripted height. |
+| Airborne get-hit state (5000-5099) with `physics = N` | No gravity: a fighter hit by repeated `yvel = 0` attacks stays in mid-air | The fighter falls, as if its state had ground-or-air gravity | Stops fighters from hovering while a projectile keeps hitting them. Attack states with `physics = N` (hover and flight moves) and the custom states a throw puts its victim in keep their scripted height. |
 
 | Duplicate `[Begin Action N]` in an AIR file | First definition wins | First definition wins | Later copies used to overwrite the first and dropped its hitboxes. |
 | `AnimTime` on an animation ending in a `-1` frame (M.U.G.E.N. characters) | 0 on that frame, negative before | Same | Taunts and one-shot states ending on a `-1` frame never finished. |
@@ -48,5 +48,11 @@ Ikemen GO ships basic glTF (`.glb`/`.gltf`) stage support. It is credited as the
 | Character-owned intro (states 190-199) | Round waits for the `intro` flag | Same; the engine face-off no longer replaces it | The intro was cut short. |
 | Round start with a character that defines `Statedef 190` | The character's own intro state runs (its speech bubble, sounds, story variants) | Same; the engine enters it instead of its generic face-off pose, and skips its own speech bubble for M.U.G.E.N. characters | Characters' own intros and bubbles never ran and the generic bubble could talk over them. |
 | `AfterImageTime`, `persistent` (universal, also on `HitDef`), `PlaySnd volume`, `Explod random`, `ScreenBound movecamera`, `Projectile air.juggle`, `Helper size.xscale/sprpriority/inheritjuggle` | Accepted | Implemented and applied by the engine; the import audit no longer reports them | Covered by `mugen_param_wiring.rs` and `helper_parity.rs`. |
-| `Explod ownpal`, `Projectile projshadow/projscreenbound` | Accepted | Accepted by the audit but ignored: `ownpal` is stored and no renderer path reads it; `projshadow` and `projscreenbound` are not read and the audit reports them as unknown | Not implemented yet. The reference behaviour was not re-verified for this engine. |
+| `AnimElem = N` | True on the first tick of the element; the tick an animation loops back does not count | Same | Looping flight and dive moves reset their speed on every loop and never came down. An element that lasts forever (`-1`) repeated sounds and speed changes on every tick. |
+| `ScreenBound value = 0` | The fighter may leave the screen while the controller runs | Same; the last choice also holds through hit pauses | Moves that fly off the screen were held at the edge and never ended. |
+| `Time = 0` in a state given by `TargetState` | Always runs | Same, whichever side throws | Throws done by player 2 skipped the first tick of player 1's state, so the thrown pose was wrong. |
+| Control when the fight starts | Every living fighter gets control | Same, also for custom pre-fight walk states | Fighters with their own walk-in stood still for more than six seconds. |
+| `Pause`/`SuperPause pausebg` | The stage stops unless `pausebg = 0` | Same | Stages kept moving during supers. |
+| `ModifyExplod` | Accepts the `Explod` parameters | Also reads `anim`, `angle`, `shadow`, `ownpal`, `postype`, `velocity`, `supermove` and `pausemove` | Effects kept their first look. |
+| `Explod ownpal`, `Projectile projscreenbound` | Accepted | Accepted by the audit but ignored: `ownpal` is stored and no renderer path reads it; `projscreenbound` is not read and the audit reports it as unknown | Not implemented yet. The reference behaviour was not re-verified for this engine. |
 | Explod `postype = left/right` `y` | Measured from the top of the screen | Same | Screen-anchored intro balloons were drawn below the visible area. |

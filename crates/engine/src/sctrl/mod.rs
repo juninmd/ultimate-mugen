@@ -2,6 +2,7 @@ pub mod bgm;
 pub mod console;
 pub mod debug;
 mod camera;
+mod explod;
 pub mod module;
 mod player;
 mod pause;
@@ -12,6 +13,7 @@ mod state;
 pub(crate) mod sound;
 
 pub use debug::format_clipboard;
+pub(crate) use explod::modify_explod;
 pub use sound::sound_pan;
 use crate::chardef::Controller;
 use crate::matchs::{Event, Match};

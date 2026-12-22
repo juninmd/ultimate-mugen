@@ -40,5 +40,11 @@ Música `xm`, `it`, `mod` e `s3m` é **rejeitada por decisão** por enquanto. O 
 
 | Comportamento | M.U.G.E.N | Ultimate MUGEN | Motivo |
 |---|---|---|---|
-| Estado de hit aéreo com `physics = N` | Sem gravidade: um lutador atingido por golpes repetidos com `yvel = 0` fica suspenso no ar | O lutador cai, como se o estado tivesse gravidade | Impede que lutadores flutuem enquanto um projétil continua acertando. Estados de ataque com `physics = N` (golpes de voo e pairar) mantêm a altura programada. |
+| Estado de hit aéreo (5000-5099) com `physics = N` | Sem gravidade: um lutador atingido por golpes repetidos com `yvel = 0` fica suspenso no ar | O lutador cai, como se o estado tivesse gravidade | Impede que lutadores flutuem enquanto um projétil continua acertando. Estados de ataque com `physics = N` (golpes de voo e pairar) e os estados próprios em que um agarrão coloca a vítima mantêm a altura programada. |
+| `AnimElem = N` | Verdadeiro no primeiro quadro do elemento; o quadro em que a animação volta no laço não conta | Igual | Golpes de voo e mergulho com laço reiniciavam a velocidade a cada volta e nunca desciam. Um elemento que dura para sempre (`-1`) repetia sons e velocidades a cada quadro. |
+| `ScreenBound value = 0` | O lutador pode sair da tela enquanto o controlador roda | Igual; a última escolha também vale durante a pausa de impacto | Golpes que saem voando da tela ficavam presos na borda e não terminavam. |
+| `Time = 0` em estado dado por `TargetState` | Sempre roda | Igual, seja qual for o lado que agarra | Agarrões do jogador 2 pulavam o primeiro quadro do estado do jogador 1, e a pose da vítima saía errada. |
+| Controle no início da luta | Todo lutador vivo recebe controle | Igual, inclusive em estados próprios de caminhada antes da luta | Lutadores com caminhada de entrada própria ficavam parados por mais de seis segundos. |
+| `Pause`/`SuperPause pausebg` | O cenário para, a menos que `pausebg = 0` | Igual | Os cenários continuavam se mexendo durante os supers. |
+| `ModifyExplod` | Aceita os parâmetros do `Explod` | Também lê `anim`, `angle`, `shadow`, `ownpal`, `postype`, `velocity`, `supermove` e `pausemove` | Os efeitos mantinham a primeira aparência. |
 

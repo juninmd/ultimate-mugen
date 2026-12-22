@@ -35,7 +35,7 @@ pub(super) fn draw_mugen_stage(g: &mut Gfx, m: &Match, bg: &MugenBg, front: bool
         let off = match state {
             Some(st) => st.offset(k),
             None => {
-                let gt = m.game_time as f32;
+                let gt = m.bg_time as f32;
                 [l.velocity[0] * gt, l.velocity[1] * gt]
             }
         };

@@ -81,7 +81,7 @@ Parâmetros de transformação da camada (Ikemen / M.U.G.E.N 1.1), aplicados tan
 | `windowdelta = x, y` | Quão rápido a janela de recorte acompanha a câmera (padrão: o `delta` da camada). |
 | `spacing = x, y` | Espaço entre os ladrilhos; usado quando `tilespacing` não existe (`tilespacing` vence se ambos existirem). |
 
-Planejado: sombras e reflexos configuráveis.
+A sombra do cenário (`[Shadow] intensity`, `yscale`) também vale para explods e projéteis que a pedem com `shadow = -1` / `projshadow = -1`. Planejado: reflexos configuráveis.
 
 ## Música, céu e camada de paralaxe
 

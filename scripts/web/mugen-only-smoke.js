@@ -16,6 +16,7 @@ const FROM_MUGEN = /^mugen:/;
         const now = await screen();
         if (now === want) return true;
         if (now) await game.tap('Enter');
+        if (now === 'select') await game.tap('ArrowRight');
       }
       return false;
     };

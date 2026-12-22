@@ -308,7 +308,7 @@ Validate with `cargo test --release --test it native_roster_lab:: -- --nocapture
 
 `hits[]` and `projectile` accept `element` (`fire`, `ice`, `lightning`, `earth`, `wind`, `water`) and `stun` (extra hit-stun ticks). The compiler adds the element's hit-stun and shake and tints the victim for a moment (`PalFX`): `ice` freezes longest (+16), `lightning` shocks (+22 and a 8-tick shake), `fire` burns red, `earth` shakes the screen, `wind` and `water` add a short tint. `stun` stacks on top and adds a 5-tick shake when none is set. Unknown elements are ignored.
 
-`hits[]` and `projectile` also accept `ownSound: true`: `hitSound` then plays from the fighter's own sound bank (`S` prefix in M.U.G.E.N) instead of the common fight bank.
+`hits[]` and `projectile` also accept `ownSound: true`: `hitSound` then plays from the fighter's own sound bank (`S` prefix in M.U.G.E.N) instead of the common fight bank. The bank is every `snd_<group>_<index>.wav` or `.ogg` (Vorbis) in the sprite folder that `meta.json` lists in `sounds`. The original fighters keep their ability sounds in group `210`: charge, cast, EX cast, projectile impact, two swings, strike, rise, dash, burst, super charge, super release, finisher, ultimate and kick, in that order.
 
 ### Command syntax
 

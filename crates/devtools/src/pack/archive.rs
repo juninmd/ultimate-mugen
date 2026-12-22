@@ -6,13 +6,19 @@ use std::path::Path;
 const MAGIC: &[u8; 4] = b"UMEP";
 const VERSION: u8 = 2;
 const MODEL_FILE: &str = "model";
-const VOICE_FILES: [&str; 2] = ["voice.json", "voice.ogg"];
+const SOUND_EXTENSIONS: [&str; 2] = [".wav", ".ogg"];
+const VOICE_INDEX: &str = "voice.json";
 
 fn entry(payload: &mut Vec<u8>, name: &str, data: &[u8]) {
     payload.extend_from_slice(&(name.len() as u16).to_le_bytes());
     payload.extend_from_slice(name.as_bytes());
     payload.extend_from_slice(&(data.len() as u32).to_le_bytes());
     payload.extend_from_slice(data);
+}
+
+fn is_sound(name: &str) -> bool {
+    let lower = name.to_lowercase();
+    SOUND_EXTENSIONS.iter().any(|ext| lower.ends_with(ext))
 }
 
 fn archive(id: &str, entries: &[(&str, &[u8])]) -> Vec<u8> {
@@ -42,7 +48,7 @@ pub fn pack_tiers(id: &str, folder: &Path, target: &Path, menu: Option<(&Path, &
         scales.insert(name.clone(), scale);
         files.push((name.clone(), encoded));
     }
-    for name in names.iter().filter(|n| n.to_lowercase().ends_with(".wav") || VOICE_FILES.contains(&n.as_str())) {
+    for name in names.iter().filter(|n| is_sound(n) || n.as_str() == VOICE_INDEX) {
         files.push((name.clone(), std::fs::read(folder.join(name)).map_err(|e| format!("{name}: {e}"))?));
     }
     if names.iter().any(|n| n == "meta.json") {

@@ -284,7 +284,7 @@ Valide com `cargo test --release --test it native_roster_lab:: -- --nocapture` (
 
 `hits[]` e `projectile` aceitam `element` (`fire`, `ice`, `lightning`, `earth`, `wind`, `water`) e `stun` (ticks extras de hit-stun). O compilador soma o hit-stun e o tremor do elemento e tinge a vítima por um instante (`PalFX`): `ice` congela por mais tempo (+16), `lightning` eletrocuta (+22 e tremor de 8 ticks), `fire` queima em vermelho, `earth` treme a tela, `wind` e `water` aplicam um tom curto. `stun` soma por cima e adiciona tremor de 5 ticks quando não há outro. Elementos desconhecidos são ignorados.
 
-`hits[]` e `projectile` também aceitam `ownSound: true`: o `hitSound` toca do banco de sons do próprio lutador (prefixo `S` no M.U.G.E.N) em vez do banco comum de luta.
+`hits[]` e `projectile` também aceitam `ownSound: true`: o `hitSound` toca do banco de sons do próprio lutador (prefixo `S` no M.U.G.E.N) em vez do banco comum de luta. O banco é todo `snd_<grupo>_<índice>.wav` ou `.ogg` (Vorbis) da pasta de sprites que o `meta.json` lista em `sounds`. Os lutadores originais guardam os sons de habilidade no grupo `210`: carga, disparo, disparo EX, impacto do projétil, dois cortes no ar, acerto, subida, avanço, burst, carga do super, soltura do super, golpe final, ultimate e chute, nessa ordem.
 
 ### Sintaxe de comando
 

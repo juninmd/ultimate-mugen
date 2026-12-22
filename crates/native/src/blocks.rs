@@ -134,7 +134,7 @@ fn vfx(sid: i32, v: &VfxSpec, anims: &HashMap<String, i32>) -> String {
         .scale
         .map(|s| format!("scale = {s}, {s}\n"))
         .unwrap_or_default();
-    format!("[State {sid}, vfx]\ntype = Explod\ntrigger1 = AnimElem = {}\nanim = {id}\npostype = p1\npos = {}, {}\nremovetime = {}\nontop = {}\nsprpriority = 3\n{bind}{scale}\n",
+    format!("[State {sid}, vfx]\ntype = Explod\ntrigger1 = AnimElem = {}\nanim = {id}\npostype = p1\npos = {}, {}\nremovetime = {}\nontop = {}\nsprpriority = 3\nsupermovetime = 999\npausemovetime = 999\n{bind}{scale}\n",
         v.at, o[0], o[1], v.time.unwrap_or(-2), (v.behind != Some(true)) as i32)
 }
 

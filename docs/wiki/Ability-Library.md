@@ -34,7 +34,7 @@ Reusable blocks for UMF fighters. A converted or hand-written fighter should nam
 | `quake[]` | `EnvShake` on frame `at`: `time` (8), `amp` (4) |
 | `projectile.repeat` | Fans one projectile into `count` (max 24): the k-th fires on frame `at + k * every` (default 2), shifted by `k * offsetStep`, `k * speedStep` and `k * damageStep`. A volley longer than the animation fires its tail on the last frame, so a fan needs no extra frames |
 
-`vfx` reuses animations the fighter already has (PNG frames). The engine never draws a frame in code.
+`vfx` reuses animations of the fighter: PNG frames or [effect frames](Effects.md). They keep moving during a super pause. The engine never draws a fighter in code.
 
 ## Built-in kit `abilities`
 

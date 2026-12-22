@@ -1,11 +1,11 @@
 {
   "repository": "juninmd/mugen-assets",
-  "commit": "e7a3e854026c306b2119c9c27870475b36a18de5",
+  "commit": "c63c0fca4042d61995480e6f852bca7e1b9644b8",
   "fighters": [
     {
       "id": "kaito",
       "file": "umf/Kaito_UMF.zip",
-      "sha256": "b20f0e5a77c047f4777ca18f11799a7c4c058a960a0f96c1e72aa5c0baa1d315"
+      "sha256": "8442b577d12877f63e7c8feefd2679692c01dbff852415e5ae15908ef674bfb6"
     },
     {
       "id": "shion",

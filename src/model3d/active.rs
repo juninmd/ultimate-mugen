@@ -7,7 +7,7 @@ use ume_engine::matchs::{Match, ENGINE_STATE_AWAKENING};
 
 use ume_model3d::Facing;
 
-const HOLLOW_REVEAL_TICK: i32 = 25;
+const REVEAL_TICK: i32 = 25;
 
 pub(super) fn draw(g: &mut Gfx, m: &Match, f: &Fighter, shx: f32, shy: f32) -> bool {
     let id = f.def.id.trim_start_matches("umf:");
@@ -25,8 +25,8 @@ pub(super) fn draw(g: &mut Gfx, m: &Match, f: &Fighter, shx: f32, shy: f32) -> b
         .iter()
         .position(|o| std::ptr::eq(o, f))
         .unwrap_or(0);
-    let transforming = id == "ichigo3d" && f.state_no == ENGINE_STATE_AWAKENING;
-    let awakened = f.form > 0 && (!transforming || f.state_time >= HOLLOW_REVEAL_TICK);
+    let transforming = f.state_no == ENGINE_STATE_AWAKENING;
+    let awakened = f.form > 0 && (!transforming || f.state_time >= REVEAL_TICK);
     let view = crate::cinematic::view_for(m, f.side);
     let mut at = Placement {
         facing,

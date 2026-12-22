@@ -111,10 +111,8 @@ impl Vfx {
             if f.def.boss || f.form >= 2 {
                 self.cinema.trigger_cutin(fighter, f.side, col, 0.96);
             }
-            if f.def.boss && f.form >= 3 {
-                self.banner(crate::i18n::tr3("ECLIPSE PRIMORDIAL", "PRIMORDIAL ECLIPSE", "ECLIPSE PRIMORDIAL"), crate::i18n::tr3("FORMA SUPREMA DE MIKAZUKI OBORO", "SUPREME FORM OF MIKAZUKI OBORO", "FORMA SUPREMA DE MIKAZUKI OBORO"), col);
-            } else if f.def.boss && f.form >= 2 {
-                self.banner(crate::i18n::tr3("ECLIPSE ABSOLUTO", "ABSOLUTE ECLIPSE", "ECLIPSE ABSOLUTO"), crate::i18n::tr3("FORMA FINAL DE MIKAZUKI OBORO", "FINAL FORM OF MIKAZUKI OBORO", "FORMA FINAL DE MIKAZUKI OBORO"), col);
+            if f.def.boss && f.form >= 2 && !nm.is_empty() {
+                self.banner(&nm, &super::boss_banner::form_line(f), col);
             } else {
                 let risk = (f.exposed_damage_multiplier() - 1.0) * 100.0;
                 let exposed = crate::i18n::tr3("DANO SEM GUARDA", "UNGUARDED DAMAGE", "DAÑO SIN GUARDIA");

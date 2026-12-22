@@ -67,6 +67,7 @@ Lutadores UMF também carregam de uma pasta, sem recompilar: coloque o `.json` e
 | `art` | sim | Arte: `style.colors` guia a recoloração das paletas nos sprites PNG e `poses` nomeia as chaves de pose |
 | `palettes` | não | Cores alternativas; cada item sobrescreve chaves de `art.style.colors` |
 | `awakeningPalette` | não | Cores aplicadas sobre a paleta selecionada durante o despertar; sprites de efeitos não mudam |
+| `awakeningSound` | não | `[grupo, índice]` de um som do próprio lutador, tocado quando ele se transforma; não é herdado por `extends` |
 | `anims` | sim | Animações por nome |
 | `moves` | sim | Golpes |
 
@@ -102,7 +103,7 @@ Todo lutador tem uma nacionalidade e uma biografia curta, escritas em inglês (`
 }
 ```
 
-- Os lutadores nativos, o chefe final e os capangas do modo História guardam seus perfis em `assets/char_profiles.json`, indexados por `id`. Um campo `profile` dentro do arquivo do lutador vence essa tabela, então lutadores UMF importados levam o próprio perfil.
+- Todo lutador leva o próprio `profile`; a engine não tem tabela de perfis.
 - `country` escolhe a bandeira desenhada ao lado da nacionalidade: `jp`, `br`, `no`, `us`, `cn`, `es`, `mn`, `de`, `kr`, `ar`, `au`, `ru`, `fr`, além das fictícias `underworld` e `eclipse`. As bandeiras são formas vetoriais em `src/flag/designs.rs` (sem arquivos de imagem); adicione uma entrada lá para outro país. Um código desconhecido apenas não mostra bandeira. `UME_SHOTS_ONLY=flags` salva uma folha com todas as bandeiras.
 - A bandeira aparece no quadro do elenco, no cartão do lutador, na faixa de perfil abaixo do elenco e no cartão de fase do modo História.
 - Mantenha cada biografia abaixo de 260 caracteres: ela precisa caber em duas linhas da tela de seleção.

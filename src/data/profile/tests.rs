@@ -3,27 +3,22 @@ use super::*;
 const LANGS: [&str; 3] = ["en", "pt", "es"];
 const BIO_MAX_CHARS: usize = 260;
 
-fn built_in_ids() -> Vec<String> {
-    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/chars");
-    let mut ids: Vec<String> = std::fs::read_dir(dir)
-        .unwrap()
-        .filter_map(|entry| entry.ok()?.file_name().into_string().ok())
-        .filter_map(|name| name.strip_suffix(".json").map(str::to_string))
-        .filter(|id| id != "index")
-        .collect();
-    ids.sort();
-    ids
+pub(super) fn original_ids() -> Vec<String> {
+    let guest = |json: &str| serde_json::from_str::<serde_json::Value>(json).unwrap().get("extends").is_some();
+    crate::registry::BUILTIN.iter().filter(|(_, json)| !guest(json)).map(|(id, _)| id.to_string()).collect()
 }
 
-#[test]
-fn bundled_profiles_parse() {
-    assert!(serde_json::from_str::<BTreeMap<String, CharProfile>>(BUNDLED_TEXT).is_ok());
+pub(super) fn built_in(id: &str) -> CharProfile {
+    let (_, json) = crate::registry::BUILTIN.iter().find(|(name, _)| *name == id).expect("built-in fighter");
+    let raw: serde_json::Value = serde_json::from_str(json).unwrap();
+    let profile = raw.get("profile").unwrap_or_else(|| panic!("{id} has no profile")).clone();
+    serde_json::from_value(profile).unwrap()
 }
 
 #[test]
 fn every_built_in_fighter_has_a_full_profile_in_every_language() {
-    for id in built_in_ids() {
-        let profile = bundled(&id).unwrap_or_else(|| panic!("{id} has no profile"));
+    for id in original_ids() {
+        let profile = built_in(&id);
         for lang in LANGS {
             let nationality = profile
                 .nationality
@@ -40,20 +35,6 @@ fn every_built_in_fighter_has_a_full_profile_in_every_language() {
             );
         }
     }
-}
-
-#[test]
-fn every_profile_belongs_to_a_built_in_fighter() {
-    let ids = built_in_ids();
-    for id in bundled_table().keys() {
-        assert!(ids.contains(id), "{id} has no fighter file");
-    }
-}
-
-#[test]
-fn prefixed_ids_resolve() {
-    assert!(bundled("umf:kaito").is_some());
-    assert!(bundled("umf:nobody").is_none());
 }
 
 #[test]

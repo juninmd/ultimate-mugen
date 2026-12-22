@@ -101,7 +101,11 @@ mod tests {
             if path.extension().is_none_or(|e| e != "json") || path.file_stem().is_some_and(|s| s == "index") {
                 continue;
             }
-            let nc: NativeChar = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+            let json = std::fs::read_to_string(&path).unwrap();
+            if json.contains("\"extends\"") {
+                continue;
+            }
+            let nc: NativeChar = serde_json::from_str(&json).unwrap();
             let out = with_power_normals(nc);
             for id in ["power_punch", "power_kick", "crouch_power_punch", "crouch_power_kick"] {
                 assert!(out.moves.iter().any(|m| m.id == id), "{} lacks {id}", out.id);

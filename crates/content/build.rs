@@ -9,7 +9,7 @@ fn root() -> PathBuf {
 
 fn main() {
     let stages = env::var_os("CARGO_FEATURE_STAGES").is_some();
-    let mut generated = if env::var_os("CARGO_FEATURE_FIGHTERS").is_some() { fighters() } else { String::from("pub const BUILTIN: &[(&str, &str)] = &[];\n") };
+    let mut generated = if env::var_os("CARGO_FEATURE_FIGHTERS").is_some() { fighters() } else { no_fighters() };
     generated += &if stages { stage_data() + &stage_loops() } else { no_stages() };
     generated += &art(stages);
     fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("content_gen.rs"), generated).unwrap();
@@ -57,6 +57,10 @@ fn no_stages() -> String {
     )
 }
 
+fn no_fighters() -> String {
+    String::from("pub const BUILTIN: &[(&str, &str)] = &[];\npub const MODELS: &[(&str, &[(&str, &[u8])])] = &[];\n")
+}
+
 fn fighters() -> String {
     let dir = root().join("assets/chars");
     println!("cargo:rerun-if-changed={}", dir.display());
@@ -86,9 +90,12 @@ fn fighters() -> String {
     rest.sort();
     ids.retain(|id| dir.join(format!("{id}.json")).exists());
     ids.extend(rest);
+    if env::var_os("CARGO_FEATURE_MODEL3D").is_none() {
+        ids.retain(|id| !is_model(&dir, id));
+    }
     if ids.is_empty() {
         println!("cargo:warning=no UME fighters in assets/chars: building a M.U.G.E.N only engine (run node scripts/fetch-fighters.mjs to add them)");
-        return String::from("pub const BUILTIN: &[(&str, &str)] = &[];\n");
+        return no_fighters();
     }
     let mut out = String::from("pub const BUILTIN: &[(&str, &str)] = &[\n");
     for id in &ids {
@@ -99,18 +106,30 @@ fn fighters() -> String {
             p.display().to_string()
         );
     }
-    if env::var_os("CARGO_FEATURE_MODEL3D").is_some() {
-        let dir3d = root().join("assets/chars3d");
-        println!("cargo:rerun-if-changed={}", dir3d.display());
-        let mut found: Vec<_> = fs::read_dir(&dir3d).into_iter().flatten().filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "json")).collect();
-        found.sort();
-        for p in found {
-            let id = p.file_stem().unwrap().to_string_lossy().to_string();
-            out += &format!("    ({id:?}, include_str!({:?})),\n", p.display().to_string());
-        }
-    }
     out += "];\n";
-    out
+    out + &models(&ids, &dir)
+}
+
+const MODEL_FILES: [&str; 4] = ["model.json", "model.glb", "model_awakened.glb", "model_portrait.png"];
+
+fn is_model(dir: &Path, id: &str) -> bool {
+    dir.join("sprites").join(id).join(MODEL_FILES[0]).is_file()
+}
+
+fn models(ids: &[String], dir: &Path) -> String {
+    let mut out = String::from("pub const MODELS: &[(&str, &[(&str, &[u8])])] = &[\n");
+    for id in ids.iter().filter(|id| is_model(dir, id)) {
+        out += &format!("    ({id:?}, &[\n");
+        for name in MODEL_FILES {
+            let file = dir.join("sprites").join(id).join(name);
+            if file.is_file() {
+                println!("cargo:rerun-if-changed={}", file.display());
+                out += &format!("        ({name:?}, include_bytes!({:?}) as &[u8]),\n", file.display().to_string());
+            }
+        }
+        out += "    ]),\n";
+    }
+    out + "];\n"
 }
 
 

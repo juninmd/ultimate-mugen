@@ -1,6 +1,8 @@
 use super::*;
 
 const SPRITES: &str = "sprites/";
+const EXTENSIONS: [&str; 5] = [".png", ".wav", ".act", ".ogg", ".glb"];
+const DOCUMENTS: [&str; 3] = ["meta.json", "voice.json", "model.json"];
 
 fn is_umf_fighter(json: &str) -> bool {
     serde_json::from_str::<serde_json::Value>(json).is_ok_and(|value| {
@@ -15,15 +17,20 @@ fn sprite_files(vfs: &Vfs, dir: &str) -> Vec<(String, Vec<u8>)> {
     vfs.iter()
         .filter_map(|(key, file)| {
             let name = key.strip_prefix(&prefix)?;
-            (!name.contains('/') && (name.ends_with(".png") || name.ends_with(".wav") || name.ends_with(".act") || name == "meta.json")).then(|| (name.to_string(), file.to_vec()))
+            (!name.contains('/') && (EXTENSIONS.iter().any(|end| name.ends_with(end)) || DOCUMENTS.contains(&name))).then(|| (name.to_string(), file.to_vec()))
         })
         .collect()
+}
+
+fn pack_owner<'a>(fighter: &'a NativeChar, files: &[(String, Vec<u8>)]) -> &'a str {
+    let brings_a_model = files.iter().any(|(name, _)| name == "model.glb");
+    if brings_a_model { &fighter.id } else { fighter.sprite_dir() }
 }
 
 impl Registry {
     /// Registers every UMF fighter found next to a `sprites/` folder in a pack: a json plus its PNG poses, no `.def`.
     pub(super) fn add_umf_bundles(&mut self, vfs: &Vfs) -> Vec<String> {
-        let candidates: Vec<String> = vfs.keys().filter(|key| key.ends_with(".json") && !key.ends_with("meta.json")).cloned().collect();
+        let candidates: Vec<String> = vfs.keys().filter(|key| key.ends_with(".json") && !DOCUMENTS.iter().any(|name| key.ends_with(name))).cloned().collect();
         let mut added = Vec::new();
         for key in candidates {
             let Some(file) = vfs.get(&key) else { continue };
@@ -35,7 +42,8 @@ impl Registry {
             let files = sprite_files(vfs, &dir);
             let result = ume_native::parse_char(&json).and_then(|fighter| {
                 if !files.is_empty() {
-                    ume_native::insert_sprite_pack(fighter.sprite_dir(), &ume_native::encode_sprite_pack(fighter.sprite_dir(), &files)?)?;
+                    let owner = pack_owner(&fighter, &files);
+                    ume_native::insert_sprite_pack(owner, &ume_native::encode_sprite_pack(owner, &files)?)?;
                 }
                 self.add_native_json(&json)
             });
@@ -72,6 +80,23 @@ mod tests {
         assert_eq!(added, vec!["probe/probe.json".to_string()]);
         assert!(registry.chars.iter().any(|entry| entry.id == "umf:bundle_probe"));
         assert!(ume_native::has_sprite_pack("bundle_probe"));
+    }
+
+    #[test]
+    fn a_3d_fighter_keeps_the_sprites_of_the_fighter_it_borrows_from() {
+        let mut fighter: serde_json::Value = serde_json::from_str(include_str!("../../../assets/chars/kaito.json")).unwrap();
+        fighter["id"] = "model_probe".into();
+        fighter["spriteSet"] = "model_donor".into();
+        let mut vfs = Vfs::new();
+        vfs.insert("probe/probe.json".into(), fighter.to_string().into_bytes());
+        for name in ["model.glb", "model.json", "voice.json", "voice.ogg", "meta.json"] {
+            vfs.insert(format!("probe/sprites/{name}"), b"{}".to_vec());
+        }
+        let mut registry = Registry::new();
+        registry.add_umf_bundles(&vfs);
+        assert!(ume_native::has_sprite_pack("model_probe") && !ume_native::has_sprite_pack("model_donor"));
+        assert!(ume_native::sprite_pack_file("model_probe", "model.glb").is_some());
+        assert!(ume_native::sprite_pack_file("model_probe", "voice.ogg").is_some());
     }
 
     #[test]

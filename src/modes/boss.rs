@@ -1,5 +1,7 @@
 pub mod dialogue;
 
+const STORY_REWARD: &str = "byakuren";
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct BossToast {
     pub title: String,
@@ -16,6 +18,10 @@ pub struct BossProgression {
 }
 
 impl BossProgression {
+    pub fn story_reward(roster: &[crate::registry::CharEntry]) -> Option<&str> {
+        roster.iter().find(|entry| entry.id.strip_prefix("umf:") == Some(STORY_REWARD)).map(|entry| entry.name.as_str())
+    }
+
     pub fn load() -> Self {
         let mut prog = Self::default();
         if let Some(text) = crate::storage::read("boss_save.txt") {
@@ -51,7 +57,7 @@ impl BossProgression {
             false
         } else if clean == "oboro" {
             self.unlocked_oboro || self.clears > 0
-        } else if clean == "byakuren" {
+        } else if clean == STORY_REWARD {
             self.story_clears > 0
         } else {
             true
@@ -116,17 +122,17 @@ impl BossProgression {
         toast
     }
 
-    pub fn on_story_clear(&mut self) -> Option<BossToast> {
+    pub fn on_story_clear(&mut self, reward: Option<&str>) -> Option<BossToast> {
         let first = self.story_clears == 0;
         self.story_clears += 1;
         self.save();
-        let toast = if first {
+        let toast = if let Some(name) = reward.filter(|_| first).map(str::to_uppercase) {
             Some(BossToast {
-                title: crate::i18n::tr3(
-                    "★ KUCHIKI BYAKUYA DESBLOQUEADO! ★",
-                    "★ KUCHIKI BYAKUYA UNLOCKED! ★",
-                    "★ ¡KUCHIKI BYAKUYA DESBLOQUEADO! ★",
-                ).to_string(),
+                title: match crate::i18n::get() {
+                    crate::i18n::Lang::Pt => format!("★ {name} DESBLOQUEADO! ★"),
+                    crate::i18n::Lang::En => format!("★ {name} UNLOCKED! ★"),
+                    crate::i18n::Lang::Es => format!("★ ¡{name} DESBLOQUEADO! ★"),
+                },
                 subtitle: crate::i18n::tr3(
                     "Recompensa por zerar o Modo História!",
                     "Story Mode completion reward!",

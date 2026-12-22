@@ -33,7 +33,7 @@ pub(crate) fn draw(_: &mut Gfx, _: &Match, _: &Fighter, _: f32, _: f32) -> bool 
 
 #[cfg(feature = "model3d")]
 pub(crate) fn is_3d(id: &str) -> bool {
-    specs::spec(id.trim_start_matches("umf:"), false).is_some()
+    specs::exists(id.trim_start_matches("umf:"))
 }
 
 #[cfg(not(feature = "model3d"))]

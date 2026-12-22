@@ -1,28 +1,77 @@
-pub(super) struct Spec {
-    pub glb: &'static [u8],
-    pub states: &'static str,
-    pub height: f32,
-    pub portrait: &'static [u8],
+use serde::Deserialize;
+use std::sync::Arc;
+use ume_content::MODELS;
+
+const DESCRIPTION: &str = "model.json";
+const MODEL: &str = "model.glb";
+const AWAKENED_MODEL: &str = "model_awakened.glb";
+const PORTRAIT: &str = "model_portrait.png";
+const DEFAULT_HEIGHT: f32 = 106.0;
+
+pub(super) enum Bytes {
+    Embedded(&'static [u8]),
+    Packed(Arc<Vec<u8>>),
 }
 
-const ICHIGO3D: Spec = Spec {
-    glb: include_bytes!("../../assets/model3d/ichigo3d.glb"),
-    states: include_str!("../../assets/model3d/ichigo3d.states.json"),
-    height: 106.0,
-    portrait: include_bytes!("../../assets/model3d/ichigo3d_portrait.png"),
-};
+impl std::ops::Deref for Bytes {
+    type Target = [u8];
 
-const ICHIGO3D_HOLLOW: Spec = Spec {
-    glb: include_bytes!("../../assets/model3d/ichigo3d_hollow.glb"),
-    states: include_str!("../../assets/model3d/ichigo3d.states.json"),
-    height: 118.0,
-    portrait: include_bytes!("../../assets/model3d/ichigo3d_portrait.png"),
-};
+    fn deref(&self) -> &[u8] {
+        match self {
+            Bytes::Embedded(bytes) => bytes,
+            Bytes::Packed(bytes) => bytes,
+        }
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Heights {
+    height: Option<f32>,
+    awakened_height: Option<f32>,
+}
+
+pub(super) struct Spec {
+    pub glb: Bytes,
+    pub states: Bytes,
+    pub height: f32,
+}
+
+fn embedded(character: &str) -> Option<&'static [(&'static str, &'static [u8])]> {
+    MODELS.iter().find(|(id, _)| *id == character).map(|(_, files)| *files)
+}
+
+fn file(character: &str, name: &str) -> Option<Bytes> {
+    match embedded(character) {
+        Some(files) => files.iter().find(|(file, _)| *file == name).map(|(_, bytes)| Bytes::Embedded(bytes)),
+        None => ume_native::sprite_pack_file(character, name).map(Bytes::Packed),
+    }
+}
+
+pub(super) fn revision(character: &str) -> u64 {
+    if embedded(character).is_some() {
+        return 0;
+    }
+    ume_native::sprite_pack_revision(character)
+}
+
+pub(super) fn exists(character: &str) -> bool {
+    embedded(character).is_some() || ume_native::sprite_pack_file(character, DESCRIPTION).is_some()
+}
+
+pub(super) fn portrait(character: &str) -> Option<Bytes> {
+    file(character, PORTRAIT)
+}
 
 pub(super) fn spec(character: &str, awakened: bool) -> Option<Spec> {
-    match (character, awakened) {
-        ("ichigo3d", false) => Some(ICHIGO3D),
-        ("ichigo3d", true) => Some(ICHIGO3D_HOLLOW),
-        _ => None,
-    }
+    let states = file(character, DESCRIPTION)?;
+    let heights: Heights = serde_json::from_slice(&states).ok()?;
+    let height = heights.height.unwrap_or(DEFAULT_HEIGHT);
+    let transformed = awakened.then(|| file(character, AWAKENED_MODEL)).flatten();
+    let height = if transformed.is_some() { heights.awakened_height.unwrap_or(height) } else { height };
+    let glb = match transformed {
+        Some(glb) => glb,
+        None => file(character, MODEL)?,
+    };
+    Some(Spec { glb, states, height })
 }

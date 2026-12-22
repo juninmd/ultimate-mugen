@@ -3,7 +3,7 @@ use crate::audio::{Audio, SoundOpts};
 use crate::controls::Controls;
 use crate::hud::Hud;
 use crate::render::{Gfx, MatchRenderer};
-#[path = "session/kaito.rs"] mod kaito;
+#[path = "session/awakening.rs"] mod awakening;
 #[path = "session/tension.rs"] mod tension;
 mod shortcut; mod replay_cursor; mod intro_skip; pub mod debug_ctrl; pub mod dummy; pub mod dummy_tape; pub mod dummy_learn;
 use crate::stages::Stage;
@@ -517,7 +517,7 @@ impl Session {
                     self.over = Some(w);
                 }
                 Event::StopSound { owner, channel } => audio.stop(owner, channel),
-                Event::Transform { fighter } => kaito::play_awakening(&self.m, audio, fighter),
+                Event::Transform { fighter } => awakening::play_sound(&self.m, audio, fighter),
                 Event::SoundPan {
                     owner,
                     channel,

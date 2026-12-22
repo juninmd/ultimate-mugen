@@ -6,7 +6,7 @@ use std::sync::{OnceLock, RwLock};
 pub const KIT_FORMAT: &str = "umf-kit/1";
 pub(super) const LIBRARY_MARK: &str = "library";
 const MAX_DEPTH: usize = 8;
-const PERSONAL_KEYS: [&str; 6] = ["name", "boss", "npc", "description", "author", "profile"];
+const PERSONAL_KEYS: [&str; 7] = ["name", "boss", "npc", "description", "author", "profile", "awakeningSound"];
 const BUILT_IN: [&str; 5] = [
     include_str!("kits/core.json"),
     include_str!("kits/ki_fighter.json"),

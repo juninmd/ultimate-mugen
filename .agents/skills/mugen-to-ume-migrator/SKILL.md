@@ -64,7 +64,7 @@ Ao migrar um lutador M.U.G.E.N para o padrão UMF 2.0, **sempre preencha todos o
    - `taunt`: provocação autêntica na personalidade do personagem.
    - `winQuote`: frase de vitória clássica.
    - `rivals`: interações pré-luta específicas (`{ "<rival_id>": { "intro": "...", "taunt": "...", "attack": 1.06 } }`).
-2. **País de Origem & Perfil Completo (`profile` no `<id>.json` + `assets/char_profiles.json` se nativo fixo)** — preencher em `en`, `pt` e `es`:
+2. **País de Origem & Perfil Completo (`profile` no `<id>.json`)** — preencher em `en`, `pt` e `es`:
    - `country`: código ISO minúsculo usado pela bandeira no seletor (ex.: `"jp"`, `"br"`, `"cn"`, `"us"`, `"no"`, `"de"`, `"ph"`, `"mx"`).
    - `nationality`: nacionalidade / raça (`{"en": "...", "pt": "...", "es": "..."}`).
    - `origin`: cidade, planeta ou reino de origem (`{"en": "...", "pt": "...", "es": "..."}`).

@@ -16,8 +16,11 @@ mod tests {
             {
                 continue;
             }
-            let nc: NativeChar =
-                serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+            let json = std::fs::read_to_string(&path).unwrap();
+            if json.contains("\"extends\"") {
+                continue;
+            }
+            let nc: NativeChar = serde_json::from_str(&json).unwrap();
             let out = complete(air_normals::complete(nc));
             for id in ["lowkick", "airlowkick"] {
                 assert!(
@@ -38,8 +41,11 @@ mod tests {
             {
                 continue;
             }
-            let character: NativeChar =
-                serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+            let json = std::fs::read_to_string(path).unwrap();
+            if json.contains("\"extends\"") {
+                continue;
+            }
+            let character: NativeChar = serde_json::from_str(&json).unwrap();
             let character = complete(air_normals::complete(character));
             let animation = character.anims.get("lowKick").unwrap();
             assert_eq!(

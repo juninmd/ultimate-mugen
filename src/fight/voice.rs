@@ -1,18 +1,18 @@
 use crate::audio::Audio;
 use crate::sound_mix::{decode, Pcm};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::atomic::{AtomicU32, Ordering};
-use std::sync::{Mutex, OnceLock};
+use std::sync::Mutex;
 use ume_engine::matchs::Match;
 
-static BANK: &[u8] = include_bytes!("../../assets/voices/voices.bank");
+const FIGHTER_PREFIX: &str = "umf:";
 static GAIN: AtomicU32 = AtomicU32::new(0x3f80_0000);
-static CLIPS: Mutex<Option<HashMap<String, Vec<Option<Pcm>>>>> = Mutex::new(None);
-static INDEX: OnceLock<HashMap<String, Bank>> = OnceLock::new();
+static BANKS: Mutex<Option<HashMap<String, Bank>>> = Mutex::new(None);
 
+#[derive(Default)]
 struct Bank {
-    ogg: &'static [u8],
-    spans: HashMap<String, (u32, u32, i32)>,
+    revision: u64,
+    clips: BTreeMap<String, Pcm>,
 }
 
 pub fn set_gain(gain: f32) {
@@ -23,56 +23,6 @@ fn gain() -> f32 {
     f32::from_bits(GAIN.load(Ordering::Relaxed))
 }
 
-fn take<'a>(data: &mut &'a [u8], n: usize) -> Option<&'a [u8]> {
-    let (head, tail) = data.split_at_checked(n)?;
-    *data = tail;
-    Some(head)
-}
-
-fn number(data: &mut &[u8], n: usize) -> Option<u32> {
-    let b = take(data, n)?;
-    Some(b.iter().rev().fold(0, |acc, &x| acc << 8 | x as u32))
-}
-
-fn text(data: &mut &[u8]) -> Option<String> {
-    let n = number(data, 1)? as usize;
-    Some(String::from_utf8_lossy(take(data, n)?).into_owned())
-}
-
-fn parse(bytes: &'static [u8]) -> Option<HashMap<String, Bank>> {
-    let mut data = bytes;
-    (take(&mut data, 4)? == b"UVB2").then_some(())?;
-    number(&mut data, 4)?;
-    let banks = number(&mut data, 4)?;
-    let mut out = HashMap::new();
-    for _ in 0..banks {
-        let name = text(&mut data)?;
-        let count = number(&mut data, 2)?;
-        let mut spans = HashMap::new();
-        for index in 0..count {
-            let id = text(&mut data)?;
-            let start = number(&mut data, 4)?;
-            let len = number(&mut data, 4)?;
-            spans.insert(id, (start, len, index as i32));
-        }
-        let size = number(&mut data, 4)? as usize;
-        let ogg = take(&mut data, size)?;
-        out.insert(name, Bank { ogg, spans });
-    }
-    Some(out)
-}
-
-fn bank_name(def_id: &str) -> &str {
-    match def_id.trim_start_matches("umf:") {
-        "npc_brute" => "bruno",
-        "npc_razor" => "suzume",
-        "npc_spitfire" => "akio",
-        "npc_colossus" => "daichi",
-        "npc_phantom" => "jin",
-        other => other,
-    }
-}
-
 fn move_key(command: &str) -> &str {
     let id = command
         .strip_prefix("m_")
@@ -81,22 +31,33 @@ fn move_key(command: &str) -> &str {
     id.strip_prefix("ex_").unwrap_or(id)
 }
 
-fn clip(name: &str, id: &str) -> Option<(i32, Pcm)> {
-    let bank = INDEX.get_or_init(|| parse(BANK).unwrap_or_default()).get(name)?;
-    let &(start, len, index) = bank.spans.get(id)?;
-    let mut cache = CLIPS.lock().ok()?;
-    let clips = cache.get_or_insert_with(HashMap::new);
-    if !clips.contains_key(name) {
-        let whole = decode(bank.ogg)?;
-        let slots = bank.spans.values().map(|s| s.2).max().map_or(0, |m| m as usize + 1);
-        let mut slice = vec![None; slots];
-        for &(s, l, i) in bank.spans.values() {
-            let frames = whole.frames.get(s as usize..(s + l) as usize)?;
-            slice[i as usize] = Some(Pcm { rate: whole.rate, frames: frames.to_vec() });
-        }
-        clips.insert(name.to_string(), slice);
+fn slice(spans: &[u8], ogg: &[u8]) -> Option<BTreeMap<String, Pcm>> {
+    let spans: BTreeMap<String, (usize, usize)> = serde_json::from_slice(spans).ok()?;
+    let whole = decode(ogg)?;
+    let clip = |(id, (start, len)): (String, (usize, usize))| {
+        let frames = whole.frames.get(start..start.checked_add(len)?)?;
+        Some((id, Pcm { rate: whole.rate, frames: frames.to_vec() }))
+    };
+    Some(spans.into_iter().filter_map(clip).collect())
+}
+
+fn load(fighter: &str, revision: u64) -> Bank {
+    let file = |name| ume_native::fighter_file(fighter, name);
+    let clips = file("voice.json").zip(file("voice.ogg")).and_then(|(spans, ogg)| slice(&spans, &ogg));
+    Bank { revision, clips: clips.unwrap_or_default() }
+}
+
+fn with_clip(fighter: &str, id: &str, play: impl FnOnce(i32, &Pcm)) {
+    let Ok(mut banks) = BANKS.lock() else { return };
+    let banks = banks.get_or_insert_with(HashMap::new);
+    let revision = ume_native::sprite_pack_revision(fighter);
+    if banks.get(fighter).is_none_or(|bank| bank.revision != revision) {
+        banks.insert(fighter.to_string(), load(fighter, revision));
     }
-    clips.get(name)?.get(index as usize)?.clone().map(|p| (index, p))
+    let found = banks[fighter].clips.iter().enumerate().find(|(_, (clip, _))| *clip == id);
+    if let Some((index, (_, pcm))) = found {
+        play(index as i32, pcm);
+    }
 }
 
 pub fn on_state_change(m: &Match, audio: &mut Audio, fighter: u32) {
@@ -108,11 +69,9 @@ pub fn on_state_change(m: &Match, audio: &mut Audio, fighter: u32) {
     if gain() <= 0.0 || f.state_no < 1000 {
         return;
     }
+    let Some(name) = f.def.id.strip_prefix(FIGHTER_PREFIX) else { return };
     let Some(info) = f.def.movelist.iter().find(|mv| mv.state == f.state_no) else { return };
-    let name = bank_name(&f.def.id);
-    if let Some((index, pcm)) = clip(name, move_key(&info.command)) {
-        audio.play_clip(name, index, &pcm, fighter, gain());
-    }
+    with_clip(name, move_key(&info.command), |index, pcm| audio.play_clip(name, index, pcm, fighter, gain()));
 }
 
 #[cfg(test)]
@@ -120,25 +79,28 @@ mod tests {
     use super::*;
 
     #[test]
-    fn bank_parses_and_decodes_every_clip() {
-        let banks = parse(BANK).expect("bank");
-        assert!(banks.len() >= 16);
-        for (name, bank) in &banks {
-            let pcm = decode(bank.ogg).expect("ogg");
-            for (id, &(start, len, _)) in &bank.spans {
-                assert!(
-                    (start + len) as usize <= pcm.frames.len(),
-                    "{name}/{id} overruns the stream"
-                );
-                assert!(len > 2000, "{name}/{id} too short");
-            }
+    fn every_built_in_voice_decodes_into_whole_clips() {
+        let mut voiced = 0;
+        for (id, _) in crate::registry::BUILTIN {
+            let Some(spans) = ume_native::fighter_file(id, "voice.json") else { continue };
+            let named: BTreeMap<String, (usize, usize)> = serde_json::from_slice(&spans).unwrap();
+            let bank = load(id, 0);
+            assert_eq!(bank.clips.len(), named.len(), "{id} lost a clip");
+            assert!(bank.clips.values().all(|pcm| pcm.frames.len() > 2000), "{id} has a clip that is too short");
+            voiced += 1;
         }
+        assert!(voiced >= 16);
+    }
+
+    #[test]
+    fn a_fighter_without_a_voice_stays_silent() {
+        with_clip("no_such_fighter", "gale", |_, _| panic!("nothing to play"));
+        assert!(slice(br#"{"gale":[0,99999999]}"#, b"not an ogg").is_none());
     }
 
     #[test]
     fn move_commands_map_to_clip_ids() {
         assert_eq!(move_key("m_ex_gale"), "gale");
         assert_eq!(move_key("fin_finish"), "finish");
-        assert_eq!(bank_name("umf:npc_brute"), "bruno");
     }
 }

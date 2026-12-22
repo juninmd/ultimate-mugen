@@ -37,14 +37,3 @@ fn every_shape_stays_inside_its_flag() {
         }
     }
 }
-
-#[test]
-fn every_bundled_profile_names_a_drawable_flag() {
-    for (id, profile) in crate::profile::bundled_all() {
-        assert!(
-            design(&profile.country).is_some(),
-            "{id} has no flag for '{}'",
-            profile.country
-        );
-    }
-}

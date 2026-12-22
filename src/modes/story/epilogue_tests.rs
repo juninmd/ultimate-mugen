@@ -3,11 +3,11 @@ use super::*;
 const LANGS: [&str; 3] = ["en", "pt", "es"];
 
 fn roster() -> Vec<String> {
-    let index: Vec<String> =
-        serde_json::from_str(include_str!("../../../assets/chars/index.json")).unwrap();
-    index
-        .into_iter()
-        .filter(|id| !id.starts_with("npc_"))
+    let original = |json: &str| serde_json::from_str::<serde_json::Value>(json).unwrap().get("extends").is_none();
+    crate::registry::BUILTIN
+        .iter()
+        .filter(|(id, json)| !id.starts_with("npc_") && original(json))
+        .map(|(id, _)| id.to_string())
         .collect()
 }
 

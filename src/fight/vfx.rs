@@ -8,6 +8,7 @@ use crate::ui::Ui;
 use ume_engine::matchs::{Event, Match};
 
 mod awaken;
+mod boss_banner;
 mod aura_anchor;
 mod final_form;
 mod elixir;
@@ -577,14 +578,8 @@ impl Vfx {
             Event::Cinema { fighter, bars, slow, invert, lines, flash } => self.on_cinema_event(*fighter, *bars, *slow, *invert, *lines, *flash, m),
             Event::Fight => {
                 if let Some(b) = m.roots().find(|f| f.def.boss) {
-                    if b.form >= 3 {
-                        self.banner(crate::i18n::tr3("CLÍMAX SUPREMO", "SUPREME CLIMAX", "CLÍMAX SUPREMO"), crate::i18n::tr3("OBORO · ECLIPSE PRIMORDIAL", "OBORO · PRIMORDIAL ECLIPSE", "OBORO · ECLIPSE PRIMORDIAL"), [0.15, 0.92, 1.0]);
-                    } else if b.form >= 2 {
-                        self.banner(crate::i18n::tr3("DESAFIO FINAL", "FINAL CHALLENGE", "DESAFÍO FINAL"), crate::i18n::tr3("OBORO · ECLIPSE ABSOLUTO", "OBORO · ABSOLUTE ECLIPSE", "OBORO · ECLIPSE ABSOLUTO"), [1.0, 0.78, 0.22]);
-                    } else {
-                        let name = b.def.display_name.to_uppercase();
-                        self.banner(crate::i18n::tr3("CHEFE FINAL", "FINAL BOSS", "JEFE FINAL"), &name, [1.0, 0.15, 0.3]);
-                    }
+                    let (title, color) = boss_banner::title(b.form);
+                    self.banner(title, &boss_banner::name_line(b), color);
                     self.sfx.extend(["ko", "crowd"]);
                 }
                 self.ring(

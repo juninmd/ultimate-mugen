@@ -14,13 +14,7 @@ pub(super) struct Binding {
 }
 
 fn anim_names(character: &str) -> HashMap<i32, String> {
-    let Some((_, json)) = crate::registry::BUILTIN
-        .iter()
-        .find(|(id, _)| *id == character)
-    else {
-        return HashMap::new();
-    };
-    let Ok(native) = ume_native::parse_char(json) else {
+    let Some(native) = ume_native::find_native(character) else {
         return HashMap::new();
     };
     ume_native::anim_numbers(&native)
@@ -31,11 +25,11 @@ fn anim_names(character: &str) -> HashMap<i32, String> {
 
 fn load(character: &str, awakened: bool) -> Option<Binding> {
     let spec = super::specs::spec(character, awakened)?;
-    let model = Model::from_glb(spec.glb).ok()?;
+    let model = Model::from_glb(&spec.glb).ok()?;
     let camera = Camera::fit_height(&model, spec.height);
     Some(Binding {
         model,
-        states: StateMap::from_json(spec.states).ok()?,
+        states: StateMap::from_json(std::str::from_utf8(&spec.states).ok()?).ok()?,
         camera,
         posed: Posed::default(),
         triangles: Vec::new(),
@@ -45,7 +39,7 @@ fn load(character: &str, awakened: bool) -> Option<Binding> {
 }
 
 thread_local! {
-    static CACHE: RefCell<HashMap<(String, bool), Option<Binding>>> = RefCell::new(HashMap::new());
+    static CACHE: RefCell<HashMap<(String, bool), (u64, Option<Binding>)>> = RefCell::new(HashMap::new());
 }
 
 pub(super) fn with<R>(
@@ -55,9 +49,13 @@ pub(super) fn with<R>(
 ) -> Option<R> {
     CACHE.with(|cache| {
         let mut cache = cache.borrow_mut();
-        let slot = cache
+        let revision = super::specs::revision(character);
+        let (seen, binding) = cache
             .entry((character.to_string(), awakened))
-            .or_insert_with(|| load(character, awakened));
-        slot.as_mut().map(run)
+            .or_insert_with(|| (revision, load(character, awakened)));
+        if *seen != revision {
+            (*seen, *binding) = (revision, load(character, awakened));
+        }
+        binding.as_mut().map(run)
     })
 }

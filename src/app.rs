@@ -429,7 +429,7 @@ impl App {
             updater: crate::update::Updater::start(&std::env::args().collect::<Vec<_>>()),
         };
         #[cfg(not(target_arch = "wasm32"))]
-        if app.reg.has_bundled_fighters() && !ume_native::sprite_assets_found("kaito") {
+        if crate::registry::BUILTIN.first().is_some_and(|(id, _)| !ume_native::sprite_assets_found(id)) {
             eprintln!("native fighter sprites not found: copy assets/chars/sprites next to the executable (or run from the repository root)");
         }
         app.boot_mosaic().await; app

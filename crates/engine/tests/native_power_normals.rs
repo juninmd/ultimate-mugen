@@ -16,7 +16,7 @@ fn roster() -> Vec<NativeChar> {
     let mut out: Vec<NativeChar> = std::fs::read_dir("../../assets/chars").unwrap().filter_map(|entry| {
         let path = entry.unwrap().path();
         let stem = path.file_stem()?.to_string_lossy().to_string();
-        (path.extension()? == "json" && stem != "index").then(|| serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap())
+        (path.extension()? == "json" && stem != "index" && !std::fs::read_to_string(&path).unwrap().contains("\"extends\"")).then(|| serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap())
     }).collect();
     out.sort_by(|a, b| a.id.cmp(&b.id));
     out

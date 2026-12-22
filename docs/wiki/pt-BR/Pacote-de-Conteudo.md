@@ -8,7 +8,7 @@ O jogo tem três partes independentes: a engine, os cenários e os 22 lutadores 
 
 | Você tem | Faça isto |
 |---|---|
-| Qualquer build, inclusive a versão web | **Ajustes › Jogabilidade › Só personagens M.U.G.E.N**. Todas as telas e modos deixam de mostrar os lutadores do UME; desligue para tê-los de volta |
+| Qualquer build, inclusive a versão web | **Ajustes › Jogabilidade › Só personagens M.U.G.E.N**. Todas as telas e modos deixam de mostrar os lutadores do UME; desligue para tê-los de volta. A linha de filtros fica só com Todos, Favoritos e Recentes, e o time pode repetir um lutador depois que todos foram escolhidos |
 | O código, no desktop | `cargo build --release --no-default-features --features builtin-stages`, ou apenas compile sem rodar o script de download |
 | O código, na web | `UME_FIGHTERS=off scripts/build-web.sh` |
 

@@ -8,7 +8,7 @@ The game has three independent parts: the engine, the stages, and the 22 origina
 
 | You have | Do this |
 |---|---|
-| Any build, including the web version | **Settings › Gameplay › M.U.G.E.N fighters only**. Every screen and mode stops showing the UME fighters; turn it off to get them back |
+| Any build, including the web version | **Settings › Gameplay › M.U.G.E.N fighters only**. Every screen and mode stops showing the UME fighters; turn it off to get them back. The filter row keeps only All, Favorites and Recent, and a squad may repeat a fighter once everyone was picked |
 | The source code, desktop | `cargo build --release --no-default-features --features builtin-stages`, or just build without running the fetch script |
 | The source code, web | `UME_FIGHTERS=off scripts/build-web.sh` |
 

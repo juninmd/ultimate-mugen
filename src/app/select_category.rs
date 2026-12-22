@@ -29,6 +29,21 @@ impl App {
         self.sel_filter = filter % CATEGORY_COUNT;
     }
 
+    pub(crate) fn offers_filter(&self, filter: u8) -> bool {
+        !self.reg.only_mugen_fighters() || matches!(filter, 0 | super::select_marks::FILTER_FAVORITES | super::select_marks::FILTER_RECENT)
+    }
+
+    pub(crate) fn next_filter(&mut self) {
+        let everyone = self.playable().len();
+        for filter in self.sel_filter + 1..CATEGORY_COUNT {
+            self.sel_filter = filter;
+            if self.offers_filter(filter) && self.char_view().len() < everyone {
+                return;
+            }
+        }
+        self.sel_filter = 0;
+    }
+
     pub(crate) fn category_matches(&self, i: usize) -> bool {
         let e = &self.reg.chars[i];
         let kind = CharKind {

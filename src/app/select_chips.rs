@@ -51,6 +51,9 @@ impl App {
         let widths = super::select_chip_layout::filter_widths(&filters.map(|l| self.ui.measure(l, TEXT, true)), GAP);
         let mut x = X0;
         for (n, label) in filters.iter().enumerate() {
+            if !self.offers_filter(n as u8) {
+                continue;
+            }
             let (cx, cw) = (x, widths[n]);
             x += cw + GAP;
             if self.select_chip_w(cx, FILTER_Y, cw, label, self.sel_filter as usize == n) && self.sel_filter as usize != n {

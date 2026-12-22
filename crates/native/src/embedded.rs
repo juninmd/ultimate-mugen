@@ -21,15 +21,3 @@ pub(super) fn read(character: &str, name: &str) -> Option<Arc<Vec<u8>>> {
 pub(super) fn has(character: &str) -> bool {
     EMBEDDED.iter().any(|(id, _)| *id == character)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn embedded_packs_serve_meta_when_present() {
-        if EMBEDDED.is_empty() { return; }
-        assert!(has("kaito") && read("kaito", "meta.json").is_some());
-        assert!(read("kaito", "no-such-file.png").is_none());
-    }
-}

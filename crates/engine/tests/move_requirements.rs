@@ -1,16 +1,11 @@
 use crate::support;
+use crate::support::fighters::compiled as load;
 use std::sync::Arc;
 use support::*;
 use ume_engine::chardef::CharDef;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::input::k;
 use ume_engine::matchs::Match;
-use ume_native::{compile_native, NativeChar};
-
-fn load(id: &str) -> Arc<CharDef> {
-    let nc: NativeChar = serde_json::from_str(&std::fs::read_to_string(format!("../../assets/chars/{id}.json")).unwrap()).unwrap();
-    Arc::new(compile_native(&nc, 1, true))
-}
 
 fn state_of(def: &CharDef, name: &str) -> i32 { def.movelist.iter().find(|m| m.name == name).unwrap().state }
 

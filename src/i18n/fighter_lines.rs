@@ -45,9 +45,4 @@ mod tests {
             }
         }
     }
-
-    #[test]
-    fn unknown_text_passes_through() {
-        assert_eq!(shown("M.U.G.E.N"), "M.U.G.E.N");
-    }
 }

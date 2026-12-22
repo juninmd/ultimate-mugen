@@ -1,29 +1,17 @@
+use crate::support::fighters::roster;
 use std::collections::BTreeMap;
-use ume_native::{compile_native, NativeChar};
 
 const STANDING_UNITS: f32 = 96.0;
 const MAX_NORMAL_REACH: f32 = 1.6;
 const PROJECTILE_WIDTH: f32 = 180.0;
 const FLOOR_TOLERANCE: f32 = 2.5;
 
-fn characters() -> Vec<NativeChar> {
-    let dir = std::env::var("UME_CHARS_DIR").unwrap_or_else(|_| "../../assets/chars".into());
-    let mut out: Vec<NativeChar> = std::fs::read_dir(dir).unwrap().filter_map(|e| {
-        let path = e.unwrap().path();
-        let stem = path.file_stem()?.to_string_lossy().to_string();
-        (path.extension()? == "json" && stem != "index" && !std::fs::read_to_string(&path).unwrap().contains("\"extends\"")).then(|| serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap())
-    }).collect();
-    out.sort_by(|a, b| a.id.cmp(&b.id));
-    out
-}
-
 #[test]
 fn every_attack_box_stays_inside_mugen_proportions() {
     let mut problems: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut total = 0;
-    for nc in characters() {
+    for (nc, def) in roster() {
         let height = STANDING_UNITS * nc.stats.height.unwrap_or(100.0) as f32 / 100.0;
-        let def = compile_native(&nc, 1, true);
         for mv in &nc.moves {
             let Some(anim) = nc.anims.get(&mv.anim) else { continue };
             let label = format!("State -1, {}", mv.name);

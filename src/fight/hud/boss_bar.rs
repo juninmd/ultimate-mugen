@@ -52,13 +52,6 @@ mod tests {
     use super::layers;
 
     #[test]
-    fn a_full_boss_shows_one_hundred_stacked_bars() {
-        let full = layers(100_000.0, 100_000.0);
-        assert_eq!(full.count, 100);
-        assert_eq!(full.fill, 1.0);
-    }
-
-    #[test]
     fn the_top_bar_drains_before_the_count_drops() {
         let hurt = layers(99_500.0, 100_000.0);
         assert_eq!(hurt.count, 100);

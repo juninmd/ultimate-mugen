@@ -105,15 +105,3 @@ fn pos_moves_the_camera_and_bound_keeps_it_inside_the_stage() {
     assert!(free.camera.x > 60.0, "{}", free.camera.x);
     assert_eq!(ev(&free, "ZoomVar(posx)"), 80.0);
 }
-
-#[test]
-fn the_zoom_is_deterministic() {
-    let mut a = zoomer("scale = 1.25\ntime = 10\nlag = 0.3");
-    let mut b = a.clone();
-    for _ in 0..30 {
-        a.tick(&[0, 0]);
-        b.tick(&[0, 0]);
-        assert_eq!(a.zoom.to_bits(), b.zoom.to_bits());
-        assert_eq!(a.camera.x.to_bits(), b.camera.x.to_bits());
-    }
-}

@@ -1,4 +1,5 @@
 use crate::support;
+use support::fighters::roster;
 use support::gogeta::*;
 use ume_engine::input::InputSource;
 
@@ -97,28 +98,6 @@ fn fuzzed_duels_never_need_the_watchdog() {
     assert_eq!(rescued_total, 0, "{report}");
 }
 
-fn native_roster() -> Vec<(String, std::sync::Arc<ume_engine::chardef::CharDef>)> {
-    let mut chars: Vec<ume_native::NativeChar> = std::fs::read_dir("../../assets/chars")
-        .unwrap()
-        .filter_map(|entry| {
-            let path = entry.unwrap().path();
-            let stem = path.file_stem()?.to_string_lossy().to_string();
-            (path.extension()? == "json" && stem != "index")
-                .then(|| serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap())
-        })
-        .collect();
-    chars.sort_by(|a, b| a.id.cmp(&b.id));
-    chars
-        .iter()
-        .map(|nc| {
-            (
-                nc.id.clone(),
-                std::sync::Arc::new(ume_native::compile_native(nc, 1, true)),
-            )
-        })
-        .collect()
-}
-
 #[test]
 #[ignore = "needs external MUGEN characters or UME_EVIDENCE_DIR; run with --ignored"]
 fn goku_against_every_native_fighter_never_gets_stuck() {
@@ -130,7 +109,8 @@ fn goku_against_every_native_fighter_never_gets_stuck() {
         .collect();
     let mut problems: Vec<String> = vec![];
     let mut rows = String::new();
-    for (name, nat) in native_roster() {
+    for (spec, nat) in roster() {
+        let name = &spec.id;
         for goku_side in 0..2usize {
             let mut m = ume_engine::matchs::Match::new(
                 ume_engine::common::common_def(),

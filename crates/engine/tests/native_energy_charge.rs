@@ -1,27 +1,17 @@
 use crate::support;
+use crate::support::fighters::roster;
 use std::sync::Arc;
 use support::*;
 use ume_engine::chardef::CharDef;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::input::k;
 use ume_engine::matchs::Match;
-use ume_native::{compile_native, NativeChar};
 
 const CHARGE_STATE: i32 = 3920;
 const HOLD_TICKS: usize = 100;
 const MINIMUM_GAIN_PER_TICK: f32 = 9.0;
 const RELEASE_RECOVERY_TICKS: usize = 14;
 const JAB_STATE: i32 = 200;
-
-fn roster() -> Vec<(NativeChar, Arc<CharDef>)> {
-    let mut chars: Vec<NativeChar> = std::fs::read_dir("../../assets/chars").unwrap().filter_map(|entry| {
-        let path = entry.unwrap().path();
-        let stem = path.file_stem()?.to_string_lossy().to_string();
-        (path.extension()? == "json" && stem != "index" && !std::fs::read_to_string(&path).unwrap().contains("\"extends\"")).then(|| serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap())
-    }).collect();
-    chars.sort_by(|a, b| a.id.cmp(&b.id));
-    chars.into_iter().map(|nc| { let def = Arc::new(compile_native(&nc, 1, true)); (nc, def) }).collect()
-}
 
 fn arena(def: &Arc<CharDef>) -> Match {
     let mut m = Match::new(common_def(), None, flat_stage());
@@ -77,7 +67,7 @@ fn charging_stops_at_a_full_meter_and_a_hit_breaks_it() {
 #[test]
 fn a_fighter_with_forms_charges_first_and_transforms_on_the_next_press() {
     let mut transformed = 0;
-    for (nc, def) in roster().into_iter().filter(|(_, def)| !def.forms.is_empty()) {
+    for (nc, def) in roster().filter(|(_, def)| !def.forms.is_empty()) {
         let cost = def.forms[0].cost.max(1.0);
         let mut m = arena(&def);
         let mut guard = 0;
@@ -94,7 +84,7 @@ fn a_fighter_with_forms_charges_first_and_transforms_on_the_next_press() {
 #[test]
 fn charging_accelerates_with_hold_time_and_restarts_after_release() {
     use ume_native::charge_ramp::gain_at;
-    let (_, def) = roster().into_iter().next().unwrap();
+    let (_, def) = roster().next().unwrap();
     let mut m = arena(&def);
     let mut gains = vec![];
     let mut last = 0.0;

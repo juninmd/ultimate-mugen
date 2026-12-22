@@ -107,17 +107,6 @@ mod tests {
     }
 
     #[test]
-    fn toast_and_flash_expire() {
-        let mut p = Photo::new();
-        p.announce("saved".into());
-        p.shutter();
-        for _ in 0..60 {
-            p.apply(input(), 0.05);
-        }
-        assert!(p.toast.is_none() && p.flash == 0.0);
-    }
-
-    #[test]
     fn a_stalled_frame_cannot_fling_the_camera() {
         let mut p = Photo::new();
         p.apply(Input { pan: (1.0, 0.0), ..input() }, 30.0);

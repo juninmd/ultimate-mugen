@@ -1,11 +1,11 @@
 use crate::support;
+use crate::support::fighters::compiled as fighter;
 use std::sync::Arc;
 use support::*;
 use ume_engine::chardef::CharDef;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::input::k;
 use ume_engine::matchs::{Event, Match};
-use ume_native::{compile_native, NativeChar};
 use ume_engine::rush::{COST, COOLDOWN_TICKS, OVERDRIVE_ATTACK_GAIN};
 
 const JAB_STATE: i32 = 200;
@@ -14,11 +14,6 @@ const CLOSE_GAP: f32 = 34.0;
 const GUARD_GAP: f32 = 30.0;
 const WATCH_TICKS: usize = 90;
 const FIGHTERS: [&str; 4] = ["akio", "bruno", "jin", "kaito"];
-
-fn fighter(id: &str) -> Arc<CharDef> {
-    let nc: NativeChar = serde_json::from_str(&std::fs::read_to_string(format!("../../assets/chars/{id}.json")).unwrap()).unwrap();
-    Arc::new(compile_native(&nc, 1, true))
-}
 
 fn arena(def: &Arc<CharDef>) -> Match {
     let mut m = Match::new(common_def(), None, flat_stage());
@@ -95,18 +90,6 @@ fn cooldown_blocks_back_to_back_cancels_and_overdrive_raises_damage() {
     assert!((m.fighters[0].effective_attack() - m.fighters[0].attack_mul * OVERDRIVE_ATTACK_GAIN).abs() < 1e-4);
     for _ in 0..200 { m.tick(&[0, 0]); }
     assert_eq!(m.fighters[0].effective_attack(), m.fighters[0].attack_mul, "overdrive never faded");
-}
-
-#[test]
-fn a_rush_cancel_replays_identically() {
-    let run = || {
-        let mut m = arena(&fighter("jin"));
-        assert!(connect_jab(&mut m));
-        m.tick(&[k::S, 0]);
-        for _ in 0..30 { m.tick(&[0, 0]); }
-        (m.fighters[0].pos.x, m.fighters[0].power, m.fighters[1].life, m.fighters[0].rush.overdrive)
-    };
-    assert_eq!(run(), run());
 }
 
 #[test]

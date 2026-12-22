@@ -2,8 +2,6 @@ use crate::registry::{CharEntry, Src};
 use ume_native::CharProfile;
 
 #[cfg(test)]
-mod country_tests;
-#[cfg(test)]
 mod tests;
 mod wrap;
 

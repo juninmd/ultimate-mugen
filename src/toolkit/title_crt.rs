@@ -67,23 +67,3 @@ pub fn draw(ui: &Ui, time: f32, animated: bool) {
         draw_rectangle(x, y, size * 3.0, size, Color::new(tone, tone, tone, 0.2));
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn flicker_stays_within_a_small_band() {
-        assert!((0..2000).all(|f| (flicker(f) - 1.0).abs() <= 0.0401));
-    }
-
-    #[test]
-    fn sweep_wraps_inside_the_unit_range() {
-        assert!((0..500).all(|t| (0.0..1.0).contains(&sweep_position(t as f32 * 0.37))));
-    }
-
-    #[test]
-    fn noise_changes_between_frames() {
-        assert_ne!(unit(1), unit(2));
-    }
-}

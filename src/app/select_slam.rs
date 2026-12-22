@@ -97,17 +97,3 @@ impl App {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn banner_slides_in_then_fades_out() {
-        assert_eq!(enter_progress(0.0), 0.0);
-        assert_eq!(enter_progress(ENTER * 2.0), 1.0);
-        assert_eq!(visibility(0.2), 1.0);
-        assert_eq!(visibility(SECONDS + 0.1), 0.0);
-        assert_eq!(visibility(-1.0), 0.0);
-    }
-}

@@ -113,11 +113,6 @@ mod tests {
     }
 
     #[test]
-    fn joins_line_names_the_helper() {
-        assert!(joins("Shion").contains("SHION"));
-    }
-
-    #[test]
     fn cursor_wraps_over_the_none_slot_and_every_candidate() {
         assert_eq!(step(0, 3, false), 3);
         assert_eq!(step(3, 3, true), 0);

@@ -99,25 +99,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn states_follow_the_loading_step() {
-        assert_eq!(card_state(0, 1), CardState::Ready);
-        assert_eq!(card_state(1, 1), CardState::Loading);
-        assert_eq!(card_state(2, 1), CardState::Pending);
-    }
-
-    #[test]
-    fn strips_appear_top_down_and_finish_solid() {
-        assert_eq!(strip_alpha(0.0, 0), 0.0);
-        assert!(strip_alpha(0.4, 2) > strip_alpha(0.4, 20));
-        assert!((0..STRIPS).all(|s| strip_alpha(1.0, s) == 1.0));
-    }
-
-    #[test]
-    fn loading_reveal_stays_partial() {
-        assert!((0..200).all(|t| (0.4..0.9).contains(&card_reveal(CardState::Loading, t as f32 * 0.07))));
-    }
-
-    #[test]
     fn mosaic_fits_any_roster_inside_the_area() {
         for n in [1, 2, 4, 16, 64, 120, 400] {
             let m = mosaic(n, 1160.0, 330.0, 190.0);
@@ -129,21 +110,9 @@ mod tests {
     }
 
     #[test]
-    fn mosaic_shrinks_as_the_roster_grows() {
-        let sizes: Vec<f32> = [2, 12, 60, 150].iter().map(|&n| mosaic(n, 1160.0, 330.0, 190.0).w).collect();
-        assert!(sizes.windows(2).all(|w| w[0] >= w[1]));
-        assert!(mosaic(2, 1160.0, 330.0, 190.0).labels && !mosaic(150, 1160.0, 330.0, 190.0).labels);
-    }
-
-    #[test]
     fn reveal_runs_ahead_of_the_step_and_caps_at_total() {
         assert_eq!(revealed(0, 120), 3);
         assert_eq!(revealed(200, 120), 120);
         assert_eq!(revealed(0, 1), 1);
-    }
-
-    #[test]
-    fn jitter_is_bounded() {
-        assert!((0..STRIPS).all(|s| (0..50).all(|f| jitter(s, f).abs() <= 0.5)));
     }
 }

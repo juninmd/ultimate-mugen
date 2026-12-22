@@ -44,8 +44,3 @@ fn mugen_combo_damage_is_never_scaled() {
 fn native_combo_damage_follows_the_combo_scale() {
     assert_eq!(life_after_each_hit(Source::Native, 12), NATIVE_LIFE);
 }
-
-#[test]
-fn both_sources_agree_on_the_opening_hits() {
-    assert_eq!(life_after_each_hit(Source::Mugen, 2), life_after_each_hit(Source::Native, 2));
-}

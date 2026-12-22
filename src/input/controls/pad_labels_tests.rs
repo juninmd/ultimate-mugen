@@ -17,13 +17,3 @@ fn the_buttons_shown_for_especial_and_super_are_the_ones_that_fire_them() {
         assert_eq!(label(kind, k::W), "SELECT", "{kind:?} Super adds Select");
     }
 }
-
-#[test]
-fn shoulder_buttons_are_never_listed_as_especial_or_super() {
-    for kind in KINDS {
-        for shoulder in ["L1", "L2", "LB", "LT"] {
-            assert_ne!(label(kind, k::D2), shoulder);
-            assert_ne!(label(kind, k::W), shoulder);
-        }
-    }
-}

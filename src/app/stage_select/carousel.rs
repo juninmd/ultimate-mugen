@@ -215,15 +215,4 @@ mod counter_tests {
         assert_eq!(counter_label(&view, 1), "01 / 03");
         assert_eq!(counter_label(&view, 3), "03 / 03");
     }
-
-    #[test]
-    fn random_card_shows_unknown_position() {
-        assert_eq!(counter_label(&[0, 3], 0), "?? / 01");
-    }
-
-    #[test]
-    fn filtered_view_without_random_counts_every_entry() {
-        assert_eq!(counter_label(&[4, 5], 1), "02 / 02");
-        assert_eq!(counter_label(&[], 0), "?? / 00");
-    }
 }

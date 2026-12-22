@@ -1,19 +1,14 @@
 use crate::support;
+use crate::support::fighters::compiled as fighter;
 use std::sync::Arc;
 use support::*;
 use ume_engine::chardef::CharDef;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::input::k;
 use ume_engine::matchs::Match;
-use ume_native::{compile_native, NativeChar};
 
 const JAB_STATE: i32 = 200;
 const AIR_HIT_STATE: i32 = 5030;
-
-fn fighter(id: &str) -> Arc<CharDef> {
-    let nc: NativeChar = serde_json::from_str(&std::fs::read_to_string(format!("../../assets/chars/{id}.json")).unwrap()).unwrap();
-    Arc::new(compile_native(&nc, 1, true))
-}
 
 fn arena(def: &Arc<CharDef>) -> Match {
     let mut m = Match::new(common_def(), None, flat_stage());

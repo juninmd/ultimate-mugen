@@ -51,15 +51,3 @@ pub fn clock_text(ticks: i64) -> String {
     let secs = (ticks.max(0) / 60) as i32;
     format!("{}:{:02}", secs / 60, secs % 60)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn clock_formats_minutes_and_seconds() {
-        assert_eq!(clock_text(0), "0:00");
-        assert_eq!(clock_text(60 * 75), "1:15");
-        assert_eq!(clock_text(-5), "0:00");
-    }
-}

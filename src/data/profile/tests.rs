@@ -3,12 +3,12 @@ use super::*;
 const LANGS: [&str; 3] = ["en", "pt", "es"];
 const BIO_MAX_CHARS: usize = 260;
 
-pub(super) fn original_ids() -> Vec<String> {
+fn original_ids() -> Vec<String> {
     let guest = |json: &str| serde_json::from_str::<serde_json::Value>(json).unwrap().get("extends").is_some();
     crate::registry::BUILTIN.iter().filter(|(_, json)| !guest(json)).map(|(id, _)| id.to_string()).collect()
 }
 
-pub(super) fn built_in(id: &str) -> CharProfile {
+fn built_in(id: &str) -> CharProfile {
     let (_, json) = crate::registry::BUILTIN.iter().find(|(name, _)| *name == id).expect("built-in fighter");
     let raw: serde_json::Value = serde_json::from_str(json).unwrap();
     let profile = raw.get("profile").unwrap_or_else(|| panic!("{id} has no profile")).clone();

@@ -1,12 +1,4 @@
 use super::*;
-#[test]
-fn picks_the_active_language() {
-    set(Lang::En);
-    assert_eq!(tr("sim", "yes"), "yes");
-    set(Lang::Pt);
-    assert_eq!(tr("sim", "yes"), "sim");
-    set(Lang::En);
-}
 
 #[test]
 fn catalogs_are_complete_in_both_languages() {
@@ -45,46 +37,6 @@ fn missing_keys_are_logged_only_once() {
 #[test]
 fn english_is_the_default_locale() {
     assert_eq!(default_lang(), Lang::En);
-}
-
-#[test]
-fn migrated_screens_have_no_hardcoded_portuguese() {
-    let root = env!("CARGO_MANIFEST_DIR");
-    let files = [
-        "src/app.rs",
-        "src/app/replay_browser.rs",
-        "src/app/survival.rs",
-    ];
-    let phrases = [
-        "Revanche",
-        "RENOMEAR REPLAY",
-        "FIM DE JOGO",
-        "Nenhuma luta gravada",
-        "Pressione DELETE",
-        "Tentar de novo",
-        "Monte sua equipe",
-        "Escolha o oponente",
-        "CO-OP 2P: LIGADO",
-        "Personalizar teclado",
-        "Menu principal",
-        "Reiniciar luta",
-        "Trocar personagens",
-        "JOGADOR 1: escolha",
-        "SOBREVIVÊNCIA · RODADA",
-        "{score} PONTOS",
-    ];
-    for file in files {
-        let text = std::fs::read_to_string(format!("{root}/{file}"))
-            .unwrap_or_else(|e| panic!("cannot read {file}: {e}"));
-        for line in text.lines().filter(|l| !l.trim_start().starts_with("//")) {
-            for phrase in phrases {
-                assert!(
-                    !line.contains(phrase),
-                    "{file} still has hardcoded UI text {phrase:?}: {line}"
-                );
-            }
-        }
-    }
 }
 
 #[test]

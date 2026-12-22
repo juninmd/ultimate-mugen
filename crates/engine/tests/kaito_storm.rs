@@ -1,14 +1,8 @@
-use std::sync::Arc;
+use crate::support::fighters::compiled as fighter;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::input::k;
 use ume_engine::matchs::{Event, Match};
-use ume_native::{compile_native, NativeChar};
-
-fn fighter(name: &str) -> Arc<ume_engine::chardef::CharDef> {
-    let path = format!("{}/../../assets/chars/{name}.json", env!("CARGO_MANIFEST_DIR"));
-    let character: NativeChar = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
-    Arc::new(compile_native(&character, 1, true))
-}
+use ume_native::NativeChar;
 
 fn match_with_close_opponent() -> Match {
     let mut game = Match::new(common_def(), None, flat_stage());

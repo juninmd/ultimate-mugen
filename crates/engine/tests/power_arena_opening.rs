@@ -1,24 +1,13 @@
-use std::sync::Arc;
+use crate::support::fighters::compiled as native;
 
 use crate::support::duel;
 use ume_engine::ai::Ai;
-use ume_engine::chardef::CharDef;
 use ume_engine::input::{k, InputSource};
 use ume_engine::matchs::{Match, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ENGINE_STATE_ARENA_EXIT};
-use ume_native::{compile_native, NativeChar};
 
 const DEFAULT_CPU_LEVEL: i32 = 4;
 const DEFAULT_CPU_SEED: u32 = 99;
 const QA_CPU_LEVEL: i32 = 1;
-
-fn native(id: &str) -> Arc<CharDef> {
-    let path = format!(
-        "{}/../../assets/chars/{id}.json",
-        env!("CARGO_MANIFEST_DIR")
-    );
-    let nc: NativeChar = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
-    Arc::new(compile_native(&nc, 1, false))
-}
 
 fn arena(level: i32, seed: u32) -> (Match, Ai, [usize; 2]) {
     let mut battle = duel(native("kaito"), native("shion"));

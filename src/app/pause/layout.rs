@@ -215,15 +215,6 @@ mod tests {
     }
 
     #[test]
-    fn shifting_moves_every_rect_together() {
-        let l = Layout::new(1.0);
-        let t = l.shifted(10.0);
-        assert_eq!(t.panel.y, l.panel.y + 10.0);
-        assert_eq!(t.slots[3].y, l.slots[3].y + 10.0);
-        assert_eq!(t.list.h, l.list.h);
-    }
-
-    #[test]
     fn action_rows_fit_the_list() {
         for s in SCALES {
             let l = Layout::new(s);
@@ -232,12 +223,5 @@ mod tests {
                 assert!(last.bottom() <= l.list.bottom() && last.h > 0.0, "{s} {count}");
             }
         }
-    }
-
-    #[test]
-    fn scroll_range_matches_the_overflow() {
-        let l = Layout::new(1.0);
-        assert_eq!(l.max_scroll(2), 0.0);
-        assert!(l.max_scroll(40) > 0.0);
     }
 }

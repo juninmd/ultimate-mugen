@@ -1,17 +1,13 @@
 use crate::support;
-use std::sync::Arc;
+use crate::support::fighters::compiled;
 use support::*;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::fighter::HitDefData;
 use ume_engine::input::k;
 use ume_engine::matchs::Match;
-use ume_native::{compile_native, NativeChar};
 
 fn duel() -> Match {
-    let nc: NativeChar =
-        serde_json::from_str(&std::fs::read_to_string("../../assets/chars/kaito.json").unwrap())
-            .unwrap();
-    let def = Arc::new(compile_native(&nc, 1, true));
+    let def = compiled("kaito");
     let mut m = Match::new(common_def(), None, flat_stage());
     m.add_player(def.clone(), 0, 0, 1);
     m.add_player(def, 1, 0, 2);

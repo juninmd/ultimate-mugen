@@ -6,7 +6,7 @@ mod parallax_draw;
 mod profiles;
 
 pub use draw::{draw_profile, ImageRect};
-pub use parallax::{ParallaxKind, ParallaxProp};
+pub use parallax::ParallaxProp;
 pub use profiles::profile_for;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -111,17 +111,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn every_stage_profile_fits_the_primitive_budget() {
+    fn every_stage_is_alive_and_fits_the_primitive_budget() {
         for id in profiles::ALL_STAGE_IDS {
             let profile = profile_for(id);
-            assert!(profile.primitives() <= PRIMITIVE_BUDGET, "{id}: {} primitives", profile.primitives());
-        }
-    }
-
-    #[test]
-    fn every_builtin_illustration_has_a_living_profile() {
-        for id in profiles::ALL_STAGE_IDS {
-            assert!(profile_for(id).primitives() > 0, "{id} has no ambient layers");
+            assert!((1..=PRIMITIVE_BUDGET).contains(&profile.primitives()), "{id}: {} primitives", profile.primitives());
         }
     }
 

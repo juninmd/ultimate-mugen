@@ -1,20 +1,14 @@
-use std::sync::Arc;
+use crate::support::fighters::compiled;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::input::k::*;
 use ume_engine::matchs::{Event, Match};
-use ume_native::{compile_native, NativeChar};
 
 const IDS: [&str; 6] = ["kaito", "shion", "akio", "suzume", "bruno", "sylene"];
-
-fn load(id: &str) -> NativeChar {
-    let p = format!("{}/../../assets/chars/{id}.json", env!("CARGO_MANIFEST_DIR"));
-    serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap()
-}
 
 fn tag_match(per_side: usize) -> Match {
     let mut m = Match::new(common_def(), None, flat_stage());
     m.team_tag = true;
-    for k in 0..per_side { for side in 0..2 { m.add_player(Arc::new(compile_native(&load(IDS[(k * 2 + side) % IDS.len()]), 1, false)), side, 0, 1); } }
+    for k in 0..per_side { for side in 0..2 { m.add_player(compiled(IDS[(k * 2 + side) % IDS.len()]), side, 0, 1); } }
     m.start_round();
     for _ in 0..140 { m.tick(&vec![0; per_side * 2]); }
     m

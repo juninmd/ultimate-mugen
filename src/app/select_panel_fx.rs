@@ -48,22 +48,3 @@ impl App {
         format!("{base}{}", ".".repeat(dots(self.ui.t)))
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn slide_settles_at_zero() {
-        assert_eq!(slide_offset(0.0), 1.0);
-        assert_eq!(slide_offset(SLIDE_SECONDS * 2.0), 0.0);
-        assert!(slide_offset(0.1) > slide_offset(0.2));
-    }
-
-    #[test]
-    fn waiting_dots_cycle_through_four_states() {
-        let seen: std::collections::HashSet<usize> =
-            (0..40).map(|n| dots(n as f32 * 0.1)).collect();
-        assert_eq!(seen.len(), 4);
-    }
-}

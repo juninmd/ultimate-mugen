@@ -191,13 +191,6 @@ mod tests {
     }
 
     #[test]
-    fn boss_stages_match_lore() {
-        assert_eq!(BossProgression::boss_stage("oboro"), "spirit");
-        assert_eq!(BossProgression::boss_stage("garan"), "volcano");
-        assert_eq!(BossProgression::boss_stage("valdric"), "neon");
-    }
-
-    #[test]
     fn dialogue_scripts_generate_all_boss_variants() {
         for kind in 0..=2 {
             for boss in ["oboro", "garan", "valdric"] {

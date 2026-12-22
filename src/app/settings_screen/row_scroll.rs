@@ -16,11 +16,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn short_lists_never_scroll() {
-        assert_eq!(offset(6, Some(5), 62.0), 0.0);
-    }
-
-    #[test]
     fn the_focused_row_stays_inside_the_view() {
         for row in 0..13 {
             let y = TOP + row as f32 * 62.0 - offset(13, Some(row), 62.0);

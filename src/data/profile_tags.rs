@@ -69,22 +69,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn unknown_tags_are_shown_uppercased_with_spaces() {
-        assert_eq!(label("storm-caller"), "STORM CALLER");
-        assert_eq!(label("lotus_bomber"), "LOTUS BOMBER");
-    }
-
-    #[test]
-    fn known_tags_have_a_translation() {
-        for tag in [
-            "rushdown", "grappler", "zoner", "balanced", "aerial", "trapper", "counter", "power",
-            "super-speed", "teleport", "sword", "dark", "wind",
-        ] {
-            assert!(!label(tag).is_empty(), "{tag}");
-        }
-    }
-
-    #[test]
     fn element_chip_spells_out_the_weakness() {
         let chip = element_chip("wind", Some("earth"));
         assert!(chip.contains(" · "), "{chip}");

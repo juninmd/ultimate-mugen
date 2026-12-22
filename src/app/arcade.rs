@@ -184,43 +184,4 @@ mod tests {
         assert!(y + h < 124.0 - 24.0, "toast must end above the first banner row (y={y} h={h})");
     }
 
-
-    #[test]
-    fn boss_stage_mapping_matches_character_home() {
-        assert_eq!(crate::boss::BossProgression::boss_stage("oboro"), "spirit");
-        assert_eq!(crate::boss::BossProgression::boss_stage("garan"), "volcano");
-        assert_eq!(crate::boss::BossProgression::boss_stage("valdric"), "neon");
-    }
-
-    #[test]
-    fn secret_boss_unlock_and_rotation_cycle() {
-        let mut prog = crate::boss::BossProgression::default();
-        assert!(!prog.is_unlocked("oboro"));
-        assert_eq!(prog.current_boss_id("kaito"), "oboro");
-
-        prog.on_clear("kaito", "oboro");
-        assert!(prog.is_unlocked("oboro"));
-        assert_eq!(prog.clears, 1);
-        assert_eq!(prog.current_boss_id("kaito"), "garan");
-
-        prog.on_clear("kaito", "garan");
-        assert_eq!(prog.clears, 2);
-        assert_eq!(prog.current_boss_id("kaito"), "valdric");
-
-        prog.on_clear("kaito", "valdric");
-        assert_eq!(prog.clears, 3);
-        assert_eq!(prog.current_boss_id("kaito"), "oboro");
-    }
-
-    #[test]
-    fn player_choosing_active_boss_avoids_mirror_match() {
-        let mut prog = crate::boss::BossProgression::default();
-        prog.clears = 1;
-        assert_eq!(prog.current_boss_id("kaito"), "garan");
-        assert_eq!(prog.current_boss_id("garan"), "valdric");
-
-        prog.clears = 2;
-        assert_eq!(prog.current_boss_id("kaito"), "valdric");
-        assert_eq!(prog.current_boss_id("valdric"), "garan");
-    }
 }

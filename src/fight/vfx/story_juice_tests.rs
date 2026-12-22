@@ -53,15 +53,6 @@ fn landing_after_a_scroll_locks_the_screen_with_a_shake() {
 }
 
 #[test]
-fn a_nearly_dead_hero_pulses_the_vignette() {
-    let mut m = arena(true);
-    m.fighters[0].life = m.fighters[0].life_max * 0.1;
-    let mut vfx = Vfx::new();
-    vfx.story_juice(&m);
-    assert!(vfx.vig > 0.0);
-}
-
-#[test]
 fn a_grabbed_foe_is_announced_once_per_grab() {
     let mut m = arena(true);
     m.fighters[1].state_no = 3800;

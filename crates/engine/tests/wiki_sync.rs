@@ -254,36 +254,3 @@ fn every_implemented_controller_and_trigger_is_documented() {
 }
 
 const INTERNAL_TRIGGERS: &[&str] = &["__str"];
-
-#[test]
-#[ignore]
-fn print_current_lists() {
-    let lists = parse_lists(&read("docs/wiki/CNS-Scripts.md"));
-    let literals = source_literals();
-    let known: BTreeSet<String> = literals
-        .iter()
-        .cloned()
-        .chain(lists.controllers.iter().cloned())
-        .chain(lists.controllers_missing.iter().cloned())
-        .collect();
-    let controllers: Vec<_> = known.iter().filter(|n| controller_supported(n)).collect();
-    let known_triggers: BTreeSet<String> = literals
-        .iter()
-        .cloned()
-        .chain(lists.triggers.iter().cloned())
-        .chain(lists.triggers_missing.iter().cloned())
-        .collect();
-    let triggers: Vec<_> = known_triggers
-        .iter()
-        .filter(|n| trigger_handled(n))
-        .collect();
-    let missing_triggers: Vec<_> = lists
-        .triggers
-        .iter()
-        .chain(lists.triggers_missing.iter())
-        .filter(|n| !trigger_handled(n))
-        .collect();
-    println!("controllers: {controllers:?}");
-    println!("triggers: {triggers:?}");
-    println!("missing triggers: {missing_triggers:?}");
-}

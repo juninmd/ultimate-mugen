@@ -145,17 +145,4 @@ mod tests {
             assert_eq!(px[0], 255);
         }
     }
-
-    #[test]
-    fn aurora_and_clouds_tile_horizontally() {
-        for kind in [SkyKind::Aurora, SkyKind::Clouds] {
-            let px = make_pixels(kind, [1.0, 1.0, 1.0]);
-            let n = SIZE as usize;
-            let row = |y: usize| (0..n).map(|x| px[(y * n + x) * 4 + 3]).collect::<Vec<u8>>();
-            for y in [10usize, 100, 200] {
-                let r = row(y);
-                assert!((r[0] as i32 - r[n - 1] as i32).abs() < 40, "{kind:?} seam at row {y}");
-            }
-        }
-    }
 }

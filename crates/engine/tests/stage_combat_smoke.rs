@@ -1,10 +1,10 @@
+use crate::support::fighters::compiled;
 use std::path::Path;
 use std::sync::Arc;
 use ume_engine::ai::Ai;
 use ume_engine::common::common_def;
 use ume_engine::input::InputSource;
 use ume_engine::matchs::{CameraParams, Event, Match, StageInfo};
-use ume_native::{compile_native, NativeChar};
 use ume_engine::stage_bg::BgState;
 use ume_formats::stage::{load_stage, MugenStage};
 use ume_formats::vfs::{add_dir, add_zip, find_stage_defs, Vfs};
@@ -38,11 +38,6 @@ fn stage_to_info(st: &MugenStage) -> StageInfo {
         },
         auto_turn: st.auto_turn,
     }
-}
-
-fn load_fighter_json(json: &str) -> Arc<ume_engine::chardef::CharDef> {
-    let nc: NativeChar = serde_json::from_str(json).expect("parse native char");
-    Arc::new(compile_native(&nc, 1, true))
 }
 
 fn run_stage_combat(
@@ -100,8 +95,8 @@ fn bundled_stages_combat_smoke() {
     let mut vfs = Vfs::new();
     let zip_bytes = include_bytes!("../../../assets/mugen/elecbyte.zip");
     add_zip(&mut vfs, zip_bytes, "").expect("read elecbyte zip");
-    let p1 = load_fighter_json(include_str!("../../../assets/chars/akio.json"));
-    let p2 = load_fighter_json(include_str!("../../../assets/chars/kaname.json"));
+    let p1 = compiled("akio");
+    let p2 = compiled("kaname");
 
     for def in [
         "stages/kfm.def",
@@ -150,8 +145,8 @@ fn internet_stages_combat_smoke() {
         return;
     }
 
-    let p1 = load_fighter_json(include_str!("../../../assets/chars/akio.json"));
-    let p2 = load_fighter_json(include_str!("../../../assets/chars/kaname.json"));
+    let p1 = compiled("akio");
+    let p2 = compiled("kaname");
     let mut tested = 0;
 
     for p in &dirs {

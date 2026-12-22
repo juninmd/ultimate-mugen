@@ -1,5 +1,6 @@
 //! Integration and homologation tests for flight, teleport, super speed,
 //! multi-transformations, body part vs full body changes, move swapping, and character swap.
+use crate::support::fighters::compiled;
 use crate::support;
 use std::sync::Arc;
 use support::*;
@@ -225,4 +226,12 @@ fn awakening_holds_the_final_pose_until_recovery() {
     assert_eq!(battle.fighters[0].elem, last_pose);
     for _ in 0..40 { battle.tick(&[0, 0]); }
     assert!(battle.fighters[0].ctrl);
+}
+
+#[test]
+fn a_form_that_replaces_moves_keeps_the_normal_attacks() {
+    let def = compiled("suzume");
+    let forms_of = |command: &str| def.movelist.iter().find(|m| m.command == command).unwrap().forms;
+    assert_ne!(forms_of("m_jab") & (1 << 2), 0);
+    assert_eq!(forms_of("m_shadow") & (1 << 2), 0);
 }

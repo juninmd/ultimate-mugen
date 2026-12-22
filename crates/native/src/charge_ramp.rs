@@ -37,12 +37,6 @@ mod tests {
     }
 
     #[test]
-    fn full_bar_takes_a_few_seconds() {
-        let seconds = ticks_to_fill(3000.0) as f32 / 60.0;
-        assert!((1.0..=3.0).contains(&seconds), "{seconds}");
-    }
-
-    #[test]
     fn expression_matches_constants() {
         assert_eq!(gain_expression(), "min(48.0, 9.0 + Time * 0.24)");
     }

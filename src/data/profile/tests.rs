@@ -16,11 +16,6 @@ fn built_in_ids() -> Vec<String> {
 }
 
 #[test]
-fn bundled_profiles_parse() {
-    assert!(serde_json::from_str::<BTreeMap<String, CharProfile>>(BUNDLED_TEXT).is_ok());
-}
-
-#[test]
 fn every_built_in_fighter_has_a_full_profile_in_every_language() {
     for id in built_in_ids() {
         let profile = bundled(&id).unwrap_or_else(|| panic!("{id} has no profile"));

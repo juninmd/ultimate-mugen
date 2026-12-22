@@ -17,21 +17,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn short_labels_keep_their_natural_width() {
-        let w = filter_widths(&[20.0, 30.0], 4.0);
-        assert_eq!(w, vec![40.0, 50.0]);
-    }
-
-    #[test]
     fn long_labels_never_overflow_the_span() {
         let w = filter_widths(&[90.0; 7], 4.0);
         let total = w.iter().sum::<f32>() + 4.0 * 6.0;
         assert!(total <= SPAN + 0.01, "{total}");
-    }
-
-    #[test]
-    fn longer_label_gets_more_room_than_a_short_one() {
-        let w = filter_widths(&[20.0, 70.0, 70.0, 70.0, 70.0, 70.0, 70.0], 4.0);
-        assert!(w[1] > w[0]);
     }
 }

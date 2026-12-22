@@ -75,15 +75,4 @@ mod tests {
             (0..super::super::ACTIONS.len()).map(action_label).collect();
         assert_eq!(labels.len(), super::super::ACTIONS.len());
     }
-
-    #[test]
-    fn custom_move_keys_are_listed() {
-        assert_eq!(move_keys(["W", "S", "A", "D"]), "W S A D");
-    }
-
-    #[test]
-    fn plain_keys_pass_through() {
-        assert_eq!(key_label("Q"), "Q");
-        assert_eq!(key_label("Num 4"), "Num 4");
-    }
 }

@@ -11,8 +11,8 @@ Audit, benchmark, tour and test commands. Moved out of `AGENTS.md` so agents loa
 - Wiki book: `./scripts/build-wiki.sh` (needs `mdbook` 0.4.52), output in `web/dist/wiki`.
 - File size gate: `node scripts/file-size.mjs` (add `--update` only when a split removed a baseline entry).
 - Engine compatibility: `cargo test --workspace --release`
-- DBZ integration test: `cargo test -p ume-engine --test it dbz:: -- --nocapture`
-- Shonen Jump integration test: `cargo test -p ume-engine --test it shonen_jump:: -- --nocapture`
+- Fast tests: a test that needs a UMF fighter takes it from `crates/engine/tests/support/fighters.rs` (`fighter`, `compiled`, `native`, `roster`), which parses and compiles each fighter once per test binary. Before adding a test, check that no existing one already covers the rule; a test that repeats a constant, a catalog entry or a determinism check of the shared RNG is not worth its time.
+- CI cache: only `master` saves the Rust cache (on dependency changes and weekly), so every PR starts from compiled dependencies.
 - Headless match check: `cargo run --release -p ume-engine --example mugen_check -- [--lint] <char_dir>...`
 - Hover scan (fighters stuck off the floor): `cargo run --release -p ume-engine --example hover_check -- <char_dir>` (`TRACE=1` for transitions)
 - Missing/blank sprite audit: `cargo run --release -p ume-engine --example sprite_audit -- <char_dir>`

@@ -1,13 +1,10 @@
+use crate::support::fighters::{compiled, native as load};
 use std::sync::Arc;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::input::k::*;
 use ume_engine::matchs::Match;
-use ume_native::{compile_native, NativeChar};
+use ume_native::compile_native;
 use ume_engine::potential::{PotentialLevel, POTENTIAL_TICKS};
-
-fn load(id: &str) -> NativeChar {
-    serde_json::from_str(&std::fs::read_to_string(format!("../../assets/chars/{id}.json")).unwrap()).unwrap()
-}
 
 fn imported_duel() -> Match {
     let mut m = Match::new(common_def(), None, flat_stage());
@@ -15,7 +12,7 @@ fn imported_duel() -> Match {
     def.forms.clear();
     def.anims.remove(&196);
     m.add_player(Arc::new(def), 0, 0, 1);
-    m.add_player(Arc::new(compile_native(&load("shion"), 1, false)), 1, 0, 1);
+    m.add_player(compiled("shion"), 1, 0, 1);
     m
 }
 
@@ -63,8 +60,8 @@ fn imported_fighter_unleashes_potential_then_fury_once_per_round() {
 #[test]
 fn gifts_respect_the_three_transformation_cap() {
     let mut m = Match::new(common_def(), None, flat_stage());
-    m.add_player(Arc::new(compile_native(&load("kaito"), 1, false)), 0, 0, 1);
-    m.add_player(Arc::new(compile_native(&load("shion"), 1, false)), 1, 0, 1);
+    m.add_player(compiled("kaito"), 0, 0, 1);
+    m.add_player(compiled("shion"), 1, 0, 1);
     m.start_round();
     for _ in 0..140 { m.tick(&[0, 0]); }
     let own = m.fighters[0].form_count();

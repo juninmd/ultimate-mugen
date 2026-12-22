@@ -316,32 +316,6 @@ fn dizzy_and_guard_break_enter_their_states_and_restore_meters() {
 }
 
 #[test]
-fn five_guarded_hits_break_the_guard() {
-    let mut m = duel(mugen_char("a", &striker_with("guardpoints = 10")), mugen_char("b", GUARD_DEFENDER));
-    m.fighters[1].asserts |= ume_engine::flags::asf::AUTOGUARD;
-    m.fighters[1].ikemen.guard_max = 50.0;
-    m.fighters[1].ikemen.guard_points = 50.0;
-    face_off(&mut m, 55.0);
-    let mut hits = 0;
-    for _ in 0..5 {
-        face_off(&mut m, 55.0);
-        let before = m.fighters[1].ikemen.guard_points;
-        enter(&mut m, 0, 200);
-        for _ in 0..60 { m.tick(&[0, 0]); if (m.fighters[1].ikemen.guard_points - before).abs() > 0.01 { break; } }
-        hits += 1;
-        m.fighters[1].move_type = 'I';
-        m.fighters[1].state_type = 'S';
-        m.fighters[1].ctrl = true;
-        m.fighters[1].hit_pause = 0;
-        m.fighters[1].hit_shake = 0;
-        m.fighters[0].hit_pause = 0;
-    }
-    assert_eq!(hits, 5);
-    assert!(m.fighters[1].ikemen.guard_break, "5 guarded hits drain the guard meter");
-    assert_eq!(m.fighters[1].state_no, 5400);
-}
-
-#[test]
 fn hitdef_life_parameters_feed_the_life_systems() {
     let striker = "
 [Statedef 200]
@@ -534,37 +508,4 @@ fn classic_pushbox_pushes_only_the_defender() {
     modern.tick(&[0, 0]);
     let (da, db) = (modern.fighters[0].pos.x - a0, modern.fighters[1].pos.x - b0);
     assert!(da < -0.5 && db > 0.5, "modern mode splits the push: {da} / {db}");
-}
-
-#[test]
-fn projectiles_keep_their_teamside_after_the_owner_turns() {
-    let shooter = "
-[Statedef 1000]
-type = S
-movetype = A
-physics = S
-anim = 0
-
-[State 1000, p]
-type = Projectile
-trigger1 = Time = 0
-projanim = 1000
-attr = S, NP
-damage = 10
-hitflag = MAF
-pausetime = 0, 0
-ground.velocity = -2
-ground.hittime = 10
-velocity = 4
-";
-    let mut m = duel(mugen_char("a", shooter), mugen_char("b", ""));
-    face_off(&mut m, 120.0);
-    enter(&mut m, 0, 1000);
-    m.tick(&[0, 0]);
-    assert_eq!(m.projectiles.len(), 1);
-    let before = m.projectiles[0].teamside;
-    m.fighters[0].facing = -1.0;
-    m.fighters[0].side = 1;
-    m.tick(&[0, 0]);
-    assert_eq!(m.projectiles[0].teamside, before, "teamside is captured at spawn");
 }

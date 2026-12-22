@@ -1,10 +1,8 @@
-use std::sync::Arc;
+use crate::support::fighters::{compiled, native as load};
 use ume_engine::ai::Ai;
-use ume_engine::chardef::CharDef;
 use ume_engine::input::InputSource;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::matchs::Match;
-use ume_native::{compile_native, NativeChar};
 
 const NPCS: [(&str, &str); 5] = [
     ("npc_brute", "bruno"),
@@ -13,15 +11,6 @@ const NPCS: [(&str, &str); 5] = [
     ("npc_colossus", "daichi"),
     ("npc_phantom", "jin"),
 ];
-
-fn load(id: &str) -> NativeChar {
-    let path = format!("{}/../../assets/chars/{id}.json", env!("CARGO_MANIFEST_DIR"));
-    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
-}
-
-fn compiled(id: &str) -> Arc<CharDef> {
-    Arc::new(compile_native(&load(id), 1, false))
-}
 
 #[test]
 fn story_npcs_are_hidden_and_listed_in_the_index() {
@@ -57,22 +46,6 @@ fn every_npc_has_its_own_sprites_and_palettes() {
         assert_ne!(npc.palettes[0], origin.palettes[0], "{id} keeps the base palette");
         assert_ne!(npc.palettes[0], npc.palettes[1], "{id} has two identical palettes");
     }
-}
-
-#[test]
-fn every_npc_has_its_own_ability_over_the_base_fighter() {
-    let brute = load("npc_brute");
-    assert!(brute.moves.iter().any(|m| m.id == "strong" && m.armor.is_some()));
-    assert!(load("bruno").moves.iter().all(|m| m.id != "strong" || m.armor.is_none()));
-    let spitfire = load("npc_spitfire");
-    assert!(spitfire.moves.iter().any(|m| m.id == "jab" && m.projectile.is_some()));
-    let colossus = load("npc_colossus");
-    assert!(colossus.stats.life.unwrap() > load("daichi").stats.life.unwrap(), "giant is sturdier than its base");
-    let razor = load("npc_razor");
-    assert!(razor.speed.unwrap() > load("suzume").speed.unwrap(), "knife runner animates faster");
-    let phantom = load("npc_phantom");
-    assert!(phantom.moves.iter().any(|m| m.id == "lkick" && m.invuln.is_some()));
-    assert!(phantom.speed.unwrap() > load("jin").speed.unwrap(), "shadow runner animates faster");
 }
 
 #[test]

@@ -1,19 +1,8 @@
-use std::sync::Arc;
+use crate::support::fighters::compiled as native;
 
-use ume_engine::chardef::CharDef;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::fighter::{asf, Fighter, HitDefData, V2};
 use ume_engine::matchs::{AnimCursor, Match, Projectile, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X};
-use ume_native::{compile_native, NativeChar};
-
-fn native(id: &str) -> Arc<CharDef> {
-    let path = format!(
-        "{}/../../assets/chars/{id}.json",
-        env!("CARGO_MANIFEST_DIR")
-    );
-    let nc: NativeChar = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
-    Arc::new(compile_native(&nc, 1, false))
-}
 
 type RootSnap = (V2, V2, f32, f32, i32, bool, bool, u64, [i32; 5], [f64; 5]);
 

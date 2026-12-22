@@ -103,11 +103,6 @@ fn mistakes_are_reported_with_the_offending_name() {
 }
 
 #[test]
-fn the_built_in_kit_is_listed() {
-    assert!(kit_ids().contains(&"core".to_string()));
-}
-
-#[test]
 fn use_tunes_a_projectile_or_blink_field_by_field() {
     let fighter = json!({ "id": "a", "extends": "abilities", "moves": [
         { "id": "orbs", "use": "ki_barrage", "projectile": { "anim": "orb", "damage": 30 } },

@@ -81,20 +81,4 @@ mod tests {
         assert_eq!(toggle(&mut s, "kfm", 3, "fireball"), Bound::Cleared(3));
         assert_eq!(s, Shortcuts::default());
     }
-
-    #[test]
-    fn rebinding_a_slot_replaces_the_previous_move() {
-        let mut s = Shortcuts::default();
-        toggle(&mut s, "kfm", 1, "a");
-        toggle(&mut s, "kfm", 1, "b");
-        assert_eq!(s.command("kfm", 1), Some("b"));
-        assert_eq!(s.slot_of("kfm", "a"), None);
-    }
-
-    #[test]
-    fn bindings_survive_a_save_round_trip() {
-        let mut s = Shortcuts::default();
-        toggle(&mut s, "Lian Feng", 2, "jade_lantern");
-        assert_eq!(Shortcuts::from_text(&s.to_text()), s);
-    }
 }

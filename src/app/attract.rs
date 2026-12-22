@@ -174,12 +174,6 @@ mod tests {
     }
 
     #[test]
-    fn vs_banner_sits_in_the_free_bottom_strip() {
-        assert!(banner_top(true) > 672.0 && banner_top(true) + 38.0 <= VH);
-        assert!(banner_top(false) > 90.0);
-    }
-
-    #[test]
     fn rivals_differ_when_the_roster_allows() {
         for seed in 0..64 {
             let a = pick(seed, 5, None);

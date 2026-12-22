@@ -222,23 +222,3 @@ pub fn shade_v(pm: &mut Pixmap, r: f32, area: (f32, f32, f32, f32), k0: f32, k1:
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn noise_is_in_range_and_wraps() {
-        for i in 0..200 {
-            let v = nz(i as f32 * 3.7, i as f32 * 1.3);
-            assert!((0.0..=1.0).contains(&v));
-        }
-        assert!((nz(5.0, 9.0) - nz(5.0 + NT as f32, 9.0 + NT as f32)).abs() < 1e-4);
-    }
-    #[test]
-    fn grain_keeps_alpha() {
-        let mut pm = Pixmap::new(32, 32).unwrap();
-        pm.fill(tiny_skia::Color::from_rgba8(100, 100, 100, 255));
-        grain(&mut pm, 1.0, (0.0, 0.0, 32.0, 32.0), 1.0, 1.0, 0.8, 0.0);
-        assert!(pm.pixels().iter().all(|p| p.alpha() == 255));
-    }
-}

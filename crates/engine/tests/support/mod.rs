@@ -1,5 +1,6 @@
 #![allow(dead_code)]
 pub mod duel;
+pub mod fighters;
 pub mod gogeta;
 pub mod render;
 use std::collections::HashMap;

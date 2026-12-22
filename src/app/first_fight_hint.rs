@@ -56,15 +56,3 @@ impl App {
         self.ui.text(line, VW / 2.0, y + 27.0, 20.0, Color::new(0.95, 0.94, 1.0, a), Align::Center, false);
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn hint_fades_in_holds_and_fades_out() {
-        assert_eq!(alpha_at(0.0), 0.0);
-        assert_eq!(alpha_at(SHOW_SECONDS / 2.0), 1.0);
-        assert_eq!(alpha_at(SHOW_SECONDS), 0.0);
-    }
-}

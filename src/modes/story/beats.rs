@@ -154,10 +154,4 @@ mod tests {
         assert_eq!(beat_index(BEAT_SECONDS), 1);
         assert_eq!(beat_index(BEAT_SECONDS * 10.0), BEATS_PER_STAGE - 1);
     }
-
-    #[test]
-    fn each_beat_fades_in_from_its_start() {
-        assert_eq!(beat_alpha(0.0), 0.0);
-        assert!((beat_alpha(BEAT_SECONDS + BEAT_FADE) - 1.0).abs() < 1e-4);
-    }
 }

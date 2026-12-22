@@ -1,20 +1,9 @@
-use std::sync::Arc;
+use crate::support::fighters::compiled as native;
 
 use ume_engine::ai::Ai;
-use ume_engine::chardef::CharDef;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::input::{k, InputSource};
 use ume_engine::matchs::Match;
-use ume_native::{compile_native, NativeChar};
-
-fn native(id: &str) -> Arc<CharDef> {
-    let path = format!(
-        "{}/../../assets/chars/{id}.json",
-        env!("CARGO_MANIFEST_DIR")
-    );
-    let nc: NativeChar = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
-    Arc::new(compile_native(&nc, 1, false))
-}
 
 fn arena() -> (Match, [usize; 2]) {
     let mut m = Match::new(common_def(), None, flat_stage());

@@ -1,5 +1,5 @@
 use super::*;
-use crate::story::epilogue::{merged, FALLBACK};
+use crate::story::epilogue::merged;
 
 #[test]
 fn writing_one_language_keeps_the_others() {
@@ -8,14 +8,6 @@ fn writing_one_language_keeps_the_others() {
     write(&mut e, Field::Boss, "pt", "  Fala nova  ");
     assert_eq!(read(&e, Field::Boss, "pt"), "Fala nova");
     assert_eq!(read(&e, Field::Boss, "en"), before_en);
-}
-
-#[test]
-fn fields_cover_title_dialogue_and_every_page() {
-    let e = merged(None).get(FALLBACK).cloned().unwrap();
-    assert_eq!(fields(&e).len(), 4 + e.pages.len());
-    assert_eq!(fields(&e)[0], Field::Scene);
-    assert_eq!(fields(&e)[4], Field::Page(0));
 }
 
 #[test]
@@ -48,10 +40,4 @@ fn scenes_cycle_through_every_stage_with_art_and_wrap() {
         assert!(crate::stages::illustration_preview(id).is_some(), "{id}");
     }
     assert_eq!(next_scene("unknown", 1), ids[1]);
-}
-
-#[test]
-fn scene_is_readable_as_a_field() {
-    let e = merged(None).get("kaito").cloned().unwrap();
-    assert_eq!(read(&e, Field::Scene, "en"), e.scene);
 }

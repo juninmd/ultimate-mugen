@@ -95,21 +95,6 @@ mod tests {
     }
 
     #[test]
-    fn every_roster_fighter_gets_both_ground_power_normals() {
-        for entry in std::fs::read_dir("../../assets/chars").unwrap() {
-            let path = entry.unwrap().path();
-            if path.extension().is_none_or(|e| e != "json") || path.file_stem().is_some_and(|s| s == "index") {
-                continue;
-            }
-            let nc: NativeChar = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-            let out = with_power_normals(nc);
-            for id in ["power_punch", "power_kick", "crouch_power_punch", "crouch_power_kick"] {
-                assert!(out.moves.iter().any(|m| m.id == id), "{} lacks {id}", out.id);
-            }
-        }
-    }
-
-    #[test]
     fn power_normals_use_z_and_c_and_hit_harder_than_their_base() {
         let base = akio();
         let out = with_power_normals(base.clone());

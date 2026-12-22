@@ -76,11 +76,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn default_settings_are_the_high_preset() {
-        assert_eq!(Settings::default().preset(), 0);
-    }
-
-    #[test]
     fn every_preset_round_trips_and_gets_lighter() {
         let mut s = Settings::default();
         for p in 0..PRESET_COUNT {

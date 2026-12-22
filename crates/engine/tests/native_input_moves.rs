@@ -1,4 +1,5 @@
 use crate::support;
+use crate::support::fighters::roster;
 use std::collections::BTreeSet;
 use std::sync::Arc;
 use support::*;
@@ -6,7 +7,7 @@ use ume_engine::chardef::CharDef;
 use ume_engine::commands::CommandDef;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::matchs::Match;
-use ume_native::{compile_native, NativeChar};
+use ume_native::NativeChar;
 
 const GAPS: [f32; 4] = [20.0, 60.0, 110.0, 220.0];
 #[derive(Clone, Copy)]
@@ -32,16 +33,6 @@ fn follow_up_states(nc: &NativeChar, def: &CharDef) -> BTreeSet<i32> {
     for m in nc.moves.iter().filter(|m| m.rekka.is_some() || m.requires.as_ref().is_some_and(|r| r.enemy_state.is_some())) {
         if let Some(info) = def.movelist.iter().find(|i| i.name == m.name) { out.insert(info.state); out.insert(info.state + 20000); }
     }
-    out
-}
-
-fn characters() -> Vec<NativeChar> {
-    let mut out: Vec<NativeChar> = std::fs::read_dir("../../assets/chars").unwrap().filter_map(|entry| {
-        let path = entry.unwrap().path();
-        let stem = path.file_stem()?.to_string_lossy().to_string();
-        (path.extension()? == "json" && stem != "index").then(|| serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap())
-    }).collect();
-    out.sort_by(|a, b| a.id.cmp(&b.id));
     out
 }
 
@@ -102,8 +93,7 @@ fn abilities_reached(base: &Match, command: &CommandDef, forms: usize) -> BTreeS
 #[ignore = "nightly: full-roster sweep"]
 fn every_command_of_every_fighter_performs_its_move_from_real_inputs() {
     let (mut dead_commands, mut unreachable_moves) = (Vec::new(), Vec::new());
-    for nc in characters() {
-        let def = Arc::new(compile_native(&nc, 1, true));
+    for (nc, def) in roster() {
         let base = arena(&def);
         let mut from_inputs = BTreeSet::new();
         let mut tested = 0;

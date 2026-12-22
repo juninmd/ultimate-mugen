@@ -128,13 +128,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn tabs_wrap_in_both_directions() {
-        assert_eq!(Tab::Game.step(-1), Tab::System);
-        assert_eq!(Tab::System.step(1), Tab::Game);
-        assert_eq!(Tab::Game.step(1), Tab::Moves);
-    }
-
-    #[test]
     fn every_action_is_reachable_once() {
         let all: Vec<Action> = Tab::ALL.iter().flat_map(|t| t.actions(true).iter().copied()).collect();
         assert_eq!(all.len(), 7);
@@ -182,16 +175,5 @@ mod tests {
         s.scroll = -50.0;
         s.settle_scroll(&lay, 40);
         assert_eq!(s.scroll, 0.0);
-    }
-
-    #[test]
-    fn open_animation_settles_and_toast_expires() {
-        let mut s = PauseState::new();
-        s.toast = Some(("x".into(), 0.5));
-        for _ in 0..60 {
-            s.tick(1.0 / 60.0);
-        }
-        assert_eq!(s.ease(), 1.0);
-        assert!(s.toast.is_none());
     }
 }

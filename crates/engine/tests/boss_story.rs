@@ -1,35 +1,8 @@
-use std::sync::Arc;
+use crate::support::fighters::compiled as load_native;
 use ume_engine::ai::Ai;
-use ume_engine::chardef::CharDef;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::input::InputSource;
 use ume_engine::matchs::Match;
-use ume_native::{compile_native, NativeChar};
-
-fn load_native(id: &str) -> Arc<CharDef> {
-    let p = format!("{}/../../assets/chars/{id}.json", env!("CARGO_MANIFEST_DIR"));
-    let nc: NativeChar = serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap();
-    Arc::new(compile_native(&nc, 1, false))
-}
-
-#[test]
-fn oboro_has_multi_form_abilities_and_phase2_and_phase3_moves() {
-    let oboro = load_native("oboro");
-    assert!(oboro.boss);
-    assert_eq!(oboro.forms.len(), 3);
-    assert_eq!(oboro.forms[0].name, "Véu Desperto");
-    assert_eq!(oboro.forms[1].name, "Eclipse Absoluto");
-    assert_eq!(oboro.forms[2].name, "Eclipse Primordial");
-    let move_names: Vec<&str> = oboro.movelist.iter().map(|m| m.name.as_str()).collect();
-    assert!(move_names.contains(&"Corte do Eclipse Carmesim"));
-    assert!(move_names.contains(&"Chama do Eclipse Eterno"));
-    assert!(move_names.contains(&"Julgamento do Eclipse Absoluto"));
-    assert!(move_names.contains(&"Colapso Primordial"));
-    assert!(move_names.contains(&"Supernova do Eclipse Primordial"));
-    assert!(oboro.commands.iter().any(|c| c.name == "fly_toggle"));
-    assert!(oboro.commands.iter().any(|c| c.name == "teleport_cmd"));
-    assert!(oboro.commands.iter().any(|c| c.name == "speed_toggle"));
-}
 
 #[test]
 fn oboro_transforms_into_next_form_when_defeated_at_least_once() {

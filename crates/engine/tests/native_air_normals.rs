@@ -1,22 +1,16 @@
 use crate::support;
-use std::sync::Arc;
+use crate::support::fighters::compiled;
 use support::*;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::input::k::*;
 use ume_engine::matchs::Match;
-use ume_native::{compile_native, NativeChar};
 
 const JUMP_FALL_STATE: i32 = 50;
 const HEIGHT: f32 = -70.0;
 const KIT: [&str; 16] = ["kaito", "shion", "akio", "suzume", "bruno", "sylene", "volta", "lian", "garan", "marlow", "kaname", "jin", "daichi", "valdric", "haruki", "oboro"];
 
-fn load(id: &str) -> NativeChar {
-    let path = format!("{}/../../assets/chars/{id}.json", env!("CARGO_MANIFEST_DIR"));
-    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
-}
-
 fn air_attack(id: &str, input: u32) -> (i32, bool) {
-    let def = Arc::new(compile_native(&load(id), 1, false));
+    let def = compiled(id);
     let mut m = Match::new(common_def(), None, flat_stage());
     m.add_player(def.clone(), 0, 0, 1);
     m.add_player(def, 1, 0, 2);
@@ -34,7 +28,7 @@ fn air_attack(id: &str, input: u32) -> (i32, bool) {
 }
 
 fn ground_low_kick(id: &str) -> (i32, bool) {
-    let def = Arc::new(compile_native(&load(id), 1, false));
+    let def = compiled(id);
     let mut m = Match::new(common_def(), None, flat_stage());
     m.add_player(def.clone(), 0, 0, 1);
     m.add_player(def, 1, 0, 2);

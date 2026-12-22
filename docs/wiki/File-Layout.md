@@ -63,7 +63,8 @@ crates/native/src/
 | File | Owns |
 |---|---|
 | `mode.rs`, `screen.rs`, `team.rs` | `Mode`, `Screen` and `Team` types (re-exported from `app`) |
-| `title_screen.rs`, `menu_screen.rs`, `menu_focus.rs` | Title, main menu, eased menu focus |
+| `title_screen.rs`, `menu_screen.rs`, `menu_tiles.rs`, `menu_focus.rs` | Title, main menu, its two columns of tiles, eased menu focus |
+| `face_tile.rs`, `tournament_screen.rs`, `results_stats/stat_tile.rs` | Portrait tiles, tournament bracket, results comparison bars |
 | `stage_select.rs` | Stage grid |
 | `load_plan.rs`, `vs_screen.rs` | Who loads with which palette, VS screen, `start_fight` |
 | `fight_screen.rs` | The fight frame and team rotation |

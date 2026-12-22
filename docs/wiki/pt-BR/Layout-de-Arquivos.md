@@ -63,7 +63,8 @@ crates/native/src/
 | Arquivo | Responsável por |
 |---|---|
 | `mode.rs`, `screen.rs`, `team.rs` | Tipos `Mode`, `Screen` e `Team` (reexportados por `app`) |
-| `title_screen.rs`, `menu_screen.rs`, `menu_focus.rs` | Título, menu principal, foco suavizado do menu |
+| `title_screen.rs`, `menu_screen.rs`, `menu_tiles.rs`, `menu_focus.rs` | Título, menu principal, suas duas colunas de blocos, foco suavizado do menu |
+| `face_tile.rs`, `tournament_screen.rs`, `results_stats/stat_tile.rs` | Blocos com retrato, chave do torneio, barras de comparação dos resultados |
 | `stage_select.rs` | Grade de cenários |
 | `load_plan.rs`, `vs_screen.rs` | Quem carrega com qual paleta, tela de VS, `start_fight` |
 | `fight_screen.rs` | Frame da luta e rotação de equipe |

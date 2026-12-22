@@ -1440,9 +1440,9 @@ impl App {
         self.ui.text(
             &self.sel_buf,
             VW / 2.0,
-            713.0,
-            11.0,
-            Color::new(0.64, 0.61, 0.75, 0.6),
+            712.0,
+            14.0,
+            Color::new(0.78, 0.76, 0.88, 0.9),
             Align::Center,
             false,
         );

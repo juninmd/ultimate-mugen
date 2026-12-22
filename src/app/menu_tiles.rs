@@ -130,7 +130,10 @@ mod tests {
     #[test]
     fn difficulty_cycles_through_every_level() {
         let mut level = 1;
-        let seen: Vec<i32> = (0..8).map(|_| std::mem::replace(&mut level, next_difficulty(level))).collect();
+        let seen: Vec<i32> = (0..8).map(|_| {
+            let next = next_difficulty(level);
+            std::mem::replace(&mut level, next)
+        }).collect();
         assert_eq!(seen, (1..=8).collect::<Vec<_>>());
         assert_eq!(level, 1);
     }

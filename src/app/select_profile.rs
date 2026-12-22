@@ -105,8 +105,8 @@ impl App {
             &label,
             label_x,
             LABEL_Y,
-            11.0,
-            Color::new(1.0, 1.0, 1.0, 0.55),
+            12.5,
+            Color::new(1.0, 1.0, 1.0, 0.72),
             Align::Left,
             true,
         );

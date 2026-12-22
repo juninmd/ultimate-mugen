@@ -7,6 +7,8 @@ const GAP: f32 = 4.0;
 const H: f32 = 26.0;
 const FILTER_Y: f32 = 12.0;
 const SORT_Y: f32 = 44.0;
+const SLANT: f32 = 6.0;
+const TEXT: f32 = 13.5;
 
 impl App {
     pub(crate) fn select_chip(&self, x: f32, y: f32, label: &str, on: bool) -> bool {
@@ -22,10 +24,10 @@ impl App {
         } else {
             Color::new(1.0, 1.0, 1.0, 0.08)
         };
-        self.ui.rect(x, y, w, H, fill);
-        let ink = if on { BLACK } else { Color::new(1.0, 1.0, 1.0, 0.75) };
-        let text = self.fit_label(label, 12.0, w - 6.0);
-        self.ui.text(&text, x + w / 2.0, y + 18.0, 12.0, ink, Align::Center, true);
+        self.ui.quad([vec2(x + SLANT, y), vec2(x + w, y), vec2(x + w - SLANT, y + H), vec2(x, y + H)], fill);
+        let ink = if on { hex("#12051f") } else { Color::new(1.0, 1.0, 1.0, 0.88) };
+        let size = self.fit_size(label, TEXT, 10.0, w - 2.0 * SLANT);
+        self.ui.text(&self.fit_label(label, size, w - 2.0 * SLANT), x + w / 2.0, y + 18.0, size, ink, Align::Center, true);
         self.clicked_rect(x, y, w, H)
     }
 
@@ -46,7 +48,7 @@ impl App {
             crate::i18n::t("select.sort_name"),
         ];
         let mut changed = false;
-        let widths = super::select_chip_layout::filter_widths(&filters.map(|l| self.ui.measure(l, 12.0, true)), GAP);
+        let widths = super::select_chip_layout::filter_widths(&filters.map(|l| self.ui.measure(l, TEXT, true)), GAP);
         let mut x = X0;
         for (n, label) in filters.iter().enumerate() {
             let (cx, cw) = (x, widths[n]);

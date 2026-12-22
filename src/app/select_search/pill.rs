@@ -46,7 +46,7 @@ impl App {
         let ink = if active {
             WHITE
         } else {
-            Color::new(1.0, 1.0, 1.0, 0.6)
+            Color::new(1.0, 1.0, 1.0, 0.85)
         };
         self.ui
             .text(&label, x + 10.0, y + 15.0, 13.0, ink, Align::Left, false);

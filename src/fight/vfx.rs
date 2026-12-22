@@ -1289,58 +1289,6 @@ impl Vfx {
     pub fn draw_cinema_bars(&self, ui: &Ui) {
         self.cinema.draw_bars(ui);
     }
-
-    pub fn draw_banners(&self, ui: &Ui) {
-        for (i, b) in self.banners.iter().enumerate() {
-            let t = b.t;
-            let sc = if t < 0.12 {
-                lerp(1.25, 1.0, t / 0.12)
-            } else {
-                1.0
-            };
-            let a = if t > 1.2 {
-                ((1.6 - t) / 0.4).max(0.0)
-            } else {
-                (t / 0.08).min(1.0)
-            };
-            let y = self.banner_top + i as f32 * 44.0;
-            let hw = 190.0 * (0.6 + 0.4 * (t / 0.15).min(1.0));
-            ui.rect(
-                640.0 - hw,
-                y - 24.0,
-                hw * 2.0,
-                34.0,
-                Color::new(b.col[0] * 0.2, b.col[1] * 0.2, b.col[2] * 0.25, 0.35 * a),
-            );
-            ui.rect(
-                640.0 - hw,
-                y + 10.0,
-                hw * 2.0,
-                1.5,
-                Color::new(b.col[0], b.col[1], b.col[2], 0.7 * a),
-            );
-            ui.text_bold(
-                &b.text,
-                640.0,
-                y,
-                26.0 * sc,
-                Color::new(b.col[0], b.col[1], b.col[2], a),
-                Color::new(0.1, 0.02, 0.1, a),
-                crate::ui::Align::Center,
-            );
-            if !b.sub.is_empty() {
-                ui.text(
-                    &b.sub,
-                    640.0,
-                    y + 8.0,
-                    11.0,
-                    Color::new(1.0, 1.0, 1.0, a * 0.8),
-                    crate::ui::Align::Center,
-                    false,
-                );
-            }
-        }
-    }
 }
 
 #[cfg(test)]

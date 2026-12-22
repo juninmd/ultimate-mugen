@@ -3,18 +3,23 @@ use super::{ActiveEgg, EggSprite, EggStyle};
 use crate::gfx::*;
 use crate::ui::{Align, Ui, VH, VW};
 
+const SLANT: f32 = 16.0;
+
 pub(crate) fn render_all(ui: &Ui, eggs: &[ActiveEgg], ribbon_top: f32) {
-    let mut ribbon_slot = 0;
+    let mut slot = 0;
     for egg in eggs {
         match egg.style {
             EggStyle::CornerPop => draw_corner_pop(ui, egg),
-            EggStyle::FloorRoll => draw_floor_roll(ui, egg, ribbon_top),
-            EggStyle::Flyby => draw_flyby(ui, egg, ribbon_top),
-            EggStyle::TopRibbon => {
-                draw_top_ribbon(ui, egg, ribbon_top, ribbon_slot);
-                ribbon_slot += 1;
-            }
             EggStyle::SpeechBubble => draw_speech_bubble(ui, egg),
+            EggStyle::FloorRoll | EggStyle::Flyby | EggStyle::TopRibbon => {
+                match egg.style {
+                    EggStyle::FloorRoll => draw_floor_roll(ui, egg),
+                    EggStyle::Flyby => draw_flyby(ui, egg),
+                    _ => {}
+                }
+                draw_top_ribbon(ui, egg, ribbon_top, slot);
+                slot += 1;
+            }
         }
     }
 }
@@ -64,7 +69,7 @@ fn draw_corner_pop(ui: &Ui, egg: &ActiveEgg) {
     draw_sprite(egg.sprite, ui.x(bx), ui.y(by), 144.0 * ui.s, egg.t, alpha, egg.flip, 0.0);
 }
 
-fn draw_floor_roll(ui: &Ui, egg: &ActiveEgg, ribbon_top: f32) {
+fn draw_floor_roll(ui: &Ui, egg: &ActiveEgg) {
     let p = (egg.t / egg.dur).clamp(0.0, 1.0);
     let alpha = envelope(egg.t, egg.dur);
     let vx = if egg.flip { VW + 60.0 - p * (VW + 120.0) } else { -60.0 + p * (VW + 120.0) };
@@ -74,17 +79,15 @@ fn draw_floor_roll(ui: &Ui, egg: &ActiveEgg, ribbon_top: f32) {
     let rot = if is_roller { p * 14.0 * if egg.flip { -1.0 } else { 1.0 } } else { 0.0 };
 
     draw_sprite(egg.sprite, ui.x(vx), ui.y(vy), 84.0 * ui.s, egg.t, alpha, egg.flip, rot);
-    draw_top_ribbon(ui, egg, ribbon_top, 0);
 }
 
-fn draw_flyby(ui: &Ui, egg: &ActiveEgg, ribbon_top: f32) {
+fn draw_flyby(ui: &Ui, egg: &ActiveEgg) {
     let p = (egg.t / egg.dur).clamp(0.0, 1.0);
     let alpha = envelope(egg.t, egg.dur);
     let vx = if egg.flip { VW + 80.0 - p * (VW + 160.0) } else { -80.0 + p * (VW + 160.0) };
     let vy = 210.0 + (p * std::f32::consts::PI * 4.0).sin() * 24.0;
 
     draw_sprite(egg.sprite, ui.x(vx), ui.y(vy), 82.0 * ui.s, egg.t, alpha, egg.flip, 0.0);
-    draw_top_ribbon(ui, egg, ribbon_top, 0);
 }
 
 fn draw_top_ribbon(ui: &Ui, egg: &ActiveEgg, top: f32, slot: usize) {
@@ -98,9 +101,10 @@ fn draw_top_ribbon(ui: &Ui, egg: &ActiveEgg, top: f32, slot: usize) {
     let y = top + slot as f32 * 58.0 + slide;
     let accent = Color::new(egg.color[0], egg.color[1], egg.color[2], alpha);
 
-    ui.rect(x, y, w, h, Color::new(0.06, 0.05, 0.12, 0.86 * alpha));
-    ui.rect(x, y, 5.0, h, accent);
-    ui.rect_lines(x, y, w, h, 2.0, Color::new(egg.color[0], egg.color[1], egg.color[2], 0.85 * alpha));
+    let plate = |left: f32, right: f32, color: Color| ui.quad([vec2(left + SLANT, y), vec2(right, y), vec2(right - SLANT, y + h), vec2(left, y + h)], color);
+    plate(x - SLANT, x + w + SLANT, Color::new(0.03, 0.03, 0.08, 0.82 * alpha));
+    plate(x - SLANT, x + w + SLANT, Color { a: 0.14 * alpha, ..accent });
+    plate(x - SLANT, x + 8.0, accent);
 
     let text_cx = x + w * 0.5 + if has_icon { 16.0 } else { 0.0 };
     if has_icon {

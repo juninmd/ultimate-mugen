@@ -10,9 +10,9 @@ impl App {
         ui.rect(-400.0, 0.0, 400.0 + PANEL_W, VH, Color::new(0.0, 0.0, 0.0, 0.18));
         ui.rect(PANEL_W, 0.0, 3.0, VH, Color::new(accent.r, accent.g, accent.b, 0.8));
         self.menu_epic_edge(accent);
-        self.menu_epic_logo_glow(LIST_X + LIST_W * 0.5, 118.0, 74.0, accent);
-        ui.logo(LIST_X + LIST_W * 0.5, 118.0, 74.0);
-        self.menu_epic_logo_shine(LIST_X + LIST_W * 0.5, 118.0, 74.0);
+        self.menu_epic_logo_glow(LIST_X + LIST_W * 0.5, 112.0, 74.0, accent);
+        ui.logo(LIST_X + LIST_W * 0.5, 112.0, 74.0);
+        self.menu_epic_logo_shine(LIST_X + LIST_W * 0.5, 112.0, 74.0);
     }
 
     pub(super) fn menu_info(&self, cur_v: usize, accent: Color) {
@@ -59,7 +59,7 @@ impl App {
         ui.text(&stats, right, 44.0, TEXT_MD, Color::new(1.0, 1.0, 1.0, ALPHA_BODY), Align::Right, false);
         if cur_v <= 4 {
             ui.text(
-                crate::i18n::tr3("Dificuldade CPU (esq./dir.)", "CPU difficulty (left/right)", "Dificultad CPU (izq./der.)"),
+                crate::i18n::tr3("Dificuldade CPU (esquerda)", "CPU difficulty (left)", "Dificultad CPU (izquierda)"),
                 right,
                 86.0,
                 TEXT_SM,

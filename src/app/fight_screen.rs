@@ -61,7 +61,7 @@ impl App {
         if is_key_pressed(KeyCode::Tab) && !s.paused && !replaying {
             s.switch_control();
         }
-        s.vfx.banner_top = if self.c.touch.enabled { 170.0 } else { 124.0 };
+        s.vfx.banner_top = if crate::hud::crowds_center(&s.m) { 178.0 } else if self.c.touch.enabled { 170.0 } else { 124.0 };
         s.update(dt, &mut self.c, &mut self.audio);
         self.trials_step(dt);
         let s = self.session.as_mut().unwrap();
@@ -70,7 +70,7 @@ impl App {
         }
         let framing = if replaying { ume_engine::replay_camera::frame(&mut s.m) } else { None };
         crate::power_arena::dock_above_touch_pad(self.c.touch.enabled); s.draw(&mut self.g, &self.ui);
-        if !s.paused { crate::easter::draw(&self.ui, dt, s.vfx.below_banners(if self.c.touch.enabled { 146.0 } else { 116.0 })); }
+        if !s.paused { crate::easter::draw(&self.ui, dt, s.vfx.below_banners(s.vfx.banner_top - if self.c.touch.enabled { 24.0 } else { 8.0 })); }
         if let Some(saved) = framing {
             ume_engine::replay_camera::unframe(&mut s.m, saved);
         }

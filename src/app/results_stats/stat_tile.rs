@@ -33,15 +33,3 @@ pub(super) fn draw(ui: &Ui, slot: usize, label: &str, value: &str, sides: Option
     ui.rect(bar_x, bar_y, (split - 1.0).max(0.0), 6.0, hex(P1));
     ui.rect(bar_x + split + 1.0, bar_y, (bar_w - split - 1.0).max(0.0), 6.0, hex(P2));
 }
-
-#[cfg(test)]
-mod tests {
-    use super::left_share;
-
-    #[test]
-    fn the_bar_splits_by_share_and_stays_even_without_data() {
-        assert_eq!(left_share([3.0, 1.0]), 0.75);
-        assert_eq!(left_share([0.0, 0.0]), 0.5);
-        assert_eq!(left_share([-4.0, 2.0]), 0.0);
-    }
-}

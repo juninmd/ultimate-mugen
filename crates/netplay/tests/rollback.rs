@@ -144,12 +144,20 @@ fn p2p_fight(d: &Arc<CharDef>, seed: u64, latency: u64, frames: i32) -> (u128, u
 fn p2p_fights_at_100ms_stay_in_sync() {
     let d = kfm();
     let fights: u64 = std::env::var("UME_NETPLAY_FIGHTS").ok().and_then(|v| v.parse().ok()).unwrap_or(50);
-    let mut rollbacks = 0;
-    for seed in 0..fights {
-        let (a, b, r, _) = p2p_fight(&d, seed, 6, 2400);
-        assert_eq!(a, b, "fight {seed} ended in different states");
-        rollbacks += r;
-    }
+    let workers = std::thread::available_parallelism().map_or(4, |n| n.get()) as u64;
+    let lane = |first: u64| {
+        let mut rollbacks = 0;
+        for seed in (first..fights).step_by(workers as usize) {
+            let (a, b, r, _) = p2p_fight(&d, seed, 6, 2400);
+            assert_eq!(a, b, "fight {seed} ended in different states");
+            rollbacks += r;
+        }
+        rollbacks
+    };
+    let rollbacks: u64 = std::thread::scope(|s| {
+        let lanes: Vec<_> = (0..workers).map(|first| s.spawn(move || lane(first))).collect();
+        lanes.into_iter().map(|l| l.join().unwrap()).sum()
+    });
     assert!(rollbacks > 0, "latency should force rollbacks");
 }
 

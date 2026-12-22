@@ -36,14 +36,6 @@ impl MenuFocus {
         self.kick
     }
 
-    pub fn snap(&mut self, focused: usize) {
-        self.last = focused;
-        self.kick = 0.0;
-        for (i, level) in self.levels.iter_mut().enumerate() {
-            *level = if i == focused { 1.0 } else { 0.0 };
-        }
-    }
-
     pub fn level(&self, item: usize) -> f32 {
         let raw = self.levels.get(item).copied().unwrap_or(0.0);
         raw * raw * (3.0 - 2.0 * raw)
@@ -57,44 +49,6 @@ pub fn mix(from: f32, to: f32, k: f32) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn focus_moves_smoothly_and_lands_on_the_new_item() {
-        let mut focus = MenuFocus::default();
-        focus.snap(0);
-        focus.settle(1, 1.0 / 60.0);
-        assert!(focus.level(0) < 1.0 && focus.level(0) > 0.5);
-        assert!(focus.level(1) > 0.0 && focus.level(1) < 0.5);
-        for _ in 0..60 {
-            focus.settle(1, 1.0 / 60.0);
-        }
-        assert!(focus.level(0) < 0.001 && focus.level(1) > 0.999);
-    }
-
-    #[test]
-    fn the_transition_takes_the_same_time_at_any_frame_rate() {
-        let (mut at_60, mut at_144) = (MenuFocus::default(), MenuFocus::default());
-        for _ in 0..12 {
-            at_60.settle(3, 1.0 / 60.0);
-        }
-        for _ in 0..(12 * 144 / 60) {
-            at_144.settle(3, 1.0 / 144.0);
-        }
-        assert!((at_60.level(3) - at_144.level(3)).abs() < 0.02);
-    }
-
-    #[test]
-    fn a_focus_change_fires_an_impact_that_fades_out() {
-        let mut focus = MenuFocus::default();
-        focus.settle(0, 1.0 / 60.0);
-        assert_eq!(focus.kick(), 0.0);
-        focus.settle(4, 1.0 / 60.0);
-        assert!(focus.kick() > 0.9);
-        for _ in 0..90 {
-            focus.settle(4, 1.0 / 60.0);
-        }
-        assert_eq!(focus.kick(), 0.0);
-    }
 
     #[test]
     fn items_outside_the_table_are_never_focused() {

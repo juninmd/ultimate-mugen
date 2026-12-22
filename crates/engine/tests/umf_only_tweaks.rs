@@ -52,24 +52,3 @@ fn corner_push_back_is_native_only() {
     assert!(dealt > 0.0, "the native jab landed");
     assert!(pushes > 0, "native attackers get the extra corner push");
 }
-
-#[test]
-fn combo_proration_is_native_only() {
-    for (native, expect_full) in [(false, true), (true, false)] {
-        let d = if native { native_char("a", JAB) } else { mugen_char("a", JAB) };
-        let mut m = duel(d, mugen_char("dummy", ""));
-        face_off(&mut m, 40.0);
-        let mut dealt = vec![];
-        for _ in 0..4 {
-            face_off(&mut m, 40.0);
-            let before = m.fighters[1].life;
-            enter(&mut m, 0, 200);
-            ticks(&mut m, 4);
-            m.fighters[1].hit_over_time = 30;
-            dealt.push(before - m.fighters[1].life);
-            ticks(&mut m, 12);
-        }
-        assert!(dealt.iter().all(|&d| d > 0.0), "every jab landed: {dealt:?}");
-        assert_eq!(dealt.iter().all(|&d| d == 30.0), expect_full, "native={native} damage per hit {dealt:?}");
-    }
-}

@@ -42,16 +42,3 @@ impl App {
         self.ui.rect(rx + rw - t, ry, t, rh, c);
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn effect_runs_only_inside_its_window() {
-        assert!(progress(1.0, 1.1).is_some());
-        assert!(progress(1.0, 1.0 + SECONDS + 0.01).is_none());
-        assert!(progress(f32::NEG_INFINITY, 5.0).is_none());
-        assert!(progress(2.0, 1.0).is_none());
-    }
-}

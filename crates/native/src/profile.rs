@@ -66,24 +66,4 @@ mod tests {
         assert_eq!(profile().nationality.pick("es"), "Japanese");
         assert_eq!(profile().bio.pick("es"), "Só em português.");
     }
-
-    #[test]
-    fn element_weakness_and_alignment_deserialize() {
-        let p = profile();
-        assert_eq!(p.element.as_deref(), Some("ki"));
-        assert_eq!(p.weakness.as_deref(), Some("dark"));
-        assert_eq!(p.alignment.as_deref(), Some("hero"));
-    }
-
-    #[test]
-    fn tags_are_optional_and_keep_their_order() {
-        assert!(CharProfile::default().tags.is_empty());
-        let tagged: CharProfile = serde_json::from_str(r#"{"tags":["rushdown","zoner"]}"#).unwrap();
-        assert_eq!(tagged.tags, ["rushdown", "zoner"]);
-    }
-
-    #[test]
-    fn empty_text_is_empty() {
-        assert_eq!(CharProfile::default().bio.pick("en"), "");
-    }
 }

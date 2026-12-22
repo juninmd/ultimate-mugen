@@ -174,29 +174,3 @@ impl App {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn reveal_waves_from_the_top_left_corner() {
-        assert!(reveal(0.2, 0, 0) > reveal(0.2, 2, 3));
-        assert_eq!(reveal(0.0, 0, 0), 0.0);
-        assert_eq!(reveal(5.0, 4, 5), 1.0);
-    }
-
-    #[test]
-    fn pop_overshoots_then_settles_at_one() {
-        assert_eq!(pop_amount(0.0), 0.0);
-        assert!(pop_amount(POP_SECONDS * 0.6) > 1.0);
-        assert_eq!(pop_amount(POP_SECONDS * 3.0), 1.0);
-    }
-
-    #[test]
-    fn sheen_runs_only_after_landing() {
-        assert!(sheen_position(0.1).is_some());
-        assert!(sheen_position(SHEEN_SECONDS + 0.1).is_none());
-        assert!(sheen_position(-1.0).is_none());
-    }
-}

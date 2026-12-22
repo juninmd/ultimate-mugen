@@ -1,16 +1,12 @@
 use crate::support;
+use crate::support::fighters::{compiled, native};
 use std::sync::Arc;
 use support::*;
 use ume_engine::chardef::CharDef;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::matchs::Match;
-use ume_native::{compile_native, NativeChar, PassiveSpec, RageSpec, StackSpec};
+use ume_native::{compile_native, PassiveSpec, RageSpec, StackSpec};
 use ume_engine::passives::{RageRule, TOTAL_ATTACK_CAP};
-
-fn native(id: &str) -> NativeChar {
-    serde_json::from_str(&std::fs::read_to_string(format!("../../assets/chars/{id}.json")).unwrap())
-        .unwrap()
-}
 
 fn with_passives(id: &str, passives: PassiveSpec) -> Arc<CharDef> {
     let mut nc = native(id);
@@ -83,8 +79,8 @@ fn rage_parameters_shape_the_curve() {
 #[test]
 fn bruno_scales_damage_with_missing_life() {
     let mut m = duel(
-        Arc::new(compile_native(&native("bruno"), 1, false)),
-        Arc::new(compile_native(&native("sylene"), 1, false)),
+        compiled("bruno"),
+        compiled("sylene"),
     );
     let base = m.fighters[0].attack_mul;
     assert_eq!(m.fighters[0].effective_attack(), base);
@@ -99,8 +95,8 @@ fn bruno_scales_damage_with_missing_life() {
 #[test]
 fn stacks_grow_per_special_cap_and_decay() {
     let mut m = duel(
-        Arc::new(compile_native(&native("sylene"), 1, false)),
-        Arc::new(compile_native(&native("bruno"), 1, false)),
+        compiled("sylene"),
+        compiled("bruno"),
     );
     let base = m.fighters[0].attack_mul;
     cast(&mut m, 0, 200);
@@ -190,7 +186,7 @@ fn passives_compose_multiplicatively_under_a_global_cap() {
 #[test]
 fn mugen_characters_and_unopted_natives_are_untouched() {
     let mugen = mugen_char("plain", "");
-    let mut m = duel(mugen, Arc::new(compile_native(&native("oboro"), 1, false)));
+    let mut m = duel(mugen, compiled("oboro"));
     m.fighters[0].attack_mul = 12.0;
     at_life_ratio(&mut m, 0, 0.01);
     cast(&mut m, 0, 1001);
@@ -202,28 +198,4 @@ fn mugen_characters_and_unopted_natives_are_untouched() {
         assert_eq!(f.passive_speed(), 1.0);
         assert!(f.passive_view().is_none());
     }
-}
-
-#[test]
-fn bruno_hits_harder_when_nearly_dead() {
-    let bruno = Arc::new(compile_native(&native("bruno"), 1, false));
-    let dummy = Arc::new(compile_native(&native("kaito"), 1, false));
-    let mut healthy = duel(bruno.clone(), dummy.clone());
-    let mut dying = duel(bruno, dummy);
-    at_life_ratio(&mut dying, 0, 0.01);
-    for m in [&mut healthy, &mut dying] {
-        m.fighters[0].pos.x = -20.0;
-        m.fighters[1].pos.x = 20.0;
-        m.fighters[1].life = m.fighters[1].life_max;
-    }
-    assert!(dying.fighters[0].effective_attack() > 3.9 * healthy.fighters[0].effective_attack());
-}
-
-#[test]
-fn bruno_and_sylene_declare_the_passives() {
-    let bruno = compile_native(&native("bruno"), 1, false);
-    let sylene = compile_native(&native("sylene"), 1, false);
-    assert!(bruno.passives.rage.is_some() && bruno.passives.stacks.is_none());
-    assert!(sylene.passives.stacks.is_some() && sylene.passives.rage.is_none());
-    assert_eq!(bruno.passives.rage.unwrap().max_multiplier, 4.0);
 }

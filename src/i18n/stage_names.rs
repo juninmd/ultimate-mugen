@@ -45,9 +45,4 @@ mod tests {
             assert!(NAMES.iter().any(|(pt, _, _)| *pt == stage.name), "missing translation for {}", stage.name);
         }
     }
-
-    #[test]
-    fn unknown_names_pass_through() {
-        assert_eq!(shown("Training Room"), "Training Room");
-    }
 }

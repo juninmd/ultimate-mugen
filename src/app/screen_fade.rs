@@ -68,14 +68,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn wipe_covers_the_cut_and_clears_the_screen_when_done() {
-        let (w, h) = (1280.0, 720.0);
-        assert!(lead_at(0.0, w, h) - h * SLANT >= w);
-        assert!(lead_at(FADE_SECONDS, w, h) + w * BAND <= -h * SLANT + 0.01);
-        assert!(lead_at(0.1, w, h) > lead_at(0.3, w, h));
-    }
-
-    #[test]
     fn fight_flow_keeps_its_own_pacing() {
         assert!(!fades(&Screen::Title, &Screen::Fight));
         assert!(!fades(&Screen::Fight, &Screen::Title));

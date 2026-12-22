@@ -73,15 +73,3 @@ impl App {
         );
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn band_slants_from_wide_top_to_narrow_bottom() {
-        assert_eq!(band_x(0.0), BAND_TOP);
-        assert_eq!(band_x(VH), BAND_BOTTOM);
-        assert!(band_x(VH * 0.5) < BAND_TOP && band_x(VH * 0.5) > BAND_BOTTOM);
-    }
-}

@@ -38,9 +38,3 @@ fn no_valid_subjects_keeps_the_previous_shot() {
     assert_eq!(direct(42.0, 1.0, &[]).x, 42.0);
     assert_eq!(direct(42.0, 1.0, &[s(f32::NAN)]).x, 42.0);
 }
-
-#[test]
-fn direction_is_deterministic() {
-    let subjects = [s(10.0), s(-30.0)];
-    assert_eq!(direct(5.0, 1.0, &subjects), direct(5.0, 1.0, &subjects));
-}

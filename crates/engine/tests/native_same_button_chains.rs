@@ -1,23 +1,12 @@
 use crate::support;
+use crate::support::fighters::roster;
 use std::sync::Arc;
 use support::*;
 use ume_engine::chardef::CharDef;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::matchs::Match;
-use ume_native::{compile_native, NativeChar};
 
 const GAPS: [f32; 8] = [14.0, 24.0, 34.0, 44.0, 54.0, 64.0, 76.0, 90.0];
-
-fn characters() -> Vec<NativeChar> {
-    let dir = std::env::var("UME_CHARS_DIR").unwrap_or_else(|_| "../../assets/chars".into());
-    let mut out: Vec<NativeChar> = std::fs::read_dir(dir).unwrap().filter_map(|e| {
-        let path = e.unwrap().path();
-        let stem = path.file_stem()?.to_string_lossy().to_string();
-        (path.extension()? == "json" && stem != "index").then(|| serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap())
-    }).collect();
-    out.sort_by(|a, b| a.id.cmp(&b.id));
-    out
-}
 
 fn move_state_and_command(def: &CharDef, name: &str) -> Option<(i32, String)> {
     let state = def.states.get(&-1)?;
@@ -62,8 +51,7 @@ fn cancels_into(base: &Match, from: i32, to: (i32, &str), crouching: bool, airbo
 fn pressing_the_same_button_again_chains_the_mini_combo() {
     let mut checked = 0;
     let mut failures = vec![];
-    for nc in characters() {
-        let def = Arc::new(compile_native(&nc, 1, true));
+    for (nc, def) in roster() {
         let base = arena(&def);
         for target in nc.moves.iter().filter(|m| m.kind == "normal" && m.rekka.is_some()) {
             let source_id = &target.rekka.as_ref().unwrap().after[0];

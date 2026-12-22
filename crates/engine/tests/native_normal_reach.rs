@@ -1,24 +1,13 @@
 use crate::support;
+use crate::support::fighters::roster;
 use std::collections::HashMap;
-use std::sync::Arc;
 use support::*;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::matchs::Match;
-use ume_native::{compile_native, NativeChar};
+use ume_native::NativeChar;
 
 const STAND_NORMAL_ANIMS: [&str; 4] = ["jab", "strong", "lkick", "hkick"];
 const MAX_GAP: i32 = 150;
-
-fn characters() -> Vec<NativeChar> {
-    let dir = std::env::var("UME_CHARS_DIR").unwrap_or_else(|_| "../../assets/chars".into());
-    let mut out: Vec<NativeChar> = std::fs::read_dir(dir).unwrap().filter_map(|e| {
-        let path = e.unwrap().path();
-        let stem = path.file_stem()?.to_string_lossy().to_string();
-        (path.extension()? == "json" && stem != "index").then(|| serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap())
-    }).collect();
-    out.sort_by(|a, b| a.id.cmp(&b.id));
-    out
-}
 
 fn state_of(nc: &NativeChar, def: &ume_engine::chardef::CharDef, anim: &str) -> i32 {
     let name = &nc.moves.iter().find(|m| m.anim == anim).unwrap_or_else(|| panic!("{}: no {anim} move", nc.id)).name;
@@ -50,8 +39,7 @@ fn reach(base: &Match, state: i32) -> (i32, i32) {
 #[ignore = "nightly: full-roster sweep"]
 fn every_fighter_has_its_own_normal_reach_table() {
     let mut tables: HashMap<Vec<i32>, String> = HashMap::new();
-    for nc in characters() {
-        let def = Arc::new(compile_native(&nc, 1, true));
+    for (nc, def) in roster() {
         let mut m = Match::new(common_def(), None, flat_stage());
         m.add_player(def.clone(), 0, 0, 1);
         m.add_player(def.clone(), 1, 0, 2);

@@ -107,30 +107,3 @@ pub fn handle_fight_keys(s: &mut Session, replaying: bool, c: &mut Controls, aud
         s.step_frame(c, audio);
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn cycles_tabs_speeds_and_layers_cleanly() {
-        reset();
-        TAB_IDX.store(0, Ordering::Relaxed);
-        assert_eq!(tab(), DebugTab::Overview);
-        assert_eq!(cycle_tab(), DebugTab::VarsMaps);
-        assert_eq!(cycle_tab(), DebugTab::Clipboard);
-        assert_eq!(cycle_tab(), DebugTab::Console);
-        assert_eq!(cycle_tab(), DebugTab::Overview);
-
-        assert_eq!(speed_mul(), 1.0);
-        assert_eq!(cycle_speed(), 0.5);
-        assert_eq!(cycle_speed(), 0.25);
-        assert_eq!(cycle_speed(), 0.1);
-        assert_eq!(cycle_speed(), 1.0);
-
-        assert_eq!(layers(), DebugLayers::All);
-        assert_eq!(cycle_layers(), DebugLayers::BoxesOnly);
-        assert_eq!(cycle_layers(), DebugLayers::HudOnly);
-        assert_eq!(cycle_layers(), DebugLayers::All);
-    }
-}

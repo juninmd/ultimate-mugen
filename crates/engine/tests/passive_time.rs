@@ -1,15 +1,10 @@
-use crate::support;
+use crate::support::fighters::native;
 use std::sync::Arc;
 use ume_engine::chardef::CharDef;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::matchs::Match;
-use ume_native::{compile_native, NativeChar, PassiveSpec, RageSpec, TimeSpec};
+use ume_native::{compile_native, PassiveSpec, RageSpec, TimeSpec};
 use ume_engine::passives::TOTAL_ATTACK_CAP;
-
-fn native(id: &str) -> NativeChar {
-    serde_json::from_str(&std::fs::read_to_string(format!("../../assets/chars/{id}.json")).unwrap())
-        .unwrap()
-}
 
 fn compiled(id: &str, passives: Option<PassiveSpec>) -> Arc<CharDef> {
     let mut nc = native(id);

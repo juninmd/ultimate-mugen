@@ -1,16 +1,9 @@
-use crate::support;
-use std::sync::Arc;
+use crate::support::fighters::compiled;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::matchs::Match;
-use ume_native::{compile_native, NativeChar};
 
 fn setup_air_match() -> Match {
-    let path = format!(
-        "{}/../../assets/chars/kaito.json",
-        env!("CARGO_MANIFEST_DIR")
-    );
-    let nc: NativeChar = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
-    let def = Arc::new(compile_native(&nc, 1, false));
+    let def = compiled("kaito");
     let mut m = Match::new(common_def(), None, flat_stage());
     m.add_player(def.clone(), 0, 0, 1);
     m.add_player(def, 1, 0, 2);

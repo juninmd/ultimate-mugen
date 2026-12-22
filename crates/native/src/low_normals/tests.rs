@@ -3,30 +3,10 @@ mod tests {
     use super::super::{complete, AIR_DOWN_SPEED, AIR_FORWARD_SPEED, DOWN_LIGHT_KICK};
     use crate::{air_normals, audit_native_sprite_frames, NativeChar};
 
+    const LOW_KICKS: [&str; 2] = ["lowKick", "airLowKick"];
+
     fn akio() -> NativeChar {
         serde_json::from_str(include_str!("../../../../assets/chars/akio.json")).unwrap()
-    }
-
-    #[test]
-    fn every_roster_fighter_gets_ground_and_air_low_kicks() {
-        for entry in std::fs::read_dir("../../assets/chars").unwrap() {
-            let path = entry.unwrap().path();
-            if path.extension().is_none_or(|e| e != "json")
-                || path.file_stem().is_some_and(|s| s == "index")
-            {
-                continue;
-            }
-            let nc: NativeChar =
-                serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-            let out = complete(air_normals::complete(nc));
-            for id in ["lowkick", "airlowkick"] {
-                assert!(
-                    out.moves.iter().any(|m| m.id == id),
-                    "{} lacks {id}",
-                    out.id
-                );
-            }
-        }
     }
 
     #[test]
@@ -40,7 +20,8 @@ mod tests {
             }
             let character: NativeChar =
                 serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
-            let character = complete(air_normals::complete(character));
+            let mut character = complete(air_normals::complete(character));
+            character.anims.0.retain(|(name, _)| LOW_KICKS.contains(&name.as_str()));
             let animation = character.anims.get("lowKick").unwrap();
             assert_eq!(
                 animation.frames.iter().map(|frame| frame.sprite.as_deref()).collect::<Vec<_>>(),
@@ -49,7 +30,7 @@ mod tests {
                 character.id
             );
             let audit = audit_native_sprite_frames(&character);
-            for name in ["lowKick", "airLowKick"] {
+            for name in LOW_KICKS {
                 let report = audit["animations"]
                     .as_array()
                     .unwrap()

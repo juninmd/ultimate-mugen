@@ -1,25 +1,10 @@
+use crate::support::fighters::roster;
 use std::collections::BTreeMap;
 use ume_engine::chardef::CharDef;
 use ume_native::pixel_fit::SpriteMask;
-use ume_native::{compile_native, NativeChar};
 
 const TOLERANCE: f32 = 0.75;
 const MIN_BOXES: usize = 3;
-
-fn characters() -> Vec<NativeChar> {
-    let dir = std::env::var("UME_CHARS_DIR").unwrap_or_else(|_| "../../assets/chars".into());
-    let mut out: Vec<NativeChar> = std::fs::read_dir(dir)
-        .unwrap()
-        .filter_map(|e| {
-            let path = e.unwrap().path();
-            let stem = path.file_stem()?.to_string_lossy().to_string();
-            (path.extension()? == "json" && stem != "index")
-                .then(|| serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap())
-        })
-        .collect();
-    out.sort_by(|a, b| a.id.cmp(&b.id));
-    out
-}
 
 fn within(inner: [f32; 4], outer: [f32; 4]) -> bool {
     inner[0] >= outer[0] - TOLERANCE
@@ -87,8 +72,7 @@ fn violations(id: &str, def: &CharDef) -> Vec<String> {
 fn every_native_box_stays_on_visible_sprite_pixels() {
     let mut problems: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut checked = 0;
-    for nc in characters() {
-        let def = compile_native(&nc, 1, true);
+    for (nc, def) in roster() {
         checked += def.anims.values().map(|a| a.frames.len()).sum::<usize>();
         let list = violations(&nc.id, &def);
         if !list.is_empty() {

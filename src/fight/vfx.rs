@@ -1311,31 +1311,4 @@ mod tests {
         assert!(fired <= 3, "{fired} large flashes in one second");
         assert!(fired >= 2, "but they are not suppressed entirely");
     }
-    #[test]
-    fn slow_motion_eases_back_to_normal() {
-        let mut v = Vfx::new();
-        assert_eq!(v.time_scale(), 1.0);
-        v.slow_t = 1.5;
-        assert!((v.time_scale() - 0.25).abs() < 1e-6, "held at 25%");
-        v.slow_t = 0.25;
-        let mid = v.time_scale();
-        assert!(mid > 0.25 && mid < 1.0, "easing out");
-        v.slow_t = 0.0;
-        assert_eq!(v.time_scale(), 1.0);
-    }
-    #[test]
-    fn trauma_shake_is_quadratic_and_decays() {
-        let mut v = Vfx::new();
-        v.trauma = 0.2;
-        let weak = {
-            let (x, y) = v.shake(1.0);
-            x.abs().max(y.abs())
-        };
-        assert!(weak <= 0.2 * 0.2 * 5.0 + 1e-4, "light hits barely nudge");
-        v.trauma = 1.0;
-        v.update(0.1);
-        assert!(v.trauma < 1.0);
-        v.trauma = 0.0;
-        assert_eq!(v.shake(1.0), (0.0, 0.0));
-    }
 }

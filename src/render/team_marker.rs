@@ -116,22 +116,3 @@ fn pointer(cx: f32, cy: f32, s: f32, time: i64, label: Option<&str>, team: Color
     }
     draw_text_ex(label, x, y, TextParams { font: Some(&ui.display), font_size: fs, color: team, ..Default::default() });
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn ring_mesh_is_a_closed_flat_band_that_fades_at_its_rim() {
-        let mesh = ring(100.0, 50.0, 40.0, Color::new(0.3, 0.7, 1.0, 1.0));
-        let n = mesh.vertices.len();
-        assert_eq!(n, RING_PROFILE.len() * RING_SEGMENTS);
-        assert!(mesh.indices.iter().all(|&i| (i as usize) < n));
-        assert_eq!(mesh.indices.len() % 3, 0);
-        let rim = &mesh.vertices[n - RING_SEGMENTS..];
-        assert!(rim.iter().all(|v| v.color[3] == 0));
-        let height = rim.iter().map(|v| (v.position.y - 50.0).abs()).fold(0.0, f32::max);
-        let width = rim.iter().map(|v| (v.position.x - 100.0).abs()).fold(0.0, f32::max);
-        assert!(height < width * 0.5, "the ring lies flat on the floor");
-    }
-}

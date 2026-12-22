@@ -395,7 +395,7 @@ impl Hud {
                 }
                 self.pop[side] = (self.pop[side] - 0.06).max(0.0);
                 let a = (c.2 as f32 / 20.0).min(1.0);
-                let x = if side == 0 { 18.0 } else { w - 18.0 };
+                let x = if side == 1 { w - 18.0 } else if m.training { training_panel::BESIDE_INPUTS } else { 18.0 };
                 let al = if side == 0 { Align::Left } else { Align::Right };
                 let heat = (c.0 as f32 / 12.0).min(1.0);
                 let col = Color::new(1.0, 0.75 - 0.5 * heat, 0.25 - 0.1 * heat, a);

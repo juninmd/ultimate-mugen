@@ -2,6 +2,8 @@ use crate::gfx::*;
 use crate::ui::{hex, Align};
 use std::cell::Cell;
 
+pub(super) const BESIDE_INPUTS: f32 = 78.0;
+
 thread_local! {
     static BEST: Cell<(u32, i32, i32)> = Cell::new((0, 0, 0));
 }

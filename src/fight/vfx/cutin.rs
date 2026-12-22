@@ -7,13 +7,14 @@ use ume_engine::fighter::Fighter;
 use ume_engine::matchs::Match;
 
 fn fighter_portrait(g: &mut Gfx, f: &Fighter) -> Option<(SpriteTex, Color)> {
-    if let Some(tex) = g
-        .sprite_tex(&f.def, (9000, 1), &f.remap)
-        .or_else(|| g.sprite_tex(&f.def, (9000, 0), &f.remap))
-    {
-        return Some((tex, WHITE));
+    let own = crate::model3d::hud_portrait(&f.def);
+    if own.is_none() {
+        let named = g.sprite_tex(&f.def, (9000, 1), &f.remap).or_else(|| g.sprite_tex(&f.def, (9000, 0), &f.remap));
+        if let Some(tex) = named {
+            return Some((tex, WHITE));
+        }
     }
-    f.def.portrait_pick().map(|(sp, img, _full)| {
+    own.or_else(|| f.def.portrait_pick()).map(|(sp, img, _full)| {
         (SpriteTex::Rgba(g.texture(&img, sp.scale >= 0.99)), WHITE)
     })
 }

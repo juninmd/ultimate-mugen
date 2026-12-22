@@ -2,7 +2,8 @@ use super::*;
 use crate::i18n::tr3;
 use crate::trials::{self, Goal, Sample, Tracker};
 
-const PANEL: Color = Color::new(0.02, 0.01, 0.06, 0.6);
+pub(super) const TOP: f32 = 186.0;
+pub(super) const HEIGHT: f32 = 54.0;
 
 fn goal_text(goal: Goal) -> String {
     match goal {
@@ -36,11 +37,12 @@ impl App {
 
     pub(super) fn trials_draw(&self) {
         let (Some((_, t)), Mode::Training) = (self.trials.as_ref(), self.mode) else { return };
-        if self.replaying.is_some() || self.session.as_ref().is_none_or(|s| s.paused) {
+        if self.replaying.is_some() {
             return;
         }
-        let (w, h) = (330.0, 54.0);
-        let (x, y) = ((VW - w) / 2.0, if self.c.touch.enabled { 232.0 } else { 186.0 });
+        let Some(s) = self.session.as_ref().filter(|s| !s.paused && s.vfx.cinema.cutin_t <= 0.0) else { return };
+        let (w, h) = (330.0, HEIGHT);
+        let (x, y) = ((VW - w) / 2.0, s.vfx.below_banners(if self.c.touch.enabled { 232.0 } else { TOP }));
         self.ui.hud_card((x, y, w, h), hex("#ffcc33"), 1.0);
         let title = format!("{} {}/{}", tr3("DESAFIO", "TRIAL", "DESAFÍO"), (t.cleared + 1).min(trials::LADDER.len()), trials::LADDER.len());
         let Some(goal) = t.goal() else {
@@ -57,7 +59,7 @@ impl App {
         self.ui.rect(x + 16.0, y + h - 8.0, (w - 28.0) * fill.clamp(0.0, 1.0), 3.0, hex("#ffcc33"));
         if t.flash > 0.0 {
             let a = t.flash.min(1.0);
-            self.ui.text(tr3("DESAFIO CUMPRIDO!", "TRIAL CLEAR!", "¡DESAFÍO COMPLETADO!"), VW / 2.0, y + 96.0, 34.0, Color::new(0.5, 1.0, 0.7, a), Align::Center, true);
+            self.ui.text(tr3("DESAFIO CUMPRIDO!", "TRIAL CLEAR!", "¡DESAFÍO COMPLETADO!"), x + w - 16.0, y + 20.0, 15.0, Color::new(0.5, 1.0, 0.7, a), Align::Right, true);
         }
     }
 }

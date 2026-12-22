@@ -62,7 +62,7 @@ mod netplay_session;
 mod results_screen; mod results_epic;
 mod fight_screen;
 mod vs_screen; mod vs_profile;
-mod load_plan;
+mod load_plan; mod load_queue;
 mod stage_select;
 mod fighter_draw;
 mod menu_screen;
@@ -88,6 +88,7 @@ pub struct Pending {
     sess: Option<Session>,
     jobs: Vec<crate::registry::LoadJob>,
     warm: loading::Warm,
+    order: load_queue::LoadOrder,
 }
 
 /// Everything needed to re-simulate a finished fight: same fighters, stage and mode, plus the recorded inputs per slot.
@@ -1663,21 +1664,7 @@ impl App {
             #[cfg(target_arch = "wasm32")]
             if !crate::web_sprites::ready(&self.reg.chars[plan[st].2])? { return Ok(false); }
             ume_shell::watchdog::label("load:character");
-            if st == 0 && self.pending.jobs.is_empty() {
-                let keep: Vec<usize> = plan.iter().map(|p| p.2).collect();
-                self.reg.trim_cache(&keep);
-                self.pending = Pending { stage_job: Some(self.reg.prepare_stage(s)), ..Pending::default() };
-                let mut seen: Vec<(usize, i32)> = vec![];
-                for k in 0..n {
-                    let key = (plan[k].2, self.pal_for(&plan, k));
-                    self.pending.jobs.push(if seen.contains(&key) {
-                        None
-                    } else {
-                        seen.push(key);
-                        self.reg.chars[key.0].spawn_load(key.1)
-                    });
-                }
-            }
+            if st == 0 { self.queue_load(&plan); }
             if !wait
                 && self
                     .pending

@@ -2,6 +2,10 @@ name: CI
 on:
   pull_request:
     paths-ignore: ['**.md', 'docs/**', 'LICENSE']
+  push:
+    branches: [master]
+    paths: [Cargo.lock, '**/Cargo.toml', '.cargo/**', .github/workflows/ci.yml]
+  schedule: [{ cron: '0 6 * * 1' }]
   workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
@@ -19,7 +23,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
       - run: sudo apt-get update && sudo apt-get install -y libudev-dev libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev pkg-config
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-        with: { save-if: "${{ github.event_name == 'pull_request' }}" }
+        with: { save-if: "${{ github.ref == 'refs/heads/master' }}" }
       - run: node scripts/fetch-fighters.mjs
       - run: node --test scripts/*.test.mjs scripts/web/*.test.mjs
       - run: node scripts/file-size.mjs

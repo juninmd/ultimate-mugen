@@ -1,0 +1,47 @@
+use crate::gfx::*;
+use crate::ui::*;
+
+const X: f32 = 480.0;
+const Y: f32 = 316.0;
+const W: f32 = 150.0;
+const H: f32 = 84.0;
+const GAP: f32 = 10.0;
+const P1: &str = "#4aa3ff";
+const P2: &str = "#ff4d5e";
+
+fn left_share([left, right]: [f32; 2]) -> f32 {
+    let total = left.max(0.0) + right.max(0.0);
+    if total <= 0.0 {
+        0.5
+    } else {
+        left.max(0.0) / total
+    }
+}
+
+pub(super) fn draw(ui: &Ui, slot: usize, label: &str, value: &str, sides: Option<[f32; 2]>, shown: f32) {
+    let x = X + slot as f32 * (W + GAP);
+    ui.gradient_v(x, Y, W, H, Color::new(0.13, 0.1, 0.25, 0.82 * shown), Color::new(0.05, 0.03, 0.12, 0.88 * shown));
+    ui.rect_lines(x, Y, W, H, 1.0, Color::new(1.0, 1.0, 1.0, 0.14 * shown));
+    ui.text(label, x + W * 0.5, Y + 23.0, 14.0, hex("#b9c6e6"), Align::Center, false);
+    ui.text(value, x + W * 0.5, Y + 52.0, 23.0, WHITE, Align::Center, true);
+    let (bar_x, bar_y, bar_w) = (x + 14.0, Y + 65.0, W - 28.0);
+    let Some(sides) = sides else {
+        ui.rect(bar_x, bar_y, bar_w, 6.0, Color::new(1.0, 1.0, 1.0, 0.16 * shown));
+        return;
+    };
+    let split = bar_w * (0.5 + (left_share(sides) - 0.5) * shown);
+    ui.rect(bar_x, bar_y, (split - 1.0).max(0.0), 6.0, hex(P1));
+    ui.rect(bar_x + split + 1.0, bar_y, (bar_w - split - 1.0).max(0.0), 6.0, hex(P2));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::left_share;
+
+    #[test]
+    fn the_bar_splits_by_share_and_stays_even_without_data() {
+        assert_eq!(left_share([3.0, 1.0]), 0.75);
+        assert_eq!(left_share([0.0, 0.0]), 0.5);
+        assert_eq!(left_share([-4.0, 2.0]), 0.0);
+    }
+}

@@ -33,7 +33,7 @@ const server = staticServer(dist, types);
     fs.mkdirSync(output, { recursive: true });
     await page.screenshot({ path: path.join(output, 'results-touch-before.png') });
   }
-  await page.touchscreen.tap(1008, 408);
+  await page.touchscreen.tap(1008, 446);
   await page.waitForFunction(() => JSON.parse(window.__ume_state || 'null')?.screen === 'menu', null, { timeout: 5000 });
   await page.waitForTimeout(1200);
   if (output) await page.screenshot({ path: path.join(output, 'results-touch-after.png') });

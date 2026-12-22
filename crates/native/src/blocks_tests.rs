@@ -80,6 +80,7 @@ fn vfx_resolves_the_animation_number_and_quake_shakes() {
             && text.contains("removetime = 12")
             && text.contains("bindtime = 12")
             && text.contains("scale = 1.5, 1.5")
+            && text.contains("supermovetime = 999")
     );
     assert!(quake(
         1000,

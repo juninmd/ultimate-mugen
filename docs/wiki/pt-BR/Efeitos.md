@@ -20,3 +20,23 @@ Um quadro com `effect` desenha um efeito no lugar do corpo. Use em projéteis e 
 | `ice`, `fire`, `darkfire`, `lightning`, `petal` | Elementos |
 
 Sem `color`, o efeito usa a cor `energy` da paleta. A caixa de acerto do efeito é gerada sozinha a partir do formato.
+
+## Efeitos em pixel art por elemento
+
+`"type": "pixel"` desenha a forma em baixa resolução, com rampa de cinco tons, contorno duro e pontilhado, para combinar com os sprites em pixel art. `shape` escolhe a silhueta e `element` escolhe como ela se move e se desfaz.
+
+```json
+{ "effect": { "type": "pixel", "shape": "crescent", "element": "dark", "color": "#ff3a5c", "size": 26, "phase": 0.25 }, "ticks": 3 }
+```
+
+| `shape` | Uso | Fases |
+|---|---|---|
+| `orb`, `beam` (`length`), `crescent`, `wave` | Projéteis | Em laço: `0`, `0.25`, `0.5`, `0.75` |
+| `vortex` (`length`) | Coluna de vento ou água | Em laço |
+| `charge` | Energia se juntando antes do golpe | Em laço ou uma vez |
+| `impact`, `slash` | Explosão de acerto, arco de lâmina | Uma vez, de `0` a cerca de `0.9` |
+| `pillar` (`length`), `bolt` (`length`), `ring`, `dust` | Erupção no chão, raio, anel de choque, poeira | Uma vez |
+
+`element` é `fire`, `ice`, `lightning`, `water`, `earth`, `wind`, `light` (padrão) ou `dark`. `color` troca a rampa do elemento e mantém o movimento. `"nohit": true` tira a caixa de acerto, para efeitos criados por `vfx`. As formas de chão (`wave`, `pillar`, `vortex`, `bolt`, `ring`, `dust`) ficam apoiadas no eixo do quadro.
+
+A imagem só é pintada quando o quadro aparece pela primeira vez, então um lutador com muitos efeitos não demora mais para carregar.

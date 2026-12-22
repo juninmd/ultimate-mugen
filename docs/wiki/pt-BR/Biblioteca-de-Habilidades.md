@@ -34,7 +34,7 @@ Blocos reutilizáveis para lutadores UMF. Um lutador convertido ou escrito à m�
 | `quake[]` | `EnvShake` no quadro `at`: `time` (8), `amp` (4) |
 | `projectile.repeat` | Abre um projétil em `count` (máx. 24): o k-ésimo sai no quadro `at + k * every` (padrão 2), deslocado por `k * offsetStep`, `k * speedStep` e `k * damageStep`. Uma rajada maior que a animação dispara o resto no último quadro |
 
-`vfx` reutiliza animações que o lutador já tem (quadros PNG). O motor nunca desenha um quadro por código.
+`vfx` reutiliza animações do lutador: quadros PNG ou [quadros de efeito](Efeitos.md). Elas continuam se movendo na pausa do super. O motor nunca desenha um lutador por código.
 
 ## Kit embutido `abilities`
 

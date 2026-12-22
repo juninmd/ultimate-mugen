@@ -10,7 +10,7 @@ test('the engine does not depend on an original fighter', () => {
 });
 
 test('runtime code that names a fighter is reported', () => {
-  assert.equal(check('src/session/kaito.rs', 'if id == "umf:kaito" {}').length, 1);
+  assert.equal(check('src/session/awakening.rs', 'if id == "umf:kaito" {}').length, 1);
   assert.equal(check('src/model3d/active.rs', 'id == "ichigo3d"').length, 1);
 });
 
@@ -22,7 +22,7 @@ test('tests, QA tours and campaign content may name fighters', () => {
 
 test('fighter files cannot come back to the repository', () => {
   assert.ok(fighterAsset('assets/chars/kaito.json', IDS));
-  assert.ok(fighterAsset('assets/model3d/ichigo3d.glb', IDS));
+  assert.ok(fighterAsset('assets/model3d/kaito.glb', IDS));
   assert.ok(!fighterAsset('assets/chars/README.md', IDS));
   assert.ok(!fighterAsset('assets/model3d/airport.glb', IDS));
 });

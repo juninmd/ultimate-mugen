@@ -14,6 +14,10 @@ fn character_files() -> Vec<PathBuf> {
                 .is_some_and(|extension| extension == "json")
         })
         .filter(|path| path.file_stem().is_some_and(|stem| stem != "index"))
+        .filter(|path| {
+            let fighter: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+            fighter.get("extends").is_none()
+        })
         .collect();
     files.sort();
     files
@@ -168,7 +172,7 @@ fn every_native_combat_sprite_uses_the_combat_canvas() {
                 .is_none_or(|extension| extension != "png")
                 || sprite_path
                     .file_stem()
-                    .is_some_and(|stem| stem == "portrait")
+                    .is_some_and(|stem| stem == "portrait" || stem == "model_portrait")
             {
                 continue;
             }

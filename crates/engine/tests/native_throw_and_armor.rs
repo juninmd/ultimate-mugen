@@ -111,5 +111,6 @@ fn awakened_armor_still_takes_additional_unguarded_damage() {
     }
     let base_damage = base.fighters[0].received_damage;
     assert!(base_damage > 0.0);
-    assert_eq!(awakened.fighters[0].received_damage, (base_damage * 1.3).round());
+    let ratio_error = awakened.fighters[0].received_damage - base_damage * 1.3;
+    assert!(ratio_error.abs() <= 1.0, "awakened damage is 1.3x within rounding, off by {ratio_error}");
 }

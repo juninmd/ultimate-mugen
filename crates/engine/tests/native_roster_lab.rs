@@ -19,7 +19,10 @@ fn characters() -> Vec<NativeChar> {
     for entry in std::fs::read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
         if path.extension().is_some_and(|e| e == "json") && path.file_stem().is_some_and(|s| s != "index" && (only.is_empty() || only.iter().any(|o| s.to_string_lossy() == o.as_str()))) {
-            out.push(serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap());
+            let fighter: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+            if fighter.get("extends").is_none() {
+                out.push(serde_json::from_value(fighter).unwrap());
+            }
         }
     }
     out.sort_by(|a, b| a.id.cmp(&b.id));

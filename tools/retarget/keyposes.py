@@ -138,7 +138,9 @@ def sample(keys, poses, t):
         if t <= b['t']:
             k = ease((t - a['t']) / max(b['t'] - a['t'], 1e-6), b.get('ease', 'smooth'))
             pa, pb = {**DEFAULT, **poses[a['pose']]}, {**DEFAULT, **poses[b['pose']]}
-            return {key: lerp_spec(pa[key], pb[key], k) for key in DEFAULT}
+            out = {key: lerp_spec(pa[key], pb[key], k) for key in DEFAULT}
+            out['ground'] = pa.get('ground', True) and pb.get('ground', True)
+            return out
     return {**DEFAULT, **poses[keys[-1]['pose']]}
 
 

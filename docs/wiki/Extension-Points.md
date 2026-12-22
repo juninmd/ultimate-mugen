@@ -7,7 +7,9 @@ Most content is data. This page maps each kind of content to the file that defin
 | Content | Where it lives | Documented in | Rust change |
 |---|---|---|---|
 | Native fighter | `umf/<Name>_UMF.zip` in mugen-assets, listed in `fighters.lock.json` | [UMF character](UMF-Character.md), [Make a character](Make-a-Character.md) | No |
-| Fighter bios and nationality | `assets/char_profiles.json` | [Characters](Characters.md) | No |
+| Fighter bios and nationality | `profile` in the fighter JSON | [UMF character](UMF-Character.md) | No |
+| Fighter voice | `sprites/voice.json` and `sprites/voice.ogg` in the fighter zip | [Audio](Audio.md) | No |
+| 3D fighter | `sprites/model.json` and `sprites/model*.glb` in the fighter zip | [3D fighters](Model3D.md) | No |
 | M.U.G.E.N fighter or stage | `mugen/chars/`, `mugen/stages/` or the marketplace | [Adding M.U.G.E.N content](MUGEN-Content.md), [Marketplace](Marketplace.md) | No |
 | Built-in stage from data | `assets/stages/data/<id>/stage.def` and its files, embedded by `build.rs` | [Make a stage](Make-a-Stage.md) | No |
 | Stage look (rim light, tint, vignette) | `assets/stagelook.toml` | [Visual effects](Visual-Effects.md) | No |

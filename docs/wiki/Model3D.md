@@ -4,7 +4,7 @@ Status: shipped behind the Cargo feature `model3d`, on by default. Rollback: rem
 
 ## Principle
 
-The simulation stays 2D. Hitboxes, physics, state machine and rollback never read the model. A 3D fighter is a UMF fighter (`assets/chars3d/<id>.json`, usually `extends` a native kit) whose drawing is replaced by a GLB model, so a 3D fighter fights a 2D one with the same rules. Light mode (`lite::scale() < 1`) falls back to the 2D sprites.
+The simulation stays 2D. Hitboxes, physics, state machine and rollback never read the model. A 3D fighter is a UMF fighter (usually with `extends` of another fighter) whose drawing is replaced by a GLB model, so a 3D fighter fights a 2D one with the same rules. Light mode (`lite::scale() < 1`) falls back to the 2D sprites.
 
 ## Pipeline
 
@@ -15,11 +15,24 @@ The simulation stays 2D. Hitboxes, physics, state machine and rollback never rea
 
 ## In the game
 
-- `src/model3d.rs` is the facade (`draw`, `draw_fit`, `is_3d`, `portrait`); `src/model3d/specs.rs` lists the models.
+- `src/model3d.rs` is the facade (`draw`, `draw_fit`, `is_3d`, `portrait`); `src/model3d/specs.rs` finds the models, embedded or imported.
 - Fight: one line in `render.rs`. Select, versus and results panels: `draw_fit` inside `draw_char_fit`. Tiles and loading use `portrait`.
 - The select screen has a `3D` category.
 - The awakened form swaps to the second model (Ichigo: Hollow Total).
 - `src/model3d/aura.rs` draws the 3D-only effects: the `AfterImage` trail as additive tinted copies of the current frame (crimson Shunpo, gold Sonido in Hollow form) and a reiatsu barrier in front of the fighter in guard states (120-155) that flashes on guard hit (150-155).
+
+## Files
+
+The zip of a 3D fighter adds these files to `sprites/`. Any fighter that has them is drawn in 3D, imported ones included; no Rust change is needed.
+
+| File | Content |
+|---|---|
+| `model.json` | `height` and `awakenedHeight` in stage pixels, plus the clip map (`fallback`, `anims`, `states`) |
+| `model.glb` | The model |
+| `model_awakened.glb` | Optional second model for the awakened form |
+| `model_portrait.png` | Portrait for tiles and loading |
+
+Ichigo is `umf/Ichigo3D_UMF.zip` in mugen-assets. He `extends` Kaito, so Kaito must be in the roster.
 
 ## Asset tools
 
@@ -29,7 +42,7 @@ The simulation stays 2D. Hitboxes, physics, state machine and rollback never rea
 - `keyposes.py <in.glb> <out.glb> <rig>` bakes the hand-keyed clips of `keyposes.json` (Bankai stance, three-hit sword string, Getsuga wind-up, charge and release, Juujishou cross, Shunpo, Cero, guard, pointing win pose). A pose sets hips offset, torso/chest/head yaw-pitch-roll and limb directions as `[azimuth, elevation]` in character space (0 = toward the rival, +90 = his left); `bladeR` is solved by `blade_solve.py` into the wrist rotation that aims Zangetsu, and `keys_<rig>` overrides a clip for one rig (the Hollow fires Cero from the horns). Feet stay on the floor automatically. Re-run on both GLBs after editing; the script is idempotent.
 - Contact sheet of clips: `cargo run --release -p ume-model3d --example clip_sheet -- <model.glb> <out.png> Clip1,Clip2 <frames>`.
 - Portrait: `cargo run -p ume-model3d --example portrait -- <model.glb> <states.json> <out.png>`.
-- Voices: `tools/voices/generate.py <id>` adds the fighter to `voices.bank` and keeps the other banks.
+- Voices: `tools/voices/generate.py <id>` writes the voice files of that fighter.
 
 ## 3D stage: Airport
 
@@ -46,4 +59,4 @@ Jumps: `D, U` or `U, U` super jump (also in the air), two air jumps, three air d
 
 ## Credits
 
-See `assets/model3d/ATTRIBUTION.md`.
+The fighter's credits are in `ATTRIBUTION.md` inside its zip; the airport's are in `assets/model3d/ATTRIBUTION.md`.

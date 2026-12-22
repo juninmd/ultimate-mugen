@@ -69,6 +69,7 @@ UMF fighters also load from a folder without recompiling: drop the `.json` in `u
 | `art` | yes | Art: `style.colors` drives palette recolouring of the PNG sprites, `poses` names the pose keys |
 | `palettes` | no | Alternate colors; each item overrides keys of `art.style.colors` |
 | `awakeningPalette` | no | Color overrides applied on top of the selected palette while awakened; effect sprites are unchanged |
+| `awakeningSound` | no | `[group, index]` of one of the fighter's own sounds, played when it transforms; not inherited through `extends` |
 | `anims` | yes | Animations by name |
 | `moves` | yes | Moves |
 
@@ -125,7 +126,7 @@ Every fighter has a nationality and a short biography, written in English (`en`)
 }
 ```
 
-- Built-in fighters, the final boss and the Story mode thugs keep their profiles in `assets/char_profiles.json`, keyed by `id`. A `profile` field inside the fighter file wins over that table, so imported UMF fighters carry their own.
+- Every fighter carries its own `profile`; the engine has no table of profiles.
 - `country` picks the flag drawn next to the nationality: `jp`, `br`, `no`, `us`, `cn`, `es`, `mn`, `de`, `kr`, `ar`, `au`, `ru`, `fr`, plus the fictional `underworld` and `eclipse`. Flags are vector shapes in `src/flag/designs.rs` (no image files); add a new entry there for another country. An unknown code simply shows no flag. `UME_SHOTS_ONLY=flags` saves a sheet with every flag.
 - The flag appears on the roster tile, on the fighter card, in the profile strip under the roster and on the Story mode stage card.
 - Keep each biography under 260 characters: it must fit two lines of the select screen.

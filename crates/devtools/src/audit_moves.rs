@@ -173,7 +173,9 @@ pub fn audit_directory(dir: &Path) -> Result<Vec<Value>, String> {
     let mut paths: Vec<_> = std::fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?.filter_map(Result::ok).map(|e| e.path())
         .filter(|p| p.extension().is_some_and(|x| x == "json") && !p.to_string_lossy().ends_with("index.json")).collect();
     paths.sort();
-    paths.iter().map(|p| serde_json::from_slice::<Value>(&std::fs::read(p).map_err(|e| e.to_string())?).map(|c| audit(&c)).map_err(|e| format!("{}: {e}", p.display()))).collect()
+    let read = |p: &std::path::PathBuf| serde_json::from_slice::<Value>(&std::fs::read(p).map_err(|e| e.to_string())?).map_err(|e| format!("{}: {e}", p.display()));
+    let characters = paths.iter().map(read).collect::<Result<Vec<_>, _>>()?;
+    Ok(characters.iter().filter(|character| character.get("extends").is_none()).map(audit).collect())
 }
 
 pub fn report_lines(results: &[Value]) -> Vec<String> {

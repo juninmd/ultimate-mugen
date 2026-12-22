@@ -5,6 +5,8 @@ use std::path::Path;
 
 const MAGIC: &[u8; 4] = b"UMEP";
 const VERSION: u8 = 2;
+const MODEL_FILE: &str = "model";
+const VOICE_FILES: [&str; 2] = ["voice.json", "voice.ogg"];
 
 fn entry(payload: &mut Vec<u8>, name: &str, data: &[u8]) {
     payload.extend_from_slice(&(name.len() as u16).to_le_bytes());
@@ -34,13 +36,13 @@ pub fn pack_tiers(id: &str, folder: &Path, target: &Path, menu: Option<(&Path, &
     names.sort();
     let mut files: Vec<(String, Vec<u8>)> = Vec::new();
     let mut scales = BTreeMap::new();
-    for name in names.iter().filter(|n| n.to_lowercase().ends_with(".png")) {
+    for name in names.iter().filter(|n| n.to_lowercase().ends_with(".png") && !n.starts_with(MODEL_FILE)) {
         let data = std::fs::read(folder.join(name)).map_err(|e| format!("{name}: {e}"))?;
         let (encoded, scale) = encode_sprite(name, &data)?;
         scales.insert(name.clone(), scale);
         files.push((name.clone(), encoded));
     }
-    for name in names.iter().filter(|n| n.to_lowercase().ends_with(".wav")) {
+    for name in names.iter().filter(|n| n.to_lowercase().ends_with(".wav") || VOICE_FILES.contains(&n.as_str())) {
         files.push((name.clone(), std::fs::read(folder.join(name)).map_err(|e| format!("{name}: {e}"))?));
     }
     if names.iter().any(|n| n == "meta.json") {

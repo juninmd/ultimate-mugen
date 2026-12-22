@@ -29,6 +29,8 @@ O elenco nunca fica vazio: o Kung Fu Man (`assets/mugen`) vem em todo build.
 
 Atrás de um proxy, o Node precisa de `NODE_USE_ENV_PROXY=1`.
 
+**Tudo o que o lutador precisa está no zip dele**: o JSON com perfil e rivalidades, os sprites, a voz (`voice.json`, `voice.ogg`) e o modelo 3D (`model*`). O código da engine nunca cita um lutador; o `node scripts/native-lockin.mjs` falha o CI quando cita, ou quando um arquivo de lutador é commitado aqui. Só os arquivos de campanha listados nesse script (elenco da história, rodízio de chefes, cutscenes) podem citar, e todos têm alternativa quando o lutador não está no elenco.
+
 **Mudar um lutador.** Edite o zip no mugen-assets, teste aqui com `--from`, abra o pull request lá, depois use `--pin` com o commit dele e commite o `fighters.lock.json`. **Volte atrás** revertendo essa mudança.
 
 ## O que o crate embute
@@ -37,7 +39,8 @@ O `crates/content` (`ume-content`) embute os lutadores e os dados dos cenários 
 
 | Tabela | Pasta de origem | Feature | Usada por |
 |---|---|---|---|
-| `BUILTIN` | `assets/chars/*.json` (e `assets/chars3d` com a feature `model3d`) | `fighters` | `src/data/registry.rs` |
+| `BUILTIN` | `assets/chars/*.json` (lutadores 3D só com a feature `model3d`) | `fighters` | `src/data/registry.rs` |
+| `MODELS` | `assets/chars/sprites/<id>/model*` dos lutadores 3D | `fighters` + `model3d` | `src/model3d/specs.rs` |
 | `STAGE_DATA` | `assets/stages/data/<id>/` | `stages` | `src/stage/stage_data.rs` |
 | `STAGE_LOOP_*` | `assets/stages/animation/<id>/` | `stages` | `src/stage/stages/looping.rs` |
 | `art::<NOME>` | `assets/stages/*.png`, `thumbs/*.png`, `story/*.png` | `stages` | `src/stage/stages/`, `src/stage/power_arena*.rs` |

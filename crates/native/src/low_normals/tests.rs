@@ -18,8 +18,11 @@ mod tests {
             {
                 continue;
             }
-            let character: NativeChar =
-                serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+            let json = std::fs::read_to_string(path).unwrap();
+            if json.contains("\"extends\"") {
+                continue;
+            }
+            let character: NativeChar = serde_json::from_str(&json).unwrap();
             let mut character = complete(air_normals::complete(character));
             character.anims.0.retain(|(name, _)| LOW_KICKS.contains(&name.as_str()));
             let animation = character.anims.get("lowKick").unwrap();

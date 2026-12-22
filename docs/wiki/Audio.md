@@ -19,10 +19,10 @@ Character sounds come from the `.snd` file. Music files can be WAV, OGG Vorbis, 
 
 Every special, super, finisher and awakening of the native roster is announced by its fighter when the move starts, anime style (`Hellflame Orb!`). Each fighter has its own voice and the Settings > Audio row **Move voices** scales or mutes them (0% turns them off).
 
-- Clips live in `assets/voices/voices.bank`, embedded in the binary (about 0.9 MB, 16 kHz Vorbis, one stream per fighter). A move's clip is found by the move id; `ex_` versions reuse the base move's clip and the `npc_*` fighters borrow their parent's voice.
+- Each fighter carries its own voice next to its sprites: `sprites/voice.ogg` (16 kHz Vorbis, every clip in one stream) and `sprites/voice.json`, which maps a move id to `[first sample, sample count]`. `ex_` versions reuse the clip of the base move. Any UMF fighter can have them, imported ones included; without the two files the fighter stays silent.
 - `MoveInfo.state` ties the move to its state, so the voice fires on the state change and follows cancels, combos and form moves.
 - Clips are generated offline with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0, model and voices) through `kokoro-onnx` (MIT): `python3 tools/voices/generate.py [fighter...]` with `KOKORO_MODEL` / `KOKORO_VOICES` pointing at `kokoro-v1.0.onnx` / `voices-v1.0.bin` from the kokoro-onnx releases, plus `ffmpeg` with libvorbis. The cast table (voice, speed, effect per fighter) is at the top of that script. Nothing is synthesised at run time.
-- To add a fighter, add it to the cast table and rerun the script; moves without a clip stay silent.
+- The script writes the two files into `assets/chars/sprites/<id>/`; put them in the fighter's zip in mugen-assets (see [Content pack](Content-Pack.md)). To add a fighter, add it to the cast table and rerun the script; moves without a clip stay silent.
 
 ## Built-in music per stage
 

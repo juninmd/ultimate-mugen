@@ -51,6 +51,6 @@ Quick lookups (full table in Agent-Reference): trigger `crates/engine/src/trigge
 
 ## CI and release
 - PR title `type(scope)?(!)?: description`, type in `feat|fix|perf|refactor|docs|test|build|ci|chore|style|revert` (`commit-lint`).
-- CI `check`: `cargo check --workspace --locked`, `node --test scripts/*.test.mjs`, `node scripts/file-size.mjs`; also `node scripts/crate-boundaries.mjs`. CI `test`: `cargo test --workspace --locked` (debug, no `--ignored`); release-only and browser suites are not in CI: run scoped ones yourself (`cargo test -p ume-engine --release --test it <mod>::`). A new `tests/foo.rs` needs `mod foo;` in `it.rs`.
+- CI `check`: `cargo check --workspace --locked`, `node --test scripts/*.test.mjs`, `node scripts/file-size.mjs`; also `node scripts/crate-boundaries.mjs` and `node scripts/native-lockin.mjs` (engine code must not name an original fighter). CI `test`: `cargo test --workspace --locked` (debug, no `--ignored`); release-only and browser suites are not in CI: run scoped ones yourself (`cargo test -p ume-engine --release --test it <mod>::`). A new `tests/foo.rs` needs `mod foo;` in `it.rs`.
 - Every PR carries visual evidence (screenshots, GIFs when possible; before/after as `antes-depois`), saved in `/mnt/project-files/<topic>/`.
 - Merge once CI is green; base `master`. Releases are automatic from conventional types; web deploys to https://juninmd.github.io/ultimate-mugen/ on every `master` merge.

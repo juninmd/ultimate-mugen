@@ -79,12 +79,26 @@ pub fn pack_name(entry: &crate::registry::CharEntry) -> String {
     }
 }
 
+fn fetch_own_files(id: &str, sprite_dir: &str) {
+    let built_in = || crate::registry::BUILTIN.iter().any(|(name, _)| *name == id);
+    let asked = || REQUESTS.with(|requests| requests.borrow().contains_key(id));
+    if id == sprite_dir || ume_native::has_full_sprite_pack(id) || !built_in() || asked() {
+        return;
+    }
+    let id = id.to_string();
+    REQUESTS.with(|requests| requests.borrow_mut().insert(id.clone(), Request::Queued));
+    wasm_bindgen_futures::spawn_local(async move {
+        let _ = prepare(id).await;
+    });
+}
+
 pub fn ready(entry: &crate::registry::CharEntry) -> Result<bool, String> {
     if entry.mugen {
         return Ok(true);
     }
     let character = pack_name(entry);
     let character = character.as_str();
+    fetch_own_files(entry.id.trim_start_matches("umf:"), character);
     if ume_native::has_full_sprite_pack(character) {
         return Ok(true);
     }

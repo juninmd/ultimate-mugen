@@ -29,6 +29,8 @@ The roster is never empty: Kung Fu Man (`assets/mugen`) ships with every build.
 
 Behind a proxy, Node needs `NODE_USE_ENV_PROXY=1`.
 
+**Everything a fighter needs is in its zip**: the JSON with its profile and rivalries, the sprites, the voice (`voice.json`, `voice.ogg`) and the 3D model (`model*`). Engine code never names a fighter; `node scripts/native-lockin.mjs` fails CI when it does, or when a fighter file is committed here. Only the campaign files listed in that script (story cast, boss rotation, cutscenes) may name them, and each one falls back when the fighter is not in the roster.
+
 **Change a fighter.** Edit the zip in mugen-assets, test it here with `--from`, open the pull request there, then `--pin` its commit and commit `fighters.lock.json`. **Roll back** by reverting that lock change.
 
 ## What the crate embeds
@@ -37,7 +39,8 @@ Behind a proxy, Node needs `NODE_USE_ENV_PROXY=1`.
 
 | Export | Source folder | Feature | Used by |
 |---|---|---|---|
-| `BUILTIN` | `assets/chars/*.json` (and `assets/chars3d` with feature `model3d`) | `fighters` | `src/data/registry.rs` |
+| `BUILTIN` | `assets/chars/*.json` (3D fighters only with feature `model3d`) | `fighters` | `src/data/registry.rs` |
+| `MODELS` | `assets/chars/sprites/<id>/model*` of the 3D fighters | `fighters` + `model3d` | `src/model3d/specs.rs` |
 | `STAGE_DATA` | `assets/stages/data/<id>/` | `stages` | `src/stage/stage_data.rs` |
 | `STAGE_LOOP_*` | `assets/stages/animation/<id>/` | `stages` | `src/stage/stages/looping.rs` |
 | `art::<NAME>` | `assets/stages/*.png`, `thumbs/*.png`, `story/*.png` (`art::THUMBS_DOJO`, `art::STORY_NEON`) | `stages` | `src/stage/stages/`, `src/stage/power_arena*.rs` |

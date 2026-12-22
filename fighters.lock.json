@@ -1,81 +1,81 @@
 {
   "repository": "juninmd/mugen-assets",
-  "commit": "b3e8d122f574d322ae9b1f68cfb1ca42febf2437",
+  "commit": "557cfc979f193f7333ea03462dc68f3e21f3e17b",
   "fighters": [
     {
       "id": "kaito",
       "file": "umf/Kaito_UMF.zip",
-      "sha256": "e4a768d61d739d78b5054422e43f34350fa223ba873daf3c7af6eb2a7f034456"
+      "sha256": "9df73c118600af43dfaefdf2611264f8f471c45e3ea4dcc4eefa6e11bccf59f6"
     },
     {
       "id": "shion",
       "file": "umf/Shion_UMF.zip",
-      "sha256": "a0051ba037961bb98a2ee1ee082c69bbad2548c9acf3df4a486aa533d4ca94d1"
+      "sha256": "c1a1602b9227324c61906fb8713e2791fb2c4c37bd87860fa8ad6c390fea1684"
     },
     {
       "id": "akio",
       "file": "umf/Akio_UMF.zip",
-      "sha256": "8e4bedd12fa38933b493a50e50e44f22562eb10d15373c3b2930e429876cd0f9"
+      "sha256": "16a38c7b9b3b29c7577d6a4e5e99aa77c18d8e1857c60afd48eea96398713e56"
     },
     {
       "id": "suzume",
       "file": "umf/Suzume_UMF.zip",
-      "sha256": "7063626229d635d6746cf4495934dfdbb25cd47aa2a5b41dc222aedb2b974a31"
+      "sha256": "df6cfb89edeb77ff58fee1a489c0c2a0805cf8a2f308b4ef028b1ea6e5eb4e29"
     },
     {
       "id": "bruno",
       "file": "umf/Bruno_UMF.zip",
-      "sha256": "33f3aaaffe38067b5e2d1c63e627182b5c56cd40286232d9bdaa853ab882ea76"
+      "sha256": "776bef515fb20dfa8c41ba1118c4b9db2d1647130f3e74e8c80ad72c424eb0bf"
     },
     {
       "id": "sylene",
       "file": "umf/Sylene_UMF.zip",
-      "sha256": "afa1f3dbb181d5a828965d6f5bb59472a8e2cfdfb8d872fa64fe00f50f1d070f"
+      "sha256": "fade489aaf16dd13dd5c54367d412459710719b240cf7deb171aefaf2320fc3c"
     },
     {
       "id": "volta",
       "file": "umf/Volta_UMF.zip",
-      "sha256": "139a31915d9477e00882a31451a19b8e5124f5e64ca22450acba11b6c5b7414b"
+      "sha256": "31b282da447bb31ce11e4a046a34323aca3a9fb39f4a40fdd4d5f54c8fd17cec"
     },
     {
       "id": "lian",
       "file": "umf/Lian_UMF.zip",
-      "sha256": "68d6ee0be7c2e2b5231f8202b9d19977b0da9fcee04cb14e716cfcee2f33a1ff"
+      "sha256": "a34fc8270ee5323b45841ff1b129c14da4ca22465d8fc37fd0e31bb7859ad467"
     },
     {
       "id": "garan",
       "file": "umf/Garan_UMF.zip",
-      "sha256": "8fad4606a1094ffa9bd80e76f7b1c1fbdb58cb92f472fb169bfabe7ceb0221db"
+      "sha256": "306786d9abf8b2d750fbb8be8665cc30a7ef43b59f39108a4ca758524b0f490a"
     },
     {
       "id": "marlow",
       "file": "umf/Marlow_UMF.zip",
-      "sha256": "08a525331c6852b8f4c8c01bd086653e0f58a1832ef070c080038d1644561ca4"
+      "sha256": "ebbf04bf97fe03ffa97cd7358d0618e1149ce314b6fcf50e79ce0fcddadd6560"
     },
     {
       "id": "kaname",
       "file": "umf/Kaname_UMF.zip",
-      "sha256": "1122d26262fe59f40e623157ab7345024048c0b38829d2eae34d2d63f42c5ac0"
+      "sha256": "e4aaac7d7e16d751b9e49f7dbb4aee49a49a255b8b288c201d17363a370a6b9c"
     },
     {
       "id": "jin",
       "file": "umf/Jin_UMF.zip",
-      "sha256": "cc48235be5d9b6ab6d342830f69bf6406a58f78b2e3ba5c21d3a09bcc089cda5"
+      "sha256": "2fd05a6ab9d2e97d24c77bf6ece00d132e66f3962da5738096f6ebb056e9d8bd"
     },
     {
       "id": "daichi",
       "file": "umf/Daichi_UMF.zip",
-      "sha256": "5d976503ec32482c8383ae6534be4abd02a1fcb6fb3276167286055000f0bd03"
+      "sha256": "42428f37575e68aea9db50c736061873fb7360d24889b24ea7a60ced6a56bf46"
     },
     {
       "id": "valdric",
       "file": "umf/Valdric_UMF.zip",
-      "sha256": "6488902d905de7f0f6b8bf6d4aac90ea39bc76cf0f39a01ee0844d0eb8529fc2"
+      "sha256": "aae2ca57f8da141b3bedb684b82663bb913b2654fcf08d7176ffcfbf8d10ee12"
     },
     {
       "id": "haruki",
       "file": "umf/Haruki_UMF.zip",
-      "sha256": "7292a4d7e07dfa77f5c09941daf17c3b698029db29f6ad9b944a34b591c2d1b9"
+      "sha256": "ecad5bcf6d56712bbd97629903828086a9b09e445c907a877defb69ff857dfa5"
     },
     {
       "id": "byakuren",
@@ -85,32 +85,37 @@
     {
       "id": "npc_brute",
       "file": "umf/NPC_Brute_UMF.zip",
-      "sha256": "388dcf4347ff34a1d3e1ea568610cc381303f91378a6d17b5c96402213a6b35f"
+      "sha256": "3eab6e8e830c8a389719f442d5be230c9ae14def4affc5f0faa7f093e7dcb886"
     },
     {
       "id": "npc_razor",
       "file": "umf/NPC_Razor_UMF.zip",
-      "sha256": "538b740788006a1d469e8e0eb15b07cfb80f9fb1215b216c7cf120003ececc96"
+      "sha256": "d7a0aec1e64716c57fd8a55416cb3b55ae7602efae3c31d8c7a4f902f3effa11"
     },
     {
       "id": "npc_spitfire",
       "file": "umf/NPC_Spitfire_UMF.zip",
-      "sha256": "8d1521f7a807140b07636c3c8fe219852130bb70ff036a177d5a68cb1432a891"
+      "sha256": "9073d244034b2522626aa79e5181eddb23d45500ff68b07ab8dcd9678b1fadee"
     },
     {
       "id": "npc_colossus",
       "file": "umf/NPC_Colossus_UMF.zip",
-      "sha256": "c185149759a3053eac5f680dedce3f1eb9f53ec81878443c7fc6b0cac042912d"
+      "sha256": "fd98f157aece2ce47e04634cfb5df9e278308aa12eec57be7bed77ce5ad8c101"
     },
     {
       "id": "npc_phantom",
       "file": "umf/NPC_Phantom_UMF.zip",
-      "sha256": "af24e84cb03f3ea2890d3d36789a862fe112ee419ae966d4d2c83c350c52dfcc"
+      "sha256": "677f52eb69b8c8ad1228b3f0f9e292b4aa8437603b329d9f9f24782e928c768c"
     },
     {
       "id": "oboro",
       "file": "umf/Oboro_UMF.zip",
-      "sha256": "dd9582b4e4a8d747f19ec5cee9ac6673c99133218adfc2571002187b8397ada8"
+      "sha256": "fa761533d77a9ac70029e8d61c17069b215fdacdf4e81beb914b085ab2cf909f"
+    },
+    {
+      "id": "ichigo3d",
+      "file": "umf/Ichigo3D_UMF.zip",
+      "sha256": "3ca75dd1c33d2db96a3a0427f42214200a69d35407a85e17602246f4037b2dc3"
     }
   ]
 }

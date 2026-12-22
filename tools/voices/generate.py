@@ -1,10 +1,10 @@
-import json, os, struct, subprocess, sys, tempfile
+import json, os, subprocess, sys, tempfile
 import numpy as np
 import soundfile as sf
 from kokoro_onnx import Kokoro
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
-OUT = os.path.join(ROOT, "assets", "voices", "voices.bank")
+CHARS = os.path.join(ROOT, "assets", "chars")
 MODEL = os.environ.get("KOKORO_MODEL", "kokoro-v1.0.onnx")
 VOICES = os.environ.get("KOKORO_VOICES", "voices-v1.0.bin")
 
@@ -31,38 +31,17 @@ SHOUT = ("special", "super", "finisher")
 
 
 def char_doc(char):
-    for folder in ("chars", "chars3d"):
-        path = os.path.join(ROOT, "assets", folder, char + ".json")
-        if os.path.exists(path):
-            doc = json.load(open(path, encoding="utf-8"))
-            if "extends" not in doc:
-                return doc
-            base = char_doc(doc["extends"])
-            moves = {m["id"]: m for m in base.get("moves", [])}
-            for m in doc.get("moves", []):
-                if m.get("remove"):
-                    moves.pop(m["id"], None)
-                else:
-                    moves[m["id"]] = {**moves.get(m["id"], {}), **m}
-            return {**doc, "moves": list(moves.values())}
-    raise FileNotFoundError(char)
-
-
-def existing_banks():
-    if not os.path.exists(OUT):
-        return []
-    data, at, banks = open(OUT, "rb").read(), 12, []
-    for _ in range(struct.unpack_from("<I", data, 8)[0]):
-        n = data[at]; name = data[at + 1:at + 1 + n].decode(); at += 1 + n
-        count = struct.unpack_from("<H", data, at)[0]; at += 2
-        spans = []
-        for _ in range(count):
-            n = data[at]; mid = data[at + 1:at + 1 + n].decode(); at += 1 + n
-            start, length = struct.unpack_from("<II", data, at); at += 8
-            spans.append((mid, start, length))
-        size = struct.unpack_from("<I", data, at)[0]; at += 4
-        banks.append((name, spans, data[at:at + size])); at += size
-    return banks
+    doc = json.load(open(os.path.join(CHARS, char + ".json"), encoding="utf-8"))
+    if "extends" not in doc:
+        return doc
+    base = char_doc(doc["extends"])
+    moves = {m["id"]: m for m in base.get("moves", [])}
+    for m in doc.get("moves", []):
+        if m.get("remove"):
+            moves.pop(m["id"], None)
+        else:
+            moves[m["id"]] = {**moves.get(m["id"], {}), **m}
+    return {**doc, "moves": list(moves.values())}
 
 
 def shouts(doc):
@@ -118,7 +97,6 @@ def stream(clips):
 def main():
     only = sys.argv[1:]
     tts = Kokoro(MODEL, VOICES)
-    banks = [b for b in existing_banks() if only and b[0] not in only]
     for char, cfg in CAST.items():
         if only and char not in only:
             continue
@@ -129,19 +107,12 @@ def main():
             samples, rate = tts.create(text, voice=cfg["voice"], speed=cfg["speed"], lang=cfg.get("lang", "en-us" if cfg["voice"][0] == "a" else "en-gb"))
             clips.append((move_id, master(trim(samples, rate), rate, cfg.get("fx"))))
         spans, ogg = stream(clips)
-        banks.append((char, spans, ogg))
+        folder = os.path.join(CHARS, "sprites", char)
+        with open(os.path.join(folder, "voice.json"), "w", encoding="utf-8") as f:
+            json.dump({move_id: [start, count] for move_id, start, count in spans}, f, separators=(",", ":"))
+        with open(os.path.join(folder, "voice.ogg"), "wb") as f:
+            f.write(ogg)
         print(char, len(spans), len(ogg), flush=True)
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "wb") as f:
-        f.write(b"UVB2" + struct.pack("<II", RATE, len(banks)))
-        for char, spans, ogg in banks:
-            name = char.encode()
-            f.write(struct.pack("<B", len(name)) + name + struct.pack("<H", len(spans)))
-            for move_id, start, count in spans:
-                mid = move_id.encode()
-                f.write(struct.pack("<B", len(mid)) + mid + struct.pack("<II", start, count))
-            f.write(struct.pack("<I", len(ogg)) + ogg)
-    print("total bytes", sum(len(b[2]) for b in banks))
 
 
 main()

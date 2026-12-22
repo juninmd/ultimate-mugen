@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use ume_engine::chardef::{ImageData, Sprite};
 
 thread_local! {
-    static PORTRAITS: RefCell<HashMap<String, Option<Sprite>>> = RefCell::new(HashMap::new());
+    static PORTRAITS: RefCell<HashMap<String, (u64, Option<Sprite>)>> = RefCell::new(HashMap::new());
 }
 
 fn decode(bytes: &[u8]) -> Option<Sprite> {
@@ -20,24 +20,35 @@ fn decode(bytes: &[u8]) -> Option<Sprite> {
 }
 
 pub(super) fn portrait(character: &str) -> Option<Sprite> {
-    let spec = super::specs::spec(character, false)?;
+    let revision = super::specs::revision(character);
     PORTRAITS.with(|cache| {
-        if let Some(found) = cache.borrow().get(character) {
+        if let Some((_, found)) = cache.borrow().get(character).filter(|(seen, _)| *seen == revision) {
             return found.clone();
         }
-        cache
-            .borrow_mut()
-            .entry(character.to_string())
-            .or_insert_with(|| decode(spec.portrait))
-            .clone()
+        let found = super::specs::portrait(character).and_then(|png| decode(&png));
+        cache.borrow_mut().insert(character.to_string(), (revision, found.clone()));
+        found
     })
 }
 
 #[cfg(test)]
 mod tests {
     #[test]
-    fn ichigo_portrait_decodes() {
-        let p = super::portrait("ichigo3d").expect("portrait");
-        assert!(p.width > 100.0);
+    fn every_built_in_model_loads_with_its_portrait() {
+        for (id, _) in ume_content::MODELS {
+            let portrait = super::portrait(id).expect("portrait");
+            assert!(portrait.width > 100.0, "{id}");
+            for awakened in [false, true] {
+                let spec = crate::model3d::specs::spec(id, awakened).expect("spec");
+                ume_model3d::Model::from_glb(&spec.glb).expect("model");
+                let states = std::str::from_utf8(&spec.states).expect("utf-8");
+                ume_model3d::StateMap::from_json(states).expect("states");
+            }
+        }
+    }
+
+    #[test]
+    fn a_fighter_without_a_model_has_no_portrait() {
+        assert!(super::portrait("no_such_fighter").is_none());
     }
 }

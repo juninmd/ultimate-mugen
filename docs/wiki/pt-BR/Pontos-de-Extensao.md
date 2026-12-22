@@ -7,7 +7,9 @@ A maior parte do conteúdo é dado. Esta página liga cada tipo de conteúdo ao 
 | Conteúdo | Onde fica | Documentado em | Mudança em Rust |
 |---|---|---|---|
 | Lutador nativo | `umf/<Nome>_UMF.zip` no mugen-assets, listado em `fighters.lock.json` | [Personagem UMF](Personagem-UMF.md), [Criar um personagem](Criar-um-Personagem.md) | Não |
-| Bios e nacionalidade | `assets/char_profiles.json` | [Personagens](Personagens.md) | Não |
+| Bios e nacionalidade | `profile` no JSON do lutador | [Personagem UMF](Personagem-UMF.md) | Não |
+| Voz do lutador | `sprites/voice.json` e `sprites/voice.ogg` no zip do lutador | [Audio](../Audio.md) | Não |
+| Lutador 3D | `sprites/model.json` e `sprites/model*.glb` no zip do lutador | [Lutadores 3D](Modelo3D.md) | Não |
 | Lutador ou cenário M.U.G.E.N | `mugen/chars/`, `mugen/stages/` ou o mercado | [Conteúdo M.U.G.E.N](Conteudo-MUGEN.md), [Mercado](Mercado.md) | Não |
 | Cenário embutido por dados | `assets/stages/data/<id>/stage.def` e seus arquivos, embutidos pelo `build.rs` | [Criar um cenário](Criar-um-Cenario.md) | Não |
 | Aparência do cenário (luz de contorno, tom, vinheta) | `assets/stagelook.toml` | [Efeitos visuais](Efeitos-Visuais.md) | Não |

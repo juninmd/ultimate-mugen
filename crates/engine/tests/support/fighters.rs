@@ -30,13 +30,17 @@ pub fn compiled(id: &str) -> Arc<CharDef> {
     fighter(id).1
 }
 
+fn borrows_moves(id: &str) -> bool {
+    std::fs::read_to_string(format!("{}/{id}.json", dir())).is_ok_and(|json| json.contains("\"extends\""))
+}
+
 pub fn ids() -> Vec<String> {
     let mut ids: Vec<String> = std::fs::read_dir(dir())
         .unwrap()
         .map(|entry| entry.unwrap().path())
         .filter(|path| path.extension().is_some_and(|e| e == "json"))
         .map(|path| path.file_stem().unwrap().to_string_lossy().into_owned())
-        .filter(|id| id != "index")
+        .filter(|id| id != "index" && !borrows_moves(id))
         .collect();
     ids.sort();
     ids

@@ -53,7 +53,7 @@ fn build(spec: &Npc, chars: &Path) -> Result<Json, String> {
     data.set("description", Json::str(spec.blurb));
     data.set("boss", Json::Bool(false));
     data.set("npc", Json::Bool(true));
-    for key in ["intro", "taunt", "winQuote", "form", "abilities"] {
+    for key in ["intro", "taunt", "winQuote", "form", "abilities", "profile", "awakeningSound"] {
         data.remove(key);
     }
     data.set("spriteSet", Json::str(spec.id));
@@ -65,6 +65,9 @@ fn build(spec: &Npc, chars: &Path) -> Result<Json, String> {
             data.get_mut("art"),
         ) {
             art.set("style", style.clone());
+        }
+        if let Some(profile) = existing.get("profile") {
+            data.set("profile", profile.clone());
         }
     }
     let colors = data.get("art").and_then(|a| a.get("style")).and_then(|s| s.get("colors")).cloned().ok_or("art.style.colors missing")?;

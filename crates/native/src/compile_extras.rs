@@ -1,5 +1,7 @@
 use super::{CharDef, HitSpec, NativeChar, NativeMove, Value};
 
+pub const AWAKENING_SOUND: (i32, i32) = (ume_engine::matchs::ENGINE_STATE_AWAKENING, 0);
+
 pub(super) struct Lv { pub stop: i32, pub stun: i32, pub kb: f32, pub anim: &'static str }
 pub(super) fn level(l: Option<&str>) -> Lv {
     match l.unwrap_or("medium") {
@@ -106,6 +108,9 @@ pub(super) fn awakening_palette(nc: &NativeChar, palette: Option<&Value>) -> Opt
 
 pub(super) fn insert_voices(d: &mut CharDef, nc: &NativeChar) {
     for (key, wav) in crate::mugen_parity::pack_sounds(nc) { d.sounds.insert(key, wav); }
+    if let Some(wav) = nc.awakening_sound.and_then(|[group, index]| d.sounds.get(&(group, index)).cloned()) {
+        d.sounds.insert(AWAKENING_SOUND, wav);
+    }
 }
 
 pub fn anim_numbers(nc: &NativeChar) -> std::collections::HashMap<String, i32> {
@@ -146,4 +151,25 @@ pub(super) fn append_exotic(
     movelist.extend(comp.movelist);
     crate::scripts::script_commands(nc.scripts.as_ref(), commands, movelist);
     *cns += &crate::boss_ui::boss_ui_cns(nc.boss_rules.as_ref());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::AWAKENING_SOUND;
+
+    #[test]
+    fn only_the_fighter_that_declares_an_awakening_sound_plays_one() {
+        let mut fighter: serde_json::Value = serde_json::from_str(include_str!("../../../assets/chars/kaito.json")).unwrap();
+        let shouts = |fighter: &serde_json::Value| {
+            let native = crate::parse_char(&fighter.to_string()).unwrap();
+            crate::compile_native(&native, 1, false).sounds.contains_key(&AWAKENING_SOUND)
+        };
+        assert!(shouts(&fighter));
+        fighter["id"] = "borrower".into();
+        fighter["awakeningSound"] = serde_json::json!([9999, 0]);
+        assert!(!shouts(&fighter));
+fighter.as_object_mut().unwrap().remove("awakeningSound");
+        fighter["extends"] = "kaito".into();
+        assert!(!shouts(&fighter), "a guest that borrows a kit does not borrow the shout");
+    }
 }

@@ -51,8 +51,7 @@ impl App {
         let x = (VW - w) / 2.0;
         let crowded = self.session.as_ref().is_some_and(|s| s.m.team_simul);
         let y = if self.survival.is_some() || crowded { 592.0 } else { VH - 78.0 };
-        self.ui.rect(x, y, w, 40.0, Color::new(0.03, 0.02, 0.08, 0.72 * a));
-        self.ui.rect(x, y + 38.0, w, 2.0, Color::new(0.96, 0.7, 0.16, a));
+        self.ui.hud_card((x, y, w, 40.0), Color::new(0.96, 0.7, 0.16, 1.0), a);
         self.ui.text(line, VW / 2.0, y + 27.0, 20.0, Color::new(0.95, 0.94, 1.0, a), Align::Center, false);
     }
 }

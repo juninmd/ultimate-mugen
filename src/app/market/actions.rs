@@ -4,17 +4,21 @@ use super::*;
 const ROW_A: f32 = 624.0;
 const ROW_B: f32 = 668.0;
 const BUTTON_H: f32 = 38.0;
+const KEY_BADGE: f32 = 24.0;
 
 impl App {
     pub(super) fn market_button(&self, x: f32, y: f32, w: f32, label: &str, key: &str, accent: Color, enabled: bool) -> bool {
         let hover = enabled && self.hover_rect(x, y, w, BUTTON_H);
-        let strength = if !enabled { 0.18 } else if hover { 0.95 } else { 0.62 };
-        self.ui.adapted_plate(x, y, w, BUTTON_H, Some(alpha(accent, strength)));
-        let ink = if enabled { WHITE } else { Color::new(1.0, 1.0, 1.0, 0.4) };
-        self.ui.text(label, x + w / 2.0, y + BUTTON_H / 2.0 + 6.0, 17.0, ink, Align::Center, true);
-        if !key.is_empty() {
-            self.ui.text(key, x + w - 14.0, y + 14.0, 11.0, Color::new(1.0, 1.0, 1.0, if enabled { 0.65 } else { 0.3 }), Align::Right, true);
+        let base = if enabled { alpha(accent, if hover { 1.0 } else { 0.75 }) } else { Color::new(0.16, 0.14, 0.26, 0.9) };
+        self.ui.adapted_plate(x, y, w, BUTTON_H, Some(base));
+        let ink = Color::new(1.0, 1.0, 1.0, if enabled { 1.0 } else { 0.5 });
+        let badge = if key.is_empty() { 0.0 } else { KEY_BADGE };
+        if badge > 0.0 {
+            self.ui.adapted_plate(x + 9.0, y + 9.0, 20.0, 20.0, Some(Color::new(0.02, 0.01, 0.06, 0.55)));
+            self.ui.text(key, x + 19.0, y + 23.5, 12.0, ink, Align::Center, true);
         }
+        let size = self.fit_size(label, 17.0, 11.0, w - badge - 14.0);
+        self.ui.text(label, x + (w + badge) / 2.0, y + BUTTON_H / 2.0 + size * 0.36, size, ink, Align::Center, true);
         enabled && self.clicked_rect(x, y, w, BUTTON_H)
     }
 

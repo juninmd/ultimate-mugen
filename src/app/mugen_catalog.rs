@@ -12,7 +12,7 @@ pub(super) const LIST_H: f32 = 44.0;
 pub(super) const TOP: f32 = 218.0;
 const GALLERY: u8 = 0;
 const QUARANTINE: u8 = 1;
-const BUTTON: (f32, f32, f32, f32) = (40.0, 76.0, 330.0, 52.0);
+const BUTTON: (f32, f32, f32, f32) = (40.0, 82.0, 330.0, 50.0);
 
 pub(super) fn short(s: &str, max: usize) -> String {
     if s.chars().count() <= max {
@@ -86,18 +86,16 @@ impl App {
     fn import_button_row(&mut self) {
         let (x, y, w, h) = BUTTON;
         let hover = self.hover_rect(x, y, w, h) || super::mugen_roster::button_focused();
-        let pulse = 0.5 + 0.5 * (self.ui.t * 3.0).sin();
-        crate::menu_art::glass(&self.ui, x, y, w, h, 1.0);
-        self.ui.rect(x, y, w, h, Color::new(0.13, 0.91, 1.0, if hover { 0.34 } else { 0.18 + 0.06 * pulse }));
-        self.ui.rect_lines(x, y, w, h, 2.0, hex("#22e8ff"));
         let label = tr3("IMPORTAR .ZIP", "IMPORT .ZIP", "IMPORTAR .ZIP");
-        self.ui.text_bold(label, x + w / 2.0, y + h / 2.0 + 9.0, 26.0, WHITE, hex("#06142a"), Align::Center);
+        let glow = if hover { 1.0 } else { 0.35 + 0.2 * (self.ui.t * 3.0).sin().abs() };
+        self.slanted_button((x, y, w, h), label, hex("#22e8ff"), glow);
         let hint = if cfg!(target_arch = "wasm32") {
             tr3("Escolha um ou mais .zip de personagens e cenários M.U.G.E.N · ou arraste-os para esta janela", "Pick one or more .zip files of M.U.G.E.N characters and stages · or drag them onto this window", "Elige uno o más .zip de personajes y escenarios M.U.G.E.N · o arrástralos a esta ventana")
         } else {
             tr3("Enter ou clique para escolher .zip · ou coloque pastas em chars/ e stages/", "Press Enter or click to pick .zip files · or place folders in chars/ and stages/", "Pulsa Enter o haz clic para elegir .zip · o coloca carpetas en chars/ y stages/")
         };
-        self.ui.text(hint, x + w + 24.0, y + h / 2.0 + 6.0, 16.0, hex("#a49cc0"), Align::Left, false);
+        let size = self.fit_size(hint, 16.0, 12.0, VW - x - w - 60.0);
+        self.ui.text(hint, x + w + 28.0, y + h / 2.0 + 6.0, size, hex("#e6e0f5"), Align::Left, false);
         let ui = &self.ui;
         crate::import_button::place(ui.x(x), ui.y(y), w * ui.s, h * ui.s);
         #[cfg(not(target_arch = "wasm32"))]
@@ -113,7 +111,8 @@ impl App {
     }
 
     fn catalog_header(&self, loaded: usize, quarantined: &[Quarantined], stages: usize) {
-        self.ui.text(tr3("IMPORTAR M.U.G.E.N", "IMPORT M.U.G.E.N", "IMPORTAR M.U.G.E.N"), 40.0, 56.0, 30.0, hex("#ffcc33"), Align::Left, true);
+        self.ui.gradient_v(0.0, 0.0, VW, 220.0, Color::new(0.02, 0.01, 0.06, 0.85), Color::new(0.02, 0.01, 0.06, 0.0));
+        self.ui.adapted_title(40.0, 56.0, tr3("IMPORTAR M.U.G.E.N", "IMPORT M.U.G.E.N", "IMPORTAR M.U.G.E.N"));
         let summary = fill(
             tr3("Carregados: {n} personagens   ·   Em quarentena: {q}   ·   Cenários: {s}", "Loaded: {n} characters   ·   Quarantined: {q}   ·   Stages: {s}", "Cargados: {n} personajes   ·   En cuarentena: {q}   ·   Escenarios: {s}"),
             &[("n", &loaded.to_string()), ("q", &quarantined.len().to_string()), ("s", &stages.to_string())],
@@ -149,6 +148,6 @@ impl App {
             tr3("Página {p}/{n}   ·   SETAS navegam   ·   ENTER ficha   ·   F filtro   ·   TAB quarentena   ·   ESC voltar", "Page {p}/{n}   ·   ARROWS move   ·   ENTER sheet   ·   F filter   ·   TAB quarantine   ·   ESC back", "Página {p}/{n}   ·   FLECHAS mueven   ·   ENTER ficha   ·   F filtro   ·   TAB cuarentena   ·   ESC volver"),
             &[("p", &(page + 1).to_string()), ("n", &pages.to_string())],
         );
-        self.ui.text(&nav_hint, 156.0, 686.0, 15.0, hex("#8a8fa6"), Align::Left, false);
+        self.ui.text(&nav_hint, 156.0, 686.0, 15.0, hex("#c9c2e2"), Align::Left, false);
     }
 }

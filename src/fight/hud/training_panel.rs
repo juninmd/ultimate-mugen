@@ -2,6 +2,8 @@ use crate::gfx::*;
 use crate::ui::{hex, Align};
 use std::cell::Cell;
 
+pub(super) const BESIDE_INPUTS: f32 = 78.0;
+
 thread_local! {
     static BEST: Cell<(u32, i32, i32)> = Cell::new((0, 0, 0));
 }
@@ -36,13 +38,11 @@ pub(super) fn draw<P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Color, Al
         return;
     }
     let (x, y) = (w - 68.0, 50.0);
-    let corner = p(x, y);
-    draw_rectangle(
-        corner.x,
-        corner.y,
-        62.0 * s,
-        20.0 * s,
-        Color::new(0.02, 0.02, 0.06, 0.55),
+    let rows = [best_hits > 0, recording || tape > 0].iter().filter(|shown| **shown).count() as f32;
+    let tape_row = if best_hits > 0 { 13.8 } else { 7.0 };
+    crate::hud_card::draw(
+        &crate::hud_card::Card { at: p(x, y - 2.0), size: vec2(62.0, 4.4 + rows * 7.0) * s, accent: super::side_color(1), alpha: 1.0 },
+        0.5 * s,
     );
     if best_hits > 0 {
         text(
@@ -65,7 +65,7 @@ pub(super) fn draw<P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Color, Al
         text(
             &format!("{label} {:.1}s", tape as f32 / 60.0),
             x + 4.0,
-            y + 13.0,
+            y + tape_row - 1.0,
             5.0,
             color,
             Align::Left,

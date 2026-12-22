@@ -4,7 +4,7 @@ Status: entregue atrás da feature `model3d` do Cargo, ligada por padrão. Rollb
 
 ## Princípio
 
-A simulação continua 2D. Hitboxes, física, máquina de estados e rollback nunca leem o modelo. Um lutador 3D é um lutador UMF (`assets/chars3d/<id>.json`, normalmente com `extends` de um kit nativo) cujo desenho é trocado por um modelo GLB, então um lutador 3D luta contra um 2D com as mesmas regras. O modo leve (`lite::scale() < 1`) volta para os sprites 2D.
+A simulação continua 2D. Hitboxes, física, máquina de estados e rollback nunca leem o modelo. Um lutador 3D é um lutador UMF (normalmente com `extends` de outro lutador) cujo desenho é trocado por um modelo GLB, então um lutador 3D luta contra um 2D com as mesmas regras. O modo leve (`lite::scale() < 1`) volta para os sprites 2D.
 
 ## Pipeline
 
@@ -15,15 +15,28 @@ A simulação continua 2D. Hitboxes, física, máquina de estados e rollback nun
 
 ## No jogo
 
-- `src/model3d.rs` é a fachada (`draw`, `draw_fit`, `is_3d`, `portrait`); `src/model3d/specs.rs` lista os modelos.
+- `src/model3d.rs` é a fachada (`draw`, `draw_fit`, `is_3d`, `portrait`); `src/model3d/specs.rs` encontra os modelos, embutidos ou importados.
 - Luta: uma linha em `render.rs`. Painéis de seleção, versus e resultado: `draw_fit` dentro de `draw_char_fit`. Tiles e loading usam `portrait`.
 - A seleção tem a categoria `3D`.
 - A forma despertada troca para o segundo modelo (Ichigo: Hollow Total).
 - `src/model3d/aura.rs` desenha os efeitos só do 3D: rastro do `AfterImage` em cópias aditivas do quadro atual (Shunpo carmesim, Sonido dourado na forma Hollow) e uma barreira de reiatsu na defesa (estados 120-155) que pisca ao bloquear (150-155).
 
+## Arquivos
+
+O zip de um lutador 3D traz estes arquivos em `sprites/`. Todo lutador que os tiver é desenhado em 3D, inclusive os importados, sem mudança em Rust.
+
+| Arquivo | Conteúdo |
+|---|---|
+| `model.json` | `height` e `awakenedHeight` em pixels do cenário, e o mapa de clipes (`fallback`, `anims`, `states`) |
+| `model.glb` | O modelo |
+| `model_awakened.glb` | Segundo modelo, opcional, para a forma desperta |
+| `model_portrait.png` | Retrato para os quadros e o carregamento |
+
+O Ichigo é o `umf/Ichigo3D_UMF.zip` do mugen-assets. Ele usa `extends` do Kaito, então o Kaito precisa estar no elenco.
+
 ## Ferramentas
 
-`tools/retarget` (Python, só stdlib): `retarget.py` aplica os clipes de `clips.json` num rig de `rigs.json`; `autorig.py` cria esqueleto e pesos para malha sem rig; `keyposes.py <in.glb> <out.glb> <rig>` aplica os clipes feitos à mão de `keyposes.json` (postura Bankai, sequência de espada, Getsuga com preparo, carga e disparo, Juujishou, Shunpo, Cero, defesa e pose de vitória), com direções de membros em `[azimute, elevação]` e `bladeR` resolvido por `blade_solve.py` para apontar a Zangetsu. Folha de clipes: `cargo run --release -p ume-model3d --example clip_sheet -- <modelo.glb> <saida.png> Clip1,Clip2 <quadros>`. Retrato: `cargo run -p ume-model3d --example portrait`. Vozes: `tools/voices/generate.py <id>` (mantém os outros bancos).
+`tools/retarget` (Python, só stdlib): `retarget.py` aplica os clipes de `clips.json` num rig de `rigs.json`; `autorig.py` cria esqueleto e pesos para malha sem rig; `keyposes.py <in.glb> <out.glb> <rig>` aplica os clipes feitos à mão de `keyposes.json` (postura Bankai, sequência de espada, Getsuga com preparo, carga e disparo, Juujishou, Shunpo, Cero, defesa e pose de vitória), com direções de membros em `[azimute, elevação]` e `bladeR` resolvido por `blade_solve.py` para apontar a Zangetsu. Folha de clipes: `cargo run --release -p ume-model3d --example clip_sheet -- <modelo.glb> <saida.png> Clip1,Clip2 <quadros>`. Retrato: `cargo run -p ume-model3d --example portrait`. Vozes: `tools/voices/generate.py <id>` (grava os arquivos de voz daquele lutador).
 
 ## Cenário 3D: Aeroporto
 
@@ -39,4 +52,4 @@ Pulos: `D, U` ou `U, U` super pulo (também no ar), dois pulos aéreos, três da
 
 ## Créditos
 
-Veja `assets/model3d/ATTRIBUTION.md`.
+Os créditos do lutador estão no `ATTRIBUTION.md` do zip dele; os do aeroporto, em `assets/model3d/ATTRIBUTION.md`.

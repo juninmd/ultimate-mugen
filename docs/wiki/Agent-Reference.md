@@ -75,7 +75,7 @@ Verified by grep; line numbers drift, search the symbol.
 | Player card / replays | `player_card_screen`, `player_card_card`, `player_card_edit`, `player_card_lists`, `replay_browser` |
 
 ### Cross-cutting (`src/`)
-- HUD: `hud.rs` and `hud/` (life bar, energy, form chip `form_status.rs`, passive meter). Fight VFX, banners, impact: `vfx.rs` and `vfx/` (`banner_stack.rs` keeps ribbons under banners). Easter eggs and achievement ribbons: `easter/`.
+- HUD: `hud.rs` and `hud/` (`side_panel.rs` lays out one side: `face.rs` portrait, life bar, energy, `round_pips.rs`, form chip `form_status.rs`, passive meter; every plate is a leaning quad from `slant.rs`). Fight VFX, banners, impact: `vfx.rs` and `vfx/` (`banner_stack.rs` keeps ribbons under banners). Easter eggs and achievement ribbons: `easter/`.
 - Text and i18n: `i18n/` (`catalog.rs`, `es_*`, `fighter_lines.rs`, `cutscene_lines.rs` with `assets/i18n/*.json`). Keyboard bindings: `keybinds.rs` and `keybinds/names.rs`. Gamepad: `gamepad.rs`. Replays: `replays.rs`. Marketplace glue: `market.rs`.
 - Screenshot and QA tours: `shots.rs` and `shots/`, `e2e.rs` (web test hooks), `smoke.rs`.
 

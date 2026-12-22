@@ -21,7 +21,7 @@ pub(super) fn shine<P: Fn(f32, f32) -> Vec2>(
     let m = cx.clamp(a, z);
     let lit = Color::new(1.0, 1.0, 1.0, 0.32);
     let off = Color::new(1.0, 1.0, 1.0, 0.0);
-    let rect = |l: f32, r: f32| vec![p(l, y), p(r, y), p(r, y + h), p(l, y + h)];
+    let rect = |l: f32, r: f32| super::slant::quad(p, side, l, y, r - l, h);
     poly::grad_h(&rect(a, m), off, lit);
     poly::grad_h(&rect(m, z), lit, off);
 }

@@ -13,7 +13,7 @@ node scripts/fetch-fighters.mjs --clean               remove them, leaving a M.U
 const KEEP = new Set(['README.md']);
 const STAMP = '.fetched';
 const PARALLEL = 4, ATTEMPTS = 3;
-const ID = /^[a-z0-9_]+$/, COMMIT = /^[0-9a-f]{40}$/, SPRITE = /^[A-Za-z0-9_.-]+\.(png|wav|act|json)$/;
+const ID = /^[a-z0-9_]+$/, COMMIT = /^[0-9a-f]{40}$/, SPRITE = /^[A-Za-z0-9_.-]+\.(png|wav|ogg|act|json|glb)$/;
 
 export const sha256 = data => createHash('sha256').update(data).digest('hex');
 

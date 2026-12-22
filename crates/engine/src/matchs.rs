@@ -439,7 +439,7 @@ impl Match {
                 }
                 'A' => {
                     f.vel.y += f.c("movement.yaccel", 0.44) * f.lscl * gravity;
-                    if f.pos.y >= f.ground_level && f.vel.y > 0.0 { f.pos.y = f.ground_level; f.vel.y = 0.0; f.air_jumps = 0; f.air_dashes = 0; if f.move_type != 'H' || f.state_no == 5201 { land = true; } }
+                    if f.pos.y >= f.ground_level && f.vel.y > 0.0 && !(f.physics == 'N' && f.lands_by_script()) { f.pos.y = f.ground_level; f.vel.y = 0.0; f.air_jumps = 0; f.air_dashes = 0; if f.move_type != 'H' || f.state_no == 5201 { land = true; } }
                 }
                 _ => {}
             }

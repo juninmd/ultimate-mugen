@@ -21,6 +21,7 @@ Fica ao lado do executável e é gravado pelo menu **Configurações** (menu pri
 | `round_time` | `0` 99 s, `1` 60 s, `2` 30 s, `3` infinito | Tempo do round |
 | `rounds` | `0` primeiro a 1, `1` primeiro a 2, `2` primeiro a 3 | Rounds para vencer |
 | `life` | `0` 50%, `1` 75%, `2` 100%, `3` 150%, `4` 200% | Multiplicador da barra de vida |
+| `mugen_only` | `0` (padrão) / `1` | Esconde os lutadores embutidos do Ultimate MUGEN em todas as telas e modos ([Pacote de conteúdo](Pacote-de-Conteudo.md)) |
 | `lang` | `en` / `pt` / `es` | Idioma de toda a interface |
 | `keep_aspect` | `1` (padrão) / `0` | `1` coloca barras pretas e mantém a imagem 16:9 em qualquer janela; `0` estica a imagem até preencher a janela |
 | `filter` | `nearest` (padrão) / `linear` | Amostragem dos sprites ao ampliar: pixels nítidos ou suavização bilinear |

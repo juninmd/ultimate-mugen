@@ -81,7 +81,7 @@ Layer transform parameters (Ikemen / M.U.G.E.N 1.1), applied by both the live re
 | `windowdelta = x, y` | How fast the clipping window scrolls with the camera (defaults to the layer `delta`). |
 | `spacing = x, y` | Gap between tiles; used when `tilespacing` is absent (`tilespacing` wins when both are set). |
 
-Planned: configurable shadows and reflections.
+The stage shadow (`[Shadow] intensity`, `yscale`) also applies to explods and projectiles that ask for it with `shadow = -1` / `projshadow = -1`. Planned: configurable reflections.
 
 ## Music, sky and parallax
 

@@ -145,7 +145,7 @@ fn audit_controller(c: &Controller, push: &mut impl FnMut(Category, String)) {
     if !supported { push(Category::Controller, c.kind.clone()); }
     for node in c.trigger_all.iter().chain(c.triggers.iter().flatten()).map(|e| &e.node) { audit_node(node, push); }
     for node in c.params.iter().flat_map(|(_, p)| p.exprs.iter().map(|e| &e.node)).filter(|n| !is_bare_word(n)) { audit_node(node, &mut |cat, name| if !(cat == Category::Trigger && value_prefix::is_value_prefix_artifact(&name)) { push(cat, name) }); }
-    if !supported { return; }
+    if !supported || c.kind == "null" { return; }
     let names: Vec<&str> = c.params.iter().map(|(k, _)| k.as_str()).filter(|k| !is_universal_param(k)).collect();
     if names.is_empty() { return; }
     let together = consumed_together(&c.kind, &names);
@@ -226,6 +226,9 @@ fn probe_match() -> Match {
     let def = Arc::new(crate::probe_def::probe_def());
     m.add_player(def.clone(), 0, 0, 1);
     m.add_player(def, 1, 0, 1);
+    let relative = m.fighters[1].id;
+    m.fighters[0].parent = Some(relative);
+    m.fighters[0].targets.push((relative, 0));
     m
 }
 

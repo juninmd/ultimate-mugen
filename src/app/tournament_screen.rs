@@ -8,7 +8,9 @@ use crate::tournament::{Bracket, Phase, ROUNDS};
 const PANEL: (f32, f32, f32, f32) = (56.0, 108.0, 1168.0, 470.0);
 const COL_W: f32 = 236.0;
 const COL_STEP: f32 = 292.0;
-const BOX_H: f32 = 38.0;
+const BOX_H: f32 = 42.0;
+const FACE: f32 = BOX_H;
+const CHAMPION_FACE: f32 = 150.0;
 
 fn column_title(col: usize) -> &'static str {
     match col {
@@ -26,21 +28,44 @@ fn slot_y(col: usize, row: usize) -> f32 {
 }
 
 impl App {
-    fn bracket_slot(&self, bracket: &Bracket, col: usize, row: usize, accent: Color, pulse: f32) {
-        let Some(idx) = bracket.rounds[col][row] else { return };
+    fn bracket_slot(&mut self, bracket: &Bracket, col: usize, row: usize, accent: Color, pulse: f32) {
         let (x, y) = (PANEL.0 + 36.0 + col as f32 * COL_STEP, slot_y(col, row));
+        let Some(idx) = bracket.rounds[col].get(row).copied().flatten() else {
+            self.ui.rect(x, y, COL_W, BOX_H, Color::new(1.0, 1.0, 1.0, 0.04));
+            self.ui.rect_lines(x, y, COL_W, BOX_H, 1.0, Color::new(1.0, 1.0, 1.0, 0.14));
+            self.ui.text("?", x + COL_W * 0.5, y + 29.0, 20.0, Color::new(1.0, 1.0, 1.0, 0.25), Align::Center, true);
+            return;
+        };
         let mine = idx == bracket.player();
         let out = col < ROUNDS && bracket.rounds[col + 1].iter().all(|w| w.is_some_and(|w| w != idx)) && bracket.rounds[col + 1].iter().any(|w| w.is_some());
         let live = col == bracket.round && row < 2 && bracket.phase == Phase::Ready;
-        let fill = if mine { accent } else { Color::new(1.0, 1.0, 1.0, if out { 0.05 } else { 0.14 }) };
-        self.ui.rect(x, y, COL_W, BOX_H, fill);
-        if live {
-            self.ui.rect_lines(x - 2.0, y - 2.0, COL_W + 4.0, BOX_H + 4.0, 2.0, Color::new(1.0, 1.0, 1.0, pulse));
-        }
+        let fill = if mine { alpha(accent, 0.95) } else { Color::new(0.13, 0.1, 0.24, if out { 0.45 } else { 0.9 }) };
+        self.ui.gradient_v(x, y, COL_W, BOX_H, fill, Color::new(fill.r * 0.72, fill.g * 0.68, fill.b * 0.7, fill.a));
+        self.face_tile(idx, x, y, FACE, if out { 0.3 } else { 1.0 });
+        self.ui.rect(x + FACE, y, 3.0, BOX_H, if mine { WHITE } else { alpha(accent, if out { 0.15 } else { 0.6 }) });
+        let frame = if live { Color::new(1.0, 1.0, 1.0, pulse) } else { Color::new(1.0, 1.0, 1.0, if out { 0.06 } else { 0.16 }) };
+        let grow = if live { 2.0 } else { 0.0 };
+        self.ui.rect_lines(x - grow, y - grow, COL_W + grow * 2.0, BOX_H + grow * 2.0, if live { 2.0 } else { 1.0 }, frame);
         let name = self.reg.chars.get(idx).map_or("?", |c| c.name.as_str()).to_uppercase();
         let ink = if mine { hex("#12051f") } else if out { hex("#6f6890") } else { WHITE };
-        let size = self.fit_size(&name, 20.0, 14.0, COL_W - 28.0);
-        self.ui.text(&self.fit_label(&name, size, COL_W - 28.0), x + 14.0, y + 26.0, size, ink, Align::Left, true);
+        let room = COL_W - FACE - 24.0;
+        let size = self.fit_size(&name, 18.0, 12.0, room);
+        self.ui.text(&self.fit_label(&name, size, room), x + FACE + 14.0, y + BOX_H * 0.5 + size * 0.36, size, ink, Align::Left, true);
+    }
+
+    fn bracket_champion(&mut self, bracket: &Bracket, accent: Color, pulse: f32) {
+        let x = PANEL.0 + 36.0 + ROUNDS as f32 * COL_STEP + (COL_W - CHAMPION_FACE) * 0.5;
+        let y = slot_y(ROUNDS, 0) - CHAMPION_FACE - 18.0;
+        let ring = if bracket.champion().is_some() { pulse } else { 0.25 };
+        self.ui.rect(x - 6.0, y - 6.0, CHAMPION_FACE + 12.0, CHAMPION_FACE + 12.0, alpha(accent, 0.18 * ring));
+        match bracket.champion() {
+            Some(idx) => self.face_tile(idx, x, y, CHAMPION_FACE, 1.0),
+            None => {
+                self.ui.rect(x, y, CHAMPION_FACE, CHAMPION_FACE, Color::new(0.1, 0.07, 0.2, 0.7));
+                self.ui.text("?", x + CHAMPION_FACE * 0.5, y + CHAMPION_FACE * 0.68, 78.0, alpha(accent, 0.35), Align::Center, true);
+            }
+        }
+        self.ui.rect_lines(x, y, CHAMPION_FACE, CHAMPION_FACE, 2.0, alpha(accent, 0.35 + 0.6 * ring));
     }
 
     fn bracket_links(&self, col: usize) {
@@ -72,13 +97,14 @@ impl App {
         for col in 0..=ROUNDS {
             let x = px + 36.0 + col as f32 * COL_STEP;
             self.ui.text(column_title(col), x, py + 44.0, 16.0, accent, Align::Left, true);
-            for row in 0..bracket.rounds[col].len() {
+            for row in 0..(1usize << (ROUNDS - col)) {
                 self.bracket_slot(&bracket, col, row, accent, pulse);
             }
             if col < ROUNDS {
                 self.bracket_links(col);
             }
         }
+        self.bracket_champion(&bracket, accent, pulse);
         let (title, action, color) = match bracket.phase {
             Phase::Ready => (
                 format!("VS {} · CPU {}/8", bracket.foe().and_then(|f| self.reg.chars.get(f)).map_or("CPU", |c| c.name.as_str()).to_uppercase(), bracket.ai_level()),
@@ -99,8 +125,7 @@ impl App {
         self.ui.text_bold(&title, px, py + ph + 52.0, 24.0, color, BLACK, Align::Left);
         let btn = (px + pw - 360.0, py + ph + 18.0, 360.0, 48.0);
         let hot = self.hover_rect(btn.0, btn.1, btn.2, btn.3);
-        self.ui.rect(btn.0, btn.1, btn.2, btn.3, Color::new(color.r, color.g, color.b, if hot { 0.95 } else { 0.8 * pulse.max(0.7) }));
-        self.ui.text_bold(action, btn.0 + btn.2 * 0.5, btn.1 + 31.0, 18.0, hex("#12051f"), WHITE, Align::Center);
+        self.slanted_button(btn, action, color, if hot { 1.0 } else { pulse });
         if self.c.pressed(nav::BACK) || is_key_pressed(KeyCode::Escape) {
             self.tournament_quit();
             return;

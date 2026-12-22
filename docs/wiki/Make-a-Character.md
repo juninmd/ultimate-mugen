@@ -38,7 +38,7 @@ What it says:
 
 - **Next to the game:** put it in `umf/`. No rebuild needed.
 - **Or** point to a folder with `UME_UMF_DIR=/path/to/folder`.
-- **Built into the game:** put it in `assets/chars/`, add its `id` to `assets/chars/index.json` if you want a set order, and run `cargo run --release`.
+- **Built into the game:** put it in `assets/chars/` and run `cargo run --release` to try it. That folder is not versioned: to publish the fighter, send `umf/<Name>_UMF.zip` to [mugen-assets](https://github.com/juninmd/mugen-assets) and list it in `fighters.lock.json` ([Content Pack](Content-Pack.md)).
 
 Run the game and pick **Training** to test it. Press `F2` to show hitboxes.
 

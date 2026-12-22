@@ -80,6 +80,7 @@ fn text_round_trips() {
         show_boxes: true,
         story_enabled: false,
         skip_intros: true,
+        mugen_only: true,
         lang: crate::i18n::Lang::En,
         ..Settings::default()
     };

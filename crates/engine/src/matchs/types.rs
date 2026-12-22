@@ -67,7 +67,7 @@ pub struct Projectile {
     pub pos: V2, pub vel: V2, pub accel: V2, pub vel_mul: V2, pub rem_vel: V2, pub facing: f32, pub hits: i32, pub miss_time: i32, pub miss_cd: i32,
     pub priority: i32, pub spr_priority: i32, pub edge_bound: f32, pub height_bound: [f32; 2], pub remove_time: i32, pub time: i32,
     pub hitdef: HitDefData, pub dying: bool, pub guard_dist: f32, pub scale: [f32; 2], pub remove: bool, pub lscl: f32,
-    pub remove_on_hit: bool, pub stage_bound: f32, pub super_move: i32, pub pause_move: i32,
+    pub remove_on_hit: bool, pub stage_bound: f32, pub super_move: i32, pub pause_move: i32, pub shadow: Option<[f32; 3]>,
 }
 
 #[derive(Clone, Debug, PartialEq)]

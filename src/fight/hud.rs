@@ -8,7 +8,7 @@ use ume_engine::fighter::Fighter;
 use ume_engine::flags::{asf, gsf};
 use ume_engine::matchs::{Match, BASE_H, BASE_W};
 
-mod elements; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod art; mod badge_art; mod combo_tier; mod danger; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod boss_bar; mod portrait_thumb; mod taunts; mod timer_ring; mod training_panel; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use palette::side_tint; use palette::{poly_pt, side_color};
+mod elements; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod art; mod badge_art; mod combo_tier; mod danger; mod team_info; pub(crate) use team_info::crowds_center; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod boss_bar; mod portrait_thumb; mod taunts; mod timer_ring; mod training_panel; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use palette::side_tint; use palette::{poly_pt, side_color};
 
 pub struct Hud {
     pub replay: bool,
@@ -609,61 +609,10 @@ impl Hud {
                     }
                 }
             }
-            if m.team_simul && !m.lanes.active {
-                let alive = |sd: usize| m.roots().filter(|f| f.side == sd && f.alive).count();
-                let tot = |sd: usize| m.roots().filter(|f| f.side == sd).count();
-                let (foes_left, foes_total) = m.swarm.as_ref().map_or((alive(1), tot(1)), |s| (s.remaining() as usize, s.total as usize));
-                outlined(
-                    &format!("{}/{}", alive(0), tot(0)),
-                    w / 2.0 - 22.0,
-                    34.0,
-                    6.4,
-                    side_color(0),
-                    Align::Center,
-                );
-                outlined(
-                    &format!("{foes_left}/{foes_total}"),
-                    w / 2.0 + 22.0,
-                    34.0,
-                    6.4,
-                    side_color(1),
-                    Align::Center,
-                );
-                if !paused && human.len() == 1 && m.roots().filter(|f| f.side == 0 && f.alive).count() > 1 {
-                    text(
-                        crate::i18n::tr3("TAB · TROCAR DE LUTADOR", "TAB · SWITCH FIGHTER", "TAB · CAMBIAR DE LUCHADOR"),
-                        w / 2.0,
-                        BASE_H - 20.0,
-                        5.2,
-                        Color::new(1.0, 1.0, 1.0, 0.6),
-                        Align::Center,
-                        true,
-                    );
-                }
-            }
-            for side in 0..2 {
-                let Some(lead) = team_label(m, team, side) else {
-                    continue;
-                };
-                let n = strip_n(side);
-                if n == 0 {
-                    continue;
-                }
-                let off = 4.0 + n as f32 * (TILE_W + TILE_GAP) + 8.0;
-                let (x, al) = if side == 0 {
-                    (off, Align::Left)
-                } else {
-                    (w - off, Align::Right)
-                };
-                outlined(
-                    &format!("{} {lead}", crate::i18n::tr3("TIME", "TEAM", "EQUIPO")),
-                    x,
-                    41.0,
-                    5.2,
-                    side_color(side),
-                    al,
-                );
-            }
+            team_info::draw(
+                &team_info::Panel { text: &text, outlined: &outlined, w, solo: human.len() == 1, paused, tiles: [strip_n(0), strip_n(1)], leads: [team_label(m, team, 0), team_label(m, team, 1)] },
+                m,
+            );
             let (cx, cy) = (w / 2.0, 13.0);
             if show_timer {
                 let t = if m.training || m.round_ticks == 0 {

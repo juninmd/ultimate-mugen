@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 pub const DEFAULT_SEED: u32 = 0x2545_f491;
 
-mod spawn; mod boss; pub use boss::{BossRules, BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_MIN_TILES, BOSS_SPEED_FACTOR, BOSS_SQUAD_MAX}; mod elixir; pub use elixir::{Elixir, ELIXIR_LIFE_FACTOR}; mod swarm; pub use swarm::{arena_tiles, Swarm, ARENA_MAP_SCALE, SWARM_MAX_TOTAL}; mod duel; mod power_arena; pub use power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ARENA_PLATFORMS, ENGINE_STATE_ARENA_EXIT}; pub(crate) use power_arena::tile_local; mod air_dash; mod armor; mod award; mod bounds; mod clash; mod forms; mod guard; mod knockdown; pub use knockdown::{KnockdownRule, KnockdownScope, DEFAULT_KNOCKDOWN_PRESET, KNOCKDOWN_PRESETS}; mod minus4; mod priority; mod telemetry; pub use telemetry::ComboTelemetry; mod types; mod unleash; mod walk; mod round_camera; mod crowd; mod round_reset; mod session; pub use session::Session;
+mod spawn; pub use spawn::STAGE_SHADOW; pub(crate) use spawn::cast_shadow; use spawn::ExplodAnchor; mod boss; pub use boss::{BossRules, BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_MIN_TILES, BOSS_SPEED_FACTOR, BOSS_SQUAD_MAX}; mod elixir; pub use elixir::{Elixir, ELIXIR_LIFE_FACTOR}; mod swarm; pub use swarm::{arena_tiles, Swarm, ARENA_MAP_SCALE, SWARM_MAX_TOTAL}; mod duel; mod power_arena; pub use power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ARENA_PLATFORMS, ENGINE_STATE_ARENA_EXIT}; pub(crate) use power_arena::tile_local; mod air_dash; mod armor; mod award; mod bounds; mod clash; mod forms; mod guard; mod knockdown; pub use knockdown::{KnockdownRule, KnockdownScope, DEFAULT_KNOCKDOWN_PRESET, KNOCKDOWN_PRESETS}; mod minus4; mod priority; mod telemetry; pub use telemetry::ComboTelemetry; mod types; mod unleash; mod walk; mod round_camera; mod crowd; mod round_reset; mod session; pub use session::Session;
 pub use types::*;
 
 #[derive(Clone)]
@@ -30,7 +30,7 @@ pub struct Match {
     pub zoom: f32, pub zoom_min: f32, pub zoom_max: f32,
     /// where the ground sits in the zoomed view: `zoffset0 + (view_h - 240) * ground_k`
     pub zoffset0: f32, pub ground_k: f32,
-    pub game_time: i64,
+    pub game_time: i64, pub bg_time: i64,
     pub round_state: i32, pub round_no: i32, pub round_time: i32, pub session: Session,
     /// side that landed the first hit of the round (None until someone connects)
     pub first_attack: Option<usize>,
@@ -81,7 +81,7 @@ impl Match {
     pub fn new(common: Arc<CharDef>, fx: Option<Arc<CharDef>>, stage: StageInfo) -> Self {
         Match {
             fighters: vec![], explods: vec![], projectiles: vec![], common, fx, stage, camera: V2::default(), camera_target_y: 0.0, zoom_request: None, warnings: vec![], view_w: BASE_W, view_h: BASE_H, zoom: 1.0, zoom_min: 1.0, zoom_max: 1.0, zoffset0: 0.0, ground_k: 0.5,
-            power_arena: false, arena_half: ARENA_HALF_WIDTH, swarm: None, elixir: None, boss: None, team_simul: false, team_tag: false, lanes: Default::default(), objects: Default::default(), classic_pushbox: true, knockdown: KnockdownRule::default(), mutators: Default::default(), tag_cooldown: [0; 2], tag_cooldown_max: crate::tag::DEFAULT_COOLDOWN, tag_cancel_window: crate::tag::DEFAULT_CANCEL_WINDOW, tag_ko_timer: [0; 2], team_turns: false, team_size: [0, 0], team_member: [0, 0], team_lead: [String::new(), String::new()], won_by_ko: false, finish_window: 0, corner_pushes: 0, intro_ticks: 0, intro_skipped: false, game_time: 0, round_state: 0, round_no: 1, round_time: 0, session: Session::default(), first_attack: None, timer: 99 * 60, round_ticks: 99 * 60, wins: [0, 0], rounds_to_win: 2, winner_side: -1,
+            power_arena: false, arena_half: ARENA_HALF_WIDTH, swarm: None, elixir: None, boss: None, team_simul: false, team_tag: false, lanes: Default::default(), objects: Default::default(), classic_pushbox: true, knockdown: KnockdownRule::default(), mutators: Default::default(), tag_cooldown: [0; 2], tag_cooldown_max: crate::tag::DEFAULT_COOLDOWN, tag_cancel_window: crate::tag::DEFAULT_CANCEL_WINDOW, tag_ko_timer: [0; 2], team_turns: false, team_size: [0, 0], team_member: [0, 0], team_lead: [String::new(), String::new()], won_by_ko: false, finish_window: 0, corner_pushes: 0, intro_ticks: 0, intro_skipped: false, game_time: 0, bg_time: 0, round_state: 0, round_no: 1, round_time: 0, session: Session::default(), first_attack: None, timer: 99 * 60, round_ticks: 99 * 60, wins: [0, 0], rounds_to_win: 2, winner_side: -1,
             match_over: false, training: false, global_asserts: 0, pause: None, shake_time: 0, shake_ampl: 0.0, shake_freq: 60.0, shake_phase: 0.0, shake_elapsed: 0, shake_dir: 0, flash: None, all_palfx: None, bg_palfx: None, bg: None, slow_mo: 0,
             events: vec![], texts: vec![], team_maps: Default::default(), console: Default::default(), restart_pending: false, announce: None, rng: DEFAULT_SEED, rand_state: Cell::new(DEFAULT_SEED), next_id: 56, assigns: RefCell::new(vec![]), tick_ids: vec![],
             scratch_c1: Vec::with_capacity(16), scratch_c2: Vec::with_capacity(16),
@@ -243,7 +243,7 @@ impl Match {
             f.ikemen.guard_break = f.ikemen.guard_break && no == 5400;
             if Arc::ptr_eq(&owner, &f.def) || Arc::ptr_eq(&owner, &self.common) { f.state_giver = None; }
             f.st_def = owner.clone();
-            f.state_time = 0;
+            f.state_time = 0; f.state_pending = true;
             f.persist.clear();
         }
         let fallback;
@@ -422,8 +422,7 @@ impl Match {
             f.pos.x += f.vel.x * f.facing * f.passive_speed();
             if self.power_arena { f.ground_level = power_arena::platform_floor(f.pos.x, f.pos.y, f.vel.y, self.arena_half); }
             f.pos.y += f.vel.y;
-            let physics = if f.physics == 'N' && f.move_type == 'H' && f.state_type == 'A' { 'A' } else { f.physics };
-            match physics {
+            match f.effective_physics() {
                 'S' | 'C' => {
                     let sliding = f.move_type == 'H' && f.slide_time > 0;
                     if !sliding {
@@ -431,7 +430,7 @@ impl Match {
                         f.vel.x *= fr;
                         if f.vel.x.abs() < 0.05 { f.vel.x = 0.0; }
                     }
-                    if f.pos.y >= f.ground_level {
+                    if f.pos.y >= f.ground_level && !(f.vel.y > 0.0 && f.lands_by_script()) {
                         f.pos.y = f.ground_level;
                         if f.state_type != 'A' && f.vel.y > 0.0 { f.vel.y = 0.0; }
                     } else if f.state_type != 'A' && f.move_type != 'A' {
@@ -440,7 +439,7 @@ impl Match {
                 }
                 'A' => {
                     f.vel.y += f.c("movement.yaccel", 0.44) * f.lscl * gravity;
-                    if !f.lands_by_script() && f.pos.y >= f.ground_level && f.vel.y > 0.0 { f.pos.y = f.ground_level; f.vel.y = 0.0; f.air_jumps = 0; f.air_dashes = 0; if f.move_type != 'H' || f.state_no == 5201 { land = true; } }
+                    if f.pos.y >= f.ground_level && f.vel.y > 0.0 && !(f.physics == 'N' && f.lands_by_script()) { f.pos.y = f.ground_level; f.vel.y = 0.0; f.air_jumps = 0; f.air_dashes = 0; if f.move_type != 'H' || f.state_no == 5201 { land = true; } }
                 }
                 _ => {}
             }
@@ -683,7 +682,7 @@ impl Match {
             f.history.push(bits, f.facing as i32);
             let paused = f.hit_pause > 0 || f.hit_shake > 0 || frozen_by_pause(f);
             f.cmd.update(&f.history, &f.def.commands, paused);
-            f.asserted_commands.retain_mut(|(_, t)| { *t -= 1; *t > 0 }); f.angle_draw = false; f.draw_scale = [1.0, 1.0]; f.move_camera = [true, true];
+            f.asserted_commands.retain_mut(|(_, t)| { *t -= 1; *t > 0 }); f.angle_draw = false; f.draw_scale = [1.0, 1.0];
         }
         for &fi in &awaken[..awaken_len] { if !self.try_transform(fi) { self.try_potential(fi); } } self.rush_step();
         if tagged { self.tag_step(&tag_requests[..tag_len]); }
@@ -696,9 +695,9 @@ impl Match {
             let f = &mut self.fighters[i];
             let frozen = f.hit_pause > 0 || f.hit_shake > 0;
             f.width_override = None; f.height_override = None; f.clsn_mods.retain_mut(|c| { if c.time > 0 { c.time -= 1; } c.time != 0 }); f.player_push = !f.ikemen.standby; f.trans = None; f.draw_offset = V2::default();
-            if f.palfx.as_ref().is_some_and(|p| p.expired()) { f.palfx = None; }
+            if !frozen { (f.screen_bound, f.move_camera) = (true, [true; 2]); } if f.palfx.as_ref().is_some_and(|p| p.expired()) { f.palfx = None; }
             if (!frozen || f.has_assert(asf::ANIMATEHITPAUSE)) && !f.has_assert(asf::ANIMFREEZE) { f.advance_anim(); }
-            self.run_states(i);
+            self.run_states(i); if let Some(i) = self.idx_hint(id, order_i) { self.fighters[i].state_pending = false; }
         }
         if paused_by.is_some() { if let Some(p) = self.pause.as_mut() { if p.move_time > 0 { p.move_time -= 1; } } }
         if let Some((_, _, sup)) = paused_by {
@@ -718,7 +717,7 @@ impl Match {
             }
             self.physics_step(i);
             let f = &mut self.fighters[i];
-            f.state_time += 1;
+            if !f.state_pending { f.state_time += 1; }
             if f.form > 0 { f.form_time += 1; f.power = (f.power + 1.2).min(f.power_max); } f.tick_passive(self.round_state == 2); f.tick_potential();
             // the final boss keeps charging on its own (a super every ~10 s even when not hitting)
             if f.def.boss && self.round_state == 2 && f.alive { f.power = (f.power + if f.form >= 3 { 1.2 } else if f.form >= 2 { 0.85 } else { 0.35 }).min(f.power_max); if f.form >= 3 && f.move_type != 'H' && f.life < f.life_max { f.life = (f.life + 0.22).min(f.life_max); } else if f.form >= 2 && f.move_type != 'H' && f.life < f.life_max { f.life = (f.life + 0.12).min(f.life_max); } }
@@ -755,7 +754,7 @@ impl Match {
         self.update_projectiles(paused);
         self.update_explods(paused);
         if !self.lane_scroll_step() && self.global_asserts & gsf::CAMERAFREEZE == 0 { self.update_camera(); }
-        if !paused { if let Some(bg) = self.bg.as_mut() { bg.step(); } }
+        if !paused || self.pause.as_ref().is_some_and(|p| !p.pause_bg) { self.bg_time += 1; if let Some(bg) = self.bg.as_mut() { bg.step(); } }
         self.visual_timers();
         self.skip_asserted_announcements();
         if let Some(p) = self.pause.as_mut() { p.time -= 1; if p.time <= 0 { self.pause = None; } }
@@ -1419,48 +1418,7 @@ impl Match {
         let (rx, ry) = (num(self, "random", 0.0, 0) * f.lscl, num(self, "random", 0.0, 1) * f.lscl);
         if rx != 0.0 { px += (self.random() - 0.5) * rx; } if ry != 0.0 { py += (self.random() - 0.5) * ry; } let f = &self.fighters[i];
         let fac = if num(self, "facing", 1.0, 0) < 0.0 { -1.0 } else { 1.0 };
-        let (x, y, facing, bind_to);
-        let half = self.view_w / 2.0;
-        match postype.as_str() {
-            "p2" => {
-                let e = self.enemy(i, 0).unwrap_or(i);
-                let fe = &self.fighters[e];
-                x = fe.pos.x + px * fe.facing;
-                y = fe.pos.y + py;
-                bind_to = Some(fe.id);
-                facing = fe.facing * fac;
-            }
-            "front" => {
-                x = half * f.facing + px * f.facing;
-                y = py;
-                bind_to = None;
-                facing = f.facing * fac;
-            }
-            "back" => {
-                x = -half * f.facing + px * f.facing;
-                y = py;
-                bind_to = None;
-                facing = f.facing * fac;
-            }
-            "left" => {
-                x = -half + px;
-                y = py - self.stage.zoffset;
-                bind_to = None;
-                facing = fac;
-            }
-            "right" => {
-                x = half + px;
-                y = py - self.stage.zoffset;
-                bind_to = None;
-                facing = fac;
-            }
-            _ => {
-                x = f.pos.x + px * f.facing;
-                y = f.pos.y + py;
-                bind_to = Some(f.id);
-                facing = f.facing * fac;
-            }
-        }
+        let ExplodAnchor { x, y, facing, bind_to } = self.explod_anchor(i, &postype, px, py, fac);
         let lscl = if from_fx { 1.0 } else { f.lscl };
         let mut e = self.make_explod(f, def, anim_no, x, y, lscl);
         e.id = num(self, "id", -1.0, 0) as i32;
@@ -1473,7 +1431,7 @@ impl Match {
         e.remove_time = num(self, "removetime", -2.0, 0) as i32;
         e.spr_priority = num(self, "sprpriority", 0.0, 0) as i32;
         (e.on_top, e.under) = spawn::explod_layers(num(self, "ontop", 0.0, 0) as f64, num(self, "layerno", 0.0, 0) as f64, num(self, "under", 0.0, 0) != 0.0);
-        e.shadow = spawn::explod_shadow(sc.raw("shadow"));
+        e.shadow = spawn::cast_shadow(sc.raw("shadow"));
         e.scale = [num(self, "scale", 1.0, 0), num(self, "scale", 1.0, 1)];
         e.remove_on_get_hit = num(self, "removeongethit", 0.0, 0) != 0.0;
         e.super_move = num(self, "supermove", num(self, "supermovetime", 0.0, 0) as f64, 0) as i32;
@@ -1621,7 +1579,7 @@ impl Match {
             remove_time: num(self, "projremovetime", -1.0, 0) as i32, time: 0, guard_dist: hd.guard_dist * f.lscl, hitdef: hd, dying: false,
             scale: [num(self, "projscale", 1.0, 0), num(self, "projscale", 1.0, 1)], remove: false, lscl: f.lscl,
             remove_on_hit: num(self, "projremove", 1.0, 0) != 0.0, stage_bound: num(self, "projstagebound", 40.0, 0) * f.lscl,
-            super_move: num(self, "supermovetime", 0.0, 0) as i32, pause_move: num(self, "pausemovetime", 0.0, 0) as i32,
+            super_move: num(self, "supermovetime", 0.0, 0) as i32, pause_move: num(self, "pausemovetime", 0.0, 0) as i32, shadow: spawn::cast_shadow(sc.raw("projshadow")),
         };
         if self.projectiles.len() < MAX_PROJECTILES {
             self.projectiles.push(p);

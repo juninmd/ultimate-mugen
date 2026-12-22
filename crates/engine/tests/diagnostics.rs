@@ -100,3 +100,31 @@ fn probing_standard_names_never_panics() {
     assert!(!ume_engine::diagnostics::controller_supported("definitelynotacontroller"));
     assert!(!ume_engine::diagnostics::trigger_supported("definitelynotatrigger"));
 }
+
+#[test]
+fn parameters_that_need_a_parent_or_a_target_are_not_reported_as_unknown() {
+    let text = "
+[Statedef 0]
+type = S
+[State 0, a]
+type = ParentVarSet
+trigger1 = 1
+var(9) = 4
+[State 0, b]
+type = ParentVarAdd
+trigger1 = 1
+v = 3
+value = 1
+[State 0, c]
+type = BindToParent
+trigger1 = 1
+facing = 1
+[State 0, d]
+type = Null
+trigger1 = 1
+value = 200
+anything = 1
+";
+    let d = audit_cns("relatives.cns", text);
+    assert!(d.is_clean(), "{}", d.detail());
+}

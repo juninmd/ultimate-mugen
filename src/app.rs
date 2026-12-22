@@ -47,7 +47,7 @@ mod select_roster; mod select_cursor; mod select_scroll;
 mod select_palette; mod select_stats; mod select_search; mod select_mode; mod select_team_chips; mod select_chips; mod select_chip_layout; mod select_profile; mod select_tags; mod select_view; mod text_fit; mod select_marks; mod select_author;
 mod versus; mod versus_compare; mod vs_epic; mod vs_emblem;
 mod menu_view; mod menu_icons;
-mod menu_focus;
+mod face_tile; mod menu_focus; mod menu_tiles;
 mod menu_return;
 mod select_lockin;
 mod first_fight_hint;
@@ -72,11 +72,10 @@ pub(crate) use story_studio_screen::StudioState;
 pub(crate) use epilogue_studio_screen::EpiState;
 mod player_card_card; pub(crate) mod player_card_edit; mod player_card_lists; mod player_card_screen;
 mod title_screen; mod title_epic;
-use select_category::CATEGORY_COUNT;
 #[cfg(target_arch = "wasm32")]
 mod web_import;
 mod mugen_roster; mod mugen_roster_nav; mod mugen_sheet; mod mugen_sheet_compat; mod mugen_sheet_moves; mod mugen_sheet_preview; mod online_lobby; #[cfg(target_arch = "wasm32")] mod online_match; #[cfg(any(target_arch = "wasm32", test))] mod online_note; #[cfg(target_arch = "wasm32")] mod online_pick; #[cfg(target_arch = "wasm32")] mod online_wait; mod replay_link; mod controls_screen; mod holo_loading; mod market_holo; mod boot_holo;
-mod empty_art; mod menu_bgm; mod music_pick; mod key_hint;
+mod empty_art; mod menu_bgm; mod music_pick; mod key_hint; mod mugen_only; mod team_repeat;
 pub(crate) use keyedit::KeyEdit;
 
 
@@ -328,7 +327,7 @@ impl App {
             reg.sort_mugen();
             reg
         };
-        reg.add_stress_roster(); let import_msg = if reg.import_errors.is_empty() {
+        reg.set_mugen_only(settings.mugen_only); reg.add_stress_roster(); let import_msg = if reg.import_errors.is_empty() {
             String::new()
         } else {
             let first: Vec<&str> = reg
@@ -430,7 +429,7 @@ impl App {
             updater: crate::update::Updater::start(&std::env::args().collect::<Vec<_>>()),
         };
         #[cfg(not(target_arch = "wasm32"))]
-        if !ume_native::sprite_assets_found("kaito") {
+        if app.reg.has_bundled_fighters() && !ume_native::sprite_assets_found("kaito") {
             eprintln!("native fighter sprites not found: copy assets/chars/sprites next to the executable (or run from the repository root)");
         }
         app.boot_mosaic().await; app
@@ -896,11 +895,8 @@ impl App {
             pos = (get_time() * 1000.0) as usize % m;
         }
         if is_key_pressed(KeyCode::Tab) {
-            self.sel_filter = (self.sel_filter + 1) % CATEGORY_COUNT;
+            self.next_filter();
             view = self.char_view();
-            if view.len() == self.playable().len() {
-                self.sel_filter = 0;
-            }
             pos = pos_of(&view, cur[p]).min(view.len() - 1);
             self.sel_row = 0;
             self.audio.sfx("select");
@@ -1440,9 +1436,9 @@ impl App {
         self.ui.text(
             &self.sel_buf,
             VW / 2.0,
-            713.0,
-            11.0,
-            Color::new(0.64, 0.61, 0.75, 0.6),
+            712.0,
+            14.0,
+            Color::new(0.78, 0.76, 0.88, 0.9),
             Align::Center,
             false,
         );
@@ -1469,7 +1465,7 @@ impl App {
             }
             if self.mode.is_team() {
                 let me = cur[0];
-                if self.team_pick.contains(&me) {
+                if self.already_on_team(me) {
                     self.msg = crate::i18n::tr3("Este lutador já está na equipe.", "This fighter is already on the team.", "Este luchador ya está en el equipo.").into();
                     self.screen = Screen::Select {
                         cur,

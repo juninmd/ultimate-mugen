@@ -2,6 +2,8 @@
 
 [English](../Game-Modes.md) · **Português (BR)**
 
+O menu principal são duas colunas de blocos: Cima e Baixo percorrem a lista inteira, Direita e Esquerda trocam de coluna. Nos modos de luta da primeira coluna, Esquerda alterna a dificuldade da CPU de 1 a 8.
+
 O menu principal oferece lutas individuais (Arcade, Versus CPU, 2 Jogadores, Treino, CPU vs CPU) e três modos de equipe. A seleção tem um chip de modo (`<` `>` ou `M`) que alterna Versus CPU, 2 Jogadores, CPU vs CPU e os modos de equipe; em modo de equipe, um chip de tamanho (`-` `+` ou `Q` / `E`) define o esquadrão. A versão web permite até 7 por lado; Android e iOS nativos limitam a 5 porque o atlas de sprites é 2048.
 
 | Modo | Lutadores em campo | O round acaba quando |

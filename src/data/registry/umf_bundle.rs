@@ -35,7 +35,7 @@ impl Registry {
             let files = sprite_files(vfs, &dir);
             let result = ume_native::parse_char(&json).and_then(|fighter| {
                 if !files.is_empty() {
-                    ume_native::insert_sprite_pack(&fighter.id, &ume_native::encode_sprite_pack(fighter.sprite_dir(), &files)?)?;
+                    ume_native::insert_sprite_pack(fighter.sprite_dir(), &ume_native::encode_sprite_pack(fighter.sprite_dir(), &files)?)?;
                 }
                 self.add_native_json(&json)
             });

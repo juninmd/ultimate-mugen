@@ -26,7 +26,6 @@ impl Match {
                 continue;
             }
             if !f.screen_bound {
-                f.screen_bound = true;
                 continue;
             }
             let lw = if f.facing > 0.0 {

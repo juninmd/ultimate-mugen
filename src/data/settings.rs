@@ -87,6 +87,7 @@ pub struct Settings {
     pub show_boxes: bool,
     pub story_enabled: bool,
     pub skip_intros: bool,
+    pub mugen_only: bool,
     pub lang: crate::i18n::Lang,
     pub lite: crate::lite::Lite,
 }
@@ -129,6 +130,7 @@ impl Default for Settings {
             show_boxes: false,
             story_enabled: true,
             skip_intros: false,
+            mugen_only: false,
             lang: crate::i18n::Lang::En,
             lite: crate::lite::Lite::default(),
         }

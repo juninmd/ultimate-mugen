@@ -17,7 +17,7 @@ impl SkyCache {
     pub fn draw(&mut self, g: &mut Gfx, m: &Match, stage: &MugenStage) {
         let Some(sky) = stage.sky.as_ref() else { return };
         let tex = self.texture(sky);
-        let t = m.game_time as f32 * sky.speed / 60.0;
+        let t = m.bg_time as f32 * sky.speed / 60.0;
         let pulse = 0.5 + 0.5 * (t * 1.3).sin();
         let alpha = sky.intensity;
         let s = g.view_scale;

@@ -1,4 +1,8 @@
+mod anim_elem_loop;
 mod support;
+mod script_physics;
+mod target_state_first_tick;
+mod screen_bound;
 mod ai_tactics;
 mod air_dash;
 mod air_hits;
@@ -30,6 +34,9 @@ mod edge_triggers;
 mod enemy_selection;
 mod explod_layerno;
 mod explods;
+mod modify_explod;
+mod object_shadows;
+mod pause_background;
 mod freeze_rules;
 mod gethitvar;
 mod gogeta_commands;

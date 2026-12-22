@@ -2,6 +2,8 @@
 
 **English** · [Português (BR)](pt-BR/Modos-de-Jogo.md)
 
+The main menu is two columns of tiles: Up and Down walk the whole list, Right and Left change column. On the fight modes of the first column Left cycles the CPU difficulty from 1 to 8.
+
 The main menu offers single fights (Arcade, Versus CPU, 2 Players, Training, CPU vs CPU) and three team modes. The select screen has a mode chip (`<` `>` or `M`) that cycles Versus CPU, 2 Players, CPU vs CPU and the team modes; in a team mode a size chip (`-` `+` or `Q` / `E`) picks the squad. The web build allows up to 7 per side; native Android and iOS cap at 5 because their sprite atlas is 2048.
 
 | Mode | Fighters in play | Round ends when |

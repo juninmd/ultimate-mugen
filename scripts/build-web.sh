@@ -2,6 +2,8 @@
 # Build the browser/PWA version into web/dist (serve it with any static HTTP server).
 set -e
 cd "$(dirname "$0")/.."
+FIGHTERS="${UME_FIGHTERS:-on}"
+if [ "$FIGHTERS" = off ]; then UME_CARGO_FLAGS="--no-default-features --features builtin-stages ${UME_CARGO_FLAGS:-}"; else node scripts/fetch-fighters.mjs; fi
 cargo build --profile web --target wasm32-unknown-unknown ${UME_CARGO_FLAGS:-}
 mkdir -p web/dist
 wasm-bindgen --target web --no-typescript --remove-name-section --out-dir web/dist target/wasm32-unknown-unknown/web/ultimate-mugen.wasm
@@ -20,5 +22,6 @@ mkdir -p web/dist/assets/stages/thumbs
 cp assets/stages/thumbs/*.png web/dist/assets/stages/thumbs/
 mkdir -p web/dist/assets/stages/story
 cp assets/stages/story/*.png web/dist/assets/stages/story/
-cargo run --release -p ume-devtools --bin ume-tools -- pack-sprites web/dist
+rm -rf web/dist/assets/chars
+if [ "$FIGHTERS" != off ]; then cargo run --release -p ume-devtools --bin ume-tools -- pack-sprites web/dist; fi
 echo "OK: web/dist  (ex.: python3 -m http.server -d web/dist 8080)"

@@ -9,6 +9,7 @@ A guide for players and creators who want to customize the engine: install, conf
 | [Installation](Installation.md) | Players | Download, build, run on desktop, browser and phone |
 | [Automatic updates](Auto-Update.md) | Players | Self-update from GitHub releases, opt-outs and CLI flags |
 | [Configuration and controls](Configuration.md) | Players | `.cfg` file, command-line flags, environment variables, controls |
+| [Content pack](Content-Pack.md) | Players, developers | Where the original fighters live and how to play with M.U.G.E.N characters only |
 | [Adding M.U.G.E.N content](MUGEN-Content.md) | Players | Install `.def`/`.zip` characters and stages, and validate them |
 | [GitHub marketplace](Marketplace.md) | Players | Install characters, stages and music from any GitHub repository |
 | [3D fighters (prototype)](Model3D.md) | Contributors | Isolated glTF skeletal fighter drawn on the 2D fight plane |

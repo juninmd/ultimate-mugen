@@ -23,6 +23,7 @@ pub mod anim_fallback;
 pub mod flags;
 pub mod triggers;
 pub mod controllers;
+mod script_landing;
 pub mod sctrl;
 pub mod hitdef;
 pub mod matchs;

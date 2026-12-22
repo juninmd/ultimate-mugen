@@ -67,7 +67,7 @@ fn loop_projectile(f: &Fighter) -> Projectile {
         hits: 1, miss_time: 0, miss_cd: 0, priority: 1, spr_priority: 3,
         edge_bound: 1000.0, height_bound: [-1000.0, 1000.0], remove_time: -1, time: 0,
         hitdef: HitDefData::default(), dying: false, guard_dist: 0.0, scale: [1.0, 1.0],
-        remove: false, lscl: f.lscl, remove_on_hit: false, stage_bound: 1000.0, super_move: 0, pause_move: 0,
+        shadow: None, remove: false, lscl: f.lscl, remove_on_hit: false, stage_bound: 1000.0, super_move: 0, pause_move: 0,
     }
 }
 

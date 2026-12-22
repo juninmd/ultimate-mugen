@@ -153,3 +153,29 @@ fn a_skipped_intro_does_not_leak_into_the_next_round() {
     m.start_round();
     assert!(!m.intro_skipped);
 }
+
+#[test]
+fn a_pre_fight_walk_state_gets_control_when_the_fight_starts() {
+    let walk = "
+[Statedef 51100]
+type=S
+physics=S
+
+[State 51100,go]
+type=ChangeState
+trigger1=ctrl
+value=0
+
+[Statedef -2]
+
+[State -2,prewalk]
+type=ChangeState
+trigger1=RoundState < 2
+trigger1=stateno != 51100
+value=51100
+";
+    let mut m = skip_match(fighter(walk));
+    ticks_to_fight(&mut m, 0, 0);
+    ticks(&mut m, 3);
+    assert_eq!((m.fighters[0].state_no, m.fighters[0].ctrl), (0, true));
+}

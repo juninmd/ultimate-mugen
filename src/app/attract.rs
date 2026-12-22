@@ -69,7 +69,7 @@ impl App {
         let pool: Vec<usize> = self
             .playable()
             .into_iter()
-            .filter(|&i| !self.reg.chars[i].mugen)
+            .filter(|&i| self.reg.showcase(i))
             .collect();
         let stages: Vec<usize> = (0..self.reg.stages.len())
             .filter(|&i| !self.reg.stages[i].mugen)

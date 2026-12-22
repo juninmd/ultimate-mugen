@@ -1,6 +1,7 @@
 use super::*;
 
 mod actions;
+mod stat_tile;
 use crate::match_stats::{clock_text, snapshot};
 
 pub(crate) fn performance_rank(life_pct: i32, best_combo: i32, ticks: i64) -> (&'static str, Color) {
@@ -63,34 +64,26 @@ impl App {
         );
         self.ui
             .text_bold(rank, rx + rw * 0.5, ry + 58.0, 42.0, rank_color, BLACK, Align::Center);
-        let chips = [
-            (crate::i18n::t("results.time"), clock_text(stats.ticks)),
+        let tiles = [
+            (crate::i18n::t("results.time"), clock_text(stats.ticks), None),
             (
                 crate::i18n::t("results.best_combo"),
                 format!("{}  -  {}", stats.best_combo[0], stats.best_combo[1]),
+                Some(stats.best_combo.map(|v| v as f32)),
             ),
             (
                 crate::i18n::t("results.damage"),
-                format!(
-                    "{}  -  {}",
-                    stats.damage_dealt[0].round() as i32,
-                    stats.damage_dealt[1].round() as i32
-                ),
+                format!("{}  -  {}", stats.damage_dealt[0].round() as i32, stats.damage_dealt[1].round() as i32),
+                Some(stats.damage_dealt.map(|v| v as f32)),
             ),
             (
                 crate::i18n::t("results.life_left"),
                 format!("{}%  -  {}%", life_pct(0), life_pct(1)),
+                Some([life_pct(0) as f32, life_pct(1) as f32]),
             ),
         ];
-        let (x0, y, w, h, gap) = (480.0, 318.0, 150.0, 52.0, 10.0);
-        for (i, (label, value)) in chips.iter().enumerate() {
-            let x = x0 + i as f32 * (w + gap);
-            self.ui.rect(x, y, w, h, Color::new(0.04, 0.03, 0.1, 0.55));
-            self.ui.rect(x, y, w, 2.0, Color::new(1.0, 1.0, 1.0, 0.5));
-            self.ui
-                .text(label, x + w * 0.5, y + 19.0, 13.0, hex("#9fb4d6"), Align::Center, false);
-            self.ui
-                .text(value, x + w * 0.5, y + 42.0, 20.0, WHITE, Align::Center, true);
+        for (i, (label, value, sides)) in tiles.iter().enumerate() {
+            stat_tile::draw(&self.ui, i, label, value, *sides, self.results_enter());
         }
     }
 
@@ -126,7 +119,7 @@ impl App {
 
     pub(super) fn results_buttons(&self, items: &[&str], cur: usize) -> (usize, bool) {
         let k = self.results_enter();
-        let (x0, y, h, gap) = (480.0, 382.0, 52.0, 10.0);
+        let (x0, y, h, gap) = (480.0, 418.0, 56.0, 10.0);
         let span = 4.0 * 150.0 + 3.0 * gap;
         let n = items.len().max(1) as f32;
         let w = (span - gap * (n - 1.0)) / n;

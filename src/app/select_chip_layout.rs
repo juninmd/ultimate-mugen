@@ -1,6 +1,6 @@
 const MIN_W: f32 = 40.0;
 const PAD: f32 = 20.0;
-const SPAN: f32 = 556.0;
+const SPAN: f32 = 534.0;
 
 pub(super) fn filter_widths(text: &[f32], gap: f32) -> Vec<f32> {
     let mut widths: Vec<f32> = text.iter().map(|t| (t + PAD).max(MIN_W)).collect();

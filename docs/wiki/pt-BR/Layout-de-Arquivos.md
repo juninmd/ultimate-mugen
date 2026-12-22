@@ -63,7 +63,8 @@ crates/native/src/
 | Arquivo | Responsável por |
 |---|---|
 | `mode.rs`, `screen.rs`, `team.rs` | Tipos `Mode`, `Screen` e `Team` (reexportados por `app`) |
-| `title_screen.rs`, `menu_screen.rs`, `menu_focus.rs` | Título, menu principal, foco suavizado do menu |
+| `title_screen.rs`, `menu_screen.rs`, `menu_tiles.rs`, `menu_focus.rs` | Título, menu principal, suas duas colunas de blocos, foco suavizado do menu |
+| `face_tile.rs`, `tournament_screen.rs`, `results_stats/stat_tile.rs` | Blocos com retrato, chave do torneio, barras de comparação dos resultados |
 | `stage_select.rs` | Grade de cenários |
 | `load_plan.rs`, `vs_screen.rs` | Quem carrega com qual paleta, tela de VS, `start_fight` |
 | `fight_screen.rs` | Frame da luta e rotação de equipe |
@@ -85,7 +86,7 @@ Um arquivo de tela é `use super::*;` mais um bloco `impl App`; o método de ent
 ## Trabalhar em paralelo
 
 - Prefira arquivos novos. Uma feature adiciona `feat/<coisa>.rs` e uma linha de registro; não anexa um bloco a um arquivo quente.
-- Pontos de registro são os únicos arquivos que duas features compartilham de forma legítima. Adicione uma linha, em ordem alfabética, e nunca reformate o arquivo: ramos de `controllers.rs` e `triggers.rs`, declarações em `mod.rs`, `assets/chars/index.json`, tabelas de rotas.
+- Pontos de registro são os únicos arquivos que duas features compartilham de forma legítima. Adicione uma linha, em ordem alfabética, e nunca reformate o arquivo: ramos de `controllers.rs` e `triggers.rs`, declarações em `mod.rs`, `fighters.lock.json`, tabelas de rotas.
 - Se a feature precisa mexer em um arquivo quente, coloque a lógica no próprio arquivo primeiro e rebaseie a linha de ligação por último, para o conflito ser de uma linha.
 - Não renomeie nem reformate arquivo compartilhado dentro de um PR de feature. Faça isso sozinho, sem mudar comportamento.
 - Uma página de wiki por feature, linkada na [Home](Home.md), para duas features não editarem o mesmo parágrafo.

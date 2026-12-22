@@ -6,7 +6,7 @@ A maior parte do conteúdo é dado. Esta página liga cada tipo de conteúdo ao 
 
 | Conteúdo | Onde fica | Documentado em | Mudança em Rust |
 |---|---|---|---|
-| Lutador nativo | `assets/chars/<id>.json`, listado em `assets/chars/index.json` | [Personagem UMF](Personagem-UMF.md), [Criar um personagem](Criar-um-Personagem.md) | Não |
+| Lutador nativo | `umf/<Nome>_UMF.zip` no mugen-assets, listado em `fighters.lock.json` | [Personagem UMF](Personagem-UMF.md), [Criar um personagem](Criar-um-Personagem.md) | Não |
 | Bios e nacionalidade | `assets/char_profiles.json` | [Personagens](Personagens.md) | Não |
 | Lutador ou cenário M.U.G.E.N | `mugen/chars/`, `mugen/stages/` ou o mercado | [Conteúdo M.U.G.E.N](Conteudo-MUGEN.md), [Mercado](Mercado.md) | Não |
 | Cenário embutido por dados | `assets/stages/data/<id>/stage.def` e seus arquivos, embutidos pelo `build.rs` | [Criar um cenário](Criar-um-Cenario.md) | Não |

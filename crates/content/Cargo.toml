@@ -11,5 +11,7 @@ path = "src/lib.rs"
 
 [features]
 default = ["builtin"]
-builtin = []
+builtin = ["fighters", "stages"]
+fighters = []
+stages = []
 model3d = []

@@ -35,6 +35,8 @@ impl Match {
                 let def = self.fighters[i].def.clone();
                 self.change_state(i, 0, def);
                 self.fighters[i].ctrl = true;
+            } else if !f.is_helper && !f.ikemen.standby && f.alive && f.move_type == 'I' && std::sync::Arc::ptr_eq(&f.st_def, &f.def) {
+                self.fighters[i].ctrl = true;
             }
         }
     }

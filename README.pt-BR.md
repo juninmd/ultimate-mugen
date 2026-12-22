@@ -80,8 +80,11 @@ sudo apt-get install -y pkg-config libudev-dev libasound2-dev libx11-dev libxi-d
 ```bash
 git clone https://github.com/juninmd/ultimate-mugen
 cd ultimate-mugen
+node scripts/fetch-fighters.mjs   # os 22 lutadores originais, vindos do juninmd/mugen-assets
 cargo run --release
 ```
+
+Quer só os seus personagens M.U.G.E.N? Pule a linha do `node`, ou ligue **Ajustes › Jogabilidade › Só personagens M.U.G.E.N** em qualquer build. Veja [Pacote de conteúdo](docs/wiki/pt-BR/Pacote-de-Conteudo.md).
 
 <details>
 <summary><b>Outros alvos de build e flags</b></summary>

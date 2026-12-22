@@ -15,7 +15,7 @@ impl App {
             self.arena_launch();
             return;
         }
-        if self.team_pick.contains(&me) {
+        if self.already_on_team(me) {
             self.msg = tr3("Este lutador já está na equipe.", "This fighter is already on the team.", "Este luchador ya está en el equipo.").into();
             self.screen = stay;
             return;

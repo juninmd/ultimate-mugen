@@ -63,7 +63,8 @@ crates/native/src/
 | File | Owns |
 |---|---|
 | `mode.rs`, `screen.rs`, `team.rs` | `Mode`, `Screen` and `Team` types (re-exported from `app`) |
-| `title_screen.rs`, `menu_screen.rs`, `menu_focus.rs` | Title, main menu, eased menu focus |
+| `title_screen.rs`, `menu_screen.rs`, `menu_tiles.rs`, `menu_focus.rs` | Title, main menu, its two columns of tiles, eased menu focus |
+| `face_tile.rs`, `tournament_screen.rs`, `results_stats/stat_tile.rs` | Portrait tiles, tournament bracket, results comparison bars |
 | `stage_select.rs` | Stage grid |
 | `load_plan.rs`, `vs_screen.rs` | Who loads with which palette, VS screen, `start_fight` |
 | `fight_screen.rs` | The fight frame and team rotation |
@@ -86,7 +87,7 @@ A screen file is `use super::*;` plus one `impl App` block; its entry method is 
 ## Working in parallel
 
 - Prefer new files. A feature adds `feat/<thing>.rs` and one registration line; it does not append a block to a hot file.
-- Registration points are the only files two features legitimately share. Add one line, in alphabetical order, and never reformat the file: `controllers.rs` and `triggers.rs` match arms, `mod.rs` declarations, `assets/chars/index.json`, route tables.
+- Registration points are the only files two features legitimately share. Add one line, in alphabetical order, and never reformat the file: `controllers.rs` and `triggers.rs` match arms, `mod.rs` declarations, `fighters.lock.json`, route tables.
 - If a feature must touch a hot file, land the logic in its own file first and rebase the one-line wiring last, so the conflict is a single line.
 - Do not rename or reformat a shared file in a feature pull request. Do it alone, with no behavior change.
 - One wiki page per feature, linked from [Home](Home.md), so two features do not edit the same paragraph.

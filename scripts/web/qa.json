@@ -220,6 +220,14 @@
       }
     },
     {
+      "name": "mugen-only",
+      "shard": "loading",
+      "script": "mugen-only-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
       "name": "native-awakening",
       "shard": "loading",
       "script": "awakening-smoke.js",

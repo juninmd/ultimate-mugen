@@ -1,23 +1,50 @@
 # Built-in content pack
 
-**English** · Short map in [AGENTS.md](../../AGENTS.md).
+**English** · [Português](pt-BR/Pacote-de-Conteudo.md) · Short map in [AGENTS.md](../../AGENTS.md).
 
-`crates/content` (`ume-content`) embeds the built-in fighters and stage data into the game. The engine and the game code do not read `assets/chars` or `assets/stages/data` directly; they use the tables exported by the crate.
+The game has three independent parts: the engine, the stages, and the 22 original Ultimate MUGEN (UME) fighters. The fighters live in [juninmd/mugen-assets](https://github.com/juninmd/mugen-assets) as `umf/<Name>_UMF.zip`; this repository only pins them.
 
-| Export | Source folder | Used by |
-|---|---|---|
-| `BUILTIN` | `assets/chars/*.json` (and `assets/chars3d` with feature `model3d`) | `src/data/registry.rs` |
-| `STAGE_DATA` | `assets/stages/data/<id>/` | `src/stage/stage_data.rs` |
-| `STAGE_LOOP_*` | `assets/stages/animation/<id>/` | `src/stage/stages/looping.rs` |
-| `art::<NAME>` | `assets/stages/*.png`, `thumbs/*.png`, `story/*.png` (`art::THUMBS_DOJO`, `art::STORY_NEON`) | `src/stage/stages/`, `src/stage/power_arena*.rs` |
+## Play with M.U.G.E.N characters only
 
-## Build without bundled content
+| You have | Do this |
+|---|---|
+| Any build, including the web version | **Settings › Gameplay › M.U.G.E.N fighters only**. Every screen and mode stops showing the UME fighters; turn it off to get them back. The filter row keeps only All, Favorites and Recent, and a squad may repeat a fighter once everyone was picked |
+| The source code, desktop | `cargo build --release --no-default-features --features builtin-stages`, or just build without running the fetch script |
+| The source code, web | `UME_FIGHTERS=off scripts/build-web.sh` |
 
-- `cargo build --no-default-features` (root feature `builtin-content` off): the tables are empty, fighters and stages come only from folders, zips and the marketplace at runtime. The web build accepts the same flag through `UME_CARGO_FLAGS="--no-default-features" scripts/build-web.sh`.
-- `UME_CONTENT_ROOT=<dir>` points the crate at another folder that holds `assets/chars` and `assets/stages`, so the content can live in a separate checkout.
+Your characters come from the `mugen/` folder, a zip or the marketplace, as always. Without any UME fighter, roles that name one (Story rivals and street enemies, Boss Mode, Arcade boss) go to one of your characters, always the same one for the same role. The original fighters can also be added one at a time: import a `umf/*_UMF.zip` like any other pack.
 
-## What stays in the game
+The roster is never empty: Kung Fu Man (`assets/mugen`) ships with every build.
 
-With the feature off the `art::*` constants are empty and stage illustrations fall back to a flat colour. Native sprite packs are embedded only when `UME_SPRITE_PACKS` is set, so they are already optional. Small effect art (`assets/props`, `stagelook.toml`, `stageprops.toml`) stays in the game: it belongs to the engine, not to a stage.
+## Fetch the original fighters
 
-`cargo test` needs the built-in content: run it with default features.
+`node scripts/fetch-fighters.mjs` downloads the zips at the commit written in `fighters.lock.json`, checks each sha256, and unpacks them into `assets/chars` (ignored by git). It does nothing when they are already there. `scripts/build-web.sh`, CI and the release workflow call it.
+
+| Command | Result |
+|---|---|
+| `node scripts/fetch-fighters.mjs` | Pinned fighters, hashes checked |
+| `... --from ../mugen-assets` | Unpacks a local checkout to try a change, hashes not checked |
+| `... --pin <commit>` | Moves the pin to another mugen-assets commit and rewrites the hashes |
+| `... --clean` | Removes the fighters; the next build has M.U.G.E.N characters only |
+
+Behind a proxy, Node needs `NODE_USE_ENV_PROXY=1`.
+
+**Change a fighter.** Edit the zip in mugen-assets, test it here with `--from`, open the pull request there, then `--pin` its commit and commit `fighters.lock.json`. **Roll back** by reverting that lock change.
+
+## What the crate embeds
+
+`crates/content` (`ume-content`) embeds the fighters and stage data into the game. The engine and the game code do not read `assets/chars` or `assets/stages/data` directly; they use the tables exported by the crate.
+
+| Export | Source folder | Feature | Used by |
+|---|---|---|---|
+| `BUILTIN` | `assets/chars/*.json` (and `assets/chars3d` with feature `model3d`) | `fighters` | `src/data/registry.rs` |
+| `STAGE_DATA` | `assets/stages/data/<id>/` | `stages` | `src/stage/stage_data.rs` |
+| `STAGE_LOOP_*` | `assets/stages/animation/<id>/` | `stages` | `src/stage/stages/looping.rs` |
+| `art::<NAME>` | `assets/stages/*.png`, `thumbs/*.png`, `story/*.png` (`art::THUMBS_DOJO`, `art::STORY_NEON`) | `stages` | `src/stage/stages/`, `src/stage/power_arena*.rs` |
+
+- The game features are `builtin-fighters` and `builtin-stages`; `builtin-content` turns both on and is the default. `cargo build --no-default-features` turns both off: the tables are empty and stage illustrations fall back to a flat colour.
+- An empty `assets/chars` builds with a warning and no fighter, 2D or 3D.
+- `UME_CONTENT_ROOT=<dir>` points the crate at another folder that holds `assets/chars` and `assets/stages`.
+- Native sprite packs are embedded only when `UME_SPRITE_PACKS` is set. Small effect art (`assets/props`, `stagelook.toml`, `stageprops.toml`) belongs to the engine and always stays.
+
+`cargo test` needs the built-in content: run the fetch script first and use default features.

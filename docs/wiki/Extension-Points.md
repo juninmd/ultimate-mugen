@@ -6,7 +6,7 @@ Most content is data. This page maps each kind of content to the file that defin
 
 | Content | Where it lives | Documented in | Rust change |
 |---|---|---|---|
-| Native fighter | `assets/chars/<id>.json`, listed in `assets/chars/index.json` | [UMF character](UMF-Character.md), [Make a character](Make-a-Character.md) | No |
+| Native fighter | `umf/<Name>_UMF.zip` in mugen-assets, listed in `fighters.lock.json` | [UMF character](UMF-Character.md), [Make a character](Make-a-Character.md) | No |
 | Fighter bios and nationality | `assets/char_profiles.json` | [Characters](Characters.md) | No |
 | M.U.G.E.N fighter or stage | `mugen/chars/`, `mugen/stages/` or the marketplace | [Adding M.U.G.E.N content](MUGEN-Content.md), [Marketplace](Marketplace.md) | No |
 | Built-in stage from data | `assets/stages/data/<id>/stage.def` and its files, embedded by `build.rs` | [Make a stage](Make-a-Stage.md) | No |

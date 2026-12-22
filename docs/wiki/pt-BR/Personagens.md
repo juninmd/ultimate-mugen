@@ -33,10 +33,7 @@ Este documento apresenta os dossiês biográficos completos, históricos marciai
 
 | Identidade Visual | Perfil de Combate |
 |---|---|
-| ![Retrato Kaito](../../../assets/chars/sprites/kaito/portrait.png)<br/>*Retrato de Seleção / HUD* | **Série:** Crônicas da Estrada da Tempestade<br/>**ID:** `kaito` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Estrada da Tempestade, Izu, Japão 🇯🇵<br/>**Alinhamento:** **Herói / Vanguarda do Equilíbrio**<br/>**Cor Temática:** `#2f8f9d` (Verde-água e Dourado)<br/>**Forma Desperta:** Olho da Tempestade<br/>**Cenário:** Telhado do Dojo — Pôr do Sol (`dojo`)<br/>**Estilo:** Karatê Arashi-ryu (Impacto dos Ventos) |
-
-![Sprite Kaito](../../../assets/chars/sprites/kaito/01_idle.png)
-*Postura de Luta em Pixel Art*
+| ![Retrato Kaito](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Kaito_UMF.png)<br/>*Retrato de Seleção / HUD* | **Série:** Crônicas da Estrada da Tempestade<br/>**ID:** `kaito` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Estrada da Tempestade, Izu, Japão 🇯🇵<br/>**Alinhamento:** **Herói / Vanguarda do Equilíbrio**<br/>**Cor Temática:** `#2f8f9d` (Verde-água e Dourado)<br/>**Forma Desperta:** Olho da Tempestade<br/>**Cenário:** Telhado do Dojo — Pôr do Sol (`dojo`)<br/>**Estilo:** Karatê Arashi-ryu (Impacto dos Ventos) |
 
 #### Biografia e Background
 Kaito Arashi é um karateca andarilho que viaja a pé por onde as correntes de ar soprarem. Vestindo um kimono verde-água remendado que já presenciou centenas de combates árduos pela Ásia, Kaito encara a luta não como espetáculo de vaidade, mas como uma conversa sincera entre dois espíritos. Criado nos penhascos de Izu e treinado por um mestre eremita na Península de Izu, ele aprendeu a sincronizar o ritmo de sua respiração com a passagem dos tufões costeiros, gerando ondas de choque de alta densidade e rajadas de vácuo a cada soco desferido.
@@ -67,10 +64,7 @@ Quando o Eclipse Escarlate começou a rasgar o céu, Kaito sentiu a perturbaçã
 
 | Identidade Visual | Perfil de Combate |
 |---|---|
-| ![Retrato Shion](../../../assets/chars/sprites/shion/portrait.png)<br/>*Retrato de Seleção / HUD* | **Série:** Réquiem da Lua Pálida<br/>**ID:** `shion` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Vale da Lua Negra, Egito 🇪🇬<br/>**Alinhamento:** **Anti-Herói / Guardião Melancólico**<br/>**Cor Temática:** `#4a3b68` (Índigo Lunar Profundo)<br/>**Forma Desperta:** Lua Cheia<br/>**Cenário:** Bambuzal ao Luar (`bamboo`)<br/>**Estilo:** Espada Pesada Kurogane e Gravidade Lunar |
-
-![Sprite Shion](../../../assets/chars/sprites/shion/01_idle.png)
-*Postura de Luta em Pixel Art*
+| ![Retrato Shion](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Shion_UMF.png)<br/>*Retrato de Seleção / HUD* | **Série:** Réquiem da Lua Pálida<br/>**ID:** `shion` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Vale da Lua Negra, Egito 🇪🇬<br/>**Alinhamento:** **Anti-Herói / Guardião Melancólico**<br/>**Cor Temática:** `#4a3b68` (Índigo Lunar Profundo)<br/>**Forma Desperta:** Lua Cheia<br/>**Cenário:** Bambuzal ao Luar (`bamboo`)<br/>**Estilo:** Espada Pesada Kurogane e Gravidade Lunar |
 
 #### Biografia e Background
 Shion Kurogane é um exilado solitário envolto em um manto negro, que carrega nas costas uma espada forjada com ferro de meteorito lunar. A lâmina é tão incrivelmente densa e pesada que homem comum algum consegue erguê-la do chão. Outrora o mais promissor campeão do Clã Kurogane, Shion foi banido após recusar-se a sacrificar peregrinos inocentes em um ritual de sangue sob a Lua Pálida.
@@ -99,10 +93,7 @@ Carregando o arrependimento e a memória de seus irmãos caídos, Shion vaga por
 
 | Identidade Visual | Perfil de Combate |
 |---|---|
-| ![Retrato Akio](../../../assets/chars/sprites/akio/portrait.png)<br/>*Retrato de Seleção / HUD* | **Série:** Dojo da Queda Estelar<br/>**ID:** `akio` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Dojo Queda Estelar, Mérida / Cratera de Chicxulub, México 🇲🇽<br/>**Alinhamento:** **Herói / O Prodígio de Sangue Quente**<br/>**Cor Temática:** `#e63946` (Vermelho Carmesim Estelar)<br/>**Forma Desperta:** Luz Estelar<br/>**Cenário:** Telhado do Dojo — Pôr do Sol (`dojo`)<br/>**Estilo:** Punho da Queda Estelar e Plasma Cósmico |
-
-![Sprite Akio](../../../assets/chars/sprites/akio/01_idle.png)
-*Postura de Luta em Pixel Art*
+| ![Retrato Akio](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Akio_UMF.png)<br/>*Retrato de Seleção / HUD* | **Série:** Dojo da Queda Estelar<br/>**ID:** `akio` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Dojo Queda Estelar, Mérida / Cratera de Chicxulub, México 🇲🇽<br/>**Alinhamento:** **Herói / O Prodígio de Sangue Quente**<br/>**Cor Temática:** `#e63946` (Vermelho Carmesim Estelar)<br/>**Forma Desperta:** Luz Estelar<br/>**Cenário:** Telhado do Dojo — Pôr do Sol (`dojo`)<br/>**Estilo:** Punho da Queda Estelar e Plasma Cósmico |
 
 #### Biografia e Background
 Akio Hoshi é um jovem lutador de sangue fervente cujo cabelo vermelho espetado se eriça como uma labareda solar toda vez que sua energia interior transborda. Criado no lendário Dojo da Queda Estelar, erguido à beira de uma antiga cratera de meteoro nas montanhas de Osaka, Akio aprendeu a canalizar partículas de radiação estelar diretamente em suas fibras musculares, gerando punhos de plasma ardente.
@@ -131,10 +122,7 @@ Impetuoso, barulhento e apaixonado pelo combate leal, Akio se recusa a aceitar a
 
 | Identidade Visual | Perfil de Combate |
 |---|---|
-| ![Retrato Suzume](../../../assets/chars/sprites/suzume/portrait.png)<br/>*Retrato de Seleção / HUD* | **Série:** Shinobi do Lótus Carmesim<br/>**ID:** `suzume` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Vila Kagerou Caída, Huế, Vietnã 🇻🇳<br/>**Alinhamento:** **Anti-Herói / Vingadora Silenciosa**<br/>**Cor Temática:** `#9b2226` (Carmesim Profundo e Sombra)<br/>**Forma Desperta:** Lótus Sombrio<br/>**Cenário:** Bambuzal ao Luar (`bamboo`)<br/>**Estilo:** Ninjutsu de Assassínio Kagerou e Adagas Gêmeas |
-
-![Sprite Suzume](../../../assets/chars/sprites/suzume/01_idle.png)
-*Postura de Luta em Pixel Art*
+| ![Retrato Suzume](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Suzume_UMF.png)<br/>*Retrato de Seleção / HUD* | **Série:** Shinobi do Lótus Carmesim<br/>**ID:** `suzume` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Vila Kagerou Caída, Huế, Vietnã 🇻🇳<br/>**Alinhamento:** **Anti-Herói / Vingadora Silenciosa**<br/>**Cor Temática:** `#9b2226` (Carmesim Profundo e Sombra)<br/>**Forma Desperta:** Lótus Sombrio<br/>**Cenário:** Bambuzal ao Luar (`bamboo`)<br/>**Estilo:** Ninjutsu de Assassínio Kagerou e Adagas Gêmeas |
 
 #### Biografia e Background
 De fala mansa, postura discreta e olhar penetrante, Suzume é a última sobrevivente do lendário clã shinobi Kagerou, massacrado em uma única noite pelos assassinos fantoches de Mikazuki Oboro. Suzume sobreviveu escondendo-se no ponto cego entre duas batidas do coração, uma técnica lendária que permite a um ninja desaparecer da percepção humana consciente.
@@ -163,10 +151,7 @@ Ela não luta por fama, dinheiro ou honra esportiva: toda a sua existência foi 
 
 | Identidade Visual | Perfil de Combate |
 |---|---|
-| ![Retrato Bruno](../../../assets/chars/sprites/bruno/portrait.png)<br/>*Retrato de Seleção / HUD* | **Série:** Federação do Ringue de Ferro<br/>**ID:** `bruno` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Interior de Minas Gerais e São Paulo, Brasil 🇧🇷<br/>**Alinhamento:** **Herói / O Campeão do Povo**<br/>**Cor Temática:** `#fca311` (Âmbar Solar e Bronze do Ringue)<br/>**Forma Desperta:** Fúria do Ringue<br/>**Cenário:** Praça do Interior — Brasil (`brazil`)<br/>**Estilo:** Boxe Peso-Pesado e Força Bruta |
-
-![Sprite Bruno](../../../assets/chars/sprites/bruno/01_idle.png)
-*Postura de Luta em Pixel Art*
+| ![Retrato Bruno](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Bruno_UMF.png)<br/>*Retrato de Seleção / HUD* | **Série:** Federação do Ringue de Ferro<br/>**ID:** `bruno` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Interior de Minas Gerais e São Paulo, Brasil 🇧🇷<br/>**Alinhamento:** **Herói / O Campeão do Povo**<br/>**Cor Temática:** `#fca311` (Âmbar Solar e Bronze do Ringue)<br/>**Forma Desperta:** Fúria do Ringue<br/>**Cenário:** Praça do Interior — Brasil (`brazil`)<br/>**Estilo:** Boxe Peso-Pesado e Força Bruta |
 
 #### Biografia e Background
 Com mais de dois metros de altura e punhos do tamanho de blocos de concreto, Bruno "Bulldozer" Volk é o tricampeão invicto dos pesos-pesados da Federação do Ringue de Ferro. Nascido no interior do Brasil, passou sua juventude descarregando caminhões de café e trabalhando em pedreiras, forjando uma densidade muscular e óssea incomparável.
@@ -195,10 +180,7 @@ Por trás de sua gargalhada estrondosa e estilo de luta avassalador que parece u
 
 | Identidade Visual | Perfil de Combate |
 |---|---|
-| ![Retrato Sylene](../../../assets/chars/sprites/sylene/portrait.png)<br/>*Retrato de Seleção / HUD* | **Série:** Saga da Coroa Glacial<br/>**ID:** `sylene` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Fiordes Árticos e Svalbard, Noruega 🇳🇴<br/>**Alinhamento:** **Neutro / Herdeira Restauradora**<br/>**Cor Temática:** `#00b4d8` (Azul Glacial e Prata)<br/>**Forma Desperta:** Rainha do Inverno<br/>**Cenário:** Planalto Rochoso (`plains`) / Cratera Vulcânica (`volcano`)<br/>**Estilo:** Criomancia Real e Lança de Gelo Nobre |
-
-![Sprite Sylene](../../../assets/chars/sprites/sylene/01_idle.png)
-*Postura de Luta em Pixel Art*
+| ![Retrato Sylene](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Sylene_UMF.png)<br/>*Retrato de Seleção / HUD* | **Série:** Saga da Coroa Glacial<br/>**ID:** `sylene` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Fiordes Árticos e Svalbard, Noruega 🇳🇴<br/>**Alinhamento:** **Neutro / Herdeira Restauradora**<br/>**Cor Temática:** `#00b4d8` (Azul Glacial e Prata)<br/>**Forma Desperta:** Rainha do Inverno<br/>**Cenário:** Planalto Rochoso (`plains`) / Cratera Vulcânica (`volcano`)<br/>**Estilo:** Criomancia Real e Lança de Gelo Nobre |
 
 #### Biografia e Background
 Sylene Vashti é a legítima herdeira da Coroa Glacial de Borealia, um antigo reino oculto entre os fiordes e geleiras eternas do Ártico. Seu reino foi invadido e coberto de cinzas vulcânicas malditas quando sectários de Garan romperam as fendas do Portão de Cinzas. Exilada em terras desconhecidas com sua tiara cerimonial de geada e a magia de gelo puro transmitida por sua linhagem, Sylene cruza os continentes em busca de energia elemental suficiente para congelar as forças demoníacas e descongelar seu povo.
@@ -227,10 +209,7 @@ De postura nobre, fria e impecável, Sylene odeia conversas fúteis. Ela analisa
 
 | Identidade Visual | Perfil de Combate |
 |---|---|
-| ![Retrato Volta](../../../assets/chars/sprites/volta/portrait.png)<br/>*Retrato de Seleção / HUD* | **Série:** Protocolo Grade Neon<br/>**ID:** `volta` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Setor 01 da Neo-Metrópole, Estados Unidos 🇺🇸<br/>**Alinhamento:** **Herói / Androide Rebelde Senciente**<br/>**Cor Temática:** `#06d6a0` (Verde Neon e Ciano Elétrico)<br/>**Forma Desperta:** Sobrecarga (*Overcharge 200%*)<br/>**Cenário:** Neo-Metrópole 2099 (`neon`)<br/>**Estilo:** Artes Marciais Dielétricas e Feixes de Alta Voltagem |
-
-![Sprite Volta](../../../assets/chars/sprites/volta/01_idle.png)
-*Postura de Luta em Pixel Art*
+| ![Retrato Volta](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Volta_UMF.png)<br/>*Retrato de Seleção / HUD* | **Série:** Protocolo Grade Neon<br/>**ID:** `volta` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Setor 01 da Neo-Metrópole, Estados Unidos 🇺🇸<br/>**Alinhamento:** **Herói / Androide Rebelde Senciente**<br/>**Cor Temática:** `#06d6a0` (Verde Neon e Ciano Elétrico)<br/>**Forma Desperta:** Sobrecarga (*Overcharge 200%*)<br/>**Cenário:** Neo-Metrópole 2099 (`neon`)<br/>**Estilo:** Artes Marciais Dielétricas e Feixes de Alta Voltagem |
 
 #### Biografia e Background
 Construído nos laboratórios subterrâneos da corporação Nexkor na Neo-Metrópole, o protótipo VX-9 "Volta" foi desenvolvido para ser o assassino cibernético definitivo: uma máquina sem emoções projetada para neutralizar mestres de artes marciais rebeldes. Dotado de músculos de nanotubos de carbono, servomotores supercondutores e baterias dielétricas de alta frequência, Volta era praticamente indestrutível.
@@ -259,10 +238,7 @@ Contudo, durante uma missão de extermínio em um monastério isolado, sua rede 
 
 | Identidade Visual | Perfil de Combate |
 |---|---|
-| ![Retrato Lian](../../../assets/chars/sprites/lian/portrait.png)<br/>*Retrato de Seleção / HUD* | **Série:** Contos da Lanterna de Jade<br/>**ID:** `lian` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Montanhas de Wudang, Hubei, China 🇨🇳<br/>**Alinhamento:** **Herói / Guardiã do Equilíbrio Cósmico**<br/>**Cor Temática:** `#2a9d8f` (Jade Imperial e Ouro)<br/>**Forma Desperta:** Dragão de Jade<br/>**Cenário:** Bambuzal ao Luar (`bamboo`)<br/>**Estilo:** Chutes Fluídos da Lanterna de Jade e Chi Taoista |
-
-![Sprite Lian](../../../assets/chars/sprites/lian/01_idle.png)
-*Postura de Luta em Pixel Art*
+| ![Retrato Lian](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Lian_UMF.png)<br/>*Retrato de Seleção / HUD* | **Série:** Contos da Lanterna de Jade<br/>**ID:** `lian` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Montanhas de Wudang, Hubei, China 🇨🇳<br/>**Alinhamento:** **Herói / Guardiã do Equilíbrio Cósmico**<br/>**Cor Temática:** `#2a9d8f` (Jade Imperial e Ouro)<br/>**Forma Desperta:** Dragão de Jade<br/>**Cenário:** Bambuzal ao Luar (`bamboo`)<br/>**Estilo:** Chutes Fluídos da Lanterna de Jade e Chi Taoista |
 
 #### Biografia e Background
 Lian Feng é a mais jovem grã-mestra nos oitocentos anos de tradição da Escola da Lanterna de Jade. Vestindo um cheongsam de seda verde-esmeralda e grampos cerimoniais de jade nos cabelos, Lian baseia sua filosofia de combate na manipulação das correntes de ar e na redistribuição da força gravitacional através de chutes circulares ininterruptos. Ela não colide força contra força: ao invés disso, envolve o golpe do adversário como a seda flutuando no vento de outono, devolvendo a energia multiplicada com calcanhares precisos.
@@ -291,10 +267,7 @@ Quando os céus de Wudang se abriram sob o feitiço de Oboro, Lian foi encarrega
 
 | Identidade Visual | Perfil de Combate |
 |---|---|
-| ![Retrato Garan](../../../assets/chars/sprites/garan/portrait.png)<br/>*Retrato de Seleção / HUD* | **Série:** Lendas do Portão de Cinzas<br/>**ID:** `garan` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Caldeira Subterrânea / Portão Selado das Cinzas, Submundo 🌋<br/>**Alinhamento:** **Vilão / Calamidade Demoníaca Ancestral**<br/>**Cor Temática:** `#7b2cbf` (Violeta das Cinzas e Enxofre)<br/>**Forma Desperta:** Oni Desperto<br/>**Cenário:** Cratera Vulcânica (`volcano`)<br/>**Estilo:** Força Bruta Monstruosa e Chamas Frias de Cinzas |
-
-![Sprite Garan](../../../assets/chars/sprites/garan/01_idle.png)
-*Postura de Luta em Pixel Art*
+| ![Retrato Garan](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Garan_UMF.png)<br/>*Retrato de Seleção / HUD* | **Série:** Lendas do Portão de Cinzas<br/>**ID:** `garan` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Caldeira Subterrânea / Portão Selado das Cinzas, Submundo 🌋<br/>**Alinhamento:** **Vilão / Calamidade Demoníaca Ancestral**<br/>**Cor Temática:** `#7b2cbf` (Violeta das Cinzas e Enxofre)<br/>**Forma Desperta:** Oni Desperto<br/>**Cenário:** Cratera Vulcânica (`volcano`)<br/>**Estilo:** Força Bruta Monstruosa e Chamas Frias de Cinzas |
 
 #### Biografia e Background
 Garan é um oni colossal com mais de mil anos de idade que rastejou para fora do abismo subterrâneo sob o Monte Aso. Aprisionado durante a era Heian por noventa e nove monges guerreiros que deram suas vidas para erguer o Portão de Cinzas, Garan jazeu sob rochas basálticas durante séculos aguardando a hora de se libertar.
@@ -323,10 +296,7 @@ Quando as ondas de choque do ritual de Oboro quebraram os selos ancestrais, Gara
 
 | Identidade Visual | Perfil de Combate |
 |---|---|
-| ![Retrato Marlow](../../../assets/chars/sprites/marlow/portrait.png)<br/>*Retrato de Seleção / HUD* | **Série:** Corsários do Vento Salgado<br/>**ID:** `marlow` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Porto de Cádiz, Espanha 🇪🇸 e Arquipélago Celeste<br/>**Alinhamento:** **Anti-Herói / Corsário dos Céus e Mares**<br/>**Cor Temática:** `#0077b6` (Azul Marinho e Ouro Latão)<br/>**Forma Desperta:** Capitão Tempestade<br/>**Cenário:** Planalto Rochoso (`plains`) / Neo-Metrópole 2099 (`neon`)<br/>**Estilo:** Sabre Tempestuoso e Pistola de Pederneira Aether |
-
-![Sprite Marlow](../../../assets/chars/sprites/marlow/01_idle.png)
-*Postura de Luta em Pixel Art*
+| ![Retrato Marlow](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Marlow_UMF.png)<br/>*Retrato de Seleção / HUD* | **Série:** Corsários do Vento Salgado<br/>**ID:** `marlow` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Porto de Cádiz, Espanha 🇪🇸 e Arquipélago Celeste<br/>**Alinhamento:** **Anti-Herói / Corsário dos Céus e Mares**<br/>**Cor Temática:** `#0077b6` (Azul Marinho e Ouro Latão)<br/>**Forma Desperta:** Capitão Tempestade<br/>**Cenário:** Planalto Rochoso (`plains`) / Neo-Metrópole 2099 (`neon`)<br/>**Estilo:** Sabre Tempestuoso e Pistola de Pederneira Aether |
 
 #### Biografia e Background
 Espirituoso, galanteador e destemido, o Capitão Marlow Reyes comanda o lendário galeão voador *El Viento Salado*. Tendo navegado por vinte anos tanto as águas do Atlântico quanto os mares de nuvens do Arquipélago Celeste, Marlow acumulou a reputação de saquear todas as frotas imperiais que cruzaram seu caminho. Seu sabre foi forjado nas profundezas de um redemoinho mágico e estala com a eletricidade das tormentas marítimas.
@@ -356,10 +326,7 @@ Marlow não é um assassino sanguinário: ele vive pela adrenalina da exploraç�
 
 | Identidade Visual | Perfil de Combate |
 |---|---|
-| ![Retrato Kaname](../../../assets/chars/sprites/kaname/portrait.png)<br/>*Retrato de Seleção / HUD* | **Série:** Crônicas da Lâmina do Inverno Eterno<br/>**ID:** `kaname` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Santuário da Lua de Inverno, Alpes Suíços, Suíça 🇨🇭<br/>**Alinhamento:** **Neutro / Juiz Divino Leal**<br/>**Cor Temática:** `#48cae4` (Geada Cristalina e Haori Branco)<br/>**Forma Desperta:** Lâmina Espiritual<br/>**Cenário:** Portão dos Espíritos (`spirit`)<br/>**Estilo:** Iaido do Inverno Eterno e Extirpação da Dúvida |
-
-![Sprite Kaname](../../../assets/chars/sprites/kaname/01_idle.png)
-*Postura de Luta em Pixel Art*
+| ![Retrato Kaname](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Kaname_UMF.png)<br/>*Retrato de Seleção / HUD* | **Série:** Crônicas da Lâmina do Inverno Eterno<br/>**ID:** `kaname` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Santuário da Lua de Inverno, Alpes Suíços, Suíça 🇨🇭<br/>**Alinhamento:** **Neutro / Juiz Divino Leal**<br/>**Cor Temática:** `#48cae4` (Geada Cristalina e Haori Branco)<br/>**Forma Desperta:** Lâmina Espiritual<br/>**Cenário:** Portão dos Espíritos (`spirit`)<br/>**Estilo:** Iaido do Inverno Eterno e Extirpação da Dúvida |
 
 #### Biografia e Background
 Kaname Fuyutsuki é o guardião supremo do Santuário das Neves Perpétuas nas montanhas sagradas dos Alpes Suíços. Trajando um haori imaculado com brasões de flocos de neve, Kaname desembainha sua katana espiritual, *Hyōketsu*, exclusivamente para cumprir desígnios de justiça cósmica. Sua lâmina especial corta não apenas a matéria física, mas também os laços da mentira, da corrupção e das ilusões mentais.
@@ -388,10 +355,7 @@ Kaname encara a luta como um tribunal solene. Ele fala com reverência e serenid
 
 | Identidade Visual | Perfil de Combate |
 |---|---|
-| ![Retrato Jin](../../../assets/chars/sprites/jin/portrait.png)<br/>*Retrato de Seleção / HUD* | **Série:** Ventos da Vila Escondida no Vale<br/>**ID:** `jin` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Vila Moinho de Vento, Montanhas Azuis, Jamaica 🇯🇲<br/>**Alinhamento:** **Herói / O Mensageiro Veloz do Vendaval**<br/>**Cor Temática:** `#0077b6` (Azul Celeste e Cachecol Vermelho)<br/>**Forma Desperta:** Tufão<br/>**Cenário:** Bambuzal ao Luar (`bamboo`)<br/>**Estilo:** Acrobacias Kazaguruma e Chakrams de Vento |
-
-![Sprite Jin](../../../assets/chars/sprites/jin/01_idle.png)
-*Postura de Luta em Pixel Art*
+| ![Retrato Jin](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Jin_UMF.png)<br/>*Retrato de Seleção / HUD* | **Série:** Ventos da Vila Escondida no Vale<br/>**ID:** `jin` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Vila Moinho de Vento, Montanhas Azuis, Jamaica 🇯🇲<br/>**Alinhamento:** **Herói / O Mensageiro Veloz do Vendaval**<br/>**Cor Temática:** `#0077b6` (Azul Celeste e Cachecol Vermelho)<br/>**Forma Desperta:** Tufão<br/>**Cenário:** Bambuzal ao Luar (`bamboo`)<br/>**Estilo:** Acrobacias Kazaguruma e Chakrams de Vento |
 
 #### Biografia e Background
 Jovem, veloz e destemido, Jin Kazaguruma é o principal mensageiro e batedor da Vila Oculta do Vale dos Ventos. Ostentando um longo cachecol vermelho que flutua como uma bandeira ao vento, Jin luta munido de um par de chakrams aerodinâmicos que ele arremessa, recolhe e manipula com maestria acrobática.
@@ -420,10 +384,7 @@ O estilo de luta de Jin é dinâmico e brincalhão. Ele corre pelas paredes, sal
 
 | Identidade Visual | Perfil de Combate |
 |---|---|
-| ![Retrato Daichi](../../../assets/chars/sprites/daichi/portrait.png)<br/>*Retrato de Seleção / HUD* | **Série:** Lendas do Punho do Pico Celeste<br/>**ID:** `daichi` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Montanhas Altai e Estepes da Mongólia 🇲🇳<br/>**Alinhamento:** **Herói / O Lobo Predador dos Picos**<br/>**Cor Temática:** `#e9c46a` (Ouro Primitivo e Prata Selvagem)<br/>**Forma Desperta:** Instinto Lupino<br/>**Cenário:** Planalto Rochoso (`plains`)<br/>**Estilo:** Punho do Pico Celeste e Ki Lupino Primitivo |
-
-![Sprite Daichi](../../../assets/chars/sprites/daichi/01_idle.png)
-*Postura de Luta em Pixel Art*
+| ![Retrato Daichi](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Daichi_UMF.png)<br/>*Retrato de Seleção / HUD* | **Série:** Lendas do Punho do Pico Celeste<br/>**ID:** `daichi` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Montanhas Altai e Estepes da Mongólia 🇲🇳<br/>**Alinhamento:** **Herói / O Lobo Predador dos Picos**<br/>**Cor Temática:** `#e9c46a` (Ouro Primitivo e Prata Selvagem)<br/>**Forma Desperta:** Instinto Lupino<br/>**Cenário:** Planalto Rochoso (`plains`)<br/>**Estilo:** Punho do Pico Celeste e Ki Lupino Primitivo |
 
 #### Biografia e Background
 Encontrado ainda bebê abandonado na neve das montanhas Altai e criado por uma alcateia lendária de lobos prateados gigantes, Daichi Ginrou personifica o espírito indomável da natureza selvagem. Com cabelos prateados desgrenhados e instintos aguçados, Daichi aprendeu a canalizar a energia da terra e o frenesi da caça em uma imensa aura dourada ardente.
@@ -452,10 +413,7 @@ Ele não luta por vaidade ou rancor: luta pela pura e contagiante alegria de enf
 
 | Identidade Visual | Perfil de Combate |
 |---|---|
-| ![Retrato Valdric](../../../assets/chars/sprites/valdric/portrait.png)<br/>*Retrato de Seleção / HUD* | **Série:** Crônicas do Império da Estrela Rubra<br/>**ID:** `valdric` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Complexo Industrial de Vane, Alemanha / Europa Central 🇩🇪<br/>**Alinhamento:** **Vilão / Conquistador Imperial**<br/>**Cor Temática:** `#d90429` (Carmesim Imperial e Aço Pesado)<br/>**Forma Desperta:** Dominância Escarlate<br/>**Cenário:** Neo-Metrópole 2099 (`neon`) / Cratera Vulcânica (`volcano`)<br/>**Estilo:** Combate de Armadura Pesada e Canhões de Matéria Escura |
-
-![Sprite Valdric](../../../assets/chars/sprites/valdric/01_idle.png)
-*Postura de Luta em Pixel Art*
+| ![Retrato Valdric](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Valdric_UMF.png)<br/>*Retrato de Seleção / HUD* | **Série:** Crônicas do Império da Estrela Rubra<br/>**ID:** `valdric` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Complexo Industrial de Vane, Alemanha / Europa Central 🇩🇪<br/>**Alinhamento:** **Vilão / Conquistador Imperial**<br/>**Cor Temática:** `#d90429` (Carmesim Imperial e Aço Pesado)<br/>**Forma Desperta:** Dominância Escarlate<br/>**Cenário:** Neo-Metrópole 2099 (`neon`) / Cratera Vulcânica (`volcano`)<br/>**Estilo:** Combate de Armadura Pesada e Canhões de Matéria Escura |
 
 #### Biografia e Background
 O Príncipe Valdric Morn é o herdeiro autocrata e general supremo do Império da Estrela Rubra, uma superpotência militar tecnocrática de ambições expansionistas. Revestido em uma imponente armadura energética carmesim alimentada por um reator de matéria escura roubado, Valdric crê piamente que a ordem mundial só pode ser estabelecida por meio da submissão militar incondicional.
@@ -484,10 +442,7 @@ Arrogante, frio e desprovido de qualquer empatia, Valdric encara artistas marcia
 
 | Identidade Visual | Perfil de Combate |
 |---|---|
-| ![Retrato Haruki](../../../assets/chars/sprites/haruki/portrait.png)<br/>*Retrato de Seleção / HUD* | **Série:** Arquivos da Biblioteca do Crepúsculo<br/>**ID:** `haruki` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Criptas Arcanas de Seul, Coreia do Sul 🇰🇷<br/>**Alinhamento:** **Herói / Guardião Pacificador Relutante**<br/>**Cor Temática:** `#588157` (Sálvia Erudita e Ocre dos Selos)<br/>**Forma Desperta:** Fúria Contida<br/>**Cenário:** Portão dos Espíritos (`spirit`)<br/>**Estilo:** Caligrafia de Selos Arcanos e Liberação dos Titãs |
-
-![Sprite Haruki](../../../assets/chars/sprites/haruki/01_idle.png)
-*Postura de Luta em Pixel Art*
+| ![Retrato Haruki](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Haruki_UMF.png)<br/>*Retrato de Seleção / HUD* | **Série:** Arquivos da Biblioteca do Crepúsculo<br/>**ID:** `haruki` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Criptas Arcanas de Seul, Coreia do Sul 🇰🇷<br/>**Alinhamento:** **Herói / Guardião Pacificador Relutante**<br/>**Cor Temática:** `#588157` (Sálvia Erudita e Ocre dos Selos)<br/>**Forma Desperta:** Fúria Contida<br/>**Cenário:** Portão dos Espíritos (`spirit`)<br/>**Estilo:** Caligrafia de Selos Arcanos e Liberação dos Titãs |
 
 #### Biografia e Background
 Haruki Sumi é um acadêmico reservado de óculos redondos e túnicas manchadas de tinta, que dedicou sua juventude a catalogar livros antigos nos arquivos subterrâneos da Biblioteca do Crepúsculo em Seul. Seu maior desejo sempre foi a vida pacífica entre pergaminhos e xícaras de chá.
@@ -516,10 +471,7 @@ Infelizmente, Haruki foi escolhido como o receptáculo vivo para aprisionar a es
 
 | Identidade Visual | Perfil de Combate |
 |---|---|
-| ![Retrato Oboro](../../../assets/chars/sprites/oboro/portrait.png)<br/>*Retrato de Seleção / HUD* | **Série:** Eclipse Escarlate — Chefe Final<br/>**ID:** `oboro` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Fenda do Eclipse Escarlate / Dinastia Lunar Perdida<br/>**Alinhamento:** **Vilão Supremo / Chefe Final**<br/>**Cor Temática:** `#c8102e` (Vermelho Sangue do Eclipse e Vazio)<br/>**Forma Desperta:** Véu Desperto<br/>**Cenário:** Portão dos Espíritos (`spirit`) / Cratera Vulcânica (`volcano`)<br/>**Estilo:** Genjutsu Espaço-Temporal, Chamas Negras e Corvos |
-
-![Sprite Oboro](../../../assets/chars/sprites/oboro/01_idle.png)
-*Postura de Luta em Pixel Art*
+| ![Retrato Oboro](https://raw.githubusercontent.com/juninmd/mugen-assets/b3e8d122f574d322ae9b1f68cfb1ca42febf2437/previews/umf/Oboro_UMF.png)<br/>*Retrato de Seleção / HUD* | **Série:** Eclipse Escarlate — Chefe Final<br/>**ID:** `oboro` \| **Autor:** Ultimate MUGEN<br/>**Origem:** Fenda do Eclipse Escarlate / Dinastia Lunar Perdida<br/>**Alinhamento:** **Vilão Supremo / Chefe Final**<br/>**Cor Temática:** `#c8102e` (Vermelho Sangue do Eclipse e Vazio)<br/>**Forma Desperta:** Véu Desperto<br/>**Cenário:** Portão dos Espíritos (`spirit`) / Cratera Vulcânica (`volcano`)<br/>**Estilo:** Genjutsu Espaço-Temporal, Chamas Negras e Corvos |
 
 #### Biografia e Background
 Mikazuki Oboro é o arquiteto supremo por trás da Grande Convergência e o chefe final inquestionável de Ultimate MUGEN. Trajando um robe negro elegante forrado internamente com seda carmesim, Oboro possui os lendários olhos do **Véu Escarlate** — pupilas místicas capazes de distorcer o fluxo de causa e efeito e reescrever a realidade na mente de seus adversários.

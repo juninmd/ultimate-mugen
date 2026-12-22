@@ -15,9 +15,9 @@ The coverage guard lives in `crates/engine/tests/mugen_coverage_matrix.rs`. It c
 ## Known partial items
 
 - `DestroySelf`: `recursive` also destroys the helpers it spawned, and `removeexplods` removes the explods it owns (semantics follow the Ikemen GO documentation).
-- `Explod`: `shadow = r,g,b` draws the explod's sprite flipped at ground level in that colour (50% alpha); MUGEN's skewed shadow geometry is not reproduced. Screen-space explods draw no shadow.
+- `Explod`: `shadow = -1` takes the shadow of the stage, `0,0,0` (the default) draws none and any other `r,g,b` draws a shadow in that colour. The sprite is drawn flipped at ground level; MUGEN's skewed shadow geometry is not reproduced. Screen-space explods draw no shadow.
 - `Explod`: `ownpal` is stored but no renderer path reads it, so it has no effect.
-- `Projectile`: `projshadow` and `projscreenbound` are not read; the import audit reports them as unknown parameters.
+- `Projectile`: `projshadow` follows the same rule as the `Explod` shadow. `projscreenbound` and `afterimage.*` are not read; the import audit reports them as unknown parameters.
 - `PlaySnd`, `Pause`, `Varset` and `Trans`: parameter-level checks in the probe are inconclusive; these need a manual pass against the MUGEN docs before claiming full parameter coverage.
 - `MakeDust`: `spacing` is honoured (dust appears every `spacing` ticks, default 1).
 

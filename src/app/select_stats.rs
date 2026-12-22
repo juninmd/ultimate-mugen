@@ -103,9 +103,9 @@ impl App {
         self.ui.rect(px + 8.0, y + 1.0, pw - 16.0, 1.0, Color::new(1.0, 1.0, 1.0, 0.12));
         for (k, (label, f, col)) in rows.iter().enumerate() {
             let x = px + k as f32 * third + 6.0;
-            self.ui.text(label, x, y - 2.0, 11.0, WHITE, Align::Left, true);
-            self.ui.rect(x + 34.0, y - 9.0, third - 46.0, 6.0, Color::new(0.0, 0.0, 0.0, 0.6));
-            self.ui.rect(x + 34.0, y - 9.0, (third - 46.0) * f, 6.0, *col);
+            self.ui.text(label, x, y - 1.0, 13.5, WHITE, Align::Left, true);
+            self.ui.rect(x + 40.0, y - 10.0, third - 52.0, 8.0, Color::new(0.0, 0.0, 0.0, 0.6));
+            self.ui.rect(x + 40.0, y - 10.0, (third - 52.0) * f, 8.0, *col);
         }
     }
 }

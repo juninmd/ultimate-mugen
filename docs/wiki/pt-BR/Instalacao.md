@@ -16,6 +16,7 @@ sudo apt-get install -y pkg-config libudev-dev libasound2-dev libx11-dev libxi-d
 
 | Alvo | Comando |
 |---|---|
+| Lutadores originais | `node scripts/fetch-fighters.mjs` (Node 20+; pule para compilar só com M.U.G.E.N, veja [Pacote de conteúdo](Pacote-de-Conteudo.md)) |
 | Desktop | `cargo run --release` |
 | Testes | `cargo test --workspace --release` |
 | Web (PWA) | `rustup target add wasm32-unknown-unknown` e `./scripts/build-web.sh`, depois `python3 -m http.server -d web/dist 8080` |

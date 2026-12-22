@@ -1,4 +1,5 @@
 use super::Match;
+use crate::fighter::Fighter;
 
 const VIEW_MARGIN: f32 = 40.0;
 const FRONT_GAP_SHARE: f32 = 0.34;
@@ -56,11 +57,45 @@ pub fn explod_layers(ontop: f64, layerno: f64, under: bool) -> (bool, bool) {
     (!under && (ontop != 0.0 || layer == 1), under)
 }
 
-pub fn explod_shadow(raw: Option<&str>) -> Option<[f32; 3]> {
-    let mut parts = raw?.split(',').map(|v| v.trim().parse::<i32>().ok());
-    let (r, g, b) = (parts.next()??, parts.next()??, parts.next()??);
-    if parts.next().is_some() || [r, g, b].iter().any(|&c| c < 0) {
-        return None;
+pub const STAGE_SHADOW: [f32; 3] = [-1.0; 3];
+
+pub fn cast_shadow(raw: Option<&str>) -> Option<[f32; 3]> {
+    let mut rgb = [0; 3];
+    for (channel, part) in rgb.iter_mut().zip(raw?.split(',')) {
+        *channel = part.trim().parse::<i32>().ok()?;
     }
-    Some([r, g, b].map(|c| c.min(255) as f32 / 255.0))
+    match rgb {
+        [r, ..] if r < 0 => Some(STAGE_SHADOW),
+        [0, 0, 0] => None,
+        _ => Some(rgb.map(|c| c.clamp(0, 255) as f32 / 255.0)),
+    }
+}
+
+pub struct ExplodAnchor {
+    pub x: f32,
+    pub y: f32,
+    pub facing: f32,
+    pub bind_to: Option<u32>,
+}
+
+impl Match {
+    pub(crate) fn explod_anchor(&self, i: usize, postype: &str, px: f32, py: f32, fac: f32) -> ExplodAnchor {
+        let f = &self.fighters[i];
+        let half = self.view_w / 2.0;
+        let edge = |x: f32, y: f32, facing: f32| ExplodAnchor { x, y, facing, bind_to: None };
+        let on = |t: &Fighter| ExplodAnchor {
+            x: t.pos.x + px * t.facing,
+            y: t.pos.y + py,
+            facing: t.facing * fac,
+            bind_to: Some(t.id),
+        };
+        match postype {
+            "p2" => on(&self.fighters[self.enemy(i, 0).unwrap_or(i)]),
+            "front" => edge((half + px) * f.facing, py, f.facing * fac),
+            "back" => edge((px - half) * f.facing, py, f.facing * fac),
+            "left" => edge(px - half, py - self.stage.zoffset, fac),
+            "right" => edge(px + half, py - self.stage.zoffset, fac),
+            _ => on(f),
+        }
+    }
 }

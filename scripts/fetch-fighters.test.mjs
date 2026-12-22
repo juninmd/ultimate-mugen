@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, test } from 'node:test';
+import { deflateRawSync } from 'node:zlib';
+import { fighterFiles, run, sha256 } from './fetch-fighters.mjs';
+import { zipEntries } from './zip-entries.mjs';
+
+const COMMIT = 'a'.repeat(40);
+const work = mkdtempSync(join(tmpdir(), 'fighters-'));
+after(() => rmSync(work, { recursive: true }));
+
+function zipOf(files) {
+  const locals = [], directory = [];
+  let at = 0;
+  for (const [name, text, method = 8] of files) {
+    const data = Buffer.from(text), path = Buffer.from(name), packed = method ? deflateRawSync(data) : data;
+    const local = Buffer.alloc(30), central = Buffer.alloc(46);
+    local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(path.length, 26);
+    central.writeUInt32LE(0x02014b50, 0); central.writeUInt16LE(method, 10);
+    central.writeUInt32LE(packed.length, 20); central.writeUInt32LE(data.length, 24);
+    central.writeUInt16LE(path.length, 28); central.writeUInt32LE(at, 42);
+    locals.push(local, path, packed); directory.push(central, path);
+    at += 30 + path.length + packed.length;
+  }
+  const end = Buffer.alloc(22), central = Buffer.concat(directory);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(files.length, 10); end.writeUInt32LE(at, 16);
+  return Buffer.concat([...locals, central, end]);
+}
+
+const RYO = [['Ryo_UMF/ryo.json', '{"id":"ryo"}'], ['Ryo_UMF/README.txt', 'credits'], ['Ryo_UMF/sprites/01_idle.png', 'pose', 0]];
+
+function project(name, zip, hash = sha256(zip)) {
+  const root = join(work, name), assets = join(root, 'assets/chars'), source = join(root, 'source');
+  mkdirSync(assets, { recursive: true }); mkdirSync(join(source, 'umf'), { recursive: true });
+  writeFileSync(join(assets, 'README.md'), 'kept');
+  writeFileSync(join(source, 'umf/Ryo_UMF.zip'), zip);
+  writeFileSync(join(root, 'fighters.lock.json'), JSON.stringify({ repository: 'a/b', commit: COMMIT, fighters: [{ id: 'ryo', file: 'umf/Ryo_UMF.zip', sha256: hash }] }));
+  return { root, assets, source };
+}
+
+const quiet = { log() {} };
+
+test('reads stored and deflated entries', () => {
+  assert.deepEqual(zipEntries(zipOf(RYO)).map(([name, data]) => [name, data.toString()]), RYO.map(([name, text]) => [name, text]));
+  assert.throws(() => zipEntries(Buffer.from('not a zip, just some text long enough')), /not a zip/);
+});
+
+test('a zip can only write its own fighter', () => {
+  assert.deepEqual(fighterFiles('ryo', zipOf(RYO)).map(([name]) => name), ['ryo.json', 'sprites/ryo/01_idle.png']);
+  for (const hostile of ['../evil.json', 'Ryo_UMF/sprites/../../x.png', 'Ryo_UMF/kaito.json', 'Ryo_UMF/sprites/run.sh', '/etc/ryo.json/x.png']) {
+    assert.throws(() => fighterFiles('ryo', zipOf([...RYO, [hostile, 'x']])), /unexpected file/, hostile);
+  }
+  assert.throws(() => fighterFiles('ryo', zipOf(RYO.slice(1))), /no ryo\.json/);
+  assert.throws(() => fighterFiles('../ryo', zipOf(RYO)), /invalid fighter id/);
+});
+
+test('a download that does not match the lock leaves the installed fighters alone', async t => {
+  const { root, assets } = project('tampered', zipOf(RYO), 'b'.repeat(64));
+  writeFileSync(join(assets, 'old.json'), 'old');
+  t.mock.method(globalThis, 'fetch', async () => new Response(zipOf(RYO)));
+  await assert.rejects(run([], { root, ...quiet }), /does not match fighters\.lock\.json/);
+  assert.equal(readFileSync(join(assets, 'old.json'), 'utf8'), 'old');
+});
+
+test('fetches the pinned commit once and drops fighters that left the lock', async t => {
+  const { root, assets } = project('pinned', zipOf(RYO));
+  writeFileSync(join(assets, 'gone.json'), 'gone');
+  const fetched = t.mock.method(globalThis, 'fetch', async () => new Response(zipOf(RYO)));
+  await run([], { root, ...quiet });
+  await run([], { root, ...quiet });
+  assert.deepEqual(fetched.mock.calls.map(call => call.arguments[0]), [`https://raw.githubusercontent.com/a/b/${COMMIT}/umf/Ryo_UMF.zip`]);
+  assert.equal(readFileSync(join(assets, 'sprites/ryo/01_idle.png'), 'utf8'), 'pose');
+  assert.deepEqual(JSON.parse(readFileSync(join(assets, 'index.json'), 'utf8')), ['ryo']);
+  assert.ok(!existsSync(join(assets, 'gone.json')) && existsSync(join(assets, 'README.md')));
+});
+
+test('pinning from a local checkout rewrites the hashes', async () => {
+  const { root, source } = project('repin', zipOf(RYO), 'stale');
+  await run(['--from', source, '--pin', 'c'.repeat(40)], { root, ...quiet });
+  const lock = JSON.parse(readFileSync(join(root, 'fighters.lock.json'), 'utf8'));
+  assert.equal(lock.commit, 'c'.repeat(40));
+  assert.equal(lock.fighters[0].sha256, sha256(zipOf(RYO)));
+});
+
+test('cleaning keeps only the readme, and bad arguments change nothing', async () => {
+  const { root, assets, source } = project('clean', zipOf(RYO));
+  await run(['--from', source], { root, ...quiet });
+  for (const bad of [['--pin', 'main'], ['--from'], ['--oops'], ['kaito']]) await assert.rejects(run(bad, { root, ...quiet }), /node scripts\/fetch-fighters/);
+  assert.ok(existsSync(join(assets, 'ryo.json')));
+  await run(['--clean'], { root, ...quiet });
+  assert.ok(!existsSync(join(assets, 'ryo.json')) && existsSync(join(assets, 'README.md')));
+});

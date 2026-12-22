@@ -1,7 +1,7 @@
 //! List tabs of the player card: fighters, match history, rivals and achievements.
 use super::*;
 use crate::i18n::tr3;
-use crate::player_card::{achievements, matches_word};
+use crate::player_card::achievements;
 
 const LIST_TOP: f32 = 212.0;
 
@@ -26,18 +26,7 @@ impl App {
         for (n, (id, count)) in list.iter().enumerate() {
             let (x, y) = (40.0 + (n % 4) as f32 * 306.0, LIST_TOP + (n / 4) as f32 * 124.0);
             let color = self.fighter_index(id).map(|i| rgb(self.reg.chars[i].color)).unwrap_or(hex("#5a648c"));
-            self.ui.adapted_glass(x, y, 280.0, 110.0, color, 1.0);
-            self.ui.text(&self.fighter_name(id), x + 18.0, y + 48.0, 24.0, WHITE, Align::Left, true);
-            self.ui.text(
-                &format!("{count} {}", matches_word(*count)),
-                x + 18.0,
-                y + 82.0,
-                18.0,
-                hex("#e6e0f5"),
-                Align::Left,
-                false,
-            );
-            self.ui.text(&format!("#{}", n + 1), x + 262.0, y + 30.0, 18.0, hex("#ffcc33"), Align::Right, true);
+            self.fighter_card((x, y, 290.0, 112.0), n + 1, &self.fighter_name(id), *count, color, self.fighter_index(id));
         }
     }
 
@@ -92,7 +81,10 @@ impl App {
         for (i, (id, [won, lost])) in rivals.iter().enumerate() {
             let y = LIST_TOP + 30.0 + i as f32 * 52.0;
             self.ui.adapted_row(40.0, y, 1200.0, 44.0, true);
-            self.ui.text(&self.fighter_name(id), 62.0, y + 29.0, 22.0, WHITE, Align::Left, true);
+            if let Some(index) = self.fighter_index(id) {
+                self.face_tile(index, 58.0, y + 4.0, 36.0, 1.0);
+            }
+            self.ui.text(&self.fighter_name(id), 108.0, y + 29.0, 22.0, WHITE, Align::Left, true);
             let record = format!(
                 "{} {won}  ·  {} {lost}",
                 tr3("Vitórias", "Wins", "Victorias"),
@@ -109,7 +101,9 @@ impl App {
             self.ui.adapted_row(40.0, y, 1200.0, 84.0, true);
             self.ui.text(a.title, 66.0, y + 36.0, 26.0, hex("#ffcc33"), Align::Left, true);
             self.ui.text(a.goal, 66.0, y + 66.0, 18.0, hex("#a49cc0"), Align::Left, false);
-            self.ui.adapted_level(640.0, y + 32.0, 3, a.level());
+            self.ui.adapted_level(700.0, y + 32.0, 3, a.level());
+            let share = a.next_tier().map_or(1.0, |tier| a.value as f32 / tier.max(1) as f32);
+            self.ui.adapted_meter(790.0, y + 35.0, 270.0, share);
             let progress = match a.next_tier() {
                 Some(t) => format!("{} / {}", a.value, t),
                 None => format!("{} · MAX", a.value),

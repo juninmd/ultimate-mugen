@@ -82,6 +82,7 @@ impl Ui {
     pub fn adapted_row(&self, x: f32, y: f32, w: f32, h: f32, interactive: bool) {
         let a = if interactive { 1.0 } else { 0.45 };
         let body = self.pts(poly::chamfer(x, y, w, h, h * 0.3));
+        poly::solid(&body, Color::new(0.04, 0.02, 0.11, 0.6 * a));
         poly::grad_v(
             &body,
             Color::new(1.0, 1.0, 1.0, 0.08 * a),
@@ -109,8 +110,10 @@ impl Ui {
         let shape = self.pts(poly::chamfer(x, y, w, h, h * 0.35));
         match tint {
             Some(c) => poly::grad_v(&shape, c, poly::shade(c, 0.6)),
-            None => poly::grad_v(&shape, alpha(WHITE, 0.14), alpha(WHITE, 0.05)),
+            None => poly::grad_v(&shape, Color::new(0.24, 0.20, 0.38, 0.92), Color::new(0.10, 0.08, 0.20, 0.92)),
         }
+        let gloss = self.pts(poly::chamfer(x + 2.0, y + 1.0, (w - 4.0).max(0.0), h * 0.42, h * 0.2));
+        poly::grad_v(&gloss, alpha(WHITE, 0.18), alpha(WHITE, 0.02));
         poly::outline(&shape, 0.8 * self.s, alpha(WHITE, 0.25));
     }
 

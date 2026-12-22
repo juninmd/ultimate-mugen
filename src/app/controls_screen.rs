@@ -53,6 +53,7 @@ impl App {
         };
         let xs = [60.0, 260.0, 470.0, 700.0, 960.0];
         let (top, rh) = (140.0, 52.0);
+        self.ui.adapted_glass(36.0, top - 36.0, 1208.0, 484.0, crate::tweaks::accent(0.8), 1.0);
         for (j, g) in cols.iter().enumerate() {
             let on = matches!((self.c.glyphs, g), (a, b) if a == *b);
             self.ui.text(
@@ -69,11 +70,12 @@ impl App {
         for (i, (act, bits, sep)) in rows.iter().enumerate() {
             let y = top + 18.0 + i as f32 * rh;
             self.ui.adapted_row(50.0, y, 1180.0, rh - 8.0, i % 2 == 0);
+            let size = self.fit_size(act, 24.0, 15.0, xs[1] - xs[0] - 14.0);
             self.ui.text(
                 act,
                 xs[0],
-                y + 36.0,
-                26.0,
+                y + 32.0,
+                size,
                 hex("#ffcc33"),
                 Align::Left,
                 true,
@@ -137,12 +139,14 @@ impl App {
                     .join(", ")
             )
         };
+        let dot = if pads.is_empty() { hex("#6a6488") } else { hex("#7dffb0") };
+        draw_circle(self.ui.x(68.0), self.ui.y(633.0), 6.0 * self.ui.s, dot);
         self.ui.text(
             &status,
-            60.0,
-            585.0,
+            84.0,
+            640.0,
             20.0,
-            hex("#a49cc0"),
+            hex("#d8d0f0"),
             Align::Left,
             false,
         );
@@ -152,9 +156,9 @@ impl App {
             }
         }
         if !touch {
-            let hot = self.hover_rect(300.0, 610.0, 360.0, 60.0);
-            self.ui.adapted_button(300.0, 610.0, 360.0, 60.0, crate::i18n::t("controls.customize"), hot);
-            if is_key_pressed(KeyCode::Tab) || self.clicked_rect(300.0, 610.0, 360.0, 60.0) {
+            let hot = self.hover_rect(870.0, 604.0, 360.0, 54.0);
+            self.slanted_button((870.0, 604.0, 360.0, 54.0), crate::i18n::t("controls.customize"), hex("#ffcc33"), if hot { 1.0 } else { 0.4 });
+            if is_key_pressed(KeyCode::Tab) || self.clicked_rect(870.0, 604.0, 360.0, 54.0) {
                 self.key_edit = Some(keyedit::KeyEdit {
                     slot: 0,
                     cur: 0,

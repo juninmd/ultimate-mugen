@@ -41,7 +41,7 @@ mod scan_report;
 mod cli_help;
 #[cfg(test)]
 mod vfx_camera_tests;
-mod toolkit; use toolkit::{glow, holo, menu_art, poly, spring, title_crt, ui, ui_adapted, ui_adapted_panels, ui_back, ui_progress, ui_tokens};
+mod toolkit; use toolkit::{glow, hud_card, holo, menu_art, poly, spring, title_crt, ui, ui_adapted, ui_adapted_panels, ui_back, ui_progress, ui_tokens};
 mod input; use input::{controls, gamepad, import_button, keybinds};
 mod sound; use sound::{audio, sound_mix};
 mod data; use data::{char_tuning, player_card, profile, profile_tags, registry, replay_link, replays, settings, settings_labels, storage, tweaks};

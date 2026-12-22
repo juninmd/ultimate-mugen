@@ -70,7 +70,7 @@ mod story_studio_screen;
 mod epilogue_studio_screen;
 pub(crate) use story_studio_screen::StudioState;
 pub(crate) use epilogue_studio_screen::EpiState;
-mod player_card_card; pub(crate) mod player_card_edit; mod player_card_lists; mod player_card_screen;
+mod player_card_card; pub(crate) mod player_card_edit; mod player_card_fighter; mod player_card_lists; mod player_card_screen;
 mod title_screen; mod title_epic;
 #[cfg(target_arch = "wasm32")]
 mod web_import;

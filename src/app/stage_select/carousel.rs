@@ -175,7 +175,9 @@ impl App {
             let focus = k == pos;
             let scale = if focus { FOCUS_SCALE } else { 1.0 };
             let (w, h) = (CARD_W * scale, CARD_H * scale);
-            let cx = VW * 0.5 + k as f32 * step - center;
+            let offset = k as f32 * step - center;
+            let clear = CARD_W * (FOCUS_SCALE - 1.0) * 0.5 * (offset / step).clamp(-1.0, 1.0);
+            let cx = VW * 0.5 + offset + clear;
             let (x, y) = (
                 cx - w * 0.5,
                 CARD_Y + CARD_H - h - if focus { FOCUS_LIFT } else { 0.0 },

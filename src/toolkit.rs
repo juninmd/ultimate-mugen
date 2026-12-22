@@ -1,5 +1,6 @@
 pub mod glow;
 pub mod holo;
+pub mod hud_card;
 pub mod menu_art;
 pub mod poly;
 pub mod spring;

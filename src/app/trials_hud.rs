@@ -41,20 +41,20 @@ impl App {
         }
         let (w, h) = (330.0, 54.0);
         let (x, y) = ((VW - w) / 2.0, if self.c.touch.enabled { 232.0 } else { 186.0 });
-        self.ui.rect(x, y, w, h, PANEL);
+        self.ui.hud_card((x, y, w, h), hex("#ffcc33"), 1.0);
         let title = format!("{} {}/{}", tr3("DESAFIO", "TRIAL", "DESAFÍO"), (t.cleared + 1).min(trials::LADDER.len()), trials::LADDER.len());
         let Some(goal) = t.goal() else {
-            self.ui.text(tr3("TODOS OS DESAFIOS CONCLUÍDOS", "ALL TRIALS CLEARED", "TODOS LOS DESAFÍOS COMPLETADOS"), x + 12.0, y + 33.0, 16.0, hex("#7dffb0"), Align::Left, true);
+            self.ui.text(tr3("TODOS OS DESAFIOS CONCLUÍDOS", "ALL TRIALS CLEARED", "TODOS LOS DESAFÍOS COMPLETADOS"), x + 16.0, y + 33.0, 16.0, hex("#7dffb0"), Align::Left, true);
             return;
         };
-        self.ui.text(&title, x + 12.0, y + 20.0, 13.0, hex("#9aa4d0"), Align::Left, false);
-        self.ui.text(&goal_text(goal), x + 12.0, y + 42.0, 19.0, hex("#ffcc33"), Align::Left, true);
+        self.ui.text(&title, x + 16.0, y + 20.0, 14.0, hex("#c3caf0"), Align::Left, false);
+        self.ui.text(&goal_text(goal), x + 16.0, y + 42.0, 19.0, hex("#ffcc33"), Align::Left, true);
         let fill = match goal {
             Goal::Hits(n) | Goal::SuperHits(n) | Goal::CleanHits(n) => t.live_hits() as f32 / n as f32,
             Goal::Damage(share) => t.live_share() / share,
         };
-        self.ui.rect(x + 12.0, y + h - 7.0, w - 24.0, 3.0, Color::new(1.0, 1.0, 1.0, 0.15));
-        self.ui.rect(x + 12.0, y + h - 7.0, (w - 24.0) * fill.clamp(0.0, 1.0), 3.0, hex("#ffcc33"));
+        self.ui.rect(x + 16.0, y + h - 8.0, w - 28.0, 3.0, Color::new(1.0, 1.0, 1.0, 0.15));
+        self.ui.rect(x + 16.0, y + h - 8.0, (w - 28.0) * fill.clamp(0.0, 1.0), 3.0, hex("#ffcc33"));
         if t.flash > 0.0 {
             let a = t.flash.min(1.0);
             self.ui.text(tr3("DESAFIO CUMPRIDO!", "TRIAL CLEAR!", "¡DESAFÍO COMPLETADO!"), VW / 2.0, y + 96.0, 34.0, Color::new(0.5, 1.0, 0.7, a), Align::Center, true);

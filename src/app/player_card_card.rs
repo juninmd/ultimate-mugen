@@ -2,7 +2,7 @@
 use super::player_card_screen::{EDIT_H, EDIT_W, EDIT_X, EDIT_Y};
 use super::*;
 use crate::i18n::tr3;
-use crate::player_card::{achievements, matches_word, rank, rank_name, seeking_label};
+use crate::player_card::{achievements, rank, rank_name, seeking_label};
 
 const LEFT_X: f32 = 40.0;
 const TOP: f32 = 196.0;
@@ -42,13 +42,13 @@ impl App {
             (tr3("Maior sequência", "Best streak", "Mejor racha"), self.player.best_streak.to_string()),
             (tr3("Lutadores usados", "Fighters used", "Luchadores"), self.player.roster.len().to_string()),
         ];
-        let top: Vec<(String, u32, Color)> = self
+        let top: Vec<(String, u32, Color, Option<usize>)> = self
             .player
             .top_roster(3)
             .into_iter()
             .map(|(id, count)| {
                 let c = self.fighter_index(id).map(|i| rgb(self.reg.chars[i].color)).unwrap_or(hex("#5a648c"));
-                (self.fighter_name(id), count, c)
+                (self.fighter_name(id), count, c, self.fighter_index(id))
             })
             .collect();
         let sets: Vec<(bool, String, String)> = self
@@ -109,19 +109,9 @@ impl App {
 
         for i in 0..3 {
             let x = RIGHT_X + i as f32 * (CARD_W + 20.0);
-            let (fname, count, c) = top.get(i).cloned().unwrap_or((String::new(), 0, hex("#2a2140")));
-            self.ui.adapted_glass(x, TOP, CARD_W, CARD_H, c, 1.0);
+            let (fname, count, c, index) = top.get(i).cloned().unwrap_or((String::new(), 0, hex("#5a648c"), None));
             let label = if fname.is_empty() { tr3("Sem dados", "No data", "Sin datos").to_string() } else { fname };
-            self.ui.text(&label, x + 16.0, TOP + 44.0, 22.0, WHITE, Align::Left, true);
-            self.ui.text(
-                &format!("{count} {}", matches_word(count)),
-                x + 16.0,
-                TOP + 78.0,
-                17.0,
-                hex("#e6e0f5"),
-                Align::Left,
-                false,
-            );
+            self.fighter_card((x, TOP, CARD_W, CARD_H), i + 1, &label, count, c, index);
         }
 
         self.ui.text(tr3("Sets recentes", "Recent sets", "Sets recientes"), RIGHT_X, 386.0, 22.0, hex("#ffcc33"), Align::Left, true);

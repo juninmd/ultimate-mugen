@@ -46,13 +46,14 @@ impl App {
     }
 
     pub(super) fn fighter_index(&self, id: &str) -> Option<usize> {
-        self.reg.chars.iter().position(|c| c.id.eq_ignore_ascii_case(id))
+        let bare = |id: &str| id.strip_prefix("umf:").unwrap_or(id).to_ascii_lowercase();
+        self.reg.chars.iter().position(|c| c.id.eq_ignore_ascii_case(id)).or_else(|| self.reg.chars.iter().position(|c| bare(&c.id) == bare(id)))
     }
 
     pub(super) fn fighter_name(&self, id: &str) -> String {
         self.fighter_index(id)
             .map(|i| self.reg.chars[i].name.clone())
-            .unwrap_or_else(|| id.to_string())
+            .unwrap_or_else(|| id.rsplit([':', '/']).next().unwrap_or(id).to_uppercase())
     }
 
     pub(super) fn main_fighter(&self) -> Option<usize> {

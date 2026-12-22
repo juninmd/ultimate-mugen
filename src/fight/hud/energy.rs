@@ -1,3 +1,4 @@
+use super::slant::{self, Plate};
 use crate::gfx::*;
 use crate::poly;
 
@@ -63,18 +64,9 @@ impl EnergyFx {
         let flash = self.flash[side];
         let pulse = 0.5 + 0.5 * (gt * 7.0).sin();
         let dir = if side == 0 { 1.0 } else { -1.0 };
-        let sp = |v: Vec<Vec2>| -> Vec<Vec2> { v.into_iter().map(|q| p(q.x, q.y)).collect() };
+        let cell = |x: f32, w: f32| slant::quad(p, side, x, c.y, w, h);
         let seg = ((c.w - GAP * (SEGMENTS as f32 - 1.0)) / SEGMENTS as f32).max(4.0);
-        let cut = h * 0.5;
-        poly::solid(
-            &sp(poly::chamfer(c.x - 0.7, c.y - 0.7, c.w + 1.4, h + 1.4, cut + 0.35)),
-            Color::new(1.0, 1.0, 1.0, 0.2),
-        );
-        poly::grad_v(
-            &sp(poly::chamfer(c.x, c.y, c.w, h, cut)),
-            Color::new(0.0, 0.0, 0.03, 0.86),
-            Color::new(0.04, 0.05, 0.11, 0.6),
-        );
+        slant::plate(p, s, side, &Plate { x: c.x, y: c.y, w: c.w, h, rim: 0.7, accent: WHITE });
         for i in 0..SEGMENTS {
             let sx = if side == 0 {
                 c.x + i as f32 * (seg + GAP)
@@ -89,29 +81,23 @@ impl EnergyFx {
             };
             let full = fr >= 0.999;
             poly::grad_v(
-                &sp(poly::chamfer(sx, c.y, seg, h, cut)),
+                &cell(sx, seg),
                 Color::new(0.02, 0.03, 0.08, 0.9),
                 Color::new(0.04, 0.05, 0.1, 0.82),
             );
             if full {
                 poly::solid(
-                    &sp(poly::chamfer(sx - 0.9, c.y - 0.9, seg + 1.8, h + 1.8, cut + 0.45)),
+                    &slant::grown(p, side, sx, c.y, seg, h, 0.9),
                     poly::with_a(col, 0.1 + 0.08 * pulse + 0.3 * flash),
                 );
             }
             if fr > 0.01 {
                 let fw = (seg * fr).max(0.5);
                 let fx = if side == 0 { sx } else { sx + seg - fw };
-                let body = sp(poly::chamfer(fx, c.y, fw, h, cut * (fw / seg).min(1.0)));
+                let body = cell(fx, fw);
                 poly::grad_v(&body, poly::shade(col, 1.6), poly::shade(col, 0.5));
                 poly::grad_v(
-                    &sp(poly::chamfer(
-                        fx + 0.5,
-                        c.y + 0.35,
-                        (fw - 1.0).max(0.0),
-                        h * 0.38,
-                        0.7,
-                    )),
+                    &slant::quad(p, side, fx + slant::lean(side) * h * 0.6, c.y + 0.3, fw, h * 0.36),
                     Color::new(1.0, 1.0, 1.0, 0.55),
                     Color::new(1.0, 1.0, 1.0, 0.0),
                 );
@@ -121,24 +107,16 @@ impl EnergyFx {
                 let (lo, hi) = (fx, fx + fw);
                 for k in 0..n {
                     let x0 = fx - STRIPE_PITCH + k as f32 * STRIPE_PITCH + dir * base;
-                    let q = [
-                        (x0, c.y + h),
-                        (x0 + 1.8, c.y + h),
-                        (x0 + 3.6, c.y),
-                        (x0 + 1.8, c.y),
-                    ];
-                    let pts: Vec<Vec2> = q.iter().map(|&(x, y)| p(x.clamp(lo, hi), y)).collect();
-                    let w = pts.iter().map(|v| v.x).fold(f32::MIN, f32::max)
-                        - pts.iter().map(|v| v.x).fold(f32::MAX, f32::min);
-                    if w > 0.3 * s {
-                        poly::solid(&pts, Color::new(1.0, 1.0, 1.0, 0.12 + 0.1 * charging));
+                    let (from, to) = (x0.max(lo), (x0 + 1.8).min(hi));
+                    if to - from > 0.3 {
+                        poly::solid(&cell(from, to - from), Color::new(1.0, 1.0, 1.0, 0.12 + 0.1 * charging));
                     }
                 }
                 if !full {
                     let ex = if side == 0 { fx + fw } else { fx };
                     let a = (0.5 + 0.4 * pulse + 0.4 * charging).min(1.0);
                     poly::solid(
-                        &sp(poly::chamfer(ex - 0.5, c.y - 0.5, 1.0, h + 1.0, 0.3)),
+                        &slant::quad(p, side, ex - 0.5, c.y - 0.4, 1.0, h + 0.8),
                         Color::new(1.0, 1.0, 1.0, a),
                     );
                     if charging > 0.25 {
@@ -159,19 +137,12 @@ impl EnergyFx {
                     );
                 }
             }
-            for t in 1..4 {
-                let tx = sx + seg * t as f32 / 4.0;
-                let a = p(tx, c.y + 0.25);
-                let b = p(tx, c.y + h - 0.25);
-                draw_line(a.x, a.y, b.x, b.y, 0.45 * s, Color::new(0.0, 0.0, 0.05, 0.45));
-            }
             if flash > 0.0 && lvl as usize == i + 1 {
                 poly::solid(
-                    &sp(poly::chamfer(sx, c.y, seg, h, cut)),
+                    &cell(sx, seg),
                     Color::new(1.0, 1.0, 1.0, 0.7 * flash),
                 );
             }
         }
-        super::energy_art::draw_frame(p, s, c.x, c.y, c.w, h, side == 1);
     }
 }

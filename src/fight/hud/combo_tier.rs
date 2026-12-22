@@ -1,4 +1,6 @@
-use crate::gfx::Color;
+use super::slant;
+use crate::gfx::{Color, Vec2};
+use crate::poly;
 use crate::ui::Align;
 
 pub struct ComboRating {
@@ -32,9 +34,17 @@ pub fn rating(hits: i32, a: f32) -> Option<ComboRating> {
     }
 }
 
+fn plate<P: Fn(f32, f32) -> Vec2>(p: &P, x: f32, baseline: f32, side: usize, accent: Color) {
+    let (width, height) = (62.0, 9.4);
+    let left = if side == 0 { x - 7.0 } else { x + 7.0 - width };
+    let shape = slant::quad(p, side, left, baseline - 7.2, width, height);
+    let (lit, clear) = (poly::with_a(poly::shade(accent, 0.45), 0.85 * accent.a), Color::new(0.03, 0.02, 0.09, 0.0));
+    if side == 0 { poly::grad_h(&shape, lit, clear) } else { poly::grad_h(&shape, clear, lit) }
+}
+
 pub fn draw_badges<P, F>(
     p: &P,
-    s: f32,
+    side: usize,
     outlined: &F,
     x: f32,
     cy0: f32,
@@ -43,11 +53,11 @@ pub fn draw_badges<P, F>(
     a: f32,
     al: Align,
 ) where
-    P: Fn(f32, f32) -> crate::gfx::Vec2,
+    P: Fn(f32, f32) -> Vec2,
     F: Fn(&str, f32, f32, f32, Color, Align),
 {
     if countered {
-        super::badge_art::draw_combo_plate(p, s, x, cy0 + 119.0, al, a);
+        plate(p, x, cy0 + 119.0, side, Color::new(1.0, 0.35, 0.2, a));
         outlined(
             "COUNTER!",
             x,
@@ -59,7 +69,7 @@ pub fn draw_badges<P, F>(
     }
     if let Some(tier) = rating(hits, a) {
         let y = if countered { cy0 + 129.0 } else { cy0 + 119.0 };
-        super::badge_art::draw_combo_plate(p, s, x, y, al, a);
+        plate(p, x, y, side, tier.color);
         outlined(tier.title, x, y, 6.5, tier.color, al);
     }
 }

@@ -8,7 +8,7 @@ use ume_engine::fighter::Fighter;
 use ume_engine::flags::{asf, gsf};
 use ume_engine::matchs::{Match, BASE_H, BASE_W};
 
-mod elements; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod art; mod badge_art; mod combo_tier; mod danger; mod team_info; pub(crate) use team_info::crowds_center; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod boss_bar; mod portrait_thumb; mod taunts; mod timer_ring; mod training_panel; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use palette::side_tint; use palette::{poly_pt, side_color};
+mod alert_plate; mod elements; mod face; mod form_label; mod round_pips; mod side_panel; mod slant; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod combo_tier; mod danger; mod team_info; pub(crate) use team_info::crowds_center; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod boss_bar; mod portrait_thumb; mod taunts; mod timer_ring; mod training_panel; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use palette::side_tint; use palette::{poly_pt, side_color};
 
 pub struct Hud {
     pub replay: bool,
@@ -154,283 +154,11 @@ impl Hud {
         let show_timer = !hide_bars && m.global_asserts & gsf::NOTIMEDISPLAY == 0;
         let hide_combo = roots.iter().any(|f| f.has_assert(asf::NOCOMBODISPLAY));
         if roots.len() >= 2 && !hide_bars {
-            let panel_w = w / 2.0 - 26.0;
-            for side in 0..(if m.lanes.active { 1 } else { 2 }) {
-                let f = roots[side];
-                let show_life = !f.has_assert(asf::NOLIFEBARDISPLAY);
-                let show_power = !f.has_assert(asf::NOPOWERBARDISPLAY);
-                let show_face = !f.has_assert(asf::NOFACEDISPLAY);
-                let show_name = !f.has_assert(asf::NONAMEDISPLAY);
-                let show_wins = !f.has_assert(asf::NOWINICONDISPLAY);
-                let px0 = if side == 0 { 4.0 } else { w / 2.0 + 22.0 };
-                let (py0, ph) = (4.0 + crate::tweaks::current().bar_offset_y, 23.0);
-                let tint = side_tint(side);
-                let (dk, cl) = (
-                    Color::new(0.02, 0.04, 0.12, 0.5),
-                    Color::new(0.02, 0.04, 0.12, 0.0),
-                );
-                let hl = |y: f32| {
-                    let (a, b) = (p(px0 + 6.0, y), p(px0 + panel_w - 6.0, y));
-                    draw_line(
-                        a.x,
-                        a.y,
-                        b.x,
-                        b.y,
-                        0.5 * s,
-                        Color::new(tint[0], tint[1], tint[2], 0.55),
-                    );
-                };
-                hl(py0 + ph - 0.5);
-                let (mut bx, mut bw, by, bh) = if side == 0 {
-                    (px0 + 27.0, panel_w - 35.0, py0 + 4.0, 5.5)
-                } else {
-                    (px0 + 8.0, panel_w - 35.0, py0 + 4.0, 5.5)
-                };
-                if let Some(Some((x, ww))) = self.bars.as_ref().map(|b| b[side].as_ref().copied()) {
-                    bx = x.clamp(0.0, w - 20.0);
-                    bw = ww.clamp(20.0, (w - bx - 4.0).max(20.0));
-                }
-                let backdrop_top = 0.0;
-                let backdrop_bottom = py0 + ph;
-                let fade = 22.0;
-                let (solid_x0, solid_x1, fade_x0, fade_x1) = if side == 0 {
-                    (px0 - 4.0, bx + bw + 2.0, bx + bw + 2.0, bx + bw + 2.0 + fade)
-                } else {
-                    (bx - 2.0, w, bx - 2.0 - fade, bx - 2.0)
-                };
-                let quad = |x0: f32, x1: f32| {
-                    [
-                        p(x0, backdrop_top),
-                        p(x1, backdrop_top),
-                        p(x1, backdrop_bottom),
-                        p(x0, backdrop_bottom),
-                    ]
-                };
-                poly::solid(&quad(solid_x0, solid_x1), dk);
-                if side == 0 {
-                    poly::grad_h(&quad(fade_x0, fade_x1), dk, cl);
-                } else {
-                    poly::grad_h(&quad(fade_x0, fade_x1), cl, dk);
-                }
-                let stack = boss_bar::stack(m, f); let ratio = boss_bar::shown_ratio(f, stack.as_ref());
-                self.life.track(side, (f.life / f.life_max).max(0.0), gt, f.move_type == 'H' && f.hit_shake > 0);
-                let low = ratio < 0.25 && stack.is_none_or(|l| l.count <= 1);
-                let sp = |pts: Vec<Vec2>| -> Vec<Vec2> {
-                    pts.into_iter().map(|q| p(q.x, q.y)).collect()
-                };
-                let capsule =
-                    |x: f32, y: f32, ww: f32, hh: f32| sp(poly::chamfer(x, y, ww, hh, hh * 0.42));
-                if show_life {
-                    if low && ratio > 0.0 {
-                        danger::draw_badge(&p, &text, s, gt, bx, by, bw, side, ratio);
-                        let pul = 0.10 + 0.12 * (gt * 11.0).sin().abs();
-                        poly::solid(
-                            &capsule(bx - 2.0, by - 2.0, bw + 4.0, bh + 4.0),
-                            Color::new(1.0, 0.1, 0.1, pul),
-                        );
-                    }
-                    self.life.draw(&p, s, gt, life_bar::Bar { side, x: bx, y: by, w: bw, h: bh, ratio, low, stack }); boss_bar::draw_count(&outlined, stack.as_ref(), bx + 2.5, by + bh - 0.1);
-                    let acx = if side == 0 {
-                        px0 + 12.0
-                    } else {
-                        px0 + panel_w - 12.0
-                    };
-                    let ac = p(acx, py0 + 11.5);
-                    if show_face {
-                        portrait(g, f, ac, 13.0 * s, side);
-                    }
-                    if let Some((tag, tc)) = side_tag(f.id, side, human, cpu) {
-                        let (tw, th) = (13.0, 5.0);
-                        let tc_pos = p(acx - tw / 2.0, py0 + ph - 3.0);
-                        poly::grad_v(
-                            &[
-                                tc_pos,
-                                tc_pos + vec2(tw * s, 0.0),
-                                tc_pos + vec2(tw * s, th * s),
-                                tc_pos + vec2(0.0, th * s),
-                            ],
-                            Color::new(0.04, 0.05, 0.1, 0.9),
-                            Color::new(0.1, 0.12, 0.2, 0.9),
-                        );
-                        text(
-                            tag,
-                            acx,
-                            py0 + ph + 1.4,
-                            4.2,
-                            if tc { hex("#ffcc33") } else { hex("#c9cde6") },
-                            Align::Center,
-                            true,
-                        );
-                    }
-                }
-                if show_name { elements::draw(f.def.element, p(if side == 0 { px0 - 2.0 } else { px0 + panel_w - 6.0 }, py0 - 2.0), s, ui);
-                    let nx = if side == 0 { bx } else { bx + bw };
-                    let al = if side == 0 { Align::Left } else { Align::Right };
-                    let cc = Color::from_rgba(f.def.color[0], f.def.color[1], f.def.color[2], 255);
-                    let name = f.def.display_name.to_uppercase();
-                    let nsz = 6.4;
-                    let name_dy = if f.ikemen.guard_max > 0.0 { 3.0 } else { 0.0 };
-                    text(
-                        &name,
-                        nx + 0.5,
-                        by + bh + 6.6 + name_dy,
-                        nsz,
-                        Color::new(0.0, 0.0, 0.05, 0.7),
-                        al,
-                        true,
-                    );
-                    text(&name, nx, by + bh + 6.1 + name_dy, nsz, WHITE, al, true);
-                    let name_w =
-                        measure_text(&name, Some(&ui.display), ((nsz * s).max(9.0)) as u16, 1.0)
-                            .width
-                            / s;
-                    let uly = p(0.0, by + bh + 8.0 + name_dy).y;
-                    let (ux0, ux1) = if side == 0 {
-                        (p(nx, 0.0).x, p(nx + name_w, 0.0).x)
-                    } else {
-                        (p(nx - name_w, 0.0).x, p(nx, 0.0).x)
-                    };
-                    poly::grad_h(
-                        &[
-                            vec2(ux0, uly),
-                            vec2(ux1, uly),
-                            vec2(ux1, uly + 0.8 * s),
-                            vec2(ux0, uly + 0.8 * s),
-                        ],
-                        if side == 0 {
-                            poly::with_a(cc, 0.95)
-                        } else {
-                            poly::with_a(cc, 0.0)
-                        },
-                        if side == 0 {
-                            poly::with_a(cc, 0.0)
-                        } else {
-                            poly::with_a(cc, 0.95)
-                        },
-                    );
-                    if f.form > 0 && f.alive {
-                        let fc = crate::vfx::Vfx::form_color(f);
-                        let fcol = Color::new(fc[0], fc[1], fc[2], 1.0);
-                        let pulse = 0.75 + 0.25 * (gt * 6.0).sin();
-                        let fnm = f.active_form_name();
-                        let mut label = if fnm.is_empty() {
-                            crate::i18n::tr3("DESPERTO", "AWAKENED", "DESPIERTO").to_string()
-                        } else {
-                            crate::i18n::fighter_lines::shown(fnm).to_uppercase()
-                        };
-                        if let Some(risk) = form_status::risk(f) {
-                            label.push_str(" · ");
-                            label.push_str(&risk);
-                        }
-                        let tw = measure_text(
-                            &label,
-                            Some(&ui.display),
-                            ((4.4 * s).max(9.0)) as u16,
-                            1.0,
-                        )
-                        .width
-                            / s
-                            + 9.0;
-                        let tx = if side == 0 {
-                            nx + name_w.max(48.0) + 6.0
-                        } else {
-                            nx - name_w.max(48.0) - 6.0 - tw
-                        };
-                        let ty = by + bh + 10.6 + name_dy;
-                        poly::grad_h(
-                            &sp(poly::chamfer(tx, ty, tw, 5.2, 2.2)),
-                            poly::with_a(poly::shade(fcol, 0.5), 0.9 * pulse),
-                            poly::with_a(fcol, 0.9 * pulse),
-                        );
-                        poly::solid(
-                            &poly::regular(
-                                p(tx + 3.4, ty + 2.6),
-                                1.3 * s,
-                                4,
-                                std::f32::consts::FRAC_PI_2,
-                            ),
-                            Color::new(1.0, 1.0, 1.0, pulse),
-                        );
-                        text(&label, tx + 6.2, ty + 4.2, 4.0, WHITE, Align::Left, true);
-                    }
-                }
-                if show_life { opacity::scope(opacity::PASSIVE, || passive_meter::draw(&p, s, gt, f, &passive_meter::Bar { x: bx, y: by + bh + 9.6 + if f.ikemen.guard_max > 0.0 { 3.0 } else { 0.0 }, w: bw, side })); opacity::scope(opacity::GUARD, || guard::draw(&p, &text, s, gt, f, bx, by, bw, bh, side)); opacity::scope(opacity::GUARD, || rush_marker::draw(&p, &text, s, gt, m.fighters.iter().position(|x| x.id == f.id).and_then(|i| m.rush_window(i)), (bx, by, bw, bh), side)); }
-                if show_wins {
-                    for i in 0..m.rounds_to_win {
-                        let won = m.wins[side] > i;
-                        let cx = if side == 0 {
-                            bx + 3.0 + i as f32 * 7.0
-                        } else {
-                            bx + bw - 3.0 - i as f32 * 7.0
-                        };
-                        let c = p(cx, by - 2.0);
-                        if !art::draw_round_orb(c, s, won) {
-                            let dia = poly::regular(c, 1.7 * s, 4, std::f32::consts::FRAC_PI_2);
-                            poly::solid(&dia, if won { hex("#e8a010") } else { Color::new(0.02, 0.02, 0.06, 0.55) });
-                        }
-                    }
-                }
-                if show_power {
-                    let (ph2, py) = (3.2, by + bh + 1.1);
-                    let nforms = f.form_count();
-                    let ready = f.next_form_cost().is_some_and(|c| f.power >= c);
-                    let mine = human.contains(&f.id);
-                    let colors = [
-                        hex("#2fa8ff"),
-                        hex("#33e07a"),
-                        hex("#ffcc33"),
-                        hex("#ff4fd8"),
-                    ];
-                    let potential = f.potential.level != ume_engine::potential::PotentialLevel::Idle;
-                    let (lbl, col) = if potential {
-                        let secs = (f.potential.time.max(0) + 59) / 60;
-                        let name = if f.potential.level == ume_engine::potential::PotentialLevel::Fury { crate::i18n::tr3("MODO FÚRIA", "FURY MODE", "MODO FURIA") } else { crate::i18n::tr3("POTENCIAL", "POTENTIAL", "POTENCIAL") };
-                        (format!("{} · {}s", name, secs), Color::new(0.65, 1.0, 0.85, 0.9))
-                    } else if nforms > 0 {
-                        let col = if ready && mine && f.alive {
-                            Color::new(1.0, 0.85, 0.3, 0.65 + 0.35 * (gt * 5.0).sin().abs())
-                        } else if f.next_form_cost().is_none() {
-                            Color::new(1.0, 0.9, 0.55, 0.85)
-                        } else {
-                            Color::new(1.0, 1.0, 1.0, 0.75)
-                        };
-                        (form_status::chip(f, ready, mine), col)
-                    } else {
-                        (String::new(), Color::new(0.0, 0.0, 0.0, 0.0))
-                    };
-                    let tw = if lbl.is_empty() {
-                        0.0
-                    } else {
-                        (measure_text(&lbl, Some(&ui.display), ((3.8 * s).max(9.0)) as u16, 1.0).width / s + 8.0).max(18.0)
-                    };
-                    let gauge_w = (bw - if tw > 0.0 { tw + 2.5 } else { 0.0 }).max(20.0);
-                    self.energy.track(side, f.power);
-                    self.energy.draw(&energy::Cell {
-                        p: &p,
-                        s,
-                        gt,
-                        side,
-                        x: bx,
-                        y: py,
-                        w: gauge_w,
-                        h: ph2,
-                        power: f.power,
-                        colors,
-                    });
-                    if tw > 0.0 {
-                        let (cx, tx, al) = if side == 0 {
-                            (bx + bw - tw, bx + bw - tw + 3.2, Align::Left)
-                        } else {
-                            (bx, bx + tw - 3.2, Align::Right)
-                        };
-                        let cy = py + ph2 / 2.0 - 2.7;
-                        let chip = sp(poly::chamfer(cx, cy, tw, 5.4, 1.8));
-                        poly::solid(&chip, Color::new(0.02, 0.03, 0.08, 0.78));
-                        poly::outline(&chip, 0.5 * s, poly::with_a(col, if ready { 0.95 } else { 0.45 }));
-                        text(&lbl, tx, cy + 4.0, 3.8, col, al, true);
-                    }
-                    form_steps::draw(&form_steps::Row { p: &p, text: &text, s, gt, side, x: bx, y: by - 6.4, w: bw, colors }, f);
-                }
+            side_panel::scrim(&p);
+            let pen = side_panel::Pen { ui, p: &p, text: &text, outlined: &outlined, s, gt };
+            for (side, fighter) in roots.into_iter().enumerate().take(if m.lanes.active { 1 } else { 2 }) {
+                let seat = side_panel::Seat { side, fighter, tag: side_tag(fighter.id, side, human, cpu), mine: human.contains(&fighter.id) };
+                self.draw_side(&pen, g, m, &seat);
             }
             let strip_y = 30.5;
             let mut col_idx = [0usize; 2];
@@ -685,7 +413,7 @@ impl Hud {
                         Color::new(1.0, 0.7, 0.2, a * (0.5 - 0.15 * k as f32)),
                     );
                 }
-                combo_tier::draw_badges(&p, s, &outlined, x, cy0, c.0, att.move_countered > 0, a, al);
+                combo_tier::draw_badges(&p, side, &outlined, x, cy0, c.0, att.move_countered > 0, a, al);
                 outlined(
                     &c.0.to_string(),
                     x,
@@ -903,19 +631,16 @@ impl Hud {
             }
             // input history (newest at the bottom): direction arrow, buttons, frames held
             let n = self.inputs.len();
-            draw_rectangle(
-                p(6.0, 50.0).x,
-                p(0.0, 50.0).y,
-                62.0 * s,
-                (n as f32 * 8.2 + 8.0) * s,
-                Color::new(0.02, 0.02, 0.06, 0.55),
+            crate::hud_card::draw(
+                &crate::hud_card::Card { at: p(6.0, 48.0), size: vec2(62.0, n as f32 * 8.2 + 11.0) * s, accent: side_color(0), alpha: 1.0 },
+                0.5 * s,
             );
             text(
-                "INPUTS",
+                crate::i18n::tr3("COMANDOS", "INPUTS", "COMANDOS"),
                 10.0,
-                56.0,
+                55.0,
                 5.0,
-                Color::new(1.0, 1.0, 1.0, 0.6),
+                Color::new(1.0, 1.0, 1.0, 0.85),
                 Align::Left,
                 true,
             );

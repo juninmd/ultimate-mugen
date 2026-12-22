@@ -3,6 +3,11 @@ use crate::gfx::*;
 use crate::i18n::tr3;
 use crate::ui::*;
 
+const RAIL_W: f32 = 1200.0;
+const RAIL_Y: f32 = 684.0;
+const RUNG_H: f32 = 26.0;
+const RUNG_GAP: f32 = 6.0;
+
 pub(crate) struct ArcadeProgress {
     pub match_num: usize,
     pub total: usize,
@@ -35,32 +40,28 @@ impl App {
             return;
         };
         let reveal = (t * 2.5).clamp(0.0, 1.0);
-        let (x, y, w, h) = (180.0, 114.0, VW - 360.0, 34.0);
-        crate::menu_art::glass(&self.ui, x, y, w, h, reveal);
         let accent = if prog.is_boss { hex("#ff4d6d") } else { hex("#ffcc33") };
-        self.ui.rect(x, y, w * reveal, 2.0, accent);
-
         let count = run.ladder.len().min(11);
-        let gap = 6.0;
-        let inner_w = w - 20.0;
-        let step_w = (inner_w - gap * (count.saturating_sub(1) as f32)) / count.max(1) as f32;
-        let ny = y + 5.0;
-        let nh = 24.0;
+        let step_w = (RAIL_W - RUNG_GAP * (count.saturating_sub(1) as f32)) / count.max(1) as f32;
+        let ny = RAIL_Y + (1.0 - reveal) * 60.0;
         for (i, &char_idx) in run.ladder.iter().take(count).enumerate() {
-            let nx = x + 10.0 + i as f32 * (step_w + gap);
+            let nx = (VW - RAIL_W) / 2.0 + i as f32 * (step_w + RUNG_GAP);
             let cleared = i < run.index;
             let active = i == run.index;
             let rung_boss = boss == Some(char_idx);
             let bg = if active {
-                Color::new(accent.r, accent.g, accent.b, 0.92)
+                accent
             } else if cleared {
-                Color::new(0.18, 0.62, 0.36, 0.78)
+                Color::new(0.12, 0.46, 0.30, 0.95)
             } else if rung_boss {
-                Color::new(0.55, 0.14, 0.28, 0.62)
+                Color::new(0.42, 0.10, 0.22, 0.95)
             } else {
-                Color::new(1.0, 1.0, 1.0, 0.12)
+                Color::new(0.12, 0.10, 0.22, 0.92)
             };
-            self.ui.rect(nx, ny, step_w, nh, bg);
+            let grow = if active { 3.0 } else { 0.0 };
+            let shape = self.ui.pts(crate::poly::slanted(nx, ny - grow, step_w, RUNG_H + grow * 2.0, 6.0));
+            crate::poly::grad_v(&shape, bg, crate::poly::shade(bg, 0.62));
+            crate::poly::outline(&shape, self.ui.s, Color::new(1.0, 1.0, 1.0, if active { 0.9 } else { 0.22 }));
             let short_name = self
                 .reg
                 .chars
@@ -74,7 +75,7 @@ impl App {
                 short_name.chars().take(7).collect()
             };
             let fg = if active { hex("#12051f") } else { WHITE };
-            self.ui.text(&label, nx + step_w * 0.5, ny + 17.0, 11.0, fg, Align::Center, active || rung_boss);
+            self.ui.text(&label, nx + step_w * 0.5, ny + 18.0, 12.0, fg, Align::Center, active || rung_boss);
         }
     }
 }

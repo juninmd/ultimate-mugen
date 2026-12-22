@@ -7,18 +7,18 @@ fn seeded() -> Record {
     let mut r = Record::default();
     r.card.name = "Ana".into();
     let plan = [
-        ("kaito", "garan", true),
-        ("kaito", "volta", true),
-        ("kaito", "garan", false),
-        ("sylene", "marlow", true),
-        ("kaito", "sylene", true),
-        ("garan", "kaname", true),
-        ("sylene", "volta", false),
-        ("kaito", "marlow", true),
-        ("kaname", "garan", true),
-        ("kaito", "volta", true),
-        ("volta", "marlow", false),
-        ("sylene", "garan", true),
+        ("umf:kaito", "umf:garan", true),
+        ("umf:kaito", "umf:volta", true),
+        ("umf:kaito", "umf:garan", false),
+        ("umf:sylene", "umf:marlow", true),
+        ("umf:kaito", "umf:sylene", true),
+        ("umf:garan", "umf:kaname", true),
+        ("umf:sylene", "umf:volta", false),
+        ("umf:kaito", "umf:marlow", true),
+        ("umf:kaname", "umf:garan", true),
+        ("umf:kaito", "umf:volta", true),
+        ("umf:volta", "umf:marlow", false),
+        ("umf:sylene", "umf:garan", true),
     ];
     for (fighter, rival, won) in plan {
         r.apply_set(won, fighter, rival);

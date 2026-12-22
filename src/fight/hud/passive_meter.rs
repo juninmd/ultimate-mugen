@@ -1,3 +1,4 @@
+use super::slant;
 use crate::gfx::*;
 use crate::poly;
 use ume_engine::fighter::Fighter;
@@ -46,45 +47,30 @@ pub(super) struct Bar {
     pub side: usize,
 }
 
-const ROW_PITCH: f32 = STRIP_HEIGHT + 0.8;
-const RAIL_SHARE: f32 = 0.42;
-const RAIL_MAX_W: f32 = 46.0;
-
-fn span(bar: &Bar) -> (f32, f32) {
-    let w = (bar.w * RAIL_SHARE).min(RAIL_MAX_W);
-    let x = if bar.side == 0 { bar.x } else { bar.x + bar.w - w };
-    (x, w)
-}
+const ROW_PITCH: f32 = STRIP_HEIGHT + 1.5;
 
 fn strip<P: Fn(f32, f32) -> Vec2>(
     p: &P,
-    s: f32,
     gt: f32,
     bar: &Bar,
     y: f32,
     progress: f32,
     colors: ([f32; 3], [f32; 3]),
 ) {
-    let (span_x, span_w) = span(bar);
-    poly::solid(
-        &rect(p, s, span_x, y, span_w, STRIP_HEIGHT),
-        Color::new(0.0, 0.0, 0.0, 0.35),
-    );
+    let (span_x, span_w) = (bar.x, bar.w);
+    poly::solid(&slant::grown(p, bar.side, span_x, y, span_w, STRIP_HEIGHT, 0.6), Color::new(0.03, 0.02, 0.09, 0.85));
+    poly::solid(&slant::quad(p, bar.side, span_x, y, span_w, STRIP_HEIGHT), Color::new(1.0, 1.0, 1.0, 0.12));
     let filled = span_w * progress;
     if filled > 0.2 {
-        let x = if bar.side == 0 {
+        let x = if bar.side == 1 {
             span_x
         } else {
             span_x + span_w - filled
         };
         let pulse = 0.8 + 0.2 * (gt * (4.0 + progress * 8.0)).sin();
         let hot = mix(colors.0, colors.1, progress);
-        poly::solid(
-            &rect(p, s, x, y, filled, STRIP_HEIGHT),
-            poly::with_a(hot, pulse),
-        );
+        poly::solid(&slant::quad(p, bar.side, x, y, filled, STRIP_HEIGHT), poly::with_a(hot, pulse));
     }
-    super::passive_art::draw_rail(p, s, span_x, y, span_w, STRIP_HEIGHT);
 }
 
 pub(super) fn draw<P: Fn(f32, f32) -> Vec2>(p: &P, s: f32, gt: f32, f: &Fighter, bar: &Bar) {
@@ -94,26 +80,26 @@ pub(super) fn draw<P: Fn(f32, f32) -> Vec2>(p: &P, s: f32, gt: f32, f: &Fighter,
     let mut y = bar.y;
     let forms = f.form_count();
     if f.form > 0 && forms > 0 {
-        strip(p, s, gt, bar, y, f.form as f32 / forms as f32, (FORM_LOW, FORM_HIGH));
+        strip(p, gt, bar, y, f.form as f32 / forms as f32, (FORM_LOW, FORM_HIGH));
         y += ROW_PITCH;
     }
     if f.potential.level != PotentialLevel::Idle {
         let colors = if f.potential.level == PotentialLevel::Fury { (FURY_LOW, FURY_HIGH) } else { (POTENTIAL_LOW, POTENTIAL_HIGH) };
-        strip(p, s, gt, bar, y, f.potential.remaining_ratio(), colors);
+        strip(p, gt, bar, y, f.potential.remaining_ratio(), colors);
         y += ROW_PITCH;
     }
     let Some(view) = f.passive_view() else { return };
-    let (span_x, span_w) = span(bar);
-    if let Some(progress) = view.rage {
-        strip(p, s, gt, bar, y, progress, (RAGE_LOW, RAGE_HIGH));
+    let (span_x, span_w) = (bar.x, bar.w);
+    if let Some(progress) = view.rage.filter(|progress| *progress > 0.0) {
+        strip(p, gt, bar, y, progress, (RAGE_LOW, RAGE_HIGH));
         y += ROW_PITCH;
     }
-    if let Some(progress) = view.time {
-        strip(p, s, gt, bar, y, progress, (TIME_LOW, TIME_HIGH));
+    if let Some(progress) = view.time.filter(|progress| *progress > 0.0) {
+        strip(p, gt, bar, y, progress, (TIME_LOW, TIME_HIGH));
         y += ROW_PITCH;
     }
-    if let Some(sig) = view.signature {
-        strip(p, s, gt, bar, y, sig.ratio, (SIGNATURE_LOW, SIGNATURE_HIGH));
+    if let Some(sig) = view.signature.filter(|sig| sig.ratio > 0.0) {
+        strip(p, gt, bar, y, sig.ratio, (SIGNATURE_LOW, SIGNATURE_HIGH));
         y += ROW_PITCH;
     }
     if view.max_stacks > 0 {
@@ -125,7 +111,7 @@ pub(super) fn draw<P: Fn(f32, f32) -> Vec2>(p: &P, s: f32, gt: f32, f: &Fighter,
             f.def.color[2].max(140),
             255,
         );
-        let backing_x = if bar.side == 0 {
+        let backing_x = if bar.side == 1 {
             span_x - 0.6
         } else {
             span_x + span_w - pitch * view.max_stacks as f32 - 0.6 + PIP_GAP
@@ -142,7 +128,7 @@ pub(super) fn draw<P: Fn(f32, f32) -> Vec2>(p: &P, s: f32, gt: f32, f: &Fighter,
             Color::new(0.0, 0.0, 0.05, 0.45),
         );
         for index in 0..view.max_stacks {
-            let x = if bar.side == 0 {
+            let x = if bar.side == 1 {
                 span_x + pitch * index as f32
             } else {
                 span_x + span_w - pitch * (index as f32 + 1.0) + (pitch - width)

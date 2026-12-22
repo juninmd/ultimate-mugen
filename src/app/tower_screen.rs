@@ -133,8 +133,7 @@ impl App {
         self.ui.text_bold(status_title, lx + 24.0, ly + 440.0, 24.0, status_col, BLACK, Align::Left);
         let btn = (lx + 24.0, ly + 468.0, lw - 48.0, 48.0);
         let btn_hot = self.hover_rect(btn.0, btn.1, btn.2, btn.3);
-        self.ui.rect(btn.0, btn.1, btn.2, btn.3, Color::new(status_col.r, status_col.g, status_col.b, if btn_hot { 0.95 } else { 0.8 * pulse }));
-        self.ui.text_bold(action_label, btn.0 + btn.2 * 0.5, btn.1 + 31.0, 18.0, hex("#12051f"), WHITE, Align::Center);
+        self.slanted_button(btn, action_label, status_col, if btn_hot { 1.0 } else { pulse });
 
         let (rx, ry, rw, rh) = (548.0, 108.0, 676.0, 540.0);
         crate::menu_art::glass(&self.ui, rx, ry, rw, rh, reveal);

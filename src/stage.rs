@@ -1,3 +1,4 @@
+pub mod boss_arena;
 pub mod power_arena;
 pub mod power_arena_backdrop;
 pub mod power_arena_elixir;

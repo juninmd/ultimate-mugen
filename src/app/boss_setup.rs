@@ -2,7 +2,7 @@ use super::boss_pick::rules_line;
 use super::boss_squad::{pick_choices, squad_cap, BOSS_SQUADS};
 use super::*;
 use crate::i18n::tr3;
-use ume_engine::matchs::{ARENA_HALF_WIDTH, BOSS_MIN_TILES};
+use ume_engine::matchs::BOSS_ARENA_HALF_WIDTH;
 
 const ROW_SQUAD: usize = 0;
 const ROW_PICKS: usize = 1;
@@ -12,7 +12,9 @@ pub(super) const ROW_GO: usize = 3;
 impl App {
     pub(crate) fn boss_setup_screen(&mut self, mut row: usize) {
         row = row.min(ROW_GO);
-        crate::screen_art::ScreenArt::Select.background(&self.ui);
+        if !crate::boss_arena::preview(&self.ui) {
+            crate::screen_art::ScreenArt::Select.background(&self.ui);
+        }
         self.ui.motes(24, 0.8);
         let cap = squad_cap();
         let squad = self.boss.squad.clamp(1, cap);
@@ -68,7 +70,7 @@ impl App {
         let info_y = 400.0;
         crate::menu_art::glass(&self.ui, 120.0, info_y, VW - 240.0, 180.0, 1.0);
         self.ui.text(&rules_line(), VW / 2.0, info_y + 44.0, 24.0, hex("#ff6b7d"), Align::Center, true);
-        let wide = (ARENA_HALF_WIDTH * 2.0) as u32 * BOSS_MIN_TILES;
+        let wide = (BOSS_ARENA_HALF_WIDTH * 2.0) as u32;
         let lines = [
             tr3(
                 "O chefe não sofre stun e não cai: só para quando a vida acaba.",
@@ -78,9 +80,9 @@ impl App {
             .to_string(),
             squad_line(picks, squad - picks),
             tr3(
-                &format!("Arena do chefe: {wide} px de largura. Novo chefe do dia em {}.", crate::tower::daily::countdown_label()),
-                &format!("Boss arena: {wide} px wide. New daily boss in {}.", crate::tower::daily::countdown_label()),
-                &format!("Arena del jefe: {wide} px de ancho. Nuevo jefe del día en {}.", crate::tower::daily::countdown_label()),
+                &format!("Mapa: Santuário do Eclipse, {wide} px de largura. Novo chefe do dia em {}.", crate::tower::daily::countdown_label()),
+                &format!("Map: Eclipse Sanctum, {wide} px wide. New daily boss in {}.", crate::tower::daily::countdown_label()),
+                &format!("Mapa: Santuario del Eclipse, {wide} px de ancho. Nuevo jefe del día en {}.", crate::tower::daily::countdown_label()),
             )
             .to_string(),
         ];

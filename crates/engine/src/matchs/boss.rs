@@ -9,6 +9,7 @@ const BOSS_ROUND_TICKS: i32 = 20 * 60 * 60;
 const SQUAD_FRONT_X: f32 = -190.0;
 const SQUAD_STEP: f32 = 30.0;
 const BOSS_SPAWN_X: f32 = 230.0;
+const BOSS_EDGE_ROOM: f32 = 30.0;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BossRules {
@@ -24,8 +25,7 @@ impl Match {
         self.enable_power_arena();
         self.elixir = None;
         let squad: Vec<usize> = self.root_indices().into_iter().filter(|&i| self.fighters[i].side == 0).collect();
-        let tiles = (super::arena_tiles(squad.len() + 1) / super::ARENA_MAP_SCALE).max(BOSS_MIN_TILES);
-        self.arena_half = super::ARENA_HALF_WIDTH * tiles as f32;
+        self.arena_half = super::BOSS_ARENA_HALF_WIDTH;
         self.stage.bound_left = -self.arena_half;
         self.stage.bound_right = self.arena_half;
         self.timer = BOSS_ROUND_TICKS;
@@ -114,6 +114,21 @@ impl Match {
     }
 
     pub(super) fn boss_step(&mut self) {
+        self.boss_extra_steps();
+        self.hold_boss_on_map();
+    }
+
+    fn hold_boss_on_map(&mut self) {
+        let edge = self.arena_half - BOSS_EDGE_ROOM;
+        let Some(i) = self.boss_index() else { return };
+        let f = &mut self.fighters[i];
+        if f.pos.x.abs() > edge {
+            f.pos.x = f.pos.x.clamp(-edge, edge);
+            f.pos.y = f.pos.y.min(0.0);
+        }
+    }
+
+    fn boss_extra_steps(&mut self) {
         let Some(rules) = self.boss else { return };
         let Some(i) = self.idx(rules.id) else { return };
         if self.fighters[i].alive {

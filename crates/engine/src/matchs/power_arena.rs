@@ -1,4 +1,4 @@
-use super::{Fighter, Match, V2, asf};
+use super::{ArenaLayout, Fighter, Match, V2, asf};
 
 pub const ARENA_HALF_WIDTH: f32 = 554.0;
 pub const ENGINE_STATE_ARENA_EXIT: i32 = 19903;
@@ -60,24 +60,14 @@ pub const ARENA_PLATFORMS: [(f32, f32, f32); 40] = [
     (372.0, 500.0, ARENA_ROOF_Y),
 ];
 
-pub(crate) fn tile_local(x: f32) -> f32 {
-    (x + ARENA_HALF_WIDTH).rem_euclid(ARENA_HALF_WIDTH * 2.0) - ARENA_HALF_WIDTH
-}
-
-pub(super) fn platform_floor(x: f32, previous_y: f32, vertical_speed: f32, half: f32) -> f32 {
+pub(super) fn platform_floor(layout: &ArenaLayout, x: f32, previous_y: f32, vertical_speed: f32, half: f32) -> f32 {
     if x.abs() > half {
         return ARENA_EXIT_DEPTH;
     }
     if vertical_speed < 0.0 {
         return 0.0;
     }
-    let local = tile_local(x);
-    ARENA_PLATFORMS
-        .into_iter()
-        .filter(|&(left, right, top)| local >= left && local <= right && previous_y <= top)
-        .map(|(_, _, top)| top)
-        .min_by(f32::total_cmp)
-        .unwrap_or(0.0)
+    layout.floor_below(x, previous_y)
 }
 
 impl Match {
@@ -180,7 +170,7 @@ impl Match {
         let camera_left = right - self.view_w / 2.0 + 56.0;
         let camera_right = left + self.view_w / 2.0 - 56.0;
         self.camera.x = self.camera.x.clamp(camera_left, camera_right.max(camera_left));
-        let top = (highest - CAMERA_HEADROOM).min(ARENA_ROOF_Y * overview - 18.0) + self.stage.zoffset;
+        let top = (highest - CAMERA_HEADROOM).min(self.arena_layout().roof * overview - 18.0) + self.stage.zoffset;
         let bottom = lowest + self.stage.zoffset - self.view_h + CAMERA_FLOOR_MARGIN;
         let target_y = 0.0_f32.clamp(bottom, top.max(bottom));
         self.camera.y += (target_y - self.camera.y) * 0.22;

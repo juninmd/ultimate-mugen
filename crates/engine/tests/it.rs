@@ -11,6 +11,7 @@ mod angle_draw;
 mod arena_elixir;
 mod assert_special;
 mod blast_landing;
+mod boss_arena_layout;
 mod boss_mode;
 mod boss_story;
 mod camera_depth;

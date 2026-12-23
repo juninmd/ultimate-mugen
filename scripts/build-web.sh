@@ -22,6 +22,8 @@ mkdir -p web/dist/assets/stages/thumbs
 cp assets/stages/thumbs/*.png web/dist/assets/stages/thumbs/
 mkdir -p web/dist/assets/stages/story
 cp assets/stages/story/*.png web/dist/assets/stages/story/
+mkdir -p web/dist/assets/stages/eclipse
+cp assets/stages/eclipse/*.png web/dist/assets/stages/eclipse/
 rm -rf web/dist/assets/chars
 if [ "$FIGHTERS" != off ]; then cargo run --release -p ume-devtools --bin ume-tools -- pack-sprites web/dist; fi
 echo "OK: web/dist  (ex.: python3 -m http.server -d web/dist 8080)"

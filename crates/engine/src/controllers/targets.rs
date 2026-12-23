@@ -9,7 +9,9 @@ pub(super) fn life_add(m: &mut Match, t: usize, v: f32, kill: bool, absolute: bo
         nl = 1.0;
     }
     f.life = crate::clamp::ordered(nl, 0.0, f.life_max);
-    if f.life <= 0.0 {
+    if f.life <= 0.0 && m.ring_out {
+        f.life = 1.0;
+    } else if f.life <= 0.0 {
         f.alive = false;
         f.ghv.fall = true;
     }
@@ -30,4 +32,4 @@ pub(super) fn target_indices(m: &Match, i: usize, sc: &Controller) -> [Option<us
         }
     }
     out
-}
+}

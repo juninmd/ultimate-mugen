@@ -112,6 +112,7 @@ mod potential;
 mod power_arena;
 mod power_arena_runaway;
 mod power_arena_opening;
+mod ring_out;
 mod projectile_teamside;
 mod projectiles;
 mod rekka;

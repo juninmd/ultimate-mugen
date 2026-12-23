@@ -1,5 +1,5 @@
 use super::*;
-use crate::player_card::matches_word;
+use crate::player_card::{mastery, matches_word};
 
 const PAD: f32 = 12.0;
 const MAX_FACE: f32 = 100.0;
@@ -24,5 +24,9 @@ impl App {
         let size = self.fit_size(name, 21.0, 11.0, room);
         self.ui.text(name, text_x, face_y + 48.0, size, WHITE, Align::Left, true);
         self.ui.text(&format!("{count} {}", matches_word(count)), text_x, face_y + 74.0, 16.0, hex("#d8d0f0"), Align::Left, false);
+        let xp = index.map_or(0, |i| self.player.fighter_xp_of(&self.reg.chars[i].id));
+        let level = mastery(xp);
+        self.ui.text(&format!("{} {}", crate::i18n::tr3("NV", "LV", "NV"), level.level), x + w - PAD, face_y + 20.0, 18.0, hex("#7dffb0"), Align::Right, true);
+        self.ui.adapted_meter(text_x, face_y + 82.0, room, level.progress);
     }
 }

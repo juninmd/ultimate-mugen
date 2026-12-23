@@ -70,7 +70,7 @@ mod story_studio_screen;
 mod epilogue_studio_screen;
 pub(crate) use story_studio_screen::StudioState;
 pub(crate) use epilogue_studio_screen::EpiState;
-mod player_card_card; pub(crate) mod player_card_edit; mod player_card_fighter; mod player_card_lists; mod player_card_screen;
+mod player_card_card; mod player_card_daily; mod player_card_progress; pub(crate) mod player_card_edit; mod player_card_fighter; mod player_card_lists; mod player_card_screen;
 mod title_screen; mod title_epic;
 #[cfg(target_arch = "wasm32")]
 mod web_import;
@@ -196,7 +196,7 @@ pub struct App {
     /// fighters per team in the team modes (2..=5)
     pub team_n: usize,
     pub team_pick: Vec<usize>,
-    pub arena: arena_setup::ArenaCfg, pub boss: boss_pick::BossCfg,
+    pub arena: arena_setup::ArenaCfg, pub boss: boss_pick::BossCfg, pub last_reward: Option<crate::player_card::BoutReward>,
     /// select-screen state: filter (0 all · 1 originals · 2 MUGEN), first visible row, cursor dwell timer
     sel_filter: u8,
     pub ending_shown: bool,
@@ -385,7 +385,7 @@ impl App {
             last_fight: None,
             replaying: None, photo: None, trials: None,
             team_n: 3,
-            team_pick: vec![], arena: Default::default(), boss: Default::default(),
+            team_pick: vec![], arena: Default::default(), boss: Default::default(), last_reward: None,
             sel_filter: 0,
             ending_shown: false,
             char_tint: WHITE,

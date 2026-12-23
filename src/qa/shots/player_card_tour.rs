@@ -1,7 +1,7 @@
 use super::screen;
 use crate::app::player_card_edit::CardEdit;
 use crate::app::{App, Screen};
-use crate::player_card::Record;
+use crate::player_card::{Bout, Record};
 
 fn seeded() -> Record {
     let mut r = Record::default();
@@ -28,7 +28,12 @@ fn seeded() -> Record {
 
 pub(super) async fn run(app: &mut App, dir: &str) {
     app.player = seeded();
-    let names = ["card", "lutadores", "partidas", "amigos", "conquistas"];
+    let (date, seed, roster) = app.daily_key();
+    for (fighter, combo, life) in [("umf:kaito", 7, 80), ("umf:sylene", 3, 40), ("umf:kaito", 4, 20)] {
+        let bout = Bout { won: true, fighter: fighter.into(), best_combo: combo, life_pct: life, seconds: 70, ..Bout::default() };
+        app.player.apply_bout(&bout, "umf:garan", &date, seed, &roster);
+    }
+    let names = ["card", "desafios", "lutadores", "partidas", "amigos", "conquistas"];
     for (tab, name) in names.iter().enumerate() {
         app.screen = Screen::PlayerCard { tab };
         screen(app, dir, &format!("ficha-{name}"), 20).await;

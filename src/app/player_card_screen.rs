@@ -5,12 +5,12 @@ use crate::controls::nav;
 use crate::i18n::tr3;
 use crate::player_card::Record;
 
-pub(super) const TABS: usize = 5;
+pub(super) const TABS: usize = 6;
 const TAB_X: f32 = 40.0;
 const TAB_Y: f32 = 130.0;
-const TAB_W: f32 = 220.0;
+const TAB_W: f32 = 188.0;
 const TAB_H: f32 = 44.0;
-const TAB_STEP: f32 = 236.0;
+const TAB_STEP: f32 = 200.0;
 pub(super) const EDIT_X: f32 = 156.0;
 pub(super) const EDIT_Y: f32 = 652.0;
 pub(super) const EDIT_W: f32 = 300.0;
@@ -20,9 +20,10 @@ const MENU_INDEX: usize = 9;
 pub(super) fn tab_label(i: usize) -> &'static str {
     match i {
         0 => tr3("Ficha", "Card", "Ficha"),
-        1 => tr3("Lutadores", "Fighters", "Luchadores"),
-        2 => tr3("Partidas", "Matches", "Partidas"),
-        3 => tr3("Amigos", "Friends", "Amigos"),
+        1 => tr3("Desafios", "Daily", "Desafíos"),
+        2 => tr3("Lutadores", "Fighters", "Luchadores"),
+        3 => tr3("Partidas", "Matches", "Partidas"),
+        4 => tr3("Amigos", "Friends", "Amigos"),
         _ => tr3("Conquistas", "Achievements", "Logros"),
     }
 }
@@ -35,6 +36,7 @@ impl App {
     }
 
     pub(super) fn record_player_bout(&mut self, winner: usize) {
+        self.last_reward = None;
         if self.replaying.is_some() || self.mode == Mode::Training {
             return;
         }
@@ -42,7 +44,9 @@ impl App {
             return;
         };
         let (me, rival) = (me.id.clone(), rival.id.clone());
-        self.player.record_set(winner == 0, &me, &rival);
+        let bout = self.bout_summary(winner == 0, &me);
+        let (date, seed, roster) = self.daily_key();
+        self.last_reward = Some(self.player.record_bout(&bout, &rival, &date, seed, &roster));
     }
 
     pub(super) fn fighter_index(&self, id: &str) -> Option<usize> {
@@ -121,9 +125,10 @@ impl App {
         }
         match tab {
             0 => self.card_tab(),
-            1 => self.roster_tab(),
-            2 => self.matches_tab(),
-            3 => self.friends_tab(),
+            1 => self.daily_tab(),
+            2 => self.roster_tab(),
+            3 => self.matches_tab(),
+            4 => self.friends_tab(),
             _ => self.achievements_tab(),
         }
         self.card_edit_draw();

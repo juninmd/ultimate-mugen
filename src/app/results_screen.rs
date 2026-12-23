@@ -133,7 +133,7 @@ impl App {
             );
         }
         self.results_epic_banner(&title, accent);
-        self.draw_results_stats();
+        self.draw_results_stats(); self.draw_bout_reward();
         let can_replay = self.last_fight.is_some();
         let items: Vec<&str> = if can_replay {
             vec![

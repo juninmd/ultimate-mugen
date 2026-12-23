@@ -72,7 +72,7 @@ Verified by grep; line numbers drift, search the symbol.
 | Story / arcade | `story`, `story_screen`, `story/` (advance, bonus, epilogue, hud), `arcade`, `arcade/`, `cutscene` and `cutscene/` (story, climax, endings, battle, skip), `survival`, `tower`, `tower_screen` |
 | Settings | `settings_screen` and `settings_screen/`, `controls_screen`, `keyedit`, `keyedit_note`, `char_tuning_screen` |
 | Market / import | `market`, `market_text` (`mt()`), `market_holo`, `market_links`, `empty_art`, `web_import`, `mugen_catalog` and `mugen_catalog/tabs.rs`, `mugen_gallery` |
-| Player card / replays | `player_card_screen`, `player_card_card`, `player_card_edit`, `player_card_lists`, `replay_browser` |
+| Player card / replays | `player_card_screen`, `player_card_card`, `player_card_daily`, `player_card_progress`, `player_card_edit`, `player_card_lists`, `replay_browser` |
 
 ### Cross-cutting (`src/`)
 - HUD: `hud.rs` and `hud/` (`side_panel.rs` lays out one side: `face.rs` portrait, life bar, energy, `round_pips.rs`, form chip `form_status.rs`, passive meter; every plate is a leaning quad from `slant.rs`). Fight VFX, banners, impact: `vfx.rs` and `vfx/` (`banner_stack.rs` keeps ribbons under banners). Easter eggs and achievement ribbons: `easter/`.

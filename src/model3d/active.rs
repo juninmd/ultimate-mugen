@@ -1,5 +1,5 @@
 use super::canvas::{self, Placement};
-use super::{aura, bindings, pose_pick};
+use super::{aura, bindings, fade, pose_pick};
 use crate::gfx::WHITE;
 use crate::render::Gfx;
 use ume_engine::fighter::Fighter;
@@ -41,11 +41,12 @@ pub(super) fn draw(g: &mut Gfx, m: &Match, f: &Fighter, shx: f32, shy: f32) -> b
     let feet_px = at.feet;
     bindings::with(id, awakened, |b| {
         at.aim = crate::cinematic::close_up(&mut at.screen_scale, &mut at.feet[1], b.height, &view);
-        if transforming {
-            b.model.pose_for_state(&b.states, f.state_no, f.state_time, &mut b.posed);
+        let (clip, ticks) = if transforming {
+            (b.states.resolve(f.state_no).clone(), f.state_time)
         } else {
-            pose_pick::pose(b, f.anim_no, f.anim_elapsed, f.state_no, f.state_time);
-        }
+            pose_pick::pick(b, f.anim_no, f.anim_elapsed, f.state_no, f.state_time)
+        };
+        fade::pose(b, (id, awakened, slot), clip, ticks);
         let height = b.height * at.screen_scale;
         let drawn = canvas::present(b, (id, awakened, slot), at);
         aura::trail(g, f, &drawn, awakened);

@@ -1,4 +1,5 @@
 use super::*;
+use ume_engine::chardef::ImageData;
 use ume_engine::common::flat_stage;
 
 const WHITE_RGB: [f32; 3] = [1.0; 3];

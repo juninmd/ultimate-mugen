@@ -14,6 +14,7 @@ use ume_engine::palette::{BlendMode, PalParams};
 
 mod debug;
 mod flash_guard;
+mod flat_color;
 mod floor_scroll;
 mod layers;
 mod mugen_layers;

@@ -1,8 +1,9 @@
+use super::flat_color::{flat_color, luma};
 use super::placement::{Placement, Pose};
 use crate::gfx::*;
 use std::collections::HashMap;
 use std::sync::Arc;
-use ume_engine::chardef::{AnimFrame, Blend, CharDef, ImageData};
+use ume_engine::chardef::{AnimFrame, Blend, CharDef};
 use ume_engine::matchs::{Explod, Match, Projectile};
 use ume_engine::palette::{BlendMode, PalParams};
 
@@ -12,9 +13,6 @@ const FADE_PER_TICK: f32 = 0.84;
 const SPENT_ALPHA: f32 = 0.01;
 const FULLSCREEN: f32 = 0.8;
 const BRIGHT: f32 = 0.6;
-const MIN_OPAQUE: f32 = 0.9;
-const MAX_SPREAD: f32 = 0.2;
-const SAMPLES: usize = 256;
 
 type SpriteKey = (usize, i32, i32);
 
@@ -228,35 +226,6 @@ impl FlashGuard {
 
 pub(super) fn is_guarded_env_color(color: [f32; 4]) -> bool {
     luma([color[0], color[1], color[2]].map(|c| c / 255.0)) >= BRIGHT
-}
-
-fn luma([r, g, b]: [f32; 3]) -> f32 {
-    r * 0.299 + g * 0.587 + b * 0.114
-}
-
-fn flat_color(img: &ImageData) -> Option<[u8; 3]> {
-    let pixels = img.rgba();
-    let count = pixels.len() / 4;
-    let step = (count / SAMPLES).max(1);
-    let (mut seen, mut opaque, mut sum, mut lo, mut hi) =
-        (0usize, 0usize, [0.0f32; 3], 1.0f32, 0.0f32);
-    for px in pixels.chunks_exact(4).step_by(step) {
-        seen += 1;
-        if px[3] < 128 {
-            continue;
-        }
-        opaque += 1;
-        let c = [px[0], px[1], px[2]].map(|v| v as f32 / 255.0);
-        let l = luma(c);
-        (lo, hi) = (lo.min(l), hi.max(l));
-        for k in 0..3 {
-            sum[k] += c[k];
-        }
-    }
-    if opaque == 0 || (opaque as f32) < seen as f32 * MIN_OPAQUE || hi - lo > MAX_SPREAD {
-        return None;
-    }
-    Some(sum.map(|v| (v / opaque as f32 * 255.0).round() as u8))
 }
 
 #[cfg(test)]

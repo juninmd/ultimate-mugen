@@ -1,5 +1,6 @@
 //! Local player card: identity, record, roster and achievements, saved beside the config.
 mod achievements;
+mod boss_record;
 mod challenges;
 mod mastery;
 mod progress;
@@ -11,6 +12,7 @@ mod tests;
 mod challenge_tests;
 
 pub(crate) use achievements::{achievements, Achievement};
+pub(crate) use boss_record::{clock, BossBest};
 pub(crate) use challenges::{Bout, Challenge, Daily, Goal, DAILY_SLOTS};
 pub(crate) use mastery::{mastery, Mastery, MAX_LEVEL};
 pub(crate) use progress::BoutReward;

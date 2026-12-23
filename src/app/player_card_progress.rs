@@ -65,6 +65,8 @@ impl App {
                 0
             },
             boss: self.mode == Mode::Boss,
+            daily_boss: self.mode == Mode::Boss && self.boss.daily,
+            squad: m.roots().filter(|f| f.side == 0).count() as u32,
         }
     }
 

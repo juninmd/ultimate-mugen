@@ -115,6 +115,7 @@ fn every_bout_trains_the_fighter_used_and_challenges_add_a_bonus() {
         seconds: 10,
         best_combo: 9,
         arena_kos: 20,
+        ..Bout::default()
     };
     let big = r.apply_bout(&boss, "umf:garan", "d", seed, &roster());
     let bonus: u32 = big.finished.iter().map(|c| c.reward).sum();
@@ -133,4 +134,18 @@ fn fighter_levels_climb_slower_the_higher_they_go() {
     assert_eq!(mastery(20).to_next, Some(20));
     assert_eq!(mastery(u32::MAX / 2).level, MAX_LEVEL);
     assert_eq!(mastery(u32::MAX / 2).to_next, None);
+}
+
+#[test]
+fn only_a_win_against_the_daily_boss_can_set_the_daily_boss_record() {
+    let mut r = Record::default();
+    let bout = |won: bool, daily_boss: bool, squad: u32, seconds: u32| Bout { won, fighter: "umf:lian".into(), boss: true, daily_boss, squad, seconds, ..Bout::default() };
+    assert!(r.apply_bout(&bout(false, true, 5, 90), "umf:garan", "d", 1, &roster()).boss_record.is_none());
+    assert!(r.apply_bout(&bout(true, false, 5, 90), "umf:garan", "d", 1, &roster()).boss_record.is_none());
+    let first = r.apply_bout(&bout(true, true, 5, 90), "umf:garan", "d", 1, &roster()).boss_record;
+    assert_eq!(first.map(|b| (b.squad, b.seconds)), Some((5, 90)));
+    assert!(r.apply_bout(&bout(true, true, 5, 120), "umf:garan", "d", 1, &roster()).boss_record.is_none());
+    assert_eq!(r.boss_best.of("d", "umf:garan").map(|b| b.seconds), Some(90));
+    let text = serde_json::to_string(&r).unwrap();
+    assert_eq!(Record::parse(&text).boss_best, r.boss_best, "the record survives a save and load");
 }

@@ -14,6 +14,7 @@ mod blast_landing;
 mod boss_arena_layout;
 mod boss_bean;
 mod boss_mode;
+mod boss_phase;
 mod boss_story;
 mod camera_depth;
 mod camera_zoom;

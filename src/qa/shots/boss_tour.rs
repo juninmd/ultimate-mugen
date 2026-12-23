@@ -44,6 +44,10 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         bean_shots(app, dir).await;
         return;
     }
+    if let Some(ratio) = std::env::var("UME_BOSS_LIFE").ok().and_then(|v| v.parse::<f32>().ok()) {
+        phase_shot(app, dir, ratio).await;
+        return;
+    }
 
     let (mut step, mut draw, mut worst) = (0.0f32, 0.0f32, 0.0f32);
     let frames = std::env::var("UME_BOSS_FRAMES").ok().and_then(|v| v.parse().ok()).unwrap_or(900);
@@ -82,6 +86,40 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         s.m.round_state
     );
     screen(app, dir, "boss-fight", 1).await;
+    if std::env::var("UME_BOSS_RECORD").is_ok() {
+        record_shots(app, dir).await;
+    }
+}
+
+async fn record_shots(app: &mut App, dir: &str) {
+    let (date, seed, roster) = app.daily_key();
+    let boss = app.daily_boss().map(|i| app.reg.chars[i].id.clone()).unwrap_or_default();
+    let me = app.reg.chars[find(app, "kaito")].id.clone();
+    let mut record = crate::player_card::Record::default();
+    let bout = crate::player_card::Bout { won: true, fighter: me, boss: true, daily_boss: true, squad: 5, seconds: 151, ..Default::default() };
+    app.last_reward = Some(record.apply_bout(&bout, &boss, &date, seed, &roster));
+    app.player.boss_best = record.boss_best.clone();
+    app.screen = Screen::Results { winner: 0, cur: 0 };
+    screen(app, dir, "boss-results-record", 30).await;
+    app.last_reward = None;
+    app.screen = Screen::ArenaSetup { row: 3 };
+    screen(app, dir, "boss-setup-record", 40).await;
+}
+
+async fn phase_shot(app: &mut App, dir: &str, ratio: f32) {
+    {
+        let App { session, c, audio, .. } = app;
+        let s = session.as_mut().unwrap();
+        if let Some(b) = s.m.boss_index() {
+            let f = &mut s.m.fighters[b];
+            f.life = f.life_max * ratio;
+        }
+        for _ in 0..24 {
+            s.step_visual(c, audio);
+        }
+        println!("boss: life {:.0}% · phase {}", ratio * 100.0, s.m.boss.map_or(0, |rules| rules.phase));
+    }
+    screen(app, dir, &format!("boss-life-{:.0}", ratio * 100.0), 1).await;
 }
 
 async fn bean_shots(app: &mut App, dir: &str) {

@@ -8,6 +8,7 @@ pub(crate) struct BoutReward {
     pub xp_before: u32,
     pub xp_after: u32,
     pub finished: Vec<Challenge>,
+    pub boss_record: Option<super::BossBest>,
 }
 
 impl Record {
@@ -42,11 +43,13 @@ impl Record {
         let xp_after = xp_before + gained;
         self.fighter_xp.insert(bout.fighter.clone(), xp_after);
         self.xp += bonus / 2;
+        let boss_record = (bout.won && bout.daily_boss).then(|| self.boss_best.offer(date, rival, bout.squad, bout.seconds)).flatten();
         BoutReward {
             fighter: bout.fighter.clone(),
             xp_before,
             xp_after,
             finished,
+            boss_record,
         }
     }
 

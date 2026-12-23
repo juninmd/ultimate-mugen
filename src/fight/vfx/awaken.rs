@@ -157,7 +157,7 @@ impl Vfx {
         self.sfx.push("transform");
     }
 
-    fn pillar(&mut self, x: f32, feet: f32, col: [f32; 3], n: usize) {
+    pub(super) fn pillar(&mut self, x: f32, feet: f32, col: [f32; 3], n: usize) {
         for _ in 0..n {
             let px = x + self.rr(-16.0, 16.0);
             let life = self.rr(0.7, 1.5);

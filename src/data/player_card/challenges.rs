@@ -42,6 +42,8 @@ pub(crate) struct Bout {
     pub seconds: u32,
     pub arena_kos: u32,
     pub boss: bool,
+    pub daily_boss: bool,
+    pub squad: u32,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

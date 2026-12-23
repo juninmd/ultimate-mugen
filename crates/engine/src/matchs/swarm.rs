@@ -21,6 +21,7 @@ pub struct Swarm {
     pub kills: u32,
     slots: Vec<Slot>,
     pub(super) duels: super::duel::Duels,
+    pub teams: usize,
 }
 
 #[derive(Clone, Debug)]
@@ -61,6 +62,7 @@ impl Match {
             kills: 0,
             slots: foes.iter().map(|&fighter| Slot { fighter, counted: false, cooldown: 0 }).collect(),
             duels: Default::default(),
+            teams: 2,
         });
         let crowd = foes.len() > 1 || players.len() > 1;
         for (k, &i) in players.iter().enumerate() {

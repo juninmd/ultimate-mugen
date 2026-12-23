@@ -23,14 +23,14 @@ impl Match {
         let me = &self.fighters[i];
         let body = me.boxes(2);
         for (enemy, e) in self.fighters.iter().enumerate() {
-            if e.side == me.side || e.destroyed || !e.alive || e.ikemen.standby || e.has_assert(asf::UNGUARDABLE) || !self.same_lane(i, enemy) { continue; }
+            if e.faction == me.faction || e.destroyed || !e.alive || e.ikemen.standby || e.has_assert(asf::UNGUARDABLE) || !self.same_lane(i, enemy) { continue; }
             if e.move_type != 'A' || !e.hitdef_active { continue; }
             let Some(h) = &e.hitdef else { continue };
             if h.guardflag.is_empty() || (e.pos.x - me.pos.x).abs() > h.guard_dist * e.lscl { continue; }
             if reaches(&e.boxes(1), &body, GUARD_THREAT_MARGIN * me.lscl) { return true; }
         }
         self.projectiles.iter().any(|p| {
-            p.side != me.side && !p.dying && !p.hitdef.guardflag.is_empty() && (p.pos.x - me.pos.x).abs() <= p.guard_dist
+            p.faction != me.faction && !p.dying && !p.hitdef.guardflag.is_empty() && (p.pos.x - me.pos.x).abs() <= p.guard_dist
                 && reaches(&Match::proj_boxes(p, 1), &body, GUARD_THREAT_MARGIN * me.lscl)
         })
     }

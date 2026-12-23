@@ -168,7 +168,7 @@ impl Ai {
         };
         let r = self.r();
         self.profile.observe(e);
-        let threat = self.sees_attack(e) || m.projectiles.iter().any(|p| p.side == e.side);
+        let threat = self.sees_attack(e) || m.projectiles.iter().any(|p| p.faction == e.faction);
         if threat
             && dist < 140.0
             && self.guard.can_guard()

@@ -11,7 +11,7 @@ impl Match {
         (0..self.fighters.len())
             .filter(|&j| {
                 let f = &self.fighters[j];
-                !f.is_helper && f.alive && !f.destroyed && !f.ikemen.standby && f.side != me.side
+                !f.is_helper && f.alive && !f.destroyed && !f.ikemen.standby && f.faction != me.faction
             })
             .min_by(|&a, &b| distance(a).total_cmp(&distance(b)))
             .or_else(|| self.enemy(i, 0))

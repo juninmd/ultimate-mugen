@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 pub const DEFAULT_SEED: u32 = 0x2545_f491;
 
-mod spawn; pub use spawn::STAGE_SHADOW; pub(crate) use spawn::cast_shadow; use spawn::ExplodAnchor; mod boss; pub use boss::{BossRules, BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_MIN_TILES, BOSS_SPEED_FACTOR, BOSS_SQUAD_MAX}; mod elixir; pub use elixir::{Elixir, ELIXIR_LIFE_FACTOR}; mod swarm; pub use swarm::{arena_tiles, Swarm, ARENA_MAP_SCALE, SWARM_MAX_TOTAL}; mod duel; mod ring_out; pub use ring_out::{launch_scale, RING_OUT_MAX_LAUNCH}; mod power_arena; pub use power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ARENA_PLATFORMS, ENGINE_STATE_ARENA_EXIT}; pub(crate) use power_arena::tile_local; mod air_dash; mod armor; mod award; mod bounds; mod clash; mod forms; mod guard; mod knockdown; pub use knockdown::{KnockdownRule, KnockdownScope, DEFAULT_KNOCKDOWN_PRESET, KNOCKDOWN_PRESETS}; mod minus4; mod priority; mod telemetry; pub use telemetry::ComboTelemetry; mod types; mod unleash; mod walk; mod round_camera; mod crowd; mod round_reset; mod session; pub use session::Session;
+mod spawn; pub use spawn::STAGE_SHADOW; pub(crate) use spawn::cast_shadow; use spawn::ExplodAnchor; mod boss; pub use boss::{BossRules, BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_MIN_TILES, BOSS_SPEED_FACTOR, BOSS_SQUAD_MAX}; mod elixir; pub use elixir::{Elixir, ELIXIR_LIFE_FACTOR}; mod swarm; pub use swarm::{arena_tiles, Swarm, ARENA_MAP_SCALE, SWARM_MAX_TOTAL}; mod duel; mod factions; pub use factions::ARENA_MAX_TEAMS; mod ring_out; pub use ring_out::{launch_scale, RING_OUT_MAX_LAUNCH}; mod power_arena; pub use power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ARENA_PLATFORMS, ENGINE_STATE_ARENA_EXIT}; pub(crate) use power_arena::tile_local; mod air_dash; mod armor; mod award; mod bounds; mod clash; mod forms; mod guard; mod knockdown; pub use knockdown::{KnockdownRule, KnockdownScope, DEFAULT_KNOCKDOWN_PRESET, KNOCKDOWN_PRESETS}; mod minus4; mod priority; mod telemetry; pub use telemetry::ComboTelemetry; mod types; mod unleash; mod walk; mod round_camera; mod crowd; mod round_reset; mod session; pub use session::Session;
 pub use types::*;
 
 #[derive(Clone)]
@@ -166,7 +166,7 @@ impl Match {
         let me = &self.fighters[i];
         if n == 0 {
             return self.fighters.iter().enumerate()
-                .filter(|(_, f)| !f.is_helper && f.side != me.side && !f.destroyed)
+                .filter(|(_, f)| !f.is_helper && f.faction != me.faction && !f.destroyed)
                 .take(16)
                 .min_by(|(_, a), (_, b)| (!a.alive).cmp(&!b.alive).then_with(||
                     (a.pos.x - me.pos.x).abs().total_cmp(&(b.pos.x - me.pos.x).abs())))
@@ -175,7 +175,7 @@ impl Match {
         let mut buf = [0usize; 16];
         let mut len = 0;
         for (j, f) in self.fighters.iter().enumerate() {
-            if f.is_helper || f.side == me.side || f.destroyed || f.ikemen.standby { continue; }
+            if f.is_helper || f.faction == me.faction || f.destroyed || f.ikemen.standby { continue; }
             if len == buf.len() { break; }
             buf[len] = j;
             len += 1;
@@ -406,10 +406,10 @@ impl Match {
     pub fn in_guard_dist(&self, i: usize) -> bool {
         let me = &self.fighters[i];
         for (enemy, e) in self.fighters.iter().enumerate() {
-            if e.side == me.side || e.destroyed || !e.alive || e.ikemen.standby || e.has_assert(asf::UNGUARDABLE) || !self.same_lane(i, enemy) { continue; }
+            if e.faction == me.faction || e.destroyed || !e.alive || e.ikemen.standby || e.has_assert(asf::UNGUARDABLE) || !self.same_lane(i, enemy) { continue; }
             if e.move_type == 'A' && e.hitdef_active { if let Some(h) = &e.hitdef { if !h.guardflag.is_empty() && (e.pos.x - me.pos.x).abs() <= h.guard_dist * e.lscl { return true; } } }
         }
-        self.projectiles.iter().any(|p| p.side != me.side && !p.dying && !p.hitdef.guardflag.is_empty() && (p.pos.x - me.pos.x).abs() <= p.guard_dist)
+        self.projectiles.iter().any(|p| p.faction != me.faction && !p.dying && !p.hitdef.guardflag.is_empty() && (p.pos.x - me.pos.x).abs() <= p.guard_dist)
     }
 
     fn physics_step(&mut self, i: usize) {
@@ -851,7 +851,7 @@ impl Match {
             for b in a + 1..n {
                 let (fa, fb) = (&self.fighters[a], &self.fighters[b]);
                 let pushable = |f: &Fighter| !f.destroyed && (!f.is_helper || f.helper_player) && f.player_push && f.state_type != 'L';
-                if fa.side == fb.side || !pushable(fa) || !pushable(fb) || !self.same_lane(a, b) { continue; }
+                if fa.faction == fb.faction || !pushable(fa) || !pushable(fb) || !self.same_lane(a, b) { continue; }
                 if fa.pos.y - fa.height_top() > fb.pos.y + fb.height_bottom() || fb.pos.y - fb.height_top() > fa.pos.y + fa.height_bottom() { continue; }
                 let (l, r) = if fa.pos.x <= fb.pos.x { (a, b) } else { (b, a) };
                 let (fl, fr) = (&self.fighters[l], &self.fighters[r]);
@@ -964,7 +964,7 @@ impl Match {
     }
     pub fn can_be_hit(&self, d: usize, hd: &HitDefData, side: usize, juggle_key: u32) -> bool {
         let f = &self.fighters[d];
-        let team_ok = match hd.affect_team { 'B' => true, 'F' => f.side == side, _ => f.side != side };
+        let team_ok = match hd.affect_team { 'B' => true, 'F' => f.faction == side, _ => f.faction != side };
         if f.destroyed || !team_ok || !f.alive || f.ikemen.standby || f.helper_projectile { return false; }
         if f.move_type == 'H' {
             if hd.chain_id.is_some_and(|c| f.ghv.hit_id != c) { return false; }
@@ -1011,7 +1011,7 @@ impl Match {
             if self.scratch_c1.is_empty() { continue; }
             for a in 0..self.fighters.len() {
                 let fa = &self.fighters[a];
-                if a == r || fa.side == fr.side || fa.destroyed || !fa.hitdef_active || fa.move_type != 'A' || self.boss.is_some_and(|b| b.id == fa.id) { continue; }
+                if a == r || fa.faction == fr.faction || fa.destroyed || !fa.hitdef_active || fa.move_type != 'A' || self.boss.is_some_and(|b| b.id == fa.id) { continue; }
                 let Some(hd) = fa.hitdef.as_ref() else { continue };
                 if !Self::attr_match(hd, attr) { continue; }
                 fa.fill_boxes(1, &mut self.scratch_c2);
@@ -1059,7 +1059,7 @@ impl Match {
                 if d == a || fd.root == fa.root || fa.hitdef_targets.contains(&fd.id) || !self.same_lane(a, d) { continue; }
                 if hd.hit_once && !fa.hitdef_targets.is_empty() { continue; }
                 if hd.p2clsncheck && fd.frame().is_none_or(|f| f.clsn2.is_empty()) { continue; }
-                if !self.can_be_hit(d, hd, fa.side, self.juggle_source(a)) { continue; }
+                if !self.can_be_hit(d, hd, fa.faction, self.juggle_source(a)) { continue; }
                 fd.fill_boxes(2, &mut self.scratch_c2);
                 let targets: &[Box4] = if hd.p2clsnrequire >= 0 {
                     let req = hd.p2clsnrequire as usize;
@@ -1494,7 +1494,7 @@ impl Match {
         let root = self.fighters[root_i].clone();
         let f = &self.fighters[i];
         let id = self.next_id;
-        let mut h = Fighter::new(id, root.def.clone(), f.side, f.player_no);
+        let mut h = Fighter::new(id, root.def.clone(), f.side, f.player_no); h.faction = f.faction;
         h.is_helper = true;
         h.helper_id = self.num(i, sc, "id", 0.0, 0) as i32;
         h.ikemen.helper_name = sc.raw("name").map(|s| s.trim().trim_matches('"').into());
@@ -1565,7 +1565,7 @@ impl Match {
         let has = |k: &str| sc.has(k, 0);
         let hit_anim = if has("projhitanim") { num(self, "projhitanim", -1.0, 0) as i32 } else { -1 };
         let p = Projectile {
-            owner: f.id, side: f.side, teamside: f.side, root: f.root, tally: f.projectile_tally_id(), id: self.num(i, sc, "projid", 0.0, 0) as i32, cur: AnimCursor::new(f.def.clone(), anim),
+            owner: f.id, side: f.side, faction: f.faction, teamside: f.side, root: f.root, tally: f.projectile_tally_id(), id: self.num(i, sc, "projid", 0.0, 0) as i32, cur: AnimCursor::new(f.def.clone(), anim),
             hit_anim, rem_anim: if has("projremanim") { num(self, "projremanim", -1.0, 0) as i32 } else { hit_anim },
             cancel_anim: if has("projcancelanim") { num(self, "projcancelanim", -1.0, 0) as i32 } else { -1 },
             pos: V2 { x, y }, vel: V2 { x: num(self, "velocity", 0.0, 0) * f.lscl, y: num(self, "velocity", 0.0, 1) * f.lscl },
@@ -1633,7 +1633,7 @@ impl Match {
         for a in 0..n { for b in (a + 1)..n {
             if is_frozen(a) || is_frozen(b) { continue; }
             let (pa, pb) = (&self.projectiles[a], &self.projectiles[b]);
-            if pa.dying || pb.dying || pa.remove || pb.remove || pa.side == pb.side { continue; }
+            if pa.dying || pb.dying || pa.remove || pb.remove || pa.faction == pb.faction { continue; }
             let ba: Vec<Box4> = Self::proj_boxes(pa, 1).into_iter().chain(Self::proj_boxes(pa, 2)).collect();
             let bb: Vec<Box4> = Self::proj_boxes(pb, 1).into_iter().chain(Self::proj_boxes(pb, 2)).collect();
             if Self::overlap(&ba, &bb).is_some() {
@@ -1654,7 +1654,7 @@ impl Match {
                 if p.dying || p.remove || p.miss_cd > 0 { break; }
                 let Some(oi) = self.idx(p.owner).or_else(|| self.idx(p.root)) else { break };
                 if self.fighters[d].root == p.root { continue; }
-                if !self.can_be_hit(d, &p.hitdef, p.side, self.juggle_source(oi)) { continue; }
+                if !self.can_be_hit(d, &p.hitdef, p.faction, self.juggle_source(oi)) { continue; }
                 let c1 = Self::proj_boxes(p, 1);
                 if c1.is_empty() { break; }
                 let Some(at) = Self::overlap(&c1, &self.fighters[d].boxes(2)) else { continue };

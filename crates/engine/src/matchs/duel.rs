@@ -31,7 +31,7 @@ impl Duels {
 impl Match {
     fn pair_duels(&self) -> Duels {
         let mut duels = Duels::default();
-        if !self.power_arena || self.swarm.is_none() {
+        if !self.power_arena || self.swarm.is_none() || self.arena_teams() > 2 {
             return duels;
         }
         let in_play = |m: &Match, i: usize| {

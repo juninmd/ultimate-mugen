@@ -42,7 +42,7 @@ impl Match {
                 if fb.destroyed
                     || fb.is_helper
                     || fb.ikemen.standby
-                    || fb.side == fa.side
+                    || fb.faction == fa.faction
                     || !fb.hitdef_active
                     || fb.move_type != 'A'
                     || fb.def.source != crate::chardef::Source::Native

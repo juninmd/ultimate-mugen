@@ -32,7 +32,7 @@ impl Match {
             return None;
         }
         self.fighters.iter().enumerate()
-            .filter(|(_, e)| e.side != f.side && juggled(e) && (e.pos.x - f.pos.x).abs() <= RANGE)
+            .filter(|(_, e)| e.faction != f.faction && juggled(e) && (e.pos.x - f.pos.x).abs() <= RANGE)
             .min_by(|a, b| (a.1.pos.x - f.pos.x).abs().total_cmp(&(b.1.pos.x - f.pos.x).abs()))
             .map(|(v, _)| v)
     }

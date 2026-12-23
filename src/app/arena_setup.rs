@@ -39,11 +39,12 @@ pub struct ArenaCfg {
     pub random: bool,
     pub foe: usize,
     pub ring_out: bool,
+    pub teams: usize,
 }
 
 impl Default for ArenaCfg {
     fn default() -> Self {
-        ArenaCfg { squad: 1, total: 1, random: true, foe: 0, ring_out: false }
+        ArenaCfg { squad: 1, total: 1, random: true, foe: 0, ring_out: false, teams: 2 }
     }
 }
 
@@ -57,12 +58,13 @@ const ROW_SQUAD: usize = 0;
 const ROW_FOES: usize = 1;
 const ROW_KIND: usize = 2;
 const ROW_RULE: usize = 3;
-const ROW_GO: usize = 4;
+const ROW_TEAMS: usize = 4;
+const ROW_GO: usize = 5;
 const CHIP_W: f32 = 112.0;
 const CHIP_H: f32 = 56.0;
 const CHIP_GAP: f32 = 14.0;
 const CHIP_X: f32 = 430.0;
-const ROW_Y: [f32; 4] = [146.0, 226.0, 306.0, 386.0];
+const ROW_Y: [f32; 5] = [128.0, 198.0, 268.0, 338.0, 408.0];
 
 impl App {
     pub(crate) fn arena_opponents(&self) -> usize {
@@ -117,7 +119,7 @@ impl App {
         let squad = self.arena.squad;
         let slots = self.arena.slots();
         let tiles = arena_tiles(squad + slots);
-        let sub = format!("{}v{}", squad, self.arena.total);
+        let sub = if self.arena.teams > 2 { format!("{}v{} · {}", squad, self.arena.total, crate::arena_rules::teams_title(self.arena.teams, false)) } else { format!("{}v{}", squad, self.arena.total) };
         self.ui.adapted_header(tr3("ARENA DO PODER", "POWER ARENA", "ARENA DEL PODER"), &sub, VW);
 
         let squads: Vec<(usize, String)> = SQUADS.iter().map(|&n| (n, n.to_string())).collect();
@@ -134,6 +136,7 @@ impl App {
         }
         if let Some(n) = self.arena_row(ROW_FOES, row, tr3("INIMIGOS", "ENEMIES", "ENEMIGOS"), &foes, self.arena.total) {
             self.arena.total = n;
+            self.arena.teams = crate::arena_rules::fit_teams(self.arena.teams, n);
             row = ROW_FOES;
             changed = true;
         }
@@ -145,6 +148,12 @@ impl App {
         if let Some(ring_out) = self.arena_row(ROW_RULE, row, tr3("REGRA", "RULE", "REGLA"), &rules(), self.arena.ring_out) {
             self.arena.ring_out = ring_out;
             row = ROW_RULE;
+            changed = true;
+        }
+        let teams: Vec<(usize, String)> = crate::arena_rules::TEAMS.iter().map(|&n| (n, n.to_string())).collect();
+        if let Some(n) = self.arena_row(ROW_TEAMS, row, tr3("TIMES", "TEAMS", "EQUIPOS"), &teams, self.arena.teams) {
+            self.set_arena_teams(n);
+            row = ROW_TEAMS;
             changed = true;
         }
         let nav_dir = i32::from(self.c.pressed(nav::RIGHT)) - i32::from(self.c.pressed(nav::LEFT));
@@ -163,6 +172,7 @@ impl App {
                 ROW_FOES => self.arena.total = step_in(&FOE_TOTALS, self.arena.total, nav_dir),
                 ROW_KIND => self.arena.random = !self.arena.random,
                 ROW_RULE => self.arena.ring_out = !self.arena.ring_out,
+                ROW_TEAMS => self.set_arena_teams(step_in(&crate::arena_rules::TEAMS, self.arena.teams, nav_dir)),
                 _ => {}
             }
         }
@@ -170,8 +180,8 @@ impl App {
             self.audio.sfx("select");
         }
 
-        let info_y = 462.0;
-        crate::menu_art::glass(&self.ui, 120.0, info_y, VW - 240.0, 136.0, 1.0);
+        let info_y = 482.0;
+        crate::menu_art::glass(&self.ui, 120.0, info_y, VW - 240.0, 120.0, 1.0);
         let line = |a: &str, b: &str, c: &str| tr3(a, b, c).to_string();
         let (foe_pt, foe_en, foe_es) = if slots == 1 { ("inimigo", "enemy", "enemigo") } else { ("inimigos", "enemies", "enemigos") };
         let lines = [
@@ -180,16 +190,16 @@ impl App {
                 &format!("Up to {slots} {foe_en} at once: when one falls another enters at a random spot of the stage."),
                 &format!("Hasta {slots} {foe_es} a la vez: cuando uno cae, otro entra en un punto al azar del escenario."),
             ),
-            line(
+            if self.arena.teams > 2 { crate::arena_rules::teams_line(self.arena.teams) } else { line(
                 &format!("Mapa {}x mais largo ({} px). O minimapa mostra quem está fora da tela.", tiles, (ARENA_HALF_WIDTH * 2.0) as u32 * tiles),
                 &format!("Map {}x wider ({} px). The minimap shows who is off screen.", tiles, (ARENA_HALF_WIDTH * 2.0) as u32 * tiles),
                 &format!("Mapa {}x más ancho ({} px). El minimapa muestra quién está fuera de pantalla.", tiles, (ARENA_HALF_WIDTH * 2.0) as u32 * tiles),
-            ),
+            ) },
             crate::arena_rules::rule_line(self.arena.ring_out),
         ];
         for (n, text) in lines.iter().enumerate() {
             let shown = self.fit_line(text, 18.0, VW - 280.0);
-            self.ui.text(&shown, 144.0, info_y + 42.0 + n as f32 * 36.0, 18.0, hex("#c9c2e2"), Align::Left, false);
+            self.ui.text(&shown, 144.0, info_y + 38.0 + n as f32 * 32.0, 18.0, hex("#c9c2e2"), Align::Left, false);
         }
 
         let go = (VW / 2.0 - 170.0, 610.0, 340.0, 70.0);
@@ -209,6 +219,13 @@ impl App {
             row = (row + 1).min(ROW_GO);
         }
         self.screen = Screen::ArenaSetup { row };
+    }
+
+    fn set_arena_teams(&mut self, teams: usize) {
+        self.arena.teams = teams;
+        if teams > 2 {
+            self.arena.total = self.arena.total.max(crate::arena_rules::TEAMS_FOE_FLOOR);
+        }
     }
 
     fn arena_begin_pick(&mut self) {

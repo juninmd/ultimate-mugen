@@ -21,8 +21,8 @@ fn shown(m: &Match, f: &Fighter) -> bool {
         && !(m.lanes.active && f.side == 1)
 }
 
-fn team_color(side: usize, a: f32) -> Color {
-    let [r, g, b] = crate::hud::side_tint(side);
+fn team_color(team: usize, a: f32) -> Color {
+    let [r, g, b] = crate::hud::team_tint(team);
     Color::new(r, g, b, a)
 }
 
@@ -41,7 +41,7 @@ pub(super) fn draw_rings(g: &Gfx, m: &Match, human: &[u32], shx: f32, shy: f32) 
         let cx = g.ox + (MatchRenderer::sx(m, f.pos.x) + shx) * s;
         let cy = g.oy + (MatchRenderer::sy(m, f.lane) + shy) * s;
         draw_mesh(&ring(cx, cy, r * 1.06, Color::new(0.02, 0.02, 0.06, alpha * 0.55)));
-        draw_mesh(&ring(cx, cy, r, team_color(f.side, alpha)));
+        draw_mesh(&ring(cx, cy, r, team_color(f.faction, alpha)));
     }
 }
 
@@ -77,7 +77,7 @@ pub(super) fn draw_overhead(g: &Gfx, m: &Match, human: &[u32], ui: &Ui, shx: f32
         let slot = human.iter().position(|&h| h == f.id);
         let (w, h) = if slot.is_some() { (28.0 * s, 3.4 * s) } else { (22.0 * s, 2.8 * s) };
         let ratio = (f.life / f.life_max).clamp(0.0, 1.0);
-        let team = team_color(f.side, 1.0);
+        let team = team_color(f.faction, 1.0);
         let edge = s * 0.9;
         if m.boss.is_none_or(|rules| rules.id != f.id) {
             draw_rectangle(cx - w / 2.0 - edge, cy - edge, w + edge * 2.0, h + edge * 2.0, team);

@@ -101,6 +101,9 @@ impl App {
         let label = self.menu_tile_label(item);
         let size = self.fit_size(&label, mix(19.0, 21.0, lit), 13.0, TILE_W - 74.0);
         ui.text(&label, x + 56.0, y + h * 0.5 + size * 0.36, size, label_color, Align::Left, true);
+        if MENU[item].0 == "menu.player_card" {
+            self.daily_badge(x + w - 64.0, y + h * 0.5 - 12.0, shown);
+        }
     }
 }
 

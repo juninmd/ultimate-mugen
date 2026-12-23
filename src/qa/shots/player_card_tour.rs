@@ -42,4 +42,6 @@ pub(super) async fn run(app: &mut App, dir: &str) {
     app.card_edit = Some(CardEdit::open(&app.player.card));
     screen(app, dir, "ficha-editar", 20).await;
     app.card_edit = None;
+    app.screen = Screen::Menu { cur: 9 };
+    screen(app, dir, "ficha-menu", 40).await;
 }

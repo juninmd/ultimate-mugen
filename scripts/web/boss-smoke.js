@@ -22,6 +22,8 @@ async function run() {
     assert.equal(squad.length, squadSize);
     assert.equal(foes.length, 1, 'one boss against the whole squad');
     const boss = foes[0];
+    const kinds = new Set(squad.map(f => f.char)).size;
+    assert.ok(kinds >= Math.min(squadSize, 15), `CPU allies do not repeat while the roster has someone new, got ${kinds} kinds for ${squadSize}`);
     assert.ok(boss.max >= 100 * 500, `boss life is multiplied by 100, got ${boss.max}`);
     assert.ok(first.clock.arena_half >= 554 * 5, `boss arena is at least 5 tiles wide, got ${first.clock.arena_half}`);
     assert.ok(squad.every(f => f.x < boss.x), 'the squad starts on the left, the boss on the right');
@@ -46,7 +48,7 @@ async function run() {
     assert.ok(bossLater.life < bossLater.max, 'the squad deals damage to the boss');
     assert.deepEqual(match.problems, []);
     const seconds = (Date.now() - started) / 1000;
-    console.log(`BOSS OK ${squadSize} vs 1, boss ${bossLater.life.toFixed(0)}/${bossLater.max.toFixed(0)}, tick ${later.clock.tick}, map ${later.clock.arena_half * 2}px, ${((later.raf - raf0) / seconds).toFixed(1)} fps, wasm ${later.wasm_mb} MB`);
+    console.log(`BOSS OK ${squadSize} vs 1, ${kinds} kinds, boss ${bossLater.life.toFixed(0)}/${bossLater.max.toFixed(0)}, tick ${later.clock.tick}, map ${later.clock.arena_half * 2}px, ${((later.raf - raf0) / seconds).toFixed(1)} fps, wasm ${later.wasm_mb} MB`);
   } finally {
     await match.close();
   }

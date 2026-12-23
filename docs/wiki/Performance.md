@@ -94,6 +94,7 @@ The simulation and the batch build stay far inside a 16.6 ms frame; the wall-clo
 | Share the RGBA buffer between `ImageData` and `Texture2D` | `chardef::ImageData`, `Texture2D::from_rgba_shared` | Removes the second full copy of every native sprite: 1v1 RSS fell from 455 to 380 MB |
 | Evict the GPU texture cache when the roster changes | `App::warm_step` (`Gfx::trim(0)`) | Sprites and stage art from the previous match are freed; a rematch keeps the atlases it already filled |
 | Cap cached native definitions | `Registry::trim_cache` (`CAP_NATIVE = 4`) | Rotating through the roster used to add ~150 MB per fight and reached 1.3 GB after seven matches; with the cap the cache keeps only the current pair plus two recent ones and the current team is always protected |
+| Release decoded poses after a compile | `ume_native::decode_cache::release` | Every sprite was decoded once and its uncropped RGBA stayed in memory for the whole session, on top of the cropped copy the game draws (about 80 MB per original fighter). It now lives only while the fighter compiles; form recolors decode their pose again on first use. 20 vs 1 in the browser with 16 different fighters: 2,141 MB to 1,148 MB |
 
 Rotating the whole native roster also shows the atlas cycling: four fighters leave the RGBA atlas at 83%, so an animation that needs a new frame triggers a reset and re-uploads only the sprites on screen (bursts of a few hundred KB, worst draw frame 1.4 ms). Indexed M.U.G.E.N art does not pay this cost because it lives in the 8-bit atlas.
 

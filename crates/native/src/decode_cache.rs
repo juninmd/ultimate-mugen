@@ -36,14 +36,24 @@ fn sprite_rgba(bytes: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
     Some((dec.width, dec.height, rgba))
 }
 
-pub(super) fn png(root: &Path, name: &str, bytes: &Arc<Vec<u8>>) -> Option<Arc<Decoded>> {
-    static STORE: OnceLock<Mutex<HashMap<Key, Entry<Decoded>>>> = OnceLock::new();
-    cached(&STORE, root, name, bytes, |b| {
-        let (width, height, rgba) = sprite_rgba(b)?;
-        let bounds = super::pixel_crop::content_box(width as usize, height as usize, &rgba);
-        Some(Decoded { width, height, rgba: Arc::new(rgba), bounds })
-    })
+static POSES: OnceLock<Mutex<HashMap<Key, Entry<Decoded>>>> = OnceLock::new();
+
+pub(super) fn decode(bytes: &[u8]) -> Option<Decoded> {
+    let (width, height, rgba) = sprite_rgba(bytes)?;
+    let bounds = super::pixel_crop::content_box(width as usize, height as usize, &rgba);
+    Some(Decoded { width, height, rgba: Arc::new(rgba), bounds })
 }
+
+pub(super) fn png(root: &Path, name: &str, bytes: &Arc<Vec<u8>>) -> Option<Arc<Decoded>> {
+    cached(&POSES, root, name, bytes, decode)
+}
+
+pub(super) fn release(roots: &[PathBuf]) {
+    if let Some(poses) = POSES.get() {
+        poses.lock().unwrap_or_else(|p| p.into_inner()).retain(|(root, _), _| !roots.contains(root));
+    }
+}
+
 
 pub(super) fn thumbnail(root: &Path, name: &str, bytes: &Arc<Vec<u8>>, shrink: impl FnOnce(u32, u32, &[u8]) -> (u32, u32, Vec<u8>)) -> Option<Arc<Decoded>> {
     static STORE: OnceLock<Mutex<HashMap<Key, Entry<Decoded>>>> = OnceLock::new();
@@ -57,4 +67,22 @@ pub(super) fn thumbnail(root: &Path, name: &str, bytes: &Arc<Vec<u8>>, shrink: i
 pub(super) fn meta(root: &Path, bytes: &Arc<Vec<u8>>) -> Arc<Value> {
     static STORE: OnceLock<Mutex<HashMap<Key, Entry<Value>>>> = OnceLock::new();
     cached(&STORE, root, "meta.json", bytes, |b| serde_json::from_slice(b).ok()).unwrap_or_else(|| Arc::new(Value::Null))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn releasing_a_fighter_frees_its_poses_and_keeps_the_others() {
+        let image = tiny_skia::Pixmap::new(4, 4).unwrap().encode_png().unwrap();
+        let bytes = Arc::new(image);
+        let (gone, kept) = (PathBuf::from("release-probe-a"), PathBuf::from("release-probe-b"));
+        let first = png(&gone, "idle", &bytes).unwrap();
+        let other = png(&kept, "idle", &bytes).unwrap();
+        assert!(Arc::ptr_eq(&first, &png(&gone, "idle", &bytes).unwrap()), "one compile decodes a pose once");
+        release(std::slice::from_ref(&gone));
+        assert_eq!(Arc::strong_count(&first), 1, "nothing else keeps the uncropped pixels alive");
+        assert!(Arc::ptr_eq(&other, &png(&kept, "idle", &bytes).unwrap()));
+    }
 }

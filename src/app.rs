@@ -44,7 +44,7 @@ mod select_grid_fx;
 mod select_panel_fx;
 mod select_slam;
 mod select_roster; mod select_cursor; mod select_scroll;
-mod select_palette; mod select_stats; mod select_search; mod select_mode; mod select_team_chips; mod select_chips; mod select_chip_layout; mod select_profile; mod select_tags; mod select_view; mod text_fit; mod select_marks; mod select_author;
+mod select_palette; mod select_squad; mod select_stats; mod select_search; mod select_mode; mod select_team_chips; mod select_chips; mod select_chip_layout; mod select_profile; mod select_tags; mod select_view; mod text_fit; mod select_marks; mod select_author;
 mod versus; mod versus_compare; mod vs_epic; mod vs_emblem;
 mod menu_view; mod menu_icons;
 mod face_tile; mod menu_focus; mod menu_tiles;
@@ -54,7 +54,7 @@ mod first_fight_hint;
 mod screen_fade;
 mod mode;
 mod screen;
-mod team; pub(crate) mod arena_setup; mod arena_pick; pub(crate) mod boss_pick; mod boss_setup;
+mod team; pub(crate) mod arena_setup; mod arena_pick; pub(crate) mod boss_pick; mod boss_setup; pub(crate) mod boss_squad;
 pub use mode::Mode;
 pub use screen::Screen;
 pub use team::Team;
@@ -107,7 +107,6 @@ pub struct Replay {
 }
 
 const VIEW_ROWS: usize = 4;
-const NUMS: [&str; 7] = ["1", "2", "3", "4", "5", "6", "7"];
 
 fn opaque_box(d: &CharDef, key: (i32, i32), s: &ume_engine::chardef::Sprite) -> (f32, f32, f32, f32) {
     let dims = s.image.as_ref().map(|im| (im.w as usize, im.h as usize)).or_else(|| d.indexed.get(&key).map(|ix| (ix.w as usize, ix.h as usize)));
@@ -196,7 +195,7 @@ pub struct App {
     /// fighters per team in the team modes (2..=5)
     pub team_n: usize,
     pub team_pick: Vec<usize>,
-    pub arena: arena_setup::ArenaCfg, pub boss: boss_pick::BossCfg, pub last_reward: Option<crate::player_card::BoutReward>,
+    pub arena: arena_setup::ArenaCfg, pub boss: boss_squad::BossCfg, pub last_reward: Option<crate::player_card::BoutReward>,
     /// select-screen state: filter (0 all · 1 originals · 2 MUGEN), first visible row, cursor dwell timer
     sel_filter: u8,
     pub ending_shown: bool,
@@ -1244,7 +1243,7 @@ impl App {
             if let Some(n) = self.team_pick.iter().position(|&t| t == i) {
                 self.ui.rect(cx, cy, 20.0, 18.0, hex("#ffcc33"));
                 self.ui.text(
-                    NUMS[n.min(6)],
+                    select_squad::slot_label(n),
                     cx + 10.0,
                     cy + 14.0,
                     14.0,
@@ -1341,52 +1340,7 @@ impl App {
         self.sel_flash.1 = (self.sel_flash.1 - dt * 3.0).max(0.0);
 
         if team_mode {
-            let n = self.team_n;
-            let sw = ((640.0 - (n as f32 - 1.0) * 6.0) / n as f32).min(118.0);
-            let x0 = (VW - (n as f32 * sw + (n as f32 - 1.0) * 6.0)) / 2.0;
-            for k in 0..n {
-                let x = x0 + k as f32 * (sw + 6.0);
-                let y = 598.0;
-                crate::menu_art::glass(&self.ui, x, y, sw, 46.0, 1.0);
-                match self.team_pick.get(k).copied() {
-                    Some(i) => {
-                        self.ui
-                            .rect(x, y, sw, 46.0, alpha(rgb(self.reg.chars[i].color), 0.5));
-                        self.portrait_fit(i, x + 2.0, y + 2.0, 42.0, 42.0);
-                        self.ui.text(
-                            clip(self.names_up[i].split_whitespace().next().unwrap_or(""), if n > 5 { 5 } else { 7 }),
-                            x + 46.0,
-                            y + 28.0,
-                            if n > 5 { 10.0 } else if n > 4 { 11.0 } else { 13.0 },
-                            WHITE,
-                            Align::Left,
-                            true,
-                        );
-                    }
-                    None => {
-                        let now = k == self.team_pick.len();
-                        if now {
-                            self.ui.rect(
-                                x,
-                                y,
-                                sw,
-                                46.0,
-                                Color::new(1.0, 0.8, 0.2, 0.14 + 0.12 * pulse),
-                            );
-                            self.ui.rect_lines(x, y, sw, 46.0, 2.0, hex("#ffcc33"));
-                        }
-                        self.ui.text(
-                            NUMS[k.min(6)],
-                            x + sw / 2.0,
-                            y + 31.0,
-                            20.0,
-                            Color::new(1.0, 1.0, 1.0, if now { 0.9 } else { 0.3 }),
-                            Align::Center,
-                            true,
-                        );
-                    }
-                }
-            }
+            self.select_squad_strip(pulse);
         }
 
         crate::menu_art::glass(&self.ui, 0.0, 652.0, VW, 68.0, 1.0);

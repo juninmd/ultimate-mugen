@@ -10,13 +10,21 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     app.mode = Mode::Boss;
     app.boss.squad = std::env::var("UME_BOSS_SQUAD").ok().and_then(|v| v.parse().ok()).unwrap_or(20);
     app.boss.daily = true;
-    app.screen = Screen::ArenaSetup { row: 2 };
-    screen(app, dir, "boss-setup", 2).await;
+    let own = std::env::var("UME_BOSS_PICKS").ok().and_then(|v| v.parse().ok()).unwrap_or(app.boss.squad);
+    app.boss.choose_picks(own);
+    app.screen = Screen::ArenaSetup { row: 3 };
+    screen(app, dir, "boss-setup", 40).await;
 
     let boss = std::env::var("UME_BOSS").map(|id| find(app, &id)).ok().or_else(|| app.daily_boss()).unwrap_or(0);
-    app.team_pick = ["kaito", "lian", "suzume", "akio"].iter().map(|id| find(app, id)).filter(|&i| i != boss).take(app.boss.squad.min(4)).collect();
-    app.team_pal = vec![1; app.team_pick.len()];
-    app.team_n = app.team_pick.len();
+    let lead = find(app, "kaito");
+    let mates = app.boss_pool().into_iter().filter(|&i| i != lead && i != boss);
+    let roster: Vec<usize> = std::iter::once(lead).chain(mates).collect();
+    let picks: Vec<usize> = roster.iter().copied().cycle().take(app.boss.picks()).collect();
+    app.boss_begin_pick();
+    app.team_pick = picks[..picks.len() / 2].to_vec();
+    screen(app, dir, "boss-select", 40).await;
+    app.team_pal = vec![1; picks.len()];
+    app.team_pick = picks;
     app.boss_launch(boss);
     let load = Instant::now();
     app.start_fight().await;

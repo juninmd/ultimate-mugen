@@ -1,35 +1,11 @@
 use super::arena_pick::spread_foes;
-use super::arena_setup::distinct_budget;
+use super::boss_squad::squad_cap;
 use super::team::Team;
 use super::*;
 use crate::i18n::tr3;
 use crate::session::Session;
 use crate::tower::{daily_seed, utc_date_key};
-use ume_engine::matchs::{BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_SPEED_FACTOR, BOSS_SQUAD_MAX};
-
-pub(crate) const BOSS_SQUADS: [usize; 6] = [1, 3, 5, 10, 15, 20];
-pub(crate) const BOSS_PICKS: usize = 4;
-const BOSS_DISTINCT: usize = 8;
-
-#[derive(Clone, Copy, Debug)]
-pub struct BossCfg {
-    pub squad: usize,
-    pub daily: bool,
-}
-
-impl Default for BossCfg {
-    fn default() -> Self {
-        BossCfg { squad: 5, daily: true }
-    }
-}
-
-pub(crate) const fn squad_cap() -> usize {
-    if cfg!(any(target_os = "android", target_os = "ios")) {
-        10
-    } else {
-        BOSS_SQUAD_MAX
-    }
-}
+use ume_engine::matchs::{BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_SPEED_FACTOR};
 
 pub(crate) fn daily_slot(seed: u64, len: usize) -> Option<usize> {
     (len > 0).then(|| (seed % len as u64) as usize)
@@ -70,12 +46,12 @@ impl App {
         self.set_mode(Mode::Boss);
         crate::power_arena_backdrop::prefetch();
         self.audio.sfx("confirm");
-        self.screen = Screen::ArenaSetup { row: 2 };
+        self.screen = Screen::ArenaSetup { row: super::boss_setup::ROW_GO };
     }
 
     pub(crate) fn boss_begin_pick(&mut self) {
         self.boss.squad = self.boss.squad.clamp(1, squad_cap());
-        self.team_n = self.boss.squad.min(BOSS_PICKS);
+        self.team_n = self.boss.picks();
         self.team_pick.clear();
         self.team_pal.clear();
         self.team = None;
@@ -128,7 +104,6 @@ impl App {
                 .into_iter()
                 .filter(|&i| i != boss && !squad.contains(&i) && !self.reg.chars[i].boss)
                 .collect();
-            let cap = distinct_budget().min(BOSS_DISTINCT).saturating_sub(squad.len() + 1).max(1);
             let mut seed = (get_time() * 1000.0) as u32 | 1;
             let roll = move || {
                 seed ^= seed << 13;
@@ -137,7 +112,7 @@ impl App {
                 seed as usize
             };
             let missing = want - squad.len();
-            let mut fill = spread_foes(pool, cap, missing, roll);
+            let mut fill = spread_foes(pool, missing, missing, roll);
             if fill.is_empty() {
                 fill = (0..missing).map(|k| squad[k % squad.len()]).collect();
             }
@@ -179,7 +154,7 @@ impl App {
 
 #[cfg(test)]
 mod tests {
-    use super::{daily_slot, squad_cap, BOSS_SQUADS};
+    use super::daily_slot;
 
     #[test]
     fn the_daily_boss_is_stable_for_a_day_and_changes_with_the_date() {
@@ -208,11 +183,5 @@ mod tests {
     #[test]
     fn an_empty_roster_has_no_daily_boss() {
         assert_eq!(daily_slot(42, 0), None);
-    }
-
-    #[test]
-    fn squads_reach_twenty_fighters_on_desktop() {
-        assert_eq!(*BOSS_SQUADS.last().unwrap(), 20);
-        assert!(squad_cap() >= 10);
     }
 }

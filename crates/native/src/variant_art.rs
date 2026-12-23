@@ -27,7 +27,7 @@ pub(super) fn hair_region(frame: &Value) -> Option<[u32; 4]> {
 }
 
 pub(super) struct Source {
-    decoded: Arc<Decoded>,
+    bytes: Arc<Vec<u8>>,
     hair: Option<[u32; 4]>,
 }
 
@@ -36,9 +36,10 @@ pub(super) fn locate(nc: &NativeChar, frame: &NativeFrame) -> Option<Arc<Source>
     let lower = key.to_ascii_lowercase();
     let roots = sprite_roots(nc.sprite_dir());
     let found = candidates(&roots, &key, pose_stem(&lower)).find_map(|(root, name)| {
-        let (decoded, meta) = open(root, name)?;
+        let (_, meta) = open(root, name)?;
+        let bytes = read_sprite(root, &format!("{name}.png"))?;
         let hair = hair_region(meta.get("frames").and_then(|frames| frames.get(name)).unwrap_or(&Value::Null));
-        Some(Arc::new(Source { decoded, hair }))
+        Some(Arc::new(Source { bytes, hair }))
     });
     found
 }
@@ -48,8 +49,8 @@ pub(super) fn sprite(base: &FrameArt, source: Option<&Arc<Source>>, recolor: Opt
     let mut sprite = sprite_of(base);
     let (Some(plain), Some(source), Some(recolor)) = (base.image.clone(), source.cloned(), recolor.cloned()) else { return sprite };
     sprite.image = Some(ImageData::lazy(plain.w, plain.h, move || {
-        let Decoded { width, height, rgba, bounds } = &*source.decoded;
-        let cropped = crop_art(*width, *height, rgba.clone(), *bounds, Some(&recolor), source.hair);
+        let Some(Decoded { width, height, rgba, bounds }) = decode_cache::decode(&source.bytes) else { return plain.rgba().clone() };
+        let cropped = crop_art(width, height, rgba, bounds, Some(&recolor), source.hair);
         let pixels = cropped.image.rgba();
         let same_size = (cropped.image.w, cropped.image.h) == (plain.w, plain.h);
         if !same_size || **pixels == **plain.rgba() { plain.rgba().clone() } else { pixels.clone() }

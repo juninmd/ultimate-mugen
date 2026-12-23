@@ -15,6 +15,7 @@ const BOSS_EDGE_ROOM: f32 = 30.0;
 pub struct BossRules {
     pub id: u32,
     pub speed: u32,
+    pub phase: u8,
 }
 
 impl Match {
@@ -43,7 +44,7 @@ impl Match {
         f.power = f.power_max;
         f.pos.x = BOSS_SPAWN_X;
         f.facing = -1.0;
-        self.boss = Some(BossRules { id: f.id, speed: BOSS_SPEED_FACTOR });
+        self.boss = Some(BossRules { id: f.id, speed: BOSS_SPEED_FACTOR, phase: 0 });
         self.update_camera();
         true
     }
@@ -114,6 +115,7 @@ impl Match {
     }
 
     pub(super) fn boss_step(&mut self) {
+        self.boss_phase_step();
         self.boss_extra_steps();
         self.hold_boss_on_map();
     }

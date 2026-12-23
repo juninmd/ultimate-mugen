@@ -67,4 +67,21 @@ impl App {
             boss: self.mode == Mode::Boss,
         }
     }
+
+    pub(crate) fn daily_done(&self) -> usize {
+        if self.player.daily.date != crate::tower::utc_date_key() {
+            return 0;
+        }
+        self.player.daily.done.iter().filter(|&&d| d).count()
+    }
+
+    pub(super) fn daily_badge(&self, x: f32, y: f32, shown: f32) {
+        let done = self.daily_done();
+        let full = done >= crate::player_card::DAILY_SLOTS;
+        let tint = if full { hex("#2ecc71") } else { hex("#ffcc33") };
+        self.ui.rect(x, y, 50.0, 24.0, Color::new(0.02, 0.01, 0.06, 0.78 * shown));
+        self.ui.rect(x, y + 21.0, 50.0, 3.0, Color { a: shown, ..tint });
+        let label = format!("{done}/{}", crate::player_card::DAILY_SLOTS);
+        self.ui.text(&label, x + 25.0, y + 17.0, 16.0, Color { a: shown, ..tint }, Align::Center, true);
+    }
 }

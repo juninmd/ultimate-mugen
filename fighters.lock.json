@@ -1,6 +1,6 @@
 {
   "repository": "juninmd/mugen-assets",
-  "commit": "c63c0fca4042d61995480e6f852bca7e1b9644b8",
+  "commit": "d0bde6af279c81f7c14633437e962511d72d53c9",
   "fighters": [
     {
       "id": "kaito",
@@ -115,7 +115,7 @@
     {
       "id": "ichigo3d",
       "file": "umf/Ichigo3D_UMF.zip",
-      "sha256": "585c71896604ff4056ef34831671fe98354eb646bdfd44bf23982ebccda8e008"
+      "sha256": "7e6b8d379be6906475f5e2feb8e8e059690eb53bf747c8bb55467fd0e4f88eaa"
     }
   ]
 }

@@ -161,6 +161,7 @@ mod umf_conversion_features;
 mod umf_only_tweaks;
 mod wall_bounce;
 mod wall_shatter;
+mod beam_clash;
 mod wiki_examples;
 mod wiki_sync;
 

@@ -7,6 +7,7 @@ mod charge;
 mod guard_budget;
 mod reading;
 mod tactics;
+mod beam_mash;
 
 use guard_budget::GuardBudget;
 
@@ -77,6 +78,9 @@ impl Ai {
 
 impl InputSource for Ai {
     fn poll(&mut self, m: &Match, me: usize) -> u32 {
+        if let Some(bits) = beam_mash::beam_mash(m, me, self.level) {
+            return bits;
+        }
         if m.lanes.gate && m.fighters[me].side == 0 {
             return crate::input::k::R;
         }

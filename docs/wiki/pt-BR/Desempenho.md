@@ -91,6 +91,7 @@ A simulação e a montagem do lote ficam muito abaixo de um quadro de 16,6 ms; o
 | Compartilhar o buffer RGBA entre `ImageData` e `Texture2D` | `chardef::ImageData`, `Texture2D::from_rgba_shared` | Remove a segunda cópia completa de cada sprite nativo: o RSS de 1v1 caiu de 455 para 380 MB |
 | Descartar o cache de texturas da GPU quando o roster muda | `App::warm_step` (`Gfx::trim(0)`) | Sprites e arte do cenário da luta anterior são liberados; uma revanche mantém os atlas já preenchidos |
 | Limitar definições nativas em cache | `Registry::trim_cache` (`CAP_NATIVE = 4`) | Percorrer o roster somava ~150 MB por luta e chegava a 1,3 GB após sete lutas; com o limite o cache guarda o par atual mais dois recentes e o time atual nunca é descartado |
+| Liberar poses decodificadas após compilar | `ume_native::decode_cache::release` | Cada sprite era decodificado uma vez e o RGBA sem recorte ficava na memória a sessão inteira, além da cópia recortada que o jogo desenha (cerca de 80 MB por lutador original). Agora ele só existe enquanto o lutador compila; as recolorações de forma decodificam a pose de novo no primeiro uso. 20 contra 1 no navegador com 16 lutadores diferentes: de 2.141 MB para 1.148 MB |
 
 Percorrer o roster nativo também mostra o atlas ciclando: quatro lutadores deixam o atlas RGBA em 83%, então uma animação que precisa de um quadro novo dispara um reset e reenvia só os sprites em tela (rajadas de algumas centenas de KB, pior quadro de desenho 1,4 ms). A arte M.U.G.E.N indexada não paga esse custo porque vive no atlas de 8 bits.
 

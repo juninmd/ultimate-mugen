@@ -67,6 +67,8 @@ pub(crate) struct Record {
     pub roster: BTreeMap<String, u32>,
     pub rivals: BTreeMap<String, [u32; 2]>,
     pub sets: Vec<SetRec>,
+    pub fighter_xp: BTreeMap<String, u32>,
+    pub daily: super::Daily,
 }
 
 impl Record {

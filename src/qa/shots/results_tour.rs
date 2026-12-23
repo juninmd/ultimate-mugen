@@ -1,5 +1,6 @@
 use super::{find, screen, stage};
 use crate::app::{App, Mode, Screen};
+use crate::player_card::{Bout, Record};
 
 pub(crate) async fn run(app: &mut App, dir: &str) {
     let _ = std::fs::create_dir_all(dir);
@@ -19,6 +20,14 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     }
     app.screen = Screen::Results { winner: 0, cur: 0 };
     screen(app, dir, "r1-results-stats", 30).await;
+    let (date, seed, roster) = app.daily_key();
+    let me = app.reg.chars[app.sel.0].id.clone();
+    let mut record = Record::default();
+    record.fighter_xp.insert(me.clone(), 30);
+    let bout = Bout { won: true, fighter: me, best_combo: 9, life_pct: 90, seconds: 25, ..Bout::default() };
+    app.last_reward = Some(record.apply_bout(&bout, "umf:shion", &date, seed, &roster));
+    screen(app, dir, "r2-results-desafio", 30).await;
+    app.last_reward = None;
     grid_presets(app, dir).await;
 }
 

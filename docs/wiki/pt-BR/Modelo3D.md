@@ -11,6 +11,7 @@ A simulação continua 2D. Hitboxes, física, máquina de estados e rollback nun
 1. `Model::from_glb` lê o `.glb` (parser próprio sobre `serde_json`, texturas PNG via `png`).
 2. `StateMap` (JSON) liga nomes de anim nativos (`anims`) ou faixas de estado MUGEN (`states`) a um clipe, loop e velocidade.
 3. A pose é função pura de `anim_no`/`anim_elapsed` (ou `stateno`/`statetime`), skinning na CPU, seguro para rollback.
+   - Na luta, `src/model3d/fade.rs` mistura a última pose do clipe anterior com o novo em 4 ticks (`Model::pose_blend`), então golpe interrompido, golpe encadeado ou reação a golpe não pulam mais de pose em um quadro. Só guarda o clipe anterior de cada lutador para desenhar; a simulação nunca lê isso, então o rollback continua seguro.
 4. `Model::project` usa câmera ortográfica no plano da luta, sombreamento Lambert e triângulos de trás para frente, desenhados com `ume_shell::quad::draw_mesh` agrupados por textura.
 
 ## No jogo

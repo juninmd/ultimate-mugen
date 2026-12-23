@@ -13,9 +13,12 @@ use ume_engine::matchs::Match;
 use ume_engine::palette::{BlendMode, PalParams};
 
 mod debug;
+mod flash_guard;
+mod flat_color;
 mod floor_scroll;
 mod layers;
 mod mugen_layers;
+mod placement;
 mod rim;
 mod sky;
 mod story_loop;
@@ -23,6 +26,7 @@ mod team_marker;
 mod warm;
 mod wide_image;
 use layers::draw_object_shadows;
+use placement::{Placement, Pose};
 
 pub struct Gfx {
     tex: HashMap<u64, Texture2D>,
@@ -193,6 +197,7 @@ pub struct MatchRenderer {
     /** animated + reactive stage layer (see `stagefx`: `fx.react(&[Impulse])`) */
     pub fx: StageReact,
     sky: sky::SkyCache,
+    flash_guard: flash_guard::FlashGuard,
 }
 
 impl MatchRenderer {
@@ -214,6 +219,7 @@ impl MatchRenderer {
             squash: vec![],
             fx,
             sky: Default::default(),
+            flash_guard: Default::default(),
         }
     }
     pub(super) fn sx(m: &Match, x: f32) -> f32 {
@@ -245,28 +251,8 @@ impl MatchRenderer {
         let Some(tex) = g.sprite_tex_for(def, (fr.group, fr.index), spr, &o.remap) else {
             return;
         };
-        let xs = def.scale_x;
-        let ys = def.scale_y;
-        let k = spr.scale * lscl;
-        let (kx, ky) = (k * xs * extra[0] * fr.xscale, k * ys * extra[1] * fr.yscale);
-        let mut flip = facing < 0.0;
-        if fr.flip_h {
-            flip = !flip;
-        }
-        let vflip = fr.flip_v ^ o.vflip;
-        let px = Self::sx(m, x) + fr.x * lscl * xs * facing + shx;
-        let py = Self::sy(m, y) + fr.y * lscl * ys + shy;
-        let (w, h) = (spr.width * kx, spr.height * ky);
-        let left = if flip {
-            px - (spr.width - spr.axis_x) * kx
-        } else {
-            px - spr.axis_x * kx
-        };
-        let top = if vflip {
-            py - (spr.height - spr.axis_y) * ky
-        } else {
-            py - spr.axis_y * ky
-        };
+        let pose = Pose { x, y, facing, lscl, scale: extra, vflip: o.vflip };
+        let Placement { anchor: [px, py], left, top, w, h, flip, vflip } = Placement::new(m, def, spr, fr, &pose, [shx, shy]);
         let mut params = DrawTextureParams {
             dest_size: Some(vec2(w * s, h * s)),
             flip_x: flip,
@@ -493,7 +479,9 @@ impl MatchRenderer {
             }
         }
         team_marker::draw_rings(g, m, &self.human, shx, shy);
-        if let Some((t, c)) = m.flash.filter(|(_, c)| c[3] > 0.0 && gain > 0.2) {
+        self.flash_guard.begin(m.game_time, if reduce_motion { 0.0 } else { gain });
+        self.flash_guard.offer_env_color(m);
+        if let Some((t, c)) = m.flash.filter(|(_, c)| c[3] > 0.0 && gain > 0.2 && !flash_guard::is_guarded_env_color(*c)) {
             draw_rectangle(
                 ox0,
                 oy0,
@@ -510,15 +498,16 @@ impl MatchRenderer {
         }
         let mut items: Vec<(i32, usize, It)> = vec![];
         let mut ord = 0;
+        let explod_shown: Vec<bool> = m.explods.iter().map(|e| !self.flash_guard.takes_explod(m, e)).collect();
         for (i, e) in m.explods.iter().enumerate() {
-            if e.under {
+            if e.under && explod_shown[i] {
                 items.push((-100 + e.spr_priority, ord, It::E(i)));
                 ord += 1;
             }
         }
         let near = |x: f32| !m.power_arena || (x - m.camera.x).abs() < m.view_w * 0.5 + 160.0;
         for (i, f) in m.fighters.iter().enumerate() {
-            if !f.destroyed && near(f.pos.x) {
+            if !f.destroyed && near(f.pos.x) && !self.flash_guard.takes_helper(m, i) {
                 items.push((
                     f.spr_priority + (f.lane / 6.0) as i32
                         - if f.has_assert(ume_engine::flags::asf::DRAWUNDER) {
@@ -533,11 +522,12 @@ impl MatchRenderer {
             }
         }
         for (i, p) in m.projectiles.iter().enumerate() {
+            if self.flash_guard.takes_projectile(m, p) { continue; }
             items.push((p.spr_priority, ord, It::P(i)));
             ord += 1;
         }
         for (i, e) in m.explods.iter().enumerate() {
-            if !e.under {
+            if !e.under && explod_shown[i] {
                 items.push((
                     if e.on_top {
                         1000 + e.spr_priority
@@ -551,6 +541,8 @@ impl MatchRenderer {
             }
         }
         items.sort_by_key(|x| (x.0, x.1));
+        let whole_view = Rect::new(ox0, oy0, m.view_w * s0, m.view_h * s0);
+        self.flash_guard.draw(whole_view, true);
         for (_, _, it) in items {
             match it {
                 It::F(i) => if !crate::model3d::draw(g, m, &m.fighters[i], shx, shy) { self.draw_fighter(g, m, &m.fighters[i], i, shx, shy) },
@@ -613,6 +605,7 @@ impl MatchRenderer {
             }
         }
         if !m.power_arena { crate::story::objects_art::draw(g, m, true, shx, shy); self.draw_stage(g, m, stage, true, shx, shy); crate::stageprops::draw(g, stage.kind, true, m.camera.x, (m.view_w, m.view_h), m.game_time as f32 / 60.0); }
+        self.flash_guard.draw(whole_view, false);
         team_marker::draw_overhead(g, m, &self.human, ui, shx, shy);
         if gain > 0.0 {
             vfx.draw_world(g, m, shx, shy, ui);
@@ -630,7 +623,7 @@ impl MatchRenderer {
             vfx.draw_weather(gain);
             vfx.draw_lines(focus_screen, gain);
         }
-        if let Some((t, c)) = m.flash.filter(|(_, c)| c[3] == 0.0 && gain > 0.2) {
+        if let Some((t, c)) = m.flash.filter(|(_, c)| c[3] == 0.0 && gain > 0.2 && !flash_guard::is_guarded_env_color(*c)) {
             draw_rectangle(
                 g.ox,
                 g.oy,

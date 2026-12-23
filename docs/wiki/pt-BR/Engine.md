@@ -88,3 +88,11 @@ Um lutador cujo dono do estado não é ele mesmo nem o `common1` está "em estad
 
 - Os painéis do HUD em luta são "glass": `ume_shell::quad::glass_panel` registra até 16 retângulos arredondados por quadro, e o passe de composição do pós-processamento troca esses pixels por uma cópia desfocada da cena (um quarto da resolução, blur separável, sem alocações por quadro), com tinta, sombra e brilho na borda. Com o pós-processamento desligado (nível `fx` 0) o HUD usa polígonos translúcidos.
 - O feedback de impacto é discreto: guard e counter usam o mesmo rótulo pequeno com anel, o super arts só tem uma rajada leve de anéis e um rótulo compacto, e a quantidade simultânea de textos, anéis, luzes e partículas tem limite em `src/fight/vfx.rs`.
+
+## Duelo de raios
+
+- Quando dois projéteis inimigos se tocam e os dois têm `projhits` 5 ou mais, a mesma `projpriority` e direções opostas, eles travam num duelo de raios (`crates/engine/src/matchs/beam_clash.rs`) em vez de se anularem. Os dois raios param, não causam dano e não contam o `projremovetime` enquanto o duelo dura.
+- Cada novo aperto de botão de ataque (`a b c x y z`) do dono de um raio move o medidor 8 pontos a favor dele; o ponto de contato desliza para o lado que está perdendo. Quem chega primeiro a 100, ou quem estiver na frente depois de 240 ticks (4 s), vence: o raio vencedor volta a andar com `projpriority + 1` e 2 acertos a mais, e o perdedor toca a animação de cancelamento e conta como cancelado (`ProjCancelTime`). Empate anula os dois, como antes.
+- A CPU aperta sozinha (`crates/engine/src/ai/beam_mash.rs`): um aperto a cada 12 ticks no nível mais baixo, até um a cada 4 ticks no nível 8.
+- O HUD mostra uma barra de duas cores com o ponto de contato e um cronômetro de 4 segundos (`src/fight/hud/beam_clash.rs`). `Match::beam_clash` é um dado `Copy`, então volta junto no rollback.
+- Testes: `cargo test -p ume-engine --test it beam_clash::`; quadros de evidência: `UME_EVIDENCE_DIR=<dir> cargo test -p ume-engine --test it beam_clash::beam_clash_evidence_frames -- --ignored`.

@@ -88,3 +88,11 @@ A fighter whose state owner is not itself and not `common1` is "in a custom stat
 
 - The in-fight HUD panels are "glass": `ume_shell::quad::glass_panel` registers up to 16 rounded rectangles per frame, and the post-processing composite pass replaces those pixels with a blurred copy of the scene (quarter resolution, separable blur, no per-frame allocations), plus tint, drop shadow and a rim highlight. With post-processing off (`fx` level 0) the HUD falls back to translucent polygons.
 - Impact feedback is deliberately small: guard and counter share the same small label and ring, super arts only get a light ring burst and a compact label, and the number of simultaneous floats, rings, lights and particles is capped in `src/fight/vfx.rs`.
+
+## Beam clash
+
+- When two enemy projectiles touch and both have `projhits` of 5 or more, the same `projpriority` and opposite facing, they lock into a beam clash (`crates/engine/src/matchs/beam_clash.rs`) instead of cancelling each other. Both beams stop moving, deal no damage and do not run their `projremovetime` while the clash lasts.
+- Each new press of an attack button (`a b c x y z`) by a beam's owner moves the meter 8 points in their favour; the contact point slides towards the side that is losing. The first side to reach 100, or the side ahead after 240 ticks (4 s), wins: the winning beam resumes its velocity with `projpriority + 1` and 2 extra hits, the losing beam plays its cancel animation and counts as cancelled (`ProjCancelTime`). A tie cancels both, as before.
+- The CPU mashes on its own (`crates/engine/src/ai/beam_mash.rs`): one press every 12 ticks at the lowest level, down to one every 4 ticks at level 8.
+- The HUD shows a two-colour bar with the contact point and a 4-second timer (`src/fight/hud/beam_clash.rs`). `Match::beam_clash` is plain `Copy` data, so it rolls back with the rest of the match.
+- Tests: `cargo test -p ume-engine --test it beam_clash::`; evidence frames: `UME_EVIDENCE_DIR=<dir> cargo test -p ume-engine --test it beam_clash::beam_clash_evidence_frames -- --ignored`.

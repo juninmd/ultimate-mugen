@@ -8,7 +8,7 @@ use ume_engine::fighter::Fighter;
 use ume_engine::flags::{asf, gsf};
 use ume_engine::matchs::{Match, BASE_H, BASE_W};
 
-mod alert_plate; mod elements; mod face; mod form_label; mod round_pips; mod side_panel; mod slant; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod combo_tier; mod danger; mod team_info; pub(crate) use team_info::crowds_center; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod boss_bar; mod portrait_thumb; mod taunts; mod timer_ring; mod training_panel; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use palette::{side_tint, team_tint}; use palette::{poly_pt, side_color};
+mod alert_plate; mod elements; mod face; mod form_label; mod round_pips; mod side_panel; mod slant; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod combo_tier; mod danger; mod team_info; pub(crate) use team_info::crowds_center; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod beam_clash; mod boss_bar; mod portrait_thumb; mod taunts; mod timer_ring; mod training_panel; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use palette::{side_tint, team_tint}; use palette::{poly_pt, side_color};
 
 pub struct Hud {
     pub replay: bool,
@@ -131,6 +131,7 @@ impl Hud {
             }
             text(t, x, y, size, c, al, true);
         };
+        beam_clash::draw(&p, &outlined, s, gt, m);
         for it in &m.texts {
             let al = match it.align {
                 0 => Align::Center,

@@ -42,6 +42,7 @@ pub(crate) fn draw(g: &Gfx, m: &Match, shx: f32, shy: f32) {
         .for_each(|platform| chains(&view, platform));
     platforms.iter().for_each(|platform| slab(&view, platform));
     glow::embers(&view, m);
+    crate::power_arena_elixir::draw(g, m, shx, shy);
 }
 
 pub(crate) fn take_over(sess: &mut Session) {

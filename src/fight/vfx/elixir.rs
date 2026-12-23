@@ -13,6 +13,10 @@ impl Vfx {
         self.glow(x, y, 46.0, 0.4, green);
         self.spark_burst(x, y, 1.0, quality::count(28), 8.0, green, std::f32::consts::PI);
         let name = f.def.name.to_uppercase();
+        if m.elixir.as_ref().is_some_and(|e| e.bean) {
+            self.banner(tr3("SEMENTE DE CURA", "HEALING BEAN", "SEMILLA DE CURA"), &format!("{name} · {}", tr3("VIDA CHEIA", "FULL LIFE", "VIDA LLENA")), green);
+            return;
+        }
         self.banner(tr3("ELIXIR DO PODER", "POWER ELIXIR", "ELIXIR DEL PODER"), &format!("{name} · {}", tr3("VIDA x2", "LIFE x2", "VIDA x2")), green);
     }
 }

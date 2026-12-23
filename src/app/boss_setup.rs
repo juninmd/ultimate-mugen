@@ -71,7 +71,7 @@ impl App {
         crate::menu_art::glass(&self.ui, 120.0, info_y, VW - 240.0, 180.0, 1.0);
         self.ui.text(&rules_line(), VW / 2.0, info_y + 44.0, 24.0, hex("#ff6b7d"), Align::Center, true);
         let wide = (BOSS_ARENA_HALF_WIDTH * 2.0) as u32;
-        let lines = [
+        let mut lines = vec![
             tr3(
                 "O chefe não sofre stun e não cai: só para quando a vida acaba.",
                 "The boss never gets stunned or knocked down: it only stops when its life runs out.",
@@ -86,9 +86,13 @@ impl App {
             )
             .to_string(),
         ];
+        let record = self.daily_record_line(daily);
+        lines.extend(record.clone());
+        let gap = if record.is_some() { 24.0 } else { 32.0 };
         for (n, text) in lines.iter().enumerate() {
             let shown = self.fit_line(text, 18.0, VW - 280.0);
-            self.ui.text(&shown, 144.0, info_y + 86.0 + n as f32 * 32.0, 18.0, hex("#c9c2e2"), Align::Left, false);
+            let ink = if n == 3 { hex("#ffcc33") } else { hex("#c9c2e2") };
+            self.ui.text(&shown, 144.0, info_y + 86.0 + n as f32 * gap, 18.0, ink, Align::Left, false);
         }
 
         let go = (VW / 2.0 - 170.0, 610.0, 340.0, 70.0);
@@ -108,6 +112,20 @@ impl App {
             row = (row + 1).min(ROW_GO);
         }
         self.screen = Screen::ArenaSetup { row };
+    }
+
+    fn daily_record_line(&self, daily: Option<usize>) -> Option<String> {
+        let boss = &self.reg.chars.get(daily?)?.id;
+        let best = self.player.boss_best.of(&crate::tower::utc_date_key(), boss)?;
+        let (squad, time) = (best.squad, crate::player_card::clock(best.seconds));
+        Some(
+            tr3(
+                &format!("Seu recorde de hoje contra este chefe: equipe de {squad}, {time}. Vença com menos lutadores ou mais rápido."),
+                &format!("Your record against today's boss: squad of {squad}, {time}. Win with fewer fighters or faster."),
+                &format!("Tu récord de hoy contra este jefe: equipo de {squad}, {time}. Gana con menos luchadores o más rápido."),
+            )
+            .to_string(),
+        )
     }
 }
 

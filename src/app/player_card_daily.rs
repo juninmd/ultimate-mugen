@@ -125,7 +125,7 @@ impl App {
             480.0,
             520.0,
             630.0,
-            92.0 + reward.finished.len() as f32 * 30.0,
+            92.0 + (reward.finished.len() + usize::from(reward.boss_record.is_some())) as f32 * 30.0,
         );
         let index = self.fighter_index(&reward.fighter);
         let color = index
@@ -209,5 +209,19 @@ impl App {
                 true,
             );
         }
+        if let Some(best) = &reward.boss_record {
+            let row = y + 112.0 + reward.finished.len() as f32 * 30.0;
+            self.ui.text(&boss_record_line(best), x + 20.0, row, 17.0, hex("#ffcc33"), Align::Left, true);
+        }
     }
+}
+
+fn boss_record_line(best: &crate::player_card::BossBest) -> String {
+    let (squad, time) = (best.squad, crate::player_card::clock(best.seconds));
+    tr3(
+        &format!("NOVO RECORDE DO CHEFE DO DIA · equipe de {squad} em {time}"),
+        &format!("NEW DAILY BOSS RECORD · squad of {squad} in {time}"),
+        &format!("NUEVO RÉCORD DEL JEFE DEL DÍA · equipo de {squad} en {time}"),
+    )
+    .to_string()
 }

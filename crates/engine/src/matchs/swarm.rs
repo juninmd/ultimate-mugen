@@ -1,4 +1,4 @@
-use super::power_arena::{tile_local, ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ARENA_PLATFORMS};
+use super::power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ARENA_PLATFORMS};
 use super::{Match, V2};
 use crate::fighter::GetHitVars;
 
@@ -150,7 +150,7 @@ impl Match {
                 (x, widest) = (candidate, gap);
             }
         }
-        let local = tile_local(x);
+        let local = self.arena_layout().local(x);
         let fits = |&&(l, r, _): &&(f32, f32, f32)| local >= l && local <= r;
         let choices = 1 + ARENA_PLATFORMS.iter().filter(fits).count();
         let pick = ((self.random() * choices as f32) as usize).min(choices - 1);

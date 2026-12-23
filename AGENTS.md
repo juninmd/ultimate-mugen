@@ -18,7 +18,7 @@ Look up a task in the context table, open only that path, and read the wiki page
 | Tools | `crates/devtools`, `crates/charforge`, `crates/model3d` | `ume-tools` CLI, character forge, 3D fighters (feature `model3d`) |
 | Screens | `src/app.rs`, `src/app/` | `App` state, frame dispatcher, one file per screen |
 | Fight runtime | `src/session.rs`, `src/render.rs`, `src/fight/` (`hud`, `vfx`, `voice`, `postfx`, `photo`, `match_stats`, `passive_fx`, `fx_cache`) | 60 Hz session, `Gfx`, HUD, VFX; `crate::hud` etc. re-exported in `main.rs` |
-| Stages | `src/stage/` (`stages`, `stagefx`, `stage_data`, `stagelook`, `stageprops`, `texgen`, `power_arena*`) | Stage adapter, layers, props, Power Arena. Reachable as `crate::stages` etc. via re-export in `main.rs` |
+| Stages | `src/stage/` (`stages`, `stagefx`, `stage_data`, `stagelook`, `stageprops`, `texgen`, `power_arena*`, `boss_arena`) | Stage adapter, layers, props, Power Arena, Boss Mode map. Reachable as `crate::stages` etc. via re-export in `main.rs` |
 | Modes | `src/modes/` (`story`, `tower`, `tournament`, `trials`, `route`, `boss`), `src/netlink.rs` | Story, tower, tournament bracket, trials, arcade route, bosses; netplay link. `crate::story` etc. re-exported in `main.rs` |
 | UI toolkit | `src/toolkit/` (`ui`, `ui_adapted*`, `ui_tokens`, `ui_progress`, `spring`, `glow`, `poly`, `title_crt`, `menu_art`, `holo`) | 1280x720 immediate-mode widgets over `ume_shell::quad`; `crate::ui` etc. re-exported in `main.rs` |
 | Input | `src/input/` (`controls`, `gamepad`, `keybinds`, `import_button`), `src/web_input.rs` | Controls, gamepad, key bindings; `crate::controls` etc. re-exported in `main.rs` |

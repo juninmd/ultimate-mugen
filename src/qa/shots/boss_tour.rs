@@ -40,6 +40,10 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         }
     }
     screen(app, dir, "boss-start", 1).await;
+    if std::env::var("UME_BOSS_BEAN").is_ok() {
+        bean_shots(app, dir).await;
+        return;
+    }
 
     let (mut step, mut draw, mut worst) = (0.0f32, 0.0f32, 0.0f32);
     let frames = std::env::var("UME_BOSS_FRAMES").ok().and_then(|v| v.parse().ok()).unwrap_or(900);
@@ -78,4 +82,30 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         s.m.round_state
     );
     screen(app, dir, "boss-fight", 1).await;
+}
+
+async fn bean_shots(app: &mut App, dir: &str) {
+    let (x, y) = (-1040.0, -208.0);
+    let step = |app: &mut App, frames: usize, lead_at: Option<(f32, f32)>| {
+        let App { session, c, audio, .. } = app;
+        let s = session.as_mut().unwrap();
+        for _ in 0..frames {
+            if let Some((px, py)) = lead_at {
+                let f = &mut s.m.fighters[0];
+                (f.pos.x, f.pos.y, f.vel.x, f.vel.y) = (px, py, 0.0, 0.0);
+            }
+            s.step_visual(c, audio);
+        }
+    };
+    step(app, 40, Some((x - 60.0, y)));
+    screen(app, dir, "boss-bean", 1).await;
+    {
+        let f = &mut app.session.as_mut().unwrap().m.fighters[0];
+        f.life = f.life_max * 0.3;
+    }
+    step(app, 1, Some((x, y)));
+    step(app, 20, None);
+    let m = &app.session.as_ref().unwrap().m;
+    println!("boss: bean lead life {:.0}/{:.0}", m.fighters[0].life, m.fighters[0].life_max);
+    screen(app, dir, "boss-bean-eaten", 1).await;
 }

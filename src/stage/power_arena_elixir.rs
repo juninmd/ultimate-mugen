@@ -6,6 +6,12 @@ use ume_engine::matchs::Match;
 const FLOAT_HEIGHT: f32 = 24.0;
 const SPARKS: usize = 5;
 
+fn bean(sx: f32, cy: f32, s: f32) {
+    draw_ellipse(sx, cy, 7.0 * s, 10.0 * s, 25.0, hex("#2fbf4a"));
+    draw_ellipse(sx + 1.0 * s, cy + 1.0 * s, 5.0 * s, 8.0 * s, 25.0, hex("#6fe86a"));
+    draw_ellipse(sx - 2.0 * s, cy - 3.5 * s, 1.6 * s, 3.0 * s, 25.0, alpha(WHITE, 0.8));
+}
+
 pub(crate) fn draw(g: &Gfx, battle: &Match, shx: f32, shy: f32) {
     let Some(elixir) = battle.elixir.as_ref().filter(|e| !e.taken()) else { return };
     let scale = g.view_scale;
@@ -20,6 +26,9 @@ pub(crate) fn draw(g: &Gfx, battle: &Match, shx: f32, shy: f32) {
     let pulse = 0.8 + 0.2 * (t * 0.11).sin();
     for (radius, a) in [(22.0, 0.10), (15.0, 0.16), (10.0, 0.26)] {
         draw_circle(sx, cy, radius * size_scale * pulse, alpha(hex("#7dffc4"), a));
+    }
+    if elixir.bean {
+        return bean(sx, cy, size_scale);
     }
     draw_rectangle(sx - 3.0 * size_scale, cy - 13.0 * size_scale, 6.0 * size_scale, 8.0 * size_scale, hex("#d9fff0"));
     draw_rectangle(sx - 4.0 * size_scale, cy - 16.0 * size_scale, 8.0 * size_scale, 3.5 * size_scale, hex("#ffcc33"));

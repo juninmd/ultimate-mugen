@@ -12,6 +12,9 @@ pub struct Elixir {
     pub x: f32,
     pub y: f32,
     taker: Option<Taker>,
+    pub bean: bool,
+    pub(super) respawn: u32,
+    pub(super) spot: usize,
 }
 
 #[derive(Clone, Debug)]
@@ -21,14 +24,18 @@ struct Taker {
 }
 
 impl Elixir {
+    pub(super) fn bean(x: f32, y: f32, spot: usize) -> Self {
+        Elixir { x, y, taker: None, bean: true, respawn: 0, spot }
+    }
+
     pub fn taken(&self) -> bool {
-        self.taker.is_some()
+        self.taker.is_some() || self.respawn > 0
     }
 }
 
 impl Match {
     pub(super) fn place_elixir(&mut self) {
-        self.elixir = Some(Elixir { x: SPOT_X, y: ARENA_ROOF_Y, taker: None });
+        self.elixir = Some(Elixir { x: SPOT_X, y: ARENA_ROOF_Y, taker: None, bean: false, respawn: 0, spot: 0 });
     }
 
     pub(super) fn elixir_release(&mut self, fighter: usize) {
@@ -49,6 +56,9 @@ impl Match {
     }
 
     pub(super) fn elixir_step(&mut self) {
+        if self.elixir.as_ref().is_some_and(|e| e.bean) {
+            return self.bean_step();
+        }
         let Some(spot) = self.elixir.as_ref().map(|e| (e.x, e.y, e.taken())) else {
             return;
         };

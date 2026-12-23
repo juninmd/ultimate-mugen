@@ -23,7 +23,7 @@ impl Match {
             return false;
         };
         self.enable_power_arena();
-        self.elixir = None;
+        self.place_boss_bean();
         let squad: Vec<usize> = self.root_indices().into_iter().filter(|&i| self.fighters[i].side == 0).collect();
         self.arena_half = super::BOSS_ARENA_HALF_WIDTH;
         self.stage.bound_left = -self.arena_half;

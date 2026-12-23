@@ -43,7 +43,7 @@ O `crates/content` (`ume-content`) embute os lutadores e os dados dos cenários 
 | `MODELS` | `assets/chars/sprites/<id>/model*` dos lutadores 3D | `fighters` + `model3d` | `src/model3d/specs.rs` |
 | `STAGE_DATA` | `assets/stages/data/<id>/` | `stages` | `src/stage/stage_data.rs` |
 | `STAGE_LOOP_*` | `assets/stages/animation/<id>/` | `stages` | `src/stage/stages/looping.rs` |
-| `art::<NOME>` | `assets/stages/*.png`, `thumbs/*.png`, `story/*.png` | `stages` | `src/stage/stages/`, `src/stage/power_arena*.rs` |
+| `art::<NOME>` | `assets/stages/*.png`, `thumbs/*.png`, `story/*.png`, `eclipse/*.png` | `stages` | `src/stage/stages/`, `src/stage/power_arena*.rs`, `src/stage/boss_arena/` |
 
 - As features do jogo são `builtin-fighters` e `builtin-stages`; `builtin-content` liga as duas e é o padrão. `cargo build --no-default-features` desliga as duas: as tabelas ficam vazias e as ilustrações dos cenários viram uma cor lisa.
 - Uma pasta `assets/chars` vazia compila com um aviso e sem lutador nenhum, 2D ou 3D.

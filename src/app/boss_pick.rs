@@ -44,7 +44,7 @@ impl App {
 
     pub(crate) fn open_boss_setup(&mut self) {
         self.set_mode(Mode::Boss);
-        crate::power_arena_backdrop::prefetch();
+        crate::boss_arena::art::prefetch();
         self.audio.sfx("confirm");
         self.screen = Screen::ArenaSetup { row: super::boss_setup::ROW_GO };
     }
@@ -145,6 +145,7 @@ impl App {
                 }
             }
             Mode::Boss if sess.m.enable_boss() => {
+                crate::boss_arena::take_over(sess);
                 sess.vfx.banner(tr3("MODO BOSS", "BOSS MODE", "MODO JEFE"), &rules_line(), [1.0, 0.3, 0.36]);
             }
             _ => {}

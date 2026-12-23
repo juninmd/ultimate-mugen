@@ -27,6 +27,9 @@ async function run() {
     assert.ok(boss.max >= 100 * 500, `boss life is multiplied by 100, got ${boss.max}`);
     assert.ok(first.clock.arena_half >= 554 * 5, `boss arena is at least 5 tiles wide, got ${first.clock.arena_half}`);
     assert.ok(squad.every(f => f.x < boss.x), 'the squad starts on the left, the boss on the right');
+    const art = await match.page.evaluate(() => performance.getEntriesByType('resource').map(r => r.name).filter(name => name.includes('assets/stages/')));
+    assert.equal(new Set(art.filter(name => name.includes('/eclipse/'))).size, 7, `the boss map fetches its seven pieces, got ${art}`);
+    assert.ok(!art.some(name => name.endsWith('power_arena.png')), 'the boss map does not load the Power Arena backdrop');
     await match.shot('start');
     await match.page.keyboard.down('ArrowRight');
     const states = new Set();

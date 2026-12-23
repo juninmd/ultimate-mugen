@@ -1,11 +1,12 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 use ume_model3d::model::Posed;
-use ume_model3d::{Camera, Model, StateMap, Triangle};
+use ume_model3d::{Camera, Model, Springs, StateMap, Triangle};
 
 pub(super) struct Binding {
     pub model: Model,
     pub states: StateMap,
+    pub springs: Option<Springs>,
     pub camera: Camera,
     pub posed: Posed,
     pub triangles: Vec<Triangle>,
@@ -27,7 +28,10 @@ fn load(character: &str, awakened: bool) -> Option<Binding> {
     let spec = super::specs::spec(character, awakened)?;
     let model = Model::from_glb(&spec.glb).ok()?;
     let camera = Camera::fit_height(&model, spec.height);
+    let description: serde_json::Value = serde_json::from_slice(&spec.states).ok()?;
+    let springs = Springs::from_json(&model, &description["springs"]);
     Some(Binding {
+        springs,
         model,
         states: StateMap::from_json(std::str::from_utf8(&spec.states).ok()?).ok()?,
         camera,

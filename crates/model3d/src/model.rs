@@ -11,11 +11,15 @@ use crate::state_map::{clip_time, ClipBinding, StateMap};
 
 pub struct Model {
     pub(crate) nodes: Vec<Node>,
+    names: Vec<String>,
     pub(crate) skins: Vec<Skin>,
     pub(crate) primitives: Vec<Primitive>,
     pub clips: Vec<Clip>,
     pub images: Vec<Option<Image>>,
 }
+
+#[derive(Clone)]
+pub struct Pose(pub(crate) Vec<Node>);
 
 #[derive(Default)]
 pub struct Posed {
@@ -33,8 +37,13 @@ impl Model {
         if primitives.is_empty() {
             return Err(ModelError::Missing("mesh primitives"));
         }
+        let names = parsed.json["nodes"]
+            .as_array()
+            .map(|nodes| nodes.iter().map(|n| n["name"].as_str().unwrap_or("").to_string()).collect())
+            .unwrap_or_default();
         Ok(Model {
             nodes: read_nodes(&parsed.json),
+            names,
             skins: read_skins(&src)?,
             primitives,
             clips: read_clips(&src)?,
@@ -49,6 +58,25 @@ impl Model {
     pub fn pose(&self, clip: Option<usize>, time: f32, out: &mut Posed) {
         let clip = clip.and_then(|c| self.clips.get(c));
         self.pose_world(&world(&locals(&self.nodes, clip, time)), out);
+    }
+
+    pub fn node_names(&self) -> &[String] {
+        &self.names
+    }
+
+    pub fn sample(&self, binding: &ClipBinding, ticks: i32) -> Pose {
+        Pose(self.binding_locals(binding, ticks))
+    }
+
+    pub fn sample_blend(&self, from: (&ClipBinding, i32), to: (&ClipBinding, i32), weight: f32) -> Pose {
+        let from = self.binding_locals(from.0, from.1);
+        let mut to = self.binding_locals(to.0, to.1);
+        mix(&from, &mut to, weight);
+        Pose(to)
+    }
+
+    pub fn pose_from(&self, pose: &Pose, out: &mut Posed) {
+        self.pose_world(&world(&pose.0), out);
     }
 
     pub fn pose_blend(&self, from: (&ClipBinding, i32), to: (&ClipBinding, i32), weight: f32, out: &mut Posed) {

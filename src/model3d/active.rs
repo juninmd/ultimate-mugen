@@ -1,5 +1,5 @@
 use super::canvas::{self, Placement};
-use super::{aura, bindings, fade, pose_pick};
+use super::{aura, bindings, cloth, fade, pose_pick};
 use crate::gfx::WHITE;
 use crate::render::Gfx;
 use ume_engine::fighter::Fighter;
@@ -46,7 +46,10 @@ pub(super) fn draw(g: &mut Gfx, m: &Match, f: &Fighter, shx: f32, shy: f32) -> b
         } else {
             pose_pick::pick(b, f.anim_no, f.anim_elapsed, f.state_no, f.state_time)
         };
-        fade::pose(b, (id, awakened, slot), clip, ticks);
+        let mut pose = fade::pose(b, (id, awakened, slot), clip, ticks);
+        let body = cloth::Body { time: m.game_time, at: [f.pos.x, f.pos.y], facing: f.facing };
+        cloth::settle(b, (id, awakened, slot), &mut pose, body);
+        b.model.pose_from(&pose, &mut b.posed);
         let height = b.height * at.screen_scale;
         let drawn = canvas::present(b, (id, awakened, slot), at);
         aura::trail(g, f, &drawn, awakened);

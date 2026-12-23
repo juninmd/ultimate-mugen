@@ -1,7 +1,7 @@
 use super::bindings::Binding;
 use std::cell::RefCell;
 use std::collections::HashMap;
-use ume_model3d::ClipBinding;
+use ume_model3d::{ClipBinding, Pose};
 
 const BLEND_TICKS: i32 = 4;
 
@@ -28,7 +28,7 @@ fn advance(playing: &mut Playing, binding: &ClipBinding, ticks: i32) -> Option<(
     playing.from.clone()
 }
 
-pub(super) fn pose(b: &mut Binding, key: (&str, bool, usize), binding: ClipBinding, ticks: i32) {
+pub(super) fn pose(b: &Binding, key: (&str, bool, usize), binding: ClipBinding, ticks: i32) -> Pose {
     let from = PLAYING.with(|cache| {
         let mut cache = cache.borrow_mut();
         let playing = cache
@@ -42,11 +42,8 @@ pub(super) fn pose(b: &mut Binding, key: (&str, bool, usize), binding: ClipBindi
     });
     let k = weight(ticks);
     match from {
-        Some((left, at)) if k < 1.0 => {
-            b.model
-                .pose_blend((&left, at), (&binding, ticks), k, &mut b.posed)
-        }
-        _ => b.model.pose_binding(&binding, ticks, &mut b.posed),
+        Some((left, at)) if k < 1.0 => b.model.sample_blend((&left, at), (&binding, ticks), k),
+        _ => b.model.sample(&binding, ticks),
     }
 }
 

@@ -678,6 +678,7 @@ impl Session {
         let cpu = self.cpu_ids();
         self.hud.draw(ui, g, &self.m, ui.t, self.team.as_ref(), &human, &cpu);
         crate::power_arena::minimap(ui, &self.m, &human);
+        self.hud.draw_kill_feed(ui, &self.m);
         if !self.paused { self.vfx.draw_cutin(ui, g, &self.m); self.vfx.draw_banners(ui); }
     }
 }

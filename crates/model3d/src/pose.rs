@@ -1,8 +1,12 @@
 use crate::clip::{Clip, Path};
-use crate::math::{mul, Mat4, IDENTITY};
+use crate::math::{lerp3, mul, slerp, Mat4, IDENTITY};
 use crate::skeleton_read::Node;
 
 pub fn globals(nodes: &[Node], clip: Option<&Clip>, time: f32) -> Vec<Mat4> {
+    world(&locals(nodes, clip, time))
+}
+
+pub fn locals(nodes: &[Node], clip: Option<&Clip>, time: f32) -> Vec<Node> {
     let mut local: Vec<Node> = nodes.to_vec();
     if let Some(clip) = clip {
         for track in &clip.tracks {
@@ -29,10 +33,26 @@ pub fn globals(nodes: &[Node], clip: Option<&Clip>, time: f32) -> Vec<Mat4> {
             }
         }
     }
-    let mut out = vec![IDENTITY; nodes.len()];
-    let mut done = vec![false; nodes.len()];
-    for index in 0..nodes.len() {
-        resolve(index, &local, &mut out, &mut done);
+    local
+}
+
+pub fn mix(from: &[Node], to: &mut [Node], weight: f32) {
+    let k = weight.clamp(0.0, 1.0);
+    for (a, b) in from.iter().zip(to.iter_mut()) {
+        if a.matrix.is_some() || b.matrix.is_some() {
+            continue;
+        }
+        b.translation = lerp3(a.translation, b.translation, k);
+        b.rotation = slerp(a.rotation, b.rotation, k);
+        b.scale = lerp3(a.scale, b.scale, k);
+    }
+}
+
+pub fn world(local: &[Node]) -> Vec<Mat4> {
+    let mut out = vec![IDENTITY; local.len()];
+    let mut done = vec![false; local.len()];
+    for index in 0..local.len() {
+        resolve(index, local, &mut out, &mut done);
     }
     out
 }

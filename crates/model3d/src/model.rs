@@ -4,7 +4,7 @@ use crate::error::ModelError;
 use crate::glb;
 use crate::image_read::{read_images, Image};
 use crate::mesh_read::{read_primitives, Primitive};
-use crate::pose::globals;
+use crate::pose::{locals, mix, world};
 use crate::skeleton_read::{read_nodes, read_skins, Node, Skin};
 use crate::skin::{joint_matrices, skin_vertices};
 use crate::state_map::{clip_time, ClipBinding, StateMap};
@@ -48,11 +48,27 @@ impl Model {
 
     pub fn pose(&self, clip: Option<usize>, time: f32, out: &mut Posed) {
         let clip = clip.and_then(|c| self.clips.get(c));
-        let world = globals(&self.nodes, clip, time);
+        self.pose_world(&world(&locals(&self.nodes, clip, time)), out);
+    }
+
+    pub fn pose_blend(&self, from: (&ClipBinding, i32), to: (&ClipBinding, i32), weight: f32, out: &mut Posed) {
+        let from = self.binding_locals(from.0, from.1);
+        let mut to = self.binding_locals(to.0, to.1);
+        mix(&from, &mut to, weight);
+        self.pose_world(&world(&to), out);
+    }
+
+    fn binding_locals(&self, binding: &ClipBinding, ticks: i32) -> Vec<Node> {
+        let clip = self.clip_index(&binding.clip).map(|c| &self.clips[c]);
+        let time = clip_time(binding, ticks, clip.map(|c| c.duration).unwrap_or(0.0));
+        locals(&self.nodes, clip, time)
+    }
+
+    fn pose_world(&self, world: &[crate::math::Mat4], out: &mut Posed) {
         let joints: Vec<_> = self
             .skins
             .iter()
-            .map(|s| joint_matrices(s, &world))
+            .map(|s| joint_matrices(s, world))
             .collect();
         out.positions.resize_with(self.primitives.len(), Vec::new);
         for (prim, slot) in self.primitives.iter().zip(out.positions.iter_mut()) {

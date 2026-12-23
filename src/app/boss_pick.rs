@@ -160,6 +160,12 @@ impl App {
                 sess.m.enable_swarm(self.arena.total as u32);
                 if self.arena.ring_out {
                     sess.m.enable_ring_out();
+                }
+                if self.arena.teams > 2 {
+                    sess.m.enable_factions(self.arena.teams);
+                    let title = crate::arena_rules::teams_title(self.arena.teams, self.arena.ring_out);
+                    sess.vfx.banner(&title, &crate::arena_rules::teams_line(self.arena.teams), [0.24, 1.0, 0.54]);
+                } else if self.arena.ring_out {
                     sess.vfx.banner(crate::arena_rules::banner_title(), &crate::arena_rules::rule_line(true), [1.0, 0.78, 0.2]);
                 }
             }

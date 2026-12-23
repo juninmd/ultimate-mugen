@@ -1,7 +1,7 @@
 use crate::gfx::*;
 use crate::render::Gfx;
 use crate::ui::hex;
-use crate::ui::{alpha, Ui, VH, VW};
+use crate::ui::{alpha, Align, Ui, VH, VW};
 use std::cell::Cell;
 use ume_engine::matchs::{Match, ARENA_HALF_WIDTH, ARENA_PLATFORMS};
 
@@ -104,14 +104,36 @@ pub(crate) fn minimap(ui: &Ui, battle: &Match, human: &[u32]) {
         let blink = if (battle.game_time / 20) % 2 == 0 { 1.0 } else { 0.6 };
         ui.rect(at(elixir.x) - 2.5, row(elixir.y) - 2.5, 5.0, 5.0, alpha(hex("#ffe27a"), blink));
     }
+    let teams = battle.arena_teams();
     for fighter in battle.roots().filter(|f| f.alive && !f.destroyed) {
         let foe = fighter.side != 0;
         let you = human.contains(&fighter.id);
         let (size, color) = match (foe, you) {
+            (true, _) if teams > 2 => (3.0, alpha(team_color(fighter.faction), 0.9)),
             (true, _) => (3.0, alpha(hex("#ff4d6d"), 0.9)),
             (false, true) => (5.0, hex("#ffffff")),
             (false, false) => (4.0, alpha(hex("#22e8ff"), 0.9)),
         };
         ui.rect(at(fighter.pos.x) - size / 2.0, row(fighter.pos.y) - size / 2.0, size, size, color);
+    }    if teams > 2 {
+        tally(ui, battle, left, top - 34.0);
+    }
+}
+
+fn team_color(team: usize) -> Color {
+    let [r, g, b] = crate::hud::team_tint(team);
+    Color::new(r, g, b, 1.0)
+}
+
+fn tally(ui: &Ui, battle: &Match, left: f32, y: f32) {
+    let standing = battle.team_standing();
+    let mut x = left;
+    for (team, &alive) in standing.iter().enumerate().take(battle.arena_teams()) {
+        let color = team_color(team);
+        let ink = if alive == 0 { alpha(color, 0.3) } else { color };
+        ui.rect(x, y, 50.0, 26.0, Color::new(0.02, 0.03, 0.08, 0.62));
+        ui.rect(x, y, 6.0, 26.0, ink);
+        ui.text(&alive.to_string(), x + 30.0, y + 20.0, 18.0, ink, Align::Center, true);
+        x += 56.0;
     }
 }

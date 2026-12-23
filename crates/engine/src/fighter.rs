@@ -17,7 +17,7 @@ pub struct Fighter {
     pub def: Arc<CharDef>,
     pub st_def: Arc<CharDef>,
     pub anim_def: Arc<CharDef>,
-    pub side: usize,
+    pub side: usize, pub faction: usize,
     pub player_no: usize,
     pub is_helper: bool,
     pub helper_id: i32,
@@ -77,7 +77,7 @@ impl Fighter {
         let lscl = 320.0 / if def.local_w > 0.0 { def.local_w } else { 320.0 };
         let life = (def.c("data.life", 1000.0) as f32).max(1.0);
         Fighter {
-            id, st_def: def.clone(), anim_def: def.clone(), side, player_no, is_helper: false, helper_id: 0, helper_player: false, helper_projectile: false, own_projectile: false, own_clsn_scale: false, size_overrides: vec![], key_ctrl: false,
+            id, st_def: def.clone(), anim_def: def.clone(), side, faction: side, player_no, is_helper: false, helper_id: 0, helper_player: false, helper_projectile: false, own_projectile: false, own_clsn_scale: false, size_overrides: vec![], key_ctrl: false,
             parent: None, root: id, destroyed: false, pal_no: 1, ai_level: 0,
             pos: V2::default(), vel: V2::default(), facing: 1.0, lscl,
             state_no: 0, prev_state_no: 0, state_time: 0, state_type: 'S', move_type: 'I', physics: 'S', ctrl: true,

@@ -49,7 +49,7 @@ fn snap(m: &Match) -> Snap {
 #[rustfmt::skip]
 fn loop_projectile(f: &Fighter) -> Projectile {
     Projectile {
-        owner: f.id, side: f.side, teamside: f.side, root: f.root, tally: f.root, id: 9000,
+        owner: f.id, side: f.side, faction: f.faction, teamside: f.side, root: f.root, tally: f.root, id: 9000,
         cur: AnimCursor::new(f.def.clone(), 0), hit_anim: -1, rem_anim: -1, cancel_anim: -1,
         pos: V2 { x: 0.0, y: -300.0 }, vel: V2::default(), accel: V2::default(),
         vel_mul: V2 { x: 1.0, y: 1.0 }, rem_vel: V2::default(), facing: f.facing,

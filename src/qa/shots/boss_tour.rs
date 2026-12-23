@@ -40,6 +40,10 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         }
     }
     screen(app, dir, "boss-start", 1).await;
+    if let Some(ratio) = std::env::var("UME_BOSS_LIFE").ok().and_then(|v| v.parse::<f32>().ok()) {
+        phase_shot(app, dir, ratio).await;
+        return;
+    }
 
     let (mut step, mut draw, mut worst) = (0.0f32, 0.0f32, 0.0f32);
     let frames = std::env::var("UME_BOSS_FRAMES").ok().and_then(|v| v.parse().ok()).unwrap_or(900);
@@ -78,4 +82,20 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         s.m.round_state
     );
     screen(app, dir, "boss-fight", 1).await;
+}
+
+async fn phase_shot(app: &mut App, dir: &str, ratio: f32) {
+    {
+        let App { session, c, audio, .. } = app;
+        let s = session.as_mut().unwrap();
+        if let Some(b) = s.m.boss_index() {
+            let f = &mut s.m.fighters[b];
+            f.life = f.life_max * ratio;
+        }
+        for _ in 0..24 {
+            s.step_visual(c, audio);
+        }
+        println!("boss: life {:.0}% · phase {}", ratio * 100.0, s.m.boss.map_or(0, |rules| rules.phase));
+    }
+    screen(app, dir, &format!("boss-life-{:.0}", ratio * 100.0), 1).await;
 }

@@ -1,8 +1,10 @@
 use crate::gfx::*;
+use crate::i18n::tr3;
 use crate::ui::{hex, Align};
 use ume_engine::fighter::Fighter;
 use ume_engine::matchs::{Match, BOSS_LIFE_FACTOR};
 
+const PHASE_LABEL_GAP: f32 = 16.0;
 const LAYER_COLORS: [&str; 4] = ["#ff3d5a", "#ff8a2a", "#c04dff", "#3dc9ff"];
 
 #[derive(Clone, Copy)]
@@ -47,9 +49,27 @@ pub(super) fn draw_count<T: Fn(&str, f32, f32, f32, Color, Align)>(outlined: &T,
     }
 }
 
+pub(crate) fn phase_label(phase: u8) -> Option<(&'static str, Color)> {
+    match phase {
+        0 => None,
+        1 => Some((tr3("FURIOSO", "ENRAGED", "FURIOSO"), hex("#ff8a2a"))),
+        _ => Some((tr3("FORMA FINAL", "FINAL FORM", "FORMA FINAL"), hex("#3dc9ff"))),
+    }
+}
+
+pub(super) fn phase_of(m: &Match, f: &Fighter) -> u8 {
+    m.boss.filter(|rules| rules.id == f.id).map_or(0, |rules| rules.phase)
+}
+
+pub(super) fn draw_phase<T: Fn(&str, f32, f32, f32, Color, Align)>(outlined: &T, phase: u8, x: f32, y: f32) {
+    if let Some((label, col)) = phase_label(phase) {
+        outlined(label, x + PHASE_LABEL_GAP, y, 7.5, col, Align::Left);
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::layers;
+    use super::{layers, phase_label};
 
     #[test]
     fn the_top_bar_drains_before_the_count_drops() {
@@ -67,5 +87,13 @@ mod tests {
         assert!(layers(1_500.0, 100_000.0).under().is_some());
         assert!(layers(500.0, 100_000.0).under().is_none());
         assert!(layers(0.0, 100_000.0).under().is_none());
+    }
+
+    #[test]
+    fn each_boss_phase_after_the_first_gets_its_own_label() {
+        assert!(phase_label(0).is_none());
+        let (rage, _) = phase_label(1).expect("enraged label");
+        let (last, _) = phase_label(2).expect("final form label");
+        assert_ne!(rage, last);
     }
 }

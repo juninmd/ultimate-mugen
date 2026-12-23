@@ -5,9 +5,11 @@ from pathlib import Path
 
 from gltf_math import compact, from_to, load_glb, qmul, qnorm, qrot, save_glb
 from blade_solve import BladeSolver
+from motion import animate
 from retarget import FPS, Retarget, Writer
 
 IDENTITY = (0.0, 0.0, 0.0, 1.0)
+MOTION = '--stiff' not in sys.argv
 REST = {
     'hips': (0.0, 1.0, 0.0), 'spine1': (0.0, 1.08, 0.0), 'spine2': (0.0, 1.2, 0.0), 'spine3': (0.0, 1.32, 0.0),
     'neck': (0.0, 1.5, 0.0), 'head': (0.0, 1.6, 0.0),
@@ -169,9 +171,10 @@ def bake(doc, binary, rig_name, rig, names, data):
         duration = keys[-1]['t']
         count = max(2, int(math.ceil(duration * FPS)) + 1)
         times, rotations, translations = [], {i: [] for i in target.driven}, []
+        specs = animate(sample, keys, poses, duration, FPS, count) if MOTION else None
         for f in range(count):
             t = min(f / FPS, duration)
-            spec = sample(keys, poses, t)
+            spec = specs[f] if MOTION else sample(keys, poses, t)
             shake = clip.get('shake', 0.0)
             if shake:
                 spec['chest'] = [spec['chest'][0], spec['chest'][1] + shake * math.sin(t * 90.0), spec['chest'][2]]

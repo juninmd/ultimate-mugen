@@ -1,11 +1,13 @@
-use super::boss_pick::{rules_line, squad_cap, BOSS_PICKS, BOSS_SQUADS};
+use super::boss_pick::rules_line;
+use super::boss_squad::{pick_choices, squad_cap, BOSS_SQUADS};
 use super::*;
 use crate::i18n::tr3;
 use ume_engine::matchs::{ARENA_HALF_WIDTH, BOSS_MIN_TILES};
 
 const ROW_SQUAD: usize = 0;
-const ROW_BOSS: usize = 1;
-const ROW_GO: usize = 2;
+const ROW_PICKS: usize = 1;
+const ROW_BOSS: usize = 2;
+pub(super) const ROW_GO: usize = 3;
 
 impl App {
     pub(crate) fn boss_setup_screen(&mut self, mut row: usize) {
@@ -19,6 +21,8 @@ impl App {
         self.ui.adapted_header(tr3("MODO BOSS", "BOSS MODE", "MODO JEFE"), &format!("{squad}v1"), VW);
 
         let squads: Vec<(usize, String)> = BOSS_SQUADS.iter().filter(|&&n| n <= cap).map(|&n| (n, n.to_string())).collect();
+        let picks = self.boss.picks();
+        let choices: Vec<(usize, String)> = pick_choices(squad).into_iter().map(|n| (n, if n == squad { tr3("TODOS", "ALL", "TODOS").to_string() } else { n.to_string() })).collect();
         let kinds = [
             (true, format!("{} · {}", tr3("DO DIA", "DAILY", "DEL DÍA"), self.fit_line(&daily_name, 24.0, 300.0))),
             (false, tr3("ESCOLHER", "CHOOSE", "ELEGIR").to_string()),
@@ -27,6 +31,11 @@ impl App {
         if let Some(n) = self.arena_row(ROW_SQUAD, row, tr3("SUA EQUIPE", "YOUR SQUAD", "TU EQUIPO"), &squads, squad) {
             self.boss.squad = n;
             row = ROW_SQUAD;
+            changed = true;
+        }
+        if let Some(n) = self.arena_row(ROW_PICKS, row, tr3("VOCÊ ESCOLHE", "YOU PICK", "TÚ ELIGES"), &choices, picks) {
+            self.boss.choose_picks(n);
+            row = ROW_PICKS;
             changed = true;
         }
         if let Some(daily) = self.arena_row(ROW_BOSS, row, tr3("CHEFE", "BOSS", "JEFE"), &kinds, self.boss.daily) {
@@ -47,6 +56,7 @@ impl App {
             changed = true;
             match row {
                 ROW_SQUAD => self.boss.squad = step_squad(&squads, squad, nav_dir),
+                ROW_PICKS => self.boss.choose_picks(step_squad(&choices, picks, nav_dir)),
                 ROW_BOSS => self.boss.daily = !self.boss.daily,
                 _ => {}
             }
@@ -58,8 +68,6 @@ impl App {
         let info_y = 400.0;
         crate::menu_art::glass(&self.ui, 120.0, info_y, VW - 240.0, 180.0, 1.0);
         self.ui.text(&rules_line(), VW / 2.0, info_y + 44.0, 24.0, hex("#ff6b7d"), Align::Center, true);
-        let picks = squad.min(BOSS_PICKS);
-        let random = squad - picks;
         let wide = (ARENA_HALF_WIDTH * 2.0) as u32 * BOSS_MIN_TILES;
         let lines = [
             tr3(
@@ -68,12 +76,7 @@ impl App {
                 "El jefe no sufre aturdimiento ni cae: solo se detiene cuando se acaba su vida.",
             )
             .to_string(),
-            tr3(
-                &format!("Você escolhe {picks} lutador(es); {random} aliado(s) da CPU completam a equipe."),
-                &format!("You pick {picks} fighter(s); {random} CPU ally(ies) fill the squad."),
-                &format!("Eliges {picks} luchador(es); {random} aliado(s) de la CPU completan el equipo."),
-            )
-            .to_string(),
+            squad_line(picks, squad - picks),
             tr3(
                 &format!("Arena do chefe: {wide} px de largura. Novo chefe do dia em {}.", crate::tower::daily::countdown_label()),
                 &format!("Boss arena: {wide} px wide. New daily boss in {}.", crate::tower::daily::countdown_label()),
@@ -104,6 +107,23 @@ impl App {
         }
         self.screen = Screen::ArenaSetup { row };
     }
+}
+
+fn squad_line(picks: usize, cpu: usize) -> String {
+    if cpu == 0 {
+        return tr3(
+            "Você escolhe todos os lutadores da equipe. A CPU não completa nada.",
+            "You pick every fighter of the squad. The CPU fills nothing.",
+            "Eliges a todos los luchadores del equipo. La CPU no completa nada.",
+        )
+        .to_string();
+    }
+    tr3(
+        &format!("Escolhidos por você: {picks}. Sorteados pela CPU para completar a equipe: {cpu}."),
+        &format!("Picked by you: {picks}. Drawn by the CPU to fill the squad: {cpu}."),
+        &format!("Elegidos por ti: {picks}. Sorteados por la CPU para completar el equipo: {cpu}."),
+    )
+    .to_string()
 }
 
 fn step_squad(values: &[(usize, String)], now: usize, dir: i32) -> usize {

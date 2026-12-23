@@ -52,7 +52,7 @@ impl App {
         }
         if let Some(n) = squad {
             self.arena.squad = n.clamp(1, super::arena_setup::SQUADS.len());
-            self.boss.squad = n.clamp(1, super::boss_pick::squad_cap());
+            self.boss.squad = n.clamp(1, super::boss_squad::squad_cap());
         }
     }
 
@@ -134,6 +134,14 @@ mod tests {
         for k in &kinds {
             assert_eq!(foes.iter().filter(|f| *f == k).count(), 2, "copies are spread evenly, no fighter floods the field");
         }
+    }
+
+    #[test]
+    fn a_boss_squad_filled_by_the_cpu_has_no_repeats_while_the_roster_lasts() {
+        let mut allies = spread_foes((0..25).collect(), 19, 19, counter());
+        allies.sort_unstable();
+        allies.dedup();
+        assert_eq!(allies.len(), 19);
     }
 
     #[test]

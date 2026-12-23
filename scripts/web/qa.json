@@ -260,6 +260,14 @@
       ]
     },
     {
+      "name": "boss-setup",
+      "shard": "loading",
+      "script": "boss-setup-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
       "name": "audio-unlock",
       "shard": "loading",
       "script": "audio-smoke.js",

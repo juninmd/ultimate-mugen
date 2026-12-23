@@ -7,7 +7,7 @@ from pathlib import Path
 from clips import ClipSource
 from gltf_math import Skeleton, compact, from_to, load_glb, qinv, qmul, qnorm, qrot, qslerp, save_glb
 
-FPS = 20
+FPS = 60
 HORIZONTAL_LIMIT = 0.12
 IDENTITY = (0.0, 0.0, 0.0, 1.0)
 

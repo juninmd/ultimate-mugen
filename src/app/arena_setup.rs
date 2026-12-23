@@ -38,11 +38,12 @@ pub struct ArenaCfg {
     pub total: usize,
     pub random: bool,
     pub foe: usize,
+    pub ring_out: bool,
 }
 
 impl Default for ArenaCfg {
     fn default() -> Self {
-        ArenaCfg { squad: 1, total: 1, random: true, foe: 0 }
+        ArenaCfg { squad: 1, total: 1, random: true, foe: 0, ring_out: false }
     }
 }
 
@@ -55,12 +56,13 @@ impl ArenaCfg {
 const ROW_SQUAD: usize = 0;
 const ROW_FOES: usize = 1;
 const ROW_KIND: usize = 2;
-const ROW_GO: usize = 3;
+const ROW_RULE: usize = 3;
+const ROW_GO: usize = 4;
 const CHIP_W: f32 = 112.0;
 const CHIP_H: f32 = 56.0;
 const CHIP_GAP: f32 = 14.0;
 const CHIP_X: f32 = 430.0;
-const ROW_Y: [f32; 3] = [170.0, 262.0, 354.0];
+const ROW_Y: [f32; 4] = [146.0, 226.0, 306.0, 386.0];
 
 impl App {
     pub(crate) fn arena_opponents(&self) -> usize {
@@ -140,6 +142,11 @@ impl App {
             row = ROW_KIND;
             changed = true;
         }
+        if let Some(ring_out) = self.arena_row(ROW_RULE, row, tr3("REGRA", "RULE", "REGLA"), &rules(), self.arena.ring_out) {
+            self.arena.ring_out = ring_out;
+            row = ROW_RULE;
+            changed = true;
+        }
         let nav_dir = i32::from(self.c.pressed(nav::RIGHT)) - i32::from(self.c.pressed(nav::LEFT));
         if self.c.pressed(nav::DOWN) {
             row = (row + 1).min(ROW_GO);
@@ -155,6 +162,7 @@ impl App {
                 ROW_SQUAD => self.arena.squad = step_in(&SQUADS, self.arena.squad, nav_dir),
                 ROW_FOES => self.arena.total = step_in(&FOE_TOTALS, self.arena.total, nav_dir),
                 ROW_KIND => self.arena.random = !self.arena.random,
+                ROW_RULE => self.arena.ring_out = !self.arena.ring_out,
                 _ => {}
             }
         }
@@ -162,8 +170,8 @@ impl App {
             self.audio.sfx("select");
         }
 
-        let info_y = 470.0;
-        crate::menu_art::glass(&self.ui, 120.0, info_y, VW - 240.0, 110.0, 1.0);
+        let info_y = 462.0;
+        crate::menu_art::glass(&self.ui, 120.0, info_y, VW - 240.0, 136.0, 1.0);
         let line = |a: &str, b: &str, c: &str| tr3(a, b, c).to_string();
         let (foe_pt, foe_en, foe_es) = if slots == 1 { ("inimigo", "enemy", "enemigo") } else { ("inimigos", "enemies", "enemigos") };
         let lines = [
@@ -177,6 +185,7 @@ impl App {
                 &format!("Map {}x wider ({} px). The minimap shows who is off screen.", tiles, (ARENA_HALF_WIDTH * 2.0) as u32 * tiles),
                 &format!("Mapa {}x más ancho ({} px). El minimapa muestra quién está fuera de pantalla.", tiles, (ARENA_HALF_WIDTH * 2.0) as u32 * tiles),
             ),
+            crate::arena_rules::rule_line(self.arena.ring_out),
         ];
         for (n, text) in lines.iter().enumerate() {
             let shown = self.fit_line(text, 18.0, VW - 280.0);
@@ -210,6 +219,10 @@ impl App {
         self.audio.sfx("confirm");
         self.screen = Screen::Select { cur: [self.sel.0, self.sel.1], picking: 0, picked: [None, None] };
     }
+}
+
+fn rules() -> [(bool, String); 2] {
+    [(false, tr3("VIDA", "LIFE", "VIDA").to_string()), (true, tr3("QUEDA", "RING OUT", "CAÍDA").to_string())]
 }
 
 fn step_in(values: &[usize], now: usize, dir: i32) -> usize {

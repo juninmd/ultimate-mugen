@@ -158,6 +158,10 @@ impl App {
             Mode::PowerArena => {
                 sess.m.enable_power_arena();
                 sess.m.enable_swarm(self.arena.total as u32);
+                if self.arena.ring_out {
+                    sess.m.enable_ring_out();
+                    sess.vfx.banner(crate::arena_rules::banner_title(), &crate::arena_rules::rule_line(true), [1.0, 0.78, 0.2]);
+                }
             }
             Mode::Boss if sess.m.enable_boss() => {
                 sess.vfx.banner(tr3("MODO BOSS", "BOSS MODE", "MODO JEFE"), &rules_line(), [1.0, 0.3, 0.36]);

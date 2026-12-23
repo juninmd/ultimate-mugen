@@ -13,6 +13,8 @@ mod bindings;
 #[cfg(feature = "model3d")]
 mod canvas;
 #[cfg(feature = "model3d")]
+mod cloth;
+#[cfg(feature = "model3d")]
 mod fade;
 #[cfg(feature = "model3d")]
 mod fit;

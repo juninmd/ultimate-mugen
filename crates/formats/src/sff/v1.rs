@@ -36,7 +36,7 @@ pub(super) fn decode_sff_v1(buf: &[u8], wanted: impl Fn(i32, i32) -> bool) -> De
     let shared_mode = r.u8(32) == 1;
     let mut shared: Option<(Option<Arc<Vec<u8>>>, i32)> = None;
 
-    let mut entries: Vec<(DecodedSprite, usize, bool)> = Vec::with_capacity(count);
+    let mut entries: Vec<(DecodedSprite, usize, bool, bool)> = Vec::with_capacity(count);
     let mut jobs: Vec<V1Job> = Vec::with_capacity(count.min(8192));
 
     for _ in 0..count {
@@ -69,7 +69,7 @@ pub(super) fn decode_sff_v1(buf: &[u8], wanted: impl Fn(i32, i32) -> bool) -> De
                 jobs.push(V1Job { pcx, h, same_pal });
             }
         }
-        entries.push((spr, link, has_data));
+        entries.push((spr, link, has_data, length == 0));
         ofs = next;
     }
 
@@ -99,7 +99,7 @@ pub(super) fn decode_sff_v1(buf: &[u8], wanted: impl Fn(i32, i32) -> bool) -> De
     let mut sprites: Vec<DecodedSprite> = Vec::with_capacity(entries.len());
     let mut job_iter = jobs.into_iter().zip(decoded);
     let mut next_job = job_iter.next();
-    for (mut spr, link, has_data) in entries {
+    for (mut spr, link, has_data, linked) in entries {
         let job = if has_data {
             let (j, (px, end)) = next_job.take().expect("sff v1 job order");
             next_job = job_iter.next();
@@ -166,10 +166,12 @@ pub(super) fn decode_sff_v1(buf: &[u8], wanted: impl Fn(i32, i32) -> bool) -> De
                 spr.palette_index = src.palette_index;
             }
         }
-        if spr.indexed.is_some() {
-            prev = Some((spr.palette.clone(), spr.palette_index));
+        if !linked {
+            prev_adjacent = spr.indexed.is_some();
+            if prev_adjacent {
+                prev = Some((spr.palette.clone(), spr.palette_index));
+            }
         }
-        prev_adjacent = spr.indexed.is_some();
         sprites.push(spr);
     }
 

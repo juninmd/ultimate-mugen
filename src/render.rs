@@ -565,7 +565,7 @@ impl MatchRenderer {
                             p.facing,
                             p.lscl,
                             p.scale,
-                            &DrawOpts::default(),
+                            &DrawOpts { explod: placement::own_size(&p.cur.def), ..Default::default() },
                             shx,
                             shy,
                         );

@@ -100,7 +100,7 @@ fn umf_moves_layer_on_top_of_the_exact_fighter() {
     let added = umf.movelist.iter().find(|m| m.command == "m_dragon_palm").expect("UMF move listed");
     assert!(added.state >= block, "UMF move state {} must live above every MUGEN state", added.state);
     let route = routes::Route { command: added.command.clone(), input: added.input.clone(), state: added.state, when: "stand", cost: 0 };
-    let played = parity::sim::run(&umf, &route).outcome;
+    let played = parity::sim::run(&umf, &route, parity::TICKS).outcome;
     assert!(played.states.contains(&added.state), "real input reaches the UMF move: {:?}", played.states);
     assert!(played.damage >= 77.0, "UMF move hits the dummy, damage {}", played.damage);
     let base = Arc::new(bundle::compile_base(&bundle::load(&out).unwrap(), 1, true).unwrap());
@@ -123,7 +123,7 @@ fn unlocked_routes_run_before_the_original_commands() {
     let first = &umf.states[&-1].controllers[0];
     assert!(format!("{:?}", first.trigger_all).contains("umf_palm_first"), "the unlocked route must be checked before the original ones it shares an input with");
     let route = routes::Route { command: "umf_palm_first".into(), input: "~D, DF, F, x".into(), state: 1000, when: "stand", cost: 0 };
-    assert!(parity::sim::run(&umf, &route).outcome.states.contains(&1000));
+    assert!(parity::sim::run(&umf, &route, parity::TICKS).outcome.states.contains(&1000));
     let _ = std::fs::remove_dir_all(&out);
 }
 

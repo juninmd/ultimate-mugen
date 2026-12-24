@@ -18,7 +18,8 @@ pub fn overlay_moves(nc: &NativeChar, anim_no: &HashMap<String, i32>, d: &mut Ch
     let (mut minus1, mut cns, mut commands) = (String::from("[Statedef -1]\n\n"), String::new(), vec![]);
     let (movelist, move_states) = compile_moves(nc, anim_no, block, &mut commands, &mut minus1, &mut cns);
     let mut fresh = HashMap::new();
-    parse_states(&(minus1 + &cns), &mut fresh, true);
+    let air_var = nc.mugen.as_ref().map_or(super::super::air_variant::USED_VAR, super::air_var::free);
+    parse_states(&super::air_var::renamed(&(minus1 + &cns), air_var), &mut fresh, true);
     if let Some(mut routes) = fresh.remove(&-1) {
         match d.states.get_mut(&-1) {
             Some(existing) => {
@@ -33,6 +34,7 @@ pub fn overlay_moves(nc: &NativeChar, anim_no: &HashMap<String, i32>, d: &mut Ch
     for (id, state) in fresh {
         d.states.entry(id).or_insert(state);
     }
+    super::air_var::reset_on_ground(&mut d.states, air_var);
     d.ai_commands.extend(movelist.iter().map(|m| m.command.clone()));
     d.commands.extend(commands);
     d.movelist.extend(movelist);

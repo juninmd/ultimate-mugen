@@ -126,6 +126,14 @@ impl Fighter {
         }
     }
 
+    pub(crate) fn base_attack(&self) -> f32 {
+        (self.base_def.c("data.attack", 100.0) as f32 / 100.0).max(0.01)
+    }
+
+    pub(crate) fn set_attack_mul(&mut self, value: f32) {
+        self.attack_mul = value * self.base_attack();
+    }
+
     pub fn effective_attack(&self) -> f32 {
         self.passive_attack() * self.legacy_awakening_attack() * self.rush.attack_gain() * self.awakening_gift().attack
     }

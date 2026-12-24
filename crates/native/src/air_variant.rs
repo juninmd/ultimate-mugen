@@ -8,7 +8,7 @@ const MINIMUM_TICKS_BEFORE_LANDING: i32 = 2;
 const JUMP_FALL_STATE: i32 = 50;
 const LANDING_STATE: i32 = 52;
 const PROJECTILE_DIVE_SLOPE: f32 = 0.85;
-const USED_VAR: i32 = 57;
+pub(crate) const USED_VAR: i32 = 57;
 const AIR_DAMAGE_SHARE: f32 = 0.7;
 const DROPPED_BLOCKS: [&str; 4] = [", grav]", ", land]", ", fix]", ", end]"];
 
@@ -16,7 +16,7 @@ pub(super) fn state_id(ground_state: i32) -> i32 {
     ground_state + AIR_STATE_OFFSET
 }
 
-pub(super) fn reset_rule() -> String {
+pub(crate) fn reset_rule() -> String {
     format!("[State -2, air_special_ready]\ntype = VarSet\ntrigger1 = var({USED_VAR}) != 0 && statetype != A\nv = {USED_VAR}\nvalue = 0\n\n")
 }
 

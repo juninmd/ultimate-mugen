@@ -26,7 +26,7 @@ pub fn added(base: &CharDef, full: &Arc<CharDef>) -> Vec<AddedMove> {
         .filter(|m| !base.commands.iter().any(|c| c.name.eq_ignore_ascii_case(&m.command)))
         .map(|m| {
             let route = Route { command: m.command.clone(), input: m.input.clone(), state: m.state, when: when_of(full, m.state), cost: m.cost as i32 };
-            let outcome = sim::run(full, &route).outcome;
+            let outcome = sim::run(full, &route, sim::LONG_TICKS).outcome;
             AddedMove { reached: outcome.states.contains(&m.state), route, outcome }
         })
         .collect()
@@ -36,7 +36,7 @@ pub fn markdown(moves: &[AddedMove], md: &mut String) {
     if moves.is_empty() {
         return;
     }
-    *md += "\n## Added by UMF\n\nMoves that exist only in the bundle (native `moves`, `scripts`, `mugenRoutes`), played from their real input on the bundle.\n\n| command | input | when | state | reached | states visited | damage | sounds |\n|---|---|---|---|---|---|---|---|\n";
+    let _ = write!(md, "\n## Added by UMF\n\nMoves that exist only in the bundle (native `moves`, `scripts`, `mugenRoutes`), played from their real input on the bundle for {} ticks.\n\n| command | input | when | state | reached | states visited | damage | sounds |\n|---|---|---|---|---|---|---|---|\n", sim::LONG_TICKS);
     for m in moves {
         let _ = writeln!(md, "| {} | `{}` | {} | {} | {} | {:?} | {:.0} | {} |", m.route.command, m.route.input.replace('|', "\\|"), m.route.when, m.route.state, if m.reached { "yes" } else { "no" }, m.outcome.states, m.outcome.damage, m.outcome.sounds);
     }

@@ -15,9 +15,7 @@ mod sff_cache;
 mod sources;
 mod sprites;
 mod stats;
-#[cfg(test)]
-use format::local_size;
-pub use {assemble::assemble_mugen_char, portrait::load_mugen_portrait, sources::{MugenSources, MugenText}, stats::load_mugen_stats};
+pub use {assemble::assemble_mugen_char, format::local_size, portrait::load_mugen_portrait, sources::{MugenSources, MugenText}, stats::load_mugen_stats};
 
 pub fn load_mugen_char(vfs: &Vfs, def_path: &str, pal_no: i32, with_images: bool) -> Result<CharDef, String> {
     let def_path = norm_path(def_path);

@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet};
+use super::shared::{self, Pixels};
 use std::sync::Arc;
 use ume_formats::png::decode_png;
 use ume_formats::png_encode::{encode_palette_png, encode_rgba_png};
@@ -62,6 +63,10 @@ pub fn palette_name(k: usize) -> String {
 
 pub fn sound_name(g: i32, i: i32) -> String {
     format!("snd_{g}_{i}.wav")
+}
+
+fn ogg_name(g: i32, i: i32) -> String {
+    format!("snd_{g}_{i}.ogg")
 }
 
 fn sprite_png(s: &DecodedSprite) -> Option<(Vec<u8>, bool, bool)> {
@@ -134,16 +139,10 @@ pub struct DecodedPack {
     pub acts: Vec<Option<Vec<u8>>>,
 }
 
-fn decode_sprite(m: &SpriteMeta, bytes: Option<&[u8]>) -> DecodedSprite {
-    let mut s = DecodedSprite { group: m.g, index: m.i, axis_x: m.axis[0], axis_y: m.axis[1], width: m.size[0], height: m.size[1], indexed: None, rgba: None, palette: None, palette_index: m.pal };
-    let Some(png) = bytes.and_then(|b| decode_png(b).ok()) else { return s };
-    if m.rgba {
-        s.rgba = png.rgba.map(Arc::new);
-    } else {
-        s.indexed = png.indexed.map(Arc::new);
-        s.palette = if m.no_palette { None } else { png.palette.map(Arc::new) };
-    }
-    s
+fn decode_sprite(m: &SpriteMeta, file: Option<&Arc<Vec<u8>>>) -> DecodedSprite {
+    let Pixels { indexed, rgba, palette } = file.map(|file| shared::decode(file, m.rgba)).unwrap_or_default();
+    let palette = palette.filter(|_| !m.no_palette);
+    DecodedSprite { group: m.g, index: m.i, axis_x: m.axis[0], axis_y: m.axis[1], width: m.size[0], height: m.size[1], indexed, rgba, palette, palette_index: m.pal }
 }
 
 pub fn decode_pack(meta: &PackMeta, read: &(dyn Fn(&str) -> Option<Arc<Vec<u8>>> + Sync), wanted: Option<&HashSet<(i32, i32)>>) -> DecodedPack {
@@ -162,11 +161,9 @@ pub fn decode_pack(meta: &PackMeta, read: &(dyn Fn(&str) -> Option<Arc<Vec<u8>>>
             }
         }
     }
-    let sprites = ume_formats::par::map(&meta.sff.sprites, |m| {
-        let bytes = m.file.as_deref().and_then(|f| cache.get(f)).and_then(|b| b.as_deref()).map(|b| b.as_slice());
-        decode_sprite(m, bytes)
-    });
-    let sounds = meta.sounds.iter().filter_map(|&[g, i]| Some(((g, i), read(&sound_name(g, i))?.to_vec()))).collect();
+    shared::forget_the_dead();
+    let sprites = ume_formats::par::map(&meta.sff.sprites, |m| decode_sprite(m, m.file.as_deref().and_then(|f| cache.get(f)).and_then(Option::as_ref)));
+    let sounds = meta.sounds.iter().filter_map(|&[g, i]| Some(((g, i), read(&sound_name(g, i)).or_else(|| read(&ogg_name(g, i)))?.to_vec()))).collect();
     let mut acts = vec![None; 12];
     for &k in &meta.acts {
         if let Some(slot) = k.checked_sub(1).and_then(|i| acts.get_mut(i)) {

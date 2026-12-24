@@ -44,6 +44,15 @@ fn constants(bundle: &mut Bundle, key: &str, raw: Value) -> Result<(), String> {
     Ok(())
 }
 
+fn scale(bundle: &mut Bundle, key: &str, raw: Value) -> Result<(), String> {
+    let value: f64 = parse(key, raw)?;
+    if !(0.25..=4.0).contains(&value) {
+        return Err(format!("{key}: {value} is out of 0.25 to 4"));
+    }
+    block(bundle)?.insert("scale".into(), json!(value));
+    Ok(())
+}
+
 fn anims(bundle: &mut Bundle, key: &str, raw: Value) -> Result<(), String> {
     let new: BTreeMap<i32, ExactAnim> = parse(key, raw)?;
     let mugen = block(bundle)?;
@@ -120,7 +129,8 @@ fn palettes(bundle: &mut Bundle, key: &str, raw: Value) -> Result<(), String> {
 }
 
 type Step = fn(&mut Bundle, &str, Value) -> Result<(), String>;
-const STEPS: [(&str, Step); 3] = [
+const STEPS: [(&str, Step); 4] = [
+    ("mugenScale", scale),
     ("mugenConstants", constants),
     ("mugenAnims", anims),
     ("mugenPalettes", palettes),

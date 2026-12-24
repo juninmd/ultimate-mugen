@@ -33,6 +33,9 @@ Blocos reutilizáveis para lutadores UMF. Um lutador convertido ou escrito à m�
 | `vfx[]` | Um `Explod` de uma animação do lutador no quadro `at`: `offset` (padrão `[0, -50]`), `time` em ticks (padrão: até o fim da animação), `follow` prende ao lutador, `scale`, `behind` desenha sob o lutador |
 | `quake[]` | `EnvShake` no quadro `at`: `time` (8), `amp` (4) |
 | `projectile.repeat` | Abre um projétil em `count` (máx. 24): o k-ésimo sai no quadro `at + k * every` (padrão 2), deslocado por `k * offsetStep`, `k * speedStep` e `k * damageStep`. Uma rajada maior que a animação dispara o resto no último quadro |
+| `projectile.postype` | Onde o tiro nasce: `p1` (padrão) na frente do lutador, ou `p2` nos pés do rival, com o `offset` contado dali. Pilares, raios do céu e armadilhas dispensam script |
+| `projectile.scale` | Desenha o projétil e o `hitAnim` maiores ou menores (padrão 1) |
+| `projectile.airKnockback` | Velocidade `[x, y]` que o golpe dá a um rival que está no ar (padrão: 80% do `knockback`, com uma leve subida) |
 
 `vfx` reutiliza animações do lutador: quadros PNG ou [quadros de efeito](Efeitos.md). Elas continuam se movendo na pausa do super. O motor nunca desenha um lutador por código.
 

@@ -74,7 +74,7 @@ pub struct ProjectileSpec {
     #[serde(default)] pub pausetime: Option<[i32; 2]>,
     #[serde(default)] pub hitflag: Option<String>,
     #[serde(default)] pub shake: Option<i32>,
-    #[serde(default)] pub repeat: Option<super::blocks::RepeatSpec>,
+    #[serde(default)] pub repeat: Option<super::blocks::RepeatSpec>, #[serde(default)] pub postype: Option<String>, #[serde(default)] pub scale: Option<f32>, #[serde(default, rename = "airKnockback")] pub air_knockback: Option<[f32; 2]>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

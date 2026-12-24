@@ -282,11 +282,14 @@ Ainda não implementados, e apontados pelo diagnóstico de carregamento: `BGMVar
 
 `mugenCrops` acrescenta arte que o original não tem recortando os próprios sprites dele: cada item copia as colunas `x` (relativas ao eixo) ou as últimas `tail` colunas dos quadros listados do grupo `from` para o grupo novo `to`, e cria a animação `anim` com eles. O feixe do Goku usa isso para separar o feixe original de tela cheia em origem, corpo esticável e ponta. Os números novos ficam em `mugen.added`, e o relatório de paridade os deixa de fora ao comparar os dados originais.
 
-Outras três chaves do arquivo extra mudam um lutador exato sem tocar nos dados originais, que continuam passando na checagem de paridade:
+Outras quatro chaves do arquivo extra mudam um lutador exato sem tocar nos dados originais, que continuam passando na checagem de paridade:
 
 - `mugenConstants` troca constantes do `.cns` pelo nome usado em `Const()`, por exemplo `"size.yscale": 1.8`. Caixas de acerto, helpers e `Const()` acompanham.
+- `mugenScale` define o tamanho na tela (0,25 a 4) pelo `localcoord`: sprites, caixas, velocidades, helpers, projéteis e efeitos de tela cheia escalam juntos e nenhum controlador precisa mudar. As velocidades também escalam: divida as constantes de andar, correr e pular pelo mesmo número em `mugenConstants` para manter o ritmo original. Use `size.xscale` só quando apenas o corpo deve crescer.
 - `mugenAnims` acrescenta actions feitas com sprites que o lutador já tem. Recusa um número que já existe.
 - `mugenPalettes` acrescenta paletas `.act` copiadas de uma existente com alguns índices recoloridos, para o `RemapPal`.
+
+Qualquer outra chave vai direto para o lutador: `moves`, `anims` (inclusive quadros `effect` desenhados pela engine), `passives`, `awakening` e `abilities` funcionam num lutador exato como num nativo. Um golpe novo usa uma variável livre só dele, então nunca conflita com as variáveis do autor original. O nome dado ao lutador convertido é só o da tela: `Name`, `P2Name` e `AuthorName` continuam respondendo com o `[Info]` original, porque alguns autores decidem por eles. `data.attack` define a força: continua valendo depois de um `AttackMulSet` do original, como no M.U.G.E.N. `tools/native/` do `mugen-assets` monta o elenco inteiro assim, com uma ficha curta por lutador.
 
 ```json
 {"from": 3050, "frames": [12, 15, 18], "to": 3061, "x": [-150, 362], "axis": -150, "anim": 1482, "ticks": 2, "blend": "A", "clsn1": [[0, -36, 512, 56]]}

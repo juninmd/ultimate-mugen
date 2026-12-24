@@ -12,9 +12,9 @@
 | Animations | `mugen.anims`: every action with offset, ticks, flip, blend and alpha, scale, angle, every Clsn1/Clsn2 box, loopstart |
 | Sprites | one indexed PNG per SFF sprite (same indices and palette), true color as RGBA, SFF order and duplicates kept for palette selection |
 | Palettes | SFF palettes (`sffpal_<k>.png`) and `pal1.act`..`pal12.act`: palette swaps and `RemapPal`/`PalFX` see the same colors |
-| Sounds | every `.snd` entry as `snd_g_i.wav` |
+| Sounds | every `.snd` entry as `snd_g_i.wav`; a pack may re-encode them as `snd_g_i.ogg` (about a tenth of the size), read when the `.wav` is missing |
 | UMF-only fields | `profile` (country, nationality, origin, bio, title, fighting style, affiliation in en/pt/es), `series`, quotes, `rivals`: `profile_facts` gathers the facts, the skill writes, `set_profile` validates |
-| Improvements | `--extra`: move names (`mugen.names`), `mugenRoutes` for states the `.cmd` left without a command, `mugenCrops` for new animations cut from the original art, `mugenAnims`, `mugenPalettes` and `mugenConstants` for new actions, colors and size, new moves as `scripts` (CNS/ZSS) or as native UMF `moves` whose `anim` is a M.U.G.E.N action number |
+| Improvements | `--extra`: move names (`mugen.names`), `mugenRoutes` for states the `.cmd` left without a command, `mugenCrops` for new animations cut from the original art, `mugenAnims`, `mugenPalettes`, `mugenScale` and `mugenConstants` for new actions, colors, size and strength, new moves as `scripts` (CNS/ZSS) or as native UMF `moves` whose `anim` is a M.U.G.E.N action number |
 
 ## Proof
 

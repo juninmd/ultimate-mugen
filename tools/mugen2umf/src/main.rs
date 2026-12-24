@@ -14,6 +14,8 @@ mod tools;
 mod tests;
 #[cfg(test)]
 mod additions_tests;
+#[cfg(test)]
+mod native_layer_tests;
 
 use tools::{Args, TOOLS};
 

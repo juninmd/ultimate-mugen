@@ -46,14 +46,19 @@ pub(in crate) fn hitdef_from_spec(h: &HitSpec, sm: f32, attr: &str, is_proj: boo
 
 pub(in crate) fn hitdef_projectile(p: &super::ProjectileSpec, sm: f32, kb: Option<[f32; 2]>, attr: &str) -> String {
     let spec = HitSpec {
-        at: 0, damage: p.damage * sm, guard_damage: p.guard_damage.map(|g| g * sm), level: Some(p.level.as_deref().unwrap_or("medium").into()), guard: None, knockback: kb, air_knockback: None,
+        at: 0, damage: p.damage * sm, guard_damage: p.guard_damage.map(|g| g * sm), level: Some(p.level.as_deref().unwrap_or("medium").into()), guard: None, knockback: kb, air_knockback: p.air_knockback,
         launch: Some(p.launch.unwrap_or(false)), hitstop: None, hitstun: None, spark: None, shake: p.shake, priority: Some(4), hitflag: p.hitflag.clone(),
         pausetime: p.pausetime, cornerpush: None, hit_sound: p.hit_sound, own_sound: p.own_sound, guard_sound: None, spark_pos: None, ground_bounce: None, wall_bounce: None, element: p.element.clone(), stun: p.stun, recover: p.recover,
     };
     hitdef_from_spec(&spec, 1.0, attr, true)
 }
 
-pub(super) fn passives_cns(nc: &NativeChar) -> String {
+pub(in crate) fn projectile_place(p: &super::ProjectileSpec) -> String {
+    let postype = p.postype.as_ref().map(|at| format!("postype = {at}\n")).unwrap_or_default();
+    postype + &p.scale.map(|scale| format!("projscale = {scale}, {scale}\n")).unwrap_or_default()
+}
+
+pub(crate) fn passives_cns(nc: &NativeChar) -> String {
     let mut out = String::from("[Statedef -2]\n\n");
     if let Some(pass) = &nc.passives {
         if let Some(mr) = pass.meter_regen {

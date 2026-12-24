@@ -13,6 +13,7 @@ pub enum Action {
     Restart,
     Change,
     Dummy,
+    Tutorial,
     Hitboxes,
     Settings,
     MainMenu,
@@ -32,7 +33,7 @@ impl Tab {
 
     pub fn actions(self, training: bool) -> &'static [Action] {
         match self {
-            Tab::Game if training => &[Action::Continue, Action::Restart, Action::Change, Action::Dummy],
+            Tab::Game if training => &[Action::Continue, Action::Restart, Action::Change, Action::Dummy, Action::Tutorial],
             Tab::Game => &[Action::Continue, Action::Restart, Action::Change],
             Tab::Moves => &[],
             Tab::System => &[Action::Hitboxes, Action::Settings, Action::MainMenu],
@@ -130,8 +131,8 @@ mod tests {
     #[test]
     fn every_action_is_reachable_once() {
         let all: Vec<Action> = Tab::ALL.iter().flat_map(|t| t.actions(true).iter().copied()).collect();
-        assert_eq!(all.len(), 7);
-        assert!(!Tab::Game.actions(false).contains(&Action::Dummy));
+        assert_eq!(all.len(), 8);
+        assert!(!Tab::Game.actions(false).contains(&Action::Dummy)); assert!(!Tab::Game.actions(false).contains(&Action::Tutorial));
         for a in &all {
             assert_eq!(all.iter().filter(|b| *b == a).count(), 1);
         }

@@ -20,3 +20,10 @@ A combo is judged when it ends. Goals are cleared in order, a flash says TRIAL C
 - `src/app/trials_hud.rs`: reads the match after each tick (never changes it) and draws the panel; hidden while paused, in replays and outside training.
 - `Tracker::demo` replaces the live sample and exists only for the screenshot tour: `UME_SHOTS_ONLY=trials`.
 - Cost: one struct update per frame in training only; no allocation.
+
+## Guided tutorial
+
+Training pause menu > **Guided tutorial** toggles a seven-lesson overlay (move, block, attack, special, charge ki, transform, super) that replaces the trials card while active. Each lesson advances only when the player actually performs it; hold lessons show a progress bar, and the card shows the live input notation in its top-right corner. Choosing the pause entry again turns it off. It is an overlay inside Training, not a new screen, so the dummy, trials progress and round flow are untouched.
+
+- `src/modes/tutorial.rs`: pure `Tracker` fed with the human input bits, facing, form and power; unit-tested progression, including facing-relative blocking and meter-spent supers.
+- `src/app/tutorial_hud.rs`: reads the session after each tick (never changes the simulation) and draws the card with the real key/button names for the current device.

@@ -36,7 +36,7 @@ impl App {
     }
 
     pub(super) fn trials_draw(&self) {
-        let (Some((_, t)), Mode::Training) = (self.trials.as_ref(), self.mode) else { return };
+        let (Some((_, t)), Mode::Training) = (self.trials.as_ref(), self.mode) else { return }; if self.tutorial.is_some() { return; }
         if self.replaying.is_some() {
             return;
         }

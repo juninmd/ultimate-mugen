@@ -27,7 +27,7 @@ for map in eclipse finale void; do
   cp "assets/stages/$map"/*.png "web/dist/assets/stages/$map/"
 done
 mkdir -p web/dist/assets/arena3d
-cp assets/arena3d/*.glb assets/arena3d/*.png web/dist/assets/arena3d/
+cp assets/arena3d/*.glb web/dist/assets/arena3d/
 rm -rf web/dist/assets/chars
 if [ "$FIGHTERS" != off ]; then cargo run --release -p ume-devtools --bin ume-tools -- pack-sprites web/dist; fi
 echo "OK: web/dist  (ex.: python3 -m http.server -d web/dist 8080)"

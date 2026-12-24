@@ -16,7 +16,7 @@ Look up a task in the context table, open only that path, and read the wiki page
 | Content pack | `crates/content` | Embeds built-in fighters and stage data (`BUILTIN`, `STAGE_DATA`, `STAGE_LOOP_*`); features `builtin-fighters` and `builtin-stages` (default on). Fighters are not versioned here: `node scripts/fetch-fighters.mjs` unpacks them from mugen-assets at the commit in `fighters.lock.json`; `UME_CONTENT_ROOT` relocates assets. See Content-Pack wiki page |
 | Market | `crates/market` | GitHub marketplace listing, bundles, safety limits. No UI |
 | Tools | `crates/devtools`, `crates/charforge`, `crates/model3d` | `ume-tools` CLI, character forge, 3D fighters (feature `model3d`) |
-| 3D arena | `crates/arena3d` (rules), `crates/arena3d-view` (animation, cameras), `crates/render/src/scene3d` (GPU pass), `src/app/arena3d/` | Separate free movement mode, feature `model3d`; see Arena-3D wiki page |
+| 3D arena | `crates/engine/src/ring3d.rs` (rules inside `Match`), `src/render/ring.rs`, `src/ring3d/`, `crates/arena3d-view` (cameras, models), `crates/render/src/scene3d` (GPU pass), `assets/fighters3d` | Menu mode for the whole roster, feature `model3d`; see Arena-3D wiki page |
 | Screens | `src/app.rs`, `src/app/` | `App` state, frame dispatcher, one file per screen |
 | Fight runtime | `src/session.rs`, `src/render.rs`, `src/fight/` (`hud`, `vfx`, `voice`, `postfx`, `photo`, `match_stats`, `passive_fx`, `fx_cache`) | 60 Hz session, `Gfx`, HUD, VFX; `crate::hud` etc. re-exported in `main.rs` |
 | Stages | `src/stage/` (`stages`, `stagefx`, `stage_data`, `stagelook`, `stageprops`, `texgen`, `power_arena*`, `boss_arena`) | Stage adapter, layers, props, Power Arena, Boss Mode map. Reachable as `crate::stages` etc. via re-export in `main.rs` |

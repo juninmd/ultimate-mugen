@@ -66,7 +66,7 @@ Evidence capture: `UME_TOUR=storymode ultimate-mugen --shots <dir> --res 1280x72
 
 ## 3D Arena
 
-A separate ring with free movement, two 3D fighters and two cameras: see [3D Arena](Arena-3D.md).
+Any fighter of the roster, 3D or sprite, on a round ring with free movement and two cameras: see [3D Arena](Arena-3D.md).
 
 ## Survival
 

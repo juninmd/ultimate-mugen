@@ -29,10 +29,7 @@ fn anim_names(character: &str) -> HashMap<i32, String> {
 
 fn load(character: &str, awakened: bool) -> Option<Binding> {
     let spec = super::specs::spec(character, awakened)?;
-    let mut model = Model::from_glb(&spec.glb).ok()?;
-    if let Some(clips) = &spec.clips {
-        model.borrow_clips(&Model::from_glb(clips).ok()?);
-    }
+    let model = Model::from_glb(&spec.glb).ok()?;
     let camera = Camera::fit_height(&model, spec.height);
     let description: serde_json::Value = serde_json::from_slice(&spec.states).ok()?;
     let springs = Springs::from_json(&model, &description["springs"]);
@@ -65,7 +62,7 @@ pub(super) fn with<R>(
         let (seen, binding) = cache
             .entry((character.to_string(), awakened))
             .or_insert_with(|| (revision, load(character, awakened)));
-        if *seen != revision {
+        if *seen != revision && revision != 0 {
             (*seen, *binding) = (revision, load(character, awakened));
         }
         binding.as_mut().map(run)

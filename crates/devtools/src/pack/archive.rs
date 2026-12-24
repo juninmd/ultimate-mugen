@@ -6,6 +6,7 @@ use std::path::Path;
 const MAGIC: &[u8; 4] = b"UMEP";
 const VERSION: u8 = 2;
 const MODEL_FILE: &str = "model";
+const MODEL_EXTENSION: &str = ".glb";
 const SOUND_EXTENSIONS: [&str; 2] = [".wav", ".ogg"];
 const VOICE_INDEX: &str = "voice.json";
 
@@ -48,7 +49,7 @@ pub fn pack_tiers(id: &str, folder: &Path, target: &Path, menu: Option<(&Path, &
         scales.insert(name.clone(), scale);
         files.push((name.clone(), encoded));
     }
-    for name in names.iter().filter(|n| is_sound(n) || n.as_str() == VOICE_INDEX) {
+    for name in names.iter().filter(|n| is_sound(n) || n.as_str() == VOICE_INDEX || n.ends_with(MODEL_EXTENSION)) {
         files.push((name.clone(), std::fs::read(folder.join(name)).map_err(|e| format!("{name}: {e}"))?));
     }
     if names.iter().any(|n| n == "meta.json") {

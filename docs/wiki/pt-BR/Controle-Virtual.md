@@ -2,7 +2,7 @@
 
 A versão web mostra um gamepad na tela em todo aparelho com toque: analógico à esquerda, oito botões de ataque (`X Y Z ESP` / `A B C SUPER`) e uma fileira com `VOLTAR`, `OK`, `DESP.` e `II` (pausa) à direita. Ele é desenhado com formas simples de HTML e CSS (sem sprites) em `web/vpad.js`, acima do canvas, e fica visível em todas as telas: título, menus, seleção, VS, luta, pausa e história.
 
-Na [Arena 3D](Arena-3D.md) os mesmos botões levam o nome da ação (`GOLPE`, `FORTE`, `ESQ.`...), `SUPER` vira `CÂM.` e `DESP.` some.
+Na [Arena 3D](Arena-3D.md) os mesmos botões levam o nome da ação (`SOCO`, `FORTE`, `ESQ.`...) e `SUPER` vira `CÂM.`.
 
 ## Como funciona
 

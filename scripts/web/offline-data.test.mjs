@@ -11,7 +11,7 @@ test('fighter packs and stage art are offline data, the menu pack and shell are 
   assert.ok(offline.isData('/ultimate-mugen/assets/stages/dojo.png'));
   assert.ok(offline.isData('/ultimate-mugen/assets/stages/animation/dojo/0.png'));
   assert.ok(offline.isData('/ultimate-mugen/assets/ui/arcade-menu.png'));
-  assert.ok(offline.isData('/ultimate-mugen/assets/arena3d/alvor.glb'));
+  assert.ok(offline.isData('/ultimate-mugen/assets/arena3d/arena.glb'));
   assert.ok(!offline.isData('/ultimate-mugen/assets/chars/sprites/kaito.menu.pack'));
   assert.ok(!offline.isData('/ultimate-mugen/ultimate-mugen_bg.wasm'));
   assert.ok(!offline.isData('/ultimate-mugen/index.html'));

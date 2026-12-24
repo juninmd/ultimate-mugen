@@ -37,6 +37,8 @@ O zip de um lutador 3D traz estes arquivos em `sprites/`. Todo lutador que os ti
 | `model_awakened.glb` | Segundo modelo, opcional, para a forma desperta |
 | `model_portrait.png` | Retrato para os quadros e o carregamento |
 
+Na [Arena 3D](Arena-3D.md) o mesmo modelo é desenhado em resolução cheia. O `model.json` pode levar `look` com as cores `glow`, `rim`, `outline`, `cloth` e `clothEdge` (hex) para ela.
+
 O Ichigo é o `umf/Ichigo3D_UMF.zip` do mugen-assets. Ele usa `extends` do Kaito, então o Kaito precisa estar no elenco.
 
 ## Ferramentas
@@ -51,7 +53,7 @@ O Ichigo é o `umf/Ichigo3D_UMF.zip` do mugen-assets. Ele usa `extends` do Kaito
 2. `node tools/roster3d/build.mjs <base.glb> <pasta>` simplifica o corpo, pinta por região de osso e adiciona máscara, equipamento, tecido e lâmina. Grava o modelo base e o despertado. Depois, `python3 tools/roster3d/pack.py <glb>...` compacta os dois.
 3. `python3 tools/roster3d/kit.py <kit.json> <base.motion.json> <pasta>` grava o arquivo UMF e o `model.json`. O `timing.json` marca onde cada golpe começa, acerta e termina dentro do clipe. Dessas marcas saem os quadros do golpe, o `start` do clipe e a velocidade, que segue a curva de deslocamento para os pés não deslizarem.
 
-O Caburé (`tools/roster3d/cabure/kit.json`) é o primeiro feito assim: um guardião da mata original, com máscara de coruja, cujo golpe de energia é uma coruja de luz (`owl` em [Efeitos](Efeitos.md)). Ele usa `extends` do Kaito.
+O Caburé (`tools/roster3d/cabure/kit.json`) é o primeiro feito assim: um guardião da mata original, com máscara de coruja, cujo golpe de energia é uma coruja de luz (`owl` em [Efeitos](Efeitos.md)). Ele usa `extends` do Kaito. Alvor e Véspera (`tools/arena3d/kits`) usam os mesmos passos e ficam neste repositório, em `assets/fighters3d`.
 
 ## Cenário 3D: Aeroporto
 

@@ -49,6 +49,14 @@ impl App {
             )
             .into();
         }
+        if self.c.pad_info.first().is_some_and(|pad| pad.connected) {
+            return tr3(
+                "Direcional: chegar perto e rodear  ·  R2 pula  ·  R1 esquiva  ·  L1 defende  ·  L2 troca a câmera",
+                "Stick: close in and circle  ·  R2 jump  ·  R1 dodge  ·  L1 guard  ·  L2 switch camera",
+                "Palanca: acércate y rodea  ·  R2 salta  ·  R1 esquiva  ·  L1 defiende  ·  L2 cambia la cámara",
+            )
+            .into();
+        }
         let k = &self.c.keys.slots[0];
         let [camera, jump, dodge, guard] = [14, 16, 17, 18].map(|i| label(k[i]));
         tr3(

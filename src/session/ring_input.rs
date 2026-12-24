@@ -4,12 +4,18 @@ use ume_engine::input::k;
 use ume_engine::matchs::Match;
 
 const STEER: u32 = k::U | k::D | k::L | k::R;
+const SHOULDERS: [(u32, u32); 4] = [(k::SLOT1, k::GUARD), (k::SLOT2, k::TAG), (k::SLOT3, k::LANE_DOWN), (k::SLOT4, k::LANE_UP)];
 
 #[derive(Clone, Copy)]
 struct Sight {
     side_view: bool,
     turned: f32,
     forward: f32,
+}
+
+fn shoulders(raw: u32, pad: u32) -> u32 {
+    let held = SHOULDERS.into_iter().filter(|(slot, _)| pad & slot != 0);
+    held.fold(raw & !(pad & k::SLOT_MASK), |bits, (_, means)| bits | means)
 }
 
 fn steer(raw: u32, sight: Sight, facing: f32) -> u32 {
@@ -40,6 +46,7 @@ pub(super) fn read(m: &Match, stage: &mut Stage, c: &mut Controls, pilot: (usize
     if let Some(script) = script {
         return script | k::MOTION;
     }
+    let raw = shoulders(raw, c.pad_info.get(slot).map_or(0, |pad| pad.bits));
     if stage.camera_pressed(raw & k::TAG != 0, slot) {
         stage.swap_camera();
     }
@@ -75,6 +82,12 @@ mod tests {
         assert_eq!(steer(k::D | k::R, SIDE, 1.0), k::LANE_DOWN | k::R | k::D | k::MOTION);
         let mirrored = Sight { turned: -1.0, ..SIDE };
         assert_eq!(steer(k::U | k::R, mirrored, 1.0), k::LANE_DOWN | k::L | k::U | k::MOTION);
+    }
+
+    #[test]
+    fn pad_shoulders_defend_and_dodge_while_number_keys_stay_shortcuts() {
+        assert_eq!(shoulders(k::SLOT1 | k::SLOT3 | k::X, k::SLOT1 | k::SLOT3), k::GUARD | k::LANE_DOWN | k::X);
+        assert_eq!(shoulders(k::SLOT1, 0), k::SLOT1);
     }
 
     #[test]

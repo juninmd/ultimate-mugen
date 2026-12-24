@@ -3,7 +3,7 @@
   const DATA_BUDGET = 160 * 1024 * 1024;
   const BYTES = 'x-ume-bytes';
   const STORED = 'x-ume-stored';
-  const DATA = /\/assets\/(chars\/sprites\/[^/]+\.pack|(stages|ui)\/.+\.png|arena3d\/[^/]+\.(glb|png))$/;
+  const DATA = /\/assets\/(chars\/sprites\/[^/]+\.pack|(stages|ui)\/.+\.png|arena3d\/[^/]+\.glb)$/;
 
   const isData = (path) => DATA.test(path) && !path.endsWith('.menu.pack');
 

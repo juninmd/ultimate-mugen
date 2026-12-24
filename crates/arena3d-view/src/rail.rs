@@ -120,7 +120,7 @@ impl Rail {
         let gap = (rival.x - hero.x).hypot(rival.z - hero.z);
         let bearing = (rival.x - hero.x).atan2(rival.z - hero.z);
         let (left, right) = (bearing - FRAC_PI_2, bearing + FRAC_PI_2);
-        let goal = if self.seated && wrap(left - self.yaw).abs() < wrap(right - self.yaw).abs() { left } else { right };
+        let goal = if self.seated && wrap(right - self.yaw).abs() < wrap(left - self.yaw).abs() { right } else { left };
         self.yaw = wrap(self.yaw + wrap(goal - self.yaw) * if !self.seated { 1.0 } else { damp((gap / 2.5).min(1.0) * 3.4, dt) });
         self.seated = true;
         self.span += (gap.max(3.2) - self.span) * damp(4.0, dt);
@@ -149,5 +149,31 @@ impl Rail {
         let view = view::look_at_mat4(self.eye, self.look, Vec3::Y);
         let slide = Mat4::from_translation(Vec3::new(self.shift[0], self.shift[1], 0.0));
         (slide * proj::perspective(self.fov.to_radians(), self.aspect, NEAR, FAR) * view, self.eye)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn seen(rail: &Rail, at: Vec3) -> f32 {
+        rail.lens().0.project_point3(at + Vec3::Y).x
+    }
+
+    #[test]
+    fn the_side_view_opens_with_the_hero_on_the_left_and_keeps_its_side() {
+        let actor = |x: f32, z: f32| Actor { at: Vec3::new(x, 0.0, z), yaw: 0.0 };
+        let mut rail = Rail::new(Mode::Side);
+        let mut cast = [actor(-2.0, 0.5), actor(2.0, -0.5)];
+        rail.update(0.016, &cast, Shot::Entrance { actor: 0, k: 0.5 });
+        for _ in 0..120 {
+            rail.update(0.016, &cast, Shot::Play);
+        }
+        assert!(seen(&rail, cast[0].at) < seen(&rail, cast[1].at));
+        cast.swap(0, 1);
+        for _ in 0..120 {
+            rail.update(0.016, &cast, Shot::Play);
+        }
+        assert!(seen(&rail, cast[0].at) > seen(&rail, cast[1].at), "crossing over does not spin the camera");
     }
 }

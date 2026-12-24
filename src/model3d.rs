@@ -48,6 +48,11 @@ pub(crate) fn is_3d(_: &str) -> bool {
 }
 
 #[cfg(feature = "model3d")]
+fn is_loaded(id: &str) -> bool {
+    specs::loaded(id.trim_start_matches("umf:"))
+}
+
+#[cfg(feature = "model3d")]
 pub(crate) fn draw_fit(
     id: &str,
     anim: i32,
@@ -57,7 +62,7 @@ pub(crate) fn draw_fit(
     height: f32,
     mirror: bool,
 ) -> bool {
-    is_3d(id) && fit::draw(id, anim, ticks, center_x, bottom, height, mirror)
+    is_3d(id) && (fit::draw(id, anim, ticks, center_x, bottom, height, mirror) || !is_loaded(id))
 }
 
 #[cfg(not(feature = "model3d"))]

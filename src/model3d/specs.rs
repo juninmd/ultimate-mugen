@@ -29,14 +29,12 @@ impl std::ops::Deref for Bytes {
 struct Description {
     height: Option<f32>,
     awakened_height: Option<f32>,
-    clips: Option<String>,
 }
 
 pub(super) struct Spec {
     pub glb: Bytes,
     pub states: Bytes,
     pub height: f32,
-    pub clips: Option<Bytes>,
 }
 
 fn embedded(character: &str) -> Option<&'static [(&'static str, &'static [u8])]> {
@@ -44,21 +42,23 @@ fn embedded(character: &str) -> Option<&'static [(&'static str, &'static [u8])]>
 }
 
 fn file(character: &str, name: &str) -> Option<Bytes> {
-    match embedded(character) {
-        Some(files) => files.iter().find(|(file, _)| *file == name).map(|(_, bytes)| Bytes::Embedded(bytes)),
+    let built_in = embedded(character).and_then(|files| files.iter().find(|(file, _)| *file == name));
+    match built_in {
+        Some((_, bytes)) => Some(Bytes::Embedded(bytes)),
         None => ume_native::sprite_pack_file(character, name).map(Bytes::Packed),
     }
 }
 
 pub(super) fn revision(character: &str) -> u64 {
-    if embedded(character).is_some() {
-        return 0;
-    }
     ume_native::sprite_pack_revision(character)
 }
 
 pub(super) fn exists(character: &str) -> bool {
     embedded(character).is_some() || ume_native::sprite_pack_file(character, DESCRIPTION).is_some()
+}
+
+pub(super) fn loaded(character: &str) -> bool {
+    file(character, MODEL).is_some()
 }
 
 pub(super) fn portrait(character: &str) -> Option<Bytes> {
@@ -75,9 +75,5 @@ pub(super) fn spec(character: &str, awakened: bool) -> Option<Spec> {
         Some(glb) => glb,
         None => file(character, MODEL)?,
     };
-    let clips = match about.clips {
-        Some(owner) => Some(file(&owner, MODEL)?),
-        None => None,
-    };
-    Some(Spec { glb, states, height, clips })
+    Some(Spec { glb, states, height })
 }

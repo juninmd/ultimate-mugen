@@ -27,7 +27,7 @@ The bonus adds to what each form already gives, only lasts while transformed, an
 | Captain Marlow Reyes | Water | ship's helm | Storm Captain, Sea Captain |
 | Daichi Ginrou | Earth | wolf spirit head | Lupine Instinct, Silver Beast |
 | Garan the Ashen Oni | Shadow | oni mask with horns | Awakened Oni, Unsealed Oni |
-| Goku SSJ4 | Light | teardrop ki flame | Full Power |
+| Goku SSJ4 | Fire, then Light | teardrop ki flame, then silver great ape and moon | Limit Breaker, then Super Saiyan 5 (silver hair and fur) |
 | Goku SSJ4 Vision | Light | golden great ape and moon | Golden Moon |
 | Haruki Sumi | Shadow | sealing circle with talismans | Restrained Fury, Chapter Master |
 | Ichigo Kurosaki | Shadow | twin crescents and hollow horns | Full Hollow |

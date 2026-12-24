@@ -32,6 +32,7 @@ pub fn spec_of(src: &MugenSources, info: BTreeMap<String, String>) -> MugenSpec 
         cmd: file(&src.cmd),
         anims: export_anims(&src.anims),
         names: BTreeMap::new(),
+        constants: BTreeMap::new(),
         added: Default::default(),
     }
 }

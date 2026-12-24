@@ -6,7 +6,7 @@ mod spec;
 pub use anims::{export_anims, import_anims};
 pub use overlay::{overlay_block, overlay_moves};
 pub use pack::{decode_pack, encode_pack, PackMeta, SpriteMeta, META};
-pub use spec::{ExactAnim, ExactFrame, MugenFile, MugenSpec};
+pub use spec::{AddedArt, ExactAnim, ExactFrame, MugenFile, MugenSpec};
 
 use super::pack::read_sprite;
 use super::pixel::sprite_roots;
@@ -71,6 +71,10 @@ pub fn compile_exact(nc: &NativeChar, spec: &MugenSpec, pal_no: i32, with_images
 
 pub fn compile_exact_with(nc: &NativeChar, spec: &MugenSpec, read: Reader, pal_no: i32, with_images: bool, only: Option<&[i32]>) -> CharDef {
     let mut d = assemble_mugen_char(sources(nc, spec, read, with_images, only), pal_no, with_images);
+    if !spec.constants.is_empty() {
+        d.constants.extend(spec.constants.iter().map(|(key, value)| (key.to_ascii_lowercase(), *value)));
+        d.refresh_sizes();
+    }
     let anim_no: HashMap<String, i32> = spec.anims.keys().map(|id| (id.to_string(), *id)).collect();
     let move_states = overlay_moves(nc, &anim_no, &mut d);
     let routes_before = d.states.get(&-1).map_or(0, |s| s.controllers.len());
@@ -91,6 +95,9 @@ pub fn compile_exact_with(nc: &NativeChar, spec: &MugenSpec, read: Reader, pal_n
     d.element = nc.element;
     d.form_name = nc.form.clone().unwrap_or_default();
     d.awakening = super::awakening::look(nc);
+    if nc.abilities.as_ref().is_some_and(|abilities| !abilities.forms.is_empty()) {
+        d.forms = super::forms::build_forms(nc, pal_no, with_images, only);
+    }
     let cv = u32::from_str_radix(nc.color.trim_start_matches('#'), 16).unwrap_or(0x5a648c);
     d.color = [(cv >> 16) as u8, (cv >> 8) as u8, cv as u8];
     d.rivals = ume_engine::rivals::Rivals::new(&nc.id, &nc.rivals);

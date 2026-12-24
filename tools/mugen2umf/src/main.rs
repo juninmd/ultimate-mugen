@@ -1,3 +1,4 @@
+mod additions;
 mod bundle;
 mod convert;
 mod crops;
@@ -11,6 +12,8 @@ mod source;
 mod tools;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod additions_tests;
 
 use tools::{Args, TOOLS};
 

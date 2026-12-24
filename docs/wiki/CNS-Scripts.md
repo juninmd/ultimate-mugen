@@ -94,7 +94,7 @@ Limits of the lighter controllers: `Offset` shifts only the drawn sprite, never 
 
 Shake and sound notes: `EnvShake` (and the `envshake.*` / `fall.envshake.*` HitDef parameters) take `dir`: `0` (default) shakes the stage on both axes, `1` only horizontally and `2` only vertically; values above 2 count as 2. `PlaySnd` accepts `stopongethit` and `stoponchangestate`. A flagged sound is stopped when the player that started it is hit (or guards) or enters another state; a new `PlaySnd` on the same `channel` replaces the previous flags, and `StopSnd` stops the channel as usual. The flags travel with the sound event, so the engine only reports them and the front end does the stopping.
 
-Explod notes: `ignorehitpause` defaults to 1 (set 0 to freeze with the owner's hit pause). `postype = left/right/front/back` and `space = screen` keep the explod fixed on screen while the camera moves. `ModifyExplod` accepts `vel`, `accel`, `pos`, `scale`, `bindtime`, `removetime`, `sprpriority`, `ontop`, `under`, `removeongethit`, `ignorehitpause`, `facing`, `vfacing`, `supermovetime`, `pausemovetime` and `trans`; `facing` is relative to the owner. `ExplodBindTime` only changes the bind time.
+Explod notes: `ignorehitpause` defaults to 1 (set 0 to freeze with the owner's hit pause). `postype = left/right/front/back` and `space = screen` keep the explod fixed on screen while the camera moves. `ModifyExplod` accepts `vel`, `accel`, `pos`, `scale`, `bindtime`, `removetime`, `sprpriority`, `ontop`, `under`, `removeongethit`, `ignorehitpause`, `facing`, `vfacing`, `supermovetime`, `pausemovetime` and `trans`; `facing` is relative to the owner. `ExplodBindTime` only changes the bind time. Its size and frame offsets follow its own `scale` only, never the `[Size]` scale of the owner. A `Helper` is drawn with its own `size.xscale` and `size.yscale`, the same ones its hit boxes use.
 
 Palette effects stack in this order: the stage `BGPalFX`, then `AllPalFX`, then the fighter's own `PalFX`. They apply on the tick they change (no extra frame of latency), and a `Sub` trans skips the palette tint while additive trans keeps it. `hue` (degrees) rotates colours around the grey axis and `sinhue` oscillates that rotation using the `sinadd` period; both work on the three palette controllers.
 
@@ -273,10 +273,20 @@ Not implemented yet, and reported by the load diagnostics: `BGMVar`, `SoundVar` 
 | `goku_ssj4_close_waves.cns` | wider Ki Liberation and an Explosive Wave that keeps growing |
 | `goku_ssj4_routes.cns` | the beams and the Super Energy Blast in the air, cancels from normals on contact, and AI entries for far foes |
 | `goku_ssj4_afterimage.cns` | `AfterImage` trails on the skills |
+| `goku_ssj4_size_and_power.cns` | effects follow the new body size, and every hit is 4 times stronger, times 1.3 for each transformation |
+| `goku_ssj4_genki_dama.cns`, `_genki_dama_sphere.cns`, `_genki_dama_burst.cns` | Genki Dama: hold heavy punch and special (`y+z`) to make the sphere grow above the hands for up to 4 seconds, let go to throw it. It homes in on `NearestFoe`, grinds and bursts. Costs 1000 power, and he can be hit while he gathers energy |
+| `goku_ssj4_dragon_fist.cns`, `_dragon_fist_finish.cns` | Dragon Fist (`x+z`): a rush with the golden dragon that crosses any map, drills the foe and launches it. Costs 1000 power |
+| `goku_ssj4_forms.cns` | palette of each transformation: Limit Breaker and Super Saiyan 5 |
 
 `Pos Y` is the height above the fighter's own floor. To aim at a foe that may stand on another platform, use the difference of `ScreenPos Y`.
 
 `mugenCrops` adds art that the original does not have by cropping its own sprites: each entry copies the columns `x` (relative to the axis) or the last `tail` columns of the listed frames of group `from` to the new group `to`, and creates animation `anim` with them. Goku's beam uses it to split the original full-screen beam into source, stretchable body and head. The new numbers are listed in `mugen.added`, and the parity report leaves them out when it compares the original data.
+
+Three more keys of the extra file change an exact fighter without touching the original data, which still has to pass the parity check:
+
+- `mugenConstants` replaces constants of the `.cns` by their `Const()` name, for example `"size.yscale": 1.8`. Hit boxes, helpers and `Const()` follow it.
+- `mugenAnims` adds actions made of sprites the fighter already has. It refuses a number that exists.
+- `mugenPalettes` adds `.act` palettes copied from an existing one with some indexes recolored, for `RemapPal`.
 
 ```json
 {"from": 3050, "frames": [12, 15, 18], "to": 3061, "x": [-150, 362], "axis": -150, "anim": 1482, "ticks": 2, "blend": "A", "clsn1": [[0, -36, 512, 56]]}

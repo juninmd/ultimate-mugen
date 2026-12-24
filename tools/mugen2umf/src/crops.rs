@@ -136,8 +136,9 @@ pub fn apply(bundle: &mut Bundle, extra: &mut Map<String, Value>) -> Result<bool
     if let Some(taken) = anims.keys().find(|k| all.contains_key(*k)) {
         return Err(format!("{KEY}: animation {taken} already exists"));
     }
-    let ids: Vec<i32> = crops.iter().map(|c| c.anim).collect();
+    let ids: Vec<Value> = crops.iter().map(|c| json!(c.anim)).collect();
     all.extend(anims);
-    mugen.insert("added".into(), json!({"anims": ids, "sprites": sprites}));
+    crate::additions::note(mugen, "anims", ids);
+    crate::additions::note(mugen, "sprites", sprites);
     Ok(true)
 }

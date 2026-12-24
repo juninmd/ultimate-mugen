@@ -1,3 +1,4 @@
+use crate::additions;
 use crate::convert::Bundle;
 use crate::crops;
 use serde_json::{json, Map, Value};
@@ -129,7 +130,9 @@ pub fn layer(bundle: &mut Bundle, path: &Path) -> Result<Vec<String>, String> {
     let add = extra.as_object_mut().ok_or("extra must be a JSON object")?;
     read_cns(add, path.parent().unwrap_or(Path::new(".")))?;
     let cropped = crops::apply(bundle, add)?;
+    let added = additions::apply(bundle, add)?;
     let mut applied = apply(&mut bundle.json, &extra)?;
+    applied.splice(0..0, added.into_iter().map(String::from));
     if cropped {
         applied.insert(0, crops::KEY.into());
     }

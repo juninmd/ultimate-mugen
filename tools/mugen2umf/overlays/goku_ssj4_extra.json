@@ -1,5 +1,7 @@
 {
   "description": "Goku Super Saiyajin 4, exact M.U.G.E.N migration with map-wide Kamehamehas, homing ki blasts and Ryu Ken dragon, air specials and skill afterimages.",
+  "form": "Poder Total",
+  "awakening": { "element": "ki", "emblem": "ki_blaze", "color": "#ff3020", "accent": "#ffd24a" },
   "series": "Dragon Ball",
   "form": "Poder Total",
   "awakening": {"element": "ki", "emblem": "ki_blaze", "color": "#ff3020", "accent": "#ffd24a"},

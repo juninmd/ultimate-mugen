@@ -36,7 +36,7 @@ pub fn action_label(index: usize) -> &'static str {
             "Step forward out (Story)",
             "Ir al frente (Story)",
         ),
-        _ => tr3("Defender (Story)", "Guard (Story)", "Defender (Story)"),
+        _ => tr3("Defender (Story e Arena)", "Guard (Story and Arena)", "Defender (Story y Arena)"),
     }
 }
 

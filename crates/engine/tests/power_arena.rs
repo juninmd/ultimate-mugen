@@ -1,11 +1,11 @@
 use crate::support;
 
 use support::{duel, mugen_char, ticks};
-use ume_engine::matchs::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ARENA_PLATFORMS, ENGINE_STATE_ARENA_EXIT};
+use ume_engine::matchs::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ARENA_PLATFORMS, ARENA_TIER, ENGINE_STATE_ARENA_EXIT};
 
 #[test]
 fn default_spawns_stand_under_the_inner_first_tier() {
-    let under = |x: f32| ARENA_PLATFORMS.iter().any(|&(left, right, top)| top == -50.0 && x >= left && x <= right);
+    let under = |x: f32| ARENA_PLATFORMS.iter().any(|&(left, right, top)| top == -ARENA_TIER && x >= left && x <= right);
     assert!(under(ARENA_P1_SPAWN_X), "p1 spawn {ARENA_P1_SPAWN_X}");
     assert!(under(ARENA_P2_SPAWN_X), "p2 spawn {ARENA_P2_SPAWN_X}");
 }
@@ -15,7 +15,7 @@ fn descending_fighter_lands_on_platform() {
     let fighter = mugen_char("arena fighter", "");
     let mut battle = duel(fighter.clone(), fighter);
     battle.enable_power_arena();
-    let (left, right, top) = ARENA_PLATFORMS[0];
+    let (left, right, top) = *ARENA_PLATFORMS.iter().find(|p| p.0.abs() < ARENA_HALF_WIDTH && p.1.abs() < ARENA_HALF_WIDTH).unwrap();
     let player = &mut battle.fighters[0];
     player.pos.x = (left + right) * 0.5;
     player.pos.y = top - 1.0;
@@ -92,7 +92,6 @@ fn arena_fighter_can_return_after_crossing_the_edge_in_midair() {
 #[test]
 fn arena_camera_reveals_both_edges_when_fighters_separate() {
     assert!(ARENA_HALF_WIDTH * 2.0 >= 852.0 * 1.30);
-    assert_eq!(ARENA_PLATFORMS.len(), 40);
     let fighter = mugen_char("arena fighter", "");
     let mut battle = duel(fighter.clone(), fighter);
     battle.enable_power_arena();
@@ -110,7 +109,7 @@ fn arena_camera_reveals_both_edges_when_fighters_separate() {
 }
 
 #[test]
-fn imported_fighter_can_climb_the_eight_platform_tiers() {
+fn imported_fighter_can_climb_from_the_floor_to_the_roof() {
     use std::sync::Arc;
     use ume_engine::input::k;
     use ume_engine::loader::load_mugen_char;
@@ -122,8 +121,8 @@ fn imported_fighter_can_climb_the_eight_platform_tiers() {
     let fighter = Arc::new(load_mugen_char(&vfs, &path, 1, false).unwrap());
     let mut battle = duel(fighter.clone(), fighter);
     battle.enable_power_arena();
-    battle.fighters[0].pos.x = -410.0;
-    for target in [-50.0, -102.0, -154.0, -206.0, -258.0, -310.0, -362.0, -414.0] {
+    for (x, target) in [(-300.0, -64.0), (-60.0, -128.0), (-280.0, -192.0), (-60.0, -256.0), (-280.0, -320.0), (0.0, -384.0)] {
+        battle.fighters[0].pos.x = x;
         battle.tick(&[k::U, 0]);
         ticks(&mut battle, 75);
         assert_eq!(battle.fighters[0].ground_level, target);

@@ -1,4 +1,4 @@
-use super::power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ARENA_PLATFORMS};
+use super::power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X};
 use super::{Match, V2};
 use crate::fighter::GetHitVars;
 
@@ -7,6 +7,8 @@ const RESPAWN_DELAY: u32 = 90;
 const SPAWN_GRACE: i32 = 40;
 const SPAWN_NEAR: f32 = 600.0;
 const SPAWN_FAR: f32 = 1500.0;
+const SPAWN_ROOM: f32 = 30.0;
+const WAIT_BAND: usize = 8;
 const SPAWN_TRIES: usize = 8;
 const TEAM_SPACING: f32 = 44.0;
 const FIGHTERS_PER_TILE: f32 = 6.0;
@@ -34,6 +36,14 @@ struct Slot {
 impl Swarm {
     pub fn remaining(&self) -> u32 {
         self.total - self.kills
+    }
+
+    pub fn on_field(&self) -> usize {
+        self.slots.len()
+    }
+
+    pub(super) fn band(&self, fighter: usize) -> usize {
+        self.slots.iter().position(|s| s.fighter == fighter).unwrap_or(0) / WAIT_BAND
     }
 }
 
@@ -137,9 +147,10 @@ impl Match {
     fn spawn_point(&mut self, spawning: usize) -> (f32, f32) {
         let half = self.arena_half - 70.0;
         let (lo, hi) = self.swarm_focus().unwrap_or((0.0, 0.0));
+        let far = SPAWN_FAR.max(SPAWN_NEAR + self.swarm.as_ref().map_or(0, |s| s.on_field()) as f32 * SPAWN_ROOM);
         let (mut x, mut widest) = (0.0, f32::MIN);
         for _ in 0..SPAWN_TRIES {
-            let reach = SPAWN_NEAR + self.random() * (SPAWN_FAR - SPAWN_NEAR);
+            let reach = SPAWN_NEAR + self.random() * (far - SPAWN_NEAR);
             let candidate = (if self.random() < 0.5 { lo - reach } else { hi + reach }).clamp(-half, half);
             let gap = self
                 .roots()
@@ -150,11 +161,12 @@ impl Match {
                 (x, widest) = (candidate, gap);
             }
         }
-        let local = self.arena_layout().local(x);
+        let layout = self.arena_layout();
+        let local = layout.local(x);
         let fits = |&&(l, r, _): &&(f32, f32, f32)| local >= l && local <= r;
-        let choices = 1 + ARENA_PLATFORMS.iter().filter(fits).count();
+        let choices = 1 + layout.platforms.iter().filter(fits).count();
         let pick = ((self.random() * choices as f32) as usize).min(choices - 1);
-        let top = if pick == 0 { 0.0 } else { ARENA_PLATFORMS.iter().filter(fits).nth(pick - 1).map_or(0.0, |p| p.2) };
+        let top = if pick == 0 { 0.0 } else { layout.platforms.iter().filter(fits).nth(pick - 1).map_or(0.0, |p| p.2) };
         (x, top)
     }
 

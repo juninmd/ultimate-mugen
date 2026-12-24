@@ -39,14 +39,13 @@ pub(super) fn chains(view: &View, &(left, right, top): &ArenaPlatform) {
     }
 }
 
-pub(super) fn slab(view: &View, &(left, right, top): &ArenaPlatform) {
+pub(crate) fn slab(view: &View, &(left, right, top): &ArenaPlatform, texture: Option<&Texture2D>) {
     let (sx, sy) = (view.x(left), view.y(top - SLAB_LIP));
     if !view.shows(sx, view.x(right)) || sy > view.top + view.height {
         return;
     }
-    let Some(texture) = get(Piece::Slab) else {
+    let Some(texture) = texture else {
         draw_platform(
-            None,
             sx,
             view.y(top),
             (right - left) * view.scale,
@@ -57,7 +56,7 @@ pub(super) fn slab(view: &View, &(left, right, top): &ArenaPlatform) {
     let mut part = |x: f32, from: f32, width: f32| {
         let source = Rect::new(from * TEXELS, 0.0, width * TEXELS, SLAB_DEEP * TEXELS);
         stamp(
-            &texture,
+            texture,
             view.x(x),
             sy,
             width * view.scale,

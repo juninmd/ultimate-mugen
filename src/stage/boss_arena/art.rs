@@ -27,7 +27,7 @@ pub(crate) fn prefetch() {
     }
 }
 
-fn decode(data: &[u8]) -> Option<Texture2D> {
+pub(crate) fn decode(data: &[u8]) -> Option<Texture2D> {
     let image = ume_formats::png::decode_png(data).ok()?;
     let rgba = image.rgba?;
     let texture = Texture2D::from_rgba_shared(

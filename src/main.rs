@@ -29,7 +29,7 @@ mod session;
 mod lite;
 
 
-mod stage; use stage::{boss_arena, power_arena, power_arena_backdrop, power_arena_elixir, stage_data, stagefx, stagelook, stageprops, stages, texgen};
+mod stage; use stage::{boss_arena, power_arena, power_arena_elixir, stage_data, stagefx, stagelook, stageprops, stages, texgen, void_arena};
 
 mod modes; use modes::{arena_rules, boss, route, story, tournament, tower, trials};
 mod screen_art;

@@ -54,7 +54,7 @@ mod first_fight_hint;
 mod screen_fade;
 mod mode;
 mod screen;
-mod team; pub(crate) mod arena_setup; mod arena_pick; pub(crate) mod boss_pick; mod boss_setup; pub(crate) mod boss_squad;
+mod team; pub(crate) mod arena_setup; pub(crate) mod arena_limits; mod arena_rows; mod arena_pick; pub(crate) mod boss_pick; mod boss_setup; pub(crate) mod boss_squad;
 pub use mode::Mode;
 pub use screen::Screen;
 pub use team::Team;
@@ -195,7 +195,7 @@ pub struct App {
     /// fighters per team in the team modes (2..=5)
     pub team_n: usize,
     pub team_pick: Vec<usize>,
-    pub arena: arena_setup::ArenaCfg, pub boss: boss_squad::BossCfg, pub last_reward: Option<crate::player_card::BoutReward>,
+    pub arena: arena_limits::ArenaCfg, pub boss: boss_squad::BossCfg, pub last_reward: Option<crate::player_card::BoutReward>,
     /// select-screen state: filter (0 all · 1 originals · 2 MUGEN), first visible row, cursor dwell timer
     sel_filter: u8,
     pub ending_shown: bool,
@@ -756,7 +756,7 @@ impl App {
             _ => Mode::Cpu,
         };
         let stage = get("cenario").and_then(|v| v.parse::<usize>().ok());
-        self.arena_link_params(get("inimigos").and_then(|v| v.parse().ok()), get("time").and_then(|v| v.parse().ok()));
+        self.arena_link_params(get("inimigos").and_then(|v| v.parse().ok()), get("time").and_then(|v| v.parse().ok()), get("juntos").and_then(|v| v.parse().ok()));
         self.deep = Some((p1, p2, stage, mode, get("luta").is_some_and(|v| v != "0"), screen, 0.0));
     }
 

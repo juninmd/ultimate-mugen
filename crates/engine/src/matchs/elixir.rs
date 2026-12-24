@@ -1,7 +1,7 @@
-use super::power_arena::ARENA_ROOF_Y;
+use super::power_platforms::ARENA_ROOF_Y;
 use super::{Event, Match};
 
-const SPOT_X: f32 = 16.0;
+const SPOT_X: f32 = 0.0;
 const REACH_X: f32 = 26.0;
 const REACH_ABOVE: f32 = 70.0;
 const REACH_BELOW: f32 = 8.0;

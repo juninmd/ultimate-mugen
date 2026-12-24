@@ -1,6 +1,6 @@
 use super::Match;
 
-const MAX_DUELS: usize = 8;
+const MAX_DUELS: usize = 20;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct Duels {
@@ -42,6 +42,16 @@ impl Match {
                 && f.life > 0.0
                 && f.state_no != super::ENGINE_STATE_ARENA_EXIT
         };
+        for p in 0..self.fighters.len() {
+            let f = &self.fighters[p];
+            let Some(foe) = f.aim.foe.filter(|_| f.side == 0).and_then(|id| self.idx(id)) else {
+                continue;
+            };
+            if duels.len < MAX_DUELS && in_play(self, p) && in_play(self, foe) && !duels.holds(foe) {
+                duels.pairs[duels.len] = (p, foe);
+                duels.len += 1;
+            }
+        }
         while duels.len < MAX_DUELS {
             let mut best: Option<(f32, usize, usize)> = None;
             for p in (0..self.fighters.len())
@@ -76,6 +86,11 @@ impl Match {
 
     pub fn duel_partner(&self, i: usize) -> Option<usize> {
         self.duels().partner(i)
+    }
+
+    pub fn arena_wait_band(&self, i: usize) -> Option<usize> {
+        let swarm = self.swarm.as_ref()?;
+        self.arena_waits(i).then(|| swarm.band(i))
     }
 
     pub fn arena_waits(&self, i: usize) -> bool {

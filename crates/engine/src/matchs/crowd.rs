@@ -1,17 +1,43 @@
-use super::Match;
+use super::{Match, PauseState};
 
 const PILOT_MARGIN: f32 = 48.0;
 const PILOT_HEADROOM: f32 = 96.0;
+const AWAKENING_TICKS: i32 = 60;
+const CROWD_SHAKE_TICKS: i32 = 14;
+const CROWD_SHAKE: f32 = 3.0;
 
 impl Match {
     pub fn crowded(&self) -> bool {
-        self.num_players() > 2
+        self.power_arena || self.num_players() > 2
     }
 
     pub(crate) fn add_slow_mo(&mut self, ticks: i32) {
         if !self.crowded() {
             self.slow_mo = self.slow_mo.max(ticks);
         }
+    }
+
+    pub(super) fn awakening_flare(&mut self, i: usize) {
+        if self.crowded() {
+            let f = &mut self.fighters[i];
+            f.unhittable = f.unhittable.max(AWAKENING_TICKS);
+            if f.piloted {
+                self.do_shake(CROWD_SHAKE_TICKS, CROWD_SHAKE);
+            }
+            return;
+        }
+        self.pause = Some(PauseState {
+            by: self.fighters[i].id,
+            time: AWAKENING_TICKS,
+            move_time: AWAKENING_TICKS,
+            is_super: true,
+            darken: true,
+            unhittable: true,
+            p2_def_mul: 1.0,
+            pause_bg: true,
+            ..Default::default()
+        });
+        self.do_shake(40, 5.0);
     }
 
     fn piloted_span(&self) -> Option<(f32, f32, f32, f32)> {

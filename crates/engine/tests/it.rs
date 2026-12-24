@@ -9,6 +9,7 @@ mod air_hits;
 mod air_recovery_landing;
 mod angle_draw;
 mod arena_elixir;
+mod arena_crowd;
 mod assert_special;
 mod blast_landing;
 mod boss_arena_layout;

@@ -26,3 +26,4 @@ An ADR records one decision that changes a crate boundary, a dependency or a dat
 | [0011](0011-fighters-live-in-mugen-assets.md) | Original fighters live in `mugen-assets`, fetched from a pinned lock | Proposed |
 | [0012](0012-pixel-effects-are-data.md) | Ability effects are pixel shapes described in data; `.ogg` ability sounds | Proposed |
 | [0013](0013-separate-3d-arena.md) | The 3D arena is a separate mode with its own GPU pass | Accepted |
+| [0014](0014-native-layer-on-converted-fighters.md) | A converted fighter gains a native layer over untouched original data | Proposed |

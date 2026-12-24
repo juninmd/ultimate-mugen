@@ -58,15 +58,15 @@ impl App {
         );
         ui.text(&stats, right, 44.0, TEXT_MD, Color::new(1.0, 1.0, 1.0, ALPHA_BODY), Align::Right, false);
         if cur_v <= 4 {
-            ui.text(
-                crate::i18n::tr3("Dificuldade CPU (esquerda)", "CPU difficulty (left)", "Dificultad CPU (izquierda)"),
-                right,
-                86.0,
-                TEXT_SM,
-                hex("#d8d0f0"),
-                Align::Right,
-                false,
-            );
+            let level = self.ai_level.clamp(1, 8);
+            let name = super::difficulty::label(level);
+            let head = crate::i18n::tr3(
+                &format!("Dificuldade CPU: {name} ({level}/8) · esquerda muda · clique nos marcadores"),
+                &format!("CPU difficulty: {name} ({level}/8) · left changes · click the markers"),
+                &format!("Dificultad CPU: {name} ({level}/8) · izquierda cambia · pulsa los marcadores"),
+            )
+            .to_string();
+            ui.text(&head, right, 86.0, TEXT_SM, hex("#d8d0f0"), Align::Right, false);
             for i in 0..8 {
                 ui.rect(
                     right - 8.0 * 26.0 + 6.0 + i as f32 * 26.0,

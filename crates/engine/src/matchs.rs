@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 pub const DEFAULT_SEED: u32 = 0x2545_f491;
 
-mod spawn; pub use spawn::STAGE_SHADOW; pub(crate) use spawn::cast_shadow; use spawn::ExplodAnchor; mod arena_layout; pub use arena_layout::{ArenaLayout, ArenaPlatform, BOSS_ARENA_HALF_WIDTH}; mod boss; pub use boss::{BossRules, BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_MIN_TILES, BOSS_SPEED_FACTOR, BOSS_SQUAD_MAX}; mod boss_phase; pub use boss_phase::{boss_phase_for, BOSS_FINAL_LIFE, BOSS_FINAL_SPEED, BOSS_RAGE_ATTACK, BOSS_RAGE_LIFE}; mod elixir; pub use elixir::{Elixir, ELIXIR_LIFE_FACTOR}; mod boss_bean; pub use boss_bean::{BEAN_RESPAWN_TICKS, BEAN_SPOTS}; mod swarm; pub use swarm::{arena_tiles, Swarm, ARENA_MAP_SCALE, SWARM_MAX_TOTAL}; mod duel; mod factions; pub use factions::ARENA_MAX_TEAMS; mod ring_out; pub use ring_out::{launch_scale, RING_OUT_MAX_LAUNCH}; mod power_arena; pub use power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ARENA_PLATFORMS, ENGINE_STATE_ARENA_EXIT}; mod air_dash; mod armor; mod award; mod bounds; mod clash; mod beam_clash; pub use beam_clash::{BeamClash, BEAM_CLASH_TICKS, BEAM_MASH, BEAM_WIN}; mod forms; mod guard; mod knockdown; pub use knockdown::{KnockdownRule, KnockdownScope, DEFAULT_KNOCKDOWN_PRESET, KNOCKDOWN_PRESETS}; mod minus4; mod priority; mod telemetry; pub use telemetry::ComboTelemetry; mod types; mod unleash; mod walk; mod round_camera; mod crowd; mod round_reset; mod session; pub use session::Session;
+mod spawn; pub use spawn::STAGE_SHADOW; pub(crate) use spawn::cast_shadow; use spawn::ExplodAnchor; mod arena_layout; pub use arena_layout::{ArenaLayout, ArenaPlatform, BOSS_ARENA_HALF_WIDTH}; mod boss; pub use boss::{BossRules, BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_MIN_TILES, BOSS_SPEED_FACTOR, BOSS_SQUAD_MAX}; mod boss_phase; pub use boss_phase::{boss_phase_for, BOSS_FINAL_LIFE, BOSS_FINAL_SPEED, BOSS_RAGE_ATTACK, BOSS_RAGE_LIFE}; mod elixir; pub use elixir::{Elixir, ELIXIR_LIFE_FACTOR}; mod boss_bean; pub use boss_bean::{BEAN_RESPAWN_TICKS, BEAN_SPOTS}; mod swarm; pub use swarm::{arena_tiles, Swarm, ARENA_MAP_SCALE, SWARM_MAX_TOTAL}; mod duel; mod factions; pub use factions::ARENA_MAX_TEAMS; mod ring_out; pub use ring_out::{launch_scale, RING_OUT_MAX_LAUNCH}; mod power_arena; pub use power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ARENA_PLATFORMS, ENGINE_STATE_ARENA_EXIT}; mod air_dash; mod armor; mod award; mod bounds; mod clash; mod beam_clash; pub use beam_clash::{BeamClash, BEAM_CLASH_TICKS, BEAM_MASH, BEAM_WIN}; mod forms; mod guard; mod knockdown; pub use knockdown::{KnockdownRule, KnockdownScope, DEFAULT_KNOCKDOWN_PRESET, KNOCKDOWN_PRESETS}; mod minus4; mod priority; mod telemetry; pub use telemetry::ComboTelemetry; mod types; mod unleash; mod walk; mod round_camera; mod crowd; mod captive; mod round_reset; mod session; pub use session::Session;
 pub use types::*;
 
 #[derive(Clone)]
@@ -233,7 +233,7 @@ impl Match {
         self.change_state(i, no, common);
     }
     pub fn change_state(&mut self, i: usize, no: i32, owner: Arc<CharDef>) {
-        let owner = if no >= 0 && Arc::ptr_eq(&owner, &self.common) && self.fighters[i].def.states.contains_key(&no) { self.fighters[i].def.clone() } else { owner };
+        let (no, owner) = self.existing_state(i, no, owner);
         {
             let f = &mut self.fighters[i];
             f.prev_state_no = f.state_no; f.prev_state_type = f.state_type; f.prev_move_type = f.move_type;
@@ -457,17 +457,6 @@ impl Match {
             f.pos.x = tx + b.x * tf;
             f.pos.y = ty + b.y;
             if b.facing != 0 { f.facing = if b.facing < 0 { -tf } else { tf }; }
-        }
-    }
-    fn orphan_custom_states(&mut self) {
-        for i in 0..self.fighters.len() {
-            let Some(giver) = self.fighters[i].state_giver else { continue };
-            if self.idx(giver).is_some() || Arc::ptr_eq(&self.fighters[i].st_def, &self.fighters[i].def) { continue; }
-            let d = self.fighters[i].def.clone();
-            self.fighters[i].state_giver = None;
-            self.change_state(i, 5050, d);
-            let f = &mut self.fighters[i];
-            f.state_type = 'A'; f.move_type = 'H'; f.physics = 'A';
         }
     }
     pub fn palfx_of(&self, i: usize) -> Option<&PalFx> {
@@ -744,7 +733,7 @@ impl Match {
         self.rescue_stuck();
         self.push_and_bound();
         self.rebind();
-        self.orphan_custom_states();
+        self.free_captives();
         self.boss_step(); self.detect_hits(); self.ring_out_step(); self.stage_objects_step(); self.power_arena_ring_outs(); self.swarm_step(); self.elixir_step();
         self.bound_fighters();
         crate::ikemen::life::maintain(self);

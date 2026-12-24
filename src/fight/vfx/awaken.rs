@@ -74,29 +74,9 @@ impl Vfx {
             self.glow(x, y, 60.0, 0.65, col);
             self.glow(x, y, 22.0, 0.35, [1.0, 1.0, 1.0]);
             self.light(x, y, 240.0, 1.1, col);
-            self.pillar(f.pos.x, feet, col, quality::count(34));
-            self.sheets.transform(f.pos.x, feet);
-            self.spark_burst(
-                x,
-                y,
-                1.0,
-                quality::count(34),
-                10.0,
-                col,
-                std::f32::consts::PI,
-            );
-            self.debris(f.pos.x, feet, quality::count(10), [0.7, 0.65, 0.6]);
-            self.dust(
-                f.pos.x,
-                feet,
-                quality::count(14),
-                3.2,
-                1.0,
-                [0.85, 0.8, 0.75],
-            );
-            if quality::level() >= 2 {
-                self.cracks(f.pos.x, feet, 1.0, 64.0);
-                self.cracks(f.pos.x, feet, -1.0, 64.0);
+            match super::awakening::look_of(f) {
+                Some(look) => self.elemental_burst(f, look),
+                None => self.plain_burst(f, col),
             }
             if super::final_form::is_final(f) {
                 self.final_burst(f, col);
@@ -116,7 +96,8 @@ impl Vfx {
             } else {
                 let risk = (f.exposed_damage_multiplier() - 1.0) * 100.0;
                 let exposed = crate::i18n::tr3("DANO SEM GUARDA", "UNGUARDED DAMAGE", "DAÑO SIN GUARDIA");
-                let detail = format!("+{risk:.0}% {exposed}");
+                let cost = format!("+{risk:.0}% {exposed}");
+                let detail = super::awakening::perk_line(f).map_or(cost.clone(), |perk| format!("{perk} · {cost}"));
                 let title = if nm.is_empty() { crate::i18n::tr3("DESPERTAR", "AWAKENING", "DESPERTAR") } else { &nm };
                 self.banner(title, &detail, col);
             }
@@ -129,6 +110,35 @@ impl Vfx {
         self.lines = 0.8;
         self.lines_col = col;
         self.sfx.push(match m.fighters.iter().find(|f| f.id == fighter).map_or(1, |f| f.form) { 0..=1 => "transform", 2 => "transform2", _ => "transform3" });
+    }
+
+    fn plain_burst(&mut self, f: &ume_engine::fighter::Fighter, col: [f32; 3]) {
+        let (x, y, _) = Self::chest_of(f);
+        let feet = f.pos.y + f.lane;
+        self.pillar(f.pos.x, feet, col, quality::count(34));
+        self.sheets.transform(f.pos.x, feet);
+        self.spark_burst(
+            x,
+            y,
+            1.0,
+            quality::count(34),
+            10.0,
+            col,
+            std::f32::consts::PI,
+        );
+        self.debris(f.pos.x, feet, quality::count(10), [0.7, 0.65, 0.6]);
+        self.dust(
+            f.pos.x,
+            feet,
+            quality::count(14),
+            3.2,
+            1.0,
+            [0.85, 0.8, 0.75],
+        );
+        if quality::level() >= 2 {
+            self.cracks(f.pos.x, feet, 1.0, 64.0);
+            self.cracks(f.pos.x, feet, -1.0, 64.0);
+        }
     }
 
     fn on_potential(&mut self, f: &ume_engine::fighter::Fighter) {

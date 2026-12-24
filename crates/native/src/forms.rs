@@ -18,6 +18,7 @@ pub(super) fn build_forms(nc: &NativeChar, pal_no: i32, with_images: bool, only:
                 attack: f.attack.unwrap_or(1.3),
                 defense: f.defense.unwrap_or(1.25),
                 target,
+                look: f.awakening.as_ref().and_then(|spec| super::awakening::form_look(nc, spec)),
             });
         }
     }
@@ -29,6 +30,7 @@ pub(super) fn build_forms(nc: &NativeChar, pal_no: i32, with_images: bool, only:
                 attack: 1.3,
                 defense: 1.25,
                 target: None,
+                look: None,
             });
         }
     }

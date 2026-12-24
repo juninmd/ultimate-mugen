@@ -13,6 +13,7 @@ mod arena_elixir;
 mod arena_crowd;
 mod assert_special;
 mod blast_landing;
+mod awakening_look;
 mod boss_arena_layout;
 mod boss_bean;
 mod boss_mode;

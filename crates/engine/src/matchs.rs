@@ -709,7 +709,7 @@ impl Match {
             self.physics_step(i);
             let f = &mut self.fighters[i];
             if !f.state_pending { f.state_time += 1; }
-            if f.form > 0 { f.form_time += 1; f.power = (f.power + 1.2).min(f.power_max); } f.tick_passive(self.round_state == 2); f.tick_potential();
+            if f.form > 0 { f.form_time += 1; f.power = (f.power + 1.2).min(f.power_max); } f.tick_passive(self.round_state == 2); f.tick_potential(); if self.round_state == 2 { f.tick_awakening_gift(); }
             // the final boss keeps charging on its own (a super every ~10 s even when not hitting)
             if f.def.boss && self.round_state == 2 && f.alive { f.power = (f.power + if f.form >= 3 { 1.2 } else if f.form >= 2 { 0.85 } else { 0.35 }).min(f.power_max); if f.form >= 3 && f.move_type != 'H' && f.life < f.life_max { f.life = (f.life + 0.22).min(f.life_max); } else if f.form >= 2 && f.move_type != 'H' && f.life < f.life_max { f.life = (f.life + 0.12).min(f.life_max); } }
             if f.move_type == 'H' { if f.hit_over_time > 0 { f.hit_over_time -= 1; } f.fall_time += 1; } else { f.juggle_ledger.clear(); f.super_defence_mul = 1.0; }
@@ -1262,7 +1262,7 @@ impl Match {
             if self.first_attack.is_none() { self.first_attack = Some(aside); }
             if let Some(r) = self.idx(aroot) {
                 let did = self.fighters[d].id;
-                let fr = &mut self.fighters[r];
+                let fr = &mut self.fighters[r]; fr.drain_with_gift(dmg);
                 let chained = was_hit && fr.combo_target == Some(did) && fr.combo_timer > 0;
                 fr.combo_count = prev_hc + 1;
                 fr.combo_damage = if chained { fr.combo_damage + dmg } else { dmg };

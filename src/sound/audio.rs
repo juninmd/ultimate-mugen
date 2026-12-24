@@ -7,7 +7,7 @@ use std::collections::HashMap;
 use std::f32::consts::PI;
 use ume_engine::matchs::BgmAction;
 
-pub mod score; mod form_sfx; mod wav; mod voice; mod ui_sfx; mod easter_sfx;
+pub mod score; mod form_sfx; mod aura_sfx; mod synth_kit; mod wav; mod voice; mod ui_sfx; mod easter_sfx;
 mod preload;
 mod sfx_bank;
 use score::music;
@@ -316,7 +316,7 @@ fn synth(kind: &str, v: u32) -> Vec<f32> {
             tone(&mut out, 0.0, f, f, 0.1, 0.18, 0);
             tone(&mut out, 0.0, f * 2.0, f * 2.0, 0.07, 0.07, 0);
         }
-        _ => out = if kind.starts_with("easter_") { easter_sfx::render(kind) } else if form_sfx::KINDS.iter().any(|(k, _)| *k == kind) { form_sfx::render(kind) } else { ui_sfx::render(kind) },
+        _ => out = if kind.starts_with("easter_") { easter_sfx::render(kind) } else if kind.starts_with("aura_") { aura_sfx::render(kind) } else if form_sfx::KINDS.iter().any(|(k, _)| *k == kind) { form_sfx::render(kind) } else { ui_sfx::render(kind) },
     }
     for x in out.iter_mut() { *x = (*x * 0.9).tanh(); }
     out

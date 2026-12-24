@@ -89,6 +89,8 @@ pub fn compile_exact_with(nc: &NativeChar, spec: &MugenSpec, read: Reader, pal_n
     d.win_quote = nc.win_quote.clone().unwrap_or_default();
     d.boss = nc.boss;
     d.element = nc.element;
+    d.form_name = nc.form.clone().unwrap_or_default();
+    d.awakening = super::awakening::look(nc);
     let cv = u32::from_str_radix(nc.color.trim_start_matches('#'), 16).unwrap_or(0x5a648c);
     d.color = [(cv >> 16) as u8, (cv >> 8) as u8, cv as u8];
     d.rivals = ume_engine::rivals::Rivals::new(&nc.id, &nc.rivals);

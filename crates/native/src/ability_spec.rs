@@ -66,7 +66,7 @@ pub struct FormSpec {
     #[serde(default)] pub defense: Option<f32>,
     #[serde(default)] pub palette: Option<Value>,
     #[serde(default)] pub parts: Option<Vec<String>>,
-    #[serde(default)] pub character: Option<String>,
+    #[serde(default)] pub character: Option<String>, #[serde(default, skip_serializing_if = "Option::is_none")] pub awakening: Option<super::awakening::AwakeningSpec>,
     #[serde(default)] pub moves: Vec<NativeMove>,
     #[serde(default, rename = "replaceMoves", alias = "replace_moves")] pub replace_moves: bool,
 }

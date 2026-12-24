@@ -40,6 +40,7 @@ fn configured_defence_preserves_the_exposed_risk_at_each_level() {
             attack: 1.3,
             defense: 1.25,
             target: None,
+            look: None,
         })
         .collect();
     let mut battle = duel(mugen_char("attacker", ""), Arc::new(defender));

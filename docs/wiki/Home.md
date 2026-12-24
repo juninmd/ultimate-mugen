@@ -29,6 +29,7 @@ A guide for players and creators who want to customize the engine: install, conf
 | [Fighter forge](Fighter-Forge.md) | Creators | A new fighter from scratch: one spec to shot list, art checks and the full UMF |
 | [Creating a UMF character](UMF-Character.md) | Creators | Full reference: every field of a fighter in a single JSON |
 | [Passives](Passives.md) | Creators | Rage, ability stacks and regeneration, data-driven |
+| [Awakenings](Awakenings.md) | Players & Creators | One transformation per fighter: element, emblem, bonus and how to declare it |
 | [Unleashed Potential](Unleashed-Potential.md) | Players | Generic transformation for imported characters: Potential, then Fury |
 | [Signature](Signature.md) | Creators | Per-fighter signature meter with tiers, declared in JSON |
 | [Kit Inputs](Kit-Inputs.md) | Players | Per-archetype charge and 360° inputs for native fighters |

@@ -11,6 +11,7 @@ mod effect_res;
 mod sprite_assets;
 mod embedded;
 mod armor;
+pub mod awakening;
 mod element;
 mod requires;
 mod chain;

@@ -46,7 +46,7 @@ impl Vfx {
         self.glow(x, y, 46.0, 0.5, [1.0, 1.0, 1.0]);
         self.light(x, y, 360.0, 1.4, col);
         self.spark_burst(x, y, 1.0, quality::count(48), 13.0, col, std::f32::consts::PI);
-        self.sheets.final_form(f.pos.x, x, y, feet);
+        if super::awakening::look_of(f).is_none() { self.sheets.final_form(f.pos.x, x, y, feet); }
         if quality::level() >= 1 {
             self.cracks(f.pos.x, feet, 1.0, 96.0);
             self.cracks(f.pos.x, feet, -1.0, 96.0);

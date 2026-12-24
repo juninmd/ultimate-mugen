@@ -23,7 +23,7 @@ Sem `color`, o efeito usa a cor `energy` da paleta. A caixa de acerto do efeito 
 
 ## Efeitos em pixel art por elemento
 
-`"type": "pixel"` desenha a forma em baixa resolução, com rampa de cinco tons, contorno duro e pontilhado, para combinar com os sprites em pixel art. `shape` escolhe a silhueta e `element` escolhe como ela se move e se desfaz.
+`"type": "pixel"` desenha a forma em baixa resolução, com rampa de cinco tons e pontilhado, para combinar com os sprites em pixel art. Cada tom é mais transparente que o de dentro, então os lutadores continuam visíveis atrás do efeito; `earth` é rocha e cobre mais. `shape` escolhe a silhueta e `element` escolhe como ela se move e se desfaz.
 
 ```json
 { "effect": { "type": "pixel", "shape": "crescent", "element": "dark", "color": "#ff3a5c", "size": 26, "phase": 0.25 }, "ticks": 3 }

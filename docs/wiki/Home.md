@@ -12,6 +12,7 @@ A guide for players and creators who want to customize the engine: install, conf
 | [Content pack](Content-Pack.md) | Players, developers | Where the original fighters live and how to play with M.U.G.E.N characters only |
 | [Adding M.U.G.E.N content](MUGEN-Content.md) | Players | Install `.def`/`.zip` characters and stages, and validate them |
 | [GitHub marketplace](Marketplace.md) | Players | Install characters, stages and music from any GitHub repository |
+| [3D Arena](Arena-3D.md) | Players | Free movement ring with two 3D fighters and two cameras |
 | [3D fighters (prototype)](Model3D.md) | Contributors | Isolated glTF skeletal fighter drawn on the 2D fight plane |
 | [Story mode](Story-Mode.md) | Players | Five scrolling stages, waves, bosses, cutscenes and health carry-over |
 | [Stage objects](Stage-Objects.md) | Players, creators | Breakable crates, barrels and cars, food pickups, bonus rounds and their TOML data |

@@ -158,6 +158,7 @@ pub fn set_post(p: Option<PostParams>) { with(|f| { let w = crate::waves::take()
 pub fn glass_panel(x: f32, y: f32, w: f32, h: f32, radius: f32, tint: [f32; 3]) -> bool { with(|f| f.post.as_mut().is_some_and(|p| p.glass.push(x, y, w, h, radius, tint))) }
 pub fn set_blend(b: Blend) { with(|f| f.canvas.blend = b) }
 pub fn quit() { with(|f| f.quit = true) }
+pub fn set_backdrop(b: Rc<RefCell<dyn crate::scene3d::Backdrop>>) { with(|f| f.backdrop = Some(b)) }
 pub fn set_scissor(r: Option<(i32, i32, i32, i32)>) { with(|f| f.canvas.batch.scissor = r.map(|(x, y, w, h)| [x.max(0) as u32, y.max(0) as u32, w.max(0) as u32, h.max(0) as u32])) }
 pub fn typed_text() -> String { with(|f| f.input.typed.clone()) }
 pub fn mouse_wheel() -> (f32, f32) { with(|f| (f.input.wheel[0], f.input.wheel[1])) }

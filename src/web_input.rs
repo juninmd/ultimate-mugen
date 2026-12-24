@@ -20,10 +20,10 @@ pub fn safe_insets() -> [f32; 4] {
     [0, 1, 2, 3].map(ume_safe_inset)
 }
 
-pub fn vpad_fight(fight: bool) {
-    thread_local!(static SHOWN: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) });
-    if SHOWN.replace(Some(fight)) != Some(fight) {
-        ume_vpad_fight(fight as i32);
+pub fn vpad_fight(kind: i32) {
+    thread_local!(static SHOWN: std::cell::Cell<Option<i32>> = const { std::cell::Cell::new(None) });
+    if SHOWN.replace(Some(kind)) != Some(kind) {
+        ume_vpad_fight(kind);
     }
 }
 

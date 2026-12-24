@@ -6,6 +6,7 @@ pub mod gpu;
 pub mod large;
 pub mod palette;
 pub mod post;
+pub mod scene3d;
 
 pub use atlas::{Atlas, Rect};
 pub use canvas::{Canvas, Color};

@@ -38,6 +38,7 @@ async function untilPhase(m, want, ms = 30000) {
     await host.tap('ArrowUp');
     await host.tap('ArrowUp');
     await host.tap('ArrowUp');
+    await host.tap('ArrowUp');
     await until(host, 'online slot', s => s.menu_cur === 13);
     await host.shot('menu');
     await host.tap('Enter');

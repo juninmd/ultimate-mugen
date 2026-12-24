@@ -12,6 +12,7 @@ Guia para jogadores e criadores que querem customizar a engine: instalar, config
 | [Pacote de conteúdo](Pacote-de-Conteudo.md) | Jogadores, contribuidores | Onde moram os lutadores originais e como jogar só com personagens M.U.G.E.N |
 | [Adicionar conteúdo M.U.G.E.N](Conteudo-MUGEN.md) | Jogadores | Instalar personagens e cenários `.def`/`.zip` e validar |
 | [Mercado GitHub](Mercado.md) | Jogadores | Instalar personagens, cenários e músicas de qualquer repositório do GitHub |
+| [Arena 3D](Arena-3D.md) | Jogadores | Ringue de movimento livre com dois lutadores 3D e duas câmeras |
 | [Lutadores 3D (protótipo)](Modelo3D.md) | Contribuidores | Lutador glTF com esqueleto desenhado no plano 2D da luta |
 | [Seleção de personagem](Character-Select.md) | Jogadores | Tela de seleção, retratos, equipes e atalhos |
 | [Modos de jogo](Modos-de-Jogo.md) | Jogadores | Arcade, equipes (Sequência, Paralelo, Tag) e suas regras |

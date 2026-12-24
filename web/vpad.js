@@ -14,6 +14,10 @@
     ['X', K.X, 'punch'], ['Y', K.Y, 'punch'], ['Z', K.Z, 'punch'], [t3('ESP', 'SP', 'ESP'), K.D2, 'special'],
     ['A', K.A, 'kick'], ['B', K.B, 'kick'], ['C', K.C, 'kick'], ['SUPER', K.D2 | K.W, 'special'],
   ];
+  const ARENA_3D = [
+    [t3('GOLPE', 'HIT', 'GOLPE'), K.X], [t3('FORTE', 'HEAVY', 'FUERTE'), K.Y], [t3('ESQ.', 'DODGE', 'ESQ.'), K.Z], [t3('ESP.', 'SPEC.', 'ESP.'), K.D2],
+    [t3('PULO', 'JUMP', 'SALTO'), K.A], [t3('ONDA', 'WAVE', 'ONDA'), K.B], [t3('DEF.', 'GUARD', 'DEF.'), K.C], [t3('CÂM.', 'CAM.', 'CÁM.'), K.T],
+  ];
   const CSS = `
 #vpad{position:fixed;inset:0;z-index:6;pointer-events:none;display:none;--u:clamp(40px,10.5vmin,68px);--s:clamp(112px,30vmin,184px);--g:calc(var(--u)*.2);font:800 calc(var(--u)*.34)/1 system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
 #vpad.on{display:block}
@@ -30,12 +34,14 @@
 #vpad .vp-hit.on{transform:scale(.88);filter:brightness(1.7);border-color:#fff}
 #vpad.vp-menu #vp-right{grid-template-columns:repeat(2,var(--u))}
 #vpad.vp-menu #vp-right .vp-hit:not(.vp-back):not(.vp-ok){display:none}
+#vpad.vp-arena #vp-right .vp-awake{visibility:hidden}
+#vpad.vp-arena #vp-right .vp-hit:not(.vp-sys){font-size:calc(var(--u)*.23)}
 #vp-debug{position:fixed;left:4px;top:4px;z-index:20;margin:0;padding:4px 6px;font:11px monospace;color:#9fe;background:rgba(0,0,0,.75);pointer-events:none;white-space:pre}`;
 
   const owners = new Map();
   const latched = new Map();
   const stats = { downs: 0, ups: 0, cancels: 0, polls: 0 };
-  let on = false, fight = false, root = null, stick = null, knob = null, base = null, lastBits = 0, lastNav = 0, debugBox = null;
+  let on = false, fight = 0, root = null, stick = null, knob = null, base = null, lastBits = 0, lastNav = 0, debugBox = null;
 
   const forced = /[?&]touch=1/.test(location.search || '');
   const coarse = () => { try { return matchMedia('(pointer: coarse)').matches || matchMedia('(any-pointer: coarse)').matches; } catch (e) { return false; } };
@@ -59,7 +65,6 @@
     document.head.appendChild(style);
     root = document.createElement('div');
     root.id = 'vpad';
-    root.classList.toggle('vp-menu', !fight);
     stick = document.createElement('div');
     stick.id = 'vp-stick';
     stick.className = 'vp-hit';
@@ -79,7 +84,19 @@
       root.addEventListener(type, (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
     }
     document.body.appendChild(root);
+    dress();
     if (on) root.classList.add('on');
+  }
+
+  function dress() {
+    if (!root) return;
+    root.classList.toggle('vp-menu', !fight);
+    root.classList.toggle('vp-arena', fight === 2);
+    const labels = fight === 2 ? ARENA_3D : ATTACKS;
+    root.querySelectorAll('#vp-right .vp-hit:not(.vp-sys)').forEach((el, i) => {
+      el.textContent = labels[i][0];
+      el.dataset.bits = String(labels[i][1]);
+    });
   }
 
   function show() {
@@ -211,9 +228,9 @@
 
   window.ume_vpad_on = () => (on ? 1 : 0);
   window.ume_vpad_fight = (f) => {
-    fight = !!f;
-    if (!fight) releaseAll();
-    if (root) root.classList.toggle('vp-menu', !fight);
+    if (fight) releaseAll();
+    fight = +f;
+    dress();
   };
   window.ume_vpad_poll = () => poll();
   window.ume_vpad_nav = () => lastNav;

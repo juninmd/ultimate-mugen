@@ -64,6 +64,10 @@ Their move sets retain a playable fighter as a mechanical base. Their art is PNG
 
 Evidence capture: `UME_TOUR=storymode ultimate-mugen --shots <dir> --res 1280x720 --mute` plays the whole run with a CPU-driven hero and saves every intro, wave, boss and result screen.
 
+## 3D Arena
+
+A separate ring with free movement, two 3D fighters and two cameras: see [3D Arena](Arena-3D.md).
+
 ## Survival
 
 `Sobrevivência` in the main menu is an endless run against the whole roster:

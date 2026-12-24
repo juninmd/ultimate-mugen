@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/formats", "crates/engine", "crates/native", "crates/netplay", "crates/render", "crates/shell", "crates/market", "crates/charforge", "crates/devtools", "crates/model3d", "crates/content", "tools/mugen2umf", "."]
+members = ["crates/formats", "crates/engine", "crates/native", "crates/netplay", "crates/render", "crates/shell", "crates/market", "crates/charforge", "crates/devtools", "crates/model3d", "crates/content", "crates/arena3d", "crates/arena3d-view", "tools/mugen2umf", "."]
 resolver = "2"
 
 [package]
@@ -26,6 +26,8 @@ ume-native = { path = "crates/native" }
 ume-market = { path = "crates/market" }
 ume-content = { path = "crates/content", default-features = false }
 ume-model3d = { path = "crates/model3d", optional = true }
+ume-arena3d = { path = "crates/arena3d", optional = true }
+ume-arena3d-view = { path = "crates/arena3d-view", optional = true }
 tiny-skia = "0.12"
 serde_json = "1"
 serde = { version = "1", features = ["derive"] }
@@ -35,7 +37,7 @@ symphonia = { version = "=0.6.1", default-features = false, features = ["ogg", "
 
 [features]
 default = ["model3d", "builtin-content"]
-model3d = ["dep:ume-model3d", "ume-content/model3d"]
+model3d = ["dep:ume-model3d", "dep:ume-arena3d", "dep:ume-arena3d-view", "ume-content/model3d"]
 builtin-content = ["builtin-fighters", "builtin-stages"]
 builtin-fighters = ["ume-content/fighters"]
 builtin-stages = ["ume-content/stages"]
@@ -77,6 +79,8 @@ opt-level = 3
 [profile.web.package.ume-render]
 opt-level = 3
 [profile.web.package.ume-model3d]
+opt-level = 3
+[profile.web.package.ume-arena3d-view]
 opt-level = 3
 [profile.web.package.tiny-skia]
 opt-level = 3

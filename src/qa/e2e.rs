@@ -16,7 +16,7 @@ mod web {
             Screen::Select { .. } => "select",
             Screen::Stages { .. } => "stages",
             Screen::Vs { .. } => "vs",
-            Screen::Fight => "fight",
+            Screen::Fight => "fight", Screen::Arena3d => "arena3d",
             Screen::Results { .. } => "results",
             Screen::Story { .. } => "story",
             Screen::StoryCheckpoint { .. } => "story_checkpoint",
@@ -176,13 +176,14 @@ mod web {
         let st = ume_shell::quad::stats();
         let gpu = format!("{{\"v\":{},\"dc\":{},\"up\":{},\"kb\":{},\"rf\":{:.3},\"if\":{:.3},\"resets\":{},\"tresets\":{}}}", st.vertices, st.draw_calls, st.uploads, st.upload_kb, st.rgba_fill, st.index_fill, st.rgba_resets, st.transient_resets);
         let json = format!(
-            "{{\"gpu\":{gpu},\"menu_cur\":{},\"screen\":\"{}\",\"epilogue\":{epilogue},\"arcade\":{arcade},\"story_mode\":{},\"over\":{},\"paused\":{},\"clock\":{},\"roster\":{roster},\"net\":{net},\"import\":{import},\"wasm_mb\":{wasm_mb},\"story\":{},\"objects\":{},\"fighters\":[{}]}}",
+            "{{\"gpu\":{gpu},\"menu_cur\":{},\"screen\":\"{}\",\"epilogue\":{epilogue},\"arcade\":{arcade},\"story_mode\":{},\"over\":{},\"paused\":{},\"clock\":{},\"roster\":{roster},\"arena3d\":{},\"net\":{net},\"import\":{import},\"wasm_mb\":{wasm_mb},\"story\":{},\"objects\":{},\"fighters\":[{}]}}",
             match &app.screen { Screen::Menu { cur } => *cur as i64, _ => -1 },
             screen_name(&app.screen),
             app.mode == Mode::Story,
             over,
             paused,
             clock,
+            app.arena3d.report(),
             story,
             objects,
             fighters

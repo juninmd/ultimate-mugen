@@ -2,9 +2,9 @@ use crate::app::App;
 use crate::gfx::*;
 use crate::ui::*;
 
-const FEATURED: [&str; 17] = [
+const FEATURED: [&str; 18] = [
     "kaito", "suzume", "bruno", "akio", "shion", "daichi", "jin", "lian", "garan", "marlow", "kaname", "volta", "sylene",
-    "haruki", "valdric", "garan", "oboro",
+    "haruki", "valdric", "garan", "shion", "oboro",
 ];
 const STAGE_CX: f32 = 860.0;
 const STAGE_BOTTOM: f32 = 545.0;

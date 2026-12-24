@@ -156,6 +156,10 @@ Código: simulação em `crates/engine/src/matchs/swarm.rs` e `crates/engine/src
 
 Na versão web, abra uma luta diretamente com `?modo=arena&p1=kaito&p2=shion&luta=1`.
 
+## Arena 3D
+
+Um ringue à parte, com movimento livre, dois lutadores 3D e duas câmeras: veja [Arena 3D](Arena-3D.md).
+
 ## Modo Boss
 
 Escolha **Modo Boss** no menu principal. Uma equipe de até 20 lutadores (10 no Android/iOS) enfrenta um único chefe no **Santuário do Eclipse**, um mapa que só existe neste modo e nunca aparece na lista de cenários.

@@ -59,7 +59,7 @@ impl App {
         self.hint_card(tr3(&pt, &en, &es), a);
     }
 
-    fn hint_card(&self, line: &str, a: f32) {
+    pub(super) fn hint_card(&self, line: &str, a: f32) {
         let w = self.ui.measure(line, 20.0, false) + 48.0;
         let x = (VW - w) / 2.0;
         let crowded = self.session.as_ref().is_some_and(|s| s.m.team_simul);

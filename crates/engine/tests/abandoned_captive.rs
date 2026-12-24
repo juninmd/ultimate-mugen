@@ -85,6 +85,17 @@ velset = 0,0
 type = SelfState
 trigger1 = Time = 5
 value = 5035
+
+[Statedef 860]
+type = A
+movetype = H
+physics = N
+velset = 0,0
+
+[State 860, release]
+type = SelfState
+trigger1 = Time = 350
+value = 5050
 ";
 
 fn captured(victim: Arc<CharDef>, state: i32, height: f32) -> Match {
@@ -171,5 +182,23 @@ fn a_victim_stays_captive_while_the_captor_is_still_attacking() {
         (f.state_no, f.pos.y),
         (805, -160.0),
         "a long throw keeps its victim until the script lets go"
+    );
+}
+
+#[test]
+fn a_victim_held_still_waits_for_the_second_move_of_a_long_super() {
+    let mut m = captured(kaito(), 860, 57.0);
+    for t in 0..300 {
+        if t == 0 || t == 60 {
+            let captor = m.fighters[0].def.clone();
+            m.change_state(0, 900, captor);
+        }
+        m.tick(&[0, 0]);
+    }
+    let f = &m.fighters[1];
+    assert_eq!(
+        (f.state_no, f.pos.y),
+        (860, -57.0),
+        "a captor that chains into another attack still owns the victim"
     );
 }

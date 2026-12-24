@@ -78,7 +78,7 @@ impl Match {
         }
         let has_exit = leaves_by_itself(&f.st_def, f.state_no);
         let drifting_up = has_exit && f.vel.y < 0.0;
-        if !(captor_idle || has_exit && captor_moved_on)
+        if !(captor_idle || drifting_up && captor_moved_on)
             || !f.alive
             || f.is_helper
             || !f.round_free(fighting, false)

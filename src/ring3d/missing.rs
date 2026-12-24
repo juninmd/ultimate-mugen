@@ -6,6 +6,10 @@ impl View {
     pub fn pixel(&self, _: f32, _: f32) -> Vec2 {
         match *self {}
     }
+
+    pub fn pixel_scale(&self, _: f32) -> f32 {
+        match *self {}
+    }
 }
 
 #[derive(Default)]

@@ -40,7 +40,7 @@ async function run() {
     await session.tap('Enter');
     await wait(900);
     await session.tap('Enter');
-    const start = await until('the 3D fight', s => s.screen === 'fight' && s.arena3d && s.clock > 0 && s.fighters.length >= 2, 90000);
+    const start = await until('the 3D fight', s => s.screen === 'fight' && s.arena3d && s.clock?.round_state === 2 && s.fighters.length >= 2, 90000);
     assert.equal(start.fighters[0].char, 'umf:alvor', 'the mode opens on a 3D fighter');
     await wait(4000);
     await session.setKeys(new Set(['ArrowUp']));
@@ -68,7 +68,7 @@ async function run() {
     await session.tap('Escape');
     const paused = await until('pause', s => s.paused);
     await wait(800);
-    assert.equal((await session.state()).clock, paused.clock, 'the clock stops while paused');
+    assert.equal((await session.state()).clock.tick, paused.clock.tick, 'the clock stops while paused');
     await session.shot('paused');
     assert.deepEqual(session.problems, []);
     console.log(`ARENA 3D OK, wasm ${paused.wasm_mb} MB, ${start.fighters.map(f => f.char).join(' x ')}`);

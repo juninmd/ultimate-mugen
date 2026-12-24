@@ -17,6 +17,7 @@ const AHEAD: f32 = 0.55;
 const TOPMOST: f32 = 3.0;
 const BEAM: f32 = 130.0;
 const FAR_AWAY: f32 = 60.0;
+const SPARK_GAIN: f32 = 0.55;
 
 enum What<'a> {
     Body(usize),
@@ -182,6 +183,7 @@ impl MatchRenderer {
         self.flash_guard.draw(whole, true);
         self.screen_effects(g, m, true);
         (g.view_scale, g.ox, g.oy) = (scale, 0.0, 0.0);
+        g.fx_gain = gain * SPARK_GAIN;
         if gain > 0.0 {
             set_card(Some(close));
             vfx.draw_back(g, m, 0.0, 0.0);
@@ -211,6 +213,7 @@ impl MatchRenderer {
         }
         let eyes = g.world(m, 0.0, 0.0)(focus, -45.0);
         (g.view_scale, g.ox, g.oy) = flat;
+        g.fx_gain = gain;
         g.ring = None;
         if gain > 0.0 {
             vfx.draw_lines((eyes.x, eyes.y), gain);

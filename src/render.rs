@@ -273,7 +273,7 @@ impl MatchRenderer {
         let sub = o.sub || (matches!(fr.blend, Blend::Sub) && !o.add);
         let add = !sub && (o.add || matches!(fr.blend, Blend::Add | Blend::Add1));
         let mut c = o.tint;
-        c.a *= o.alpha;
+        c.a *= if add { o.alpha * g.glow(x, w, h) } else { o.alpha };
         if let Some((sa, _)) = fr.alpha {
             c.a *= (sa as f32 / 256.0).min(1.0);
         }

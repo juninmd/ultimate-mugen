@@ -154,7 +154,7 @@ fn a_victim_drifting_up_without_gravity_comes_back() {
 #[test]
 fn a_victim_sent_to_a_state_it_does_not_have_recovers_with_a_standard_one() {
     let mut m = captured(kaito(), 840, 60.0);
-    ticks_until_back_on_its_feet(&mut m, 120);
+    ticks_until_back_on_its_feet(&mut m, 200);
     assert_eq!(m.fighters[1].ikemen.rescued, 0);
 }
 

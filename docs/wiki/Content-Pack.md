@@ -43,7 +43,7 @@ Behind a proxy, Node needs `NODE_USE_ENV_PROXY=1`.
 | `MODELS` | `assets/chars/sprites/<id>/model*` of the 3D fighters | `fighters` + `model3d` | `src/model3d/specs.rs` |
 | `STAGE_DATA` | `assets/stages/data/<id>/` | `stages` | `src/stage/stage_data.rs` |
 | `STAGE_LOOP_*` | `assets/stages/animation/<id>/` | `stages` | `src/stage/stages/looping.rs` |
-| `art::<NAME>` | `assets/stages/*.png`, `thumbs/*.png`, `story/*.png`, `eclipse/*.png` (`art::THUMBS_DOJO`, `art::STORY_NEON`) | `stages` | `src/stage/stages/`, `src/stage/power_arena*.rs`, `src/stage/boss_arena/` |
+| `art::<NAME>` | `assets/stages/*.png`, `thumbs/*.png`, `story/*.png`, `eclipse/*.png`, `void/*.png` (`art::THUMBS_DOJO`, `art::STORY_NEON`) | `stages` | `src/stage/stages/`, `src/stage/power_arena*.rs`, `src/stage/boss_arena/`, `src/stage/void_arena/` |
 
 - The game features are `builtin-fighters` and `builtin-stages`; `builtin-content` turns both on and is the default. `cargo build --no-default-features` turns both off: the tables are empty and stage illustrations fall back to a flat colour.
 - An empty `assets/chars` builds with a warning and no fighter, 2D or 3D.

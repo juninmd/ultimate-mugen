@@ -132,6 +132,7 @@ impl App {
         match self.mode {
             Mode::PowerArena => {
                 sess.m.enable_power_arena();
+                crate::void_arena::take_over(sess);
                 sess.m.enable_swarm(self.arena.total as u32);
                 if self.arena.ring_out {
                     sess.m.enable_ring_out();

@@ -1,5 +1,5 @@
 use super::{find, screen, stage};
-use crate::app::{arena_setup, App, Mode, Screen, Team};
+use crate::app::{arena_limits, App, Mode, Screen, Team};
 use crate::gfx::*;
 use std::time::Instant;
 
@@ -16,8 +16,8 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     screen(app, dir, "arena-setup", 2).await;
 
     let squad: Vec<usize> = ["kaito", "lian", "suzume"].iter().map(|id| find(app, id)).collect();
-    let slots = env_n("UME_ARENA_SLOTS", arena_setup::active_cap());
-    let pool_n = env_n("UME_ARENA_POOL", arena_setup::pool_cap(squad.len()));
+    let slots = env_n("UME_ARENA_SLOTS", arena_limits::active_cap());
+    let pool_n = env_n("UME_ARENA_POOL", arena_limits::pool_cap(squad.len()));
     let pool: Vec<usize> = (0..app.reg.chars.len())
         .filter(|i| !app.reg.chars[*i].mugen && !app.reg.chars[*i].boss && !squad.contains(i))
         .take(pool_n)
@@ -70,7 +70,7 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     let s = app.session.as_ref().unwrap();
     let swarm = s.m.swarm.as_ref().unwrap();
     println!(
-        "arena: {} frames · step avg {:.2} ms · draw avg {:.2} ms · worst {:.1} ms · atlas rgba {:.0}% index {:.0}% · resets {} · up {:.0} KB/frame · kills {} spawned {} · map {:.0} px · fighters {}",
+        "arena: {} frames · step avg {:.2} ms · draw avg {:.2} ms · worst {:.1} ms · atlas rgba {:.0}% index {:.0}% · resets {}+{} · up {:.0} KB/frame · kills {} spawned {} · map {:.0} px · fighters {}",
         frames,
         step / frames as f32,
         draw / frames as f32,
@@ -78,6 +78,7 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         stats.rgba_fill * 100.0,
         stats.index_fill * 100.0,
         stats.rgba_resets,
+        stats.transient_resets,
         upload_kb / frames as f64,
         swarm.kills,
         swarm.spawned,
@@ -102,7 +103,7 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         let s = session.as_mut().unwrap();
         let e = s.m.elixir.as_ref().unwrap().clone();
         let f = &mut s.m.fighters[0];
-        f.pos.x = e.x - 90.0;
+        f.pos.x = e.x - 60.0;
         f.pos.y = e.y;
         f.unhittable = 600;
     }

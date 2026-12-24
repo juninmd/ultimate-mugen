@@ -1,4 +1,4 @@
-use super::arena_setup::pool_cap;
+use super::arena_limits::{pool_cap, squads};
 use super::team::Team;
 use super::*;
 use crate::i18n::tr3;
@@ -46,13 +46,16 @@ impl App {
     }
 
     #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
-    pub(crate) fn arena_link_params(&mut self, enemies: Option<usize>, squad: Option<usize>) {
+    pub(crate) fn arena_link_params(&mut self, enemies: Option<usize>, squad: Option<usize>, at_once: Option<usize>) {
         if let Some(n) = enemies {
             self.arena.total = n.clamp(1, ume_engine::matchs::SWARM_MAX_TOTAL as usize);
         }
         if let Some(n) = squad {
-            self.arena.squad = n.clamp(1, super::arena_setup::SQUADS.len());
+            self.arena.squad = n.clamp(1, squads().last().copied().unwrap_or(1));
             self.boss.squad = n.clamp(1, super::boss_squad::squad_cap());
+        }
+        if let Some(n) = at_once {
+            self.arena.at_once = n.min(ume_engine::matchs::SWARM_MAX_TOTAL as usize);
         }
     }
 
@@ -112,7 +115,6 @@ pub(crate) fn spread_foes(mut pool: Vec<usize>, cap: usize, slots: usize, mut ro
 #[cfg(test)]
 mod tests {
     use super::spread_foes;
-    use crate::app::arena_setup::pool_cap;
 
     fn counter() -> impl FnMut() -> usize {
         let mut n = 7usize;
@@ -154,12 +156,5 @@ mod tests {
     #[test]
     fn an_empty_roster_yields_no_foes_instead_of_panicking() {
         assert!(spread_foes(Vec::new(), 6, 12, counter()).is_empty());
-    }
-
-    #[test]
-    fn a_smaller_squad_leaves_room_for_more_distinct_enemies() {
-        assert!(pool_cap(1) >= pool_cap(5));
-        assert!(pool_cap(5) >= 3, "even a full squad keeps some enemy variety");
-        assert!(pool_cap(1) > 3, "a solo player faces more than three different enemies");
     }
 }

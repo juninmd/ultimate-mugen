@@ -1,23 +1,20 @@
-use super::art::{get, Piece};
 use crate::gfx::*;
 use crate::render::Gfx;
 use ume_engine::matchs::Match;
 
 const BASE_W: f32 = 426.0;
 const FLOOR_REST: f32 = 34.0;
-pub(super) const TEXELS: f32 = 2.0;
+pub(crate) const TEXELS: f32 = 2.0;
 
 pub(crate) struct Backdrop {
-    piece: Piece,
-    height: f32,
-    zoom_share: f32,
-    drift: f32,
-    lift: f32,
-    sink: f32,
+    pub height: f32,
+    pub zoom_share: f32,
+    pub drift: f32,
+    pub lift: f32,
+    pub sink: f32,
 }
 
 pub(crate) const COLOSSI: Backdrop = Backdrop {
-    piece: Piece::Colossi,
     height: 205.0,
     zoom_share: 0.35,
     drift: 0.26,
@@ -25,7 +22,6 @@ pub(crate) const COLOSSI: Backdrop = Backdrop {
     sink: 4.0,
 };
 pub(crate) const RUINS: Backdrop = Backdrop {
-    piece: Piece::Ruins,
     height: 215.0,
     zoom_share: 0.72,
     drift: 0.62,
@@ -41,8 +37,8 @@ pub(crate) struct View {
     pub scale: f32,
     pub ground: f32,
     pub rest: f32,
-    middle: f32,
-    zoom: f32,
+    pub middle: f32,
+    pub zoom: f32,
     pub camera_x: f32,
 }
 
@@ -94,8 +90,8 @@ impl Backdrop {
         }
     }
 
-    pub(super) fn draw(&self, view: &View) {
-        let Some(texture) = get(self.piece) else {
+    pub(crate) fn draw(&self, view: &View, texture: Option<Texture2D>) {
+        let Some(texture) = texture else {
             return;
         };
         self.each_tile(view, texture.width() / texture.height(), |x, y, w, h| {
@@ -106,7 +102,7 @@ impl Backdrop {
     }
 }
 
-pub(super) fn stamp(
+pub(crate) fn stamp(
     texture: &Texture2D,
     x: f32,
     y: f32,

@@ -2,12 +2,19 @@ use crate::support;
 
 use support::mugen_char;
 use ume_engine::common::{common_def, flat_stage};
-use ume_engine::matchs::{Match, ARENA_PLATFORMS, BOSS_ARENA_HALF_WIDTH};
+use ume_engine::matchs::{Match, ARENA_PLATFORMS, ARENA_TIER, BOSS_ARENA_HALF_WIDTH};
 
 const SLAB_CAPS: f32 = 80.0;
 const SLAB_SPAN: f32 = 80.0;
-const TIER: f32 = 52.0;
-const SIDE_JUMP: f32 = 160.0;
+const BOSS_TIER: f32 = 52.0;
+const BOSS_SIDE_JUMP: f32 = 160.0;
+const DOUBLE_JUMP: f32 = 130.0;
+const POWER_ARENA_GAP: f32 = 300.0;
+
+const MAPS: [(bool, f32, f32); 2] = [
+    (true, BOSS_TIER, BOSS_SIDE_JUMP),
+    (false, ARENA_TIER, DOUBLE_JUMP),
+];
 
 fn arena(boss: bool) -> Match {
     let mut m = Match::new(common_def(), None, flat_stage());
@@ -59,25 +66,43 @@ fn fighters_land_on_the_slabs_the_boss_map_draws_and_nowhere_else() {
 
 #[test]
 fn every_slab_fits_the_art_and_the_map() {
-    for &(left, right, top) in arena(true).arena_layout().platforms {
-        let spans = (right - left - SLAB_CAPS) / SLAB_SPAN;
-        assert!(
-            spans >= 1.0 && spans.fract() == 0.0,
-            "{left}..{right} is not two caps plus whole spans"
-        );
-        assert!(left > -BOSS_ARENA_HALF_WIDTH && right < BOSS_ARENA_HALF_WIDTH);
-        assert!(top < 0.0 && top % TIER == 0.0);
+    for (boss, tier, _) in MAPS {
+        let m = arena(boss);
+        let half = m.arena_layout().half_period;
+        for &(left, right, top) in m.arena_layout().platforms {
+            let spans = (right - left - SLAB_CAPS) / SLAB_SPAN;
+            assert!(
+                spans >= 1.0 && spans.fract() == 0.0,
+                "{left}..{right} is not two caps plus whole spans"
+            );
+            assert!(left > -half && right < half);
+            assert!(top < 0.0 && top % tier == 0.0);
+        }
     }
 }
 
 #[test]
 fn every_slab_can_be_climbed_from_the_tier_below() {
-    let m = arena(true);
-    let platforms = m.arena_layout().platforms;
-    for &(left, right, top) in platforms.iter().filter(|p| p.2 < -TIER) {
-        let step = platforms
-            .iter()
-            .any(|&(l, r, t)| t == top + TIER && l - right < SIDE_JUMP && left - r < SIDE_JUMP);
-        assert!(step, "nothing below {left}..{right} at {top}");
+    for (boss, tier, reach) in MAPS {
+        let m = arena(boss);
+        let platforms = m.arena_layout().platforms;
+        for &(left, right, top) in platforms.iter().filter(|p| p.2 < -tier) {
+            let step = platforms
+                .iter()
+                .any(|&(l, r, t)| t == top + tier && l - right < reach && left - r < reach);
+            assert!(step, "nothing below {left}..{right} at {top}");
+        }
+    }
+}
+
+#[test]
+fn power_arena_platforms_keep_a_wide_gap_on_every_tier() {
+    let layout = arena(false).arena_layout();
+    let wrap = layout.half_period * 2.0;
+    for a in layout.platforms {
+        for b in layout.platforms.iter().filter(|b| b.2 == a.2 && b.0 != a.0) {
+            let gap = (b.0 - a.1).rem_euclid(wrap);
+            assert!(gap >= POWER_ARENA_GAP, "{a:?} and {b:?} are {gap} px apart");
+        }
     }
 }

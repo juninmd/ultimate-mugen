@@ -1,0 +1,77 @@
+import multiprocessing
+import pathlib
+import sys
+import tempfile
+
+import numpy as np
+from PIL import Image
+
+HERE = pathlib.Path(__file__).resolve().parent
+OUT = HERE.parents[1] / "assets/stages/void"
+sys.path.append(str(HERE.parent / "eclipse"))
+
+import finishing
+
+COLORS = {"sky": 256, "stands": 128, "orbs": 128, "pillar": 96, "rubble": 96, "floor": 112, "floor_edge": 96, "slab": 80, "rocks": 64}
+VOID = np.array([0.045, 0.030, 0.110])
+MIST = np.array([0.20, 0.13, 0.42])
+HAZE = {"stands": (0.20, 0.55), "orbs": (0.30, 0.34), "rubble": (0.04, 0.30), "pillar": (0.05, 0.25)}
+
+DIM = {"stands": 0.62, "orbs": 0.80, "rubble": 0.52, "pillar": 0.80}
+WIDTH = {"sky": 960, "stands": 1024, "orbs": 1024, "rubble": 1024}
+
+
+def paint(job):
+    name, folder = job
+    path = f"{folder}/{name}.png"
+    if name == "sky":
+        import nebula
+
+        Image.fromarray((nebula.paint() * 255).astype("uint8")).save(path)
+    else:
+        import court
+        import tribune
+
+        getattr(court if hasattr(court, name) else tribune, name)(path)
+    finish(name, path)
+    return name
+
+
+def shrink(image, width):
+    size = (width, round(image.height * width / image.width))
+    if image.mode != "RGBA":
+        return image.resize(size, Image.Resampling.LANCZOS)
+    return image.convert("RGBa").resize(size, Image.Resampling.LANCZOS).convert("RGBA")
+
+
+def finish(name, path):
+    image = Image.open(path)
+    if name in WIDTH:
+        image = shrink(image, WIDTH[name])
+    image = np.asarray(image).astype(float) / 255
+    pixels, alpha = image[..., :3].copy(), image[..., 3] if image.shape[2] == 4 else None
+    height = np.linspace(0, 1, pixels.shape[0])[:, None, None]
+    if name in HAZE:
+        near, low = HAZE[name]
+        amount = near + (low - near) * np.clip((height - 0.45) / 0.55, 0, 1) ** 1.6
+        pixels = (pixels * (1 - amount) + MIST * amount) * DIM[name]
+    if name == "sky":
+        pixels = pixels + finishing.bayer(pixels.shape)[..., None] * 0.030
+    if name in ("floor", "floor_edge"):
+        pixels = pixels + (VOID - pixels) * np.clip((height - 0.5) / 0.48, 0, 1)
+    if alpha is not None:
+        alpha = np.round(np.clip((alpha - 0.12) / 0.76, 0, 1) * 6) / 6
+        pixels = finishing.spread(pixels, alpha > 0.5)
+    flat = Image.fromarray((np.clip(pixels, 0, 1) * 255).astype("uint8"))
+    flat = flat.quantize(COLORS[name], Image.Quantize.MEDIANCUT, 0, None, Image.Dither.NONE).convert("RGB")
+    if alpha is not None:
+        flat.putalpha(Image.fromarray((alpha * 255).astype("uint8")))
+    OUT.mkdir(parents=True, exist_ok=True)
+    flat.save(OUT / f"{name}.png", optimize=True)
+
+
+if __name__ == "__main__":
+    wanted = sys.argv[1:] or list(COLORS)
+    with tempfile.TemporaryDirectory() as folder, multiprocessing.get_context("spawn").Pool(2, maxtasksperchild=1) as pool:
+        for done in pool.imap_unordered(paint, [(name, folder) for name in wanted], 1):
+            print("painted", done, flush=True)

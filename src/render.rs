@@ -249,11 +249,15 @@ impl MatchRenderer {
             return;
         };
         let s = g.view_scale;
+        let pose = Pose { x, y, facing, lscl, scale: extra, vflip: o.vflip };
+        let placement = Placement::new(m, def, spr, fr, &pose, [shx, shy]);
+        if placement.off_view([m.view_w, m.view_h], o.angle != 0.0) {
+            return;
+        }
         let Some(tex) = g.sprite_tex_for(def, (fr.group, fr.index), spr, &o.remap) else {
             return;
         };
-        let pose = Pose { x, y, facing, lscl, scale: extra, vflip: o.vflip };
-        let Placement { anchor: [px, py], left, top, w, h, flip, vflip } = Placement::new(m, def, spr, fr, &pose, [shx, shy]);
+        let Placement { anchor: [px, py], left, top, w, h, flip, vflip } = placement;
         let mut params = DrawTextureParams {
             dest_size: Some(vec2(w * s, h * s)),
             flip_x: flip,

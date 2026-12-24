@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 pub const DEFAULT_SEED: u32 = 0x2545_f491;
 
-mod spawn; pub use spawn::STAGE_SHADOW; pub(crate) use spawn::cast_shadow; use spawn::ExplodAnchor; mod arena_layout; pub use arena_layout::{ArenaLayout, ArenaPlatform, BOSS_ARENA_HALF_WIDTH}; mod boss; pub use boss::{BossRules, BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_MIN_TILES, BOSS_SPEED_FACTOR, BOSS_SQUAD_MAX}; mod boss_phase; pub use boss_phase::{boss_phase_for, BOSS_FINAL_LIFE, BOSS_FINAL_SPEED, BOSS_RAGE_ATTACK, BOSS_RAGE_LIFE}; mod elixir; pub use elixir::{Elixir, ELIXIR_LIFE_FACTOR}; mod boss_bean; pub use boss_bean::{BEAN_RESPAWN_TICKS, BEAN_SPOTS}; mod swarm; pub use swarm::{arena_tiles, Swarm, ARENA_MAP_SCALE, SWARM_MAX_TOTAL}; mod duel; mod factions; pub use factions::ARENA_MAX_TEAMS; mod ring_out; pub use ring_out::{launch_scale, RING_OUT_MAX_LAUNCH}; mod power_arena; pub use power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ARENA_PLATFORMS, ENGINE_STATE_ARENA_EXIT}; mod air_dash; mod armor; mod award; mod bounds; mod clash; mod beam_clash; pub use beam_clash::{BeamClash, BEAM_CLASH_TICKS, BEAM_MASH, BEAM_WIN}; mod forms; mod guard; mod knockdown; pub use knockdown::{KnockdownRule, KnockdownScope, DEFAULT_KNOCKDOWN_PRESET, KNOCKDOWN_PRESETS}; mod minus4; mod priority; mod telemetry; pub use telemetry::ComboTelemetry; mod types; mod unleash; mod walk; mod round_camera; mod crowd; mod captive; mod round_reset; mod session; pub use session::Session;
+mod spawn; pub use spawn::STAGE_SHADOW; pub(crate) use spawn::cast_shadow; use spawn::ExplodAnchor; mod arena_layout; pub use arena_layout::{ArenaLayout, ArenaPlatform, BOSS_ARENA_HALF_WIDTH}; mod boss; pub use boss::{BossRules, BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_MIN_TILES, BOSS_SPEED_FACTOR, BOSS_SQUAD_MAX}; mod boss_phase; pub use boss_phase::{boss_phase_for, BOSS_FINAL_LIFE, BOSS_FINAL_SPEED, BOSS_RAGE_ATTACK, BOSS_RAGE_LIFE}; mod elixir; pub use elixir::{Elixir, ELIXIR_LIFE_FACTOR}; mod boss_bean; pub use boss_bean::{BEAN_RESPAWN_TICKS, BEAN_SPOTS}; mod swarm; pub use swarm::{arena_tiles, Swarm, ARENA_MAP_SCALE, SWARM_MAX_TOTAL}; mod duel; mod factions; pub use factions::ARENA_MAX_TEAMS; mod ring_out; pub use ring_out::{launch_scale, RING_OUT_MAX_LAUNCH}; mod power_arena; pub use power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ENGINE_STATE_ARENA_EXIT}; mod power_platforms; pub use power_platforms::{ARENA_PLATFORMS, ARENA_TIER}; mod air_dash; mod armor; mod award; mod bounds; mod clash; mod beam_clash; pub use beam_clash::{BeamClash, BEAM_CLASH_TICKS, BEAM_MASH, BEAM_WIN}; mod forms; mod guard; mod knockdown; pub use knockdown::{KnockdownRule, KnockdownScope, DEFAULT_KNOCKDOWN_PRESET, KNOCKDOWN_PRESETS}; mod minus4; mod priority; mod telemetry; pub use telemetry::ComboTelemetry; mod types; mod unleash; mod walk; mod round_camera; mod crowd; mod captive; mod side_pick; pub use side_pick::Aim; mod round_reset; mod session; pub use session::Session;
 pub use types::*;
 
 #[derive(Clone)]
@@ -134,8 +134,8 @@ impl Match {
         if let Some(lead) = self.team_leader(side) { return format!("TEAM {lead} WINS"); }
         self.roots().find(|f| f.side == side).map(|f| format!("{} WINS", f.def.display_name.to_uppercase())).unwrap_or_else(|| "DRAW".into())
     }
-    pub fn root_index_buf(&self) -> ([usize; 32], usize) {
-        let mut buf = [0usize; 32];
+    pub fn root_index_buf(&self) -> ([usize; MAX_ROOTS], usize) {
+        let mut buf = [0usize; MAX_ROOTS];
         let mut n = 0;
         for (i, f) in self.fighters.iter().enumerate() { if !f.is_helper && n < buf.len() { buf[n] = i; n += 1; } }
         (buf, n)
@@ -165,14 +165,14 @@ impl Match {
     pub fn enemy(&self, i: usize, n: usize) -> Option<usize> {
         let me = &self.fighters[i];
         if n == 0 {
+            if let Some(picked) = me.aim.foe.and_then(|id| self.idx(id)) { return Some(picked); }
             return self.fighters.iter().enumerate()
                 .filter(|(_, f)| !f.is_helper && f.faction != me.faction && !f.destroyed)
-                .take(16)
                 .min_by(|(_, a), (_, b)| (!a.alive).cmp(&!b.alive).then_with(||
                     (a.pos.x - me.pos.x).abs().total_cmp(&(b.pos.x - me.pos.x).abs())))
                 .map(|(j, _)| j);
         }
-        let mut buf = [0usize; 16];
+        let mut buf = [0usize; MAX_ROOTS];
         let mut len = 0;
         for (j, f) in self.fighters.iter().enumerate() {
             if f.is_helper || f.faction == me.faction || f.destroyed || f.ikemen.standby { continue; }
@@ -181,8 +181,8 @@ impl Match {
             len += 1;
         }
         let list = &mut buf[..len];
-        list.sort_by(|&a, &b| (!self.fighters[a].alive).cmp(&!self.fighters[b].alive).then_with(|| (self.fighters[a].pos.x - me.pos.x).abs().total_cmp(&(self.fighters[b].pos.x - me.pos.x).abs())));
-        list.get(n).copied()
+        if n >= len { return None; }
+        Some(*list.select_nth_unstable_by(n, |&a, &b| (!self.fighters[a].alive).cmp(&!self.fighters[b].alive).then_with(|| (self.fighters[a].pos.x - me.pos.x).abs().total_cmp(&(self.fighters[b].pos.x - me.pos.x).abs())).then(a.cmp(&b))).1)
     }
     pub fn partner(&self, i: usize, n: usize) -> Option<usize> {
         let side = self.fighters[i].side;
@@ -341,6 +341,7 @@ impl Match {
 
     pub fn has_command(&self, i: usize, name: &str) -> bool {
         let f = &self.fighters[i];
+        if name == "holdback" && self.holds_button_guard(i) { return true; }
         let src = if f.is_helper { if f.key_ctrl { self.idx(f.root) } else { None } } else { Some(i) };
         let Some(s) = src else { return false };
         if f.asserted_commands.iter().any(|(n, t)| *t > 0 && n.eq_ignore_ascii_case(name)) { return true; }
@@ -373,7 +374,7 @@ impl Match {
         if self.fighters[i].has_assert(asf::NOHARDCODEDKEYS) { return; }
         if st == 'A' {
             let guard_blocked = self.fighters[i].has_assert(asf::NOAIRGUARD);
-            let guard_input = cmd(self, "holdback") || self.fighters[i].has_assert(asf::AUTOGUARD) || self.fighters[i].guard_button;
+            let guard_input = self.wants_guard(i, cmd(self, "holdback"));
             if guard_input && !guard_blocked && self.in_guard_threat(i) && !(120..=155).contains(&s) {
                 let own = self.fighters[i].def.clone();
                 self.change_state(i, 120, own);
@@ -382,7 +383,7 @@ impl Match {
         }
         if st == 'S' || st == 'C' {
             let guard_blocked = self.fighters[i].has_assert(if st == 'S' { asf::NOSTANDGUARD } else { asf::NOCROUCHGUARD });
-            let guard_input = cmd(self, "holdback") || self.fighters[i].has_assert(asf::AUTOGUARD) || self.fighters[i].guard_button;
+            let guard_input = self.wants_guard(i, cmd(self, "holdback"));
             if self.builtin_guard_exit(i, s, guard_input) { return; }
             if guard_input && !guard_blocked && self.in_guard_threat(i) && !(120..=155).contains(&s) { let own = self.fighters[i].def.clone(); self.change_state(i, 120, own); return; }
             if st == 'S' {
@@ -664,7 +665,7 @@ impl Match {
                 if f.ikemen.standby { bits = 0; }
             }
             if bits & crate::input::k::T != 0 && awaken_len < awaken.len() { awaken[awaken_len] = fi; awaken_len += 1; }
-            f.piloted = inputs.get(k).is_some_and(|b| b & crate::input::k::PILOT != 0); k += 1; bits = f.rush.sense(bits); if self.lanes.active { f.lane_step(&mut bits, &self.lanes, &self.stage); } f.guard_button = self.lanes.active && bits & crate::input::k::GUARD != 0; bits &= !crate::input::k::BRAWLER_MASK;
+            f.piloted = inputs.get(k).is_some_and(|b| b & crate::input::k::PILOT != 0); k += 1; bits = f.rush.sense(bits); if self.lanes.active { f.lane_step(&mut bits, &self.lanes, &self.stage); } f.guard_button = (self.lanes.active || self.swarm.is_some()) && bits & crate::input::k::GUARD != 0; bits &= !crate::input::k::BRAWLER_MASK;
             if f.assert_input.1 > 0 { bits |= f.assert_input.0; f.assert_input.1 -= 1; }
             if f.input_shift > 0 { let (b, fa) = (bits, f.facing as i32); for _ in 0..f.input_shift { f.history.push(b, fa); } }
             else if f.input_shift < 0 { f.history.rewind(f.input_shift); }
@@ -674,7 +675,7 @@ impl Match {
             f.cmd.update(&f.history, &f.def.commands, paused);
             f.asserted_commands.retain_mut(|(_, t)| { *t -= 1; *t > 0 }); f.angle_draw = false; f.draw_scale = [1.0, 1.0];
         }
-        for &fi in &awaken[..awaken_len] { if !self.try_transform(fi) { self.try_potential(fi); } } self.rush_step();
+        for &fi in &awaken[..awaken_len] { if !self.try_transform(fi) { self.try_potential(fi); } } self.rush_step(); self.side_pick_step();
         if tagged { self.tag_step(&tag_requests[..tag_len]); }
         let mut ids = std::mem::take(&mut self.tick_ids);
         ids.clear();
@@ -987,7 +988,7 @@ impl Match {
         let ok = (st == 'S' && (gf.contains('H') || gf.contains('M'))) || (st == 'C' && (gf.contains('L') || gf.contains('M'))) || (st == 'A' && gf.contains('A'));
         if !ok { return false; }
         if (150..=155).contains(&f.state_no) && (f.hit_over_time > 0 || f.hit_pause > 0 || f.hit_shake > 0) { return true; }
-        let can_guard = matches!(f.state_no, 120..=122 | 130..=132 | 140..=142 | 150..=155) || (f.ctrl && f.move_type != 'H' && !f.is_helper); can_guard && (self.has_command(d, "holdback") || f.has_assert(asf::AUTOGUARD) || f.guard_button)
+        let can_guard = matches!(f.state_no, 120..=122 | 130..=132 | 140..=142 | 150..=155) || (f.ctrl && f.move_type != 'H' && !f.is_helper); can_guard && self.wants_guard(d, self.has_command(d, "holdback"))
     }
 
     fn detect_reversals(&mut self) {

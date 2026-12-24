@@ -25,14 +25,39 @@ fn every_shape_draws_something_in_every_element() {
     }
 }
 
+fn tones(shape: &str, element: &str) -> Vec<[u8; 4]> {
+    let mut tones: Vec<[u8; 4]> = pixels(shape, element, 0.4).2.chunks_exact(4).filter(|p| p[3] > 0).map(|p| [p[0], p[1], p[2], p[3]]).collect();
+    tones.sort_by_key(|p| p[3]);
+    tones.dedup();
+    tones
+}
+
 #[test]
-fn art_is_hard_edged_and_uses_at_most_five_tones() {
+fn art_uses_at_most_five_tones() {
     for shape in SHAPES {
-        let (_, _, rgba) = pixels(shape, "fire", 0.4);
-        let tones: std::collections::HashSet<&[u8]> = rgba.chunks_exact(4).filter(|p| p[3] > 0).collect();
-        assert!(tones.iter().all(|p| p[3] == 255), "{shape} has soft pixels");
+        let tones = tones(shape, "fire");
         assert!((2..=ramp::TONES).contains(&tones.len()), "{shape} uses {} tones", tones.len());
     }
+}
+
+#[test]
+fn the_fighters_stay_visible_behind_an_effect() {
+    for shape in SHAPES {
+        for element in ELEMENTS {
+            let tones = tones(shape, element);
+            let (rim, core) = (tones[0][3], tones[tones.len() - 1][3]);
+            assert!(rim < core && core < 255, "{shape}/{element} goes from {rim} to {core}");
+            if element != "earth" {
+                assert!(rim < 128, "{shape}/{element} has a solid rim of {rim}");
+            }
+        }
+    }
+}
+
+#[test]
+fn rock_hides_more_than_energy() {
+    let rim = |element| tones("orb", element)[0][3];
+    assert!(ELEMENTS.iter().filter(|element| **element != "earth").all(|element| rim(element) < rim("earth")));
 }
 
 #[test]

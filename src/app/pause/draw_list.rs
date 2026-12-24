@@ -163,6 +163,7 @@ impl App {
             Action::Restart => (t("pause.restart").to_string(), tr("Recomeça a partida do zero", "Start the match over")),
             Action::Change => (t("pause.change").to_string(), tr("Volta para a seleção de personagens", "Back to character select")),
             Action::Dummy => (t("pause.dummy").to_string(), tr("Parado, agachado, pulando ou defendendo", "Standing, crouching, jumping or guarding")),
+            Action::Tutorial => (crate::i18n::tr3("Tutorial guiado", "Guided tutorial", "Tutorial guiado").to_string(), crate::i18n::tr3("Lições curtas: mover, defender, especial, super", "Short lessons: move, block, special, super", "Lecciones cortas: moverse, defender, especial, súper")),
             Action::Hitboxes => (t("pause.hitboxes").to_string(), tr("Mostra caixas de dano e colisão", "Show hit and hurt boxes")),
             Action::Settings => (t("pause.settings").to_string(), tr("Vídeo, áudio e controles", "Video, audio and controls")),
             Action::MainMenu => (t("pause.menu").to_string(), tr("Sai da luta atual", "Leave the current match")),

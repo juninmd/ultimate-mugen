@@ -34,7 +34,7 @@ fn index(action: Action) -> usize {
         Action::Continue => 0,
         Action::Restart => 1,
         Action::Change => 2,
-        Action::Dummy => 3,
+        Action::Dummy | Action::Tutorial => 3,
         Action::Hitboxes => 4,
         Action::Settings => 5,
         Action::MainMenu => 6,

@@ -23,19 +23,25 @@ value = (NearestFoe,Pos X - Pos X) * Facing
 type = VarSet
 trigger1 = NearestFoe,Alive
 fv = 1
-value = NearestFoe,Pos Y - 30 - Pos Y
+value = NearestFoe,ScreenPos Y - 30 - ScreenPos Y
+
+[State 3050, Distance]
+type = VarSet
+trigger1 = 1
+fv = 3
+value = sqrt(Fvar(0)*Fvar(0) + Fvar(1)*Fvar(1)) + 0.01
 
 [State 3050, Speed]
 type = VarSet
 trigger1 = 1
 fv = 2
-value = ifelse(MoveContact, 2, 10)
+value = ifelse(MoveContact && Fvar(3) < 90, 2 + Fvar(3) / 10.0, 10 + ifelse(Fvar(3) / 18.0 < Time * Time * 0.1, Fvar(3) / 18.0, Time * Time * 0.1))
 
 [State 3050, Seek]
 type = VelSet
 trigger1 = Time >= 1 && NearestFoe,Alive
-x = Vel X * 0.82 + 0.18 * Fvar(2) * Fvar(0) / (sqrt(Fvar(0)*Fvar(0) + Fvar(1)*Fvar(1)) + 0.01)
-y = Vel Y * 0.82 + 0.18 * Fvar(2) * Fvar(1) / (sqrt(Fvar(0)*Fvar(0) + Fvar(1)*Fvar(1)) + 0.01)
+x = Vel X * 0.75 + 0.25 * Fvar(2) * Fvar(0) / Fvar(3)
+y = Vel Y * 0.75 + 0.25 * Fvar(2) * Fvar(1) / Fvar(3)
 
 [State 3050, TurnAround]
 type = Turn
@@ -78,7 +84,7 @@ triggerall = hitcount < 100
 trigger1 = 1
 attr = A, HA
 animtype  = heavy
-damage    = 4,2
+damage    = 5,2
 Hitflag = MAFDE
 guardflag = MA
 pausetime = 0,0
@@ -154,7 +160,7 @@ ownpal = 1
 [State 0, Camara Lenta]
 type = Helper
 triggerall = hitcount = 100
-Triggerall = numhelper(590) = 0
+Triggerall = numhelper(590) = 0 && numenemy = 1
 trigger1 = movehit = 1
 helpertype = normal
 name = "Camara Lenta"
@@ -186,7 +192,6 @@ supermovetime = 999
 [State 200, End]
 type = Destroyself
 trigger1 = root,stateno != 3000
-trigger2 = frontedgebodydist < -300
-trigger3 = hitcount = 100
-trigger4 = Time > 300
+trigger2 = hitcount = 100
+trigger3 = Time > 300
 ;-------------------------------------------------------------------------------

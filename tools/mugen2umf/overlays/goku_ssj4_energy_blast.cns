@@ -1,0 +1,114 @@
+[Statedef 1550]
+type    = S
+movetype= A
+physics = N
+juggle  = 2
+ctrl = 0
+anim = 1550
+sprpriority = 3
+
+[State 0, AttackMulSet]
+type = AttackMulSet
+trigger1 = 1
+value = 1+root,fvar(2)+root,fvar(3)
+
+[State 0, AssertSpecial]
+type = AssertSpecial
+trigger1 = time < 1
+flag = invisible
+
+[State 0, AngleDraw]
+type = AngleDraw
+trigger1 = 1
+value = -1-time*5
+scale = 1,.75
+
+[State 1550, Fan Out]
+type = VelSet
+trigger1 = Time = 0
+x = 9
+y = 2 - random%9
+
+[State 1550, Aim X]
+type = VarSet
+trigger1 = NearestFoe,Alive
+fvar(0) = (NearestFoe,Pos X - Pos X) * Facing
+
+[State 1550, Aim Y]
+type = VarSet
+trigger1 = NearestFoe,Alive
+fvar(1) = NearestFoe,ScreenPos Y - 26 - ScreenPos Y
+
+[State 1550, Distance]
+type = VarSet
+trigger1 = 1
+fvar(2) = sqrt(fvar(0) * fvar(0) + fvar(1) * fvar(1)) + .01
+
+[State 1550, Speed]
+type = VarSet
+trigger1 = 1
+fvar(3) = ifelse(12 + fvar(2) / 12.0 < 10 + Time * Time * .5, 12 + fvar(2) / 12.0, 10 + Time * Time * .5)
+
+[State 1550, Seek]
+type = VelSet
+trigger1 = Time >= 8 && NearestFoe,Alive
+x = Vel X * .65 + .35 * fvar(3) * fvar(0) / fvar(2)
+y = Vel Y * .65 + .35 * fvar(3) * fvar(1) / fvar(2)
+
+[State 1550, Turn Around]
+type = Turn
+trigger1 = Vel X < -2
+
+[State 1550, Keep Heading]
+type = VelSet
+trigger1 = Vel X < -2
+x = -Vel X
+
+[State 0, Trans]
+type = Trans
+trigger1 = 1
+trans = add
+
+[State 0, AssertSpecial]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 200, 1]
+type = HitDef
+triggerall = !movecontact
+trigger1 = 1
+attr = A, SP
+animtype  = Heavy
+damage    = 18,6
+Hitflag = MAFDE
+guardflag = MA
+pausetime = 0,8
+sparkno = -1
+guard.sparkno = -1
+sparkxy = -8,-25
+hitsound   = -1
+guardsound = -1
+ground.type = High
+ground.slidetime = 12
+ground.hittime  = 15
+ground.velocity = -4,-6
+air.velocity = -4,-6
+Fall = 1
+Sprpriority = 3
+Envshake.time = 10
+Getpower = 0,0
+PalFX.time = 30
+PalFX.add = -200,-200,-200
+PalFX.mul = 256,256,256
+PalFX.sinadd = 50,50,50,50
+PalFX.invertall = 0
+PalFX.color = 256
+
+[State 200, End]
+type = Changestate
+trigger1 = movecontact
+trigger2 = pos y >= -5 && NearestFoe,Alive = 0
+trigger3 = NearestFoe,Alive = 0 && Time > 90
+trigger4 = Time = 240
+value = 1551

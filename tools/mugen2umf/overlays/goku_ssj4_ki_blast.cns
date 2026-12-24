@@ -1,0 +1,217 @@
+[Statedef 405]
+type    = S
+movetype= A
+physics = N
+juggle  = 2
+ctrl = 0
+anim = 405
+sprpriority = 3
+
+[State 0, AttackMulSet]
+type = AttackMulSet
+trigger1 = 1
+value = 1+root,fvar(2)+root,fvar(3)
+
+[State 0, HitOverride]
+type = HitOverride
+trigger1 = 1
+attr = SCA,NA,SA,HA,NP,SP,HP,NT,ST,HT
+stateno = 410
+time = 999
+
+[State 405, Aim X]
+type = VarSet
+trigger1 = NearestFoe,Alive
+fvar(0) = (NearestFoe,Pos X - Pos X) * Facing
+
+[State 405, Aim Y]
+type = VarSet
+trigger1 = NearestFoe,Alive
+fvar(1) = NearestFoe,ScreenPos Y - 26 - ScreenPos Y
+
+[State 405, Top Speed]
+type = VarSet
+trigger1 = Time = 0
+fvar(2) = ifelse(StageFrontEdgeDist > 2700, StageFrontEdgeDist / 60.0, 45)
+
+[State 405, Launch]
+type = VelSet
+trigger1 = Time = 0
+x = 14
+y = 1 - random%3
+
+[State 405, Accelerate]
+type = VelAdd
+trigger1 = Vel X < fvar(2)
+x = 1 + Vel X * .06
+
+[State 405, Track Height]
+type = VelSet
+trigger1 = Time > 1 && NearestFoe,Alive && fvar(0) > 10
+y = Vel Y * .6 + .4 * ifelse(abs(fvar(1) / fvar(0)) < .8, fvar(1) / fvar(0), ifelse(fvar(1) > 0, .8, -.8)) * Vel X
+
+[State 405, Cover The Whole Step]
+type = ResizeClsn
+trigger1 = Time > 0
+clsn = 1
+index = -1
+value = Vel X * -5, 0, 0, 0
+time = 1
+
+[State 0, Trans]
+type = Trans
+trigger1 = 1
+trans = add
+
+[State 0, AssertSpecial]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 200, 1]
+type = HitDef
+triggerall = !movecontact
+trigger1 = 1
+attr = A, NP
+animtype  = Heavy
+damage    = 38,16
+Hitflag = MAFDE
+guardflag = MA
+pausetime = 0,8
+sparkno = -1
+guard.sparkno = -1
+sparkxy = -8,-25
+hitsound   = -1
+guardsound = -1
+ground.type = High
+ground.slidetime = 12
+ground.hittime  = 15
+ground.velocity = ifelse(root,var(13) > 3,-5,-2),ifelse(root,var(13) > 3,-5,0)
+air.velocity = ifelse(root,var(13) > 3,-5,-2),ifelse(root,var(13) > 3,-5,-2)
+Fall = ifelse(root,var(13) > 3,1,0)
+Sprpriority = 3
+Envshake.time = 5
+Getpower = 0,0
+PalFX.time = 30
+PalFX.add = -200,-200,-200
+PalFX.mul = 256,256,256
+PalFX.sinadd = 50,50,50,50
+PalFX.invertall = 0
+PalFX.color = 256
+
+[State 200, End]
+type = Changestate
+trigger1 = movecontact
+trigger2 = pos y >= -5 && fvar(0) <= 10
+trigger3 = StageFrontEdgeDist < -40
+trigger4 = time = 500
+value = 410
+
+[Statedef 625]
+type    = S
+movetype= A
+physics = N
+juggle  = 2
+ctrl = 0
+anim = 405
+sprpriority = 3
+
+[State 0, AttackMulSet]
+type = AttackMulSet
+trigger1 = 1
+value = 1+root,fvar(2)+root,fvar(3)
+
+[State 0, HitOverride]
+type = HitOverride
+trigger1 = 1
+attr = SCA,NA,SA,HA,NP,SP,HP,NT,ST,HT
+stateno = 410
+time = 999
+
+[State 625, Aim X]
+type = VarSet
+trigger1 = NearestFoe,Alive
+fvar(0) = (NearestFoe,Pos X - Pos X) * Facing
+
+[State 625, Aim Y]
+type = VarSet
+trigger1 = NearestFoe,Alive
+fvar(1) = NearestFoe,ScreenPos Y - 26 - ScreenPos Y
+
+[State 625, Top Speed]
+type = VarSet
+trigger1 = Time = 0
+fvar(2) = ifelse(StageFrontEdgeDist > 2700, StageFrontEdgeDist / 60.0, 45)
+
+[State 625, Launch]
+type = VelSet
+trigger1 = Time = 0
+x = 14
+y = 6 - random%3
+
+[State 625, Accelerate]
+type = VelAdd
+trigger1 = Vel X < fvar(2)
+x = 1 + Vel X * .06
+
+[State 625, Track Height]
+type = VelSet
+trigger1 = Time > 1 && NearestFoe,Alive && fvar(0) > 10
+y = Vel Y * .6 + .4 * ifelse(abs(fvar(1) / fvar(0)) < .8, fvar(1) / fvar(0), ifelse(fvar(1) > 0, .8, -.8)) * Vel X
+
+[State 625, Cover The Whole Step]
+type = ResizeClsn
+trigger1 = Time > 0
+clsn = 1
+index = -1
+value = Vel X * -5, 0, 0, 0
+time = 1
+
+[State 0, Trans]
+type = Trans
+trigger1 = 1
+trans = add
+
+[State 0, AssertSpecial]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 200, 1]
+type = HitDef
+triggerall = !movecontact
+trigger1 = 1
+attr = A, NP
+animtype  = Heavy
+damage    = 38,16
+Hitflag = MAFDE
+guardflag = MA
+pausetime = 0,8
+sparkno = -1
+guard.sparkno = -1
+sparkxy = -8,-25
+hitsound   = -1
+guardsound = -1
+ground.type = High
+ground.slidetime = 12
+ground.hittime  = 15
+ground.velocity = ifelse(root,var(13) > 3,-5,-2),ifelse(root,var(13) > 3,-5,0)
+air.velocity = ifelse(root,var(13) > 3,-5,-2),ifelse(root,var(13) > 3,-5,-2)
+Fall = ifelse(root,var(13) > 3,1,0)
+Sprpriority = 3
+Envshake.time = 5
+Getpower = 0,0
+PalFX.time = 30
+PalFX.add = -200,-200,-200
+PalFX.mul = 256,256,256
+PalFX.sinadd = 50,50,50,50
+PalFX.invertall = 0
+PalFX.color = 256
+
+[State 200, End]
+type = Changestate
+trigger1 = movecontact
+trigger2 = pos y >= -5 && fvar(0) <= 10
+trigger3 = StageFrontEdgeDist < -40
+trigger4 = time = 500
+value = 410

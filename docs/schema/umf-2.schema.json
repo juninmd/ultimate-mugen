@@ -264,7 +264,13 @@
             "additionalProperties": false
           }
         },
-        "names": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Command name -> move name shown in the move list." }
+        "names": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Command name -> move name shown in the move list." },
+        "added": {
+          "type": "object",
+          "description": "Animations and sprites the original character does not have, cropped from its own art by mugen2umf (`mugenCrops`). The game ignores this list; the parity report uses it to compare only the original data.",
+          "properties": { "anims": { "type": "array", "items": { "type": "integer" } }, "sprites": { "type": "array", "items": { "$ref": "#/$defs/ivec2" } } },
+          "additionalProperties": false
+        }
       },
       "additionalProperties": false
     },

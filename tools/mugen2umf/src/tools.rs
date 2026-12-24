@@ -40,8 +40,7 @@ fn convert_tool(a: &Args) -> Result<String, String> {
     let mut b = convert::convert(&src, id, a.get("name").map(String::as_str))?;
     let mut applied = vec![];
     if let Some(path) = a.get("extra") {
-        let raw = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
-        applied = extra::apply(&mut b.json, &serde_json::from_str(&raw).map_err(|e| format!("{path}: {e}"))?)?;
+        applied = extra::layer(&mut b, Path::new(path))?;
     }
     convert::write(&b, out, id)?;
     ume_native::parse_char(&std::fs::read_to_string(out.join(format!("{id}.json"))).map_err(|e| e.to_string())?)?;
@@ -97,7 +96,7 @@ fn read_report(a: &Args) -> Result<String, String> {
 }
 
 pub const TOOLS: &[Tool] = &[
-    Tool { name: "convert", description: "Migrate a M.U.G.E.N character (folder or .zip) to a UMF bundle with identical behavior, then write report.md, routes.json and the move-by-move parity.md.", params: &[("src", "M.U.G.E.N character folder or .zip", true), ("out", "output bundle folder", true), ("id", "fighter id", true), ("name", "display name (default: the .def displayname)", false), ("extra", "JSON file merged on top: profile, quotes, scripts, mugenRoutes, UMF moves", false)], run: convert_tool },
+    Tool { name: "convert", description: "Migrate a M.U.G.E.N character (folder or .zip) to a UMF bundle with identical behavior, then write report.md, routes.json and the move-by-move parity.md.", params: &[("src", "M.U.G.E.N character folder or .zip", true), ("out", "output bundle folder", true), ("id", "fighter id", true), ("name", "display name (default: the .def displayname)", false), ("extra", "JSON file merged on top: profile, quotes, scripts, mugenRoutes, mugenCrops, UMF moves", false)], run: convert_tool },
     Tool { name: "inspect", description: "Summarize a M.U.G.E.N character: files, SFF, sounds, animations, commands, states, controllers, command routes and engine support diagnostics.", params: &[("src", "M.U.G.E.N character folder or .zip", true)], run: |a| Ok(pretty(&inspect::inspect(&source::open(Path::new(arg(a, "src")?))?)?)) },
     Tool { name: "hitdefs", description: "List every HitDef of a M.U.G.E.N character with its state and main values.", params: &[("src", "M.U.G.E.N character folder or .zip", true)], run: |a| Ok(pretty(&inspect::hitdefs(&source::open(Path::new(arg(a, "src")?))?)?)) },
     Tool { name: "parity", description: "Play every command of the original and of the UMF bundle tick by tick and compare data and behavior; writes parity.md.", params: &[("src", "original M.U.G.E.N character folder or .zip", true), ("out", "UMF bundle folder", true), ("full", "any value: return the whole markdown report", false)], run: parity_tool },

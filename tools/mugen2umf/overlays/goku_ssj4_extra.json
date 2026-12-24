@@ -1,0 +1,26 @@
+{
+  "description": "Goku Super Saiyajin 4, exact M.U.G.E.N migration with map-wide Kamehamehas, homing ki blasts and Ryu Ken dragon, air specials and skill afterimages.",
+  "series": "Dragon Ball",
+  "winQuote": "Ainda dá pra ficar mais forte.",
+  "moves": [
+    {"id": "SUPER1", "name": "Ryu Ken"},
+    {"id": "SPECIAL 1", "name": "Ki Liberation"},
+    {"id": "SPECIAL 2", "name": "Taiyoken"},
+    {"id": "SPECIAL 3", "name": "Full Power"},
+    {"id": "SPECIAL 4", "name": "Shunkan Ido"},
+    {"id": "SPECIAL 5", "name": "Kamehameha x10"},
+    {"id": "SPECIAL 6", "name": "Super Energy Blast"},
+    {"id": "SPECIAL 8", "name": "Explosive Wave"},
+    {"id": "SPECIAL 11", "name": "Super Kamehameha"},
+    {"id": "SPECIAL 12", "name": "Instant Kamehameha"}
+  ],
+  "scripts": {"override": true, "cns": ["goku_ssj4_ryuken.cns", "goku_ssj4_beam_kinds.cns", "goku_ssj4_beam_muzzle.cns", "goku_ssj4_beam_stream.cns", "goku_ssj4_ki_blast.cns", "goku_ssj4_energy_blast.cns", "goku_ssj4_close_waves.cns", "goku_ssj4_taiyoken.cns", "goku_ssj4_shunkan_ido.cns", "goku_ssj4_afterimage.cns", "goku_ssj4_routes.cns"]},
+  "mugenCrops": [
+    {"from": 3050, "frames": [12, 15, 18, 21, 24, 27, 30, 33], "to": 3060, "x": [-590, -150], "axis": 0, "anim": 1480, "ticks": 2, "blend": "A"},
+    {"from": 3050, "frames": [12, 15, 18, 21, 24, 27, 30, 33], "to": 3061, "x": [-150, 362], "axis": -150, "anim": 1482, "ticks": 2, "blend": "A", "clsn1": [[0, -36, 512, 56]]},
+    {"from": 3050, "frames": [7, 8, 9, 10], "to": 3062, "tail": 220, "anim": 1486, "ticks": 2, "blend": "A"},
+    {"from": 3051, "frames": [12, 15, 18, 21, 24, 27, 30, 33], "to": 3070, "x": [-590, -150], "axis": 0, "anim": 1490, "ticks": 2, "blend": "A"},
+    {"from": 3051, "frames": [12, 15, 18, 21, 24, 27, 30, 33], "to": 3071, "x": [-150, 362], "axis": -150, "anim": 1492, "ticks": 2, "blend": "A", "clsn1": [[0, -36, 512, 56]]},
+    {"from": 3051, "frames": [7, 8, 9, 10], "to": 3072, "tail": 220, "anim": 1496, "ticks": 2, "blend": "A"}
+  ]
+}

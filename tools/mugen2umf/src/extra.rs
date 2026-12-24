@@ -1,4 +1,7 @@
+use crate::convert::Bundle;
+use crate::crops;
 use serde_json::{json, Map, Value};
+use std::path::Path;
 
 const META: [&str; 11] = ["name", "description", "color", "series", "author", "intro", "taunt", "winQuote", "profile", "rivals", "element"];
 
@@ -106,6 +109,29 @@ pub fn apply(fighter: &mut Value, extra: &Value) -> Result<Vec<String>, String> 
     for (key, v) in add {
         obj.insert(key.clone(), v);
         applied.push(key);
+    }
+    Ok(applied)
+}
+
+fn read_cns(extra: &mut Map<String, Value>, dir: &Path) -> Result<(), String> {
+    let Some(Value::Array(texts)) = extra.get_mut("scripts").and_then(|s| s.get_mut("cns")) else { return Ok(()) };
+    for text in texts {
+        let Some(name) = text.as_str().filter(|t| t.ends_with(".cns") && !t.contains('\n')) else { continue };
+        let path = dir.join(name);
+        *text = json!(std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?);
+    }
+    Ok(())
+}
+
+pub fn layer(bundle: &mut Bundle, path: &Path) -> Result<Vec<String>, String> {
+    let at = |e: &dyn std::fmt::Display| format!("{}: {e}", path.display());
+    let mut extra: Value = serde_json::from_str(&std::fs::read_to_string(path).map_err(|e| at(&e))?).map_err(|e| at(&e))?;
+    let add = extra.as_object_mut().ok_or("extra must be a JSON object")?;
+    read_cns(add, path.parent().unwrap_or(Path::new(".")))?;
+    let cropped = crops::apply(bundle, add)?;
+    let mut applied = apply(&mut bundle.json, &extra)?;
+    if cropped {
+        applied.insert(0, crops::KEY.into());
     }
     Ok(applied)
 }

@@ -1046,7 +1046,7 @@ impl Match {
 
     fn detect_hits(&mut self) {
         self.detect_reversals(); self.detect_clashes();
-        let mut pending = [(0usize, 0usize, (0.0f32, 0.0f32)); 8];
+        let mut pending = [(0usize, 0usize, (0.0f32, 0.0f32)); priority::MAX_HITS_PER_TICK];
         let mut pending_len = 0;
         for a in 0..self.fighters.len() {
             let fa = &self.fighters[a];
@@ -1086,7 +1086,7 @@ impl Match {
                 self.fighters[a].hitdef_active = false;
             }
         }
-        let mut struck = [0usize; 8];
+        let mut struck = [0usize; priority::MAX_HITS_PER_TICK];
         let mut struck_len = 0;
         for (idx, &(a, d, at)) in pending[..pending_len].iter().enumerate() {
             if !keep[idx] { continue; }

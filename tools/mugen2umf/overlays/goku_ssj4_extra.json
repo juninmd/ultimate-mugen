@@ -3,8 +3,6 @@
   "form": "Poder Total",
   "awakening": { "element": "ki", "emblem": "ki_blaze", "color": "#ff3020", "accent": "#ffd24a" },
   "series": "Dragon Ball",
-  "form": "Poder Total",
-  "awakening": {"element": "ki", "emblem": "ki_blaze", "color": "#ff3020", "accent": "#ffd24a"},
   "winQuote": "Ainda dá pra ficar mais forte.",
   "moves": [
     {"id": "SUPER1", "name": "Ryu Ken"},

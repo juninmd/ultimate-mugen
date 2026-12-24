@@ -155,7 +155,9 @@ impl App {
             cur = (cur + nitems - 1) % nitems;
         }
         let mut ok = self.c.pressed(nav::OK | nav::START);
-        self.difficulty_offer();
+        if !self.difficulty_offer() {
+            self.results_progress(winner);
+        }
         let (picked, clicked) = self.results_buttons(&items, cur);
         self.results_share_chip();
         cur = picked;

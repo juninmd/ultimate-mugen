@@ -12,6 +12,7 @@ fn main() {
     let mut generated = if env::var_os("CARGO_FEATURE_FIGHTERS").is_some() { fighters() } else { no_fighters() };
     generated += &if stages { stage_data() + &stage_loops() } else { no_stages() };
     generated += &art(stages);
+    generated += &arena3d(env::var_os("CARGO_FEATURE_MODEL3D").is_some());
     fs::write(Path::new(&env::var("OUT_DIR").unwrap()).join("content_gen.rs"), generated).unwrap();
 }
 
@@ -44,6 +45,21 @@ fn art(builtin: bool) -> String {
     }
     out += "}\n";
     out
+}
+
+fn arena3d(builtin: bool) -> String {
+    let dir = root().join("assets/arena3d");
+    println!("cargo:rerun-if-changed={}", dir.display());
+    let mut out = String::from("pub mod arena3d {\n");
+    for (id, name) in [("ARENA", "arena.glb"), ("ALVOR", "alvor.glb"), ("VESPERA", "vespera.glb"), ("ALVOR_FACE", "alvor.png"), ("VESPERA_FACE", "vespera.png")] {
+        let path = dir.join(name);
+        out += &if builtin && path.is_file() {
+            format!("    pub const {id}: &[u8] = include_bytes!({:?});\n", path.display().to_string())
+        } else {
+            format!("    pub const {id}: &[u8] = &[];\n")
+        };
+    }
+    out + "}\n"
 }
 
 fn no_stages() -> String {

@@ -1,5 +1,6 @@
 pub mod angles;
 mod body;
+pub mod bout;
 pub mod clip;
 pub mod cpu;
 pub mod event;
@@ -13,6 +14,7 @@ mod shots;
 mod states;
 pub mod world;
 
+pub use bout::{Beat, Bout, Call, Place};
 pub use clip::Clip;
 pub use cpu::{Cpu, Level};
 pub use event::{Event, EventKind};

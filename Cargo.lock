@@ -3013,6 +3013,8 @@ dependencies = [
  "tiny-skia 0.12.0",
  "toml",
  "toml_edit",
+ "ume-arena3d",
+ "ume-arena3d-view",
  "ume-content",
  "ume-engine",
  "ume-formats",
@@ -3029,6 +3031,21 @@ dependencies = [
 [[package]]
 name = "ume-arena3d"
 version = "0.2.0"
+
+[[package]]
+name = "ume-arena3d-view"
+version = "0.2.0"
+dependencies = [
+ "bytemuck",
+ "glam",
+ "png",
+ "pollster",
+ "serde_json",
+ "ume-arena3d",
+ "ume-model3d",
+ "ume-render",
+ "wgpu",
+]
 
 [[package]]
 name = "ume-charforge"

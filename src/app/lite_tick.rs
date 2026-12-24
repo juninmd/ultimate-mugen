@@ -8,7 +8,7 @@ thread_local! {
 
 impl App {
     pub(super) fn lite_tick(&mut self) {
-        let fighting = matches!(self.screen, Screen::Fight) && self.settings.lite.auto;
+        let fighting = (matches!(self.screen, Screen::Fight) || self.arena3d_live()) && self.settings.lite.auto;
         MONITOR.with(|m| {
             let mut m = m.borrow_mut();
             if !fighting {

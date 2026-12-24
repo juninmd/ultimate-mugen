@@ -20,6 +20,8 @@ pub(super) const ES: &[(&str, &str)] = &[
     ("mode.tower", "TORRE DIARIA"),
     ("menu.tournament", "Torneo"),
     ("menu.online", "En línea"),
+    ("menu.arena3d", "Arena 3D"),
+    ("desc.arena3d", "Alvor y Véspera en una arena 3D de verdad: gira alrededor del rival con dos cámaras."),
     ("menu.sheets", "Fichas de personajes"),
     ("desc.sheets", "Todos los luchadores: bio, atributos, golpes y compatibilidad MUGEN"),
     ("menu.boss", "Modo Jefe"),

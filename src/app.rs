@@ -75,7 +75,7 @@ mod title_screen; mod title_epic;
 #[cfg(target_arch = "wasm32")]
 mod web_import;
 mod mugen_roster; mod mugen_roster_nav; mod mugen_sheet; mod mugen_sheet_compat; mod mugen_sheet_moves; mod mugen_sheet_preview; mod online_lobby; #[cfg(target_arch = "wasm32")] mod online_match; #[cfg(any(target_arch = "wasm32", test))] mod online_note; #[cfg(target_arch = "wasm32")] mod online_pick; #[cfg(target_arch = "wasm32")] mod online_wait; mod replay_link; mod controls_screen; mod holo_loading; mod market_holo; mod boot_holo;
-mod empty_art; mod menu_bgm; mod music_pick; mod key_hint; mod mugen_only; mod team_repeat;
+mod arena3d; mod empty_art; mod menu_bgm; mod music_pick; mod key_hint; mod mugen_only; mod team_repeat;
 pub(crate) use keyedit::KeyEdit;
 
 
@@ -195,7 +195,7 @@ pub struct App {
     /// fighters per team in the team modes (2..=5)
     pub team_n: usize,
     pub team_pick: Vec<usize>,
-    pub arena: arena_limits::ArenaCfg, pub boss: boss_squad::BossCfg, pub last_reward: Option<crate::player_card::BoutReward>,
+    pub arena: arena_limits::ArenaCfg, pub boss: boss_squad::BossCfg, pub last_reward: Option<crate::player_card::BoutReward>, pub(crate) arena3d: arena3d::Arena3d,
     /// select-screen state: filter (0 all · 1 originals · 2 MUGEN), first visible row, cursor dwell timer
     sel_filter: u8,
     pub ending_shown: bool,
@@ -238,7 +238,7 @@ pub struct App {
     warm_key: String,
 }
 
-const MENU: [(&str, &str); 17] = [
+const MENU: [(&str, &str); 18] = [
     ("menu.story", "desc.story"),
     ("menu.arcade", "desc.arcade"),
     ("menu.survival", "desc.survival"),
@@ -249,7 +249,7 @@ const MENU: [(&str, &str); 17] = [
     ("menu.settings", "desc.settings"),
     ("menu.replays", "desc.replays"),
     ("menu.player_card", "desc.player_card"),
-    ("menu.power_arena", "desc.power_arena"), ("menu.tower", "desc.tower"), ("menu.tournament", "desc.tournament"), ("menu.online", "desc.online"), ("menu.sheets", "desc.sheets"), ("menu.boss", "desc.boss"), ("menu.quit", menu_screen::QUIT_DESC),
+    ("menu.power_arena", "desc.power_arena"), ("menu.tower", "desc.tower"), ("menu.tournament", "desc.tournament"), ("menu.online", "desc.online"), ("menu.sheets", "desc.sheets"), ("menu.boss", "desc.boss"), ("menu.arena3d", "desc.arena3d"), ("menu.quit", menu_screen::QUIT_DESC),
 ];
 
 impl App {
@@ -384,7 +384,7 @@ impl App {
             last_fight: None,
             replaying: None, photo: None, trials: None,
             team_n: 3,
-            team_pick: vec![], arena: Default::default(), boss: Default::default(), last_reward: None,
+            team_pick: vec![], arena: Default::default(), boss: Default::default(), last_reward: None, arena3d: Default::default(),
             sel_filter: 0,
             ending_shown: false,
             char_tint: WHITE,
@@ -541,7 +541,7 @@ impl App {
             Screen::SurvivalOver { .. } => self.survival_over_screen().await,
             Screen::Replays { .. } => self.replays_screen(),
             Screen::PlayerCard { .. } => self.player_card_screen(),
-            Screen::Cutscene { .. } => self.cutscene(),
+            Screen::Cutscene { .. } => self.cutscene(), Screen::Arena3d => self.arena3d_screen(),
         }
         self.back_chip_draw(); self.attract_banner(); self.screen_fade_tick(dt);
         crate::e2e::publish(self);
@@ -787,7 +787,7 @@ impl App {
                 self.sel_filter = 2;
                 self.screen = Screen::Select { cur: [self.sel.0, self.sel.1], picking: 0, picked: [None, None] };
             }
-            Some("stages") => self.open_stages(self.sel.2 + 1),
+            Some("stages") => self.open_stages(self.sel.2 + 1), Some("arena3d") => self.open_arena3d(),
             _ if fight => { self.arena_link_team(); self.screen = Screen::Vs { t: 0.0, step: 0 } }
             _ => self.open_stages(self.sel.2 + 1),
         }

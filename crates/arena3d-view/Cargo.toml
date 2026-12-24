@@ -1,0 +1,19 @@
+[package]
+name = "ume-arena3d-view"
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+description = "Turns the 3D arena rules into a drawable scene: animated fighters, cloth, effects and the two cameras"
+
+[dependencies]
+ume-arena3d = { path = "../arena3d" }
+ume-model3d = { path = "../model3d" }
+ume-render = { path = "../render" }
+glam = "0.34"
+serde_json = "1"
+
+[dev-dependencies]
+bytemuck = "1"
+pollster = "1.0"
+png = "0.18"
+wgpu = "30"

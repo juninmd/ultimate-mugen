@@ -13,6 +13,8 @@ export const FORBIDDEN = {
   shell: ['ume-engine', 'ume-netplay', 'ume-market', 'ggrs'],
   netplay: ['ume-render', 'ume-shell', 'ume-market', 'wgpu', 'winit'],
   model3d: ['ume-engine', 'ume-native', 'ume-render', 'ume-shell', 'ume-netplay', 'ume-market', 'ume-formats', 'wgpu', 'winit', 'ggrs'],
+  arena3d: ['ume-engine', 'ume-native', 'ume-model3d', 'ume-render', 'ume-shell', 'ume-netplay', 'ume-market', 'wgpu', 'winit', 'ggrs'],
+  'arena3d-view': ['ume-engine', 'ume-native', 'ume-shell', 'ume-netplay', 'ume-market', 'winit', 'ggrs'],
   content: ['ume-engine', 'ume-native', 'ume-formats', 'ume-render', 'ume-shell', 'ume-netplay', 'ume-market', 'wgpu', 'winit', 'ggrs'],
   market: ['ume-engine', 'ume-render', 'ume-shell', 'ume-netplay', 'wgpu', 'winit', 'ggrs'],
 };

@@ -2,6 +2,8 @@
 
 The web build shows an on-screen gamepad on every touch device: a stick on the left, eight attack buttons (`X Y Z SP` / `A B C SUPER`) and a row with `BACK`, `OK`, `AWAKE` and `II` (pause) on the right. It is drawn with plain HTML and CSS shapes (no sprites) in `web/vpad.js`, above the canvas, and stays visible on every screen: title, menus, select, VS, fight, pause and story.
 
+In the [3D Arena](Arena-3D.md) the same buttons carry the name of the action (`HIT`, `HEAVY`, `DODGE`...), `SUPER` becomes `CAM.` and `AWAKE` hides.
+
 ## How it works
 
 - Each finger is tracked by its `pointerId`, so the stick and several buttons can be held at the same time. A finger can slide from one attack button to the next.

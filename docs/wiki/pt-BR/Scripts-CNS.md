@@ -269,6 +269,7 @@ Ainda não implementados, e apontados pelo diagnóstico de carregamento: `BGMVar
 | `goku_ssj4_ryuken.cns` | o dragão Ryu Ken persegue em qualquer distância e altura, vira com `Turn`, inclina com `AngleDraw` e desacelera no contato |
 | `goku_ssj4_taiyoken.cns` | a luz cega o mapa todo (60 ticks longe, 100 ticks de perto) |
 | `goku_ssj4_shunkan_ido.cns` | teleporta para o lado do `NearestFoe` em qualquer plataforma e nunca para fora da arena |
+| `goku_ssj4_ki_teleport.cns` | teletransporte carregado: segure soco fraco e soco forte (`x+y`) para concentrar ki e mire com o direcional; quanto mais tempo segurar, mais longe ele vai, de um passo até o mapa inteiro do Torneio do Poder. Um fantasma mostra onde ele vai aparecer. Não gasta barra, mas ele fica parado e vulnerável enquanto concentra |
 | `goku_ssj4_close_waves.cns` | Ki Liberation mais larga e Explosive Wave que continua crescendo |
 | `goku_ssj4_routes.cns` | feixes e Super Energy Blast no ar, cancelamento dos golpes normais no contato e entradas de IA para inimigos distantes |
 | `goku_ssj4_afterimage.cns` | rastros `AfterImage` nas habilidades |

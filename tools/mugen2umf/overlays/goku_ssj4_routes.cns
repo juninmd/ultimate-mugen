@@ -1,5 +1,12 @@
 [Statedef -1]
 
+[State -1, Ki Teleport]
+type = ChangeState
+value = 1350
+triggerall = command = "ki_teleport"
+trigger1 = Ctrl
+trigger2 = StateNo = [200,399] && MoveContact
+
 [State -1, Ryu Ken Cancel]
 type = ChangeState
 value = 3000

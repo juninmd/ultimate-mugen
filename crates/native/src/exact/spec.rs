@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+use ume_engine::loader::local_size;
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct MugenFile {
@@ -15,6 +16,8 @@ pub struct MugenSpec {
     pub mugen_version: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub localcoord: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scale: Option<f32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stcommon: Option<MugenFile>,
     pub cns: MugenFile,
@@ -38,6 +41,18 @@ pub struct AddedArt {
     pub sprites: Vec<[i32; 2]>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub palettes: Vec<usize>,
+}
+
+impl MugenSpec {
+    pub fn drawing_size(&self) -> Option<String> {
+        let Some(scale) = self.scale.filter(|scale| *scale > 0.0) else { return self.localcoord.clone() };
+        let (width, height) = local_size(self.localcoord.as_deref());
+        Some(format!("{},{}", width / scale, height / scale))
+    }
+
+    pub fn credit(&self, key: &str) -> Option<&str> {
+        self.info.iter().find(|(k, _)| k.eq_ignore_ascii_case(key)).map(|(_, v)| v.trim()).filter(|v| !v.is_empty())
+    }
 }
 
 impl AddedArt {

@@ -67,3 +67,20 @@ fn individual_palette_files_still_inherit_from_the_previous_sprite() {
     let pal = |g: i32| decoded.sprites.iter().find(|s| s.group == g).unwrap().palette_index;
     assert_eq!(pal(200), pal(9000));
 }
+
+#[test]
+fn a_linked_sprite_does_not_lend_its_palette_to_the_next_one() {
+    let decoded = decode_sff(&sff(
+        0,
+        &[
+            (5, 0, false, pcx(1, Some([0, 200, 0]))),
+            (0, 0, false, pcx(1, Some([200, 30, 30]))),
+            (400, 0, true, vec![]),
+            (400, 1, true, pcx(1, None)),
+        ],
+    ))
+    .unwrap();
+    let pal = |g: i32, i: i32| decoded.sprites.iter().find(|s| (s.group, s.index) == (g, i)).unwrap().palette_index;
+    assert_eq!(pal(400, 0), pal(5, 0), "the linked sprite looks like its source");
+    assert_eq!(pal(400, 1), pal(0, 0), "the next sprite continues the palette of the last picture stored in the file");
+}

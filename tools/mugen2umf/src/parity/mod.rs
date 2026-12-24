@@ -47,7 +47,7 @@ pub fn parity(name: &str, orig: &Arc<CharDef>, umf: &Arc<CharDef>, full: &Arc<Ch
     let moves: Vec<MoveParity> = routes
         .iter()
         .map(|route| {
-            let (a, b) = (sim::run(orig, route), sim::run(umf, route));
+            let (a, b) = (sim::run(orig, route, TICKS), sim::run(umf, route, TICKS));
             let divergence = sim::first_divergence(&a, &b);
             MoveParity { route: route.clone(), identical: divergence.is_none(), original: a.outcome, umf: b.outcome, divergence }
         })

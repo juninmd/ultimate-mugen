@@ -278,6 +278,7 @@
         },
         "names": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Command name -> move name shown in the move list." },
         "constants": { "type": "object", "additionalProperties": { "type": "number" }, "description": "Constants of the original .cns replaced by the UMF fighter, by their const() name, for example size.yscale." },
+        "scale": { "type": "number", "minimum": 0.25, "maximum": 4, "description": "Size of the fighter on screen, 1 = as drawn. Applied through localcoord, so sprites, hit boxes, velocities, helpers, projectiles and effects grow together." },
         "added": {
           "type": "object",
           "description": "Animations, sprites and palettes the original character does not have, made from its own art by mugen2umf (`mugenCrops`, `mugenAnims`, `mugenPalettes`). The game ignores this list; the parity report uses it to compare only the original data.",
@@ -339,7 +340,8 @@
       "type": "object",
       "properties": {
         "at": { "type": "integer" }, "anim": { "type": "string" }, "hitAnim": { "type": "string" }, "speed": { "$ref": "#/$defs/vec2" }, "accel": { "$ref": "#/$defs/vec2" }, "offset": { "$ref": "#/$defs/vec2" },
-        "hits": { "type": "integer" }, "damage": { "type": "number" }, "level": { "enum": ["light", "medium", "heavy"] }, "launch": { "type": "boolean" }, "knockback": { "$ref": "#/$defs/vec2" },
+        "hits": { "type": "integer" }, "damage": { "type": "number" }, "level": { "enum": ["light", "medium", "heavy"] }, "launch": { "type": "boolean" }, "knockback": { "$ref": "#/$defs/vec2" }, "airKnockback": { "$ref": "#/$defs/vec2" },
+        "postype": { "enum": ["p1", "p2", "front", "back", "left", "right"], "description": "Where the offset starts; p1 (the fighter) by default." }, "scale": { "type": "number" },
         "removeTime": { "type": "integer" }, "priority": { "type": "integer" }, "element": { "$ref": "#/$defs/element" }, "stun": { "type": "integer" }, "recover": { "type": "boolean" }, "missTime": { "type": "integer" },
         "guardDamage": { "type": "number" }, "hitSound": { "$ref": "#/$defs/snd" }, "ownSound": { "type": "boolean" }, "pausetime": { "$ref": "#/$defs/ivec2" }, "hitflag": { "type": "string" }, "shake": { "type": "integer" },
         "repeat": { "type": "object", "properties": { "count": { "type": "integer", "minimum": 1 }, "every": { "type": "integer" }, "offsetStep": { "$ref": "#/$defs/vec2" }, "speedStep": { "$ref": "#/$defs/vec2" }, "damageStep": { "type": "number" } }, "required": ["count"], "additionalProperties": false }

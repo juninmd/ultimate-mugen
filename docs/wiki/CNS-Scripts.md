@@ -282,11 +282,14 @@ Not implemented yet, and reported by the load diagnostics: `BGMVar`, `SoundVar` 
 
 `mugenCrops` adds art that the original does not have by cropping its own sprites: each entry copies the columns `x` (relative to the axis) or the last `tail` columns of the listed frames of group `from` to the new group `to`, and creates animation `anim` with them. Goku's beam uses it to split the original full-screen beam into source, stretchable body and head. The new numbers are listed in `mugen.added`, and the parity report leaves them out when it compares the original data.
 
-Three more keys of the extra file change an exact fighter without touching the original data, which still has to pass the parity check:
+Four more keys of the extra file change an exact fighter without touching the original data, which still has to pass the parity check:
 
 - `mugenConstants` replaces constants of the `.cns` by their `Const()` name, for example `"size.yscale": 1.8`. Hit boxes, helpers and `Const()` follow it.
+- `mugenScale` sets the size on screen (0.25 to 4) through `localcoord`, so sprites, boxes, velocities, helpers, projectiles and full-screen effects all scale together and no controller has to be touched. Speeds scale too: divide the walk, run and jump constants by the same number in `mugenConstants` to keep the original pace. Use `size.xscale` only when just the body must grow.
 - `mugenAnims` adds actions made of sprites the fighter already has. It refuses a number that exists.
 - `mugenPalettes` adds `.act` palettes copied from an existing one with some indexes recolored, for `RemapPal`.
+
+Any other key goes straight into the fighter: `moves`, `anims` (including `effect` frames drawn by the engine), `passives`, `awakening` and `abilities` work on an exact fighter as on a native one. A new move takes a free variable of its own, so it never clashes with the variables of the original author. The name given to the converted fighter is only the one on screen: `Name`, `P2Name` and `AuthorName` still answer with the original `[Info]`, because some authors branch on them. `data.attack` sets the strength: it keeps counting after an `AttackMulSet` of the original, as in M.U.G.E.N. `tools/native/` of `mugen-assets` builds the whole roster this way from one short spec per fighter.
 
 ```json
 {"from": 3050, "frames": [12, 15, 18], "to": 3061, "x": [-150, 362], "axis": -150, "anim": 1482, "ticks": 2, "blend": "A", "clsn1": [[0, -36, 512, 56]]}

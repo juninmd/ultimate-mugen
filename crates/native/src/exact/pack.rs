@@ -64,6 +64,10 @@ pub fn sound_name(g: i32, i: i32) -> String {
     format!("snd_{g}_{i}.wav")
 }
 
+fn ogg_name(g: i32, i: i32) -> String {
+    format!("snd_{g}_{i}.ogg")
+}
+
 fn sprite_png(s: &DecodedSprite) -> Option<(Vec<u8>, bool, bool)> {
     let (w, h) = (s.width as usize, s.height as usize);
     if w == 0 || h == 0 {
@@ -166,7 +170,7 @@ pub fn decode_pack(meta: &PackMeta, read: &(dyn Fn(&str) -> Option<Arc<Vec<u8>>>
         let bytes = m.file.as_deref().and_then(|f| cache.get(f)).and_then(|b| b.as_deref()).map(|b| b.as_slice());
         decode_sprite(m, bytes)
     });
-    let sounds = meta.sounds.iter().filter_map(|&[g, i]| Some(((g, i), read(&sound_name(g, i))?.to_vec()))).collect();
+    let sounds = meta.sounds.iter().filter_map(|&[g, i]| Some(((g, i), read(&sound_name(g, i)).or_else(|| read(&ogg_name(g, i)))?.to_vec()))).collect();
     let mut acts = vec![None; 12];
     for &k in &meta.acts {
         if let Some(slot) = k.checked_sub(1).and_then(|i| acts.get_mut(i)) {

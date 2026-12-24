@@ -69,8 +69,8 @@ pub(super) fn compile_moves(nc: &NativeChar, anim_no: &HashMap<String, i32>, blo
             let pa = anim_no.get(&p.anim).copied().unwrap_or(0);
             let ph2 = p.hit_anim.as_ref().and_then(|h| anim_no.get(h)).map(|h| format!("projhitanim = {h}\nprojremanim = {h}\n")).unwrap_or_default();
             let pattr = format!("{st}, {}P", if m.kind == "super" { "H" } else { "S" });
-            cns += &format!("[State {sid}, proj]\ntype = Projectile\ntrigger1 = AnimElem = {}\nprojid = {pid}\nprojanim = {pa}\n{ph2}offset = {}, {}\nvelocity = {}, {}\n{}projhits = {}\nprojmisstime = {}\nprojpriority = {}\nprojremovetime = {}\n{}\n",
-                p.at, p.offset[0], p.offset[1], p.speed[0], p.speed[1], p.accel.map(|a| format!("accel = {}, {}\n", a[0], a[1])).unwrap_or_default(),
+            cns += &format!("[State {sid}, proj]\ntype = Projectile\ntrigger1 = {}\nprojid = {pid}\nprojanim = {pa}\n{ph2}offset = {}, {}\n{}velocity = {}, {}\n{}projhits = {}\nprojmisstime = {}\nprojpriority = {}\nprojremovetime = {}\n{}\n",
+                super::blocks::on_frame(p.at), p.offset[0], p.offset[1], extras::projectile_place(&p), p.speed[0], p.speed[1], p.accel.map(|a| format!("accel = {}, {}\n", a[0], a[1])).unwrap_or_default(),
                 p.hits.unwrap_or(1), p.miss_time.unwrap_or(6), p.priority.unwrap_or(1), p.remove_time.unwrap_or(-1),
                 extras::hitdef_projectile(&p, sm, super::multihit::projectile_knockback(&p), &pattr));
             pid += 1;

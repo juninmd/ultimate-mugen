@@ -1,5 +1,5 @@
 use super::MatchRenderer;
-use ume_engine::chardef::{AnimFrame, CharDef, Sprite};
+use ume_engine::chardef::{AnimFrame, CharDef, Source, Sprite};
 use ume_engine::matchs::Match;
 
 pub(super) struct Pose {
@@ -23,6 +23,10 @@ pub(super) struct Placement {
 }
 
 const VIEW_MARGIN: f32 = 96.0;
+
+pub(super) fn own_size(def: &CharDef) -> bool {
+    def.source == Source::Mugen && def.constants.get("size.proj.doscale").copied().unwrap_or(0.0) == 0.0
+}
 
 impl Placement {
     pub fn new(

@@ -1,19 +1,24 @@
+mod air_var;
 mod anims;
+mod effects;
 mod overlay;
 mod pack;
 mod spec;
 
 pub use anims::{export_anims, import_anims};
+pub use effects::{effect_numbers, EFFECT_BLOCK};
 pub use overlay::{overlay_block, overlay_moves};
 pub use pack::{decode_pack, encode_pack, PackMeta, SpriteMeta, META};
 pub use spec::{AddedArt, ExactAnim, ExactFrame, MugenFile, MugenSpec};
 
+use super::compile::extras::passives_cns;
 use super::pack::read_sprite;
 use super::pixel::sprite_roots;
 use super::types::NativeChar;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use ume_engine::chardef::{CharDef, Source};
+use ume_engine::cns::parse_states;
 use ume_engine::loader::{assemble_mugen_char, MugenSources, MugenText};
 
 fn text(f: &MugenFile) -> MugenText {
@@ -39,10 +44,10 @@ pub fn sources(nc: &NativeChar, spec: &MugenSpec, read: Reader, with_images: boo
     };
     MugenSources {
         id: format!("umf:{}", nc.id),
-        name: nc.name.clone(),
+        name: spec.credit("name").unwrap_or(&nc.name).to_string(),
         display_name: nc.name.clone(),
-        author: nc.author.clone(),
-        localcoord: spec.localcoord.clone(),
+        author: spec.credit("author").unwrap_or(&nc.author).to_string(),
+        localcoord: spec.drawing_size(),
         mugen_version: spec.mugen_version.clone(),
         stcommon: spec.stcommon.as_ref().map(text),
         cns: text(&spec.cns),
@@ -75,9 +80,15 @@ pub fn compile_exact_with(nc: &NativeChar, spec: &MugenSpec, read: Reader, pal_n
         d.constants.extend(spec.constants.iter().map(|(key, value)| (key.to_ascii_lowercase(), *value)));
         d.refresh_sizes();
     }
-    let anim_no: HashMap<String, i32> = spec.anims.keys().map(|id| (id.to_string(), *id)).collect();
+    let effects = effect_numbers(nc);
+    effects::add_effects(nc, &effects, with_images, only, &mut d);
+    let anim_no: HashMap<String, i32> = spec.anims.keys().map(|id| (id.to_string(), *id)).chain(effects).collect();
     let move_states = overlay_moves(nc, &anim_no, &mut d);
     let routes_before = d.states.get(&-1).map_or(0, |s| s.controllers.len());
+    if let Some(passives) = &nc.passives {
+        d.passives = passives.rules();
+        parse_states(&passives_cns(nc), &mut d.states, true);
+    }
     super::scripts::compile_scripts(nc.scripts.as_ref(), &anim_no, &move_states, &mut d.states);
     if let Some(routes) = d.states.get_mut(&-1) {
         let added = routes.controllers.len().saturating_sub(routes_before);

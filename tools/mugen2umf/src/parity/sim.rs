@@ -9,6 +9,8 @@ use ume_engine::input::k;
 use ume_engine::matchs::{Event, Match};
 
 pub const TICKS: usize = 150;
+pub const LONG_TICKS: usize = 300;
+const SETTLE_TICKS: usize = 240;
 
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct Outcome {
@@ -34,9 +36,15 @@ fn duel(def: &Arc<CharDef>) -> Match {
             break;
         }
     }
+    m.fighters[0].power = m.fighters[0].power_max;
+    for t in 0..SETTLE_TICKS {
+        m.tick(&[0, 0]);
+        if t > 2 && m.fighters[0].ctrl {
+            break;
+        }
+    }
     m.fighters[0].pos.x = -30.0;
     m.fighters[1].pos.x = 30.0;
-    m.fighters[0].power = m.fighters[0].power_max;
     m.fighters[1].life_max = 100000.0;
     m.fighters[1].life = 100000.0;
     m.events.clear();
@@ -64,20 +72,20 @@ fn snapshot(m: &Match, t: usize, out: &mut String) {
     }
 }
 
-pub fn play(def: &Arc<CharDef>, route: &Route, mut on_tick: impl FnMut(&mut Match, usize)) -> f32 {
+pub fn play(def: &Arc<CharDef>, route: &Route, ticks: usize, mut on_tick: impl FnMut(&mut Match, usize)) -> f32 {
     let mut m = duel(def);
     let seq = inputs(def, route);
     let life = m.fighters[1].life;
-    for t in 0..TICKS {
+    for t in 0..ticks {
         m.tick(&[seq.get(t).copied().unwrap_or(0), 0]);
         on_tick(&mut m, t);
     }
     life - m.fighters[1].life
 }
 
-pub fn run(def: &Arc<CharDef>, route: &Route) -> Trace {
-    let mut trace = Trace { lines: Vec::with_capacity(TICKS), outcome: Outcome::default() };
-    let damage = play(def, route, |m, t| {
+pub fn run(def: &Arc<CharDef>, route: &Route, ticks: usize) -> Trace {
+    let mut trace = Trace { lines: Vec::with_capacity(ticks), outcome: Outcome::default() };
+    let damage = play(def, route, ticks, |m, t| {
         let mut line = String::new();
         snapshot(m, t, &mut line);
         for ev in m.events.drain(..) {

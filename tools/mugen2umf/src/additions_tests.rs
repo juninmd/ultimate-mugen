@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use ume_formats::vfs::{add_zip, Vfs};
 
-struct Folder(PathBuf);
+pub struct Folder(pub PathBuf);
 
 impl Drop for Folder {
     fn drop(&mut self) {
@@ -13,7 +13,7 @@ impl Drop for Folder {
     }
 }
 
-fn kfm() -> Source {
+pub fn kfm() -> Source {
     let bytes = std::fs::read(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../assets/mugen/elecbyte.zip"
@@ -27,7 +27,7 @@ fn kfm() -> Source {
     }
 }
 
-fn layered(name: &str, raw: Value) -> Result<(Folder, bundle::Loaded), String> {
+pub fn layered(name: &str, raw: Value) -> Result<(Folder, bundle::Loaded), String> {
     let out = Folder(std::env::temp_dir().join(format!("mugen2umf-{name}-{}", std::process::id())));
     let bundle_dir = out.0.join("bundle");
     std::fs::create_dir_all(&bundle_dir).unwrap();

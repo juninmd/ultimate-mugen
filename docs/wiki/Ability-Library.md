@@ -8,6 +8,9 @@ Reusable blocks for UMF fighters. A converted or hand-written fighter should nam
 |---|---|---|
 | Fireball helper, `Projectile` | `projectile` | existing |
 | Ki volley (several `Projectile` controllers, one per frame) | `projectile.repeat` | new |
+| `projectile.postype` | Where the shot is born: `p1` (default) in front of the fighter, or `p2` at the rival's feet, `offset` counted from there. Pillars, bolts from the sky and traps need no script |
+| `projectile.scale` | Draws the projectile and its `hitAnim` larger or smaller (default 1) |
+| `projectile.airKnockback` | `[x, y]` speed a hit gives a rival who is in the air (default: 80% of `knockback`, with a small lift) |
 | Teleport behind or to the rival (`PosAdd p2dist`, `Turn`) | `blink` (`behind`, `front`, `above`, `back`) and the older `teleport` | new |
 | Charge flash, aura burst, `Explod` of an animation | `vfx` | new |
 | `EnvShake` outside a hit | `quake` | new |

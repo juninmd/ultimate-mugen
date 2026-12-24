@@ -16,7 +16,7 @@ pub fn find_json(out: &Path) -> Result<PathBuf, String> {
     let mut found: Vec<PathBuf> = std::fs::read_dir(out)
         .map_err(|e| format!("{}: {e}", out.display()))?
         .filter_map(|e| e.ok().map(|e| e.path()))
-        .filter(|p| p.extension().is_some_and(|x| x == "json"))
+        .filter(|p| p.extension().is_some_and(|x| x == "json") && p.file_name().is_some_and(|n| n != "routes.json"))
         .collect();
     found.sort();
     found.into_iter().next().ok_or_else(|| format!("no UMF .json in {}", out.display()))
@@ -59,10 +59,13 @@ pub fn compile_base(loaded: &Loaded, pal_no: i32, with_images: bool) -> Result<C
     fighter.moves.clear();
     fighter.scripts = None;
     fighter.abilities = None;
+    fighter.anims.0.clear();
+    fighter.passives = None;
     let added = fighter.mugen.as_mut().map(|spec| {
         let added = std::mem::take(&mut spec.added);
         spec.anims.retain(|id, _| !added.anims.contains(id));
         spec.constants.clear();
+        spec.scale = None;
         added
     });
     compile_without(&Loaded { json_path: loaded.json_path.clone(), fighter }, &added.unwrap_or_default(), pal_no, with_images)

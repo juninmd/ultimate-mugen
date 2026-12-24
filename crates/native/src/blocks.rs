@@ -86,35 +86,39 @@ fn expand(p: &ProjectileSpec, frames: i32) -> Vec<ProjectileSpec> {
         .collect()
 }
 
+pub(super) fn on_frame(at: i32) -> String {
+    if at == 1 { "Time = 0".into() } else { format!("AnimElem = {at}") }
+}
+
 fn blink(sid: i32, b: &BlinkSpec) -> String {
     let gap = b.gap.unwrap_or(40.0);
     let body = match b.to.as_deref().unwrap_or("behind") {
         "front" => format!(
-            "type = PosAdd\ntrigger1 = AnimElem = {}\nx = p2dist x - {gap}\ny = {}\n",
-            b.at,
+            "type = PosAdd\ntrigger1 = {}\nx = p2dist x - {gap}\ny = {}\n",
+            on_frame(b.at),
             b.y.unwrap_or(0.0)
         ),
         "above" => format!(
-            "type = PosAdd\ntrigger1 = AnimElem = {}\nx = p2dist x\ny = {}\n",
-            b.at,
+            "type = PosAdd\ntrigger1 = {}\nx = p2dist x\ny = {}\n",
+            on_frame(b.at),
             -b.y.unwrap_or(gap).abs()
         ),
         "back" => format!(
-            "type = PosAdd\ntrigger1 = AnimElem = {}\nx = -{gap}\ny = {}\n",
-            b.at,
+            "type = PosAdd\ntrigger1 = {}\nx = -{gap}\ny = {}\n",
+            on_frame(b.at),
             b.y.unwrap_or(0.0)
         ),
         _ => format!(
-            "type = PosAdd\ntrigger1 = AnimElem = {}\nx = p2dist x + {gap}\ny = {}\n",
-            b.at,
+            "type = PosAdd\ntrigger1 = {}\nx = p2dist x + {gap}\ny = {}\n",
+            on_frame(b.at),
             b.y.unwrap_or(0.0)
         ),
     };
     let turn = matches!(b.to.as_deref().unwrap_or("behind"), "behind");
     let flip = if turn {
         format!(
-            "[State {sid}, blinkturn]\ntype = Turn\ntrigger1 = AnimElem = {}\n\n",
-            b.at
+            "[State {sid}, blinkturn]\ntype = Turn\ntrigger1 = {}\n\n",
+            on_frame(b.at)
         )
     } else {
         String::new()

@@ -15,6 +15,7 @@ mod lite_rows; use lite_rows::LiteAct;
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Act {
     Lite(LiteAct),
+    Simple(u8),
     Fullscreen,
     Res,
     Quality,
@@ -218,6 +219,14 @@ impl App {
                         "Keyboard, Xbox, PlayStation and touch side by side",
                     ),
                 ));
+                for slot in 0..2u8 {
+                    let value = match s.simple[slot as usize] {
+                        1 => tr3("Ligado", "On", "Activado"),
+                        0 => tr3("Desligado", "Off", "Desactivado"),
+                        _ => tr3("Automático (toque)", "Auto (touch)", "Automático (táctil)"),
+                    };
+                    r.push(row(Act::Simple(slot), &format!("{} P{}", tr3("Controles simples", "Simple controls", "Controles simples"), slot + 1), value, tr3("Especial com 1 botão + direção e auto-combo no soco fraco · só offline", "One-button special + direction and light-punch auto-combo · offline only", "Especial con 1 botón + dirección y auto-combo con puño débil · solo sin conexión")));
+                }
                 let pad_line = if pads.is_empty() {
                     tr("nenhum conectado", "none connected").to_string()
                 } else {
@@ -291,6 +300,10 @@ impl App {
         let mut changed = true;
         match act {
             Act::Lite(a) if go => lite_rows::adjust(s, a, step),
+            Act::Simple(slot) if go => {
+                let at = (s.simple[slot as usize] + 1) as usize;
+                s.simple[slot as usize] = cycle(at, step, 3) as i8 - 1;
+            }
             Act::Fullscreen if go => s.fullscreen = !s.fullscreen,
             Act::Res if go => s.step_resolution(step),
             Act::Quality if go => s.quality = cycle(s.quality, step, QUALITY.len()),

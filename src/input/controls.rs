@@ -13,6 +13,7 @@ use crate::ui::{hex, Face, Mark};
 use ume_engine::input::k;
 
 pub use touch::TouchPad;
+use super::simple::Mapper;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Glyphs {
@@ -84,6 +85,8 @@ pub struct Controls {
     pending_nav: u32,
     pub glyphs: Glyphs,
     pub shortcuts: Shortcuts,
+    pub simple_enabled: [bool; 2],
+    simple_mappers: [Mapper; 2],
 }
 
 /// Keyboard bits for a slot from the (rebindable) map; a lone player also gets the fixed arrows + ZXCVBN layout as aliases.
@@ -136,6 +139,8 @@ impl Controls {
             touch: TouchPad::new(touch),
             pending_nav: 0,
             shortcuts: Shortcuts::load(),
+            simple_enabled: [touch, false],
+            simple_mappers: [Mapper::default(), Mapper::default()],
             glyphs: if touch {
                 Glyphs::Touch
             } else {
@@ -224,6 +229,11 @@ impl Controls {
             b |= m;
         }
         b
+    }
+    pub fn map_simple(&mut self, slot: usize, bits: u32, facing: f32) -> u32 {
+        let slot = slot.min(1);
+        let enabled = self.simple_enabled[slot];
+        self.simple_mappers[slot].map(bits, facing, enabled)
     }
     pub fn rumble(&mut self, slot: usize, strong: f32, weak: f32, ms: u32) {
         if slot < self.pad_info.len() {

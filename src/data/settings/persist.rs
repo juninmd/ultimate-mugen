@@ -47,6 +47,8 @@ impl Settings {
                 "classic_pushbox" => s.classic_pushbox = v != "0",
                 "knockdown" => s.knockdown = pick(v, ume_engine::matchs::DEFAULT_KNOCKDOWN_PRESET, ume_engine::matchs::KNOCKDOWN_PRESETS.len() - 1),
                 "mugen_only" => s.mugen_only = v == "1",
+                "simple_p1" => s.simple[0] = v.parse::<i8>().unwrap_or(-1).clamp(-1, 1),
+                "simple_p2" => s.simple[1] = v.parse::<i8>().unwrap_or(-1).clamp(-1, 1),
                 "skip_intros" => s.skip_intros = v == "1",
                 "team_lifeshare" => s.team_life_share = v != "0",
                 "gamespeed" => s.game_speed = pick(v, 2, GAME_SPEEDS.len() - 1),
@@ -76,6 +78,7 @@ impl Settings {
             FORMAT_VERSION, self.fullscreen as i32, self.res_text(), self.quality, self.fps as i32, self.fx, self.impact, self.keep_aspect as i32, if self.linear { "linear" } else { "nearest" }, self.window.0, self.window.1, self.vsync as i32, self.fps_cap, self.master, self.music, self.sfx, self.voice, self.mute as i32,
             self.difficulty, self.round_time, self.rounds, self.life, self.single_round as i32, self.classic_pushbox as i32, self.knockdown, self.team_life_share as i32, self.game_speed, self.survival_recovery, self.survival_best, self.pal1, self.pal2, self.lang.code(), self.grid, self.sort, self.auto_update as i32, self.show_boxes as i32, self.story_enabled as i32, self.skip_intros as i32, self.mugen_only as i32,
         );
+        t.push_str(&format!("simple_p1={}\nsimple_p2={}\n", self.simple[0], self.simple[1]));
         t.push_str(&self.lite.to_text());
         t
     }

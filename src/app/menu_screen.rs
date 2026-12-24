@@ -54,6 +54,10 @@ impl App {
             }
         }
         self.menu_info(cur_v, accent);
+        if self.onboarding_menu() {
+            self.start_quick_fight();
+            return;
+        }
         self.menu_epic_front(accent);
         self.screen = Screen::Menu { cur: cur_v };
         if self.c.pressed(nav::BACK) {
@@ -75,6 +79,7 @@ impl App {
                 }
                 0 if self.open_story_checkpoint() => {}
                 10 => self.open_arena_setup(),
+                3 if self.onboarding_active() => self.start_quick_fight(),
                 0..=4 | 11 | 12 => {
                     self.set_mode(match i {
                         11 => Mode::Tower,

@@ -277,10 +277,11 @@
           }
         },
         "names": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Command name -> move name shown in the move list." },
+        "constants": { "type": "object", "additionalProperties": { "type": "number" }, "description": "Constants of the original .cns replaced by the UMF fighter, by their const() name, for example size.yscale." },
         "added": {
           "type": "object",
-          "description": "Animations and sprites the original character does not have, cropped from its own art by mugen2umf (`mugenCrops`). The game ignores this list; the parity report uses it to compare only the original data.",
-          "properties": { "anims": { "type": "array", "items": { "type": "integer" } }, "sprites": { "type": "array", "items": { "$ref": "#/$defs/ivec2" } } },
+          "description": "Animations, sprites and palettes the original character does not have, made from its own art by mugen2umf (`mugenCrops`, `mugenAnims`, `mugenPalettes`). The game ignores this list; the parity report uses it to compare only the original data.",
+          "properties": { "anims": { "type": "array", "items": { "type": "integer" } }, "sprites": { "type": "array", "items": { "$ref": "#/$defs/ivec2" } }, "palettes": { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 12 } } },
           "additionalProperties": false
         }
       },

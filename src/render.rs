@@ -170,6 +170,7 @@ pub struct DrawOpts<'a> {
     pub tint: Color,
     pub angle: f32,
     pub vflip: bool,
+    pub explod: bool,
     pub pal: Option<PalParams>,
     pub remap: &'a [((i32, i32), (i32, i32))],
 }
@@ -183,6 +184,7 @@ impl<'a> Default for DrawOpts<'a> {
             tint: WHITE,
             angle: 0.0,
             vflip: false,
+            explod: false,
             pal: None,
             remap: &[],
         }
@@ -249,7 +251,7 @@ impl MatchRenderer {
             return;
         };
         let s = g.view_scale;
-        let pose = Pose { x, y, facing, lscl, scale: extra, vflip: o.vflip };
+        let pose = Pose { x, y, facing, lscl, scale: extra, vflip: o.vflip, explod: o.explod };
         let placement = Placement::new(m, def, spr, fr, &pose, [shx, shy]);
         if placement.off_view([m.view_w, m.view_h], o.angle != 0.0) {
             return;
@@ -433,7 +435,7 @@ impl MatchRenderer {
                         -f.pos.y * sh.yscale + f.lane,
                         f.facing,
                         f.lscl,
-                        [f.draw_scale[0], f.draw_scale[1] * sh.yscale.abs()],
+                        [f.sprite_scale()[0], f.sprite_scale()[1] * sh.yscale.abs()],
                         &o,
                         shx,
                         shy,
@@ -455,7 +457,7 @@ impl MatchRenderer {
                         -f.pos.y + f.lane,
                         f.facing,
                         f.lscl,
-                        f.draw_scale,
+                        f.sprite_scale(),
                         &o,
                         shx,
                         shy,
@@ -595,6 +597,7 @@ impl MatchRenderer {
                             &DrawOpts {
                                 add: e.add,
                                 vflip: e.vfacing < 0.0,
+                                explod: e.cur.def.source == ume_engine::chardef::Source::Mugen,
                                 remap,
                                 pal,
                                 alpha: e.alpha,
@@ -814,7 +817,7 @@ impl MatchRenderer {
             frame.group = to.0;
             frame.index = to.1;
         }
-        let mut extra = f.draw_scale;
+        let mut extra = f.sprite_scale();
         let mut angle_extra = 0.0;
         if let Some((scale, angle, _, t)) = f.sprite_transform {
             if t != 0 {

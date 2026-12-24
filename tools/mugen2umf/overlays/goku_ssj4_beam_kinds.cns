@@ -26,25 +26,25 @@ type = VarSet
 trigger1 = Time = 0
 var(23) = 1400
 
+[State 1450, Thickness]
+type = VarSet
+trigger1 = Time = 0
+fvar(22) = 0.58
+
 [State 1450, Muzzle End]
 type = VarSet
 trigger1 = Time = 0
-fvar(20) = 218.0
+fvar(20) = 20*Helper(999999),Fvar(16) + 440*fvar(22)
 
 [State 1450, Height]
 type = VarSet
 trigger1 = Time = 0
-fvar(21) = -30
-
-[State 1450, Thickness]
-type = VarSet
-trigger1 = Time = 0
-fvar(22) = 0.45
+fvar(21) = -30*Helper(999999),Fvar(16)
 
 [State 1450, Anchor]
 type = VarSet
 trigger1 = Time = 0
-fvar(23) = 285.5
+fvar(23) = 20*Helper(999999),Fvar(16) + 590*fvar(22)
 
 [State 1450, Roar]
 type = PlaySnd
@@ -100,25 +100,25 @@ type = VarSet
 trigger1 = Time = 0
 var(23) = 1700
 
+[State 1750, Thickness]
+type = VarSet
+trigger1 = Time = 0
+fvar(22) = 0.52
+
 [State 1750, Muzzle End]
 type = VarSet
 trigger1 = Time = 0
-fvar(20) = 196.0
+fvar(20) = 20*Helper(999999),Fvar(16) + 440*fvar(22)
 
 [State 1750, Height]
 type = VarSet
 trigger1 = Time = 0
-fvar(21) = -30
-
-[State 1750, Thickness]
-type = VarSet
-trigger1 = Time = 0
-fvar(22) = 0.4
+fvar(21) = -30*Helper(999999),Fvar(16)
 
 [State 1750, Anchor]
 type = VarSet
 trigger1 = Time = 0
-fvar(23) = 256.0
+fvar(23) = 20*Helper(999999),Fvar(16) + 590*fvar(22)
 
 [State 1750, Fire]
 type = Helper
@@ -168,25 +168,25 @@ type = VarSet
 trigger1 = Time = 0
 var(23) = 1800
 
+[State 1850, Thickness]
+type = VarSet
+trigger1 = Time = 0
+fvar(22) = 0.68
+
 [State 1850, Muzzle End]
 type = VarSet
 trigger1 = Time = 0
-fvar(20) = 328.0
+fvar(20) = 20*Helper(999999),Fvar(16) + 440*fvar(22)
 
 [State 1850, Height]
 type = VarSet
 trigger1 = Time = 0
-fvar(21) = -35
-
-[State 1850, Thickness]
-type = VarSet
-trigger1 = Time = 0
-fvar(22) = 0.7
+fvar(21) = -35*Helper(999999),Fvar(16)
 
 [State 1850, Anchor]
 type = VarSet
 trigger1 = Time = 0
-fvar(23) = 433.0
+fvar(23) = 20*Helper(999999),Fvar(16) + 590*fvar(22)
 
 [State 1850, Fire]
 type = Helper

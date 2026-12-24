@@ -157,12 +157,12 @@ sprpriority = 3
 [State 1655, Bind]
 type = BindToRoot
 trigger1 = 1
-pos = 0,-35
+pos = 0,-35*Helper(999999),Fvar(16)
 
 [State 1655, Grow]
 type = AngleDraw
 trigger1 = 1
-scale = .4 + Time * .5, .4 + Time * .28
+scale = (.4 + Time * .5)*Helper(999999),Fvar(16), (.4 + Time * .28)*Helper(999999),Fvar(16)
 
 [State 1655, Fade]
 type = Trans

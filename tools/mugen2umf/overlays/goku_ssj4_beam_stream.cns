@@ -82,7 +82,7 @@ type = ResizeClsn
 trigger1 = 1
 clsn = 1
 index = -1
-value = (14 - fvar(20)) / fvar(28), 0, 0, 0
+value = (14*Helper(999999),Fvar(16) - fvar(20)) / fvar(28), 0, 0, 0
 time = 1
 
 [State 1481, Glow]

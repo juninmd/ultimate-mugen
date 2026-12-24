@@ -27,7 +27,7 @@ O bônus soma com o que cada forma já dá, só vale enquanto o lutador está tr
 | Captain Marlow Reyes | Água | leme de navio | Capitão Tempestade, Sea Captain |
 | Daichi Ginrou | Terra | cabeça de lobo espiritual | Instinto Lupino, Silver Beast |
 | Garan the Ashen Oni | Sombra | máscara de oni com chifres | Oni Desperto, Unsealed Oni |
-| Goku SSJ4 | Luz | chama de ki em gota | Poder Total |
+| Goku SSJ4 | Fogo, depois Luz | chama de ki em gota, depois macaco gigante prateado e lua | Limit Breaker, depois Super Saiyajin 5 (cabelo e pelo prateados) |
 | Goku SSJ4 Vision | Luz | macaco gigante dourado e lua | Lua Dourada |
 | Haruki Sumi | Sombra | círculo de selamento com talismãs | Fúria Contida, Chapter Master |
 | Ichigo Kurosaki | Sombra | luas crescentes e chifres de hollow | Hollow Total |

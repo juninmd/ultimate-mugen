@@ -1,40 +1,11 @@
 use super::{pg, Page};
-use crate::i18n::cutscene_lines::{fill, shown};
+use crate::i18n::cutscene_lines::fill;
 
 pub fn clean_id(id: &str) -> &str {
     id.trim_start_matches("umf:")
         .rsplit('/')
         .next()
         .unwrap_or(id)
-}
-
-pub fn chapter_title(kind: u8, hero_name: &str) -> (&'static str, String) {
-    match kind {
-        0 => (
-            shown("PRÓLOGO · CONVOCAÇÃO"),
-            fill("O CAMINHO DE {hero}", &hero_name.to_uppercase(), ""),
-        ),
-        1 => (
-            shown("ATO FINAL · SALÃO DO ECLIPSE"),
-            shown("DIANTE DE MIKAZUKI OBORO").to_string(),
-        ),
-        3 => (
-            shown("CLÍMAX · SELO QUEBRADO"),
-            shown("DESPERTAR: ECLIPSE ABSOLUTO").to_string(),
-        ),
-        4 => (
-            shown("CLÍMAX CÓSMICO · DUELO DAS ERAS"),
-            shown("DESPERTAR: ECLIPSE PRIMORDIAL").to_string(),
-        ),
-        5 => (
-            shown("O GOLPE DECISIVO · A QUEDA DO ECLIPSE"),
-            shown("A DERROTA DO SOBERANO DO VAZIO").to_string(),
-        ),
-        _ => (
-            shown("EPÍLOGO · ALVORADA"),
-            fill("A LENDA DE {hero}", &hero_name.to_uppercase(), ""),
-        ),
-    }
 }
 
 pub fn opening_script(hero_id: &str, hero: &str) -> Vec<Page> {

@@ -63,3 +63,22 @@ fn awaken_boss_phase_starts_oboro_in_primordial_form_with_boosted_stats_and_ai()
     assert_eq!(m.fighters[1].form, 3);
     assert!(m.fighters[1].alive);
 }
+
+#[test]
+fn a_final_boss_phase_keeps_its_form_in_every_round() {
+    let mut m = Match::new(common_def(), None, flat_stage());
+    m.add_player(load_native("suzume"), 0, 0, 1);
+    m.add_player(load_native("oboro"), 1, 0, 1);
+    m.open_every_round_in_form(3);
+    let (life, attack) = (m.fighters[1].life_max, m.fighters[1].attack_mul);
+    for (round, wins) in [(1, [0, 0]), (2, [0, 1]), (3, [1, 1])] {
+        m.round_no = round;
+        m.wins = wins;
+        m.start_round();
+        let boss = &m.fighters[1];
+        assert_eq!(boss.form, 3, "round {round} opened without the transformation");
+        assert_eq!((boss.life_max, boss.life), (life, life));
+        assert!((boss.attack_mul - attack).abs() < 0.001, "round {round} stacked the attack bonus");
+        assert_eq!(m.fighters[0].form, 0);
+    }
+}

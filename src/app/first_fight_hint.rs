@@ -57,9 +57,9 @@ impl App {
         let punches = format!("{} {} {}", label(k[4]), label(k[5]), label(k[6]));
         let kicks = format!("{} {} {}", label(k[7]), label(k[8]), label(k[9]));
         let (pt, en, es) = (
-            format!("Mover {moves}  ·  Socos {punches}  ·  Chutes {kicks}  ·  Pausa P"),
-            format!("Move {moves}  ·  Punches {punches}  ·  Kicks {kicks}  ·  Pause P"),
-            format!("Mover {moves}  ·  Puños {punches}  ·  Patadas {kicks}  ·  Pausa P"),
+            format!("Mover {moves}  ·  Socos {punches}  ·  Chutes {kicks}  ·  P pausa, aba GOLPES = lista de golpes"),
+            format!("Move {moves}  ·  Punches {punches}  ·  Kicks {kicks}  ·  P pauses, MOVES tab = move list"),
+            format!("Mover {moves}  ·  Puños {punches}  ·  Patadas {kicks}  ·  P pausa, pestaña GOLPES = lista de golpes"),
         );
         self.hint_card(tr3(&pt, &en, &es), a);
     }

@@ -18,7 +18,7 @@ mod cutscene;
 mod fight_seed;
 mod keyedit; pub(crate) mod keyedit_note;
 mod loading;
-mod pause; mod photo_mode; mod photo_overlay; mod trials_hud;
+mod pause; mod photo_mode; mod photo_overlay; mod trials_hud; mod tutorial_hud; mod simple_hud;
 mod market;
 mod market_text; mod market_links;
 mod menu_fighters;
@@ -50,7 +50,7 @@ mod menu_view; mod menu_icons;
 mod face_tile; mod menu_focus; mod menu_tiles;
 mod menu_return;
 mod select_lockin;
-mod first_fight_hint; mod onboarding; mod fight_prompts; mod difficulty;
+mod first_fight_hint; mod onboarding; mod fight_prompts; mod difficulty; mod results_progress;
 mod screen_fade;
 mod mode;
 mod screen;
@@ -188,7 +188,7 @@ pub struct App {
     pub team_pal: Vec<i32>,
     /// last finished fight (replayable) and the replay being played now
     last_fight: Option<Replay>,
-    pub replaying: Option<Replay>, pub(crate) photo: Option<crate::photo::Photo>, pub(crate) trials: Option<(String, crate::trials::Tracker)>,
+    pub replaying: Option<Replay>, pub(crate) photo: Option<crate::photo::Photo>, pub(crate) trials: Option<(String, crate::trials::Tracker)>, pub(crate) tutorial: Option<crate::tutorial::Tracker>,
     /// web deep link waiting for the imported packs to land in the registry
     #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
     deep: Option<(Option<String>, Option<String>, Option<usize>, Mode, bool, Option<String>, f32)>,
@@ -382,7 +382,7 @@ impl App {
             window_pinned: false,
             team: None,
             last_fight: None,
-            replaying: None, photo: None, trials: None,
+            replaying: None, photo: None, trials: None, tutorial: None,
             team_n: 3,
             team_pick: vec![], arena: Default::default(), boss: Default::default(), last_reward: None, ring_side_view: false,
             sel_filter: 0,

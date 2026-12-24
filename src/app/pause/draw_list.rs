@@ -1,5 +1,5 @@
 use super::draw_chrome::{CYAN, INK, MUTED};
-use super::labels::{cost_label, truncate_to};
+use super::labels::{cost_label, input_heading, truncate_to};
 use super::input_fit::fit_input_size;
 use super::layout::{Columns, Layout, SCROLLBAR_W};
 use super::skin::{clip, fade, pill, unclip};
@@ -34,7 +34,7 @@ impl App {
         let heading = fade(hex(MUTED), a);
         let hy = lay.heading_y;
         ui.text(crate::i18n::tr("GOLPE", "MOVE"), l.x + cols.name_x, hy, 14.0 * f, heading, Align::Left, true);
-        ui.text(crate::i18n::tr("COMANDO", "INPUT"), l.x + cols.input_x, hy, 14.0 * f, heading, Align::Left, true);
+        ui.text(input_heading(self.c.glyphs), l.x + cols.input_x, hy, 14.0 * f, heading, Align::Left, true);
         ui.text(crate::i18n::tr("CUSTO", "COST"), l.x + cols.cost_right, hy, 14.0 * f, heading, Align::Right, true);
         if moves.is_empty() {
             ui.text(crate::i18n::t("pause.no_moves"), l.x + 12.0, l.y + 40.0, 20.0 * f, fade(hex(INK), a), Align::Left, false);
@@ -163,6 +163,7 @@ impl App {
             Action::Restart => (t("pause.restart").to_string(), tr("Recomeça a partida do zero", "Start the match over")),
             Action::Change => (t("pause.change").to_string(), tr("Volta para a seleção de personagens", "Back to character select")),
             Action::Dummy => (t("pause.dummy").to_string(), tr("Parado, agachado, pulando ou defendendo", "Standing, crouching, jumping or guarding")),
+            Action::Tutorial => (crate::i18n::tr3("Tutorial guiado", "Guided tutorial", "Tutorial guiado").to_string(), crate::i18n::tr3("Lições curtas: mover, defender, especial, super", "Short lessons: move, block, special, super", "Lecciones cortas: moverse, defender, especial, súper")),
             Action::Hitboxes => (t("pause.hitboxes").to_string(), tr("Mostra caixas de dano e colisão", "Show hit and hurt boxes")),
             Action::Settings => (t("pause.settings").to_string(), tr("Vídeo, áudio e controles", "Video, audio and controls")),
             Action::MainMenu => (t("pause.menu").to_string(), tr("Sai da luta atual", "Leave the current match")),

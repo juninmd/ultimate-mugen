@@ -22,7 +22,7 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     screen(app, dir, "r1-results-stats", 30).await;
     let (date, seed, roster) = app.daily_key();
     let me = app.reg.chars[app.sel.0].id.clone();
-    let mut record = Record::default();
+    let mut record = Record { streak: 3, ..Record::default() };
     record.fighter_xp.insert(me.clone(), 30);
     let bout = Bout { won: true, fighter: me, best_combo: 9, life_pct: 90, seconds: 25, ..Bout::default() };
     app.last_reward = Some(record.apply_bout(&bout, "umf:shion", &date, seed, &roster));

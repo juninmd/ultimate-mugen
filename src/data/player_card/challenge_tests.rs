@@ -149,3 +149,19 @@ fn only_a_win_against_the_daily_boss_can_set_the_daily_boss_record() {
     let text = serde_json::to_string(&r).unwrap();
     assert_eq!(Record::parse(&text).boss_best, r.boss_best, "the record survives a save and load");
 }
+
+#[test]
+fn a_win_streak_adds_xp_up_to_a_cap() {
+    use super::progress::{streak_bonus, STREAK_CAP};
+    assert_eq!(streak_bonus(true, 1), 0);
+    assert_eq!(streak_bonus(true, 2), 3);
+    assert_eq!(streak_bonus(true, 4), 9);
+    assert_eq!(streak_bonus(true, 50), STREAK_CAP);
+    assert_eq!(streak_bonus(false, 5), 0);
+    let mut r = Record::default();
+    let plain = |r: &mut Record| r.apply_bout(&win("umf:kaito"), "umf:garan", "d", 7, &[]);
+    let first = plain(&mut r);
+    assert_eq!((first.streak, first.streak_bonus), (0, 0));
+    let second = plain(&mut r);
+    assert_eq!((second.streak, second.streak_bonus), (2, 3));
+}

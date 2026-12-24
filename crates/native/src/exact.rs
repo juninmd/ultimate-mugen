@@ -3,6 +3,7 @@ mod anims;
 mod effects;
 mod overlay;
 mod pack;
+mod shared;
 mod spec;
 
 pub use anims::{export_anims, import_anims};

@@ -22,4 +22,5 @@ Rejected: rewriting the original moves as native UMF moves (ADR 0010 already mea
 
 - Parity is checked before the layer is applied, so a new move can never hide a broken original one.
 - Older builds ignore `.ogg` sounds and the native layer keys, so the engine change ships before the packs.
+- Pictures of a converted fighter are decoded once per match: both sides share them, and they are freed when the last one leaves.
 - Two existing engine rules changed for every fighter: `AttackMulSet` multiplies `data.attack` instead of replacing it, and a linked SFF v1 sprite no longer passes its palette on.

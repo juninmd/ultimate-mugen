@@ -2,6 +2,8 @@ name: Release
 # Planned from conventional commits (feat -> minor, fix/perf -> patch, ! -> breaking).
 # A release is built on 3 OSes, verified against its manifest as a DRAFT, and only then published (which creates the tag).
 on:
+  push:
+    branches: [master]
   workflow_dispatch:
     inputs:
       bump:

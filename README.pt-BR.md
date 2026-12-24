@@ -62,9 +62,18 @@ As capturas foram feitas no próprio jogo, nas versões para desktop e navegador
 
 ![Luta do modo História com o cenário e o HUD da fase](docs/assets/readme/story-mode.webp)
 
+## Arenas e progresso diário
+
+| Arena do Poder: até 100 inimigos de uma vez | Arena do Poder: 3 times rivais |
+| --- | --- |
+| ![Kaito sozinho contra uma multidão no mapa Reino do Vazio, com a lista de quem saiu](docs/assets/readme/power-arena.webp) | ![Dois times inimigos, vermelho e verde, lutam entre si ao lado do time do jogador](docs/assets/readme/power-arena-teams.webp) |
+| **Modo Boss: um time de 20 contra um chefe** | **Desafios do dia e nível dos lutadores** |
+| ![Um time de lutadores cerca o chefe enfurecido no mapa Santuário do Eclipse](docs/assets/readme/boss-mode.webp) | ![A aba Desafios da Ficha do Jogador com os três desafios de hoje e o XP de cada um](docs/assets/readme/daily-challenges.webp) |
+
 ## Modos de jogo e criação
 
-- **Partidas e treino.** Arcade, Versus CPU, 2 Jogadores, Treino, CPU vs CPU, Sobrevivência, Torre, Arena do Poder, Modo Boss (até 20 contra 1) e equipes em Sequência, Paralelo e Tag. O jogo também inclui rollback online, replays, Desafios de Combo e Modo Foto. [Modos de jogo](docs/wiki/pt-BR/Modos-de-Jogo.md) · [Rede e replays](docs/wiki/pt-BR/Replays-Rede.md)
+- **Partidas e treino.** Arcade, Versus CPU, 2 Jogadores, Treino, CPU vs CPU, Sobrevivência, Torre, Arena do Poder (até 100 inimigos de uma vez, 2 a 4 times rivais, regra de só vale queda), Modo Boss (até 20 contra 1) e equipes em Sequência, Paralelo e Tag. O jogo também inclui rollback online, replays, Desafios de Combo e Modo Foto. [Modos de jogo](docs/wiki/pt-BR/Modos-de-Jogo.md) · [Rede e replays](docs/wiki/pt-BR/Replays-Rede.md)
+- **Progresso.** A Ficha do Jogador guarda partidas e conquistas, três desafios por dia e um nível de 1 a 30 para cada lutador. [Ficha do Jogador](docs/wiki/pt-BR/Configuracao.md#ficha-do-jogador-player-cardjson)
 - **História.** Avance por cinco fases com rolagem lateral, ondas de inimigos, chefes, objetos quebráveis e rodadas bônus. Cada lutador nativo tem seu próprio epílogo. [Modo História](docs/wiki/Story-Mode.md)
 - **Conteúdo da comunidade.** Importe lutadores e cenários M.U.G.E.N e use o Mercado GitHub para instalar personagens, cenários e músicas de repositórios públicos. [Importação](docs/wiki/MUGEN-Content.md) · [Mercado GitHub](docs/wiki/pt-BR/Mercado.md)
 - **Criação de lutadores.** O UMF define golpes, animações, passivas e transformações em JSON e usa sprites PNG. O conversor `mugen2umf` oferece CLI, servidor MCP e verificações de paridade com o personagem de origem. [Guia UMF](docs/wiki/pt-BR/Personagem-UMF.md)

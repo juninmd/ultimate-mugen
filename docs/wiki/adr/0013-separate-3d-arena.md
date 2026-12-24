@@ -1,6 +1,6 @@
 # ADR 0013: The 3D arena is a separate mode with its own GPU pass
 
-- Status: Accepted
+- Status: Replaced by [0015](0015-3d-arena-runs-the-match.md)
 - Date: 2026-12-24
 
 ## Context

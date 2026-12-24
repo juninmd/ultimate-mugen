@@ -1,10 +1,12 @@
 use crate::atlas::Rect;
+use crate::card::{stand, Card};
 use bytemuck::{Pod, Zeroable};
 
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Pod, Zeroable)]
-pub struct Vertex { pub pos: [f32; 2], pub uv: [f32; 2], pub pal: u32, pub mul: [u16; 4], pub add: [u16; 4], pub hue: f32 }
+pub struct Vertex { pub pos: [f32; 2], pub depth: [f32; 2], pub uv: [f32; 2], pub pal: u32, pub mul: [u16; 4], pub add: [u16; 4], pub hue: f32 }
 
+const FLAT: [f32; 2] = [0.0, 1.0];
 const MUL_RGB_RANGE: f32 = 2.0;
 const ADD_W_RANGE: f32 = 3.0;
 
@@ -16,6 +18,7 @@ impl Vertex {
     pub fn new(pos: [f32; 2], uv: [f32; 2], pal: u32, mul: [f32; 4], add: [f32; 4], hue: f32) -> Self {
         Vertex {
             pos,
+            depth: FLAT,
             uv,
             pal,
             mul: [unorm16(mul[0], MUL_RGB_RANGE), unorm16(mul[1], MUL_RGB_RANGE), unorm16(mul[2], MUL_RGB_RANGE), unorm16(mul[3], 1.0)],
@@ -64,15 +67,15 @@ impl Quad {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct DrawCall { pub blend: Blend, pub first_index: u32, pub index_count: u32, pub scissor: Option<[u32; 4]>, pub bind: u32 }
+pub struct DrawCall { pub blend: Blend, pub first_index: u32, pub index_count: u32, pub scissor: Option<[u32; 4]>, pub bind: u32, pub world: bool }
 
 #[derive(Default)]
-pub struct Batch { pub vertices: Vec<Vertex>, pub indices: Vec<u32>, pub calls: Vec<DrawCall>, pub scissor: Option<[u32; 4]>, pub overlay_from: Option<usize>, pub max_index: u32, pub bind: u32 }
+pub struct Batch { pub vertices: Vec<Vertex>, pub indices: Vec<u32>, pub calls: Vec<DrawCall>, pub scissor: Option<[u32; 4]>, pub overlay_from: Option<usize>, pub max_index: u32, pub bind: u32, pub card: Option<Card> }
 
 impl Batch {
     pub fn new() -> Self { Batch::default() }
 
-    pub fn clear(&mut self) { self.vertices.clear(); self.indices.clear(); self.calls.clear(); self.scissor = None; self.overlay_from = None; self.max_index = 0; self.bind = 0; }
+    pub fn clear(&mut self) { self.vertices.clear(); self.indices.clear(); self.calls.clear(); self.scissor = None; self.overlay_from = None; self.max_index = 0; self.bind = 0; self.card = None; }
 
     pub fn fits_u16(&self) -> bool { self.max_index <= u16::MAX as u32 }
 
@@ -89,22 +92,18 @@ impl Batch {
         if q.flip_v { std::mem::swap(&mut v0, &mut v1); }
         let v00 = Vertex::new([x, y], [u0, v0], q.palette, q.mul, [q.add[0], q.add[1], q.add[2], 0.0], 0.0);
         let (x1, y1) = (x + w, y + h);
-        let base = self.vertices.len() as u32;
-        self.vertices.extend_from_slice(&[
+        self.push_quad_verts(&[
             v00,
             Vertex { pos: [x1, y], uv: [u1, v0], ..v00 },
             Vertex { pos: [x1, y1], uv: [u1, v1], ..v00 },
             Vertex { pos: [x, y1], uv: [u0, v1], ..v00 },
-        ]);
-        self.indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
-        self.max_index = self.max_index.max(base + 3);
-        self.extend_call(q.blend, 6);
+        ], q.blend);
     }
 
     #[inline]
     pub fn push_quad_verts(&mut self, verts: &[Vertex; 4], blend: Blend) {
         let base = self.vertices.len() as u32;
-        self.vertices.extend_from_slice(verts);
+        stand(self.card.as_ref(), verts, &mut self.vertices);
         self.indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
         self.max_index = self.max_index.max(base + 3);
         self.extend_call(blend, 6);
@@ -112,7 +111,7 @@ impl Batch {
 
     pub fn push_tris(&mut self, verts: &[Vertex], indices: &[u32], blend: Blend) {
         let base = self.vertices.len() as u32;
-        self.vertices.extend_from_slice(verts);
+        stand(self.card.as_ref(), verts, &mut self.vertices);
         self.indices.extend(indices.iter().map(|i| base + i));
         let top = indices.iter().copied().max().map_or(self.max_index, |i| base + i);
         self.max_index = self.max_index.max(top);
@@ -121,10 +120,11 @@ impl Batch {
 
     fn extend_call(&mut self, blend: Blend, count: u32) {
         let first = self.indices.len() as u32 - count;
+        let world = self.card.as_ref().is_some_and(|card| card.world);
         let at_overlay = self.overlay_from == Some(self.calls.len());
         match self.calls.last_mut() {
-            Some(c) if c.blend == blend && c.scissor == self.scissor && c.bind == self.bind && !at_overlay => c.index_count += count,
-            _ => self.calls.push(DrawCall { blend, first_index: first, index_count: count, scissor: self.scissor, bind: self.bind }),
+            Some(c) if c.blend == blend && c.scissor == self.scissor && c.bind == self.bind && c.world == world && !at_overlay => c.index_count += count,
+            _ => self.calls.push(DrawCall { blend, first_index: first, index_count: count, scissor: self.scissor, bind: self.bind, world }),
         }
     }
 }
@@ -193,9 +193,9 @@ mod tests {
         b.push(&q);
         assert_eq!(b.vertices.len(), 16);
         assert_eq!(b.calls, vec![
-            DrawCall { blend: Blend::Alpha, first_index: 0, index_count: 12, scissor: None, bind: 0 },
-            DrawCall { blend: Blend::Add, first_index: 12, index_count: 6, scissor: None, bind: 0 },
-            DrawCall { blend: Blend::Alpha, first_index: 18, index_count: 6, scissor: None, bind: 0 },
+            DrawCall { blend: Blend::Alpha, first_index: 0, index_count: 12, scissor: None, bind: 0, world: false },
+            DrawCall { blend: Blend::Add, first_index: 12, index_count: 6, scissor: None, bind: 0, world: false },
+            DrawCall { blend: Blend::Alpha, first_index: 18, index_count: 6, scissor: None, bind: 0, world: false },
         ]);
     }
 

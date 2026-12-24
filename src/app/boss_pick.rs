@@ -149,6 +149,7 @@ impl App {
                 crate::boss_arena::take_over(sess);
                 sess.vfx.banner(tr3("MODO BOSS", "BOSS MODE", "MODO JEFE"), &rules_line(), [1.0, 0.3, 0.36]);
             }
+            Mode::Arena3d => self.arena3d_session(sess),
             _ => {}
         }
     }

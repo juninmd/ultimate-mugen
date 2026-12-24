@@ -1,10 +1,12 @@
 struct Body {
     rim: vec4<f32>,
     outline: vec4<f32>,
-    joints: array<mat4x4<f32>, 72>,
+    joints: array<mat4x4<f32>, 128>,
 };
 
 @group(1) @binding(0) var<uniform> body: Body;
+@group(2) @binding(0) var paint: texture_2d<f32>;
+@group(2) @binding(1) var paint_sampler: sampler;
 
 struct Input {
     @location(0) position: vec3<f32>,
@@ -12,6 +14,7 @@ struct Input {
     @location(2) color: vec4<f32>,
     @location(3) joints: vec4<u32>,
     @location(4) weights: vec4<f32>,
+    @location(5) uv: vec2<f32>,
 };
 
 struct Lit {
@@ -19,6 +22,7 @@ struct Lit {
     @location(0) place: vec3<f32>,
     @location(1) normal: vec3<f32>,
     @location(2) color: vec4<f32>,
+    @location(3) uv: vec2<f32>,
 };
 
 struct Skinned {
@@ -43,20 +47,26 @@ fn vs_mesh(v: Input) -> Lit {
     out.place = s.place;
     out.normal = s.normal;
     out.color = vec4<f32>(to_linear(v.color.rgb), v.color.a);
+    out.uv = v.uv;
     return out;
 }
 
 @fragment
 fn fs_mesh(v: Lit, @builtin(front_facing) front: bool) -> @location(0) vec4<f32> {
+    let texel = textureSample(paint, paint_sampler, v.uv);
+    if (texel.a < 0.5) {
+        discard;
+    }
+    let base = v.color.rgb * to_linear(texel.rgb);
     if (v.color.a > 0.998) {
-        return to_screen(v.color.rgb);
+        return to_screen(base);
     }
     let normal = normalize(select(-v.normal, v.normal, front));
     let level = dot(normal, view.sun.xyz) * 0.5 + 0.5;
     let ramp = select(select(select(0.275, 0.588, level > 0.25), 0.882, level > 0.5), 1.0, level > 0.75);
     let light = SUN_LIGHT * ramp * sunlit(v.place, normal) + ambient(normal);
     let edge = 1.0 - clamp(dot(normalize(view.eye.xyz - v.place), normal), 0.0, 1.0);
-    let color = v.color.rgb * light + body.rim.rgb * smoothstep(0.55, 0.95, edge) * body.rim.a;
+    let color = base * light + body.rim.rgb * smoothstep(0.55, 0.95, edge) * body.rim.a;
     return to_screen(mix(color, vec3<f32>(1.0), body.outline.a));
 }
 

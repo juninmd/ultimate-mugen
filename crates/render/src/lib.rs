@@ -2,14 +2,17 @@ pub mod atlas;
 mod grade;
 pub mod batch;
 pub mod canvas;
+mod card;
 pub mod gpu;
 pub mod large;
 pub mod palette;
 pub mod post;
 pub mod scene3d;
+mod sprite_pipes;
 
 pub use atlas::{Atlas, Rect};
 pub use canvas::{Canvas, Color};
+pub use card::Card;
 pub use batch::{Batch, Blend, DrawCall, PalFx, Quad, Vertex};
 pub use gpu::{Renderer, Target};
 pub use palette::{PaletteColors, PaletteRows};

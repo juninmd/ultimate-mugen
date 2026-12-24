@@ -1,5 +1,5 @@
 (function () {
-  const K = { U: 1, D: 2, L: 4, R: 8, A: 16, B: 32, C: 64, X: 128, Y: 256, Z: 512, D2: 2048, W: 4096, T: 16384 };
+  const K = { U: 1, D: 2, L: 4, R: 8, A: 16, B: 32, C: 64, X: 128, Y: 256, Z: 512, D2: 2048, W: 4096, T: 16384, TAG: 32768, LANE_UP: 65536, LANE_DOWN: 131072, GUARD: 262144 };
   const NAV = { OK: 16, BACK: 32, START: 64 };
   const DEAD = 0.28, KEEP = 0.18, AXIS = 0.414, TRAVEL = 0.32, TAP_FRAMES = 2;
   const lang = (navigator.language || 'en').slice(0, 2);
@@ -15,8 +15,8 @@
     ['A', K.A, 'kick'], ['B', K.B, 'kick'], ['C', K.C, 'kick'], ['SUPER', K.D2 | K.W, 'special'],
   ];
   const ARENA_3D = [
-    [t3('GOLPE', 'HIT', 'GOLPE'), K.X], [t3('FORTE', 'HEAVY', 'FUERTE'), K.Y], [t3('ESQ.', 'DODGE', 'ESQ.'), K.Z], [t3('ESP.', 'SPEC.', 'ESP.'), K.D2],
-    [t3('PULO', 'JUMP', 'SALTO'), K.A], [t3('ONDA', 'WAVE', 'ONDA'), K.B], [t3('DEF.', 'GUARD', 'DEF.'), K.C], [t3('CÂM.', 'CAM.', 'CÁM.'), K.T],
+    [t3('SOCO', 'PUNCH', 'GOLPE'), K.X], [t3('FORTE', 'HEAVY', 'FUERTE'), K.Y], [t3('ESQ.', 'DODGE', 'ESQ.'), K.LANE_DOWN], [t3('ESP.', 'SPEC.', 'ESP.'), K.D2],
+    [t3('PULO', 'JUMP', 'SALTO'), K.LANE_UP], [t3('CHUTE', 'KICK', 'PATADA'), K.A], [t3('DEF.', 'GUARD', 'DEF.'), K.GUARD], [t3('CÂM.', 'CAM.', 'CÁM.'), K.TAG],
   ];
   const CSS = `
 #vpad{position:fixed;inset:0;z-index:6;pointer-events:none;display:none;--u:clamp(40px,10.5vmin,68px);--s:clamp(112px,30vmin,184px);--g:calc(var(--u)*.2);font:800 calc(var(--u)*.34)/1 system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
@@ -34,7 +34,6 @@
 #vpad .vp-hit.on{transform:scale(.88);filter:brightness(1.7);border-color:#fff}
 #vpad.vp-menu #vp-right{grid-template-columns:repeat(2,var(--u))}
 #vpad.vp-menu #vp-right .vp-hit:not(.vp-back):not(.vp-ok){display:none}
-#vpad.vp-arena #vp-right .vp-awake{visibility:hidden}
 #vpad.vp-arena #vp-right .vp-hit:not(.vp-sys){font-size:calc(var(--u)*.23)}
 #vp-debug{position:fixed;left:4px;top:4px;z-index:20;margin:0;padding:4px 6px;font:11px monospace;color:#9fe;background:rgba(0,0,0,.75);pointer-events:none;white-space:pre}`;
 

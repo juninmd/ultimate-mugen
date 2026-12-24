@@ -7,7 +7,6 @@ const MENU_THEME: u32 = 0;
 const CUTSCENE_THEME: u32 = 3;
 const VERSUS_THEME: u32 = 4;
 const RESULTS_THEME: u32 = 2;
-const ARENA3D_THEME: u32 = 1;
 const KEEP: u32 = u32::MAX;
 
 thread_local! {
@@ -36,7 +35,6 @@ fn theme_for(screen: &Screen) -> Option<u32> {
         Screen::Stages { .. } => Some(super::music_pick::picked().unwrap_or(MENU_THEME)),
         Screen::Vs { .. } => Some(VERSUS_THEME),
         Screen::Results { .. } | Screen::SurvivalOver { .. } => Some(RESULTS_THEME),
-        Screen::Arena3d => Some(ARENA3D_THEME),
         Screen::Fight => Some(KEEP),
         Screen::Settings { from_fight: true, .. } => Some(KEEP),
         Screen::Settings { .. } => Some(MENU_THEME),

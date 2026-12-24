@@ -12,6 +12,14 @@ pub struct Primitive {
     pub uvs: Vec<[f32; 2]>,
     pub texture: Option<usize>,
     pub emissive: bool,
+    pub normals: Vec<[f32; 3]>,
+    pub colors: Vec<[f32; 4]>,
+}
+
+impl Primitive {
+    pub fn tone(&self, vertex: usize) -> [f32; 3] {
+        self.colors.get(vertex).map_or(self.color, |c| [c[0], c[1], c[2]])
+    }
 }
 
 fn triples(data: Vec<f32>) -> Vec<[f32; 3]> {
@@ -117,6 +125,8 @@ pub fn read_primitives(src: &Source) -> Result<Vec<Primitive>, ModelError> {
                 uvs,
                 texture: texture_of(src.json, p["material"].as_u64()),
                 emissive: emissive_of(src.json, p["material"].as_u64()),
+                normals: attrs["NORMAL"].as_u64().map(|a| src.floats(a as usize)).transpose()?.map_or(Vec::new(), |f| triples(f.0)),
+                colors: attrs["COLOR_0"].as_u64().map(|a| src.floats(a as usize)).transpose()?.filter(|f| f.1 == 4).map_or(Vec::new(), |f| quads(f.0)),
             });
         }
     }

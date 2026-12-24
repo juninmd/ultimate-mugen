@@ -24,6 +24,10 @@ fn to_screen(c: vec3<f32>) -> vec4<f32> {
     return vec4<f32>(select(1.055 * pow(safe, vec3<f32>(1.0 / 2.4)) - 0.055, safe * 12.92, safe <= vec3<f32>(0.0031308)), 1.0);
 }
 
+fn scenery(c: vec3<f32>) -> vec4<f32> {
+    return to_screen(c * view.params.z);
+}
+
 fn ambient(normal: vec3<f32>) -> vec3<f32> {
     return mix(GROUND_LIGHT, SKY_LIGHT, normal.y * 0.5 + 0.5);
 }

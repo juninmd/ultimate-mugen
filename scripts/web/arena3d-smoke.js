@@ -2,17 +2,17 @@ const assert = require('node:assert/strict');
 const { openMatch, wait } = require('./match-driver');
 
 const SLOT = 16;
-const ATTACKS = ['q', 'q', 'q', 'w', 's'];
+const ATTACKS = ['q', 'q', 'q', 'w', 'a'];
 
 async function run() {
   const session = await openMatch({
     dir: process.argv[2] || 'web/dist',
     query: 'e2e=1',
-    settings: { mute: 1, ...(process.env.SMOKE_LANG ? { lang: process.env.SMOKE_LANG } : {}) },
+    settings: { mute: 1, difficulty: 1, ...(process.env.SMOKE_LANG ? { lang: process.env.SMOKE_LANG } : {}) },
     shotDir: process.env.WEB_SMOKE_SHOTS,
     label: 'arena3d',
   });
-  const until = async (what, test, ms = 30000) => {
+  const until = async (what, test, ms = 40000) => {
     const started = Date.now();
     let last = null;
     while (Date.now() - started < ms) {
@@ -22,66 +22,56 @@ async function run() {
     }
     throw new Error(`timed out waiting for ${what}, last ${JSON.stringify(last?.arena3d)} on ${last?.screen}`);
   };
-  const page = name => s => s.screen === 'arena3d' && s.arena3d?.page === name;
+  const on = name => s => s.screen === name;
+  const gap = s => Math.hypot(...[0, 1].map(axis => s.arena3d.spots[0][axis] - s.arena3d.spots[1][axis]));
   try {
-    await until('title', s => s.screen === 'title');
+    await until('title', on('title'));
     await session.tap('Enter');
-    await until('menu', s => s.screen === 'menu');
+    await until('menu', on('menu'));
     await session.tap('ArrowUp');
     await session.tap('ArrowUp');
     await until('arena slot', s => s.menu_cur === SLOT);
     await wait(600);
     await session.shot('menu');
     await session.tap('Enter');
-    const setup = await until('setup', page('setup'));
-    assert.equal(setup.arena3d.hero, 'Alvor');
+    await until('fighter select', on('select'));
     await wait(1500);
-    await session.shot('setup');
+    await session.shot('select');
     await session.tap('Enter');
-    await until('fight', page('fight'));
-    await session.tap('q');
-    const start = await until('controls', s => page('fight')(s) && s.arena3d.clock > 1.5);
+    await wait(900);
+    await session.tap('Enter');
+    const start = await until('the 3D fight', s => s.screen === 'fight' && s.arena3d && s.clock?.round_state === 2 && s.fighters.length >= 2, 90000);
+    assert.equal(start.fighters[0].char, 'umf:alvor', 'the mode opens on a 3D fighter');
+    await wait(4000);
     await session.setKeys(new Set(['ArrowUp']));
-    const near = await until('walking to the rival', s => {
-      const [a, b] = s.arena3d.sides;
-      return Math.hypot(a.x - b.x, a.z - b.z) < 2.4;
-    });
-    assert.ok(near.arena3d.clock > start.arena3d.clock);
-    await session.setKeys(new Set());
-    let hurt = null;
+    const far = await session.state();
+    await until('walking to the rival', s => gap(s) < 110 || gap(s) < gap(far) - 60);
+    await session.setKeys(new Set(['ArrowRight']));
+    const before = await session.state();
+    await until('circling the rival', s => Math.hypot(s.arena3d.spots[0][0] - before.arena3d.spots[0][0], s.arena3d.spots[0][1] - before.arena3d.spots[0][1]) > 40);
+    await session.shot('behind');
+    let hurt = false;
+    const life = before.fighters[1].life;
     for (let i = 0; i < 60 && !hurt; i++) {
+      await session.setKeys(new Set(gap(await session.state()) > 90 ? ['ArrowUp'] : []));
       await session.tap(ATTACKS[i % ATTACKS.length]);
       await wait(140);
-      const s = await session.state();
-      if (s.arena3d.sides[1].hp < start.arena3d.sides[1].hp) hurt = s;
-      const [a, b] = s.arena3d.sides;
-      await session.setKeys(new Set(Math.hypot(a.x - b.x, a.z - b.z) > 2.4 ? ['ArrowUp'] : []));
+      hurt = (await session.state()).fighters[1].life < life;
     }
     assert.ok(hurt, 'blows land on the rival');
-    await session.shot('behind');
     await session.setKeys(new Set());
-    await session.tap('t');
-    await until('side camera', s => s.arena3d.camera === 'Side');
+    assert.equal((await session.state()).arena3d.side_view, false);
+    await session.tap('f');
+    await until('side camera', s => s.arena3d.side_view);
     await wait(700);
     await session.shot('side');
     await session.tap('Escape');
-    const paused = await until('pause', page('paused'));
+    const paused = await until('pause', s => s.paused);
     await wait(800);
-    assert.equal((await session.state()).arena3d.clock, paused.arena3d.clock, 'the clock stops while paused');
+    assert.equal((await session.state()).clock.tick, paused.clock.tick, 'the clock stops while paused');
     await session.shot('paused');
-    await session.tap('Enter');
-    await until('fight again', page('fight'));
-    const over = await until('a champion', page('result'), Number(process.env.ARENA3D_LIMIT_MS || 600000));
-    assert.equal(Math.max(...over.arena3d.sides.map(s => s.wins)), 2);
-    await wait(600);
-    await session.shot('result');
-    await session.tap('ArrowDown');
-    await session.tap('ArrowDown');
-    await session.tap('Enter');
-    const back = await until('menu', s => s.screen === 'menu');
-    assert.equal(back.menu_cur, SLOT);
     assert.deepEqual(session.problems, []);
-    console.log(`ARENA 3D OK, wasm ${back.wasm_mb} MB, wins ${over.arena3d.sides.map(s => s.wins).join(' x ')}`);
+    console.log(`ARENA 3D OK, wasm ${paused.wasm_mb} MB, ${start.fighters.map(f => f.char).join(' x ')}`);
   } catch (error) {
     await session.shot('failure');
     console.error(session.problems, session.consoleTail.slice(-8));

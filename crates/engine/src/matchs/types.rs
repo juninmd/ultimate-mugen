@@ -54,7 +54,7 @@ pub struct Explod {
     pub bind_time: i32, pub bind_to: Option<u32>, pub bind_off: V2, pub remove_time: i32, pub time: i32, pub spr_priority: i32,
     pub on_top: bool, pub under: bool, pub scale: [f32; 2], pub add: bool, pub remove_on_get_hit: bool, pub super_move: i32, pub pause_move: i32, pub lscl: f32,
     pub ignore_hit_pause: bool, pub screen: bool, pub alpha: f32, pub angle: f32, pub own_pal: bool,
-    pub shadow: Option<[f32; 3]>,
+    pub shadow: Option<[f32; 3]>, pub drift: crate::ring3d::Drift,
 }
 
 impl Explod {
@@ -67,7 +67,7 @@ pub struct Projectile {
     pub pos: V2, pub vel: V2, pub accel: V2, pub vel_mul: V2, pub rem_vel: V2, pub facing: f32, pub hits: i32, pub miss_time: i32, pub miss_cd: i32,
     pub priority: i32, pub spr_priority: i32, pub edge_bound: f32, pub height_bound: [f32; 2], pub remove_time: i32, pub time: i32,
     pub hitdef: HitDefData, pub dying: bool, pub guard_dist: f32, pub scale: [f32; 2], pub remove: bool, pub lscl: f32,
-    pub remove_on_hit: bool, pub stage_bound: f32, pub super_move: i32, pub pause_move: i32, pub shadow: Option<[f32; 3]>,
+    pub remove_on_hit: bool, pub stage_bound: f32, pub super_move: i32, pub pause_move: i32, pub shadow: Option<[f32; 3]>, pub drift: crate::ring3d::Drift,
 }
 
 #[derive(Clone, Debug, PartialEq)]

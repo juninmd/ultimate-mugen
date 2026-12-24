@@ -21,7 +21,7 @@ pub(super) const ES: &[(&str, &str)] = &[
     ("menu.tournament", "Torneo"),
     ("menu.online", "En línea"),
     ("menu.arena3d", "Arena 3D"),
-    ("desc.arena3d", "Movimiento libre en un ring 3D, con dos cámaras."),
+    ("desc.arena3d", "Cualquier luchador en un ring 3D: movimiento libre, dos cámaras."),
     ("menu.sheets", "Fichas de personajes"),
     ("desc.sheets", "Todos los luchadores: bio, atributos, golpes y compatibilidad MUGEN"),
     ("menu.boss", "Modo Jefe"),

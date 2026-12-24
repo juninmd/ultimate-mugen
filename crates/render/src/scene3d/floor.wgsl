@@ -97,5 +97,5 @@ fn fs_floor(v: Ground) -> @location(0) vec4<f32> {
     c = mix(c, vec3<f32>(0.427, 0.302, 0.337), (1.0 - smoothstep(0.004, 0.008 + blur * 0.4, vein)) * broken * 0.45 * fine);
     let up = vec3<f32>(0.0, 1.0, 0.0);
     let light = SUN_LIGHT * view.sun.y * sunlit(v.place, up) + SKY_LIGHT;
-    return to_screen(to_linear(c) * light);
+    return scenery(to_linear(c) * light);
 }

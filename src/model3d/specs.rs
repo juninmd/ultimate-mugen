@@ -26,7 +26,7 @@ impl std::ops::Deref for Bytes {
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct Heights {
+struct Description {
     height: Option<f32>,
     awakened_height: Option<f32>,
 }
@@ -42,21 +42,23 @@ fn embedded(character: &str) -> Option<&'static [(&'static str, &'static [u8])]>
 }
 
 fn file(character: &str, name: &str) -> Option<Bytes> {
-    match embedded(character) {
-        Some(files) => files.iter().find(|(file, _)| *file == name).map(|(_, bytes)| Bytes::Embedded(bytes)),
+    let built_in = embedded(character).and_then(|files| files.iter().find(|(file, _)| *file == name));
+    match built_in {
+        Some((_, bytes)) => Some(Bytes::Embedded(bytes)),
         None => ume_native::sprite_pack_file(character, name).map(Bytes::Packed),
     }
 }
 
 pub(super) fn revision(character: &str) -> u64 {
-    if embedded(character).is_some() {
-        return 0;
-    }
     ume_native::sprite_pack_revision(character)
 }
 
 pub(super) fn exists(character: &str) -> bool {
     embedded(character).is_some() || ume_native::sprite_pack_file(character, DESCRIPTION).is_some()
+}
+
+pub(super) fn loaded(character: &str) -> bool {
+    file(character, MODEL).is_some()
 }
 
 pub(super) fn portrait(character: &str) -> Option<Bytes> {
@@ -65,10 +67,10 @@ pub(super) fn portrait(character: &str) -> Option<Bytes> {
 
 pub(super) fn spec(character: &str, awakened: bool) -> Option<Spec> {
     let states = file(character, DESCRIPTION)?;
-    let heights: Heights = serde_json::from_slice(&states).ok()?;
-    let height = heights.height.unwrap_or(DEFAULT_HEIGHT);
+    let about: Description = serde_json::from_slice(&states).ok()?;
+    let height = about.height.unwrap_or(DEFAULT_HEIGHT);
     let transformed = awakened.then(|| file(character, AWAKENED_MODEL)).flatten();
-    let height = if transformed.is_some() { heights.awakened_height.unwrap_or(height) } else { height };
+    let height = if transformed.is_some() { about.awakened_height.unwrap_or(height) } else { height };
     let glb = match transformed {
         Some(glb) => glb,
         None => file(character, MODEL)?,

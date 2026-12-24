@@ -37,7 +37,7 @@ pub struct Match {
     /// Simultaneous 2v2 ("simul"): a team loses the round only when all its members are KO'd.
     pub team_simul: bool, pub power_arena: bool, pub arena_half: f32, pub swarm: Option<Swarm>, pub elixir: Option<Elixir>, pub boss: Option<BossRules>, pub opening_form: u8, pub beam_clash: Option<BeamClash>, pub ring_out: bool,
     pub team_tag: bool,
-    pub lanes: crate::lane::LaneRules, pub objects: crate::stage_objects::StageObjects,
+    pub lanes: crate::lane::LaneRules, pub ring3d: Option<crate::ring3d::Ring3d>, pub objects: crate::stage_objects::StageObjects,
     /// MUGEN-style pushbox: an attacking fighter does not get pushed back by the defender; off = symmetric split.
     pub classic_pushbox: bool, pub knockdown: KnockdownRule,
     pub mutators: crate::mutators::Mutators,
@@ -81,7 +81,7 @@ impl Match {
     pub fn new(common: Arc<CharDef>, fx: Option<Arc<CharDef>>, stage: StageInfo) -> Self {
         Match {
             fighters: vec![], explods: vec![], projectiles: vec![], common, fx, stage, camera: V2::default(), camera_target_y: 0.0, zoom_request: None, warnings: vec![], view_w: BASE_W, view_h: BASE_H, zoom: 1.0, zoom_min: 1.0, zoom_max: 1.0, zoffset0: 0.0, ground_k: 0.5,
-            power_arena: false, arena_half: ARENA_HALF_WIDTH, swarm: None, elixir: None, boss: None, opening_form: 0, beam_clash: None, ring_out: false, team_simul: false, team_tag: false, lanes: Default::default(), objects: Default::default(), classic_pushbox: true, knockdown: KnockdownRule::default(), mutators: Default::default(), tag_cooldown: [0; 2], tag_cooldown_max: crate::tag::DEFAULT_COOLDOWN, tag_cancel_window: crate::tag::DEFAULT_CANCEL_WINDOW, tag_ko_timer: [0; 2], team_turns: false, team_size: [0, 0], team_member: [0, 0], team_lead: [String::new(), String::new()], won_by_ko: false, finish_window: 0, corner_pushes: 0, intro_ticks: 0, intro_skipped: false, game_time: 0, bg_time: 0, round_state: 0, round_no: 1, round_time: 0, session: Session::default(), first_attack: None, timer: 99 * 60, round_ticks: 99 * 60, wins: [0, 0], rounds_to_win: 2, winner_side: -1,
+            power_arena: false, arena_half: ARENA_HALF_WIDTH, swarm: None, elixir: None, boss: None, opening_form: 0, beam_clash: None, ring_out: false, team_simul: false, team_tag: false, lanes: Default::default(), ring3d: None, objects: Default::default(), classic_pushbox: true, knockdown: KnockdownRule::default(), mutators: Default::default(), tag_cooldown: [0; 2], tag_cooldown_max: crate::tag::DEFAULT_COOLDOWN, tag_cancel_window: crate::tag::DEFAULT_CANCEL_WINDOW, tag_ko_timer: [0; 2], team_turns: false, team_size: [0, 0], team_member: [0, 0], team_lead: [String::new(), String::new()], won_by_ko: false, finish_window: 0, corner_pushes: 0, intro_ticks: 0, intro_skipped: false, game_time: 0, bg_time: 0, round_state: 0, round_no: 1, round_time: 0, session: Session::default(), first_attack: None, timer: 99 * 60, round_ticks: 99 * 60, wins: [0, 0], rounds_to_win: 2, winner_side: -1,
             match_over: false, training: false, global_asserts: 0, pause: None, shake_time: 0, shake_ampl: 0.0, shake_freq: 60.0, shake_phase: 0.0, shake_elapsed: 0, shake_dir: 0, flash: None, all_palfx: None, bg_palfx: None, bg: None, slow_mo: 0,
             events: vec![], texts: vec![], team_maps: Default::default(), console: Default::default(), restart_pending: false, announce: None, rng: DEFAULT_SEED, rand_state: Cell::new(DEFAULT_SEED), next_id: 56, assigns: RefCell::new(vec![]), tick_ids: vec![],
             scratch_c1: Vec::with_capacity(16), scratch_c2: Vec::with_capacity(16),
@@ -500,7 +500,7 @@ impl Match {
         for f in self.fighters.iter_mut() { f.received_damage = 0.0; f.received_hits = 0; f.combo_count = 0; f.combo_damage = 0.0; f.combo_target = None; f.combo_timer = 0; }
         self.explods.clear(); self.projectiles.clear(); self.pause = None; self.beam_clash = None;
         self.fighters.retain(|f| !f.is_helper || f.preserve);
-        self.reset_round_camera();
+        self.reset_round_camera(); self.reset_ring3d();
         if let Some(bg) = self.bg.as_mut() { bg.reset(); }
         let mut slot = [0usize; 2];
         let team_n = [self.fighters.iter().filter(|f| !f.is_helper && f.side == 0).count(), self.fighters.iter().filter(|f| !f.is_helper && f.side != 0).count()]; let spawns = self.random_spawns(team_n);
@@ -665,7 +665,7 @@ impl Match {
                 if f.ikemen.standby { bits = 0; }
             }
             if bits & crate::input::k::T != 0 && awaken_len < awaken.len() { awaken[awaken_len] = fi; awaken_len += 1; }
-            f.piloted = inputs.get(k).is_some_and(|b| b & crate::input::k::PILOT != 0); k += 1; bits = f.rush.sense(bits); if self.lanes.active { f.lane_step(&mut bits, &self.lanes, &self.stage); } f.guard_button = (self.lanes.active || self.swarm.is_some()) && bits & crate::input::k::GUARD != 0; bits &= !crate::input::k::BRAWLER_MASK;
+            f.piloted = inputs.get(k).is_some_and(|b| b & crate::input::k::PILOT != 0); k += 1; bits = f.rush.sense(bits); if self.lanes.active { f.lane_step(&mut bits, &self.lanes, &self.stage); } let ring_buttons = if self.ring3d.is_some() { bits & crate::input::k::RING_MASK } else { 0 }; if self.ring3d.is_some() { f.footwork.read(bits, f.facing); } f.guard_button = (self.lanes.active || self.swarm.is_some() || self.ring3d.is_some()) && bits & crate::input::k::GUARD != 0; bits &= !(crate::input::k::BRAWLER_MASK | crate::input::k::RING_MASK);
             if f.assert_input.1 > 0 { bits |= f.assert_input.0; f.assert_input.1 -= 1; }
             if f.input_shift > 0 { let (b, fa) = (bits, f.facing as i32); for _ in 0..f.input_shift { f.history.push(b, fa); } }
             else if f.input_shift < 0 { f.history.rewind(f.input_shift); }
@@ -673,7 +673,7 @@ impl Match {
             f.history.push(bits, f.facing as i32);
             let paused = f.hit_pause > 0 || f.hit_shake > 0 || frozen_by_pause(f);
             f.cmd.update(&f.history, &f.def.commands, paused);
-            f.asserted_commands.retain_mut(|(_, t)| { *t -= 1; *t > 0 }); f.angle_draw = false; f.draw_scale = [1.0, 1.0];
+            f.asserted_commands.retain_mut(|(_, t)| { *t -= 1; *t > 0 }); f.read_ring_buttons(ring_buttons); f.angle_draw = false; f.draw_scale = [1.0, 1.0];
         }
         for &fi in &awaken[..awaken_len] { if !self.try_transform(fi) { self.try_potential(fi); } } self.rush_step(); self.side_pick_step();
         if tagged { self.tag_step(&tag_requests[..tag_len]); }
@@ -731,7 +731,7 @@ impl Match {
             }
         }
         self.tick_ids = ids;
-        self.rescue_stuck();
+        self.rescue_stuck(); self.ring_step();
         self.push_and_bound();
         self.rebind();
         self.free_captives();
@@ -883,7 +883,7 @@ impl Match {
             }
         }
         if !any { return; }
-        if self.power_arena { self.track_power_arena(minx, maxx); return; }
+        if self.power_arena { self.track_power_arena(minx, maxx); return; } if self.ring3d.is_some() { self.track_ring(); return; }
         if !any_y { highest = 0.0; }
         let natural = if self.zoom_max > 1.0 {
             let need = if !live { self.zoom_min } else { (hi - lo + 150.0) / BASE_W };
@@ -1048,7 +1048,7 @@ impl Match {
             if self.scratch_c1.is_empty() { continue; }
             for d in 0..self.fighters.len() {
                 let fd = &self.fighters[d];
-                if d == a || fd.root == fa.root || fa.hitdef_targets.contains(&fd.id) || !self.same_lane(a, d) { continue; }
+                if d == a || fd.root == fa.root || fa.hitdef_targets.contains(&fd.id) || !self.same_lane(a, d) || self.ring_misses(a, d) { continue; }
                 if hd.hit_once && !fa.hitdef_targets.is_empty() { continue; }
                 if hd.p2clsncheck && fd.frame().is_none_or(|f| f.clsn2.is_empty()) { continue; }
                 if !self.can_be_hit(d, hd, fa.faction, self.juggle_source(a)) { continue; }
@@ -1109,11 +1109,10 @@ impl Match {
     /// Is fighter `i` standing against the edge of the playable area (screen / stage bound)?
     pub fn at_corner(&self, i: usize) -> bool {
         let f = &self.fighters[i];
-        let left = self.camera.x - self.view_w / 2.0; let right = self.camera.x + self.view_w / 2.0;
-        let (bl, br, vw) = (self.stage.bound_left, self.stage.bound_right, self.view_w);
+        let [left, right, stage_left, stage_right] = self.wall_edges();
         let lw = if f.facing > 0.0 { f.back_width() } else { f.front_width() };
         let rw = if f.facing > 0.0 { f.front_width() } else { f.back_width() };
-        let (minx, maxx) = (left.max(bl - vw / 2.0) + lw, right.min(br + vw / 2.0) - rw);
+        let (minx, maxx) = (left.max(stage_left) + lw, right.min(stage_right) - rw);
         f.pos.x <= minx + 2.0 || f.pos.x >= maxx - 2.0
     }
 
@@ -1354,7 +1353,7 @@ impl Match {
     fn make_explod(&self, owner: &Fighter, def: Arc<CharDef>, anim: i32, x: f32, y: f32, lscl: f32) -> Explod {
         Explod { owner: owner.id, id: -1, cur: AnimCursor::new(def, anim), pos: V2 { x, y }, vel: V2::default(), accel: V2::default(), facing: owner.facing, vfacing: 1.0,
             bind_time: 0, bind_to: None, bind_off: V2::default(), remove_time: -2, time: 0, spr_priority: 5, on_top: true, under: false, scale: [1.0, 1.0],
-            add: false, remove_on_get_hit: false, super_move: 0, pause_move: 0, lscl, ignore_hit_pause: true, screen: false, alpha: 1.0, angle: 0.0, own_pal: true, shadow: None }
+            add: false, remove_on_get_hit: false, super_move: 0, pause_move: 0, lscl, ignore_hit_pause: true, screen: false, alpha: 1.0, angle: 0.0, own_pal: true, shadow: None, drift: Default::default() }
     }
     pub fn spawn_spark(&mut self, a: usize, no: i32, own: bool, x: f32, y: f32, guard: bool, heavy: bool, scale: f32) {
         let f = &self.fighters[a];
@@ -1486,7 +1485,7 @@ impl Match {
         let root = self.fighters[root_i].clone();
         let f = &self.fighters[i];
         let id = self.next_id;
-        let mut h = Fighter::new(id, root.def.clone(), f.side, f.player_no); h.faction = f.faction;
+        let mut h = Fighter::new(id, root.def.clone(), f.side, f.player_no); h.faction = f.faction; h.lscl = f.lscl;
         h.is_helper = true;
         h.helper_id = self.num(i, sc, "id", 0.0, 0) as i32;
         h.ikemen.helper_name = sc.raw("name").map(|s| s.trim().trim_matches('"').into());
@@ -1571,7 +1570,7 @@ impl Match {
             remove_time: num(self, "projremovetime", -1.0, 0) as i32, time: 0, guard_dist: hd.guard_dist * f.lscl, hitdef: hd, dying: false,
             scale: [num(self, "projscale", 1.0, 0), num(self, "projscale", 1.0, 1)], remove: false, lscl: f.lscl,
             remove_on_hit: num(self, "projremove", 1.0, 0) != 0.0, stage_bound: num(self, "projstagebound", 40.0, 0) * f.lscl,
-            super_move: num(self, "supermovetime", 0.0, 0) as i32, pause_move: num(self, "pausemovetime", 0.0, 0) as i32, shadow: spawn::cast_shadow(sc.raw("projshadow")),
+            super_move: num(self, "supermovetime", 0.0, 0) as i32, pause_move: num(self, "pausemovetime", 0.0, 0) as i32, shadow: spawn::cast_shadow(sc.raw("projshadow")), drift: Default::default(),
         };
         if self.projectiles.len() < MAX_PROJECTILES {
             self.projectiles.push(p);
@@ -1592,8 +1591,8 @@ impl Match {
     fn update_projectiles(&mut self, paused: bool) {
         if self.projectiles.is_empty() { return; }
         let super_pause = self.pause.as_ref().is_some_and(|p| p.is_super);
-        let (left, right) = (self.camera.x - self.view_w / 2.0, self.camera.x + self.view_w / 2.0);
-        let (stage_l, stage_r) = (self.stage.bound_left - self.view_w / 2.0, self.stage.bound_right + self.view_w / 2.0);
+        let [left, right, stage_l, stage_r] = self.wall_edges();
+
         let mut frozen_buf = [false; 64];
         let n = self.projectiles.len();
         let use_stack = n <= frozen_buf.len();
@@ -1648,7 +1647,7 @@ impl Match {
                 if p.dying || p.remove || p.miss_cd > 0 || self.beam_clash.is_some_and(|c| c.holds(p)) { break; }
                 let Some(oi) = self.idx(p.owner).or_else(|| self.idx(p.root)) else { break };
                 if self.fighters[d].root == p.root { continue; }
-                if !self.can_be_hit(d, &p.hitdef, p.faction, self.juggle_source(oi)) { continue; }
+                if !self.can_be_hit(d, &p.hitdef, p.faction, self.juggle_source(oi)) || self.ring_shot_misses(p, d) { continue; }
                 let c1 = Self::proj_boxes(p, 1);
                 if c1.is_empty() { break; }
                 let Some(at) = Self::overlap(&c1, &self.fighters[d].boxes(2)) else { continue };

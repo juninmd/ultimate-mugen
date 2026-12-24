@@ -1,0 +1,3435 @@
+{
+  "format": "umf/2",
+  "id": "vespera",
+  "extends": "kaito",
+  "spriteSet": "kaito",
+  "name": "Véspera",
+  "series": "Originais 3D",
+  "author": "Ultimate MUGEN",
+  "description": "Autômata do último sol, guardiã do poente no Olho da Maré. Carrega um cutelo pesado, bate mais forte que o Alvor e fecha a luta com a Brasa Final.",
+  "color": "#d2402f",
+  "element": "fire",
+  "winQuote": "O dia acabou. Para você também.",
+  "intro": "Ainda tem um pouco de sol na minha lâmina.",
+  "taunt": "Está frio aí do outro lado?",
+  "form": "Último Sol",
+  "speed": 1.05,
+  "rivals": {
+    "alvor": {
+      "intro": "Você abre, eu fecho. Hoje eu fecho mais cedo.",
+      "taunt": "Água demais, faísca de menos."
+    }
+  },
+  "awakening": {
+    "element": "fire",
+    "emblem": "eclipse",
+    "color": "#ff7a4d",
+    "accent": "#f6b27a"
+  },
+  "profile": {
+    "country": "BR",
+    "nationality": {
+      "en": "Brazilian",
+      "pt": "Brasileira",
+      "es": "Brasileña"
+    },
+    "origin": {
+      "en": "Eye of the Tide, west gate",
+      "pt": "Olho da Maré, comporta oeste",
+      "es": "Ojo de la Marea, compuerta oeste"
+    },
+    "title": {
+      "en": "Automaton of the Last Sun",
+      "pt": "Autômata do Último Sol",
+      "es": "Autómata del Último Sol"
+    },
+    "fightingStyle": {
+      "en": "Ember Cleaver",
+      "pt": "Cutelo de Brasa",
+      "es": "Cuchilla de Brasa"
+    },
+    "affiliation": {
+      "en": "Keepers of the Eye",
+      "pt": "Guardiões do Olho",
+      "es": "Guardianes del Ojo"
+    },
+    "bio": {
+      "en": "She closes the gates that Alvor opens. Each sunset leaves an ember inside her chest, and she keeps them all for the one fight that deserves it.",
+      "pt": "Ela fecha as comportas que o Alvor abre. Cada pôr do sol deixa uma brasa dentro do peito dela, e ela guarda todas para a luta que merecer.",
+      "es": "Ella cierra las compuertas que Alvor abre. Cada puesta de sol deja una brasa dentro de su pecho, y las guarda todas para la pelea que lo merezca."
+    },
+    "element": "fire",
+    "weakness": "water",
+    "alignment": "anti-hero",
+    "tags": [
+      "sword",
+      "power",
+      "fire",
+      "3d"
+    ]
+  },
+  "stats": {
+    "airDashes": 1,
+    "life": 1040,
+    "power": 3000,
+    "attack": 120,
+    "defense": 100,
+    "walk": [
+      4.0,
+      2.8
+    ],
+    "run": [
+      7.8,
+      5.0
+    ],
+    "jump": [
+      -8.6,
+      -2.6,
+      0,
+      2.8
+    ],
+    "airJumps": 1,
+    "height": 98,
+    "width": [
+      16,
+      15
+    ]
+  },
+  "abilities": {
+    "forms": [
+      {
+        "id": "vespera_last_sun",
+        "name": "Último Sol",
+        "cost": 1000,
+        "attack": 1.35,
+        "defense": 1.15,
+        "replaceMoves": false,
+        "moves": [
+          {
+            "id": "solar_flare",
+            "name": "Setting Sun",
+            "input": "~D, DF, F, a+b",
+            "kind": "special",
+            "anim": "gale",
+            "cost": 300,
+            "projectile": {
+              "at": 2,
+              "anim": "emberFormFx",
+              "hitAnim": "emberHit",
+              "speed": [
+                7,
+                0
+              ],
+              "offset": [
+                62,
+                -70
+              ],
+              "damage": 30,
+              "hits": 6,
+              "level": "heavy",
+              "removeTime": 90,
+              "element": "fire",
+              "hitSound": [
+                210,
+                3
+              ],
+              "ownSound": true,
+              "priority": 7,
+              "missTime": 3,
+              "knockback": [
+                -5,
+                -2
+              ]
+            },
+            "sounds": [
+              {
+                "at": 1,
+                "snd": [
+                  210,
+                  0
+                ]
+              },
+              {
+                "at": 2,
+                "snd": [
+                  210,
+                  2
+                ]
+              }
+            ],
+            "quake": [
+              {
+                "at": 2,
+                "time": 12,
+                "amp": 3
+              }
+            ],
+            "vfx": [
+              {
+                "at": 2,
+                "anim": "fxSlash",
+                "offset": [
+                  44,
+                  -56
+                ],
+                "follow": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "anims": {
+    "emberFx": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "orb",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 17,
+            "phase": 0.0
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "orb",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 17,
+            "phase": 0.167
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "orb",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 17,
+            "phase": 0.333
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "orb",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 17,
+            "phase": 0.5
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "orb",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 17,
+            "phase": 0.667
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "orb",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 17,
+            "phase": 0.833
+          },
+          "ticks": 3
+        }
+      ],
+      "loop": 0
+    },
+    "emberBigFx": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "crescent",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 30,
+            "phase": 0.0
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "crescent",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 30,
+            "phase": 0.167
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "crescent",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 30,
+            "phase": 0.333
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "crescent",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 30,
+            "phase": 0.5
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "crescent",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 30,
+            "phase": 0.667
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "crescent",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 30,
+            "phase": 0.833
+          },
+          "ticks": 3
+        }
+      ],
+      "loop": 0
+    },
+    "emberKingFx": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "orb",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 38,
+            "phase": 0.0
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "orb",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 38,
+            "phase": 0.167
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "orb",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 38,
+            "phase": 0.333
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "orb",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 38,
+            "phase": 0.5
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "orb",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 38,
+            "phase": 0.667
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "orb",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 38,
+            "phase": 0.833
+          },
+          "ticks": 3
+        }
+      ],
+      "loop": 0
+    },
+    "emberPillarFx": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "pillar",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 34,
+            "phase": 0.0,
+            "length": 150
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "pillar",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 34,
+            "phase": 0.167,
+            "length": 150
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "pillar",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 34,
+            "phase": 0.333,
+            "length": 150
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "pillar",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 34,
+            "phase": 0.5,
+            "length": 150
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "pillar",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 34,
+            "phase": 0.667,
+            "length": 150
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "pillar",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 34,
+            "phase": 0.833,
+            "length": 150
+          },
+          "ticks": 3
+        }
+      ],
+      "loop": 0
+    },
+    "emberFormFx": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "orb",
+            "element": "fire",
+            "color": "#ffd27a",
+            "size": 30,
+            "phase": 0.0
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "orb",
+            "element": "fire",
+            "color": "#ffd27a",
+            "size": 30,
+            "phase": 0.167
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "orb",
+            "element": "fire",
+            "color": "#ffd27a",
+            "size": 30,
+            "phase": 0.333
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "orb",
+            "element": "fire",
+            "color": "#ffd27a",
+            "size": 30,
+            "phase": 0.5
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "orb",
+            "element": "fire",
+            "color": "#ffd27a",
+            "size": 30,
+            "phase": 0.667
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "orb",
+            "element": "fire",
+            "color": "#ffd27a",
+            "size": 30,
+            "phase": 0.833
+          },
+          "ticks": 3
+        }
+      ],
+      "loop": 0
+    },
+    "emberHit": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 26,
+            "phase": 0.0,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 26,
+            "phase": 0.25,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 26,
+            "phase": 0.5,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 26,
+            "phase": 0.75,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 26,
+            "phase": 1.0,
+            "nohit": true
+          },
+          "ticks": 2
+        }
+      ]
+    },
+    "fxCharge": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 13,
+            "phase": 0.0,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 13,
+            "phase": 0.2,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 13,
+            "phase": 0.4,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 13,
+            "phase": 0.6,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 13,
+            "phase": 0.8,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 13,
+            "phase": 1.0,
+            "nohit": true
+          },
+          "ticks": 2
+        }
+      ]
+    },
+    "fxSlash": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "slash",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 38,
+            "phase": 0.0,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "slash",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 38,
+            "phase": 0.25,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "slash",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 38,
+            "phase": 0.5,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "slash",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 38,
+            "phase": 0.75,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "slash",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 38,
+            "phase": 1.0,
+            "nohit": true
+          },
+          "ticks": 2
+        }
+      ]
+    },
+    "fxStrike": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 18,
+            "phase": 0.0,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 18,
+            "phase": 0.25,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 18,
+            "phase": 0.5,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 18,
+            "phase": 0.75,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 18,
+            "phase": 1.0,
+            "nohit": true
+          },
+          "ticks": 2
+        }
+      ]
+    },
+    "fxNova": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "ring",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 52,
+            "phase": 0.0,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "ring",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 52,
+            "phase": 0.25,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "ring",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 52,
+            "phase": 0.5,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "ring",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 52,
+            "phase": 0.75,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "ring",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 52,
+            "phase": 1.0,
+            "nohit": true
+          },
+          "ticks": 2
+        }
+      ]
+    },
+    "fxBlast": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 34,
+            "phase": 0.0,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 34,
+            "phase": 0.25,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 34,
+            "phase": 0.5,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 34,
+            "phase": 0.75,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 34,
+            "phase": 1.0,
+            "nohit": true
+          },
+          "ticks": 2
+        }
+      ]
+    },
+    "fxRing": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "ring",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 26,
+            "phase": 0.0,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "ring",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 26,
+            "phase": 0.25,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "ring",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 26,
+            "phase": 0.5,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "ring",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 26,
+            "phase": 0.75,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "ring",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 26,
+            "phase": 1.0,
+            "nohit": true
+          },
+          "ticks": 2
+        }
+      ]
+    },
+    "fxGather": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 30,
+            "phase": 0.0,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 30,
+            "phase": 0.2,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 30,
+            "phase": 0.4,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 30,
+            "phase": 0.6,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 30,
+            "phase": 0.8,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "fire",
+            "color": "#ff7a4d",
+            "size": 30,
+            "phase": 1.0,
+            "nohit": true
+          },
+          "ticks": 2
+        }
+      ]
+    },
+    "jab": {
+      "frames": [
+        "jab0*4",
+        {
+          "pose": "jab1",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              14,
+              -100,
+              82,
+              -14
+            ]
+          }
+        },
+        "jab1*4",
+        "jab0*4"
+      ]
+    },
+    "chain_jab2": {
+      "frames": [
+        "jab0*4",
+        {
+          "pose": "jab1",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              14,
+              -78,
+              92,
+              -26
+            ]
+          }
+        },
+        "jab1*4",
+        "jab0*5"
+      ]
+    },
+    "chain_jab3": {
+      "frames": [
+        "str0*6",
+        {
+          "pose": "str1",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              14,
+              -100,
+              102,
+              -10
+            ]
+          }
+        },
+        "str1*6",
+        "str0*8"
+      ]
+    },
+    "strong": {
+      "frames": [
+        "str0*6",
+        {
+          "pose": "str1",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              14,
+              -82,
+              94,
+              -26
+            ]
+          }
+        },
+        "str1*6",
+        "str0*8"
+      ]
+    },
+    "chain_strong2": {
+      "frames": [
+        "str0*6",
+        {
+          "pose": "str1",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              14,
+              -100,
+              102,
+              -10
+            ]
+          }
+        },
+        "str1*8",
+        "str0*9"
+      ]
+    },
+    "lkick": {
+      "frames": [
+        "lk0*5",
+        {
+          "pose": "lk1",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              14,
+              -46,
+              94,
+              0
+            ]
+          }
+        },
+        "lk1*6",
+        "lk0*7"
+      ]
+    },
+    "chain_lkick2": {
+      "frames": [
+        "lk0*4",
+        {
+          "pose": "lk1",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              14,
+              -100,
+              82,
+              -14
+            ]
+          }
+        },
+        "lk1*4",
+        "lk0*4"
+      ]
+    },
+    "chain_lkick3": {
+      "frames": [
+        "hk0*6",
+        {
+          "pose": "hk1",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              14,
+              -100,
+              102,
+              -10
+            ]
+          }
+        },
+        "hk1*8",
+        "hk0*9"
+      ]
+    },
+    "hkick": {
+      "frames": [
+        "hk0*9",
+        {
+          "pose": "hk1",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              14,
+              -96,
+              106,
+              -4
+            ]
+          }
+        },
+        "hk1*6",
+        "hk0*8"
+      ]
+    },
+    "overhead": {
+      "frames": [
+        "str0*12",
+        {
+          "pose": "str1",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              14,
+              -110,
+              106,
+              -4
+            ]
+          }
+        },
+        "str1*8",
+        "str0*9"
+      ]
+    },
+    "launcher": {
+      "frames": [
+        "str0*6",
+        {
+          "pose": "launch0",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              14,
+              -124,
+              100,
+              -26
+            ]
+          }
+        },
+        "launch0*8",
+        "str0*11"
+      ]
+    },
+    "sweep": {
+      "frames": [
+        "sweep0*6",
+        {
+          "pose": "sweep1",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              14,
+              -34,
+              94,
+              0
+            ]
+          }
+        },
+        "sweep1*8",
+        "sweep0*9"
+      ]
+    },
+    "cjab": {
+      "frames": [
+        "cjab0*4",
+        {
+          "pose": "cjab1",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              14,
+              -60,
+              86,
+              -18
+            ]
+          }
+        },
+        "cjab1*3",
+        "cjab0*3"
+      ]
+    },
+    "chain_cjab2": {
+      "frames": [
+        "cjab0*3",
+        {
+          "pose": "cjab1",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              14,
+              -70,
+              80,
+              -10
+            ]
+          }
+        },
+        "cjab1*3",
+        "cjab0*4"
+      ]
+    },
+    "clk": {
+      "frames": [
+        "crouch*4",
+        {
+          "pose": "clk",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              14,
+              -32,
+              90,
+              0
+            ]
+          }
+        },
+        "clk*5",
+        "crouch*7"
+      ]
+    },
+    "lunge": {
+      "frames": [
+        "str0*7",
+        {
+          "pose": "lunge0",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              10,
+              -84,
+              96,
+              -24
+            ]
+          }
+        },
+        "lunge0*10",
+        "str0*12"
+      ]
+    },
+    "stringA": {
+      "frames": [
+        "str0*6",
+        {
+          "pose": "str1",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              14,
+              -82,
+              94,
+              -26
+            ]
+          }
+        },
+        "str1*5",
+        "str0*7"
+      ]
+    },
+    "stormRush": {
+      "frames": [
+        "str0*9",
+        {
+          "pose": "lunge0",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              0,
+              -88,
+              98,
+              -20
+            ]
+          }
+        },
+        "lunge0*15",
+        "str0*19"
+      ]
+    },
+    "tempest": {
+      "frames": [
+        "str0*5",
+        {
+          "pose": "str1",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              10,
+              -96,
+              102,
+              0
+            ]
+          }
+        },
+        "str0*24",
+        {
+          "pose": "str1",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              10,
+              -96,
+              102,
+              0
+            ]
+          }
+        },
+        "str1*7",
+        "str0*9"
+      ]
+    },
+    "tide": {
+      "frames": [
+        "guard*13",
+        {
+          "pose": "str1",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              10,
+              -124,
+              104,
+              -10
+            ]
+          }
+        },
+        "str1*9",
+        "guard*10"
+      ]
+    },
+    "rise": {
+      "frames": [
+        "rise0*6",
+        {
+          "pose": "rise1",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              8,
+              -130,
+              92,
+              -20
+            ]
+          }
+        },
+        "rise1*10",
+        "rise0*12"
+      ]
+    },
+    "gale": {
+      "frames": [
+        "gale0*12",
+        "gale2*4",
+        "gale2*10",
+        "gale0*11"
+      ]
+    },
+    "galeEx": {
+      "frames": [
+        "gale0*12",
+        "gale2*4",
+        "gale2*10",
+        "gale0*11"
+      ]
+    },
+    "dragonPunch": {
+      "frames": [
+        "str0*12",
+        {
+          "pose": "str1",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              14,
+              -124,
+              100,
+              -26
+            ]
+          }
+        },
+        "str1*10",
+        "str0*12"
+      ]
+    },
+    "triad": {
+      "frames": [
+        "sup0*21",
+        "bar1*4",
+        "bar1*18",
+        "sup0*23"
+      ]
+    },
+    "triadUlt": {
+      "frames": [
+        "sup0*29",
+        "bar1*4",
+        "bar1*19",
+        "sup0*22"
+      ]
+    },
+    "ajab": {
+      "frames": [
+        "jumpTop*4",
+        {
+          "pose": "ajab",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              6,
+              -90,
+              90,
+              -14
+            ]
+          }
+        },
+        "ajab*4",
+        "jumpTop*5",
+        "jumpTop*-1"
+      ]
+    },
+    "chain_ajab2": {
+      "frames": [
+        "jumpTop*3",
+        {
+          "pose": "ajab",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              6,
+              -104,
+              86,
+              -14
+            ]
+          }
+        },
+        "ajab*4",
+        "jumpTop*5",
+        "jumpTop*-1"
+      ]
+    },
+    "akick": {
+      "frames": [
+        "jumpTop*6",
+        {
+          "pose": "akick",
+          "ticks": 4,
+          "hit": {
+            "part": "handF",
+            "box": [
+              6,
+              -100,
+              100,
+              4
+            ]
+          }
+        },
+        "akick*5",
+        "jumpTop*6",
+        "jumpTop*-1"
+      ]
+    }
+  },
+  "moves": [
+    {
+      "id": "jab",
+      "name": "Spark Cut",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 32,
+          "level": "light",
+          "hitstun": 14,
+          "pausetime": [
+            6,
+            6
+          ]
+        }
+      ],
+      "cancels": [
+        "strong",
+        "lkick",
+        "cjab",
+        "clk",
+        "gale",
+        "rise",
+        "tempest",
+        "dragon",
+        "stormrush"
+      ],
+      "moves": [
+        {
+          "at": 1,
+          "vel": [
+            2.88,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "vel": [
+            1.75,
+            0
+          ]
+        },
+        {
+          "at": 3,
+          "vel": [
+            0.84,
+            0
+          ]
+        },
+        {
+          "at": 4,
+          "vel": [
+            -0.12,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jab2",
+      "name": "Second Spark",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 32,
+          "level": "light",
+          "hitstun": 15,
+          "pausetime": [
+            6,
+            6
+          ]
+        }
+      ],
+      "moves": [
+        {
+          "at": 1,
+          "vel": [
+            0.29,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "vel": [
+            0.42,
+            0
+          ]
+        },
+        {
+          "at": 3,
+          "vel": [
+            0.04,
+            0
+          ]
+        },
+        {
+          "at": 4,
+          "vel": [
+            -0.14,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jab3",
+      "name": "Anvil Fall",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 49,
+          "level": "medium",
+          "knockback": [
+            -4,
+            0
+          ]
+        }
+      ],
+      "moves": [
+        {
+          "at": 1,
+          "vel": [
+            2.37,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "vel": [
+            1.84,
+            0
+          ]
+        },
+        {
+          "at": 3,
+          "vel": [
+            0.62,
+            0
+          ]
+        },
+        {
+          "at": 4,
+          "vel": [
+            -0.04,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strong",
+      "name": "Wide Blaze",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 61,
+          "level": "medium",
+          "pausetime": [
+            10,
+            10
+          ]
+        }
+      ],
+      "moves": [
+        {
+          "at": 1,
+          "vel": [
+            0.12,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "vel": [
+            0.44,
+            0
+          ]
+        },
+        {
+          "at": 3,
+          "vel": [
+            0.02,
+            0
+          ]
+        },
+        {
+          "at": 4,
+          "vel": [
+            -0.19,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strong2",
+      "name": "Anvil Fall",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 59,
+          "level": "medium",
+          "knockback": [
+            -4,
+            0
+          ]
+        }
+      ],
+      "moves": [
+        {
+          "at": 1,
+          "vel": [
+            2.37,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "vel": [
+            1.84,
+            0
+          ]
+        },
+        {
+          "at": 3,
+          "vel": [
+            0.49,
+            0
+          ]
+        },
+        {
+          "at": 4,
+          "vel": [
+            -0.11,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lkick",
+      "name": "Ash Reaper",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 40,
+          "level": "light",
+          "guard": "low",
+          "hitstun": 15,
+          "pausetime": [
+            7,
+            7
+          ]
+        }
+      ],
+      "moves": [
+        {
+          "at": 1,
+          "vel": [
+            0.89,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "vel": [
+            2.49,
+            0
+          ]
+        },
+        {
+          "at": 3,
+          "vel": [
+            3.74,
+            0
+          ]
+        },
+        {
+          "at": 4,
+          "vel": [
+            1.96,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lkick2",
+      "name": "Second Spark",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 36,
+          "level": "light",
+          "hitstun": 15
+        }
+      ],
+      "moves": [
+        {
+          "at": 1,
+          "vel": [
+            2.88,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "vel": [
+            1.75,
+            0
+          ]
+        },
+        {
+          "at": 3,
+          "vel": [
+            0.84,
+            0
+          ]
+        },
+        {
+          "at": 4,
+          "vel": [
+            -0.12,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lkick3",
+      "name": "Anvil Fall",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 53,
+          "level": "medium",
+          "knockback": [
+            -4,
+            0
+          ]
+        }
+      ],
+      "moves": [
+        {
+          "at": 1,
+          "vel": [
+            2.37,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "vel": [
+            1.84,
+            0
+          ]
+        },
+        {
+          "at": 3,
+          "vel": [
+            0.49,
+            0
+          ]
+        },
+        {
+          "at": 4,
+          "vel": [
+            -0.11,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hkick",
+      "name": "Great Cleave",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 81,
+          "level": "heavy",
+          "knockback": [
+            -4,
+            -1
+          ],
+          "pausetime": [
+            12,
+            12
+          ]
+        }
+      ],
+      "sounds": [
+        {
+          "at": 1,
+          "snd": [
+            200,
+            1
+          ]
+        }
+      ],
+      "moves": [
+        {
+          "at": 1,
+          "vel": [
+            4.28,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "vel": [
+            3.2,
+            0
+          ]
+        },
+        {
+          "at": 3,
+          "vel": [
+            0.0,
+            0
+          ]
+        },
+        {
+          "at": 4,
+          "vel": [
+            0.0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cjab",
+      "name": "Low Spark",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 28,
+          "level": "light",
+          "hitstun": 13
+        }
+      ]
+    },
+    {
+      "id": "cjab2",
+      "name": "Low Return",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 28,
+          "level": "light",
+          "hitstun": 13
+        }
+      ]
+    },
+    {
+      "id": "clk",
+      "name": "Coal Cut",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 34,
+          "level": "light",
+          "guard": "low",
+          "hitstun": 14
+        }
+      ]
+    },
+    {
+      "id": "sweep",
+      "name": "Ash Sweep",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 64,
+          "level": "heavy",
+          "guard": "low",
+          "launch": true,
+          "knockback": [
+            -2,
+            -3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ajab",
+      "name": "Air Spark",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 34,
+          "level": "light",
+          "guard": "high"
+        }
+      ]
+    },
+    {
+      "id": "ajab2",
+      "name": "Air Return",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 34,
+          "level": "light",
+          "guard": "high"
+        }
+      ]
+    },
+    {
+      "id": "akick",
+      "name": "Falling Sun",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 66,
+          "level": "heavy",
+          "guard": "high"
+        }
+      ]
+    },
+    {
+      "id": "overhead",
+      "name": "Dusk Chop",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 61,
+          "level": "medium",
+          "guard": "high"
+        }
+      ],
+      "moves": [
+        {
+          "at": 1,
+          "vel": [
+            3.5,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "vel": [
+            3.2,
+            0
+          ]
+        },
+        {
+          "at": 3,
+          "vel": [
+            0.0,
+            0
+          ]
+        },
+        {
+          "at": 4,
+          "vel": [
+            0.0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "launcher",
+      "name": "Flare Up",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 59,
+          "level": "heavy",
+          "launch": true,
+          "knockback": [
+            -1.5,
+            -8
+          ]
+        }
+      ],
+      "moves": [
+        {
+          "at": 1,
+          "vel": [
+            0.6,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "vel": [
+            1.12,
+            0
+          ]
+        },
+        {
+          "at": 3,
+          "vel": [
+            1.12,
+            0
+          ]
+        },
+        {
+          "at": 4,
+          "vel": [
+            1.23,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lunge",
+      "name": "Burning Step",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 55,
+          "level": "medium"
+        }
+      ],
+      "moves": [
+        {
+          "at": 1,
+          "vel": [
+            9.44,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "vel": [
+            3.97,
+            0
+          ]
+        },
+        {
+          "at": 3,
+          "vel": [
+            1.18,
+            0
+          ]
+        },
+        {
+          "at": 4,
+          "vel": [
+            0.24,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "string_a",
+      "name": "Second Step",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 47,
+          "level": "medium"
+        }
+      ],
+      "cancels": [
+        "gale",
+        "rise"
+      ],
+      "moves": [
+        {
+          "at": 1,
+          "vel": [
+            0.12,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "vel": [
+            0.44,
+            0
+          ]
+        },
+        {
+          "at": 3,
+          "vel": [
+            0.04,
+            0
+          ]
+        },
+        {
+          "at": 4,
+          "vel": [
+            -0.16,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "divekick",
+      "name": "Meteor Dive"
+    },
+    {
+      "id": "falcondive",
+      "name": "Sunfall"
+    },
+    {
+      "id": "slide",
+      "name": "Cinder Slide"
+    },
+    {
+      "id": "stormtoss",
+      "name": "Furnace Throw"
+    },
+    {
+      "id": "escape_burst",
+      "name": "Backdraft"
+    },
+    {
+      "id": "storm_end",
+      "name": "Last Spark",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 55,
+          "level": "heavy",
+          "launch": true,
+          "knockback": [
+            -3,
+            -6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gale_slow",
+      "remove": true
+    },
+    {
+      "id": "gale_low",
+      "remove": true
+    },
+    {
+      "id": "gale_high",
+      "remove": true
+    },
+    {
+      "id": "kangaroo_kick",
+      "remove": true
+    },
+    {
+      "id": "halfmoon",
+      "remove": true
+    },
+    {
+      "id": "string_b",
+      "remove": true
+    },
+    {
+      "id": "string_c",
+      "remove": true
+    },
+    {
+      "id": "gale",
+      "name": "Ember Shot",
+      "projectile": {
+        "at": 2,
+        "anim": "emberFx",
+        "hitAnim": "emberHit",
+        "speed": [
+          6.6,
+          0
+        ],
+        "offset": [
+          58,
+          -62
+        ],
+        "damage": 92,
+        "hits": 1,
+        "level": "medium",
+        "removeTime": 90,
+        "element": "fire",
+        "hitSound": [
+          210,
+          3
+        ],
+        "ownSound": true
+      },
+      "sounds": [
+        {
+          "at": 1,
+          "snd": [
+            210,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "snd": [
+            210,
+            1
+          ]
+        }
+      ],
+      "flash": {
+        "at": 2,
+        "time": 4,
+        "color": [
+          255,
+          150,
+          90
+        ]
+      },
+      "afterimage": {
+        "at": 1,
+        "time": 18,
+        "length": 6,
+        "framegap": 2,
+        "trans": "add",
+        "palAdd": [
+          80,
+          30,
+          0
+        ],
+        "palMul": [
+          0.9,
+          0.6,
+          0.5
+        ]
+      },
+      "vfx": [
+        {
+          "at": 1,
+          "anim": "fxCharge",
+          "offset": [
+            -18,
+            -96
+          ],
+          "time": 12,
+          "follow": true
+        },
+        {
+          "at": 2,
+          "anim": "fxSlash",
+          "offset": [
+            44,
+            -56
+          ],
+          "follow": true
+        }
+      ],
+      "cancels": [
+        "typhoon",
+        "triad",
+        "ult_triad"
+      ],
+      "moves": [
+        {
+          "at": 1,
+          "vel": [
+            4.2,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "vel": [
+            1.27,
+            0
+          ]
+        },
+        {
+          "at": 3,
+          "vel": [
+            0.0,
+            0
+          ]
+        },
+        {
+          "at": 4,
+          "vel": [
+            0.47,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gale_barrage",
+      "name": "Three Embers",
+      "anim": "gale",
+      "projectile": {
+        "at": 2,
+        "anim": "emberFx",
+        "hitAnim": "emberHit",
+        "speed": [
+          7,
+          0
+        ],
+        "offset": [
+          58,
+          -62
+        ],
+        "damage": 34,
+        "hits": 1,
+        "level": "medium",
+        "removeTime": 90,
+        "element": "fire",
+        "hitSound": [
+          210,
+          3
+        ],
+        "ownSound": true,
+        "repeat": {
+          "count": 3,
+          "every": 5,
+          "offsetStep": [
+            0,
+            -16
+          ],
+          "speedStep": [
+            0.5,
+            0
+          ]
+        }
+      },
+      "sounds": [
+        {
+          "at": 1,
+          "snd": [
+            210,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "snd": [
+            210,
+            1
+          ]
+        }
+      ],
+      "flash": {
+        "at": 2,
+        "time": 4,
+        "color": [
+          255,
+          150,
+          90
+        ]
+      },
+      "afterimage": {
+        "at": 1,
+        "time": 18,
+        "length": 6,
+        "framegap": 2,
+        "trans": "add",
+        "palAdd": [
+          80,
+          30,
+          0
+        ],
+        "palMul": [
+          0.9,
+          0.6,
+          0.5
+        ]
+      },
+      "vfx": [
+        {
+          "at": 1,
+          "anim": "fxCharge",
+          "offset": [
+            -18,
+            -96
+          ],
+          "time": 12,
+          "follow": true
+        },
+        {
+          "at": 2,
+          "anim": "fxSlash",
+          "offset": [
+            44,
+            -56
+          ],
+          "follow": true
+        }
+      ],
+      "cancels": [
+        "typhoon",
+        "triad",
+        "ult_triad"
+      ],
+      "moves": [
+        {
+          "at": 1,
+          "vel": [
+            4.2,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "vel": [
+            1.27,
+            0
+          ]
+        },
+        {
+          "at": 3,
+          "vel": [
+            0.0,
+            0
+          ]
+        },
+        {
+          "at": 4,
+          "vel": [
+            0.47,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ex_gale",
+      "name": "Blaze Crescent",
+      "projectile": [
+        {
+          "at": 2,
+          "anim": "emberBigFx",
+          "hitAnim": "emberHit",
+          "speed": [
+            8.5,
+            0
+          ],
+          "offset": [
+            62,
+            -66
+          ],
+          "damage": 44,
+          "hits": 3,
+          "level": "heavy",
+          "removeTime": 90,
+          "element": "fire",
+          "hitSound": [
+            210,
+            3
+          ],
+          "ownSound": true,
+          "priority": 3,
+          "missTime": 4,
+          "knockback": [
+            -5,
+            -2
+          ]
+        }
+      ],
+      "sounds": [
+        {
+          "at": 1,
+          "snd": [
+            210,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "snd": [
+            210,
+            2
+          ]
+        }
+      ],
+      "flash": {
+        "at": 2,
+        "time": 4,
+        "color": [
+          255,
+          150,
+          90
+        ]
+      },
+      "afterimage": {
+        "at": 1,
+        "time": 18,
+        "length": 6,
+        "framegap": 2,
+        "trans": "add",
+        "palAdd": [
+          80,
+          30,
+          0
+        ],
+        "palMul": [
+          0.9,
+          0.6,
+          0.5
+        ]
+      },
+      "vfx": [
+        {
+          "at": 1,
+          "anim": "fxCharge",
+          "offset": [
+            -18,
+            -96
+          ],
+          "time": 12,
+          "follow": true
+        },
+        {
+          "at": 2,
+          "anim": "fxSlash",
+          "offset": [
+            44,
+            -56
+          ],
+          "follow": true
+        }
+      ],
+      "moves": [
+        {
+          "at": 1,
+          "vel": [
+            4.2,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "vel": [
+            1.27,
+            0
+          ]
+        },
+        {
+          "at": 3,
+          "vel": [
+            0.0,
+            0
+          ]
+        },
+        {
+          "at": 4,
+          "vel": [
+            0.47,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dragon",
+      "name": "Climbing Ember",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 36,
+          "level": "medium",
+          "element": "fire"
+        }
+      ],
+      "projectile": {
+        "at": 2,
+        "anim": "emberFx",
+        "hitAnim": "emberHit",
+        "speed": [
+          5.6,
+          -4.4
+        ],
+        "offset": [
+          50,
+          -84
+        ],
+        "damage": 58,
+        "hits": 1,
+        "level": "heavy",
+        "removeTime": 90,
+        "element": "fire",
+        "hitSound": [
+          210,
+          3
+        ],
+        "ownSound": true,
+        "knockback": [
+          -4,
+          -4
+        ]
+      },
+      "sounds": [
+        {
+          "at": 1,
+          "snd": [
+            210,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "snd": [
+            210,
+            1
+          ]
+        }
+      ],
+      "flash": {
+        "at": 2,
+        "time": 4,
+        "color": [
+          255,
+          150,
+          90
+        ]
+      },
+      "afterimage": {
+        "at": 1,
+        "time": 18,
+        "length": 6,
+        "framegap": 2,
+        "trans": "add",
+        "palAdd": [
+          80,
+          30,
+          0
+        ],
+        "palMul": [
+          0.9,
+          0.6,
+          0.5
+        ]
+      },
+      "vfx": [
+        {
+          "at": 1,
+          "anim": "fxCharge",
+          "offset": [
+            -18,
+            -96
+          ],
+          "time": 12,
+          "follow": true
+        },
+        {
+          "at": 2,
+          "anim": "fxSlash",
+          "offset": [
+            36,
+            -84
+          ],
+          "follow": true
+        }
+      ],
+      "moves": [
+        {
+          "at": 1,
+          "vel": [
+            0.32,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "vel": [
+            1.12,
+            0
+          ]
+        },
+        {
+          "at": 3,
+          "vel": [
+            1.12,
+            0
+          ]
+        },
+        {
+          "at": 4,
+          "vel": [
+            1.22,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rise",
+      "name": "Sunset Cut",
+      "moves": [
+        {
+          "at": 1,
+          "vel": [
+            2.5,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "vel": [
+            2.4,
+            -8.6
+          ]
+        }
+      ],
+      "hits": [
+        {
+          "at": 2,
+          "damage": 98,
+          "level": "heavy",
+          "launch": true,
+          "knockback": [
+            -2,
+            -8
+          ],
+          "element": "fire"
+        }
+      ],
+      "sounds": [
+        {
+          "at": 1,
+          "snd": [
+            210,
+            4
+          ]
+        },
+        {
+          "at": 2,
+          "snd": [
+            210,
+            7
+          ]
+        }
+      ],
+      "vfx": [
+        {
+          "at": 2,
+          "anim": "fxSlash",
+          "offset": [
+            30,
+            -84
+          ],
+          "follow": true
+        },
+        {
+          "at": 2,
+          "anim": "fxDust",
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ex_rise",
+      "name": "Great Sunset Cut"
+    },
+    {
+      "id": "tempest",
+      "name": "Twin Blaze",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 36,
+          "level": "medium",
+          "guard": "low",
+          "hitstun": 34,
+          "knockback": [
+            -1,
+            0
+          ],
+          "element": "fire"
+        },
+        {
+          "at": 4,
+          "damage": 66,
+          "level": "heavy",
+          "launch": true,
+          "knockback": [
+            -5,
+            -4
+          ],
+          "element": "fire"
+        }
+      ],
+      "sounds": [
+        {
+          "at": 1,
+          "snd": [
+            210,
+            4
+          ]
+        },
+        {
+          "at": 3,
+          "snd": [
+            210,
+            8
+          ]
+        }
+      ],
+      "vfx": [
+        {
+          "at": 2,
+          "anim": "fxSlash",
+          "offset": [
+            44,
+            -24
+          ],
+          "follow": true
+        },
+        {
+          "at": 4,
+          "anim": "fxSlash",
+          "offset": [
+            44,
+            -56
+          ],
+          "follow": true
+        }
+      ],
+      "moves": [
+        {
+          "at": 1,
+          "vel": [
+            0.89,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "vel": [
+            2.49,
+            0
+          ]
+        },
+        {
+          "at": 3,
+          "vel": [
+            2.11,
+            0
+          ]
+        },
+        {
+          "at": 4,
+          "vel": [
+            2.47,
+            0
+          ]
+        },
+        {
+          "at": 5,
+          "vel": [
+            1.49,
+            0
+          ]
+        },
+        {
+          "at": 6,
+          "vel": [
+            0.12,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stormrush",
+      "name": "Wildfire Rush",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 93,
+          "level": "heavy",
+          "knockback": [
+            -4,
+            -3
+          ],
+          "element": "fire"
+        }
+      ],
+      "sounds": [
+        {
+          "at": 1,
+          "snd": [
+            210,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "snd": [
+            210,
+            4
+          ]
+        }
+      ],
+      "afterimage": {
+        "at": 1,
+        "time": 18,
+        "length": 6,
+        "framegap": 2,
+        "trans": "add",
+        "palAdd": [
+          80,
+          30,
+          0
+        ],
+        "palMul": [
+          0.9,
+          0.6,
+          0.5
+        ]
+      },
+      "vfx": [
+        {
+          "at": 2,
+          "anim": "fxSlash",
+          "offset": [
+            44,
+            -56
+          ],
+          "follow": true
+        },
+        {
+          "at": 1,
+          "anim": "fxDust",
+          "offset": [
+            -12,
+            0
+          ]
+        }
+      ],
+      "moves": [
+        {
+          "at": 1,
+          "vel": [
+            16.64,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "vel": [
+            8.3,
+            0
+          ]
+        },
+        {
+          "at": 3,
+          "vel": [
+            2.14,
+            0
+          ]
+        },
+        {
+          "at": 4,
+          "vel": [
+            0.07,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tide",
+      "name": "Banked Fire",
+      "parry": {
+        "window": [
+          1,
+          1
+        ]
+      },
+      "hits": [
+        {
+          "at": 2,
+          "damage": 74,
+          "level": "heavy",
+          "launch": true,
+          "knockback": [
+            -3,
+            -6
+          ]
+        }
+      ],
+      "sounds": [
+        {
+          "at": 2,
+          "snd": [
+            210,
+            4
+          ]
+        }
+      ],
+      "flash": {
+        "at": 2,
+        "time": 4,
+        "color": [
+          255,
+          150,
+          90
+        ]
+      },
+      "afterimage": {
+        "at": 1,
+        "time": 18,
+        "length": 6,
+        "framegap": 2,
+        "trans": "add",
+        "palAdd": [
+          80,
+          30,
+          0
+        ],
+        "palMul": [
+          0.9,
+          0.6,
+          0.5
+        ]
+      },
+      "vfx": [
+        {
+          "at": 2,
+          "anim": "fxSlash",
+          "offset": [
+            40,
+            -80
+          ],
+          "follow": true
+        }
+      ]
+    },
+    {
+      "id": "typhoon",
+      "name": "Hundred Sparks"
+    },
+    {
+      "id": "triad",
+      "name": "Final Ember",
+      "projectile": [
+        {
+          "at": 2,
+          "anim": "emberKingFx",
+          "hitAnim": "emberHit",
+          "speed": [
+            4.0,
+            0
+          ],
+          "offset": [
+            62,
+            -64
+          ],
+          "damage": 38,
+          "hits": 7,
+          "level": "heavy",
+          "removeTime": 110,
+          "element": "fire",
+          "hitSound": [
+            210,
+            3
+          ],
+          "ownSound": true,
+          "priority": 6,
+          "missTime": 3,
+          "hitflag": "MAFP"
+        }
+      ]
+    },
+    {
+      "id": "ult_triad",
+      "name": "Night Falls",
+      "projectile": [
+        {
+          "at": 2,
+          "anim": "emberPillarFx",
+          "hitAnim": "emberHit",
+          "speed": [
+            3.4,
+            0
+          ],
+          "offset": [
+            96,
+            0
+          ],
+          "damage": 44,
+          "hits": 9,
+          "level": "heavy",
+          "removeTime": 140,
+          "element": "fire",
+          "hitSound": [
+            210,
+            3
+          ],
+          "ownSound": true,
+          "priority": 8,
+          "missTime": 3,
+          "hitflag": "MAFP"
+        },
+        {
+          "at": 3,
+          "anim": "emberFx",
+          "hitAnim": "emberHit",
+          "speed": [
+            6.5,
+            -2.2
+          ],
+          "offset": [
+            40,
+            -70
+          ],
+          "damage": 24,
+          "hits": 2,
+          "level": "medium",
+          "removeTime": 110,
+          "element": "fire",
+          "hitSound": [
+            210,
+            3
+          ],
+          "ownSound": true,
+          "priority": 5,
+          "missTime": 3,
+          "hitflag": "MAFP"
+        },
+        {
+          "at": 3,
+          "anim": "emberFx",
+          "hitAnim": "emberHit",
+          "speed": [
+            7.1,
+            -1.1
+          ],
+          "offset": [
+            40,
+            -70
+          ],
+          "damage": 24,
+          "hits": 2,
+          "level": "medium",
+          "removeTime": 110,
+          "element": "fire",
+          "hitSound": [
+            210,
+            3
+          ],
+          "ownSound": true,
+          "priority": 5,
+          "missTime": 3,
+          "hitflag": "MAFP"
+        },
+        {
+          "at": 3,
+          "anim": "emberFx",
+          "hitAnim": "emberHit",
+          "speed": [
+            7.7,
+            1.1
+          ],
+          "offset": [
+            40,
+            -70
+          ],
+          "damage": 24,
+          "hits": 2,
+          "level": "medium",
+          "removeTime": 110,
+          "element": "fire",
+          "hitSound": [
+            210,
+            3
+          ],
+          "ownSound": true,
+          "priority": 5,
+          "missTime": 3,
+          "hitflag": "MAFP"
+        }
+      ],
+      "quake": [
+        {
+          "at": 2,
+          "time": 18,
+          "amp": 4
+        }
+      ],
+      "vfx": [
+        {
+          "at": 1,
+          "anim": "fxCharge",
+          "offset": [
+            -18,
+            -96
+          ],
+          "time": 12,
+          "follow": true
+        },
+        {
+          "at": 2,
+          "anim": "fxSlash",
+          "offset": [
+            44,
+            -56
+          ],
+          "follow": true
+        }
+      ]
+    }
+  ]
+}

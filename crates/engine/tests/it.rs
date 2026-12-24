@@ -66,6 +66,7 @@ mod inverted_bounds;
 mod juggle_ledger;
 mod kaito_storm;
 mod lane_depth;
+mod ring3d;
 mod life_systems;
 mod lint;
 mod module_sctrls;

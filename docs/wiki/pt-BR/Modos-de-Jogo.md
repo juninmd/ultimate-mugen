@@ -158,7 +158,7 @@ Na versão web, abra uma luta diretamente com `?modo=arena&p1=kaito&p2=shion&lut
 
 ## Arena 3D
 
-Um ringue à parte, com movimento livre, dois lutadores 3D e duas câmeras: veja [Arena 3D](Arena-3D.md).
+Qualquer lutador do elenco, 3D ou de sprite, em um ringue redondo com movimento livre e duas câmeras: veja [Arena 3D](Arena-3D.md).
 
 ## Modo Boss
 

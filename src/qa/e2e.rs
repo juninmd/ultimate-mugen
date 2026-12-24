@@ -16,7 +16,7 @@ mod web {
             Screen::Select { .. } => "select",
             Screen::Stages { .. } => "stages",
             Screen::Vs { .. } => "vs",
-            Screen::Fight => "fight", Screen::Arena3d => "arena3d",
+            Screen::Fight => "fight",
             Screen::Results { .. } => "results",
             Screen::Story { .. } => "story",
             Screen::StoryCheckpoint { .. } => "story_checkpoint",
@@ -183,7 +183,7 @@ mod web {
             over,
             paused,
             clock,
-            app.arena3d.report(),
+            app.arena3d_report(),
             story,
             objects,
             fighters

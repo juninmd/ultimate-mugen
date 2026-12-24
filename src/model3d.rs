@@ -19,6 +19,8 @@ mod fade;
 #[cfg(feature = "model3d")]
 mod fit;
 #[cfg(feature = "model3d")]
+pub(crate) mod live;
+#[cfg(feature = "model3d")]
 mod portrait;
 #[cfg(feature = "model3d")]
 mod pose_pick;
@@ -46,6 +48,11 @@ pub(crate) fn is_3d(_: &str) -> bool {
 }
 
 #[cfg(feature = "model3d")]
+fn is_loaded(id: &str) -> bool {
+    specs::loaded(id.trim_start_matches("umf:"))
+}
+
+#[cfg(feature = "model3d")]
 pub(crate) fn draw_fit(
     id: &str,
     anim: i32,
@@ -55,7 +62,7 @@ pub(crate) fn draw_fit(
     height: f32,
     mirror: bool,
 ) -> bool {
-    is_3d(id) && fit::draw(id, anim, ticks, center_x, bottom, height, mirror)
+    is_3d(id) && (fit::draw(id, anim, ticks, center_x, bottom, height, mirror) || !is_loaded(id))
 }
 
 #[cfg(not(feature = "model3d"))]
@@ -121,3 +128,11 @@ pub(crate) fn airport_backdrop(_: i64, _: f32, _: f32, _: f32, _: f32) -> bool {
 pub(crate) fn airport_still() -> Option<std::sync::Arc<ume_engine::chardef::ImageData>> {
     airport::still()
 }
+
+#[cfg(feature = "model3d")]
+pub(crate) fn warm(m: &Match) {
+    live::warm(m);
+}
+
+#[cfg(not(feature = "model3d"))]
+pub(crate) fn warm(_: &Match) {}

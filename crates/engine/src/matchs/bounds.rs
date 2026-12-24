@@ -9,11 +9,7 @@ impl Match {
         if self.power_arena || self.is_lane_scrolling() {
             return;
         }
-        let left = self.camera.x - self.view_w / 2.0;
-        let right = self.camera.x + self.view_w / 2.0;
-        let (bl, br, vw) = (self.stage.bound_left, self.stage.bound_right, self.view_w);
-        let stage_left = bl - vw / 2.0;
-        let stage_right = br + vw / 2.0;
+        let [left, right, stage_left, stage_right] = self.wall_edges();
         let mut bounced = None;
         let mut shattered: Option<(usize, u32, usize, f32, f32, bool, f32, Option<u32>)> = None;
         let gated = self.lanes.gate;

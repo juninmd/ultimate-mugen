@@ -27,6 +27,10 @@ pub mod k {
     pub const SLOTS: [u32; 4] = [SLOT1, SLOT2, SLOT3, SLOT4];
     pub const SLOT_MASK: u32 = SLOT1 | SLOT2 | SLOT3 | SLOT4;
     pub const PILOT: u32 = 8388608;
+    pub const MOTION: u32 = 1 << 24;
+    pub const JUMP: u32 = 1 << 25;
+    pub const DODGE: u32 = 1 << 26;
+    pub const RING_MASK: u32 = MOTION | JUMP | DODGE;
 }
 
 pub fn button_bit(s: &str) -> Option<u32> {

@@ -5,7 +5,7 @@ use crate::hud::Hud;
 use crate::render::{Gfx, MatchRenderer};
 #[path = "session/awakening.rs"] mod awakening;
 #[path = "session/tension.rs"] mod tension;
-mod shortcut; mod replay_cursor; mod intro_skip; pub mod debug_ctrl; pub mod dummy; pub mod dummy_tape; pub mod dummy_learn;
+mod shortcut; mod ring_input; mod replay_cursor; mod intro_skip; pub mod debug_ctrl; pub mod dummy; pub mod dummy_tape; pub mod dummy_learn;
 use crate::stages::Stage;
 use crate::ui::Ui;
 use crate::vfx::Vfx;
@@ -253,7 +253,7 @@ impl Session {
                 Pilot::Dummy(plan) => plan.bits(&self.m, fi, &self.learner),
                 Pilot::Replay(..) => replay_bits.unwrap_or(0),
                 Pilot::Human(s) => {
-                    let raw = c.player_bits(*s, self.duo);
+                    let raw = ring_input::read(&self.m, &mut self.r.ring, c, (*s, fi), self.duo);
                     let f = &self.m.fighters[fi];
                     let raw = c.map_simple(*s, raw, f.facing);
                     let mut b = shortcut::take_slots(c, (*s).min(1), raw, &f.def.display_name, &f.def.commands, f.facing);

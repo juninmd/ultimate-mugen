@@ -7,8 +7,6 @@ import { BLADE } from './model/weapon.mjs';
 import { GlbWriter } from './glb.mjs';
 import { Surface, blended, rigid } from './surface.mjs';
 
-const CLIPS = ['Sword_Idle', 'Sword_Regular_A', 'Sword_Regular_A_Rec', 'Sword_Regular_B', 'Sword_Regular_B_Rec', 'Sword_Regular_C', 'Sword_Attack', 'Sword_Dash_RM', 'Sword_Block', 'NinjaJump_Start', 'NinjaJump_Idle_Loop', 'NinjaJump_Land', 'Slide_Loop', 'Jog_Fwd_Loop', 'Sprint_Loop', 'Hit_Knockback', 'Hit_Head', 'Hit_Chest', 'LayToIdle', 'Idle_Shield_Break', 'Idle_FoldArms_Loop', 'Death01'];
-
 globalThis.self = globalThis;
 const [, , source, target] = process.argv;
 const load = async (file) => {
@@ -16,7 +14,7 @@ const load = async (file) => {
   return new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length), '');
 };
 
-function bake(look, source, clips, withClips, out) {
+function bake(look, source, clips, out) {
   const rest = new Map();
   source.traverse((node) => rest.set(node, { p: node.position.clone(), q: node.quaternion.clone(), s: node.scale.clone() }));
   const scene = new THREE.Scene();
@@ -62,24 +60,6 @@ function bake(look, source, clips, withClips, out) {
   nodes.forEach((node) => node.children.length || delete node.children);
   const body = nodes.length;
   nodes.push({ name: 'Body', mesh: 0, skin: 0 });
-  const animations = !withClips ? undefined : clips.filter((clip) => CLIPS.includes(clip.name)).map((clip) => {
-    const samplers = [];
-    const channels = [];
-    for (const track of clip.tracks) {
-      const dot = track.name.lastIndexOf('.');
-      const path = { position: 'translation', quaternion: 'rotation' }[track.name.slice(dot + 1)];
-      const spin = path === 'rotation';
-      let { times, values } = track;
-      const lanes = spin ? 4 : 3;
-      if (values.every((v, i) => Math.abs(v - values[i % lanes]) < 1e-5)) [times, values] = [times.slice(0, 1), values.slice(0, lanes)];
-      samplers.push({
-        input: glb.add(times, 'f32', 'SCALAR', { bounds: true }),
-        output: spin ? glb.add(Array.from(values, (v) => Math.round(v * 32767)), 'i16', 'VEC4', { normalized: true }) : glb.add(values, 'f32', 'VEC3'),
-      });
-      channels.push({ sampler: samplers.length - 1, target: { node: index.get(track.name.slice(0, dot)), path } });
-    }
-    return { name: clip.name, samplers, channels };
-  });
   const hand = order.get('hand_r');
   const weapon = boneInverses[hand].clone().invert().multiply(rig.weapon.matrix.compose(rig.weapon.position, rig.weapon.quaternion, rig.weapon.scale));
   const onBlade = (y) => new THREE.Vector3(0, y, 0).applyMatrix4(weapon).toArray();
@@ -98,11 +78,10 @@ function bake(look, source, clips, withClips, out) {
     scene: 0, scenes: [{ nodes: [0, body] }], nodes, extras,
     meshes: [{ primitives: [primitive] }],
     skins: [{ joints: names.map((name) => index.get(name)), inverseBindMatrices: glb.add(boneInverses.flatMap((m) => m.elements), 'f32', 'MAT4') }],
-    ...(animations && { animations }),
   });
   console.log(look.id, 'vertices', surface.positions.length / 3, 'triangles', surface.indices.length / 3, 'bytes', fs.statSync(out).size, JSON.stringify(extras));
 }
 
 const [a, b] = [await load('fighter-a.glb'), await load('fighter-b.glb')];
-bake(LOOKS.alvor, a.scene, a.animations, true, `${target}/alvor.glb`);
-bake(LOOKS.vespera, b.scene, a.animations, false, `${target}/vespera.glb`);
+bake(LOOKS.alvor, a.scene, a.animations, `${target}/alvor.glb`);
+bake(LOOKS.vespera, b.scene, a.animations, `${target}/vespera.glb`);

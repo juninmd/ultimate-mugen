@@ -4,6 +4,7 @@ pub struct Layouts {
     pub sun_view: wgpu::BindGroupLayout,
     pub view: wgpu::BindGroupLayout,
     pub body: wgpu::BindGroupLayout,
+    pub paint: wgpu::BindGroupLayout,
 }
 
 fn uniform<T>(binding: u32) -> wgpu::BindGroupLayoutEntry {
@@ -27,7 +28,17 @@ impl Layouts {
             },
             wgpu::BindGroupLayoutEntry { binding: 2, visibility: wgpu::ShaderStages::FRAGMENT, ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Comparison), count: None },
         ];
+        let paint = [
+            wgpu::BindGroupLayoutEntry {
+                binding: 0,
+                visibility: wgpu::ShaderStages::FRAGMENT,
+                ty: wgpu::BindingType::Texture { sample_type: wgpu::TextureSampleType::Float { filterable: true }, view_dimension: wgpu::TextureViewDimension::D2, multisampled: false },
+                count: None,
+            },
+            wgpu::BindGroupLayoutEntry { binding: 1, visibility: wgpu::ShaderStages::FRAGMENT, ty: wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering), count: None },
+        ];
         Layouts {
+            paint: layout("ume-3d-paint", &paint),
             sun_view: layout("ume-3d-sun-view", &[uniform::<View>(0)]),
             view: layout("ume-3d-view", &[uniform::<View>(0), shadow[0], shadow[1]]),
             body: layout("ume-3d-body", &[uniform::<Body>(0)]),
@@ -35,7 +46,7 @@ impl Layouts {
     }
 }
 
-const MESH_ATTRIBUTES: [wgpu::VertexAttribute; 5] = wgpu::vertex_attr_array![0 => Float32x3, 1 => Snorm8x4, 2 => Unorm8x4, 3 => Uint8x4, 4 => Unorm8x4];
+const MESH_ATTRIBUTES: [wgpu::VertexAttribute; 6] = wgpu::vertex_attr_array![0 => Float32x3, 1 => Snorm8x4, 2 => Unorm8x4, 3 => Uint8x4, 4 => Unorm8x4, 5 => Unorm16x2];
 const FX_ATTRIBUTES: [wgpu::VertexAttribute; 2] = wgpu::vertex_attr_array![0 => Float32x3, 1 => Unorm8x4];
 
 pub fn mesh_buffer() -> wgpu::VertexBufferLayout<'static> {

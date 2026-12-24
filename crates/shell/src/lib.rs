@@ -283,10 +283,10 @@ impl<G: Game> Shell<G> {
         #[cfg(feature = "egui")]
         live.ui.run(&live.window, &live.gpu.device, &live.gpu.queue, [live.config.width, live.config.height], |c| self.game.ui(c));
         let gpu = &mut live.gpu;
-        let mut enc = gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
+        let mut enc = gpu.device.create_command_encoder(&Default::default()); gpu.renderer.prepare(&gpu.device, &gpu.queue, size, &live.canvas.batch); if let Some(b) = &backdrop { gpu.renderer.prepare_world(&gpu.device, b.borrow().samples()); }
         let clear = backdrop.is_none().then_some(wgpu::Color { r: c[0], g: c[1], b: c[2], a: c[3] });
         let behind = |enc: &mut wgpu::CommandEncoder, gpu: &Gpu, view: &wgpu::TextureView, size: [u32; 2]| {
-            if let Some(b) = &backdrop { b.borrow_mut().draw(&gpu.device, &gpu.queue, enc, BackdropTarget { view, format: live.config.format, size }); }
+            if let Some(b) = &backdrop { b.borrow_mut().draw(&gpu.device, &gpu.queue, enc, BackdropTarget { view, format: live.config.format, size }, &|pass| gpu.renderer.draw_world(pass, &live.canvas.batch, size)); }
         };
         let offscreen = shot.as_ref().filter(|_| !frame.texture.usage().contains(wgpu::TextureUsages::COPY_SRC)).map(|_| screenshot::target(&gpu.device, &frame.texture));
         let offscreen_view = offscreen.as_ref().map(|t| t.create_view(&wgpu::TextureViewDescriptor::default()));
@@ -299,14 +299,14 @@ impl<G: Game> Shell<G> {
                     let batch = &live.canvas.batch;
                     behind(&mut enc, gpu, &scene, scene_px);
                     gpu.renderer.set_scissor_scale([surface[0] / size[0] * k, surface[1] / size[1] * k]);
-                    gpu.renderer.draw_calls(&gpu.device, &gpu.queue, &mut enc, Target { view: &scene, size, clear }, batch, 0..batch.split());
+                    gpu.renderer.draw_calls(&mut enc, Target { view: &scene, size, clear }, batch, 0..batch.split());
                     gpu.renderer.set_scissor_scale([surface[0] / size[0], surface[1] / size[1]]);
                     live.post.apply(&gpu.queue, &mut enc, v, &p.with_glass_scaled([scene_px[0] as f32 / size[0], scene_px[1] as f32 / size[1]]));
-                    gpu.renderer.draw_calls(&gpu.device, &gpu.queue, &mut enc, Target { view: v, size, clear: None }, batch, batch.split()..batch.calls.len());
+                    gpu.renderer.draw_calls(&mut enc, Target { view: v, size, clear: None }, batch, batch.split()..batch.calls.len());
                 }
                 None => {
                     behind(&mut enc, gpu, v, [live.config.width, live.config.height]);
-                    gpu.renderer.draw(&gpu.device, &gpu.queue, &mut enc, Target { view: v, size, clear }, &live.canvas.batch);
+                    gpu.renderer.draw_calls(&mut enc, Target { view: v, size, clear }, &live.canvas.batch, 0..live.canvas.batch.calls.len());
                 }
             }
         }

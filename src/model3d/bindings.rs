@@ -1,5 +1,6 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
+use ume_arena3d_view::Cast;
 use ume_model3d::model::Posed;
 use ume_model3d::{Camera, Model, Springs, StateMap, Triangle};
 
@@ -12,6 +13,8 @@ pub(super) struct Binding {
     pub triangles: Vec<Triangle>,
     pub anim_names: HashMap<i32, String>,
     pub height: f32,
+    pub cast: Option<Cast>,
+    pub look: serde_json::Value,
 }
 
 fn anim_names(character: &str) -> HashMap<i32, String> {
@@ -31,6 +34,8 @@ fn load(character: &str, awakened: bool) -> Option<Binding> {
     let description: serde_json::Value = serde_json::from_slice(&spec.states).ok()?;
     let springs = Springs::from_json(&model, &description["springs"]);
     Some(Binding {
+        cast: Cast::new(&model).map_err(|e| eprintln!("{character}: {e}")).ok(),
+        look: description["look"].clone(),
         springs,
         model,
         states: StateMap::from_json(std::str::from_utf8(&spec.states).ok()?).ok()?,
@@ -57,7 +62,7 @@ pub(super) fn with<R>(
         let (seen, binding) = cache
             .entry((character.to_string(), awakened))
             .or_insert_with(|| (revision, load(character, awakened)));
-        if *seen != revision {
+        if *seen != revision && revision != 0 {
             (*seen, *binding) = (revision, load(character, awakened));
         }
         binding.as_mut().map(run)

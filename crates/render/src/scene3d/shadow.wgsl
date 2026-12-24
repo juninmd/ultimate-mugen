@@ -1,7 +1,7 @@
 struct Body {
     rim: vec4<f32>,
     outline: vec4<f32>,
-    joints: array<mat4x4<f32>, 72>,
+    joints: array<mat4x4<f32>, 128>,
 };
 
 struct View {

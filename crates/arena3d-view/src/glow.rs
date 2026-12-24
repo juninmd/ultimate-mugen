@@ -1,4 +1,3 @@
-use crate::paint::{shine, Tone};
 use glam::Vec3;
 use ume_render::scene3d::FxVertex;
 
@@ -22,19 +21,6 @@ impl Glow<'_> {
         for n in [0, 1, 2, 1, 3, 2] {
             self.corner(corners[n].0, corners[n].1);
         }
-    }
-
-    pub fn streak(&mut self, center: Vec3, along: Vec3, thick: f32, tone: Tone) {
-        let across = along.cross(self.eye - center).normalize_or(Vec3::Y) * thick * 0.5;
-        let color = shine(tone, 1.0);
-        let half = along * 0.5;
-        self.quad([(center - half - across, color), (center - half + across, color), (center + half - across, color), (center + half + across, color)]);
-    }
-
-    pub fn facing(&self, center: Vec3) -> (Vec3, Vec3) {
-        let ahead = (self.eye - center).normalize_or(Vec3::Z);
-        let right = Vec3::Y.cross(ahead).normalize_or(Vec3::X);
-        (right, ahead.cross(right))
     }
 }
 

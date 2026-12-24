@@ -40,6 +40,9 @@ impl Match {
     }
 
     pub(crate) fn mugen_screen_edge(&self, right: bool) -> f32 {
+        if self.ring3d.is_some() {
+            return if right { self.stage.bound_right } else { self.stage.bound_left };
+        }
         let half = self.view_w / 2.0;
         let edge = if right { self.camera.x + half } else { self.camera.x - half };
         match (self.power_arena, right) {

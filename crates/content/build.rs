@@ -48,18 +48,13 @@ fn art(builtin: bool) -> String {
 }
 
 fn arena3d(builtin: bool) -> String {
-    let dir = root().join("assets/arena3d");
-    println!("cargo:rerun-if-changed={}", dir.display());
-    let mut out = String::from("pub mod arena3d {\n");
-    for (id, name) in [("ARENA", "arena.glb"), ("ALVOR", "alvor.glb"), ("VESPERA", "vespera.glb"), ("ALVOR_FACE", "alvor.png"), ("VESPERA_FACE", "vespera.png")] {
-        let path = dir.join(name);
-        out += &if builtin && path.is_file() {
-            format!("    pub const {id}: &[u8] = include_bytes!({:?});\n", path.display().to_string())
-        } else {
-            format!("    pub const {id}: &[u8] = &[];\n")
-        };
-    }
-    out + "}\n"
+    let path = root().join("assets/arena3d/arena.glb");
+    println!("cargo:rerun-if-changed={}", path.display());
+    let file = if builtin && path.is_file() { format!("include_bytes!({:?})", path.display().to_string()) } else { "&[]".into() };
+    format!("pub mod arena3d {{
+    pub const ARENA: &[u8] = {file};
+}}
+")
 }
 
 fn no_stages() -> String {
@@ -77,66 +72,58 @@ fn no_fighters() -> String {
     String::from("pub const BUILTIN: &[(&str, &str)] = &[];\npub const MODELS: &[(&str, &[(&str, &[u8])])] = &[];\n")
 }
 
-fn fighters() -> String {
-    let dir = root().join("assets/chars");
+const HOUSE_FIGHTERS: &str = "assets/fighters3d";
+
+fn ids_in(dir: &Path) -> Vec<String> {
     println!("cargo:rerun-if-changed={}", dir.display());
-    let mut ids: Vec<String> = fs::read_to_string(dir.join("index.json"))
-        .ok()
-        .map(|s| {
-            let s = s
-                .trim()
-                .trim_start_matches('[')
-                .trim_end_matches(']')
-                .to_string();
-            s.split(',')
-                .map(|x| x.trim().trim_matches('"').to_string())
-                .filter(|x| !x.is_empty())
-                .collect()
-        })
-        .unwrap_or_default();
-    let mut rest: Vec<String> = fs::read_dir(&dir)
-        .into_iter()
-        .flatten()
-        .filter_map(|e| e.ok())
-        .map(|e| e.file_name().to_string_lossy().to_string())
-        .filter(|n| n.ends_with(".json") && n != "index.json")
-        .map(|n| n.trim_end_matches(".json").to_string())
-        .filter(|id| !ids.contains(id))
-        .collect();
+    let listed = fs::read_to_string(dir.join("index.json")).unwrap_or_default();
+    let listed = listed.trim().trim_start_matches('[').trim_end_matches(']');
+    let mut ids: Vec<String> = listed.split(',').map(|x| x.trim().trim_matches('"').to_string()).filter(|x| !x.is_empty()).collect();
+    let files = fs::read_dir(dir).into_iter().flatten().filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().to_string());
+    let named = files.filter(|n| n.ends_with(".json") && n != "index.json").map(|n| n.trim_end_matches(".json").to_string());
+    let mut rest: Vec<String> = named.filter(|id| !ids.contains(id)).collect();
     rest.sort();
     ids.retain(|id| dir.join(format!("{id}.json")).exists());
     ids.extend(rest);
-    if env::var_os("CARGO_FEATURE_MODEL3D").is_none() {
-        ids.retain(|id| !is_model(&dir, id));
-    }
-    if ids.is_empty() {
+    ids
+}
+
+fn fighters() -> String {
+    let dir = root().join("assets/chars");
+    let mut roster: Vec<(String, PathBuf)> = ids_in(&dir).into_iter().map(|id| (id, dir.clone())).collect();
+    if roster.is_empty() {
         println!("cargo:warning=no UME fighters in assets/chars: building a M.U.G.E.N only engine (run node scripts/fetch-fighters.mjs to add them)");
         return no_fighters();
     }
+    let house = root().join(HOUSE_FIGHTERS);
+    roster.extend(ids_in(&house).into_iter().map(|id| (id, house.clone())));
+    if env::var_os("CARGO_FEATURE_MODEL3D").is_none() {
+        roster.retain(|(id, dir)| !is_model(dir, id));
+    }
     let mut out = String::from("pub const BUILTIN: &[(&str, &str)] = &[\n");
-    for id in &ids {
+    for (id, dir) in &roster {
         let p = dir.join(format!("{id}.json"));
         println!("cargo:rerun-if-changed={}", p.display());
-        out += &format!(
-            "    ({id:?}, include_str!({:?})),\n",
-            p.display().to_string()
-        );
+        out += &format!("    ({id:?}, include_str!({:?})),\n", p.display().to_string());
     }
     out += "];\n";
-    out + &models(&ids, &dir)
+    out + &models(&roster)
 }
 
-const MODEL_FILES: [&str; 4] = ["model.json", "model.glb", "model_awakened.glb", "model_portrait.png"];
+const MODEL_FILES: [&str; 4] = ["model.json", "model_portrait.png", "model.glb", "model_awakened.glb"];
+const SMALL_FILES: usize = 2;
 
 fn is_model(dir: &Path, id: &str) -> bool {
     dir.join("sprites").join(id).join(MODEL_FILES[0]).is_file()
 }
 
-fn models(ids: &[String], dir: &Path) -> String {
+fn models(roster: &[(String, PathBuf)]) -> String {
+    let web = env::var("CARGO_CFG_TARGET_ARCH").is_ok_and(|arch| arch == "wasm32");
+    let embedded = if web { &MODEL_FILES[..SMALL_FILES] } else { &MODEL_FILES[..] };
     let mut out = String::from("pub const MODELS: &[(&str, &[(&str, &[u8])])] = &[\n");
-    for id in ids.iter().filter(|id| is_model(dir, id)) {
+    for (id, dir) in roster.iter().filter(|(id, dir)| is_model(dir, id)) {
         out += &format!("    ({id:?}, &[\n");
-        for name in MODEL_FILES {
+        for name in embedded {
             let file = dir.join("sprites").join(id).join(name);
             if file.is_file() {
                 println!("cargo:rerun-if-changed={}", file.display());

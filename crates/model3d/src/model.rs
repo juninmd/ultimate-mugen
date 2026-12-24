@@ -16,6 +16,7 @@ pub struct Model {
     pub(crate) primitives: Vec<Primitive>,
     pub clips: Vec<Clip>,
     pub images: Vec<Option<Image>>,
+    pub extras: serde_json::Value,
 }
 
 #[derive(Clone)]
@@ -48,6 +49,7 @@ impl Model {
             primitives,
             clips: read_clips(&src)?,
             images: read_images(&src),
+            extras: parsed.json["extras"].clone(),
         })
     }
 

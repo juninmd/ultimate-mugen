@@ -79,6 +79,17 @@ pub fn pack_name(entry: &crate::registry::CharEntry) -> String {
     }
 }
 
+fn own_model(id: &str) -> Result<bool, String> {
+    if !crate::model3d::is_3d(id) || ume_native::has_full_sprite_pack(id) {
+        return Ok(true);
+    }
+    match REQUESTS.with(|requests| requests.borrow().get(id).cloned()) {
+        None => Ok(true),
+        Some(Request::Failed(error)) => Err(error),
+        Some(_) => Ok(false),
+    }
+}
+
 fn fetch_own_files(id: &str, sprite_dir: &str) {
     let built_in = || crate::registry::BUILTIN.iter().any(|(name, _)| *name == id);
     let asked = || REQUESTS.with(|requests| requests.borrow().contains_key(id));
@@ -99,12 +110,13 @@ pub fn ready(entry: &crate::registry::CharEntry) -> Result<bool, String> {
     let character = pack_name(entry);
     let character = character.as_str();
     fetch_own_files(entry.id.trim_start_matches("umf:"), character);
+    let modelled = own_model(entry.id.trim_start_matches("umf:"))?;
     if ume_native::has_full_sprite_pack(character) {
-        return Ok(true);
+        return Ok(modelled);
     }
     let request = REQUESTS.with(|requests| requests.borrow().get(character).cloned());
     match request {
-        None => Ok(true),
+        None => Ok(modelled),
         Some(Request::Failed(error)) => Err(error),
         Some(Request::Loading) => Ok(false),
         Some(Request::Queued) => {

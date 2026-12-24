@@ -74,20 +74,25 @@ def build(kit, timing, motion):
         if walk:
             move['moves'] = steps[walk]
     chains = [[f'Mantle{side}{i}' for i in range(1, 5)] for side in ('BackL', 'BackC', 'BackR', 'FrontL', 'FrontR')]
+    height = kit.pop('height', timing['height'])
     model = {
-        'height': timing['height'], 'awakenedHeight': timing['awakenedHeight'],
+        'height': height, 'awakenedHeight': kit.pop('awakenedHeight', timing['awakenedHeight']),
         'fallback': {'clip': 'Idle', 'loop': True}, 'anims': clips,
         'springs': {**timing['springs'], 'chains': chains},
     }
+    if 'look' in kit:
+        model['look'] = kit.pop('look')
+        model.pop('springs')
     return kit, model
 
 
 def main():
     source, motion, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+    model_dir = Path(sys.argv[4]) if len(sys.argv) > 4 else out
     here = Path(__file__).parent
     kit, model = build(json.loads(source.read_text()), json.loads((here / 'timing.json').read_text()), json.loads(motion.read_text()))
     (out / f"{kit['id']}.json").write_text(json.dumps(kit, ensure_ascii=False, indent=2) + '\n')
-    (out / 'model.json').write_text(json.dumps(model) + '\n')
+    (model_dir / 'model.json').write_text(json.dumps(model) + '\n')
 
 
 if __name__ == '__main__':

@@ -2,51 +2,61 @@
 
 [English](../Arena-3D.md) · **Português (BR)**
 
-`Arena 3D` no menu principal é um modo à parte: dois lutadores 3D em um ringue redondo, com movimento livre em profundidade e câmera 3D. Ele tem regras próprias e não usa o plano 2D das lutas, então nada aqui muda os outros modos.
+`Arena 3D` no menu principal é uma luta normal em um ringue redondo visto por uma câmera 3D. Todo o elenco pode entrar: lutadores 3D, os originais e qualquer M.U.G.E.N importado, dos dois lados. A luta roda no mesmo motor dos outros modos, então comandos, cancelamentos, projéteis, helpers, supers e transformações são os do próprio lutador.
 
-- **Ringue:** *Olho da Maré*, um disco sobre o mar com seis pilares. Um pilar cai com duas ondas, um especial ou um lutador jogado contra ele, que leva dano extra.
-- **Lutadores:** **Alvor**, autômato da primeira maré (especial *Maré Rompente*), e **Véspera**, autômata do último sol (especial *Brasa Final*). Eles só existem neste modo e não entram no elenco 2D.
-- **Luta:** vence quem ganhar dois rounds de 90 segundos. O rival pode ser Treino (tempo e vida não acabam), Fácil, Normal ou Difícil.
+- **Ringue:** *Olho da Maré*, um disco sobre o mar com seis pilares. Os pilares são só cenário: um deles afunda quando um lutador chega perto.
+- **Lutadores 3D:** o modo abre com **Alvor** (água) e **Véspera** (fogo). O Ichigo e qualquer outro lutador com [modelo 3D](Modelo3D.md) também se movem como modelo. Eles estão no elenco normal e lutam nos modos 2D também.
+- **Lutadores de sprite:** aparecem como cartões em pé no chão, sempre virados para a câmera, com projéteis e efeitos na profundidade certa. Um M.U.G.E.N pequeno cresce para ficar ao lado de um lutador 3D, até 2,2 vezes: sprite, caixas de colisão, velocidade e efeitos crescem juntos, então os golpes mantêm a proporção.
+- **Rodear:** os dois sempre se encaram. Andar de lado gira a linha entre eles, um projétil segue a linha em que foi lançado e a esquiva lateral sai dela.
 
 ## Controles
 
-As direções seguem a câmera: para cima anda até o rival, esquerda e direita giram em volta dele.
+As direções seguem a câmera.
 
 | Ação | Teclado (padrão) | Controle | Toque |
 |---|---|---|---|
-| Golpe, até três seguidos | `Q` | X | GOLPE |
-| Pesado, quebra a guarda | `W` | Y | FORTE |
-| Onda (gasta energia) | `S` | B | ONDA |
-| Pulo | `A` | A | PULO |
-| Esquiva, segure para correr | `E` | RB | ESQ. |
-| Defesa, em cima da hora é perfeita | `D` | LB | DEF. |
-| Especial (energia cheia) | `V` | RT | ESP. |
-| Trocar câmera | `T` | Select | CÂM. |
+| Chegar perto, recuar e rodear | Setas | Direcional | Direcional |
+| Pulo | `Z` | R2 | PULO |
+| Esquiva lateral | `X` | R1 | ESQ. |
+| Defesa | `C` | L1 | DEF. |
+| Trocar câmera | `F` | L2 | CÂM. |
 
-As teclas são as do jogador 1 em *Controles*, então uma troca lá também vale aqui. `Esc`, `P`, `Enter` ou Start pausam.
+Golpes, especiais, despertar e os atalhos de `1` a `4` são os mesmos dos outros modos. As teclas mudam em *Controles*: pulo e esquiva são as duas ações *Andar (Story)* e a câmera é a *Troca (Tag)*.
 
-**Duas câmeras.** *Atrás do lutador* e *Lateral*. A inicial é escolhida antes da luta e o botão de câmera troca a qualquer momento.
+**Duas câmeras**, trocadas a qualquer momento da luta:
+
+- *Atrás do lutador*: para cima anda até o rival, esquerda e direita rodeiam.
+- *Lateral*: esquerda e direita andam na linha, cima e baixo rodeiam. Baixo e cima continuam valendo para comandos como `↓ ↘ →`.
 
 ## Código
 
 | Caminho | Responsabilidade |
 |---|---|
-| `crates/arena3d` | Regras, golpes, CPU e andamento da luta (`World`, `Bout`). Rust puro, com semente, sem GPU |
-| `crates/arena3d-view` | Animação, tecido da capa, rastro da lâmina, faíscas, câmeras e reações. Transforma um `Bout` em `Scene` |
-| `crates/render/src/scene3d` | O passe na GPU: profundidade, um mapa de sombra, cel shading, água e brilho. Roda antes do lote 2D (`ume_shell::quad::set_backdrop`) |
-| `src/app/arena3d/` | Tela de escolha, placar, pausa, resultado e sons |
-| `assets/arena3d/` | Três GLB e dois retratos, 1,6 MB. Embutidos no desktop, baixados ao abrir o modo na web |
-| `tools/arena3d/` | Gera os GLB |
+| `crates/engine/src/ring3d.rs` | O ringue dentro do `Match` (`Match::enable_ring3d`): o eixo da luta gira no disco, passos laterais, esquiva, borda, movimentação da CPU, tamanhos |
+| `src/session/ring_input.rs` | Transforma o que o jogador vê em comando do motor |
+| `src/render/ring.rs`, `src/render/projector.rs` | Ordena e desenha sprites, projéteis e efeitos em cartões |
+| `src/ring3d/` | Escolha da câmera, lutadores com modelo e a ponte com o crate de visão |
+| `crates/arena3d-view` | Câmeras, poses do modelo para a GPU, tecido da capa, rastro da lâmina, pilares |
+| `crates/render/src/scene3d`, `crates/render/src/card.rs` | O passe de GPU (profundidade, um mapa de sombra, sombreado de desenho, água) e os cartões projetados |
+| `src/app/arena3d.rs` | Entrada do menu, preparo da luta e dica |
+| `assets/fighters3d/` | Alvor e Véspera: arquivos UMF e modelos |
+| `assets/arena3d/arena.glb` | O ringue. Embutido no desktop, baixado quando o modo abre na web |
 
-- O modo fica atrás da feature `model3d`, ligada por padrão. Sem ela, a entrada do menu avisa que a versão veio sem a arena.
-- Na web, abra direto com `?tela=arena3d`.
-- Gráficos leves (*Lite*) também desligam sombras e suavização aqui, e *Reduzir movimento* tira os tremores e o close do especial.
-- Regra de arte: os lutadores do elenco 2D continuam só em PNG. Estes dois são modelos 3D porque o modo foi pedido em 3D.
+- O modo fica atrás da feature `model3d`, ligada por padrão. Sem ela, o menu avisa que a versão vem sem a arena.
+- Links na web: `?tela=arena3d` abre a escolha de lutadores, `?p1=alvor&p2=kaito&modo=arena3d` começa uma luta.
+- Gráficos baixos (*Lite*) desliga sombras e suavização aqui também, e *Reduzir movimento* tira os tremores e os closes da câmera.
 
-## Adicionar um lutador
+## Refazer os modelos
 
-1. Exporte um GLB com o esqueleto da Universal Animation Library, da Quaternius. Os clipes são compartilhados: só `alvor.glb` os carrega.
-2. Crie um `Hero` em `crates/arena3d-view/src/looks.rs` (cores, brilho, nome) e aponte o arquivo em `Kit::read`, `crates/content/build.rs` e `src/app/arena3d/assets.rs`.
-3. Dê um nome de especial e um título em `src/app/arena3d/calls.rs`.
+Descompacte os dois pacotes da Universal Animation Library como `a1.glb`, `a2.glb` e o segundo corpo como `f.glb`. Depois:
 
-O passo a passo para gerar os arquivos de novo e os testes estão na [página em inglês](../Arena-3D.md#add-a-fighter).
+1. `python3 tools/arena3d/clips/build_glb.py <pacotes> <trabalho>`, `npm i three` e `node tools/arena3d/fighters.mjs <trabalho> <corpos>` gravam os dois corpos.
+2. `python3 tools/retarget/library_rig.py <pacotes> <base.glb> --bare` grava a biblioteca de clipes.
+3. `tools/arena3d/roster.sh <corpos> <base.glb>` grava `assets/fighters3d` a partir de `tools/arena3d/kits/*.json`.
+4. `node tools/arena3d/arena.mjs assets/arena3d` grava o ringue.
+
+## Testes
+
+- `cargo test -p ume-engine --test it ring3d` para as regras e `cargo test -p ume-arena3d-view` para a visão.
+- `UME_SHOTS_ONLY=arena3d ultimate-mugen --shots <pasta> --mute` captura o menu, a escolha e uma luta de CPUs, e mostra o custo por quadro. `UME_ARENA3D_P1`, `UME_ARENA3D_P2` (final do id, como `ichigo3d` ou `kfm.def`), `UME_ARENA3D_CAMERA=side`, `UME_ARENA3D_FRAMES` e `UME_ARENA3D_EVERY` escolhem o que gravar.
+- `node scripts/web/arena3d-smoke.js web/dist` luta no Chromium com as duas câmeras.

@@ -195,7 +195,7 @@ pub struct App {
     /// fighters per team in the team modes (2..=5)
     pub team_n: usize,
     pub team_pick: Vec<usize>,
-    pub arena: arena_limits::ArenaCfg, pub boss: boss_squad::BossCfg, pub last_reward: Option<crate::player_card::BoutReward>, pub(crate) arena3d: arena3d::Arena3d,
+    pub arena: arena_limits::ArenaCfg, pub boss: boss_squad::BossCfg, pub last_reward: Option<crate::player_card::BoutReward>, pub(crate) ring_side_view: bool,
     /// select-screen state: filter (0 all · 1 originals · 2 MUGEN), first visible row, cursor dwell timer
     sel_filter: u8,
     pub ending_shown: bool,
@@ -384,7 +384,7 @@ impl App {
             last_fight: None,
             replaying: None, photo: None, trials: None, tutorial: None,
             team_n: 3,
-            team_pick: vec![], arena: Default::default(), boss: Default::default(), last_reward: None, arena3d: Default::default(),
+            team_pick: vec![], arena: Default::default(), boss: Default::default(), last_reward: None, ring_side_view: false,
             sel_filter: 0,
             ending_shown: false,
             char_tint: WHITE,
@@ -541,7 +541,7 @@ impl App {
             Screen::SurvivalOver { .. } => self.survival_over_screen().await,
             Screen::Replays { .. } => self.replays_screen(),
             Screen::PlayerCard { .. } => self.player_card_screen(),
-            Screen::Cutscene { .. } => self.cutscene(), Screen::Arena3d => self.arena3d_screen(),
+            Screen::Cutscene { .. } => self.cutscene(),
         }
         self.back_chip_draw(); self.attract_banner(); self.screen_fade_tick(dt);
         crate::e2e::publish(self);
@@ -750,7 +750,7 @@ impl App {
         let screen = get("tela");
         if p1.is_none() && p2.is_none() && screen.is_none() { return; }
         let mode = match get("modo").as_deref() {
-            Some("versus") => Mode::Versus, Some("arena") => Mode::PowerArena, Some("boss") => Mode::Boss,
+            Some("versus") => Mode::Versus, Some("arena") => Mode::PowerArena, Some("boss") => Mode::Boss, Some("arena3d") => Mode::Arena3d,
             Some("treino") => Mode::Training,
             Some("watch") => Mode::Watch,
             _ => Mode::Cpu,
@@ -1518,7 +1518,7 @@ impl App {
                 picking = 1;
             } else {
                 self.sel = (picked[0].unwrap(), picked[1].unwrap(), self.sel.2);
-                if self.mode == Mode::PowerArena {
+                if matches!(self.mode, Mode::PowerArena | Mode::Arena3d) {
                     self.screen = Screen::Vs { t: 0.0, step: 0 };
                 } else {
                     self.open_stages(self.sel.2 + 1);
@@ -1657,7 +1657,7 @@ impl App {
             }
             self.pending.defs[side].push(d);
         } else if st == n {
-            ume_shell::watchdog::label("load:stage");
+            ume_shell::watchdog::label("load:stage"); if !self.arena3d_ready()? { return Ok(false); }
             self.pending.jobs.clear();
             let next = match self.pending.stage_job.take() {
                 Some(job) => job,

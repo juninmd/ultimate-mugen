@@ -1,7 +1,7 @@
 use super::*;
 use serde_json::json;
 
-const SHAPES: [&str; 12] = ["impact", "slash", "charge", "orb", "beam", "crescent", "wave", "pillar", "ring", "vortex", "dust", "bolt"];
+const SHAPES: [&str; 13] = ["impact", "slash", "charge", "orb", "beam", "crescent", "owl", "wave", "pillar", "ring", "vortex", "dust", "bolt"];
 const ELEMENTS: [&str; 8] = ["fire", "ice", "lightning", "water", "earth", "wind", "light", "dark"];
 
 fn pixels(shape: &str, element: &str, phase: f64) -> (u32, u32, Vec<u8>) {
@@ -44,7 +44,7 @@ fn elements_change_the_silhouette_and_not_only_the_color() {
 
 #[test]
 fn travelling_shapes_loop_without_a_jump() {
-    for shape in ["orb", "beam", "crescent", "wave", "vortex"] {
+    for shape in ["orb", "beam", "crescent", "owl", "wave", "vortex"] {
         assert_eq!(pixels(shape, "fire", 0.0).2, pixels(shape, "fire", 1.0).2, "{shape} does not loop");
         assert_ne!(pixels(shape, "fire", 0.0).2, pixels(shape, "fire", 0.5).2, "{shape} does not move");
     }

@@ -8,6 +8,7 @@ fn binding(clip: &str) -> ClipBinding {
         clip: clip.to_string(),
         looping: true,
         speed: 1.0,
+        start: 0.0,
     }
 }
 

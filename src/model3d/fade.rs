@@ -56,6 +56,7 @@ mod tests {
             clip: name.to_string(),
             looping: false,
             speed: 1.0,
+            start: 0.0,
         }
     }
 

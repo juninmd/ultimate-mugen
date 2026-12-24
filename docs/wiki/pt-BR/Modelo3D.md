@@ -9,7 +9,7 @@ A simulação continua 2D. Hitboxes, física, máquina de estados e rollback nun
 ## Pipeline
 
 1. `Model::from_glb` lê o `.glb` (parser próprio sobre `serde_json`, texturas PNG via `png`).
-2. `StateMap` (JSON) liga nomes de anim nativos (`anims`) ou faixas de estado MUGEN (`states`) a um clipe, loop e velocidade.
+2. `StateMap` (JSON) liga nomes de anim nativos (`anims`) ou faixas de estado MUGEN (`states`) a um clipe, loop, velocidade e `start` (segundo do clipe em que o golpe começa, padrão 0). Um clipe em laço com velocidade negativa toca de trás para frente.
 3. A pose é função pura de `anim_no`/`anim_elapsed` (ou `stateno`/`statetime`), skinning na CPU, seguro para rollback.
    - Na luta, `src/model3d/fade.rs` mistura a última pose do clipe anterior com o novo em 4 ticks (`Model::pose_blend`), então golpe interrompido, golpe encadeado ou reação a golpe não pulam mais de pose em um quadro. Só guarda o clipe anterior de cada lutador para desenhar; a simulação nunca lê isso, então o rollback continua seguro.
 4. `Model::project` usa câmera ortográfica no plano da luta, sombreamento Lambert e triângulos de trás para frente, desenhados com `ume_shell::quad::draw_mesh` agrupados por textura.
@@ -42,6 +42,16 @@ O Ichigo é o `umf/Ichigo3D_UMF.zip` do mugen-assets. Ele usa `extends` do Kaito
 ## Ferramentas
 
 `tools/retarget` (Python, só stdlib): `retarget.py` aplica os clipes de `clips.json` num rig de `rigs.json`; `autorig.py` cria esqueleto e pesos para malha sem rig; `keyposes.py <in.glb> <out.glb> <rig>` aplica os clipes feitos à mão de `keyposes.json` (postura Bankai, sequência de espada, Getsuga com preparo, carga e disparo, Juujishou, Shunpo, Cero, defesa e pose de vitória), com direções de membros em `[azimute, elevação]` e `bladeR` resolvido por `blade_solve.py` para apontar a Zangetsu, gravados a 60 quadros por segundo (`FPS` em `retarget.py`) para não pular chaves curtas; `motion.py` é a camada de movimento que `keyposes.py` aplica em todo clipe feito à mão, para as poses não chegarem todas no mesmo quadro: o peito vem 2 quadros depois do quadril, a cabeça 4, o braço esquerdo 3 e o braço da espada 1; uma mola amortecida (`OMEGA` por parte do corpo, `ZETA` 0,5) dá um pequeno passar do ponto e voltar; clipes cuja primeira e última chave são a mesma pose fecham o loop sem emenda e ganham uma respiração lenta no peito, na cabeça e no braço livre. Quadril e pernas ficam como estão para os pés não deslizarem. `keyposes.py ... --stiff` grava sem ela (a saída antiga, idêntica byte a byte); `grip.py <in.glb> <out.glb> <rig>` fecha a mão direita em volta do cabo da espada (rigs com `grip` em `rigs.json`; a esquerda fica relaxada) gravando a rotação de repouso dos dedos, sem dados de animação, e roda depois de `keyposes.py` no `model.glb`. Folha de clipes: `cargo run --release -p ume-model3d --example clip_sheet -- <modelo.glb> <saida.png> Clip1,Clip2 <quadros>`. Retrato: `cargo run -p ume-model3d --example portrait`. Vozes: `tools/voices/generate.py <id>` (grava os arquivos de voz daquele lutador).
+
+## Lutadores montados com animações prontas
+
+`tools/retarget/library_rig.py` e `tools/roster3d` montam um lutador em que o esqueleto e os clipes vêm da mesma biblioteca, então nada é adaptado de um corpo para outro e nenhuma pose é feita à mão. A biblioteca é a Universal Animation Library 1 e 2 do Quaternius (CC0); as duas têm a mesma pose de repouso. Descompacte os dois pacotes numa pasta e rode `npm i --no-save three@0.188 meshoptimizer@1.3` antes do passo 2.
+
+1. `python3 tools/retarget/library_rig.py <pacotes> <base.glb> --bare` junta num GLB os clipes listados em `library.json`. Também grava `<base>.motion.json`: o deslocamento de cada clipe, tirado do osso raiz.
+2. `node tools/roster3d/build.mjs <base.glb> <pasta>` simplifica o corpo, pinta por região de osso e adiciona máscara, equipamento, tecido e lâmina. Grava o modelo base e o despertado. Depois, `python3 tools/roster3d/pack.py <glb>...` compacta os dois.
+3. `python3 tools/roster3d/kit.py <kit.json> <base.motion.json> <pasta>` grava o arquivo UMF e o `model.json`. O `timing.json` marca onde cada golpe começa, acerta e termina dentro do clipe. Dessas marcas saem os quadros do golpe, o `start` do clipe e a velocidade, que segue a curva de deslocamento para os pés não deslizarem.
+
+O Caburé (`tools/roster3d/cabure/kit.json`) é o primeiro feito assim: um guardião da mata original, com máscara de coruja, cujo golpe de energia é uma coruja de luz (`owl` em [Efeitos](Efeitos.md)). Ele usa `extends` do Kaito.
 
 ## Cenário 3D: Aeroporto
 

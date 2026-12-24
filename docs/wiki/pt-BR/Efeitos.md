@@ -32,6 +32,7 @@ Sem `color`, o efeito usa a cor `energy` da paleta. A caixa de acerto do efeito 
 | `shape` | Uso | Fases |
 |---|---|---|
 | `orb`, `beam` (`length`), `crescent`, `wave` | Projéteis | Em laço: `0`, `0.25`, `0.5`, `0.75` |
+| `owl` | Coruja de luz planando, com as asas batendo conforme a `phase` | Em laço |
 | `vortex` (`length`) | Coluna de vento ou água | Em laço |
 | `charge` | Energia se juntando antes do golpe | Em laço ou uma vez |
 | `impact`, `slash` | Explosão de acerto, arco de lâmina | Uma vez, de `0` a cerca de `0.9` |

@@ -269,6 +269,7 @@ Not implemented yet, and reported by the load diagnostics: `BGMVar`, `SoundVar` 
 | `goku_ssj4_ryuken.cns` | the Ryu Ken dragon homes in at any distance and height, turns with `Turn`, tilts with `AngleDraw` and slows on contact |
 | `goku_ssj4_taiyoken.cns` | the light blinds the whole map (60 ticks far away, 100 ticks up close) |
 | `goku_ssj4_shunkan_ido.cns` | teleports next to `NearestFoe` on any platform and never past the edge of the arena |
+| `goku_ssj4_ki_teleport.cns` | charged teleport: hold light and heavy punch (`x+y`) to concentrate ki and aim with the direction; the longer the hold, the farther he goes, from one step to the whole Tournament of Power map. A ghost shows the landing spot. It spends no meter, but he stands still and open while he concentrates |
 | `goku_ssj4_close_waves.cns` | wider Ki Liberation and an Explosive Wave that keeps growing |
 | `goku_ssj4_routes.cns` | the beams and the Super Energy Blast in the air, cancels from normals on contact, and AI entries for far foes |
 | `goku_ssj4_afterimage.cns` | `AfterImage` trails on the skills |

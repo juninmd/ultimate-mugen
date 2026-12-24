@@ -18,7 +18,7 @@ mod cutscene;
 mod fight_seed;
 mod keyedit; pub(crate) mod keyedit_note;
 mod loading;
-mod pause; mod photo_mode; mod photo_overlay; mod trials_hud; mod tutorial_hud;
+mod pause; mod photo_mode; mod photo_overlay; mod trials_hud; mod tutorial_hud; mod simple_hud;
 mod market;
 mod market_text; mod market_links;
 mod menu_fighters;

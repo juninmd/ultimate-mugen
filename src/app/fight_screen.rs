@@ -2,7 +2,7 @@ use super::*;
 
 impl App {
     pub(super) async fn fight(&mut self, dt: f32) {
-        if self.attract_running() { return; }
+        if self.attract_running() { return; } self.simple_controls_sync();
         if self.photo.is_some() {
             return self.photo_frame(dt);
         }
@@ -82,7 +82,7 @@ impl App {
         if replaying {
             self.replay_bar();
         }
-        self.trials_draw(); self.tutorial_draw();
+        self.trials_draw(); self.tutorial_draw(); self.simple_controls_draw();
         if self.survival_is_playing() {
             self.survival_hud();
         }

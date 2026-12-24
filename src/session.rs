@@ -255,6 +255,7 @@ impl Session {
                 Pilot::Human(s) => {
                     let raw = c.player_bits(*s, self.duo);
                     let f = &self.m.fighters[fi];
+                    let raw = c.map_simple(*s, raw, f.facing);
                     let mut b = shortcut::take_slots(c, (*s).min(1), raw, &f.def.display_name, &f.def.commands, f.facing);
                     b |= intro_skip::bits(&self.m, c, self.auto_skip_intro);
                     if tag && b & k::T != 0 {

@@ -157,3 +157,11 @@ dojo = "music/dojo.ogg"
 ```
 
 Screenshots of every preset are in `screenshots/themes/` (`UME_TOUR=themes`). Plan and comparison with other engines: `docs/research/customization-comparison.md`.
+
+## Simple controls (optional, offline only)
+
+Settings > Controls has **Simple controls P1/P2** (`simple_p1` / `simple_p2` in the config: `-1` auto, `0` off, `1` on). Auto means on for P1 when a touch pad is in use, off otherwise; the classic scheme is byte-for-byte unchanged while off. While on, a chip under the timer marks the player (`P1 SIMPLE`).
+
+- **One-button special + direction**: the Special 1 button alone fires special 1, forward + Special 1 fires special 2, back + Special 1 fires special 3, and down + Special 1 fires the super. The variant latches until the button is released.
+- **Auto-combo**: tapping light punch repeatedly (within 50 ticks) walks light punch, heavy punch, light kick, heavy kick, special 1. Directional attacks and other buttons are never rewritten.
+- The mapper (`src/input/simple.rs`) is a pure local input layer that only emits ordinary deterministic input bits, and it is applied in the offline session step only. Netplay reads raw bits, so simple controls never apply online and cannot desync rollback; replays store the already-mapped bits.

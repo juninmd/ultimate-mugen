@@ -90,6 +90,7 @@ pub struct Settings {
     pub mugen_only: bool,
     pub lang: crate::i18n::Lang,
     pub lite: crate::lite::Lite,
+    pub simple: [i8; 2],
 }
 
 impl Default for Settings {
@@ -133,6 +134,7 @@ impl Default for Settings {
             mugen_only: false,
             lang: crate::i18n::Lang::En,
             lite: crate::lite::Lite::default(),
+            simple: [-1, -1],
         }
     }
 }
@@ -197,6 +199,13 @@ impl Settings {
             team_life_share: self.team_life_share,
             game_speed: GAME_SPEEDS[self.game_speed.min(GAME_SPEEDS.len() - 1)],
         })
+    }
+    pub fn simple_enabled(&self, slot: usize, touch: bool) -> bool {
+        match self.simple[slot.min(1)] {
+            1 => true,
+            0 => false,
+            _ => touch && slot == 0,
+        }
     }
     pub fn fps_cap_value(&self) -> u32 {
         FPS_CAPS[self.fps_cap.min(FPS_CAPS.len() - 1)]

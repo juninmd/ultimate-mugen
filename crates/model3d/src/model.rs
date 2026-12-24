@@ -16,6 +16,7 @@ pub struct Model {
     pub(crate) primitives: Vec<Primitive>,
     pub clips: Vec<Clip>,
     pub images: Vec<Option<Image>>,
+    pub extras: serde_json::Value,
 }
 
 #[derive(Clone)]
@@ -48,7 +49,17 @@ impl Model {
             primitives,
             clips: read_clips(&src)?,
             images: read_images(&src),
+            extras: parsed.json["extras"].clone(),
         })
+    }
+
+    pub fn borrow_clips(&mut self, from: &Model) {
+        let map: Vec<Option<usize>> = from.names.iter().map(|name| self.names.iter().position(|n| n == name)).collect();
+        let kept = |mut clip: Clip| {
+            clip.tracks.retain_mut(|track| map.get(track.node).copied().flatten().map(|node| track.node = node).is_some());
+            clip
+        };
+        self.clips = from.clips.iter().cloned().map(kept).collect();
     }
 
     pub fn clip_index(&self, name: &str) -> Option<usize> {

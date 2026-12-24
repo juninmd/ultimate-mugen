@@ -1,6 +1,7 @@
 use bytemuck::{Pod, Zeroable};
+use std::rc::Rc;
 
-pub const MAX_JOINTS: usize = 72;
+pub const MAX_JOINTS: usize = 128;
 pub type Mat4 = [[f32; 4]; 4];
 
 #[repr(C)]
@@ -11,6 +12,7 @@ pub struct MeshVertex {
     pub color: [u8; 4],
     pub joints: [u8; 4],
     pub weights: [u8; 4],
+    pub uv: [u16; 2],
 }
 
 #[repr(C)]
@@ -20,10 +22,16 @@ pub struct FxVertex {
     pub color: [u8; 4],
 }
 
+pub struct Paint {
+    pub size: [u32; 2],
+    pub rgba: Vec<u8>,
+}
+
 #[derive(Default)]
 pub struct Surface {
     pub vertices: Vec<MeshVertex>,
     pub indices: Vec<u16>,
+    pub paint: Option<Paint>,
 }
 
 #[repr(C)]
@@ -45,11 +53,17 @@ pub struct View {
     pub params: [f32; 4],
 }
 
+pub struct Figure {
+    pub surface: Rc<Surface>,
+    pub body: Body,
+}
+
 pub struct Scene {
     pub view: View,
-    pub bodies: Vec<Body>,
+    pub figures: Vec<Figure>,
     pub loose: Surface,
     pub loose_body: Body,
+    pub marks: Vec<FxVertex>,
     pub glow: Vec<FxVertex>,
     pub shadows: bool,
     pub smooth_edges: bool,

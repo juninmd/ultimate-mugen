@@ -22,7 +22,7 @@ mod netlink;
 mod web_online;
 
 
-mod render;
+mod render; mod ring3d;
 
 mod screenpack;
 mod session;

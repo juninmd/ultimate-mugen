@@ -3041,7 +3041,6 @@ dependencies = [
  "png",
  "pollster",
  "serde_json",
- "ume-arena3d",
  "ume-model3d",
  "ume-render",
  "wgpu",

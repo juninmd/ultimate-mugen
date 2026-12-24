@@ -21,7 +21,6 @@ pub enum Screen {
         step: u8,
     },
     Fight,
-    Arena3d,
     Results {
         winner: usize,
         cur: usize,

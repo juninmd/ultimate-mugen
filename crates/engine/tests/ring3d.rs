@@ -1,13 +1,37 @@
 use crate::support;
 use crate::support::fighters::compiled;
+use std::sync::Arc;
 use support::*;
 use ume_engine::ai::Ai;
+use ume_engine::chardef::{CharDef, Sprite};
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::input::{k, InputSource};
 use ume_engine::matchs::Match;
 use ume_engine::ring3d::RING_RADIUS;
 
 const JAB_STATE: i32 = 201;
+
+fn sprite_fighter(height: f32) -> Arc<CharDef> {
+    let mut def = Arc::into_inner(mugen_char("small", "")).expect("a fresh fighter has one owner");
+    def.sprites.insert((0, 0), Sprite { image: None, width: 40.0, height, axis_x: 20.0, axis_y: height, scale: 1.0 });
+    Arc::new(def)
+}
+
+#[test]
+fn a_small_sprite_fighter_grows_to_stand_beside_a_3d_one() {
+    let growth = |height: f32| {
+        let mut m = Match::new(common_def(), None, flat_stage());
+        m.add_player(sprite_fighter(height), 0, 1, 1);
+        m.add_player(compiled("kaito"), 1, 6, 2);
+        let before = [m.fighters[0].lscl, m.fighters[1].lscl];
+        m.enable_ring3d();
+        assert_eq!(m.fighters[1].lscl, before[1], "original fighters keep their size");
+        m.fighters[0].lscl / before[0]
+    };
+    assert!((growth(46.0) - 2.0).abs() < 0.01, "half the height doubles");
+    assert_eq!(growth(110.0), 1.0, "a tall fighter keeps his size");
+    assert!(growth(10.0) <= 2.2, "a tiny one never becomes a giant blur");
+}
 
 fn ring(ids: [&str; 2]) -> Match {
     let mut m = Match::new(common_def(), None, flat_stage());

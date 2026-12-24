@@ -1,4 +1,4 @@
-use crate::looks::Look;
+use crate::look::Look;
 use crate::paint::matte;
 use glam::{Mat4, Vec3};
 use ume_render::scene3d::{MeshVertex, Surface};
@@ -98,7 +98,7 @@ impl Cloth {
     }
 }
 
-pub fn loose_vertex(place: Vec3, normal: Vec3, color: [u8; 4]) -> MeshVertex {
+fn loose_vertex(place: Vec3, normal: Vec3, color: [u8; 4]) -> MeshVertex {
     let n = (normal * 127.0).to_array().map(|v| v as i8);
-    MeshVertex { position: place.to_array(), normal: [n[0], n[1], n[2], 0], color, joints: [0; 4], weights: [255, 0, 0, 0] }
+    MeshVertex { position: place.to_array(), normal: [n[0], n[1], n[2], 0], color, joints: [0; 4], weights: [255, 0, 0, 0], uv: [0; 2] }
 }

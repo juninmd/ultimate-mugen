@@ -22,7 +22,7 @@ const AMBIENT: f32 = 0.56;
 const WRAP: f32 = 0.35;
 const RIM: f32 = 0.22;
 
-fn wrapped_uv(uv: [[f32; 2]; 3]) -> [[f32; 2]; 3] {
+pub(crate) fn wrapped_uv(uv: [[f32; 2]; 3]) -> [[f32; 2]; 3] {
     let shift = [0, 1].map(|axis| ((uv[0][axis] + uv[1][axis] + uv[2][axis]) / 3.0).floor());
     uv.map(|p| [0, 1].map(|axis| (p[axis] - shift[axis]).clamp(0.002, 0.998)))
 }
@@ -39,7 +39,7 @@ fn sub(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
     [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 }
 
-fn normalize(n: [f32; 3]) -> [f32; 3] {
+pub(crate) fn normalize(n: [f32; 3]) -> [f32; 3] {
     let len = n
         .iter()
         .map(|v| v * v)
@@ -62,7 +62,7 @@ fn shade(normal: [f32; 3], base: [f32; 3]) -> [u8; 4] {
     [r, g, bl, 255]
 }
 
-fn vertex_normals(view: &[[f32; 3]], indices: &[u32], out: &mut Vec<[f32; 3]>) {
+pub(crate) fn vertex_normals(view: &[[f32; 3]], indices: &[u32], out: &mut Vec<[f32; 3]>) {
     out.clear();
     out.resize(view.len(), [0.0; 3]);
     for tri in indices.chunks_exact(3) {
@@ -124,7 +124,7 @@ impl Model {
                     points: [to_screen(a), to_screen(b), to_screen(d)],
                     depth: (a[2] + b[2] + d[2]) / 3.0,
                     z: [a[2], b[2], d[2]],
-                    colors: [tri[0], tri[1], tri[2]].map(|i| shade(normals[i as usize], prim.color)),
+                    colors: [tri[0], tri[1], tri[2]].map(|i| shade(normals[i as usize], prim.tone(i as usize))),
                     uv: wrapped_uv(
                         [tri[0], tri[1], tri[2]]
                             .map(|i| prim.uvs.get(i as usize).copied().unwrap_or([0.0; 2])),

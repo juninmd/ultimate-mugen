@@ -162,7 +162,7 @@ impl App {
     }
 
     pub(super) fn fight_prompts(&mut self, dt: f32) {
-        if self.replaying.is_some() || matches!(self.mode, Mode::Watch | Mode::PowerArena | Mode::Versus) || self.player.matches > 0 {
+        if self.replaying.is_some() || matches!(self.mode, Mode::Watch | Mode::PowerArena | Mode::Arena3d | Mode::Versus) || self.player.matches > 0 {
             return;
         }
         let finished = FINISHED.with(Cell::get).unwrap_or_else(|| {

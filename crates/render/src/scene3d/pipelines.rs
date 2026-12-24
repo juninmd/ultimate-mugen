@@ -57,7 +57,7 @@ impl Pipelines {
             })
         };
         let (lit, world, fx) = (module("ume-3d-lit", shaders::LIT), module("ume-3d-world", shaders::WORLD), module("ume-3d-fx", shaders::FX));
-        let with_body = layout(&[Some(&layouts.view), Some(&layouts.body)]);
+        let with_body = layout(&[Some(&layouts.view), Some(&layouts.body), Some(&layouts.paint)]);
         let alone = layout(&[Some(&layouts.view)]);
         let (mesh, sparks) = ([Some(mesh_buffer())], [Some(fx_buffer())]);
         let solid = |entries, cull| build(Recipe { layout: &with_body, module: &lit, entries, buffers: &mesh, cull, writes_depth: true, blend: None });

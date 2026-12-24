@@ -3,14 +3,15 @@ use crate::i18n::tr3;
 use crate::keybinds::label;
 use std::cell::Cell;
 
-const SEEN_FILES: [&str; 2] = ["first-fight-hint", "arena-guard-hint"];
+const SEEN_FILES: [&str; 3] = ["first-fight-hint", "arena-guard-hint", "arena-3d-hint"];
 const ARENA: usize = 1;
+const RING: usize = 2;
 const SHOW_SECONDS: f32 = 8.0;
 const FADE_SECONDS: f32 = 0.6;
 
 thread_local! {
-    static SHOWN: Cell<[f32; 2]> = const { Cell::new([0.0; 2]) };
-    static DONE: Cell<[Option<bool>; 2]> = const { Cell::new([None; 2]) };
+    static SHOWN: Cell<[f32; 3]> = const { Cell::new([0.0; 3]) };
+    static DONE: Cell<[Option<bool>; 3]> = const { Cell::new([None; 3]) };
 }
 
 fn alpha_at(t: f32) -> f32 {
@@ -33,13 +34,17 @@ fn advance(hint: usize, dt: f32) -> Option<f32> {
 
 impl App {
     pub(super) fn first_fight_hint(&mut self, dt: f32) {
-        let hint = usize::from(self.mode == Mode::PowerArena);
-        if self.replaying.is_some() || self.session.is_none() || self.mode == Mode::Watch || (self.c.touch.enabled && hint != ARENA) {
+        let hint = match self.mode {
+            Mode::PowerArena => ARENA,
+            Mode::Arena3d => RING,
+            _ => 0,
+        };
+        if self.replaying.is_some() || self.session.is_none() || self.mode == Mode::Watch || (self.c.touch.enabled && hint == 0) {
             return;
         }
         let Some(t) = advance(hint, dt) else { return };
-        if hint == ARENA {
-            let line = self.arena_guard_line();
+        if hint != 0 {
+            let line = if hint == RING { self.arena3d_hint() } else { self.arena_guard_line() };
             return self.hint_card(&line, alpha_at(t));
         }
         let a = alpha_at(t);

@@ -7,6 +7,7 @@ pub enum Mode {
     Versus,
     PowerArena,
     Boss,
+    Arena3d,
     Tower,
     Tournament,
     Training,
@@ -25,6 +26,7 @@ impl Mode {
             Mode::Versus => "mode.versus",
             Mode::PowerArena => return crate::i18n::tr3("ARENA DO PODER", "POWER ARENA", "ARENA DEL PODER"),
             Mode::Boss => return crate::i18n::tr3("MODO BOSS", "BOSS MODE", "MODO JEFE"),
+            Mode::Arena3d => return crate::i18n::tr3("ARENA 3D", "3D ARENA", "ARENA 3D"),
             Mode::Tower => "mode.tower",
             Mode::Tournament => "mode.tournament",
             Mode::Training => "mode.training",
@@ -39,7 +41,7 @@ impl Mode {
         matches!(self, Mode::TeamSeq | Mode::TeamSimul | Mode::TeamTag | Mode::PowerArena | Mode::Boss)
     }
     pub fn arena_props(self) -> bool {
-        !matches!(self, Mode::Cpu | Mode::Versus | Mode::Watch | Mode::TeamSeq | Mode::TeamSimul | Mode::TeamTag)
+        !matches!(self, Mode::Cpu | Mode::Versus | Mode::Arena3d | Mode::Watch | Mode::TeamSeq | Mode::TeamSimul | Mode::TeamTag)
     }
     /// Stable key used by replay files.
     pub fn key(self) -> &'static str {
@@ -51,6 +53,7 @@ impl Mode {
             Mode::Versus => "Versus",
             Mode::PowerArena => "PowerArena",
             Mode::Boss => "Boss",
+            Mode::Arena3d => "Arena3d",
             Mode::Tower => "Tower",
             Mode::Tournament => "Tournament",
             Mode::Training => "Training",
@@ -68,6 +71,7 @@ impl Mode {
             "Versus" => Mode::Versus,
             "PowerArena" => Mode::PowerArena,
             "Boss" => Mode::Boss,
+            "Arena3d" => Mode::Arena3d,
             "Tower" => Mode::Tower,
             "Tournament" => Mode::Tournament,
             "Training" => Mode::Training,

@@ -1,7 +1,6 @@
 use glam::camera::rh::{proj::directx as proj, view};
 use glam::{Mat4, Vec3};
 use std::f32::consts::{FRAC_PI_2, PI};
-use ume_arena3d::{angles::wrap, Intent};
 
 const NEAR: f32 = 0.1;
 const FAR: f32 = 400.0;
@@ -21,6 +20,17 @@ pub enum Shot {
     Knockout { actor: usize },
 }
 
+impl Shot {
+    pub fn mirrored(self) -> Shot {
+        match self {
+            Shot::Entrance { actor, k } => Shot::Entrance { actor: 1 - actor, k },
+            Shot::Charge { actor, k } => Shot::Charge { actor: 1 - actor, k },
+            Shot::Knockout { actor } => Shot::Knockout { actor: 1 - actor },
+            shot => shot,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct Actor {
     pub at: Vec3,
@@ -38,15 +48,18 @@ pub struct Rail {
     pub mode: Mode,
     pub aspect: f32,
     pub shift: [f32; 2],
-    pub calm: bool,
     yaw: f32,
     eye: Vec3,
     look: Vec3,
     fov: f32,
     span: f32,
-    shake: f32,
     clock: f32,
     fresh: bool,
+    seated: bool,
+}
+
+fn wrap(a: f32) -> f32 {
+    a.sin().atan2(a.cos())
 }
 
 fn damp(rate: f32, dt: f32) -> f32 {
@@ -59,28 +72,12 @@ fn around(center: Vec3, angle: f32, reach: f32, height: f32) -> Vec3 {
 
 impl Rail {
     pub fn new(mode: Mode) -> Rail {
-        Rail { mode, aspect: 16.0 / 9.0, shift: [0.0; 2], calm: false, yaw: PI, eye: Vec3::new(0.0, 4.0, 9.0), look: Vec3::Y, fov: 48.0, span: 5.0, shake: 0.0, clock: 0.0, fresh: true }
+        Rail { mode, aspect: 16.0 / 9.0, shift: [0.0; 2], yaw: PI, eye: Vec3::new(0.0, 4.0, 9.0), look: Vec3::Y, fov: 48.0, span: 5.0, clock: 0.0, fresh: true, seated: false }
     }
 
     pub fn cut(&mut self) {
         self.fresh = true;
-    }
-
-    pub fn jolt(&mut self, amount: f32) {
-        if !self.calm {
-            self.shake = (self.shake + amount).min(1.0);
-        }
-    }
-
-    pub fn aim(&self, x: f32, z: f32) -> [f32; 2] {
-        let ahead = self.look - self.eye;
-        let (s, c) = ahead.x.atan2(ahead.z).sin_cos();
-        [s * z - c * x, c * z + s * x]
-    }
-
-    pub fn steer(&self, intent: Intent) -> Intent {
-        let [x, z] = self.aim(intent.x, intent.z);
-        Intent { x, z, ..intent }
+        self.seated = false;
     }
 
     fn still(&mut self, shot: Shot, cast: &[Actor; 2]) -> Goal {
@@ -109,7 +106,7 @@ impl Rail {
         self.yaw = wrap(self.yaw + wrap(bearing - self.yaw) * if self.fresh { 1.0 } else { damp(agility, dt) });
         let (s, c) = (self.yaw + PI).sin_cos();
         let back = 4.3 + (hero.y * 0.4).min(1.6) + (2.4 - gap).max(0.0) * 0.55;
-        let side = 1.35;
+        let side = 1.35 + (2.6 - gap).max(0.0) * 1.15;
         let reach = (2.4 / gap.max(0.1)).min(0.5);
         Goal {
             eye: Vec3::new(hero.x + s * back + c * side, 2.4 + hero.y * 0.7, hero.z + c * back - s * side),
@@ -123,8 +120,9 @@ impl Rail {
         let gap = (rival.x - hero.x).hypot(rival.z - hero.z);
         let bearing = (rival.x - hero.x).atan2(rival.z - hero.z);
         let (left, right) = (bearing - FRAC_PI_2, bearing + FRAC_PI_2);
-        let goal = if self.fresh || wrap(left - self.yaw).abs() < wrap(right - self.yaw).abs() { left } else { right };
-        self.yaw = wrap(self.yaw + wrap(goal - self.yaw) * if self.fresh { 1.0 } else { damp((gap / 2.5).min(1.0) * 3.4, dt) });
+        let goal = if self.seated && wrap(left - self.yaw).abs() < wrap(right - self.yaw).abs() { left } else { right };
+        self.yaw = wrap(self.yaw + wrap(goal - self.yaw) * if !self.seated { 1.0 } else { damp((gap / 2.5).min(1.0) * 3.4, dt) });
+        self.seated = true;
         self.span += (gap.max(3.2) - self.span) * damp(4.0, dt);
         let back = (3.2 + self.span * 0.82) * (1.45 / self.aspect).max(1.0);
         let middle = (hero + rival) * 0.5;
@@ -145,15 +143,11 @@ impl Rail {
         self.look = self.look.lerp(goal.look, look);
         self.fov += (fov - self.fov) * lens;
         self.fresh = false;
-        self.shake = (self.shake - dt * 3.2).max(0.0);
     }
 
     pub fn lens(&self) -> (Mat4, Vec3) {
-        let s = self.shake * self.shake * 0.16;
-        let eye = self.eye + Vec3::new((self.clock * 71.0).sin() * s, (self.clock * 93.0).sin() * s, 0.0);
-        let roll = Mat4::from_rotation_z((self.clock * 57.0).sin() * s * 0.18);
-        let view = roll * view::look_at_mat4(eye, self.look + (eye - self.eye), Vec3::Y);
+        let view = view::look_at_mat4(self.eye, self.look, Vec3::Y);
         let slide = Mat4::from_translation(Vec3::new(self.shift[0], self.shift[1], 0.0));
-        (slide * proj::perspective(self.fov.to_radians(), self.aspect, NEAR, FAR) * view, eye)
+        (slide * proj::perspective(self.fov.to_radians(), self.aspect, NEAR, FAR) * view, self.eye)
     }
 }

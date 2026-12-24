@@ -13,6 +13,7 @@ struct VIn {
     @location(3) mul: vec4<f32>,
     @location(4) add: vec4<f32>,
     @location(5) hue: f32,
+    @location(6) depth: vec2<f32>,
 }
 
 struct VOut {
@@ -27,7 +28,7 @@ struct VOut {
 @vertex
 fn vs_main(v: VIn) -> VOut {
     var o: VOut;
-    o.clip = vec4<f32>(v.pos.x / g.screen.x * 2.0 - 1.0, 1.0 - v.pos.y / g.screen.y * 2.0, 0.0, 1.0);
+    o.clip = vec4<f32>(v.pos.x / g.screen.x * 2.0 - v.depth.y, v.depth.y - v.pos.y / g.screen.y * 2.0, v.depth.x, v.depth.y);
     o.uv = v.uv;
     o.pal = v.pal;
     o.mul = v.mul;

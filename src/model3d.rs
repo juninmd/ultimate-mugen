@@ -19,6 +19,8 @@ mod fade;
 #[cfg(feature = "model3d")]
 mod fit;
 #[cfg(feature = "model3d")]
+pub(crate) mod live;
+#[cfg(feature = "model3d")]
 mod portrait;
 #[cfg(feature = "model3d")]
 mod pose_pick;
@@ -121,3 +123,11 @@ pub(crate) fn airport_backdrop(_: i64, _: f32, _: f32, _: f32, _: f32) -> bool {
 pub(crate) fn airport_still() -> Option<std::sync::Arc<ume_engine::chardef::ImageData>> {
     airport::still()
 }
+
+#[cfg(feature = "model3d")]
+pub(crate) fn warm(m: &Match) {
+    live::warm(m);
+}
+
+#[cfg(not(feature = "model3d"))]
+pub(crate) fn warm(_: &Match) {}

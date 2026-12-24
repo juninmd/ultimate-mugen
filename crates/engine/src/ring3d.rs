@@ -4,6 +4,7 @@ use crate::matchs::{Match, BASE_W};
 mod cpu;
 mod drift;
 mod footwork;
+mod size;
 
 pub(crate) use cpu::ring_bits;
 pub use drift::Drift;
@@ -72,6 +73,7 @@ impl Match {
         self.stage.p1x = -RING_SPAWN;
         self.stage.p2x = RING_SPAWN;
         self.zoom_max = WIDEST_ZOOM;
+        self.even_out_sizes();
         for f in self.fighters.iter_mut().filter(|f| !f.is_helper) {
             f.pos.x = if f.side == 0 { -RING_SPAWN } else { RING_SPAWN };
         }

@@ -953,12 +953,7 @@ impl Vfx {
     /// Behind the fighters: awakened-form flames and light pillar, colour paint splashes.
     pub fn draw_back(&self, g: &Gfx, m: &Match, shx: f32, shy: f32) {
         let s = g.view_scale;
-        let tp = |x: f32, y: f32| {
-            vec2(
-                g.ox + (x - m.camera.x + m.view_w / 2.0 + shx) * s,
-                g.oy + (y - m.camera.y + m.stage.zoffset + shy) * s,
-            )
-        };
+        let tp = g.world(m, shx, shy);
         self.sheets.draw(&tp, s, g.fx_gain, sheet::SheetLayer::BehindFighters);
         for (f, at) in m
             .fighters
@@ -1137,12 +1132,7 @@ impl Vfx {
     /// World-space particles and rings (call inside the zoomed transform).
     pub fn draw_world(&self, g: &Gfx, m: &Match, shx: f32, shy: f32, ui: &Ui) {
         let s = g.view_scale;
-        let tp = |x: f32, y: f32| {
-            vec2(
-                g.ox + (x - m.camera.x + m.view_w / 2.0 + shx) * s,
-                g.oy + (y - m.camera.y + m.stage.zoffset + shy) * s,
-            )
-        };
+        let tp = g.world(m, shx, shy);
         for (f, at) in m.fighters.iter().filter(|f| !f.is_helper && f.form > 0).filter_map(|f| aura_anchor::aura_anchor(f).map(|at| (f, at))) { self.draw_awakening(&tp, s, f, at, true); }
         self.draw_cracks(&tp, s);
         self.sheets.draw(&tp, s, g.fx_gain, sheet::SheetLayer::Foreground);

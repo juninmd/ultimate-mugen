@@ -58,7 +58,7 @@ fn fs_sky(v: Water) -> @location(0) vec4<f32> {
     let sweep = vec2<f32>(atan2(dir.x, dir.z) * 3.0 + view.params.x * 0.01, h * 14.4);
     let cloud = smoothstep(0.52, 0.6, fbm(sweep));
     c = mix(c, vec3<f32>(1.0, 0.90, 0.80), cloud * 0.55 * smoothstep(0.05, 0.25, h) * (1.0 - smoothstep(0.6, 0.95, h)));
-    return to_screen(c);
+    return scenery(c);
 }
 
 @fragment
@@ -74,7 +74,7 @@ fn fs_wall(v: Water) -> @location(0) vec4<f32> {
     c += vec3<f32>(0.9, 0.42, 0.2) * pow(max(dot(normalize(v.place.xz), sun), 0.0), 5.0) * h * 0.55;
     c = mix(c, vec3<f32>(1.0, 0.95, 0.88), smoothstep(0.88, 0.93, h + (flow - 0.5) * 0.22));
     c = mix(c, vec3<f32>(0.93, 0.98, 0.94), 1.0 - smoothstep(0.12, 0.17, h + (strand - 0.5) * 0.14));
-    return to_screen(c);
+    return scenery(c);
 }
 
 @fragment
@@ -89,5 +89,5 @@ fn fs_sea(v: Water) -> @location(0) vec4<f32> {
     c = mix(c, vec3<f32>(0.98, 0.62, 0.48), smoothstep(0.62, 0.9, noise(ring * 1.1 + time * 0.2)) * 0.4);
     c = mix(c, vec3<f32>(0.88, 0.98, 0.94), foam * 0.7);
     c = mix(c, vec3<f32>(0.95, 0.99, 0.96), 1.0 - smoothstep(16.2, 17.2, r + n * 0.8));
-    return to_screen(c);
+    return scenery(c);
 }

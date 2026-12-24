@@ -330,7 +330,7 @@ impl IndexedTexture {
     }
 }
 
-mod palette; mod large; mod zone;
+mod card; mod palette; mod large; mod zone; pub use {card::set_card, ume_render::Card};
 mod shapes;
 pub use shapes::*;
 

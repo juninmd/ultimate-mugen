@@ -20,7 +20,9 @@ mod floor_scroll;
 mod layers;
 mod mugen_layers;
 mod placement;
-mod rim;
+mod rim; mod projector;
+#[cfg(feature = "model3d")]
+mod ring;
 mod sky;
 mod story_loop;
 mod team_marker;
@@ -39,7 +41,7 @@ pub struct Gfx {
     pub post: PostFx,
     flush_cache: bool,
     /** impact-effects intensity (0.4 reduced · 1 normal · 1.3 intense) */
-    pub fx_gain: f32,
+    pub fx_gain: f32, pub ring: Option<crate::ring3d::View>,
 }
 
 impl Gfx {
@@ -53,7 +55,7 @@ impl Gfx {
             oy: 0.0,
             post: PostFx::new(),
             flush_cache: false,
-            fx_gain: 1.0,
+            fx_gain: 1.0, ring: None,
         }
     }
     pub fn texture(&mut self, img: &Arc<ImageData>, nearest: bool) -> Texture2D {
@@ -199,7 +201,7 @@ pub struct MatchRenderer {
     pub squash: Vec<[f32; 2]>,
     /** animated + reactive stage layer (see `stagefx`: `fx.react(&[Impulse])`) */
     pub fx: StageReact,
-    sky: sky::SkyCache,
+    sky: sky::SkyCache, pub ring: crate::ring3d::Stage,
     flash_guard: flash_guard::FlashGuard,
 }
 
@@ -221,7 +223,7 @@ impl MatchRenderer {
             human: vec![],
             squash: vec![],
             fx,
-            sky: Default::default(),
+            sky: Default::default(), ring: Default::default(),
             flash_guard: Default::default(),
         }
     }
@@ -253,7 +255,7 @@ impl MatchRenderer {
         let s = g.view_scale;
         let pose = Pose { x, y, facing, lscl, scale: extra, vflip: o.vflip, explod: o.explod };
         let placement = Placement::new(m, def, spr, fr, &pose, [shx, shy]);
-        if placement.off_view([m.view_w, m.view_h], o.angle != 0.0) {
+        if g.ring.is_none() && placement.off_view([m.view_w, m.view_h], o.angle != 0.0) {
             return;
         }
         let Some(tex) = g.sprite_tex_for(def, (fr.group, fr.index), spr, &o.remap) else {
@@ -319,8 +321,8 @@ impl MatchRenderer {
         vfx: &mut Vfx,
         ui: &Ui,
     ) -> FxParams {
-        g.fit(m.view_w, m.view_h);
-        let (gain, reduce_motion) = (g.fx_gain, crate::tweaks::current().reduce_motion);
+        #[cfg(feature = "model3d")] if m.ring3d.is_some() { return self.draw_ring(g, m, stage, vfx, ui); }
+        g.fit(m.view_w, m.view_h); let (gain, reduce_motion) = (g.fx_gain, crate::tweaks::current().reduce_motion);
         clear_background(BLACK);
         let (mut shx, mut shy) = (0.0, 0.0);
         if m.shake_time > 0 && !reduce_motion {
@@ -807,8 +809,7 @@ impl MatchRenderer {
                 );
             }
         }
-        let Some(fr) = f.sprite_frame() else { return };
-        let mut frame = fr.into_owned();
+        let Some(mut frame) = projector::shown_frame(m, f) else { return };
         if let Some((_, to, _t)) = f
             .sprite_remap
             .iter()
@@ -1064,7 +1065,5 @@ impl MatchRenderer {
         }
     }
 
-    fn draw_debug(&self, g: &Gfx, m: &Match) {
-        self.draw_debug_world(g, m);
-    }
+    fn draw_debug(&self, g: &Gfx, m: &Match) { self.draw_debug_world(g, m); }
 }

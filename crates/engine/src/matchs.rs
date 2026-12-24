@@ -1485,7 +1485,7 @@ impl Match {
         let root = self.fighters[root_i].clone();
         let f = &self.fighters[i];
         let id = self.next_id;
-        let mut h = Fighter::new(id, root.def.clone(), f.side, f.player_no); h.faction = f.faction;
+        let mut h = Fighter::new(id, root.def.clone(), f.side, f.player_no); h.faction = f.faction; h.lscl = f.lscl;
         h.is_helper = true;
         h.helper_id = self.num(i, sc, "id", 0.0, 0) as i32;
         h.ikemen.helper_name = sc.raw("name").map(|s| s.trim().trim_matches('"').into());

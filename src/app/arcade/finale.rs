@@ -27,6 +27,9 @@ impl App {
     }
 
     pub(crate) fn fight_stage_name(&self) -> &str {
+        if self.mode == Mode::Arena3d {
+            return crate::app::arena3d::RING_NAME;
+        }
         self.final_arena().map_or(&self.reg.stages[self.sel.2].name, |arena| arena.name)
     }
 

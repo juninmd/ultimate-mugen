@@ -8,7 +8,7 @@ use ume_engine::fighter::Fighter;
 use ume_engine::flags::{asf, gsf};
 use ume_engine::matchs::{Match, BASE_H, BASE_W};
 
-mod alert_plate; mod elements; mod face; mod form_label; mod round_pips; mod side_panel; mod slant; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod combo_tier; mod danger; mod team_info; pub(crate) use team_info::crowds_center; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod beam_clash; mod boss_bar; mod kill_feed; mod portrait_thumb; mod taunts; mod timer_ring; mod training_panel; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use palette::{side_tint, team_tint}; use palette::{poly_pt, side_color};
+mod alert_plate; mod elements; mod face; mod form_label; mod round_pips; mod side_panel; mod slant; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod combo_tier; mod danger; mod team_info; pub(crate) use team_info::crowds_center; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod beam_clash; mod boss_bar; mod kill_feed; mod portrait_thumb; mod taunts; mod timer_ring; mod training_panel; pub(crate) mod training_data; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use palette::{side_tint, team_tint}; use palette::{poly_pt, side_color};
 
 pub struct Hud {
     pub replay: bool,
@@ -22,6 +22,7 @@ pub struct Hud {
     pub bars: Option<[Option<(f32, f32)>; 2]>,
     energy: energy::EnergyFx,
     pub advantage: advantage::AdvantageTracker,
+    training: training_data::MoveTracker,
     feed: kill_feed::KillFeed,
 }
 
@@ -40,6 +41,7 @@ impl Hud {
             bars: None,
             energy: Default::default(),
             advantage: advantage::AdvantageTracker::new(),
+            training: Default::default(),
             feed: Default::default(),
         }
     }
@@ -632,6 +634,7 @@ impl Hud {
             if let Some(ref res) = self.advantage.result {
                 opacity::scope(opacity::ADVANTAGE, || advantage_draw::draw(res, &p, &text, s, w));
             }
+            training_data::draw(&mut self.training, roots[0], self.advantage.result.map(|r| r.frames), &p, &text, s, w);
             // input history (newest at the bottom): direction arrow, buttons, frames held
             let n = self.inputs.len();
             crate::hud_card::draw(
@@ -668,31 +671,15 @@ impl Hud {
                 } else {
                     draw_circle(c.x, c.y, 0.9 * s, Color::new(1.0, 1.0, 1.0, a * 0.5));
                 }
-                let names = [
-                    (k::X, "LP"),
-                    (k::Y, "HP"),
-                    (k::A, "LK"),
-                    (k::B, "HK"),
-                    (k::D2, "S1"),
-                    (k::W, "S2"),
-                    (k::E, "S3"),
-                ];
-                let btn: Vec<&str> = names
-                    .iter()
-                    .filter(|(b, _)| bits & b != 0)
-                    .map(|(_, n)| *n)
-                    .collect();
-                if !btn.is_empty() {
-                    text(
-                        &btn.join("+"),
-                        22.0,
-                        y,
-                        5.0,
-                        Color::new(1.0, 0.85, 0.3, a),
-                        Align::Left,
-                        true,
-                    );
-                }
+                text(
+                    &training_data::notation(*bits, roots[0].facing),
+                    22.0,
+                    y,
+                    5.0,
+                    Color::new(1.0, 0.85, 0.3, a),
+                    Align::Left,
+                    true,
+                );
                 text(
                     &fr.to_string(),
                     64.0,

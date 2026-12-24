@@ -4,6 +4,7 @@ use super::*;
 pub struct LoadOrder {
     fighters: Vec<(usize, i32)>,
     stage: usize,
+    arena: Option<&'static str>,
 }
 
 fn must_restart(queued: &LoadOrder, wanted: &LoadOrder, idle: bool, collected: usize) -> bool {
@@ -18,6 +19,7 @@ impl App {
         let order = LoadOrder {
             fighters,
             stage: self.sel.2,
+            arena: self.final_arena().map(|arena| arena.id),
         };
         let collected = self.pending.defs.iter().map(Vec::len).sum();
         if !must_restart(
@@ -43,7 +45,7 @@ impl App {
             })
             .collect();
         self.pending = Pending {
-            stage_job: Some(self.reg.prepare_stage(order.stage)),
+            stage_job: Some(self.fight_stage_job()),
             jobs,
             order,
             ..Pending::default()
@@ -59,7 +61,15 @@ mod tests {
         LoadOrder {
             fighters: fighters.to_vec(),
             stage,
+            arena: None,
         }
+    }
+
+    #[test]
+    fn the_next_boss_phase_never_reuses_the_previous_arena() {
+        let red_moon = LoadOrder { arena: Some("moon"), ..order(&[(0, 1), (9, 1)], 4) };
+        let black_sun = LoadOrder { arena: Some("sun"), ..red_moon.clone() };
+        assert!(must_restart(&red_moon, &black_sun, false, 0));
     }
 
     #[test]

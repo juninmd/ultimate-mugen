@@ -257,4 +257,26 @@ Ainda não implementados, e apontados pelo diagnóstico de carregamento: `BGMVar
 
 ## Overlays para lutadores migrados
 
-`tools/mugen2umf/overlays/` guarda patches CNS aplicados sobre uma migração exata via `--extra` (`scripts.cns`, com `override: true` para patches que substituem um estado inteiro). `goku_ssj4_ryuken.cns` troca o helper do dragão Ryu Ken (estado 3050) por uma versão teleguiada: mira o `NearestFoe` com curva suavizada, usa `Turn` quando o alvo está atrás, inclina com `AngleDraw` e desacelera no contato. `goku_ssj4_afterimage.cns` adiciona rastros `AfterImage` às habilidades do Goku por `[Statedef -2]`, que acrescenta ao original sem substituí-lo.
+`tools/mugen2umf/overlays/` guarda patches CNS aplicados sobre uma migração exata via `--extra` (`scripts.cns`, com `override: true` para patches que substituem um estado inteiro). Um item de `scripts.cns` que é só um nome `*.cns` é lido da pasta do arquivo extra, então o CNS fica no próprio arquivo. `[Statedef -1]` e `[Statedef -2]` acrescentam ao original sem substituí-lo, e as rotas `-1` novas rodam antes das originais.
+
+`goku_ssj4_extra.json` reconstrói o Goku SSJ4 do `mugen-assets`:
+
+| Arquivo | O que muda |
+|---|---|
+| `goku_ssj4_beam_kinds.cns`, `_beam_muzzle.cns`, `_beam_stream.cns` | Kamehameha x10, Instant e Super Kamehameha: o feixe cresce das mãos até `StageFrontEdgeDist`, então atravessa até a maior arena do Torneio do Poder, e acerta também quem está colado no Goku |
+| `goku_ssj4_ki_blast.cns` | as rajadas de ki no chão e no ar miram na altura do `NearestFoe`, aceleram e vivem até a borda do cenário, não até a borda da tela |
+| `goku_ssj4_energy_blast.cns` | a Super Energy Blast abre em leque e depois cada rajada persegue o `NearestFoe` |
+| `goku_ssj4_ryuken.cns` | o dragão Ryu Ken persegue em qualquer distância e altura, vira com `Turn`, inclina com `AngleDraw` e desacelera no contato |
+| `goku_ssj4_taiyoken.cns` | a luz cega o mapa todo (60 ticks longe, 100 ticks de perto) |
+| `goku_ssj4_shunkan_ido.cns` | teleporta para o lado do `NearestFoe` em qualquer plataforma e nunca para fora da arena |
+| `goku_ssj4_close_waves.cns` | Ki Liberation mais larga e Explosive Wave que continua crescendo |
+| `goku_ssj4_routes.cns` | feixes e Super Energy Blast no ar, cancelamento dos golpes normais no contato e entradas de IA para inimigos distantes |
+| `goku_ssj4_afterimage.cns` | rastros `AfterImage` nas habilidades |
+
+`Pos Y` é a altura em relação ao chão do próprio lutador. Para mirar num inimigo que pode estar em outra plataforma, use a diferença de `ScreenPos Y`.
+
+`mugenCrops` acrescenta arte que o original não tem recortando os próprios sprites dele: cada item copia as colunas `x` (relativas ao eixo) ou as últimas `tail` colunas dos quadros listados do grupo `from` para o grupo novo `to`, e cria a animação `anim` com eles. O feixe do Goku usa isso para separar o feixe original de tela cheia em origem, corpo esticável e ponta. Os números novos ficam em `mugen.added`, e o relatório de paridade os deixa de fora ao comparar os dados originais.
+
+```json
+{"from": 3050, "frames": [12, 15, 18], "to": 3061, "x": [-150, 362], "axis": -150, "anim": 1482, "ticks": 2, "blend": "A", "clsn1": [[0, -36, 512, 56]]}
+```

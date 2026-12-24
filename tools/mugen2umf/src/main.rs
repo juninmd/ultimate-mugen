@@ -1,5 +1,6 @@
 mod bundle;
 mod convert;
+mod crops;
 mod extra;
 mod inspect;
 mod mcp;

@@ -12,6 +12,11 @@ fn is_umf_fighter(json: &str) -> bool {
     })
 }
 
+fn document(bytes: &[u8]) -> String {
+    let body = bytes.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(bytes);
+    std::str::from_utf8(body).map_or_else(|_| text(bytes), str::to_string)
+}
+
 fn sprite_files(vfs: &Vfs, dir: &str) -> Vec<(String, Vec<u8>)> {
     let prefix = format!("{dir}{SPRITES}");
     vfs.iter()
@@ -34,7 +39,7 @@ impl Registry {
         let mut added = Vec::new();
         for key in candidates {
             let Some(file) = vfs.get(&key) else { continue };
-            let json = text(&file);
+            let json = document(&file);
             if !is_umf_fighter(&json) {
                 continue;
             }
@@ -80,6 +85,19 @@ mod tests {
         assert_eq!(added, vec!["probe/probe.json".to_string()]);
         assert!(registry.chars.iter().any(|entry| entry.id == "umf:bundle_probe"));
         assert!(ume_native::has_sprite_pack("bundle_probe"));
+    }
+
+    #[test]
+    fn an_imported_fighter_keeps_the_accents_of_its_name() {
+        let mut fighter: serde_json::Value = serde_json::from_str(include_str!("../../../assets/chars/kaito.json")).unwrap();
+        fighter["id"] = "accent_probe".into();
+        fighter["name"] = "Caburé Ñ 梟".into();
+        let mut vfs = Vfs::new();
+        vfs.insert("probe/probe.json".into(), [b"\xef\xbb\xbf", fighter.to_string().as_bytes()].concat());
+        let mut registry = Registry::new();
+        registry.add_umf_bundles(&vfs);
+        let entry = registry.chars.iter().find(|entry| entry.id == "umf:accent_probe").unwrap();
+        assert_eq!(entry.name, "Caburé Ñ 梟");
     }
 
     #[test]

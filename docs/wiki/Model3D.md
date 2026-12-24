@@ -9,7 +9,7 @@ The simulation stays 2D. Hitboxes, physics, state machine and rollback never rea
 ## Pipeline
 
 1. `Model::from_glb` parses a `.glb` (own parser over `serde_json`, PNG textures through `png`): nodes, skins, meshes, materials, animations.
-2. `StateMap` (JSON) maps native anim names (`anims`) or MUGEN state ranges (`states`) to a clip, loop flag and speed.
+2. `StateMap` (JSON) maps native anim names (`anims`) or MUGEN state ranges (`states`) to a clip, loop flag, speed and `start` (seconds into the clip where the move begins, default 0). A looping clip with a negative speed plays backwards.
 3. The pose is a pure function of `anim_no`/`anim_elapsed` (or `stateno`/`statetime`), skinned on the CPU, so it is rollback safe.
    - In the fight, `src/model3d/fade.rs` blends the last pose of the previous clip into the new one over 4 ticks (`Model::pose_blend`), so an interrupted move, a chained hit or a hit reaction no longer snaps in one frame. It only remembers the previous clip per fighter slot to draw; the simulation never reads it, so rollback stays safe.
 4. `Model::project` uses an orthographic camera on the fight plane, flat Lambert shading and back-to-front triangles, drawn through `ume_shell::quad::draw_mesh` batched by texture. No GPU pipeline change.
@@ -50,6 +50,16 @@ Ichigo is `umf/Ichigo3D_UMF.zip` in mugen-assets. He `extends` Kaito, so Kaito m
 - Contact sheet of clips: `cargo run --release -p ume-model3d --example clip_sheet -- <model.glb> <out.png> Clip1,Clip2 <frames>`.
 - Portrait: `cargo run -p ume-model3d --example portrait -- <model.glb> <states.json> <out.png>`.
 - Voices: `tools/voices/generate.py <id>` writes the voice files of that fighter.
+
+## Fighters built on ready-made clips
+
+`tools/retarget/library_rig.py` and `tools/roster3d` build a fighter whose skeleton and clips come from the same library, so nothing is retargeted and no pose is keyed by hand. The library is Quaternius' Universal Animation Library 1 and 2 (CC0); both have the same rest pose. Unzip the two packs into one folder, and `npm i --no-save three@0.188 meshoptimizer@1.3` before step 2.
+
+1. `python3 tools/retarget/library_rig.py <packs> <bare.glb> --bare` merges the clips listed in `library.json` into one GLB. It also writes `<bare>.motion.json`: the travel of each clip, taken out of the root bone.
+2. `node tools/roster3d/build.mjs <bare.glb> <out dir>` simplifies the body, colours it by bone region and adds mask, gear, cloth and blade. It writes the base and the awakened model. `python3 tools/roster3d/pack.py <glb>...` then compacts them.
+3. `python3 tools/roster3d/kit.py <kit.json> <bare.motion.json> <out dir>` writes the UMF file and `model.json`. `timing.json` marks where each strike starts, lands and ends inside its clip. From those marks come the frame data, the `start` of the clip and the velocity of the move, which follows the travel curve so the feet do not slide.
+
+Caburé (`tools/roster3d/cabure/kit.json`) is the first fighter made this way: an original owl-masked keeper of the forest whose energy attack is an owl of light (`owl` in [Effects](Effects.md)). He `extends` Kaito.
 
 ## 3D stage: Airport
 

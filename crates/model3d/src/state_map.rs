@@ -6,6 +6,7 @@ pub struct ClipBinding {
     pub clip: String,
     pub looping: bool,
     pub speed: f32,
+    pub start: f32,
 }
 
 #[derive(Clone, Debug)]
@@ -30,6 +31,7 @@ fn binding(v: &Value) -> Result<ClipBinding, ModelError> {
             .to_string(),
         looping: v["loop"].as_bool().unwrap_or(true),
         speed: v["speed"].as_f64().unwrap_or(1.0) as f32,
+        start: v["start"].as_f64().unwrap_or(0.0) as f32,
     })
 }
 
@@ -73,11 +75,11 @@ impl StateMap {
 }
 
 pub fn clip_time(binding: &ClipBinding, state_ticks: i32, duration: f32) -> f32 {
-    let t = state_ticks.max(0) as f32 / 60.0 * binding.speed;
+    let t = binding.start + state_ticks.max(0) as f32 / 60.0 * binding.speed;
     if duration <= 0.0 {
         0.0
     } else if binding.looping {
-        t % duration
+        t.rem_euclid(duration)
     } else {
         t.min(duration)
     }

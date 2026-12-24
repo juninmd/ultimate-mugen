@@ -1,0 +1,2293 @@
+{
+  "format": "umf/2",
+  "id": "cabure",
+  "extends": "kaito",
+  "spriteSet": "kaito",
+  "name": "Caburé",
+  "series": "Originais 3D",
+  "author": "Ultimate MUGEN",
+  "description": "Guardião noturno da mata, de máscara de coruja e lâmina em forma de pena. Avança em silêncio e solta corujas de luz pelo corte da espada.",
+  "color": "#3f6b4c",
+  "element": "wind",
+  "winQuote": "A mata dorme tranquila outra vez.",
+  "intro": "De noite, quem enxerga sou eu.",
+  "taunt": "Você faz barulho demais.",
+  "form": "Lua Cheia",
+  "speed": 1.15,
+  "rivals": {},
+  "awakening": {
+    "element": "light",
+    "emblem": "moon",
+    "color": "#f2f0e6",
+    "accent": "#8ff3d2"
+  },
+  "profile": {
+    "country": "BR",
+    "nationality": {
+      "en": "Brazilian",
+      "pt": "Brasileiro",
+      "es": "Brasileño"
+    },
+    "origin": {
+      "en": "Atlantic Forest, Bahia",
+      "pt": "Mata Atlântica, Bahia",
+      "es": "Mata Atlántica, Bahía"
+    },
+    "title": {
+      "en": "Night Keeper of the Forest",
+      "pt": "Guardião da Noite na Mata",
+      "es": "Guardián Nocturno del Bosque"
+    },
+    "fightingStyle": {
+      "en": "Feather Blade",
+      "pt": "Lâmina de Pena",
+      "es": "Hoja de Pluma"
+    },
+    "affiliation": {
+      "en": "Keepers of the Grove",
+      "pt": "Guardiões do Capão",
+      "es": "Guardianes de la Arboleda"
+    },
+    "bio": {
+      "en": "He walks the forest after sunset with a carved owl mask and a blade shaped like a feather. The owls of light that leave his cuts guide lost travellers home.",
+      "pt": "Anda pela mata depois do pôr do sol com uma máscara de coruja entalhada e uma lâmina em forma de pena. As corujas de luz que saem dos seus cortes guiam viajantes perdidos até em casa.",
+      "es": "Recorre el bosque tras la puesta del sol con una máscara de búho tallada y una hoja con forma de pluma. Los búhos de luz que salen de sus cortes guían a los viajeros perdidos."
+    },
+    "element": "wind",
+    "weakness": "fire",
+    "alignment": "hero",
+    "tags": [
+      "sword",
+      "balanced",
+      "wind",
+      "3d"
+    ]
+  },
+  "stats": {
+    "airDashes": 2,
+    "life": 1000,
+    "power": 3000,
+    "attack": 110,
+    "defense": 104,
+    "walk": [
+      4.4,
+      3.0
+    ],
+    "run": [
+      8.2,
+      5.4
+    ],
+    "jump": [
+      -8.8,
+      -2.8,
+      0,
+      3.0
+    ],
+    "airJumps": 1,
+    "height": 100,
+    "width": [
+      16,
+      15
+    ]
+  },
+  "abilities": {
+    "forms": [
+      {
+        "id": "cabure_moon",
+        "name": "Lua Cheia",
+        "cost": 1000,
+        "attack": 1.3,
+        "defense": 1.2,
+        "replaceMoves": false,
+        "moves": [
+          {
+            "id": "moon_flight",
+            "name": "Full Moon Flight",
+            "input": "~D, DF, F, a+b",
+            "kind": "special",
+            "anim": "gale",
+            "cost": 300,
+            "projectile": {
+              "at": 2,
+              "anim": "owlMoonFx",
+              "hitAnim": "owlHit",
+              "speed": [
+                9,
+                0
+              ],
+              "offset": [
+                62,
+                -70
+              ],
+              "damage": 30,
+              "hits": 6,
+              "level": "heavy",
+              "removeTime": 90,
+              "element": "wind",
+              "hitSound": [
+                210,
+                3
+              ],
+              "ownSound": true,
+              "priority": 7,
+              "missTime": 3,
+              "knockback": [
+                -5,
+                -2
+              ]
+            },
+            "sounds": [
+              {
+                "at": 1,
+                "snd": [
+                  210,
+                  0
+                ]
+              },
+              {
+                "at": 2,
+                "snd": [
+                  210,
+                  2
+                ]
+              }
+            ],
+            "quake": [
+              {
+                "at": 2,
+                "time": 12,
+                "amp": 3
+              }
+            ],
+            "vfx": [
+              {
+                "at": 2,
+                "anim": "fxSlash",
+                "offset": [
+                  44,
+                  -56
+                ],
+                "follow": true
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "anims": {
+    "owlFx": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 20,
+            "phase": 0.0
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 20,
+            "phase": 0.167
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 20,
+            "phase": 0.333
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 20,
+            "phase": 0.5
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 20,
+            "phase": 0.667
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 20,
+            "phase": 0.833
+          },
+          "ticks": 3
+        }
+      ],
+      "loop": 0
+    },
+    "owlBigFx": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 29,
+            "phase": 0.0
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 29,
+            "phase": 0.167
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 29,
+            "phase": 0.333
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 29,
+            "phase": 0.5
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 29,
+            "phase": 0.667
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 29,
+            "phase": 0.833
+          },
+          "ticks": 3
+        }
+      ],
+      "loop": 0
+    },
+    "owlKingFx": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 48,
+            "phase": 0.0
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 48,
+            "phase": 0.167
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 48,
+            "phase": 0.333
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 48,
+            "phase": 0.5
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 48,
+            "phase": 0.667
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 48,
+            "phase": 0.833
+          },
+          "ticks": 3
+        }
+      ],
+      "loop": 0
+    },
+    "owlMoonFx": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#8ff3d2",
+            "size": 35,
+            "phase": 0.0
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#8ff3d2",
+            "size": 35,
+            "phase": 0.167
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#8ff3d2",
+            "size": 35,
+            "phase": 0.333
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#8ff3d2",
+            "size": 35,
+            "phase": 0.5
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#8ff3d2",
+            "size": 35,
+            "phase": 0.667
+          },
+          "ticks": 3
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "owl",
+            "element": "wind",
+            "color": "#8ff3d2",
+            "size": 35,
+            "phase": 0.833
+          },
+          "ticks": 3
+        }
+      ],
+      "loop": 0
+    },
+    "owlHit": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 26,
+            "phase": 0.0,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 26,
+            "phase": 0.25,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 26,
+            "phase": 0.5,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 26,
+            "phase": 0.75,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 26,
+            "phase": 1.0,
+            "nohit": true
+          },
+          "ticks": 2
+        }
+      ]
+    },
+    "fxCharge": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 13,
+            "phase": 0.0,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 13,
+            "phase": 0.167,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 13,
+            "phase": 0.333,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 13,
+            "phase": 0.5,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 13,
+            "phase": 0.667,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 13,
+            "phase": 0.833,
+            "nohit": true
+          },
+          "ticks": 2
+        }
+      ],
+      "loop": 0
+    },
+    "fxSlash": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "slash",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 34,
+            "phase": 0.0,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "slash",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 34,
+            "phase": 0.25,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "slash",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 34,
+            "phase": 0.5,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "slash",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 34,
+            "phase": 0.75,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "slash",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 34,
+            "phase": 1.0,
+            "nohit": true
+          },
+          "ticks": 2
+        }
+      ]
+    },
+    "fxStrike": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 18,
+            "phase": 0.0,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 18,
+            "phase": 0.25,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 18,
+            "phase": 0.5,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 18,
+            "phase": 0.75,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 18,
+            "phase": 1.0,
+            "nohit": true
+          },
+          "ticks": 2
+        }
+      ]
+    },
+    "fxNova": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "ring",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 52,
+            "phase": 0.0,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "ring",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 52,
+            "phase": 0.25,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "ring",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 52,
+            "phase": 0.5,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "ring",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 52,
+            "phase": 0.75,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "ring",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 52,
+            "phase": 1.0,
+            "nohit": true
+          },
+          "ticks": 2
+        }
+      ]
+    },
+    "fxBlast": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 34,
+            "phase": 0.0,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 34,
+            "phase": 0.25,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 34,
+            "phase": 0.5,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 34,
+            "phase": 0.75,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "impact",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 34,
+            "phase": 1.0,
+            "nohit": true
+          },
+          "ticks": 2
+        }
+      ]
+    },
+    "fxRing": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "ring",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 26,
+            "phase": 0.0,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "ring",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 26,
+            "phase": 0.25,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "ring",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 26,
+            "phase": 0.5,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "ring",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 26,
+            "phase": 0.75,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "ring",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 26,
+            "phase": 1.0,
+            "nohit": true
+          },
+          "ticks": 2
+        }
+      ]
+    },
+    "fxGather": {
+      "frames": [
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 30,
+            "phase": 0.0,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 30,
+            "phase": 0.167,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 30,
+            "phase": 0.333,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 30,
+            "phase": 0.5,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 30,
+            "phase": 0.667,
+            "nohit": true
+          },
+          "ticks": 2
+        },
+        {
+          "effect": {
+            "type": "pixel",
+            "shape": "charge",
+            "element": "wind",
+            "color": "#ffcf5a",
+            "size": 30,
+            "phase": 0.833,
+            "nohit": true
+          },
+          "ticks": 2
+        }
+      ],
+      "loop": 0
+    }
+  },
+  "moves": [
+    {
+      "id": "jab",
+      "name": "Quill Cut",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 30,
+          "level": "light",
+          "hitstun": 14,
+          "pausetime": [
+            6,
+            6
+          ]
+        }
+      ],
+      "walk": "jab",
+      "cancels": [
+        "strong",
+        "lkick",
+        "cjab",
+        "clk",
+        "gale",
+        "rise",
+        "tempest",
+        "dragon",
+        "stormrush"
+      ]
+    },
+    {
+      "id": "jab2",
+      "name": "Returning Quill",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 30,
+          "level": "light",
+          "hitstun": 15,
+          "pausetime": [
+            6,
+            6
+          ]
+        }
+      ],
+      "walk": "chain_jab2"
+    },
+    {
+      "id": "jab3",
+      "name": "Talon Fall",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 46,
+          "level": "medium",
+          "knockback": [
+            -4,
+            0
+          ]
+        }
+      ],
+      "walk": "chain_jab3"
+    },
+    {
+      "id": "strong",
+      "name": "Wide Feather",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 58,
+          "level": "medium",
+          "pausetime": [
+            10,
+            10
+          ]
+        }
+      ],
+      "walk": "strong"
+    },
+    {
+      "id": "strong2",
+      "name": "Talon Fall",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 56,
+          "level": "medium",
+          "knockback": [
+            -4,
+            0
+          ]
+        }
+      ],
+      "walk": "chain_strong2"
+    },
+    {
+      "id": "lkick",
+      "name": "Grass Reaper",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 38,
+          "level": "light",
+          "guard": "low",
+          "hitstun": 15,
+          "pausetime": [
+            7,
+            7
+          ]
+        }
+      ],
+      "walk": "lkick"
+    },
+    {
+      "id": "lkick2",
+      "name": "Rising Quill",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 34,
+          "level": "light",
+          "hitstun": 15
+        }
+      ],
+      "walk": "chain_lkick2"
+    },
+    {
+      "id": "lkick3",
+      "name": "Talon Fall",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 50,
+          "level": "medium",
+          "knockback": [
+            -4,
+            0
+          ]
+        }
+      ],
+      "walk": "chain_lkick3"
+    },
+    {
+      "id": "hkick",
+      "name": "Great Feather",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 76,
+          "level": "heavy",
+          "knockback": [
+            -4,
+            -1
+          ],
+          "pausetime": [
+            12,
+            12
+          ]
+        }
+      ],
+      "walk": "hkick",
+      "sounds": [
+        {
+          "at": 1,
+          "snd": [
+            200,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cjab",
+      "name": "Low Quill",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 26,
+          "level": "light",
+          "hitstun": 13
+        }
+      ]
+    },
+    {
+      "id": "cjab2",
+      "name": "Low Returning Quill",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 26,
+          "level": "light",
+          "hitstun": 13
+        }
+      ]
+    },
+    {
+      "id": "clk",
+      "name": "Root Cutter",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 32,
+          "level": "light",
+          "guard": "low",
+          "hitstun": 14
+        }
+      ]
+    },
+    {
+      "id": "sweep",
+      "name": "Burrow Sweep",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 60,
+          "level": "heavy",
+          "guard": "low",
+          "launch": true,
+          "knockback": [
+            -2,
+            -3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ajab",
+      "name": "Air Quill",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 32,
+          "level": "light",
+          "guard": "high"
+        }
+      ]
+    },
+    {
+      "id": "ajab2",
+      "name": "Air Returning Quill",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 32,
+          "level": "light",
+          "guard": "high"
+        }
+      ]
+    },
+    {
+      "id": "akick",
+      "name": "Air Great Feather",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 62,
+          "level": "heavy",
+          "guard": "high"
+        }
+      ]
+    },
+    {
+      "id": "overhead",
+      "name": "Night Chop",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 58,
+          "level": "medium",
+          "guard": "high"
+        }
+      ],
+      "walk": "overhead"
+    },
+    {
+      "id": "launcher",
+      "name": "Updraft Cut",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 56,
+          "level": "heavy",
+          "launch": true,
+          "knockback": [
+            -1.5,
+            -8
+          ]
+        }
+      ],
+      "walk": "launcher"
+    },
+    {
+      "id": "lunge",
+      "name": "Swooping Cut",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 52,
+          "level": "medium"
+        }
+      ],
+      "walk": "lunge"
+    },
+    {
+      "id": "string_a",
+      "name": "Feather Step",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 44,
+          "level": "medium"
+        }
+      ],
+      "walk": "stringA",
+      "cancels": [
+        "gale",
+        "rise"
+      ]
+    },
+    {
+      "id": "divekick",
+      "name": "Pouncing Cut"
+    },
+    {
+      "id": "falcondive",
+      "name": "Moonlit Pounce"
+    },
+    {
+      "id": "slide",
+      "name": "Hollow Slide"
+    },
+    {
+      "id": "stormtoss",
+      "name": "Wing Buffet"
+    },
+    {
+      "id": "escape_burst",
+      "name": "Startled Flight"
+    },
+    {
+      "id": "storm_end",
+      "name": "Last Quill",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 52,
+          "level": "heavy",
+          "launch": true,
+          "knockback": [
+            -3,
+            -6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gale_slow",
+      "remove": true
+    },
+    {
+      "id": "gale_low",
+      "remove": true
+    },
+    {
+      "id": "gale_high",
+      "remove": true
+    },
+    {
+      "id": "kangaroo_kick",
+      "remove": true
+    },
+    {
+      "id": "halfmoon",
+      "remove": true
+    },
+    {
+      "id": "string_b",
+      "remove": true
+    },
+    {
+      "id": "string_c",
+      "remove": true
+    },
+    {
+      "id": "gale",
+      "name": "Low Flight",
+      "projectile": {
+        "at": 2,
+        "anim": "owlFx",
+        "hitAnim": "owlHit",
+        "speed": [
+          7.5,
+          0
+        ],
+        "offset": [
+          58,
+          -62
+        ],
+        "damage": 80,
+        "hits": 1,
+        "level": "medium",
+        "removeTime": 90,
+        "element": "wind",
+        "hitSound": [
+          210,
+          3
+        ],
+        "ownSound": true
+      },
+      "walk": "gale",
+      "sounds": [
+        {
+          "at": 1,
+          "snd": [
+            210,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "snd": [
+            210,
+            1
+          ]
+        }
+      ],
+      "flash": {
+        "at": 2,
+        "time": 4,
+        "color": [
+          255,
+          207,
+          90
+        ]
+      },
+      "afterimage": {
+        "at": 1,
+        "time": 18,
+        "length": 6,
+        "framegap": 2,
+        "trans": "add",
+        "palAdd": [
+          60,
+          45,
+          10
+        ],
+        "palMul": [
+          0.8,
+          0.8,
+          0.6
+        ]
+      },
+      "vfx": [
+        {
+          "at": 1,
+          "anim": "fxCharge",
+          "offset": [
+            -18,
+            -96
+          ],
+          "time": 12,
+          "follow": true
+        },
+        {
+          "at": 2,
+          "anim": "fxSlash",
+          "offset": [
+            44,
+            -56
+          ],
+          "follow": true
+        }
+      ],
+      "cancels": [
+        "typhoon",
+        "triad",
+        "ult_triad"
+      ]
+    },
+    {
+      "id": "gale_barrage",
+      "name": "Three Owls",
+      "anim": "gale",
+      "projectile": {
+        "at": 2,
+        "anim": "owlFx",
+        "hitAnim": "owlHit",
+        "speed": [
+          7,
+          0
+        ],
+        "offset": [
+          58,
+          -62
+        ],
+        "damage": 34,
+        "hits": 1,
+        "level": "medium",
+        "removeTime": 90,
+        "element": "wind",
+        "hitSound": [
+          210,
+          3
+        ],
+        "ownSound": true,
+        "repeat": {
+          "count": 3,
+          "every": 5,
+          "offsetStep": [
+            0,
+            -16
+          ],
+          "speedStep": [
+            0.5,
+            0
+          ]
+        }
+      },
+      "walk": "gale",
+      "sounds": [
+        {
+          "at": 1,
+          "snd": [
+            210,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "snd": [
+            210,
+            1
+          ]
+        }
+      ],
+      "flash": {
+        "at": 2,
+        "time": 4,
+        "color": [
+          255,
+          207,
+          90
+        ]
+      },
+      "afterimage": {
+        "at": 1,
+        "time": 18,
+        "length": 6,
+        "framegap": 2,
+        "trans": "add",
+        "palAdd": [
+          60,
+          45,
+          10
+        ],
+        "palMul": [
+          0.8,
+          0.8,
+          0.6
+        ]
+      },
+      "vfx": [
+        {
+          "at": 1,
+          "anim": "fxCharge",
+          "offset": [
+            -18,
+            -96
+          ],
+          "time": 12,
+          "follow": true
+        },
+        {
+          "at": 2,
+          "anim": "fxSlash",
+          "offset": [
+            44,
+            -56
+          ],
+          "follow": true
+        }
+      ],
+      "cancels": [
+        "typhoon",
+        "triad",
+        "ult_triad"
+      ]
+    },
+    {
+      "id": "ex_gale",
+      "name": "Great Owl",
+      "projectile": [
+        {
+          "at": 2,
+          "anim": "owlBigFx",
+          "hitAnim": "owlHit",
+          "speed": [
+            8.5,
+            0
+          ],
+          "offset": [
+            62,
+            -66
+          ],
+          "damage": 44,
+          "hits": 3,
+          "level": "heavy",
+          "removeTime": 90,
+          "element": "wind",
+          "hitSound": [
+            210,
+            3
+          ],
+          "ownSound": true,
+          "priority": 3,
+          "missTime": 4,
+          "knockback": [
+            -5,
+            -2
+          ]
+        }
+      ],
+      "walk": "galeEx",
+      "sounds": [
+        {
+          "at": 1,
+          "snd": [
+            210,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "snd": [
+            210,
+            2
+          ]
+        }
+      ],
+      "flash": {
+        "at": 2,
+        "time": 4,
+        "color": [
+          255,
+          207,
+          90
+        ]
+      },
+      "afterimage": {
+        "at": 1,
+        "time": 18,
+        "length": 6,
+        "framegap": 2,
+        "trans": "add",
+        "palAdd": [
+          60,
+          45,
+          10
+        ],
+        "palMul": [
+          0.8,
+          0.8,
+          0.6
+        ]
+      },
+      "vfx": [
+        {
+          "at": 1,
+          "anim": "fxCharge",
+          "offset": [
+            -18,
+            -96
+          ],
+          "time": 12,
+          "follow": true
+        },
+        {
+          "at": 2,
+          "anim": "fxSlash",
+          "offset": [
+            44,
+            -56
+          ],
+          "follow": true
+        }
+      ]
+    },
+    {
+      "id": "dragon",
+      "name": "Climbing Owl",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 34,
+          "level": "medium",
+          "element": "wind"
+        }
+      ],
+      "projectile": {
+        "at": 2,
+        "anim": "owlFx",
+        "hitAnim": "owlHit",
+        "speed": [
+          5.6,
+          -4.4
+        ],
+        "offset": [
+          50,
+          -84
+        ],
+        "damage": 58,
+        "hits": 1,
+        "level": "heavy",
+        "removeTime": 90,
+        "element": "wind",
+        "hitSound": [
+          210,
+          3
+        ],
+        "ownSound": true,
+        "knockback": [
+          -4,
+          -4
+        ]
+      },
+      "walk": "dragonPunch",
+      "sounds": [
+        {
+          "at": 1,
+          "snd": [
+            210,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "snd": [
+            210,
+            1
+          ]
+        }
+      ],
+      "flash": {
+        "at": 2,
+        "time": 4,
+        "color": [
+          255,
+          207,
+          90
+        ]
+      },
+      "afterimage": {
+        "at": 1,
+        "time": 18,
+        "length": 6,
+        "framegap": 2,
+        "trans": "add",
+        "palAdd": [
+          60,
+          45,
+          10
+        ],
+        "palMul": [
+          0.8,
+          0.8,
+          0.6
+        ]
+      },
+      "vfx": [
+        {
+          "at": 1,
+          "anim": "fxCharge",
+          "offset": [
+            -18,
+            -96
+          ],
+          "time": 12,
+          "follow": true
+        },
+        {
+          "at": 2,
+          "anim": "fxSlash",
+          "offset": [
+            36,
+            -84
+          ],
+          "follow": true
+        }
+      ]
+    },
+    {
+      "id": "rise",
+      "name": "Moonward Cut",
+      "moves": [
+        {
+          "at": 1,
+          "vel": [
+            2.5,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "vel": [
+            2.4,
+            -8.6
+          ]
+        }
+      ],
+      "hits": [
+        {
+          "at": 2,
+          "damage": 92,
+          "level": "heavy",
+          "launch": true,
+          "knockback": [
+            -2,
+            -8
+          ],
+          "element": "wind"
+        }
+      ],
+      "sounds": [
+        {
+          "at": 1,
+          "snd": [
+            210,
+            4
+          ]
+        },
+        {
+          "at": 2,
+          "snd": [
+            210,
+            7
+          ]
+        }
+      ],
+      "vfx": [
+        {
+          "at": 2,
+          "anim": "fxSlash",
+          "offset": [
+            30,
+            -84
+          ],
+          "follow": true
+        },
+        {
+          "at": 2,
+          "anim": "fxDust",
+          "offset": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ex_rise",
+      "name": "Great Moonward Cut"
+    },
+    {
+      "id": "tempest",
+      "name": "Turning Night",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 34,
+          "level": "medium",
+          "guard": "low",
+          "hitstun": 34,
+          "knockback": [
+            -1,
+            0
+          ],
+          "element": "wind"
+        },
+        {
+          "at": 4,
+          "damage": 62,
+          "level": "heavy",
+          "launch": true,
+          "knockback": [
+            -5,
+            -4
+          ],
+          "element": "wind"
+        }
+      ],
+      "walk": "tempest",
+      "sounds": [
+        {
+          "at": 1,
+          "snd": [
+            210,
+            4
+          ]
+        },
+        {
+          "at": 3,
+          "snd": [
+            210,
+            8
+          ]
+        }
+      ],
+      "vfx": [
+        {
+          "at": 2,
+          "anim": "fxSlash",
+          "offset": [
+            44,
+            -24
+          ],
+          "follow": true
+        },
+        {
+          "at": 4,
+          "anim": "fxSlash",
+          "offset": [
+            44,
+            -56
+          ],
+          "follow": true
+        }
+      ]
+    },
+    {
+      "id": "stormrush",
+      "name": "Silent Swoop",
+      "hits": [
+        {
+          "at": 2,
+          "damage": 88,
+          "level": "heavy",
+          "knockback": [
+            -4,
+            -3
+          ],
+          "element": "wind"
+        }
+      ],
+      "walk": "stormRush",
+      "sounds": [
+        {
+          "at": 1,
+          "snd": [
+            210,
+            0
+          ]
+        },
+        {
+          "at": 2,
+          "snd": [
+            210,
+            4
+          ]
+        }
+      ],
+      "afterimage": {
+        "at": 1,
+        "time": 18,
+        "length": 6,
+        "framegap": 2,
+        "trans": "add",
+        "palAdd": [
+          60,
+          45,
+          10
+        ],
+        "palMul": [
+          0.8,
+          0.8,
+          0.6
+        ]
+      },
+      "vfx": [
+        {
+          "at": 2,
+          "anim": "fxSlash",
+          "offset": [
+            44,
+            -56
+          ],
+          "follow": true
+        },
+        {
+          "at": 1,
+          "anim": "fxDust",
+          "offset": [
+            -12,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tide",
+      "name": "Watchful Eye",
+      "parry": {
+        "window": [
+          1,
+          1
+        ]
+      },
+      "hits": [
+        {
+          "at": 2,
+          "damage": 70,
+          "level": "heavy",
+          "launch": true,
+          "knockback": [
+            -3,
+            -6
+          ]
+        }
+      ],
+      "sounds": [
+        {
+          "at": 2,
+          "snd": [
+            210,
+            4
+          ]
+        }
+      ],
+      "flash": {
+        "at": 2,
+        "time": 4,
+        "color": [
+          255,
+          207,
+          90
+        ]
+      },
+      "afterimage": {
+        "at": 1,
+        "time": 18,
+        "length": 6,
+        "framegap": 2,
+        "trans": "add",
+        "palAdd": [
+          60,
+          45,
+          10
+        ],
+        "palMul": [
+          0.8,
+          0.8,
+          0.6
+        ]
+      },
+      "vfx": [
+        {
+          "at": 2,
+          "anim": "fxSlash",
+          "offset": [
+            40,
+            -80
+          ],
+          "follow": true
+        }
+      ]
+    },
+    {
+      "id": "typhoon",
+      "name": "Hundred Feathers"
+    },
+    {
+      "id": "triad",
+      "name": "Parliament",
+      "projectile": [
+        {
+          "at": 2,
+          "anim": "owlBigFx",
+          "hitAnim": "owlHit",
+          "speed": [
+            6.4,
+            -1.1
+          ],
+          "offset": [
+            58,
+            -88
+          ],
+          "damage": 24,
+          "hits": 5,
+          "level": "medium",
+          "removeTime": 110,
+          "element": "wind",
+          "hitSound": [
+            210,
+            3
+          ],
+          "ownSound": true,
+          "priority": 6,
+          "missTime": 3,
+          "hitflag": "MAFP"
+        },
+        {
+          "at": 2,
+          "anim": "owlBigFx",
+          "hitAnim": "owlHit",
+          "speed": [
+            6.4,
+            0
+          ],
+          "offset": [
+            58,
+            -66
+          ],
+          "damage": 24,
+          "hits": 5,
+          "level": "medium",
+          "removeTime": 110,
+          "element": "wind",
+          "hitSound": [
+            210,
+            3
+          ],
+          "ownSound": true,
+          "priority": 6,
+          "missTime": 3,
+          "hitflag": "MAFP"
+        },
+        {
+          "at": 2,
+          "anim": "owlBigFx",
+          "hitAnim": "owlHit",
+          "speed": [
+            6.4,
+            1.0
+          ],
+          "offset": [
+            58,
+            -46
+          ],
+          "damage": 24,
+          "hits": 5,
+          "level": "medium",
+          "removeTime": 110,
+          "element": "wind",
+          "hitSound": [
+            210,
+            3
+          ],
+          "ownSound": true,
+          "priority": 6,
+          "missTime": 3,
+          "hitflag": "MAFP"
+        }
+      ]
+    },
+    {
+      "id": "ult_triad",
+      "name": "Night of the Parliament",
+      "projectile": [
+        {
+          "at": 2,
+          "anim": "owlKingFx",
+          "hitAnim": "owlHit",
+          "speed": [
+            4.2,
+            0
+          ],
+          "offset": [
+            70,
+            -78
+          ],
+          "damage": 40,
+          "hits": 9,
+          "level": "heavy",
+          "removeTime": 140,
+          "element": "wind",
+          "hitSound": [
+            210,
+            3
+          ],
+          "ownSound": true,
+          "priority": 8,
+          "missTime": 3,
+          "hitflag": "MAFP"
+        },
+        {
+          "at": 3,
+          "anim": "owlFx",
+          "hitAnim": "owlHit",
+          "speed": [
+            6.5,
+            -2.2
+          ],
+          "offset": [
+            40,
+            -70
+          ],
+          "damage": 24,
+          "hits": 2,
+          "level": "medium",
+          "removeTime": 110,
+          "element": "wind",
+          "hitSound": [
+            210,
+            3
+          ],
+          "ownSound": true,
+          "priority": 5,
+          "missTime": 3,
+          "hitflag": "MAFP"
+        },
+        {
+          "at": 3,
+          "anim": "owlFx",
+          "hitAnim": "owlHit",
+          "speed": [
+            7.1,
+            -1.1
+          ],
+          "offset": [
+            40,
+            -70
+          ],
+          "damage": 24,
+          "hits": 2,
+          "level": "medium",
+          "removeTime": 110,
+          "element": "wind",
+          "hitSound": [
+            210,
+            3
+          ],
+          "ownSound": true,
+          "priority": 5,
+          "missTime": 3,
+          "hitflag": "MAFP"
+        },
+        {
+          "at": 3,
+          "anim": "owlFx",
+          "hitAnim": "owlHit",
+          "speed": [
+            7.7,
+            1.1
+          ],
+          "offset": [
+            40,
+            -70
+          ],
+          "damage": 24,
+          "hits": 2,
+          "level": "medium",
+          "removeTime": 110,
+          "element": "wind",
+          "hitSound": [
+            210,
+            3
+          ],
+          "ownSound": true,
+          "priority": 5,
+          "missTime": 3,
+          "hitflag": "MAFP"
+        }
+      ],
+      "quake": [
+        {
+          "at": 2,
+          "time": 18,
+          "amp": 4
+        }
+      ],
+      "vfx": [
+        {
+          "at": 1,
+          "anim": "fxCharge",
+          "offset": [
+            -18,
+            -96
+          ],
+          "time": 12,
+          "follow": true
+        },
+        {
+          "at": 2,
+          "anim": "fxSlash",
+          "offset": [
+            44,
+            -56
+          ],
+          "follow": true
+        }
+      ]
+    }
+  ]
+}

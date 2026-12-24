@@ -10,8 +10,12 @@ pub fn scene_ids() -> Vec<&'static str> {
 
 pub(crate) fn decode_illustration(bytes: &[u8]) -> Result<Arc<ImageData>, String> {
     let png = ume_formats::png::decode_png(bytes).map_err(|e| e.to_string())?;
-    let rgba = png.rgba.ok_or("expected truecolor stage PNG")?;
-    Ok(ImageData::new(png.width, png.height, rgba))
+    let (width, height) = (png.width, png.height);
+    let rgba = match png.rgba {
+        Some(rgba) => rgba,
+        None => ume_formats::png::png_indexed_to_rgba(&png),
+    };
+    Ok(ImageData::new(width, height, rgba))
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -52,7 +56,7 @@ pub fn illustration_preview(id: &str) -> Option<Arc<ImageData>> {
 
 #[cfg(not(target_arch = "wasm32"))]
 pub fn illustration(id: &str) -> Option<Arc<ImageData>> {
-    if let Some(image) = wonders::illustration(id) {
+    if let Some(image) = wonders::illustration(id).or_else(|| finale::illustration(id)) {
         return Some(image);
     }
     use std::sync::OnceLock;
@@ -97,7 +101,7 @@ pub async fn prepare_illustration(id: &str) -> Result<(), String> {
     if illustration(id).is_some() {
         return Ok(());
     }
-    if !ILLUSTRATION_IDS.contains(&id) && !wonders::WONDER_IDS.contains(&id) {
+    if !ILLUSTRATION_IDS.contains(&id) && !wonders::WONDER_IDS.contains(&id) && !finale::known(id) {
         return Err(format!("Unknown stage: {id}"));
     }
     let data = js_sys::futures::JsFuture::from(ume_fetch_asset(&format!("assets/stages/{id}.png")))

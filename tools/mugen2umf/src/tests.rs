@@ -186,3 +186,36 @@ fn goku_vision_bundle_has_afterimage_trails_and_r_charge() {
     assert!(m.fighters[0].pos.x > m.fighters[1].pos.x, "the skill ends behind the foe: {} vs {}", m.fighters[0].pos.x, m.fighters[1].pos.x);
     assert!(m.fighters[0].power < 900.0, "the skill spends ki, power {}", m.fighters[0].power);
 }
+
+#[test]
+fn cropped_art_is_added_without_touching_the_original_data() {
+    let src = kfm();
+    let out = temp("kfm-crops");
+    std::fs::create_dir_all(&out).unwrap();
+    let extra_path = out.with_extension("json");
+    std::fs::write(out.with_extension("cns"), "[Statedef 9100]\ntype = S\nanim = 9100\n").unwrap();
+    let cns = out.with_extension("cns").file_name().unwrap().to_string_lossy().into_owned();
+    let crop = |to: i32| json!({"from": 0, "frames": [0, 1], "to": to, "x": [-10, 12], "axis": -10, "anim": 9100, "ticks": 3, "clsn1": [[0, -5, 22, 5]]});
+    std::fs::write(&extra_path, json!({"mugenCrops": [crop(9100)], "scripts": {"override": true, "cns": [cns]}}).to_string()).unwrap();
+    let mut b = convert::convert(&src, "kfm_crops", None).unwrap();
+    extra::layer(&mut b, &extra_path).unwrap();
+    convert::write(&b, &out, "kfm_crops").unwrap();
+    let sources = ume_engine::loader::read_mugen_sources(&src.vfs, &src.def).unwrap();
+    let orig = Arc::new(ume_engine::loader::assemble_mugen_char(sources.clone(), 1, true));
+    let loaded = bundle::load(&out).unwrap();
+    let full = Arc::new(bundle::compile(&loaded, 1, true).unwrap());
+    assert!(full.states.contains_key(&9100), "the overlay file named in the extra is read");
+    let sprite = full.sprites.get(&(9100, 1)).expect("cropped sprite");
+    assert_eq!((sprite.width, sprite.axis_x), (22.0, 0.0));
+    assert_eq!(full.anims[&9100].frames[1].clsn1, vec![[0.0, -5.0, 22.0, 5.0]]);
+    let base = Arc::new(bundle::compile_base(&loaded, 1, true).unwrap());
+    let report = parity::parity("kfm", &orig, &base, &full, &routes::routes(&sources, &orig.commands));
+    assert!(report.identical, "{}", report.markdown());
+    std::fs::write(&extra_path, json!({"mugenCrops": [crop(0)]}).to_string()).unwrap();
+    let taken = extra::layer(&mut convert::convert(&src, "kfm_crops", None).unwrap(), &extra_path);
+    assert!(taken.unwrap_err().contains("already exists"), "a crop never replaces original art");
+    for path in [extra_path, out.with_extension("cns")] {
+        let _ = std::fs::remove_file(path);
+    }
+    let _ = std::fs::remove_dir_all(&out);
+}

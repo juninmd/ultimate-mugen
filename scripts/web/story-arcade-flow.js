@@ -83,7 +83,7 @@ const server = staticServer(process.argv[2] || 'web/dist', { '.html': 'text/html
       await wait('select');
       await key('Enter');
       await wait('cutscene');
-      if (count === 0) await key('Escape');
+      await key('Escape');
       await page.waitForTimeout(4500);
       await shot('06-arcade-ending-' + boss);
       await key('Escape');

@@ -177,8 +177,7 @@ impl App {
             })
         {
             let b_anim = if self.boss_idx() == Some(b) && self.mode == Mode::Arcade {
-                let c = self.arcade.as_ref().map(|run| run.ladder[..=run.index].iter().filter(|&&x| x == b).count()).unwrap_or(0);
-                if c >= 3 { -2000 } else if c == 2 { -1000 } else { 0 }
+                match self.arcade_boss_phase() { 0 | 1 => 0, 2 => -1000, _ => -2000 }
             } else if d.anims.contains_key(&181) { 181 } else { 0 };
             self.draw_char_fit(&d, b_anim, pt, 950.0 + ro * 1.25, 596.0 + bob, 520.0, 520.0, true);
         }
@@ -252,7 +251,7 @@ impl App {
             Color::new(0.0, 0.0, 0.0, 0.6),
             Color::new(0.0, 0.0, 0.0, 0.0),
         );
-        let stage_name = crate::i18n::stage_names::shown(&self.reg.stages[self.sel.2].name).to_string();
+        let stage_name = crate::i18n::stage_names::shown(self.fight_stage_name()).to_string();
         self.glass(
             VW / 2.0 - 230.0,
             18.0 - (1.0 - tk) * 80.0,
@@ -261,7 +260,12 @@ impl App {
             hex("#ffcc33"),
             tk,
         );
-        let sub = if let Some(tm) = &self.team {
+        let phase = self.arcade_boss_phase();
+        let sub = if phase >= 3 {
+            tr("ARCADE · CLÍMAX SUPREMO: ECLIPSE PRIMORDIAL", "ARCADE · SUPREME CLIMAX: PRIMORDIAL ECLIPSE").to_string()
+        } else if phase == 2 {
+            tr("ARCADE · DESAFIO FINAL: ECLIPSE ABSOLUTO", "ARCADE · FINAL CHALLENGE: ABSOLUTE ECLIPSE").to_string()
+        } else if let Some(tm) = &self.team {
             if tm.simul {
                 format!(
                     "{} · {}x{}",
@@ -273,14 +277,7 @@ impl App {
                 format!("{} · {}º vs {}º", tr("EQUIPE SEQUÊNCIA", "TEAM TURNS"), tm.idx[0] + 1, tm.idx[1] + 1)
             }
         } else if let Some(run) = &self.arcade {
-            let bcnt = if self.boss_idx().is_some_and(|b| run.ladder.get(run.index) == Some(&b)) { run.ladder[..=run.index].iter().filter(|&&x| Some(x) == self.boss_idx()).count() } else { 0 };
-            if bcnt >= 3 {
-                tr("ARCADE · CLÍMAX SUPREMO: ECLIPSE PRIMORDIAL", "ARCADE · SUPREME CLIMAX: PRIMORDIAL ECLIPSE").to_string()
-            } else if bcnt == 2 {
-                tr("ARCADE · DESAFIO FINAL: ECLIPSE ABSOLUTO", "ARCADE · FINAL CHALLENGE: ABSOLUTE ECLIPSE").to_string()
-            } else {
-                format!("ARCADE · {} {}/{}", tr("LUTA", "FIGHT"), run.index + 1, run.ladder.len())
-            }
+            format!("ARCADE · {} {}/{}", tr("LUTA", "FIGHT"), run.index + 1, run.ladder.len())
         } else {
             self.mode.label().to_string()
         };

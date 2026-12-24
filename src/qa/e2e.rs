@@ -1,4 +1,7 @@
 #[cfg(target_arch = "wasm32")]
+#[path = "e2e_arcade.rs"]
+mod arcade;
+#[cfg(target_arch = "wasm32")]
 mod web {
     use crate::app::{App, Mode, Screen};
     use js_sys::Reflect;
@@ -118,19 +121,7 @@ mod web {
                 app.story_ally_preview();
             }
         }
-        if matches!(app.screen, Screen::Cutscene { kind: 0, .. }) {
-            let clear_count = crate::query_params().iter().find_map(|(k, v)| {
-                (k == "e2e_arcade_clear").then(|| v.parse::<usize>().ok()).flatten()
-            });
-            if let Some(clears @ 0..=2) = clear_count {
-                app.boss_progression.clears = clears;
-                if let Some(boss) = app.boss_idx() {
-                    app.sel.1 = boss;
-                    app.arcade = Some(crate::app::arcade::ArcadeRun::at(vec![boss], 0));
-                    app.screen = Screen::Results { winner: 0, cur: 0 };
-                }
-            }
-        }
+        super::arcade::jump(app);
         let god = god_requested();
         let mut fighters = String::new();
         let mut over = -1i64;
@@ -170,22 +161,7 @@ mod web {
             format!("{{\"stage\":{stage},\"wave\":{wave},\"credits\":{credits},\"score\":{score},\"phase\":\"{phase}\",\"mercy\":{mercy},\"mercy_pending\":{mercy_pending},\"helper_pending\":{helper_pending},\"helper_cursor\":{helper_cursor},\"helper_chosen\":{helper_chosen}}}")
         });
         let epilogue = app.story_epilogue_page().map_or("null".to_string(), |page| page.to_string());
-        let arcade = app.arcade.as_ref().map_or_else(
-            || "null".to_string(),
-            |run| {
-                let stage = app
-                    .reg
-                    .stages
-                    .get(app.sel.2)
-                    .map(|stage| format!("\"{}\"", stage.id.replace('"', "")))
-                    .unwrap_or_else(|| "null".into());
-                let (storyboard, scene) = match &app.screen {
-                    Screen::Cutscene { kind: 6, page, .. } => ("true", page.to_string()),
-                    _ => ("false", "null".into()),
-                };
-                format!("{{\"fight\":{},\"stage\":{stage},\"storyboard\":{storyboard},\"scene\":{scene}}}", run.index + 1)
-            },
-        );
+        let arcade = super::arcade::state(app);
         let roster = format!(
             "{{\"chars\":{},\"stages\":{},\"errors\":{},\"sheet_frames\":{},\"tail\":[{}]}}",
             app.reg.chars.len(),

@@ -61,7 +61,7 @@ pub(crate) enum ScreenArt {
     Cutscene,
 }
 
-fn decode(data: &[u8]) -> Option<Texture2D> {
+pub(crate) fn decode(data: &[u8]) -> Option<Texture2D> {
     let image = ume_formats::png::decode_png(data).ok()?;
     Some(Texture2D::from_rgba_shared(
         image.width as u16,

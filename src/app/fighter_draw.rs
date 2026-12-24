@@ -77,11 +77,13 @@ impl App {
         }
         let l = 320.0 / d.local_w;
         let mut e = [f32::MAX, f32::MIN, f32::MAX, f32::MIN];
+        let mut measured = true;
         if let Some(a) = d.anims.get(&0) {
             for fr in &a.frames {
                 let Some(s) = d.sprites.get(&(fr.group, fr.index)) else {
                     continue;
                 };
+                measured &= s.image.is_some() || d.indexed.contains_key(&(fr.group, fr.index));
                 let sc = s.scale * l;
                 let (ox, oy, ow, oh) = opaque_box(d, (fr.group, fr.index), s);
                 let (top, left) = (fr.y * l + (oy - s.axis_y) * sc, if fr.flip_h { fr.x * l + (s.width - ow - ox - s.axis_x) * sc } else { fr.x * l + (ox - s.axis_x) * sc });
@@ -89,9 +91,11 @@ impl App {
             }
         }
         if e[0] >= e[1] || e[2] >= e[3] {
-            e = [-150.0, 0.0, -60.0, 60.0];
+            return [-150.0, 0.0, -60.0, 60.0];
         }
-        self.fit.insert(d.id.clone(), e);
+        if measured {
+            self.fit.insert(d.id.clone(), e);
+        }
         e
     }
 

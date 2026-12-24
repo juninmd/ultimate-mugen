@@ -64,3 +64,7 @@ pub(crate) fn warm(dir: &'static str, files: &[&'static str], decode: fn(&[u8]) 
         }
     });
 }
+
+pub(crate) fn release(prefix: &str) {
+    SLOTS.with(|slots| slots.borrow_mut().retain(|file, _| !file.starts_with(prefix)));
+}

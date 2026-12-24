@@ -39,6 +39,7 @@
     "art": { "$ref": "#/$defs/art" },
     "palettes": { "type": "array", "items": { "$ref": "#/$defs/palette" } },
     "awakeningPalette": { "$ref": "#/$defs/palette" },
+    "awakening": { "$ref": "#/$defs/awakening" },
     "awakeningSound": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 2, "maxItems": 2 },
     "anims": { "type": "object", "additionalProperties": { "$ref": "#/$defs/anim" } },
     "moves": { "type": "array", "items": { "$ref": "#/$defs/move" } },
@@ -50,6 +51,17 @@
   "then": {},
   "else": { "required": ["name", "series", "author", "color", "art", "anims", "moves"] },
   "$defs": {
+    "awakening": {
+      "type": "object",
+      "description": "Look of the transformation: elemental aura, emblem and colors.",
+      "properties": {
+        "element": { "enum": ["fire", "ice", "lightning", "water", "earth", "wind", "shadow", "light", "ki"] },
+        "emblem": { "enum": ["star", "ropes", "thousand_blades", "wolf", "oni", "seal", "crescents", "pinwheel", "cyclone", "ice_blades", "dragon", "helm", "eclipse", "moon", "lotus", "snowflake", "crown", "reactor", "hourglass", "ape", "ki_blaze"] },
+        "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "accent": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+      },
+      "additionalProperties": false
+    },
     "vec2": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
     "ivec2": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 },
     "rgb": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 255 }, "minItems": 3, "maxItems": 3 },
@@ -124,7 +136,7 @@
             "type": "object",
             "properties": {
               "id": { "type": "string" }, "name": { "type": "string" }, "cost": { "type": "number" }, "attack": { "type": "number" }, "defense": { "type": "number" },
-              "palette": { "$ref": "#/$defs/palette" }, "parts": { "type": "array", "items": { "type": "string" } }, "character": { "type": "string" },
+              "palette": { "$ref": "#/$defs/palette" }, "parts": { "type": "array", "items": { "type": "string" } }, "character": { "type": "string" }, "awakening": { "$ref": "#/$defs/awakening" },
               "moves": { "type": "array", "items": { "$ref": "#/$defs/move" } }, "replaceMoves": { "type": "boolean" }, "replace_moves": { "type": "boolean" }
             },
             "required": ["id", "name"],
@@ -264,7 +276,14 @@
             "additionalProperties": false
           }
         },
-        "names": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Command name -> move name shown in the move list." }
+        "names": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Command name -> move name shown in the move list." },
+        "constants": { "type": "object", "additionalProperties": { "type": "number" }, "description": "Constants of the original .cns replaced by the UMF fighter, by their const() name, for example size.yscale." },
+        "added": {
+          "type": "object",
+          "description": "Animations, sprites and palettes the original character does not have, made from its own art by mugen2umf (`mugenCrops`, `mugenAnims`, `mugenPalettes`). The game ignores this list; the parity report uses it to compare only the original data.",
+          "properties": { "anims": { "type": "array", "items": { "type": "integer" } }, "sprites": { "type": "array", "items": { "$ref": "#/$defs/ivec2" } }, "palettes": { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 12 } } },
+          "additionalProperties": false
+        }
       },
       "additionalProperties": false
     },

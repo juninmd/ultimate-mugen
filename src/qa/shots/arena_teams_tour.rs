@@ -1,5 +1,5 @@
 use super::{find, screen, stage};
-use crate::app::{arena_setup, App, Mode, Screen, Team};
+use crate::app::{arena_limits, App, Mode, Screen, Team};
 
 fn rival_hits(app: &mut App, frames: usize) -> usize {
     let App {
@@ -54,7 +54,7 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     let squad: Vec<usize> = ["kaito", "lian"].iter().map(|id| find(app, id)).collect();
     let pool: Vec<usize> = (0..app.reg.chars.len())
         .filter(|i| !app.reg.chars[*i].mugen && !app.reg.chars[*i].boss && !squad.contains(i))
-        .take(arena_setup::pool_cap(squad.len()))
+        .take(arena_limits::pool_cap(squad.len()))
         .collect();
     let foes: Vec<usize> = (0..6).map(|k| pool[k % pool.len()]).collect();
     app.team_n = squad.len();

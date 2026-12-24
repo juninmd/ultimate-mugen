@@ -87,6 +87,7 @@ impl FlashGuard {
             lscl: e.lscl,
             scale: e.scale,
             vflip: e.vfacing < 0.0,
+            explod: e.cur.def.source == ume_engine::chardef::Source::Mugen,
         };
         let pal = if e.own_pal {
             None
@@ -118,6 +119,7 @@ impl FlashGuard {
             lscl: p.lscl,
             scale: p.scale,
             vflip: false,
+            explod: false,
         };
         self.takes(
             m,
@@ -153,6 +155,7 @@ impl FlashGuard {
             lscl: f.lscl,
             scale: f.sprite_scale(),
             vflip: false,
+            explod: false,
         };
         let strength = f
             .trans

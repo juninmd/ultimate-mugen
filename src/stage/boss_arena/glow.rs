@@ -9,14 +9,14 @@ const ECLIPSE: (f32, f32) = (0.5, 0.35);
 const EYES: [(f32, f32); 2] = [(0.2396, 0.352), (0.7604, 0.352)];
 const BRAZIERS: [(f32, f32); 2] = [(0.4104, 0.795), (0.6375, 0.795)];
 const EMBERS: u32 = 46;
-const FIRE: Color = Color::new(1.0, 0.42, 0.12, 1.0);
+pub(crate) const FIRE: Color = Color::new(1.0, 0.42, 0.12, 1.0);
 const EYE: Color = Color::new(1.0, 0.12, 0.05, 1.0);
 
-fn still() -> bool {
+pub(crate) fn still() -> bool {
     crate::tweaks::current().reduce_motion
 }
 
-fn wave(m: &Match, speed: f32, phase: f32) -> f32 {
+pub(crate) fn wave(m: &Match, speed: f32, phase: f32) -> f32 {
     if still() {
         0.5
     } else {
@@ -24,13 +24,13 @@ fn wave(m: &Match, speed: f32, phase: f32) -> f32 {
     }
 }
 
-fn additive(paint: impl FnOnce()) {
+pub(crate) fn additive(paint: impl FnOnce()) {
     set_blend(Blend::Add);
     paint();
     set_blend(Blend::Alpha);
 }
 
-fn faded(color: Color, alpha: f32) -> Color {
+pub(crate) fn faded(color: Color, alpha: f32) -> Color {
     Color::new(color.r, color.g, color.b, alpha)
 }
 
@@ -94,13 +94,13 @@ pub(crate) fn braziers(view: &View, m: &Match) {
     });
 }
 
-fn scatter(k: u32, salt: u32) -> f32 {
+pub(crate) fn scatter(k: u32, salt: u32) -> f32 {
     let mixed =
         (k.wrapping_mul(0x9E37_79B9) ^ salt.wrapping_mul(0x85EB_CA6B)).wrapping_mul(0xC2B2_AE35);
     ((mixed ^ (mixed >> 15)) & 0xFFFF) as f32 / 65535.0
 }
 
-pub(crate) fn embers(view: &View, m: &Match) {
+pub(crate) fn embers(view: &View, m: &Match, tone: Color) {
     if still() {
         return;
     }
@@ -118,7 +118,7 @@ pub(crate) fn embers(view: &View, m: &Match) {
             let size = view.height * (0.0022 + 0.0030 * near);
             let fade =
                 (life * 9.0).min(1.0) * (1.0 - life) * (0.55 + 0.45 * (t * 0.2 + b * 50.0).sin());
-            draw_rectangle(x, y, size, size, faded(FIRE, fade.max(0.0)));
+            draw_rectangle(x, y, size, size, faded(tone, fade.max(0.0)));
         }
     });
 }

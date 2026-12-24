@@ -168,6 +168,7 @@ impl TeamMode {
     }
 }
 
+pub const MAX_ROOTS: usize = 128;
 pub const MAX_EXPLODS: usize = 256;
 pub const MAX_PROJECTILES: usize = 256;
 

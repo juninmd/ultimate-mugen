@@ -1,0 +1,103 @@
+[Statedef 3121]
+type = A
+movetype = A
+physics = N
+juggle = 4
+velset = 0,0
+ctrl = 0
+anim = 3110
+sprpriority = 3
+
+[State 3121, Clear The Crown]
+type = RemoveExplod
+trigger1 = Time = 0
+id = 3111
+
+[State 3121, Blast]
+type = PlaySnd
+trigger1 = Time = 0
+value = S5,26
+volume = 80
+
+[State 3121, Quake]
+type = EnvShake
+trigger1 = Time = 0
+time = 36
+ampl = -8 - floor(8 * fvar(1))
+
+[State 3121, Expand]
+type = AngleDraw
+trigger1 = 1
+scale = fvar(0) * (1 + Time * .09) / 540, fvar(0) * (1 + Time * .09) / 540
+
+[State 3121, Fade]
+type = Trans
+trigger1 = 1
+trans = addalpha
+alpha = ifelse(Time < 6, 150, 150 - (Time - 6) * 7), 256
+
+[State 3121, Shock Ring]
+type = Explod
+trigger1 = Time = 0 || Time = 6 || Time = 12
+anim = 3113
+id = 3113
+pos = 0,0
+sprpriority = 4
+removetime = 20
+bindtime = 1
+ownpal = 1
+scale = fvar(0) / 60, fvar(0) / 60
+trans = add
+
+[State 3121, Ring Grows]
+type = ModifyExplod
+trigger1 = 1
+id = 3113
+scale = fvar(0) * (1 + Time * .12) / 60, fvar(0) * (1 + Time * .12) / 60
+
+[State 3121, Sparks]
+type = Explod
+trigger1 = Time % 3 = 0 && Time < 16
+anim = 1465
+id = 3114
+pos = floor((Random % 200 - 100) * fvar(0) / 100), floor((Random % 200 - 100) * fvar(0) / 100)
+sprpriority = 5
+removetime = -2
+bindtime = 1
+ownpal = 1
+scale = .3 + fvar(1) * .6, .3 + fvar(1) * .6
+
+[State 3121, No Shadow]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+
+[State 3121, Final Hit]
+type = HitDef
+trigger1 = Time = 1
+attr = A, HA
+animtype = heavy
+damage = 90 + floor(160 * fvar(1)), 30
+hitflag = MAFDE
+guardflag = MA
+pausetime = 0,6
+sparkno = -1
+guard.sparkno = -1
+hitsound = S5,12
+guardsound = S4,1
+ground.type = High
+ground.slidetime = 20
+ground.hittime = 24
+ground.velocity = -5,-9
+air.velocity = -5,-9
+fall = 1
+fall.recover = 0
+getpower = 0,0
+sprpriority = 3
+palfx.time = 30
+palfx.add = 60,90,160
+palfx.mul = 256,256,256
+
+[State 3121, End]
+type = DestroySelf
+trigger1 = Time = 27

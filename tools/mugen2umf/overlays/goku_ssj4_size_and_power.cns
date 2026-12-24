@@ -1,0 +1,21 @@
+[Statedef 999999]
+type = S
+movetype = I
+physics = N
+velset = 0,0
+ctrl = 0
+anim = 9999
+sprpriority = -1
+
+[State 999999, Effects Follow The Body Size]
+type = VarSet
+trigger1 = 1
+fvar(16) = Root,Const(size.yscale)
+
+[Statedef -2]
+
+[State -2, Strength]
+type = AttackMulSet
+trigger1 = !IsHelper
+value = 4 * (1 + fvar(3)) * (1.3 ** Form)
+ignorehitpause = 1

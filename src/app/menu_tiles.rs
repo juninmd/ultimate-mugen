@@ -123,9 +123,9 @@ mod tests {
 
     #[test]
     fn sideways_moves_change_column_and_stay_on_real_items() {
-        assert_eq!(step_right(1, 17), 10);
-        assert_eq!(step_right(8, 17), 16);
-        assert_eq!(step_right(12, 17), 12);
+        assert_eq!(step_right(1, 18), 10);
+        assert_eq!(step_right(8, 18), 17);
+        assert_eq!(step_right(12, 18), 12);
         assert_eq!(step_left(10), 1);
         assert_eq!(step_left(4), 4);
     }

@@ -1,5 +1,7 @@
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::Arc;
+use ume_engine::ai::Ai;
+use ume_engine::input::InputSource;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::loader::load_mugen_char;
 use ume_engine::matchs::Match;
@@ -79,4 +81,42 @@ fn boss_mode_twenty_vs_one_ticks_without_allocating() {
     println!("boss 20v1 tick: {us:.1} us, {per:.2} allocations");
     assert!(per <= 0.5, "boss tick allocates {per:.2} times per tick");
     if !cfg!(debug_assertions) { assert!(us < 2000.0, "boss 20v1 tick took {us:.1} us"); }
+}
+
+#[test]
+fn a_hundred_arena_foes_tick_without_allocating() {
+    let mut v = Vfs::new();
+    add_zip(&mut v, include_bytes!("../../../assets/mugen/elecbyte.zip"), "").unwrap();
+    let def = find_char_defs(&v).into_iter().next().unwrap();
+    let d = Arc::new(load_mugen_char(&v, &def, 1, false).unwrap());
+    for teams in [2, 4] {
+        let mut m = Match::new(common_def(), None, flat_stage());
+        m.team_simul = true;
+        m.add_player(d.clone(), 0, 8, 1);
+        for _ in 0..100 { m.add_player(d.clone(), 1, 8, 2); }
+        m.start_round();
+        m.enable_power_arena();
+        m.enable_swarm(100);
+        m.enable_factions(teams);
+        let mut cpus: Vec<Ai> = (0..101).map(|seed| Ai::new(4, seed + 1)).collect();
+        let mut inputs = [0u32; 101];
+        for _ in 0..400 { m.tick(&inputs); }
+        let (before, start) = (allocs(), std::time::Instant::now());
+        for _ in 0..300 { m.tick(&inputs); }
+        let (per, idle) = ((allocs() - before) as f64 / 300.0, start.elapsed().as_secs_f64() * 1e6 / 300.0);
+        let (mut think, mut fight, mut worst) = (0.0, 0.0, 0.0f64);
+        for _ in 0..600 {
+            let t = std::time::Instant::now();
+            for (i, ai) in cpus.iter_mut().enumerate() { inputs[i] = ai.poll(&m, i); }
+            let polled = t.elapsed().as_secs_f64() * 1e6;
+            m.tick(&inputs);
+            let all = t.elapsed().as_secs_f64() * 1e6;
+            think += polled;
+            fight += all - polled;
+            worst = worst.max(all);
+        }
+        println!("{teams} teams, 100 foes: idle {idle:.0} us, {per:.2} allocations; fighting ai {:.0} us + tick {:.0} us, worst {worst:.0} us", think / 600.0, fight / 600.0);
+        assert!(per <= 0.5, "a full arena allocates {per:.2} times per tick");
+        if !cfg!(debug_assertions) { assert!((think + fight) / 600.0 < 8000.0, "a full arena takes {:.0} us", (think + fight) / 600.0); }
+    }
 }

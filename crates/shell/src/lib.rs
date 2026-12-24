@@ -16,7 +16,8 @@ use std::rc::Rc;
 use web_time::Instant;
 pub use web_time::Instant as Clock;
 use ume_render::{Atlas, Canvas, PaletteRows, PostFx, Renderer, Target};
-pub use ume_render::{Grade, PostParams};
+pub use ume_render::{scene3d, Grade, PostParams};
+use scene3d::{Backdrop, BackdropTarget};
 use winit::application::ApplicationHandler;
 use winit::dpi::PhysicalSize;
 use winit::event::{ElementState, MouseButton, MouseScrollDelta, TouchPhase, WindowEvent};
@@ -119,6 +120,7 @@ pub struct Frame<'a> {
     pub frame_cap: Option<u32>,
     pub render_scale: Option<f32>,
     pub screenshot: Option<String>,
+    pub backdrop: Option<Rc<RefCell<dyn Backdrop>>>,
     pub quit: bool,
 }
 
@@ -264,10 +266,10 @@ impl<G: Game> Shell<G> {
         let size = logical_size(surface, self.stretch);
         let correction = pointer_correction();
         self.input.pointer_scale = [size[0] / surface[0] / correction, size[1] / surface[1] / correction];
-        let mut f = Frame { gpu: &mut live.gpu, canvas: &mut live.canvas, input: &self.input, size, dt, time: (now - self.start).as_secs_f64(), clear: [0.0, 0.0, 0.0, 1.0], post: None, scale: live.window.scale_factor() as f32, window: surface, stretch: self.stretch, linear: self.linear, resize: None, fullscreen: None, vsync: None, frame_cap: None, render_scale: None, screenshot: None, quit: false };
+        let mut f = Frame { gpu: &mut live.gpu, canvas: &mut live.canvas, input: &self.input, size, dt, time: (now - self.start).as_secs_f64(), clear: [0.0, 0.0, 0.0, 1.0], post: None, scale: live.window.scale_factor() as f32, window: surface, stretch: self.stretch, linear: self.linear, resize: None, fullscreen: None, vsync: None, frame_cap: None, render_scale: None, screenshot: None, backdrop: None, quit: false };
         self.game.frame(&mut f);
         let (verts, calls) = (f.canvas.batch.vertices.len(), f.canvas.batch.calls.len());
-        let (quit, c, post, resize, fullscreen, shot, vsync, cap, scale) = (f.quit, f.clear, f.post, f.resize, f.fullscreen, f.screenshot.take(), f.vsync, f.frame_cap, f.render_scale);
+        let (quit, c, post, resize, fullscreen, shot, vsync, cap, scale, backdrop) = (f.quit, f.clear, f.post, f.resize, f.fullscreen, f.screenshot.take(), f.vsync, f.frame_cap, f.render_scale, f.backdrop.take());
         if let Some(c) = cap { self.frame_cap = c; }
         if let Some(k) = scale { self.render_scale = k.clamp(0.25, 1.0); }
         (self.stretch, self.linear) = (f.stretch, f.linear);
@@ -282,7 +284,10 @@ impl<G: Game> Shell<G> {
         live.ui.run(&live.window, &live.gpu.device, &live.gpu.queue, [live.config.width, live.config.height], |c| self.game.ui(c));
         let gpu = &mut live.gpu;
         let mut enc = gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor::default());
-        let clear = Some(wgpu::Color { r: c[0], g: c[1], b: c[2], a: c[3] });
+        let clear = backdrop.is_none().then_some(wgpu::Color { r: c[0], g: c[1], b: c[2], a: c[3] });
+        let behind = |enc: &mut wgpu::CommandEncoder, gpu: &Gpu, view: &wgpu::TextureView, size: [u32; 2]| {
+            if let Some(b) = &backdrop { b.borrow_mut().draw(&gpu.device, &gpu.queue, enc, BackdropTarget { view, format: live.config.format, size }); }
+        };
         let offscreen = shot.as_ref().filter(|_| !frame.texture.usage().contains(wgpu::TextureUsages::COPY_SRC)).map(|_| screenshot::target(&gpu.device, &frame.texture));
         let offscreen_view = offscreen.as_ref().map(|t| t.create_view(&wgpu::TextureViewDescriptor::default()));
         for v in std::iter::once(&view).chain(offscreen_view.as_ref()) {
@@ -292,13 +297,17 @@ impl<G: Game> Shell<G> {
                     let scene_px = [((live.config.width as f32 * k).round() as u32).max(16), ((live.config.height as f32 * k).round() as u32).max(16)];
                     let scene = live.post.scene_view(&gpu.device, scene_px).clone();
                     let batch = &live.canvas.batch;
+                    behind(&mut enc, gpu, &scene, scene_px);
                     gpu.renderer.set_scissor_scale([surface[0] / size[0] * k, surface[1] / size[1] * k]);
                     gpu.renderer.draw_calls(&gpu.device, &gpu.queue, &mut enc, Target { view: &scene, size, clear }, batch, 0..batch.split());
                     gpu.renderer.set_scissor_scale([surface[0] / size[0], surface[1] / size[1]]);
                     live.post.apply(&gpu.queue, &mut enc, v, &p.with_glass_scaled([scene_px[0] as f32 / size[0], scene_px[1] as f32 / size[1]]));
                     gpu.renderer.draw_calls(&gpu.device, &gpu.queue, &mut enc, Target { view: v, size, clear: None }, batch, batch.split()..batch.calls.len());
                 }
-                None => gpu.renderer.draw(&gpu.device, &gpu.queue, &mut enc, Target { view: v, size, clear }, &live.canvas.batch),
+                None => {
+                    behind(&mut enc, gpu, v, [live.config.width, live.config.height]);
+                    gpu.renderer.draw(&gpu.device, &gpu.queue, &mut enc, Target { view: v, size, clear }, &live.canvas.batch);
+                }
             }
         }
         #[cfg(feature = "egui")]

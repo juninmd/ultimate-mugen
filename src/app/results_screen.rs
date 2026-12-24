@@ -61,7 +61,7 @@ impl App {
                         return;
                     }
                     self.screen = Screen::Cutscene {
-                        kind: if boss_entry_id == "oboro" { 5 } else { 2 },
+                        kind: 5,
                         page: 0,
                         t: 0.0,
                     };
@@ -77,10 +77,8 @@ impl App {
                 } else {
                     (idx * 3 + 1) % self.reg.stages.len()
                 });
-                if self.coop {
-                    if let Some(t) = self.team.as_mut() {
-                        t.members[1] = vec![next_char];
-                    }
+                if let Some(t) = self.team.as_mut() {
+                    t.members[1] = vec![next_char];
                 }
                 let after = ArcadeAfterStoryboard::Fight { index: idx, is_boss, boss_count: boss_cnt };
                 if self.start_route_storyboard_slot(idx, after) {

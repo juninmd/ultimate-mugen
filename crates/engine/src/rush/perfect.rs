@@ -6,7 +6,8 @@ pub const PERFECT_FLASH: i32 = 12;
 
 impl Match {
     pub(super) fn track_guard_hold(&mut self, i: usize) {
-        let held = self.has_command(i, "holdback");
+        let back = self.has_command(i, "holdback");
+        let held = if self.guards_by_button(i) { self.wants_guard(i, back) } else { back };
         let r = &mut self.fighters[i].rush;
         r.guard_hold = match (held, r.guard_hold) {
             (true, h) if h < 0 => PERFECT_WINDOW + 1,

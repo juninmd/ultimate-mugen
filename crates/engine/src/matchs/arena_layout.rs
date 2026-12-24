@@ -1,4 +1,5 @@
-use super::power_arena::{ARENA_HALF_WIDTH, ARENA_PLATFORMS, ARENA_ROOF_Y};
+use super::power_arena::ARENA_HALF_WIDTH;
+use super::power_platforms::{ARENA_PERIOD_TILES, ARENA_PLATFORMS, ARENA_ROOF_Y, FIRST_TIER};
 use super::Match;
 
 pub type ArenaPlatform = (f32, f32, f32);
@@ -16,8 +17,8 @@ pub struct ArenaLayout {
 }
 
 static POWER_ARENA: ArenaLayout = ArenaLayout {
-    half_period: ARENA_HALF_WIDTH,
-    first_tier: ARENA_PLATFORMS[0].2,
+    half_period: ARENA_HALF_WIDTH * ARENA_PERIOD_TILES as f32,
+    first_tier: FIRST_TIER,
     roof: ARENA_ROOF_Y,
     platforms: &ARENA_PLATFORMS,
 };

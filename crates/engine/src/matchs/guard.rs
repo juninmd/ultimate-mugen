@@ -19,6 +19,21 @@ fn reaches(attack: &[Box4], body: &[Box4], margin: f32) -> bool {
 }
 
 impl Match {
+    pub(crate) fn guards_by_button(&self, i: usize) -> bool {
+        self.swarm.is_some() && self.fighters[i].piloted
+    }
+
+    pub(crate) fn wants_guard(&self, i: usize, back: bool) -> bool {
+        let f = &self.fighters[i];
+        let back = back && (!self.guards_by_button(i) || f.cmd.active.contains("holddown"));
+        back || f.guard_button || f.has_assert(asf::AUTOGUARD)
+    }
+
+    pub(super) fn holds_button_guard(&self, i: usize) -> bool {
+        let f = &self.fighters[i];
+        f.guard_button && (120..=155).contains(&f.state_no) && self.guards_by_button(i)
+    }
+
     pub fn in_guard_threat(&self, i: usize) -> bool {
         let me = &self.fighters[i];
         let body = me.boxes(2);

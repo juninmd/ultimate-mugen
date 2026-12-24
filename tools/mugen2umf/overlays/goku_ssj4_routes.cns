@@ -1,0 +1,95 @@
+[Statedef -1]
+
+[State -1, Ki Teleport]
+type = ChangeState
+value = 1350
+triggerall = command = "ki_teleport"
+trigger1 = Ctrl
+trigger2 = StateNo = [200,399] && MoveContact
+
+[State -1, Ryu Ken Cancel]
+type = ChangeState
+value = 3000
+triggerall = command = "SUPER1"
+triggerall = Power >= 3000
+trigger1 = StateNo = [200,399] && MoveContact
+
+[State -1, Instant Kamehameha Anywhere]
+type = ChangeState
+value = 1700
+triggerall = command = "SPECIAL 12"
+triggerall = Power >= 1000
+trigger1 = StateType = A && Ctrl
+trigger2 = StateNo = [200,399] && MoveContact
+
+[State -1, Super Kamehameha Anywhere]
+type = ChangeState
+value = 1800
+triggerall = command = "SPECIAL 11"
+triggerall = Power >= 1500
+trigger1 = StateType = A && Ctrl
+trigger2 = StateNo = [200,399] && MoveContact
+
+[State -1, Kamehameha x10 Anywhere]
+type = ChangeState
+value = 1400
+triggerall = command = "SPECIAL 5"
+triggerall = Power >= 1500
+trigger1 = StateType = A && Ctrl
+trigger2 = StateNo = [200,399] && MoveContact
+
+[State -1, Super Energy Blast Anywhere]
+type = ChangeState
+value = 1500
+triggerall = command = "SPECIAL 6"
+triggerall = Power >= 1000
+trigger1 = StateType = A && Ctrl
+trigger2 = StateNo = [200,399] && MoveContact
+
+[State -1, Ki Liberation Cancel]
+type = ChangeState
+value = 1000
+triggerall = command = "SPECIAL 1"
+triggerall = Power >= 500
+trigger1 = StateNo = [200,399] && MoveContact
+
+[Statedef -2]
+
+[State -2, Stay Afloat]
+type = StateTypeSet
+triggerall = !IsHelper && Pos Y < 0 && Time <= 1
+trigger1 = StateNo = 1400 || StateNo = 1500 || StateNo = 1800
+statetype = A
+physics = N
+
+[State -2, Far Kamehameha x10]
+type = ChangeState
+triggerall = AILevel > 0 && RoundState = 2 && Ctrl && StateType != A
+triggerall = Power >= 1500
+triggerall = P2BodyDist X > 300 && Abs(P2BodyDist Y) < 50
+trigger1 = Random < (AILevel * 100) / 4
+value = 1400
+
+[State -2, Far Super Kamehameha]
+type = ChangeState
+triggerall = AILevel > 0 && RoundState = 2 && Ctrl && StateType != A
+triggerall = Power >= 1500
+triggerall = P2BodyDist X > 300 && Abs(P2BodyDist Y) < 50
+trigger1 = Random < (AILevel * 100) / 4
+value = 1800
+
+[State -2, Far Ryu Ken]
+type = ChangeState
+triggerall = AILevel > 0 && RoundState = 2 && Ctrl && StateType != A
+triggerall = Power >= 3000
+triggerall = P2BodyDist X > 400
+trigger1 = Random < (AILevel * 100) / 2
+value = 3000
+
+[State -2, Far Ki Blast]
+type = ChangeState
+triggerall = AILevel > 0 && RoundState = 2 && Ctrl && StateType != A
+triggerall = Power >= 200
+triggerall = P2BodyDist X > 200 && Abs(P2BodyDist Y) < 120
+trigger1 = Random < (AILevel * 100) / 16
+value = 400

@@ -30,9 +30,10 @@ pub const ACTIONS: [(&str, u32); 19] = [
     ("Carregar ki (Start)", k::S),
     ("Andar p/ o fundo (Story)", k::LANE_UP),
     ("Andar p/ a frente (Story)", k::LANE_DOWN),
-    ("Defender (Story)", k::GUARD),
+    ("Defender (Story e Arena)", k::GUARD),
 ];
 const START: usize = 15;
+pub(crate) const GUARD: usize = 18;
 const N: usize = ACTIONS.len();
 
 pub fn id(key: KeyCode) -> Option<&'static str> {

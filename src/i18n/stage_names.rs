@@ -1,6 +1,6 @@
 use super::{get, Lang};
 
-const NAMES: [(&str, &str, &str); 22] = [
+const NAMES: [(&str, &str, &str); 27] = [
     ("Telhado do Dojo — Pôr do Sol", "Dojo Rooftop — Sunset", "Tejado del Dojo — Atardecer"),
     ("Neo-Metrópole 2099", "Neo-Metropolis 2099", "Neo-Metrópolis 2099"),
     ("Bambuzal ao Luar", "Moonlit Bamboo Grove", "Bambú a la Luz de la Luna"),
@@ -23,6 +23,11 @@ const NAMES: [(&str, &str, &str); 22] = [
     ("Colosso de Rodes", "Colossus of Rhodes", "Coloso de Rodas"),
     ("Aeroporto 3D — Pôr do Sol", "3D Airport — Sunset", "Aeropuerto 3D — Atardecer"),
     ("Farol de Alexandria — Pharos", "Lighthouse of Alexandria — Pharos", "Faro de Alejandría — Pharos"),
+    ("Salão do Eclipse — Lua Rubra", "Hall of the Eclipse — Red Moon", "Salón del Eclipse — Luna Roja"),
+    ("Salão do Eclipse — Sol Negro", "Hall of the Eclipse — Black Sun", "Salón del Eclipse — Sol Negro"),
+    ("Salão do Eclipse — Vazio Primordial", "Hall of the Eclipse — Primordial Void", "Salón del Eclipse — Vacío Primordial"),
+    ("Portão das Cinzas", "Gate of Ashes", "Portal de las Cenizas"),
+    ("Trono da Estrela Rubra", "Throne of the Red Star", "Trono de la Estrella Roja"),
 ];
 
 pub fn shown(name: &str) -> &str {
@@ -43,6 +48,9 @@ mod tests {
         let builtin = crate::stages::builtin();
         for stage in builtin.iter().filter(|s| !s.id.starts_with("mugen")) {
             assert!(NAMES.iter().any(|(pt, _, _)| *pt == stage.name), "missing translation for {}", stage.name);
+        }
+        for arena in crate::stages::finale::ARENAS {
+            assert!(NAMES.iter().any(|(pt, _, _)| *pt == arena.name), "missing translation for {}", arena.name);
         }
     }
 }

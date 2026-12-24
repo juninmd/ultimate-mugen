@@ -54,7 +54,7 @@ mod first_fight_hint;
 mod screen_fade;
 mod mode;
 mod screen;
-mod team; pub(crate) mod arena_setup; mod arena_pick; pub(crate) mod boss_pick; mod boss_setup; pub(crate) mod boss_squad;
+mod team; pub(crate) mod arena_setup; pub(crate) mod arena_limits; mod arena_rows; mod arena_pick; pub(crate) mod boss_pick; mod boss_setup; pub(crate) mod boss_squad;
 pub use mode::Mode;
 pub use screen::Screen;
 pub use team::Team;
@@ -75,7 +75,7 @@ mod title_screen; mod title_epic;
 #[cfg(target_arch = "wasm32")]
 mod web_import;
 mod mugen_roster; mod mugen_roster_nav; mod mugen_sheet; mod mugen_sheet_compat; mod mugen_sheet_moves; mod mugen_sheet_preview; mod online_lobby; #[cfg(target_arch = "wasm32")] mod online_match; #[cfg(any(target_arch = "wasm32", test))] mod online_note; #[cfg(target_arch = "wasm32")] mod online_pick; #[cfg(target_arch = "wasm32")] mod online_wait; mod replay_link; mod controls_screen; mod holo_loading; mod market_holo; mod boot_holo;
-mod empty_art; mod menu_bgm; mod music_pick; mod key_hint; mod mugen_only; mod team_repeat;
+pub(crate) mod arena3d; mod empty_art; mod menu_bgm; mod music_pick; mod key_hint; mod mugen_only; mod team_repeat;
 pub(crate) use keyedit::KeyEdit;
 
 
@@ -195,7 +195,7 @@ pub struct App {
     /// fighters per team in the team modes (2..=5)
     pub team_n: usize,
     pub team_pick: Vec<usize>,
-    pub arena: arena_setup::ArenaCfg, pub boss: boss_squad::BossCfg, pub last_reward: Option<crate::player_card::BoutReward>,
+    pub arena: arena_limits::ArenaCfg, pub boss: boss_squad::BossCfg, pub last_reward: Option<crate::player_card::BoutReward>, pub(crate) arena3d: arena3d::Arena3d,
     /// select-screen state: filter (0 all · 1 originals · 2 MUGEN), first visible row, cursor dwell timer
     sel_filter: u8,
     pub ending_shown: bool,
@@ -238,7 +238,7 @@ pub struct App {
     warm_key: String,
 }
 
-const MENU: [(&str, &str); 17] = [
+const MENU: [(&str, &str); 18] = [
     ("menu.story", "desc.story"),
     ("menu.arcade", "desc.arcade"),
     ("menu.survival", "desc.survival"),
@@ -249,7 +249,7 @@ const MENU: [(&str, &str); 17] = [
     ("menu.settings", "desc.settings"),
     ("menu.replays", "desc.replays"),
     ("menu.player_card", "desc.player_card"),
-    ("menu.power_arena", "desc.power_arena"), ("menu.tower", "desc.tower"), ("menu.tournament", "desc.tournament"), ("menu.online", "desc.online"), ("menu.sheets", "desc.sheets"), ("menu.boss", "desc.boss"), ("menu.quit", menu_screen::QUIT_DESC),
+    ("menu.power_arena", "desc.power_arena"), ("menu.tower", "desc.tower"), ("menu.tournament", "desc.tournament"), ("menu.online", "desc.online"), ("menu.sheets", "desc.sheets"), ("menu.boss", "desc.boss"), ("menu.arena3d", "desc.arena3d"), ("menu.quit", menu_screen::QUIT_DESC),
 ];
 
 impl App {
@@ -384,7 +384,7 @@ impl App {
             last_fight: None,
             replaying: None, photo: None, trials: None,
             team_n: 3,
-            team_pick: vec![], arena: Default::default(), boss: Default::default(), last_reward: None,
+            team_pick: vec![], arena: Default::default(), boss: Default::default(), last_reward: None, arena3d: Default::default(),
             sel_filter: 0,
             ending_shown: false,
             char_tint: WHITE,
@@ -541,7 +541,7 @@ impl App {
             Screen::SurvivalOver { .. } => self.survival_over_screen().await,
             Screen::Replays { .. } => self.replays_screen(),
             Screen::PlayerCard { .. } => self.player_card_screen(),
-            Screen::Cutscene { .. } => self.cutscene(),
+            Screen::Cutscene { .. } => self.cutscene(), Screen::Arena3d => self.arena3d_screen(),
         }
         self.back_chip_draw(); self.attract_banner(); self.screen_fade_tick(dt);
         crate::e2e::publish(self);
@@ -756,7 +756,7 @@ impl App {
             _ => Mode::Cpu,
         };
         let stage = get("cenario").and_then(|v| v.parse::<usize>().ok());
-        self.arena_link_params(get("inimigos").and_then(|v| v.parse().ok()), get("time").and_then(|v| v.parse().ok()));
+        self.arena_link_params(get("inimigos").and_then(|v| v.parse().ok()), get("time").and_then(|v| v.parse().ok()), get("juntos").and_then(|v| v.parse().ok()));
         self.deep = Some((p1, p2, stage, mode, get("luta").is_some_and(|v| v != "0"), screen, 0.0));
     }
 
@@ -787,7 +787,7 @@ impl App {
                 self.sel_filter = 2;
                 self.screen = Screen::Select { cur: [self.sel.0, self.sel.1], picking: 0, picked: [None, None] };
             }
-            Some("stages") => self.open_stages(self.sel.2 + 1),
+            Some("stages") => self.open_stages(self.sel.2 + 1), Some("arena3d") => self.open_arena3d(),
             _ if fight => { self.arena_link_team(); self.screen = Screen::Vs { t: 0.0, step: 0 } }
             _ => self.open_stages(self.sel.2 + 1),
         }
@@ -1659,10 +1659,11 @@ impl App {
         } else if st == n {
             ume_shell::watchdog::label("load:stage");
             self.pending.jobs.clear();
-            let job = self
-                .pending
-                .stage_job
-                .get_or_insert_with(|| self.reg.prepare_stage(s));
+            let next = match self.pending.stage_job.take() {
+                Some(job) => job,
+                None => self.fight_stage_job(),
+            };
+            let job = self.pending.stage_job.insert(next);
             if !job.ready_now() {
                 return Ok(false);
             }
@@ -1674,14 +1675,7 @@ impl App {
             ume_shell::watchdog::label("load:session");
             let stage = self.pending.stage.take().ok_or("stage")?;
             let teams = std::mem::take(&mut self.pending.defs);
-            let boss_phase = if self.mode == Mode::Arcade {
-                self.arcade.as_ref().map(|run| {
-                    let b = self.boss_idx();
-                    if Some(run.ladder.get(run.index).copied().unwrap_or(usize::MAX)) == b {
-                        run.ladder[..=run.index].iter().filter(|&&x| Some(x) == b).count()
-                    } else { 0 }
-                }).unwrap_or(0)
-            } else { 0 };
+            let boss_phase = self.arcade_boss_phase();
             let lvl = if let Some(story_lvl) = self.story_level() {
                 story_lvl
             } else if let Some(tower_lvl) = self.tower_level() {
@@ -1820,6 +1814,7 @@ impl App {
             if self.mode.arena_props() { crate::stages::interactive::populate(&mut sess.m, &sess.stage); } else { sess.r.fx.keep_floor_clean(); }
             self.story_tune(&mut sess);
             self.tower_tune(&mut sess);
+            self.finale_tune(&mut sess, boss_phase);
             if seq {
                 if let Some(t) = &self.team {
                     for side in 0..2 {

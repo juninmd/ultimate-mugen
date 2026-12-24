@@ -94,7 +94,7 @@ Limites dos controladores mais simples: `Offset` desloca somente o sprite desenh
 
 Notas de tremor e som: `EnvShake` (e os parâmetros `envshake.*` / `fall.envshake.*` do HitDef) aceitam `dir`: `0` (padrão) balança o cenário nos dois eixos, `1` só na horizontal e `2` só na vertical; valores acima de 2 contam como 2. `PlaySnd` aceita `stopongethit` e `stoponchangestate`. Um som marcado é interrompido quando o personagem que o iniciou apanha (ou defende) ou entra em outro state; um novo `PlaySnd` no mesmo `channel` substitui as marcas anteriores, e `StopSnd` continua parando o canal. As marcas viajam junto com o evento de som: a engine só as informa e quem interrompe é a interface.
 
-Notas sobre Explod: `ignorehitpause` vale 1 por padrão (use 0 para congelar junto com o hit pause do dono). `postype = left/right/front/back` e `space = screen` mantêm o explod fixo na tela enquanto a câmera se move. `ModifyExplod` aceita `vel`, `accel`, `pos`, `scale`, `bindtime`, `removetime`, `sprpriority`, `ontop`, `under`, `removeongethit`, `ignorehitpause`, `facing`, `vfacing`, `supermovetime`, `pausemovetime` e `trans`; `facing` é relativo ao dono. `ExplodBindTime` só altera o tempo de vínculo.
+Notas sobre Explod: `ignorehitpause` vale 1 por padrão (use 0 para congelar junto com o hit pause do dono). `postype = left/right/front/back` e `space = screen` mantêm o explod fixo na tela enquanto a câmera se move. `ModifyExplod` aceita `vel`, `accel`, `pos`, `scale`, `bindtime`, `removetime`, `sprpriority`, `ontop`, `under`, `removeongethit`, `ignorehitpause`, `facing`, `vfacing`, `supermovetime`, `pausemovetime` e `trans`; `facing` é relativo ao dono. `ExplodBindTime` só altera o tempo de vínculo. O tamanho e os deslocamentos dos quadros seguem só o `scale` dele, nunca a escala de `[Size]` do dono. Um `Helper` é desenhado com os próprios `size.xscale` e `size.yscale`, os mesmos que as caixas de acerto dele usam.
 
 Efeitos de paleta empilham nesta ordem: `BGPalFX` do cenário, depois `AllPalFX`, depois o `PalFX` do próprio lutador. Eles valem no tick em que mudam (sem quadro de atraso), e um trans `Sub` ignora o tom da paleta enquanto o trans aditivo o mantém. `hue` (graus) gira as cores em torno do eixo cinza e `sinhue` oscila essa rotação usando o período do `sinadd`; os dois funcionam nos três controllers de paleta.
 
@@ -257,4 +257,37 @@ Ainda não implementados, e apontados pelo diagnóstico de carregamento: `BGMVar
 
 ## Overlays para lutadores migrados
 
-`tools/mugen2umf/overlays/` guarda patches CNS aplicados sobre uma migração exata via `--extra` (`scripts.cns`, com `override: true` para patches que substituem um estado inteiro). `goku_ssj4_ryuken.cns` troca o helper do dragão Ryu Ken (estado 3050) por uma versão teleguiada: mira o `NearestFoe` com curva suavizada, usa `Turn` quando o alvo está atrás, inclina com `AngleDraw` e desacelera no contato. `goku_ssj4_afterimage.cns` adiciona rastros `AfterImage` às habilidades do Goku por `[Statedef -2]`, que acrescenta ao original sem substituí-lo.
+`tools/mugen2umf/overlays/` guarda patches CNS aplicados sobre uma migração exata via `--extra` (`scripts.cns`, com `override: true` para patches que substituem um estado inteiro). Um item de `scripts.cns` que é só um nome `*.cns` é lido da pasta do arquivo extra, então o CNS fica no próprio arquivo. `[Statedef -1]` e `[Statedef -2]` acrescentam ao original sem substituí-lo, e as rotas `-1` novas rodam antes das originais.
+
+`goku_ssj4_extra.json` reconstrói o Goku SSJ4 do `mugen-assets`:
+
+| Arquivo | O que muda |
+|---|---|
+| `goku_ssj4_beam_kinds.cns`, `_beam_muzzle.cns`, `_beam_stream.cns` | Kamehameha x10, Instant e Super Kamehameha: o feixe cresce das mãos até `StageFrontEdgeDist`, então atravessa até a maior arena do Torneio do Poder, e acerta também quem está colado no Goku |
+| `goku_ssj4_ki_blast.cns` | as rajadas de ki no chão e no ar miram na altura do `NearestFoe`, aceleram e vivem até a borda do cenário, não até a borda da tela |
+| `goku_ssj4_energy_blast.cns` | a Super Energy Blast abre em leque e depois cada rajada persegue o `NearestFoe` |
+| `goku_ssj4_ryuken.cns` | o dragão Ryu Ken persegue em qualquer distância e altura, vira com `Turn`, inclina com `AngleDraw` e desacelera no contato |
+| `goku_ssj4_taiyoken.cns` | a luz cega o mapa todo (60 ticks longe, 100 ticks de perto) |
+| `goku_ssj4_shunkan_ido.cns` | teleporta para o lado do `NearestFoe` em qualquer plataforma e nunca para fora da arena |
+| `goku_ssj4_ki_teleport.cns` | teletransporte carregado: segure soco fraco e soco forte (`x+y`) para concentrar ki e mire com o direcional; quanto mais tempo segurar, mais longe ele vai, de um passo até o mapa inteiro do Torneio do Poder. Um fantasma mostra onde ele vai aparecer. Não gasta barra, mas ele fica parado e vulnerável enquanto concentra |
+| `goku_ssj4_close_waves.cns` | Ki Liberation mais larga e Explosive Wave que continua crescendo |
+| `goku_ssj4_routes.cns` | feixes e Super Energy Blast no ar, cancelamento dos golpes normais no contato e entradas de IA para inimigos distantes |
+| `goku_ssj4_afterimage.cns` | rastros `AfterImage` nas habilidades |
+| `goku_ssj4_size_and_power.cns` | os efeitos seguem o tamanho novo do corpo, e cada golpe é 4 vezes mais forte, vezes 1,3 por transformação |
+| `goku_ssj4_genki_dama.cns`, `_genki_dama_sphere.cns`, `_genki_dama_burst.cns` | Genki Dama: segure soco forte e especial (`y+z`) para a esfera crescer acima das mãos por até 4 segundos e solte para lançar. Ela persegue o `NearestFoe`, esmaga e explode. Custa 1000 de barra, e ele pode apanhar enquanto junta energia |
+| `goku_ssj4_dragon_fist.cns`, `_dragon_fist_finish.cns` | Golpe do Dragão (`x+z`): investida com o dragão dourado que atravessa qualquer mapa, perfura o inimigo e o lança. Custa 1000 de barra |
+| `goku_ssj4_forms.cns` | paleta de cada transformação: Limit Breaker e Super Saiyajin 5 |
+
+`Pos Y` é a altura em relação ao chão do próprio lutador. Para mirar num inimigo que pode estar em outra plataforma, use a diferença de `ScreenPos Y`.
+
+`mugenCrops` acrescenta arte que o original não tem recortando os próprios sprites dele: cada item copia as colunas `x` (relativas ao eixo) ou as últimas `tail` colunas dos quadros listados do grupo `from` para o grupo novo `to`, e cria a animação `anim` com eles. O feixe do Goku usa isso para separar o feixe original de tela cheia em origem, corpo esticável e ponta. Os números novos ficam em `mugen.added`, e o relatório de paridade os deixa de fora ao comparar os dados originais.
+
+Outras três chaves do arquivo extra mudam um lutador exato sem tocar nos dados originais, que continuam passando na checagem de paridade:
+
+- `mugenConstants` troca constantes do `.cns` pelo nome usado em `Const()`, por exemplo `"size.yscale": 1.8`. Caixas de acerto, helpers e `Const()` acompanham.
+- `mugenAnims` acrescenta actions feitas com sprites que o lutador já tem. Recusa um número que já existe.
+- `mugenPalettes` acrescenta paletas `.act` copiadas de uma existente com alguns índices recoloridos, para o `RemapPal`.
+
+```json
+{"from": 3050, "frames": [12, 15, 18], "to": 3061, "x": [-150, 362], "axis": -150, "anim": 1482, "ticks": 2, "blend": "A", "clsn1": [[0, -36, 512, 56]]}
+```

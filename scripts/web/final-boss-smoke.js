@@ -1,0 +1,85 @@
+const assert = require('node:assert/strict');
+const { openMatch, wait } = require('./match-driver');
+
+const SCENE = { before: 1, sun: 3, void: 4, arrival: 7, pick: 8 };
+const RUNS = [
+  { name: 'oboro-1', query: 'e2e_arcade_boss=0', arena: 'finale/eclipse_moon', form: 0, ally: true },
+  { name: 'oboro-2', query: 'e2e_arcade_boss=0&e2e_arcade_rung=1', arena: 'finale/eclipse_sun', form: 2, scene: SCENE.sun },
+  { name: 'oboro-3', query: 'e2e_arcade_boss=0&e2e_arcade_rung=2', arena: 'finale/eclipse_void', form: 3, scene: SCENE.void },
+  { name: 'garan', query: 'e2e_arcade_boss=1', arena: 'finale/ash_gate', form: 0 },
+  { name: 'valdric', query: 'e2e_arcade_boss=2', arena: 'finale/crown_hall', form: 0 },
+];
+
+const bare = id => id.replace(/^umf:/, '');
+
+async function play(run) {
+  const session = await openMatch({ dir: process.argv[2] || 'web/dist', query: `e2e=god&${run.query}`, settings: { mute: 1 }, shotDir: process.env.WEB_SMOKE_SHOTS, label: `final-${run.name}` });
+  const until = async (what, test, ms = 90000) => {
+    const started = Date.now();
+    let last = null;
+    while (Date.now() - started < ms) {
+      last = await session.state().catch(() => null);
+      if (last && test(last)) return last;
+      await wait(150);
+    }
+    throw new Error(`${run.name}: timed out waiting for ${what}, last ${last?.screen} ${JSON.stringify(last?.arcade)}`);
+  };
+  const scene = kind => until(`scene ${kind}`, s => s.arcade?.kind === kind);
+  try {
+    await until('title', s => s.screen === 'title');
+    await session.tap('Enter');
+    await until('menu', s => s.screen === 'menu');
+    await wait(600);
+    await session.tap('ArrowDown');
+    await session.tap('Enter');
+    await until('select', s => s.screen === 'select');
+    await wait(900);
+    await session.tap('Enter');
+    await scene(run.scene || SCENE.before);
+    await wait(4200);
+    await session.shot('scene');
+    await session.tap('Escape');
+    if (!run.scene) {
+      const asked = await scene(SCENE.pick);
+      assert.equal(asked.arcade.ally, null, 'nobody is picked before the player answers');
+      await wait(900);
+      if (run.ally) {
+        await session.tap('ArrowRight');
+        await session.tap('ArrowRight');
+        await wait(900);
+        await session.shot('pick');
+        await session.tap('Enter');
+        await scene(SCENE.arrival);
+        await wait(3600);
+        await session.shot('arrival');
+        await session.tap('Escape');
+      } else {
+        await session.shot('pick');
+        await session.tap('Escape');
+      }
+    }
+    const fight = await until('fight', s => s.screen === 'fight' && s.clock?.round_state === 2);
+    await wait(400);
+    await session.shot('fight');
+    const heroes = fight.fighters.filter(f => f.side === 0);
+    const boss = fight.fighters.find(f => f.side === 1);
+    assert.equal(fight.arcade.arena, run.arena);
+    assert.equal(heroes.length, run.ally ? 2 : 1, 'the ally fights only when it was picked');
+    assert.equal(boss.form, run.form, 'the boss opens the phase in its form');
+    if (run.ally) assert.equal(bare(fight.arcade.ally), bare(heroes[1].char));
+    assert.deepEqual(session.problems, []);
+    console.log(`FINAL BOSS OK ${run.name}: ${heroes.map(f => f.char).join(' + ')} vs ${boss.char} form ${boss.form} in ${run.arena}, wasm ${fight.wasm_mb} MB`);
+  } finally {
+    await session.close();
+  }
+}
+
+async function main() {
+  const wanted = (process.env.FINAL_BOSS || '').split(',').filter(Boolean);
+  for (const run of RUNS.filter(r => !wanted.length || wanted.includes(r.name))) await play(run);
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

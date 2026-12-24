@@ -1,4 +1,7 @@
 #[cfg(target_arch = "wasm32")]
+#[path = "e2e_arcade.rs"]
+mod arcade;
+#[cfg(target_arch = "wasm32")]
 mod web {
     use crate::app::{App, Mode, Screen};
     use js_sys::Reflect;
@@ -13,7 +16,7 @@ mod web {
             Screen::Select { .. } => "select",
             Screen::Stages { .. } => "stages",
             Screen::Vs { .. } => "vs",
-            Screen::Fight => "fight",
+            Screen::Fight => "fight", Screen::Arena3d => "arena3d",
             Screen::Results { .. } => "results",
             Screen::Story { .. } => "story",
             Screen::StoryCheckpoint { .. } => "story_checkpoint",
@@ -118,19 +121,7 @@ mod web {
                 app.story_ally_preview();
             }
         }
-        if matches!(app.screen, Screen::Cutscene { kind: 0, .. }) {
-            let clear_count = crate::query_params().iter().find_map(|(k, v)| {
-                (k == "e2e_arcade_clear").then(|| v.parse::<usize>().ok()).flatten()
-            });
-            if let Some(clears @ 0..=2) = clear_count {
-                app.boss_progression.clears = clears;
-                if let Some(boss) = app.boss_idx() {
-                    app.sel.1 = boss;
-                    app.arcade = Some(crate::app::arcade::ArcadeRun::at(vec![boss], 0));
-                    app.screen = Screen::Results { winner: 0, cur: 0 };
-                }
-            }
-        }
+        super::arcade::jump(app);
         let god = god_requested();
         let mut fighters = String::new();
         let mut over = -1i64;
@@ -170,22 +161,7 @@ mod web {
             format!("{{\"stage\":{stage},\"wave\":{wave},\"credits\":{credits},\"score\":{score},\"phase\":\"{phase}\",\"mercy\":{mercy},\"mercy_pending\":{mercy_pending},\"helper_pending\":{helper_pending},\"helper_cursor\":{helper_cursor},\"helper_chosen\":{helper_chosen}}}")
         });
         let epilogue = app.story_epilogue_page().map_or("null".to_string(), |page| page.to_string());
-        let arcade = app.arcade.as_ref().map_or_else(
-            || "null".to_string(),
-            |run| {
-                let stage = app
-                    .reg
-                    .stages
-                    .get(app.sel.2)
-                    .map(|stage| format!("\"{}\"", stage.id.replace('"', "")))
-                    .unwrap_or_else(|| "null".into());
-                let (storyboard, scene) = match &app.screen {
-                    Screen::Cutscene { kind: 6, page, .. } => ("true", page.to_string()),
-                    _ => ("false", "null".into()),
-                };
-                format!("{{\"fight\":{},\"stage\":{stage},\"storyboard\":{storyboard},\"scene\":{scene}}}", run.index + 1)
-            },
-        );
+        let arcade = super::arcade::state(app);
         let roster = format!(
             "{{\"chars\":{},\"stages\":{},\"errors\":{},\"sheet_frames\":{},\"tail\":[{}]}}",
             app.reg.chars.len(),
@@ -200,13 +176,14 @@ mod web {
         let st = ume_shell::quad::stats();
         let gpu = format!("{{\"v\":{},\"dc\":{},\"up\":{},\"kb\":{},\"rf\":{:.3},\"if\":{:.3},\"resets\":{},\"tresets\":{}}}", st.vertices, st.draw_calls, st.uploads, st.upload_kb, st.rgba_fill, st.index_fill, st.rgba_resets, st.transient_resets);
         let json = format!(
-            "{{\"gpu\":{gpu},\"menu_cur\":{},\"screen\":\"{}\",\"epilogue\":{epilogue},\"arcade\":{arcade},\"story_mode\":{},\"over\":{},\"paused\":{},\"clock\":{},\"roster\":{roster},\"net\":{net},\"import\":{import},\"wasm_mb\":{wasm_mb},\"story\":{},\"objects\":{},\"fighters\":[{}]}}",
+            "{{\"gpu\":{gpu},\"menu_cur\":{},\"screen\":\"{}\",\"epilogue\":{epilogue},\"arcade\":{arcade},\"story_mode\":{},\"over\":{},\"paused\":{},\"clock\":{},\"roster\":{roster},\"arena3d\":{},\"net\":{net},\"import\":{import},\"wasm_mb\":{wasm_mb},\"story\":{},\"objects\":{},\"fighters\":[{}]}}",
             match &app.screen { Screen::Menu { cur } => *cur as i64, _ => -1 },
             screen_name(&app.screen),
             app.mode == Mode::Story,
             over,
             paused,
             clock,
+            app.arena3d.report(),
             story,
             objects,
             fighters

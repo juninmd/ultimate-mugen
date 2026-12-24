@@ -148,7 +148,7 @@ pub struct FormInfo {
     pub cost: f32,
     pub attack: f32,
     pub defense: f32,
-    pub target: Option<std::sync::Arc<CharDef>>,
+    pub target: Option<std::sync::Arc<CharDef>>, pub look: Option<crate::awakening::AwakeningLook>,
 }
 
 #[derive(Debug)]
@@ -157,7 +157,7 @@ pub struct CharDef {
     pub name: String,
     pub display_name: String,
     pub author: String,
-    pub source: Source, pub element: Option<crate::element::Element>, pub weakness: Option<crate::element::Element>,
+    pub source: Source, pub element: Option<crate::element::Element>, pub weakness: Option<crate::element::Element>, pub awakening: Option<crate::awakening::AwakeningLook>,
     pub local_w: f32,
     pub local_h: f32,
     pub constants: HashMap<String, f64>,
@@ -203,7 +203,7 @@ impl CharDef {
             name: id.into(),
             display_name: id.into(),
             author: String::new(),
-            source: Source::Native, element: None, weakness: None,
+            source: Source::Native, element: None, weakness: None, awakening: None,
             local_w: 320.0,
             local_h: 240.0,
             constants: default_constants(),

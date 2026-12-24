@@ -3,34 +3,44 @@ use crate::i18n::tr3;
 use crate::keybinds::label;
 use std::cell::Cell;
 
-const SEEN_FILE: &str = "first-fight-hint";
+const SEEN_FILES: [&str; 2] = ["first-fight-hint", "arena-guard-hint"];
+const ARENA: usize = 1;
 const SHOW_SECONDS: f32 = 8.0;
 const FADE_SECONDS: f32 = 0.6;
 
 thread_local! {
-    static SHOWN: Cell<f32> = const { Cell::new(0.0) };
-    static DONE: Cell<Option<bool>> = const { Cell::new(None) };
+    static SHOWN: Cell<[f32; 2]> = const { Cell::new([0.0; 2]) };
+    static DONE: Cell<[Option<bool>; 2]> = const { Cell::new([None; 2]) };
 }
 
 fn alpha_at(t: f32) -> f32 {
     ((t / FADE_SECONDS).min((SHOW_SECONDS - t) / FADE_SECONDS)).clamp(0.0, 1.0)
 }
 
+fn advance(hint: usize, dt: f32) -> Option<f32> {
+    let mut done = DONE.with(Cell::get);
+    let seen = *done[hint].get_or_insert_with(|| crate::storage::read(SEEN_FILES[hint]).is_some());
+    let mut shown = SHOWN.with(Cell::get);
+    shown[hint] += dt;
+    SHOWN.with(|s| s.set(shown));
+    if !seen && shown[hint] >= SHOW_SECONDS {
+        crate::storage::write(SEEN_FILES[hint], "1");
+        done[hint] = Some(true);
+    }
+    DONE.with(|d| d.set(done));
+    (!seen && shown[hint] < SHOW_SECONDS).then_some(shown[hint])
+}
+
 impl App {
     pub(super) fn first_fight_hint(&mut self, dt: f32) {
-        if self.replaying.is_some() || self.c.touch.enabled || self.session.is_none() || self.mode == Mode::Watch {
+        let hint = usize::from(self.mode == Mode::PowerArena);
+        if self.replaying.is_some() || self.session.is_none() || self.mode == Mode::Watch || (self.c.touch.enabled && hint != ARENA) {
             return;
         }
-        if DONE.with(Cell::get).unwrap_or_else(|| crate::storage::read(SEEN_FILE).is_some()) {
-            DONE.with(|d| d.set(Some(true)));
-            return;
-        }
-        let t = SHOWN.with(Cell::get) + dt;
-        SHOWN.with(|s| s.set(t));
-        if t >= SHOW_SECONDS {
-            crate::storage::write(SEEN_FILE, "1");
-            DONE.with(|d| d.set(Some(true)));
-            return;
+        let Some(t) = advance(hint, dt) else { return };
+        if hint == ARENA {
+            let line = self.arena_guard_line();
+            return self.hint_card(&line, alpha_at(t));
         }
         let a = alpha_at(t);
         let k = &self.c.keys.slots[0];
@@ -46,7 +56,10 @@ impl App {
             format!("Move {moves}  ·  Punches {punches}  ·  Kicks {kicks}  ·  Pause P"),
             format!("Mover {moves}  ·  Puños {punches}  ·  Patadas {kicks}  ·  Pausa P"),
         );
-        let line = tr3(&pt, &en, &es);
+        self.hint_card(tr3(&pt, &en, &es), a);
+    }
+
+    fn hint_card(&self, line: &str, a: f32) {
         let w = self.ui.measure(line, 20.0, false) + 48.0;
         let x = (VW - w) / 2.0;
         let crowded = self.session.as_ref().is_some_and(|s| s.m.team_simul);

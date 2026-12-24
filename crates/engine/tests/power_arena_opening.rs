@@ -3,7 +3,7 @@ use crate::support::fighters::compiled as native;
 use crate::support::duel;
 use ume_engine::ai::Ai;
 use ume_engine::input::{k, InputSource};
-use ume_engine::matchs::{Match, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ENGINE_STATE_ARENA_EXIT};
+use ume_engine::matchs::{Match, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ARENA_TIER, ENGINE_STATE_ARENA_EXIT};
 
 const DEFAULT_CPU_LEVEL: i32 = 4;
 const DEFAULT_CPU_SEED: u32 = 99;
@@ -39,7 +39,7 @@ fn holding_left_and_up_reaches_the_first_platform_without_a_floor_knockdown() {
             p.pos.y,
             p.state_no
         );
-        if p.ground_level <= -50.0 && (p.pos.y - p.ground_level).abs() <= 0.5 {
+        if p.ground_level <= -ARENA_TIER && (p.pos.y - p.ground_level).abs() <= 0.5 {
             landed = true;
             break;
         }
@@ -84,7 +84,16 @@ fn scripted_qa_climb_rings_out_against_the_loading_cpu() {
         let foe = cpu.poll(&battle, roots[1]);
         let bits = match phase {
             0 | 5 | 6 => k::L,
-            1 | 3 => k::U,
+            1 => k::U,
+            3 => k::U | k::R,
+            4 if battle.fighters[roots[0]].state_type == 'A' => {
+                up += 1;
+                if (30..38).contains(&up) {
+                    k::U | k::R
+                } else {
+                    k::R
+                }
+            }
             _ => 0,
         };
         battle.tick(&[bits, foe]);
@@ -96,7 +105,7 @@ fn scripted_qa_climb_rings_out_against_the_loading_cpu() {
             p.state_no
         );
         match phase {
-            0 if p.pos.x < -164.0 && p.pos.x > -250.0 => phase = 1,
+            0 if p.pos.x < -184.0 && p.pos.x > -250.0 => phase = 1,
             1 => {
                 up += 1;
                 if up >= 8 {
@@ -105,7 +114,7 @@ fn scripted_qa_climb_rings_out_against_the_loading_cpu() {
                 }
             }
             2 if p.state_no == 0
-                && p.ground_level <= -50.0
+                && p.ground_level <= -ARENA_TIER
                 && (p.pos.y - p.ground_level).abs() <= 0.5 =>
             {
                 phase = 3
@@ -117,7 +126,7 @@ fn scripted_qa_climb_rings_out_against_the_loading_cpu() {
                 }
             }
             4 if p.state_no == 0
-                && p.ground_level <= -102.0
+                && p.ground_level <= -2.0 * ARENA_TIER
                 && (p.pos.y - p.ground_level).abs() <= 0.5 =>
             {
                 phase = 5

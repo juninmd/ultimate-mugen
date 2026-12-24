@@ -25,3 +25,4 @@ An ADR records one decision that changes a crate boundary, a dependency or a dat
 | [0010](0010-exact-mugen-migration.md) | Exact M.U.G.E.N. migration: original data in UMF, same load path, parity tool | Accepted |
 | [0011](0011-fighters-live-in-mugen-assets.md) | Original fighters live in `mugen-assets`, fetched from a pinned lock | Proposed |
 | [0012](0012-pixel-effects-are-data.md) | Ability effects are pixel shapes described in data; `.ogg` ability sounds | Proposed |
+| [0013](0013-separate-3d-arena.md) | The 3D arena is a separate mode with its own GPU pass | Accepted |

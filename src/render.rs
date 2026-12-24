@@ -12,6 +12,7 @@ use ume_engine::fighter::Fighter;
 use ume_engine::matchs::Match;
 use ume_engine::palette::{BlendMode, PalParams};
 
+mod arena_cull;
 mod debug;
 mod flash_guard;
 mod flat_color;
@@ -169,6 +170,7 @@ pub struct DrawOpts<'a> {
     pub tint: Color,
     pub angle: f32,
     pub vflip: bool,
+    pub explod: bool,
     pub pal: Option<PalParams>,
     pub remap: &'a [((i32, i32), (i32, i32))],
 }
@@ -182,6 +184,7 @@ impl<'a> Default for DrawOpts<'a> {
             tint: WHITE,
             angle: 0.0,
             vflip: false,
+            explod: false,
             pal: None,
             remap: &[],
         }
@@ -248,11 +251,15 @@ impl MatchRenderer {
             return;
         };
         let s = g.view_scale;
+        let pose = Pose { x, y, facing, lscl, scale: extra, vflip: o.vflip, explod: o.explod };
+        let placement = Placement::new(m, def, spr, fr, &pose, [shx, shy]);
+        if placement.off_view([m.view_w, m.view_h], o.angle != 0.0) {
+            return;
+        }
         let Some(tex) = g.sprite_tex_for(def, (fr.group, fr.index), spr, &o.remap) else {
             return;
         };
-        let pose = Pose { x, y, facing, lscl, scale: extra, vflip: o.vflip };
-        let Placement { anchor: [px, py], left, top, w, h, flip, vflip } = Placement::new(m, def, spr, fr, &pose, [shx, shy]);
+        let Placement { anchor: [px, py], left, top, w, h, flip, vflip } = placement;
         let mut params = DrawTextureParams {
             dest_size: Some(vec2(w * s, h * s)),
             flip_x: flip,
@@ -428,7 +435,7 @@ impl MatchRenderer {
                         -f.pos.y * sh.yscale + f.lane,
                         f.facing,
                         f.lscl,
-                        [f.draw_scale[0], f.draw_scale[1] * sh.yscale.abs()],
+                        [f.sprite_scale()[0], f.sprite_scale()[1] * sh.yscale.abs()],
                         &o,
                         shx,
                         shy,
@@ -450,7 +457,7 @@ impl MatchRenderer {
                         -f.pos.y + f.lane,
                         f.facing,
                         f.lscl,
-                        f.draw_scale,
+                        f.sprite_scale(),
                         &o,
                         shx,
                         shy,
@@ -505,9 +512,8 @@ impl MatchRenderer {
                 ord += 1;
             }
         }
-        let near = |x: f32| !m.power_arena || (x - m.camera.x).abs() < m.view_w * 0.5 + 160.0;
         for (i, f) in m.fighters.iter().enumerate() {
-            if !f.destroyed && near(f.pos.x) && !self.flash_guard.takes_helper(m, i) {
+            if !f.destroyed && arena_cull::in_view(m, f) && !self.flash_guard.takes_helper(m, i) {
                 items.push((
                     f.spr_priority + (f.lane / 6.0) as i32
                         - if f.has_assert(ume_engine::flags::asf::DRAWUNDER) {
@@ -591,6 +597,7 @@ impl MatchRenderer {
                             &DrawOpts {
                                 add: e.add,
                                 vflip: e.vfacing < 0.0,
+                                explod: e.cur.def.source == ume_engine::chardef::Source::Mugen,
                                 remap,
                                 pal,
                                 alpha: e.alpha,
@@ -810,7 +817,7 @@ impl MatchRenderer {
             frame.group = to.0;
             frame.index = to.1;
         }
-        let mut extra = f.draw_scale;
+        let mut extra = f.sprite_scale();
         let mut angle_extra = 0.0;
         if let Some((scale, angle, _, t)) = f.sprite_transform {
             if t != 0 {

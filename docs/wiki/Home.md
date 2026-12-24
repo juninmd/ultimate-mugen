@@ -12,6 +12,7 @@ A guide for players and creators who want to customize the engine: install, conf
 | [Content pack](Content-Pack.md) | Players, developers | Where the original fighters live and how to play with M.U.G.E.N characters only |
 | [Adding M.U.G.E.N content](MUGEN-Content.md) | Players | Install `.def`/`.zip` characters and stages, and validate them |
 | [GitHub marketplace](Marketplace.md) | Players | Install characters, stages and music from any GitHub repository |
+| [3D Arena](Arena-3D.md) | Players | Free movement ring with two 3D fighters and two cameras |
 | [3D fighters (prototype)](Model3D.md) | Contributors | Isolated glTF skeletal fighter drawn on the 2D fight plane |
 | [Story mode](Story-Mode.md) | Players | Five scrolling stages, waves, bosses, cutscenes and health carry-over |
 | [Stage objects](Stage-Objects.md) | Players, creators | Breakable crates, barrels and cars, food pickups, bonus rounds and their TOML data |
@@ -29,6 +30,7 @@ A guide for players and creators who want to customize the engine: install, conf
 | [Fighter forge](Fighter-Forge.md) | Creators | A new fighter from scratch: one spec to shot list, art checks and the full UMF |
 | [Creating a UMF character](UMF-Character.md) | Creators | Full reference: every field of a fighter in a single JSON |
 | [Passives](Passives.md) | Creators | Rage, ability stacks and regeneration, data-driven |
+| [Awakenings](Awakenings.md) | Players & Creators | One transformation per fighter: element, emblem, bonus and how to declare it |
 | [Unleashed Potential](Unleashed-Potential.md) | Players | Generic transformation for imported characters: Potential, then Fury |
 | [Signature](Signature.md) | Creators | Per-fighter signature meter with tiers, declared in JSON |
 | [Kit Inputs](Kit-Inputs.md) | Players | Per-archetype charge and 360° inputs for native fighters |

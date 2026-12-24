@@ -49,11 +49,11 @@ impl Fighter {
     }
 
     pub fn form_speed_multiplier(&self) -> f32 {
-        1.0 + 0.08 * f32::from(self.form.min(6))
+        (1.0 + 0.08 * f32::from(self.form.min(6))) * self.awakening_gift().speed
     }
 
     pub fn exposed_damage_multiplier(&self) -> f32 {
-        1.0 + 0.15 * f32::from(self.form.min(6))
+        1.0 + 0.15 * f32::from(self.form.min(6)) * self.awakening_gift().exposure
     }
 
     pub(crate) fn form_exposure(&self) -> f32 {
@@ -61,7 +61,7 @@ impl Fighter {
     }
 
     pub(super) fn exposed_defence(&self) -> f32 {
-        self.effective_defence() / self.form_exposure()
+        self.effective_defence() * self.awakening_gift().defence / self.form_exposure()
     }
 
     pub fn revert_form(&mut self) {
@@ -102,8 +102,7 @@ impl Match {
             f.change_anim_own(196, 1);
             f.anim_loop_start = f.anim().map_or(0, |animation| animation.frames.len().saturating_sub(1));
         }
-        self.pause = Some(PauseState { by: id, time: 60, move_time: 60, is_super: true, darken: true, unhittable: true, p2_def_mul: 1.0, pause_bg: true, ..Default::default() });
-        self.do_shake(40, 5.0);
+        self.awakening_flare(i);
         self.events.push(Event::Transform { fighter: id });
         true
     }
@@ -117,6 +116,11 @@ impl Match {
                 self.try_transform(i);
             }
         }
+    }
+
+    pub fn open_every_round_in_form(&mut self, form: u8) {
+        self.opening_form = form;
+        self.awaken_boss_phase(form);
     }
 
     pub fn awaken_boss_phase(&mut self, phase: u8) {

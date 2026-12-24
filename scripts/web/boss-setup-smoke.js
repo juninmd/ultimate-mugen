@@ -22,6 +22,7 @@ async function run() {
     await until('menu', s => s.screen === 'menu');
     await session.tap('ArrowUp');
     await session.tap('ArrowUp');
+    await session.tap('ArrowUp');
     await until('boss slot', s => s.menu_cur === BOSS_SLOT);
     await wait(600);
     await session.tap('Enter');

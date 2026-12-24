@@ -1,4 +1,4 @@
-use super::{easter_sfx, form_sfx, synth, wav, Audio, SR};
+use super::{aura_sfx, easter_sfx, form_sfx, synth, wav, Audio, SR};
 use crate::gfx::audio::load_sound_now;
 use crate::sound_mix::Pcm;
 
@@ -17,7 +17,7 @@ const FIGHT_KINDS: &[&str] = &[
 ];
 
 fn kinds() -> impl Iterator<Item = (&'static str, u32)> {
-    KINDS.iter().copied().chain(easter_sfx::KINDS.iter().copied()).chain(form_sfx::KINDS.iter().copied())
+    KINDS.iter().copied().chain(easter_sfx::KINDS.iter().copied()).chain(form_sfx::KINDS.iter().copied()).chain(aura_sfx::KINDS.iter().copied())
 }
 
 impl Audio {

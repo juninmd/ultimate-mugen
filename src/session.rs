@@ -293,15 +293,7 @@ impl Session {
             }
         }
         if let Some(b) = human_bits {
-            match self.inputs.last_mut() {
-                Some(l) if l.0 == b => l.1 = (l.1 + 1).min(99),
-                _ => {
-                    self.inputs.push((b, 1));
-                    if self.inputs.len() > 14 {
-                        self.inputs.remove(0);
-                    }
-                }
-            }
+            crate::hud::training_data::push_input(&mut self.inputs, b, 14);
         }
         self.rec.push(bits.clone());
         self.vfx.pre_tick(&self.m);

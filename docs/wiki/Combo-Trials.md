@@ -27,3 +27,10 @@ Training pause menu > **Guided tutorial** toggles a seven-lesson overlay (move, 
 
 - `src/modes/tutorial.rs`: pure `Tracker` fed with the human input bits, facing, form and power; unit-tested progression, including facing-relative blocking and meter-spent supers.
 - `src/app/tutorial_hud.rs`: reads the session after each tick (never changes the simulation) and draws the card with the real key/button names for the current device.
+
+## Input history and frame data
+
+Training already showed the last 14 human inputs and the measured advantage after contact; the history now labels each entry in facing-relative numpad notation (`3LP`, `5SP1+SP2`, frames held on the right) and a **FRAME DATA** card on the right shows the current or last attack: state/anim, startup, active, recovery and total ticks, plus the last measured advantage when there is one.
+
+- `src/fight/hud/training_data.rs`: pure input buffer (`push_input`, coalescing repeats), numpad `notation`, and `analyze`, which mirrors the devtools frame-data convention (startup is the first tick with a hitbox, counted from 1) over the current animation's `clsn1` frames. The overlay is read-only: it never writes to the match, so rollback checksums are untouched.
+- Limits: numbers come from the animation being played, so multi-animation and projectile-spawning moves are approximate (a move with no hitbox in its animation shows `S —`); advantage is the measured recovery difference from the existing tracker, shown only after contact.

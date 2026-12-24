@@ -1,6 +1,6 @@
 use crate::app::{App, Mode};
 use crate::session::Session;
-use crate::stages::finale::{arena, Arena};
+use crate::stages::finale::Arena;
 
 pub(crate) fn boss_rungs(ladder: &[usize], index: usize, boss: Option<usize>) -> usize {
     match ladder.get(index) {
@@ -23,7 +23,7 @@ impl App {
         if !cfg!(feature = "builtin-stages") || phase == 0 || run.stage_override(run.index).is_some() {
             return None;
         }
-        Some(arena(&self.reg.chars[run.ladder[run.index]].id, phase))
+        Some(crate::boss::final_arena(&self.reg.chars[run.ladder[run.index]].id, phase))
     }
 
     pub(crate) fn fight_stage_name(&self) -> &str {

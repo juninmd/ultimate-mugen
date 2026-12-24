@@ -39,7 +39,7 @@ pub fn card(kind: u8, hero: &str, boss: &str, boss_name: &str, ally: &str) -> (S
         4 => (shown("ECLIPSE PRIMORDIAL").to_string(), boss_name),
         7 => (ally.to_uppercase(), shown("ENTRA NA LUTA").to_string()),
         2 => (shown("A ALVORADA CHEGOU").to_string(), hero.to_uppercase()),
-        _ => (crate::i18n::stage_names::shown(crate::stages::finale::arena(boss, 1).name).to_uppercase(), boss_name),
+        _ => (crate::i18n::stage_names::shown(crate::boss::final_arena(boss, 1).name).to_uppercase(), boss_name),
     }
 }
 

@@ -159,9 +159,26 @@ impl BossProgression {
     }
 }
 
+pub fn final_arena(boss: &str, phase: usize) -> crate::stages::finale::Arena {
+    use crate::stages::finale::{ASH, CROWN, MOON, SUN, VOID};
+    match boss.strip_prefix("umf:").unwrap_or(boss) {
+        "garan" => ASH,
+        "valdric" => CROWN,
+        _ => [MOON, SUN, VOID][phase.clamp(1, 3) - 1],
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn oboro_gets_a_new_arena_in_every_phase_and_the_other_bosses_keep_theirs() {
+        use crate::stages::finale::{ASH, CROWN, MOON, SUN, VOID};
+        assert_eq!([1, 2, 3].map(|phase| final_arena("umf:oboro", phase)), [MOON, SUN, VOID]);
+        assert_eq!([final_arena("garan", 1), final_arena("umf:valdric", 1)], [ASH, CROWN]);
+        assert_eq!([final_arena("oboro", 0), final_arena("oboro", 9)], [MOON, VOID]);
+    }
 
     #[test]
     fn boss_progression_rotates_and_unlocks_oboro() {

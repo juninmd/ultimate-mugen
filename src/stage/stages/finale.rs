@@ -26,14 +26,6 @@ impl Arena {
     }
 }
 
-pub fn arena(boss: &str, phase: usize) -> Arena {
-    match boss.strip_prefix("umf:").unwrap_or(boss) {
-        "garan" => ASH,
-        "valdric" => CROWN,
-        _ => [MOON, SUN, VOID][phase.clamp(1, 3) - 1],
-    }
-}
-
 pub(super) fn known(id: &str) -> bool {
     ARENAS.iter().any(|arena| arena.id == id)
 }
@@ -54,13 +46,6 @@ pub(super) fn illustration(id: &str) -> Option<std::sync::Arc<ume_engine::charde
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn oboro_gets_a_new_arena_in_every_phase_and_the_other_bosses_keep_theirs() {
-        assert_eq!([1, 2, 3].map(|phase| arena("umf:oboro", phase)), [MOON, SUN, VOID]);
-        assert_eq!([arena("garan", 1), arena("umf:valdric", 1)], [ASH, CROWN]);
-        assert_eq!([arena("oboro", 0), arena("oboro", 9)], [MOON, VOID]);
-    }
 
     #[test]
     fn finale_arenas_stay_out_of_the_stage_select_and_have_their_own_art() {

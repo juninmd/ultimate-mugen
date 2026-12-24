@@ -47,6 +47,7 @@ impl App {
         let bout = self.bout_summary(winner == 0, &me);
         let (date, seed, roster) = self.daily_key();
         self.last_reward = Some(self.player.record_bout(&bout, &rival, &date, seed, &roster));
+        self.difficulty_track(winner == 0);
     }
 
     pub(super) fn fighter_index(&self, id: &str) -> Option<usize> {

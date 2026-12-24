@@ -50,7 +50,7 @@ mod menu_view; mod menu_icons;
 mod face_tile; mod menu_focus; mod menu_tiles;
 mod menu_return;
 mod select_lockin;
-mod first_fight_hint;
+mod first_fight_hint; mod onboarding; mod fight_prompts; mod difficulty;
 mod screen_fade;
 mod mode;
 mod screen;

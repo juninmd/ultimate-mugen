@@ -125,6 +125,7 @@ impl App {
             return;
         }
         self.first_fight_hint(dt);
+        self.fight_prompts(dt);
         let s = self.session.as_mut().unwrap();
         if let Some((w, t)) = s.over.map(|w| (w, s.over_timer)) {
             if !self.story_wave_next(w) && t > 1.0 && !self.team_next(w) {

@@ -32,6 +32,7 @@ Without `color`, the effect uses the palette's `energy` color. The effect hitbox
 | `shape` | Use | Phases |
 |---|---|---|
 | `orb`, `beam` (`length`), `crescent`, `wave` | Projectiles | Loop: `0`, `0.25`, `0.5`, `0.75` |
+| `owl` | Gliding owl of light, wings beating with `phase` | Loop |
 | `vortex` (`length`) | Column of wind or water | Loop |
 | `charge` | Energy gathering before a move | Loop or one shot |
 | `impact`, `slash` | Hit burst, blade arc | One shot, from `0` to about `0.9` |

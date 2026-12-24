@@ -1,6 +1,7 @@
 mod burst;
 mod ground;
 mod noise;
+mod owl;
 mod ramp;
 mod travel;
 
@@ -65,6 +66,7 @@ fn shape(name: &str, b: &Brush) -> Shape {
         "orb" => Shape { field: travel::orb, bounds: [-s * 4.2, -s * 1.8, s * 1.8, s * 1.8], body: [-s * 0.8, -s * 0.8, s * 0.9, s * 0.8] },
         "beam" => Shape { field: travel::beam, bounds: [-s * 1.6, -s * 2.0, l + s * 1.8, s * 2.0], body: [0.0, -s, l, s] },
         "crescent" => Shape { field: travel::crescent, bounds: [-s * 1.9, -s * 1.3, s * 1.1, s * 1.3], body: [-s * 0.35, -s, s * 0.6, s] },
+        "owl" => Shape { field: owl::owl, bounds: [-s * 3.2, -s * 1.7, s * 1.3, s * 1.7], body: [-s * 0.6, -s * 0.9, s, s * 0.9] },
         "wave" => Shape { field: ground::wave, bounds: [-s * 2.4, -s * 2.4, s * 1.8, s * 0.3], body: [-s, -s * 1.5, s * 1.1, 0.0] },
         "pillar" => Shape { field: ground::pillar, bounds: [-s * 2.4, -l * 1.12, s * 2.4, s * 0.4], body: [-s, -l, s, 0.0] },
         "ring" => Shape { field: ground::ring, bounds: [-s * 2.5, -s * 1.3, s * 2.5, s * 0.8], body: [-s, -s * 0.6, s, 0.0] },

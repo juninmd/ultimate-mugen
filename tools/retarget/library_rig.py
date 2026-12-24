@@ -82,7 +82,7 @@ def copy_clip(writer, name, source, target, pairs, clip):
     return {'seconds': round(duration, 3), 'advance': travel if any(travel) else []}
 
 
-def build(packs, config, rigs):
+def build(packs, config, rigs, armed):
     sources = {k: ClipSource(str(packs / v)) for k, v in config['sources'].items()}
     base = config['base']
     target = sources[base]
@@ -96,7 +96,8 @@ def build(packs, config, rigs):
         if gap > REST_TOLERANCE:
             raise SystemExit(f'{family} and {base} do not share a skeleton: {gap:.4f} m apart')
         report[name] = copy_clip(writer, name, source, target, pairs, clip)
-    attach_sword(writer, target.by_name[rigs[base][config['prop_joint']]])
+    if armed:
+        attach_sword(writer, target.by_name[rigs[base][config['prop_joint']]])
     return compact(*writer.finish()), report
 
 
@@ -106,7 +107,7 @@ def main():
     config = json.loads((here / 'library.json').read_text())
     config['sources'] = json.loads((here / 'clips.json').read_text())['sources']
     rigs = json.loads((here / 'rigs.json').read_text())['sources']
-    (doc, binary), report = build(packs, config, rigs)
+    (doc, binary), report = build(packs, config, rigs, '--bare' not in sys.argv)
     save_glb(out, doc, binary)
     Path(out).with_suffix('.motion.json').write_text(json.dumps(report, indent=1))
     print(f'{out}: {len(report)} clips, {len(binary) // 1024} KB')

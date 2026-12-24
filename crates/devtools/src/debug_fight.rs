@@ -39,6 +39,7 @@ pub fn load_fighter(spec: &str) -> Result<Arc<CharDef>, String> {
     };
     if candidate.extension().and_then(|e| e.to_str()) == Some("json") {
         let raw = std::fs::read_to_string(&candidate).map_err(|e| format!("{spec}: {e}"))?;
+        crate::parent_file::remember_parent(&raw, &candidate)?;
         let nc = parse_char(&raw).map_err(|e| format!("{spec}: {e}"))?;
         return Ok(Arc::new(compile_native(&nc, 1, true)));
     }

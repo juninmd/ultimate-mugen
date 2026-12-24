@@ -124,6 +124,7 @@ fn boss_rules_and_inline_minus4_zss_work_together() {
     let mut m = duel(def, other);
     m.fighters[1].power = 800.0;
     ticks(&mut m, 3);
+    let own_attack = m.fighters[0].attack_mul;
 
     assert!(
         m.fighters[0].has_assert(asf::NOLIFEBARDISPLAY),
@@ -161,8 +162,8 @@ fn boss_rules_and_inline_minus4_zss_work_together() {
         "phase one-shot drained enemy power"
     );
     assert!(
-        (m.fighters[0].attack_mul - 2.0).abs() < 0.01,
-        "phase boosted boss attackMul"
+        (m.fighters[0].attack_mul - own_attack * 2.0).abs() < 0.01,
+        "the phase doubles the boss's own attack instead of replacing it"
     );
     assert!(
         m.texts.iter().any(|t| t.text == "PHASE TWO"),

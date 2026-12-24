@@ -5,6 +5,12 @@ pub(super) type Ramp = [[u8; 3]; TONES];
 
 const BAYER: [[u8; 4]; 4] = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
 const DITHER: f32 = 0.055;
+const GLOW: [u8; TONES] = [60, 108, 152, 176, 200];
+const MATTER: [u8; TONES] = [150, 184, 206, 220, 230];
+
+pub(super) fn opacity(flavor: Flavor) -> [u8; TONES] {
+    if flavor == Flavor::Stone { MATTER } else { GLOW }
+}
 
 fn default_ramp(flavor: Flavor) -> Ramp {
     match flavor {
@@ -35,15 +41,15 @@ fn blend(from: [u8; 3], to: [u8; 3], amount: f32) -> [u8; 3] {
 pub(super) fn pick(color: &str, flavor: Flavor) -> Ramp {
     let Some(base) = parse(color) else { return default_ramp(flavor) };
     let (night, white) = ([18, 8, 30], [255, 255, 255]);
-    [blend(base, night, 0.72), blend(base, night, 0.36), base, blend(base, white, 0.55), blend(base, white, 0.94)]
+    [blend(base, night, 0.42), blend(base, night, 0.18), base, blend(base, white, 0.45), blend(base, white, 0.88)]
 }
 
-pub(super) fn tone(ramp: &Ramp, value: f32, column: usize, row: usize) -> Option<[u8; 4]> {
+pub(super) fn tone(ramp: &Ramp, opacity: &[u8; TONES], value: f32, column: usize, row: usize) -> Option<[u8; 4]> {
     if value <= 0.0 {
         return None;
     }
     let threshold = BAYER[row % 4][column % 4] as f32 / 15.0 - 0.5;
     let level = ((value + threshold * 2.0 * DITHER) * TONES as f32).clamp(0.0, TONES as f32 - 1.0) as usize;
     let [r, g, b] = ramp[level];
-    Some([r, g, b, 255])
+    Some([r, g, b, opacity[level]])
 }

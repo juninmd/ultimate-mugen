@@ -117,6 +117,7 @@ pub(super) fn render(effect: &Value, with_images: bool) -> FrameArt {
 }
 
 fn paint(field: Field, brush: &Brush, ramp: &ramp::Ramp, origin: [f32; 2], columns: usize, rows: usize) -> Vec<u8> {
+    let opacity = ramp::opacity(brush.flavor);
     let stride = columns * UPSCALE * 4;
     let mut out = vec![0u8; stride * rows * UPSCALE];
     for row in 0..rows {
@@ -124,7 +125,7 @@ fn paint(field: Field, brush: &Brush, ramp: &ramp::Ramp, origin: [f32; 2], colum
         let line = row * UPSCALE * stride;
         for column in 0..columns {
             let x = (origin[0] + column as f32 + 0.5) * CELL;
-            let Some(color) = ramp::tone(ramp, field(brush, x, y), column, row) else { continue };
+            let Some(color) = ramp::tone(ramp, &opacity, field(brush, x, y), column, row) else { continue };
             for copy in 0..UPSCALE {
                 let at = line + (column * UPSCALE + copy) * 4;
                 out[at..at + 4].copy_from_slice(&color);

@@ -9,7 +9,7 @@ The original fighters are pixel art, but their fireballs, slashes and bursts wer
 
 ## Decision
 
-- `"type": "pixel"` is a new frame effect in UMF: `shape` picks one of 12 silhouettes, `element` one of 8 motions, `color` an optional ramp. `crates/native/src/pixel_fx` paints it at low resolution with five tones, a hard outline and ordered dithering.
+- `"type": "pixel"` is a new frame effect in UMF: `shape` picks one of 12 silhouettes, `element` one of 8 motions, `color` an optional ramp. `crates/native/src/pixel_fx` paints it at low resolution with five tones and ordered dithering. The tones go from about a quarter opaque at the rim to about four fifths at the core (`earth` is denser), because fully opaque effects hid both fighters during a super.
 - Frames are painted the first time they are shown, not when the fighter loads.
 - Effects spawned by `vfx` keep animating during a super pause.
 - A fighter's own sound bank accepts Ogg Vorbis next to WAV. The original fighters keep 15 ability sounds each in group `210`.

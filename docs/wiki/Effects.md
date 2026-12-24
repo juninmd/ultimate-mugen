@@ -23,7 +23,7 @@ Without `color`, the effect uses the palette's `energy` color. The effect hitbox
 
 ## Pixel effects by element
 
-`"type": "pixel"` draws the shape in low resolution with a five-tone ramp, a hard outline and dithering, so it sits next to the pixel-art sprites. `shape` picks the silhouette and `element` picks how it moves and breaks up.
+`"type": "pixel"` draws the shape in low resolution with a five-tone ramp and dithering, so it sits next to the pixel-art sprites. Each tone is more transparent than the one inside it, so the fighters stay visible behind the effect; `earth` is rock and hides more. `shape` picks the silhouette and `element` picks how it moves and breaks up.
 
 ```json
 { "effect": { "type": "pixel", "shape": "crescent", "element": "dark", "color": "#ff3a5c", "size": 26, "phase": 0.25 }, "ticks": 3 }

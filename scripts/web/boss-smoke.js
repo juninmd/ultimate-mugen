@@ -29,7 +29,7 @@ async function run() {
     assert.ok(squad.every(f => f.x < boss.x), 'the squad starts on the left, the boss on the right');
     const art = await match.page.evaluate(() => performance.getEntriesByType('resource').map(r => r.name).filter(name => name.includes('assets/stages/')));
     assert.equal(new Set(art.filter(name => name.includes('/eclipse/'))).size, 7, `the boss map fetches its seven pieces, got ${art}`);
-    assert.ok(!art.some(name => name.endsWith('power_arena.png')), 'the boss map does not load the Power Arena backdrop');
+    assert.ok(!art.some(name => name.includes('/void/')), 'the boss map does not load the Power Arena art');
     await match.shot('start');
     await match.page.keyboard.down('ArrowRight');
     const states = new Set();

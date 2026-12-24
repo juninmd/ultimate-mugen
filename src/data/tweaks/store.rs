@@ -32,6 +32,21 @@ pub fn current() -> Tweaks {
     state().lock().map(|s| s.tweaks).unwrap_or_default()
 }
 
+pub fn set_accessibility(key: &str, value: &str) {
+    let Ok(mut s) = state().lock() else {
+        return;
+    };
+    let base = s.last_text.clone().unwrap_or_else(|| DEFAULT_TEXT.to_string());
+    let text = super::accessibility::upsert(&base, key, value);
+    crate::storage::write(FILE, &text);
+    let (tweaks, labels, warnings) = parse(&text);
+    warnings.iter().for_each(|w| eprintln!("tweaks: {w}"));
+    super::theme::install(&tweaks);
+    s.tweaks = tweaks;
+    s.labels = labels;
+    s.last_text = Some(text);
+}
+
 pub fn label(key: &str) -> Option<String> {
     let s = state().lock().ok()?;
     s.labels.iter().find(|(k, _)| k == key).map(|(_, v)| v.clone())

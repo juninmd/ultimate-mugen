@@ -322,10 +322,11 @@ impl MatchRenderer {
         ui: &Ui,
     ) -> FxParams {
         #[cfg(feature = "model3d")] if m.ring3d.is_some() { return self.draw_ring(g, m, stage, vfx, ui); }
-        g.fit(m.view_w, m.view_h); let (gain, reduce_motion) = (g.fx_gain, crate::tweaks::current().reduce_motion);
+        g.fit(m.view_w, m.view_h);
+        let tweaks = crate::tweaks::current(); let (gain, reduce_motion, shake_reduced, flash_reduced) = (g.fx_gain, tweaks.reduce_motion, tweaks.shake_reduced(), tweaks.flash_reduced());
         clear_background(BLACK);
         let (mut shx, mut shy) = (0.0, 0.0);
-        if m.shake_time > 0 && !reduce_motion {
+        if m.shake_time > 0 && !shake_reduced {
             if m.shake_vertical() {
                 shy = m.shake_offset();
             }
@@ -333,7 +334,7 @@ impl MatchRenderer {
                 shx = (rand::gen_range(-0.5, 0.5)) * m.shake_ampl.abs() * 0.3;
             }
         }
-        let (tx, ty) = vfx.shake(if reduce_motion { 0.0 } else { gain });
+        let (tx, ty) = vfx.shake(if shake_reduced { 0.0 } else { gain });
         shx += tx;
         shy += ty;
         // cinematic camera: punch-in on hits, KO / super zoom about the action
@@ -488,9 +489,9 @@ impl MatchRenderer {
             }
         }
         team_marker::draw_rings(g, m, &self.human, shx, shy);
-        self.flash_guard.begin(m.game_time, if reduce_motion { 0.0 } else { gain });
+        self.flash_guard.begin(m.game_time, if flash_reduced { 0.0 } else { gain });
         self.flash_guard.offer_env_color(m);
-        if let Some((t, c)) = m.flash.filter(|(_, c)| c[3] > 0.0 && gain > 0.2 && !flash_guard::is_guarded_env_color(*c)) {
+        if let Some((t, c)) = m.flash.filter(|(_, c)| c[3] > 0.0 && gain > 0.2 && !flash_reduced && !flash_guard::is_guarded_env_color(*c)) {
             draw_rectangle(
                 ox0,
                 oy0,
@@ -632,7 +633,7 @@ impl MatchRenderer {
             vfx.draw_weather(gain);
             vfx.draw_lines(focus_screen, gain);
         }
-        if let Some((t, c)) = m.flash.filter(|(_, c)| c[3] == 0.0 && gain > 0.2 && !flash_guard::is_guarded_env_color(*c)) {
+        if let Some((t, c)) = m.flash.filter(|(_, c)| c[3] == 0.0 && gain > 0.2 && !flash_reduced && !flash_guard::is_guarded_env_color(*c)) {
             draw_rectangle(
                 g.ox,
                 g.oy,
@@ -666,7 +667,7 @@ impl MatchRenderer {
             (focus_screen.0 / w, focus_screen.1 / h),
             bloom,
         );
-        self.fx.grade(&mut p, gain); crate::stagelook::grade(&mut p, stage.kind, m.game_time as f32);
+        if flash_reduced { p.flash = 0.0; p.invert = 0.0; } self.fx.grade(&mut p, gain); crate::stagelook::grade(&mut p, stage.kind, m.game_time as f32);
         p
     }
 
@@ -837,7 +838,7 @@ impl MatchRenderer {
             tint: self.fx.ambient(f.pos.x, m.camera.x),
             ..Default::default()
         };
-        if hit && f.hit_shake % 4 < 2 && !f.ghv.guarded && g.fx_gain > 0.2 {
+        if hit && f.hit_shake % 4 < 2 && !f.ghv.guarded && g.fx_gain > 0.2 && !crate::tweaks::current().flash_reduced() {
             o.flash = 0.55;
         }
         let pal = m.fighter_pal(fi);

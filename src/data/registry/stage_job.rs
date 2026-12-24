@@ -35,6 +35,20 @@ impl StageJob {
             Err(_) => StageJob::ready(index, StageBuild { stage: again(), preview: None }),
         }
     }
+    pub fn finale(index: usize, arena: stages::finale::Arena) -> Self {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            Self::spawn_builtin(index, Arc::new(move || arena.build()))
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let build = async move {
+                let _ = stages::prepare_illustration(arena.id).await;
+                StageBuild { stage: arena.build(), preview: None }
+            };
+            StageJob { index, future: Some(Box::pin(build)), immediate: None }
+        }
+    }
     pub fn index(&self) -> usize {
         self.index
     }

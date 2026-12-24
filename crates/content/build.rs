@@ -19,7 +19,7 @@ fn art(builtin: bool) -> String {
     let stages = root().join("assets/stages");
     let mut out = String::from("pub mod art {\n");
     let mut files: Vec<String> = Vec::new();
-    for dir in ["", "thumbs", "story", "eclipse"] {
+    for dir in ["", "thumbs", "story", "eclipse", "finale"] {
         let base = if dir.is_empty() { stages.clone() } else { stages.join(dir) };
         println!("cargo:rerun-if-changed={}", base.display());
         if let Ok(rd) = fs::read_dir(&base) {

@@ -27,6 +27,8 @@ pub struct Tweaks {
     pub hud_scale: f32,
     pub colorblind: bool,
     pub reduce_motion: bool,
+    pub reduce_flash: bool,
+    pub reduce_shake: bool,
     pub title_crt: bool,
     pub rules: RuleOverrides,
 }
@@ -55,6 +57,8 @@ impl Default for Tweaks {
             hud_scale: 1.0,
             colorblind: false,
             reduce_motion: false,
+            reduce_flash: false,
+            reduce_shake: false,
             title_crt: true,
             rules: RuleOverrides::default(),
         }
@@ -62,6 +66,14 @@ impl Default for Tweaks {
 }
 
 impl Tweaks {
+    pub fn flash_reduced(&self) -> bool {
+        self.reduce_motion || self.reduce_flash
+    }
+
+    pub fn shake_reduced(&self) -> bool {
+        self.reduce_motion || self.reduce_shake
+    }
+
     pub fn tint(&self, side: usize) -> [f32; 3] {
         let c = if side == 0 { self.p1_tint } else { self.p2_tint };
         [c[0] as f32 / 255.0, c[1] as f32 / 255.0, c[2] as f32 / 255.0]

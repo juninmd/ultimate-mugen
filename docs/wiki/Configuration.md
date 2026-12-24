@@ -128,7 +128,9 @@ Created next to the executable on first run (localStorage on web) with the defau
 | `[accessibility]` | `hud_opacity` | HUD opacity multiplier (0.3 to 1.0) |
 | `[accessibility]` | `colorblind` | `true` uses blue/orange side colors instead of the tints |
 | `[accessibility]` | `hud_scale` | HUD size multiplier (0.8 to 1.25) |
-| `[accessibility]` | `reduce_motion` | `true` turns off screen shake |
+| `[accessibility]` | `reduce_motion` | `true` turns off screen shake, flashes, camera zoom and menu motion |
+| `[accessibility]` | `reduce_flash` | `true` turns off screen flashes, colour inversion and hit glow, keeping shake |
+| `[accessibility]` | `reduce_shake` | `true` turns off camera shake, keeping flashes |
 | `[accessibility]` | `title_crt` | `false` turns off the CRT static and scanlines on the title screen; `reduce_motion = true` keeps only still scanlines there |
 
 The on-screen pad shows only the six attack buttons and the stick by default. The small `+` button opens the extra buttons (awakening, charge, quick skills, tag, third-character attacks, guard) and `x` closes them. The pad fades to 30% of `opacity` after 2.5 s without touches and stays clear of the notch and home-indicator safe areas on phones.
@@ -165,3 +167,7 @@ Settings > Controls has **Simple controls P1/P2** (`simple_p1` / `simple_p2` in 
 - **One-button special + direction**: the Special 1 button alone fires special 1, forward + Special 1 fires special 2, back + Special 1 fires special 3, and down + Special 1 fires the super. The variant latches until the button is released.
 - **Auto-combo**: tapping light punch repeatedly (within 50 ticks) walks light punch, heavy punch, light kick, heavy kick, special 1. Directional attacks and other buttons are never rewritten.
 - The mapper (`src/input/simple.rs`) is a pure local input layer that only emits ordinary deterministic input bits, and it is applied in the offline session step only. Netplay reads raw bits, so simple controls never apply online and cannot desync rollback; replays store the already-mapped bits.
+
+## Accessibility tab
+
+Settings > **Accessibility** promotes the `[accessibility]` tweaks above (colour-blind colours, HUD size and opacity) next to the impact-effects level, and splits **Reduce flashes** from **Reduce shake**; **Reduce motion** remains the master switch for both plus camera zoom and menu motion. Changing a row rewrites only that key inside `[accessibility]` in `tweaks.toml`, preserving the rest of the file, and applies immediately. Restore defaults in Settings does not rewrite `tweaks.toml`.

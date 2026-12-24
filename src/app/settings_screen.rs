@@ -10,12 +10,14 @@ mod knockdown_label;
 use knockdown_label::knockdown_label;
 mod row_scroll;
 mod gameplay_rows;
+mod accessibility_rows; use accessibility_rows::AccessAct;
 mod lite_rows; use lite_rows::LiteAct;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Act {
     Lite(LiteAct),
     Simple(u8),
+    Access(AccessAct),
     Fullscreen,
     Res,
     Quality,
@@ -64,12 +66,13 @@ struct Row {
     level: Option<u8>,
 }
 
-const TABS: [(&str, &str, &str); 7] = [
+const TABS: [(&str, &str, &str); 8] = [
     ("VÍDEO", "VIDEO", "VÍDEO"),
     ("ÁUDIO", "AUDIO", "AUDIO"),
     ("CONTROLES", "CONTROLS", "CONTROLES"),
     ("JOGABILIDADE", "GAMEPLAY", "JUGABILIDAD"),
     ("IDIOMA", "LANGUAGE", "IDIOMA"),
+    ("ACESSIBILIDADE", "ACCESSIBILITY", "ACCESIBILIDAD"),
     ("SOBRE", "ABOUT", "ACERCA DE"),
     ("DESEMPENHO", "PERFORMANCE", "RENDIMIENTO"),
 ];
@@ -244,7 +247,8 @@ impl App {
                 r
             }
             3 => self.gameplay_rows(),
-            6 => lite_rows::rows(s),
+            5 => self.accessibility_rows(),
+            7 => lite_rows::rows(s),
             4 => vec![row(
                 Act::Language,
                 tr("Idioma", "Language"),
@@ -296,6 +300,9 @@ impl App {
     fn settings_adjust(&mut self, act: Act, dir: i32, ok: bool) -> bool {
         let step = if dir == 0 { 1 } else { dir };
         let go = ok || dir != 0;
+        if let Act::Access(act) = act {
+            return go && self.accessibility_adjust(act, step);
+        }
         let s = &mut self.settings;
         let mut changed = true;
         match act {
@@ -549,7 +556,7 @@ impl App {
             self.ui.rect(x + w + 10.0, row_scroll::TOP + (row_scroll::VIEW_H - bar_h) * off / (total - row_scroll::VIEW_H), 4.0, bar_h, hex("#ffcc33"));
         }
 
-        if tab == 5 {
+        if tab == 6 {
             let (nm, nn) = (
                 self.reg.chars.iter().filter(|c| c.mugen).count(),
                 self.playable().len(),

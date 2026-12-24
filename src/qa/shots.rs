@@ -1272,7 +1272,7 @@ async fn market_tour(app: &mut App, dir: &str) {
     screen(app, dir, "market-installed", 3).await; loading_tour::market_download(app, dir, &repo.key(), &catalog.items.iter().map(|i| i.id.clone()).collect::<Vec<_>>()).await;
 }
 async fn ui_tour(app: &mut App, dir: &str) {
-    for tab in 0..7 {
+    for tab in 0..8 {
         app.screen = Screen::Settings {
             tab,
             cur: if tab == 1 { 2 } else { 1 },

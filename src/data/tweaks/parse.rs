@@ -89,11 +89,11 @@ mod tests {
 
     #[test]
     fn accessibility_section() {
-        let (t, _, w) = parse("[accessibility]\nhud_opacity = 0.5\ncolorblind = true\nreduce_motion = true\n");
+        let (t, _, w) = parse("[accessibility]\nhud_opacity = 0.5\ncolorblind = true\nreduce_motion = true\nreduce_flash = true\nreduce_shake = true\n");
         assert_eq!(t.hud_opacity, 0.5);
         let (s, _, _) = parse("[accessibility]\nhud_scale = 1.2\n");
         assert_eq!(s.hud_scale, 1.2);
-        assert!(t.colorblind && t.reduce_motion);
+        assert!(t.colorblind && t.reduce_motion && t.reduce_flash && t.reduce_shake); assert!(t.flash_reduced() && t.shake_reduced());
         assert!(w.is_empty());
         let (t, _, w) = parse("[accessibility]\nhud_opacity = 0.1\ncolorblind = 1\n");
         assert_eq!(t.hud_opacity, 1.0);

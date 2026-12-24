@@ -9,7 +9,7 @@ pub const MENU_KEYS: [&str; 16] = [
 pub const SECTIONS: [(&str, &[&str]); 5] = [
     ("theme", &["preset", "background", "glow_bottom", "glow_left", "glow_right", "accent", "title", "info", "muted", "text"]),
     ("hud", &["p1_tint", "p2_tint", "bar_offset_y", "life", "life_low", "damage"]),
-    ("accessibility", &["hud_opacity", "hud_scale", "colorblind", "reduce_motion", "title_crt"]),
+    ("accessibility", &["hud_opacity", "hud_scale", "colorblind", "reduce_motion", "reduce_flash", "reduce_shake", "title_crt"]),
     ("rules", &["rounds_to_win", "round_seconds", "life_percent", "game_speed"]),
     ("menu", &MENU_KEYS),
 ];
@@ -58,6 +58,8 @@ pub fn apply(section: &str, key: &str, v: &Value, t: &mut Tweaks, labels: &mut L
         ("accessibility", "hud_scale") => t.hud_scale = ranged(v, 0.8, 1.25).ok_or_else(|| bad_range("0.8", "1.25"))? as f32,
         ("accessibility", "colorblind") => t.colorblind = v.as_bool().ok_or_else(|| format!("[{section}] `{key}` must be true or false"))?,
         ("accessibility", "reduce_motion") => t.reduce_motion = v.as_bool().ok_or_else(|| format!("[{section}] `{key}` must be true or false"))?,
+        ("accessibility", "reduce_flash") => t.reduce_flash = v.as_bool().ok_or_else(|| format!("[{section}] `{key}` must be true or false"))?,
+        ("accessibility", "reduce_shake") => t.reduce_shake = v.as_bool().ok_or_else(|| format!("[{section}] `{key}` must be true or false"))?,
         ("accessibility", "title_crt") => t.title_crt = v.as_bool().ok_or_else(|| format!("[{section}] `{key}` must be true or false"))?,
         ("rules", "rounds_to_win") => t.rules.rounds_to_win = Some(ranged(v, 1.0, 9.0).ok_or_else(|| bad_range("1", "9"))? as i32),
         ("rules", "round_seconds") => t.rules.round_seconds = Some(ranged(v, 0.0, 999.0).ok_or_else(|| bad_range("0 (no limit)", "999"))? as u32),

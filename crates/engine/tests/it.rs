@@ -3,6 +3,7 @@ mod support;
 mod script_physics;
 mod target_state_first_tick;
 mod screen_bound;
+mod abandoned_captive;
 mod ai_tactics;
 mod air_dash;
 mod air_hits;

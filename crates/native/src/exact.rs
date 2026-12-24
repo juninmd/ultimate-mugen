@@ -5,7 +5,7 @@ mod spec;
 
 pub use anims::{export_anims, import_anims};
 pub use overlay::{overlay_block, overlay_moves};
-pub use pack::{decode_pack, encode_pack, PackMeta, META};
+pub use pack::{decode_pack, encode_pack, PackMeta, SpriteMeta, META};
 pub use spec::{ExactAnim, ExactFrame, MugenFile, MugenSpec};
 
 use super::pack::read_sprite;

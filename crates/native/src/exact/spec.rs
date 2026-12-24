@@ -24,6 +24,22 @@ pub struct MugenSpec {
     pub anims: BTreeMap<i32, ExactAnim>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub names: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "AddedArt::is_empty")]
+    pub added: AddedArt,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct AddedArt {
+    #[serde(default)]
+    pub anims: Vec<i32>,
+    #[serde(default)]
+    pub sprites: Vec<[i32; 2]>,
+}
+
+impl AddedArt {
+    pub fn is_empty(&self) -> bool {
+        self.anims.is_empty() && self.sprites.is_empty()
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

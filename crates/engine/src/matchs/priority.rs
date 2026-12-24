@@ -1,8 +1,10 @@
 use super::Match;
 
-pub(super) fn keep(m: &Match, pending: &[(usize, usize, (f32, f32))], count: usize) -> [bool; 8] {
-    let mut keep = [true; 8];
-    let mut dodge = [false; 8];
+pub(super) const MAX_HITS_PER_TICK: usize = 32;
+
+pub(super) fn keep(m: &Match, pending: &[(usize, usize, (f32, f32))], count: usize) -> [bool; MAX_HITS_PER_TICK] {
+    let mut keep = [true; MAX_HITS_PER_TICK];
+    let mut dodge = [false; MAX_HITS_PER_TICK];
     for i in 0..count {
         if let Some(hd) = m.fighters[pending[i].0].hitdef.as_ref() {
             dodge[i] = hd.priority_type == 2;

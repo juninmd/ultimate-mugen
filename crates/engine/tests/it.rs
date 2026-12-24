@@ -41,6 +41,7 @@ mod object_shadows;
 mod pause_background;
 mod freeze_rules;
 mod gethitvar;
+mod goku_map_reach;
 mod guard_requires_input;
 mod guard_threat;
 mod guard_timing;

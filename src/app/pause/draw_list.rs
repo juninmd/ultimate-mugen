@@ -1,5 +1,5 @@
 use super::draw_chrome::{CYAN, INK, MUTED};
-use super::labels::{cost_label, truncate_to};
+use super::labels::{cost_label, input_heading, truncate_to};
 use super::input_fit::fit_input_size;
 use super::layout::{Columns, Layout, SCROLLBAR_W};
 use super::skin::{clip, fade, pill, unclip};
@@ -34,7 +34,7 @@ impl App {
         let heading = fade(hex(MUTED), a);
         let hy = lay.heading_y;
         ui.text(crate::i18n::tr("GOLPE", "MOVE"), l.x + cols.name_x, hy, 14.0 * f, heading, Align::Left, true);
-        ui.text(crate::i18n::tr("COMANDO", "INPUT"), l.x + cols.input_x, hy, 14.0 * f, heading, Align::Left, true);
+        ui.text(input_heading(self.c.glyphs), l.x + cols.input_x, hy, 14.0 * f, heading, Align::Left, true);
         ui.text(crate::i18n::tr("CUSTO", "COST"), l.x + cols.cost_right, hy, 14.0 * f, heading, Align::Right, true);
         if moves.is_empty() {
             ui.text(crate::i18n::t("pause.no_moves"), l.x + 12.0, l.y + 40.0, 20.0 * f, fade(hex(INK), a), Align::Left, false);

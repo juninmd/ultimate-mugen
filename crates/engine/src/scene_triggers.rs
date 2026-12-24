@@ -45,8 +45,7 @@ pub fn trigger(c: &Ctx, name: &str, args: &[Node], comp: Option<char>, raw: Opti
     let top = m.effective_bound_high() - ground;
     let bottom = m.stage.bound_low + m.view_h - ground;
     let height = f.c("size.height", 60.0) * f.lscl;
-    let stage_left = m.stage.bound_left - m.view_w / 2.0;
-    let stage_right = m.stage.bound_right + m.view_w / 2.0;
+    let [_, _, stage_left, stage_right] = m.wall_edges();
     Some(match name {
         "screenwidth" => m.view_w as f64 / l,
         "screenheight" => m.view_h as f64 / l,

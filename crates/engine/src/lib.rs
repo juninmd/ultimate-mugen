@@ -44,6 +44,7 @@ pub mod stage_bg;
 pub mod stagevar;
 pub mod passive_time;
 pub mod passives;
+pub mod ring3d;
 pub mod rivals;
 pub mod rush;
 pub mod signature;

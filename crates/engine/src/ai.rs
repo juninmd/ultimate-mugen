@@ -87,7 +87,7 @@ impl InputSource for Ai {
         if m.is_lane_scrolling() || m.lanes.gate {
             return 0;
         }
-        self.poll_fight(m, me) | crate::lane::ai_lane_bits(m, me)
+        self.poll_fight(m, me) | crate::lane::ai_lane_bits(m, me) | crate::ring3d::ring_bits(m, me, self.level)
     }
 }
 

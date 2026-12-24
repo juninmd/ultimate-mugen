@@ -30,7 +30,7 @@ catalog! {
     "menu.tournament" => "Tournament", "Torneio";
     "menu.online" => "Online", "Online";
     "menu.arena3d" => "3D Arena", "Arena 3D";
-    "desc.arena3d" => "Alvor and Véspera in a real 3D ring: move around your rival with two cameras.", "Alvor e Véspera em uma arena 3D de verdade: rode em volta do rival com duas câmeras.";
+    "desc.arena3d" => "Free movement in a 3D ring, with two cameras.", "Movimento livre em um ringue 3D, com duas câmeras.";
     "menu.sheets" => "Character Sheets", "Fichas dos Personagens";
     "desc.sheets" => "Every fighter: bio, stats, move list and MUGEN compatibility", "Todos os lutadores: bio, atributos, golpes e compatibilidade MUGEN";
     "menu.boss" => "Boss Mode", "Modo Boss";

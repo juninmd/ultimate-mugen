@@ -65,6 +65,32 @@ fn a_whole_match_never_shows_a_broken_number() {
 }
 
 #[test]
+fn a_pillar_never_stays_between_the_camera_and_the_player() {
+    const FIRST: usize = 1;
+    let mut theater = Theater::new(&kit(), [Hero::Alvor, Hero::Vespera], Mode::Behind);
+    let mut bout = Bout::versus(Level::Hard, 11);
+    bout.skip_entrance();
+    let (mut covered, mut longest) = ([0; 6], 0);
+    for frame in 0..7200 {
+        let beat = bout.advance(1.0 / 60.0, theater.rail.steer(Intent { x: 1.0, z: if frame % 300 < 90 { 1.0 } else { 0.0 }, ..Default::default() }));
+        theater.update(&mut bout, beat, FRAMING);
+        let stage = theater.stage();
+        let stage = stage.borrow();
+        let eye = Vec3::from_slice(&stage.scene.view.eye);
+        let hero = &bout.world.fighters[0];
+        let sight = Vec3::new(hero.x - eye.x, 0.0, hero.z - eye.z);
+        for (i, pillar) in bout.world.pillars.iter().enumerate() {
+            let to = Vec3::new(pillar.x - eye.x, 0.0, pillar.z - eye.z);
+            let along = to.dot(sight) / sight.length_squared();
+            let tall = pillar.standing() && stage.scene.bodies[0].joints[FIRST + i][3][1] > -2.5;
+            covered[i] = if tall && along > 0.0 && along < 0.7 && (to - sight * along).length() < 0.6 { covered[i] + 1 } else { 0 };
+            longest = longest.max(covered[i]);
+        }
+    }
+    assert!(longest < 12, "the player was hidden for {longest} frames");
+}
+
+#[test]
 fn the_side_camera_keeps_both_fighters_on_screen() {
     let mut theater = Theater::new(&kit(), [Hero::Alvor, Hero::Vespera], Mode::Side);
     let mut bout = Bout::versus(Level::Easy, 5);

@@ -67,6 +67,11 @@ impl App {
         self.ui.text(text, at.0, at.1, size, alpha(ink(), a), align, true);
     }
 
+    pub(super) fn arena3d_shade(&self, y: f32, a: f32) {
+        let (w, h) = (screen_width(), self.ui.y(y));
+        poly::grad_v(&[vec2(0.0, 0.0), vec2(w, 0.0), vec2(w, h), vec2(0.0, h)], Color::new(0.03, 0.08, 0.1, a), Color::new(0.03, 0.08, 0.1, 0.0));
+    }
+
     fn arena3d_bar(&self, side: usize, y: f32, h: f32, w: f32, fills: &[(f32, Color)]) {
         let lean = if side == 0 { h * 0.4 } else { -h * 0.4 };
         let x = |w: f32| if side == 0 { 162.0 } else { VW - 162.0 - w };
@@ -109,8 +114,7 @@ impl App {
         if let Some(show) = &self.arena3d.show {
             let world = &show.bout.world;
             hud.tick(dt, &world.fighters);
-            let shade = [Color::new(0.03, 0.08, 0.1, 0.5), Color::new(0.03, 0.08, 0.1, 0.0)];
-            poly::grad_v(&[vec2(0.0, 0.0), vec2(screen_width(), 0.0), vec2(screen_width(), self.ui.y(160.0)), vec2(0.0, self.ui.y(160.0))], shade[0], shade[1]);
+            self.arena3d_shade(160.0, 0.5);
             for (side, hero) in heroes.into_iter().enumerate() {
                 self.arena3d_side(side, hero, &world.fighters[side], hud.lag[side]);
             }

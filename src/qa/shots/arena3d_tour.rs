@@ -26,14 +26,15 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     app.c.press_nav(crate::controls::nav::OK);
     frames(app, 30).await;
     screen(app, dir, "arena3d-entrance", 1).await;
+    let every = std::env::var("UME_ARENA3D_EVERY").ok().and_then(|v| v.parse::<usize>().ok()).filter(|n| *n > 0).unwrap_or(45);
     let (mut drawn, mut spent, mut worst) = (0, 0.0f32, 0.0f32);
     for frame in 0..6000 {
-        app.c.touch.macro_q[0].push_back(play(frame) | if frame % 500 == 499 { k::T } else { 0 });
+        app.c.touch.macro_q[0].push_back(play(frame) | if frame % 160 == 159 { k::T } else { 0 });
         let start = Instant::now();
         app.frame().await;
         let ms = start.elapsed().as_secs_f32() * 1000.0;
         (drawn, spent, worst) = (drawn + 1, spent + ms, worst.max(ms));
-        if frame % 45 == 44 {
+        if frame % every == every - 1 {
             get_screen_data().export_png(&format!("{dir}/arena3d-fight-{frame:04}.png"));
         }
         next_frame().await;

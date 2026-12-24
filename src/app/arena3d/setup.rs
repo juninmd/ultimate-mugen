@@ -69,11 +69,11 @@ impl App {
             self.ui.adapted_plate(x, y, w, h, Some(tint));
             if let Some(face) = self.arena3d.assets.as_ref().and_then(|a| a.faces[hero as usize].as_ref()) {
                 let tone = if on { WHITE } else { alpha(WHITE, 0.6) };
-                draw_texture_ex(face, self.ui.x(x + 8.0), self.ui.y(y + 4.0), tone, DrawTextureParams { dest_size: Some(vec2(116.0, 116.0) * self.ui.s), linear: true, ..Default::default() });
+                draw_texture_ex(face, self.ui.x(x + 8.0), self.ui.y(y + 8.0), tone, DrawTextureParams { dest_size: Some(vec2(104.0, 104.0) * self.ui.s), linear: true, ..Default::default() });
             }
             self.ui.text(hero.name(), x + w - 14.0, y + 64.0, 26.0, ink(), Align::Right, true);
             let special = calls::special(hero);
-            self.ui.text(special, x + w - 14.0, y + 90.0, self.fit_size(special, 17.0, 11.0, w - 136.0), hex("#ffcf5a"), Align::Right, false);
+            self.ui.text(special, x + w - 14.0, y + 90.0, self.fit_size(special, 17.0, 11.0, w - 122.0), hex("#ffcf5a"), Align::Right, false);
             let title = calls::title(hero);
             self.ui.text(title, x + w / 2.0, y + 138.0, self.fit_size(title, 17.0, 11.0, w - 20.0), hex("#d9d3ee"), Align::Center, false);
             if self.clicked_rect(x, y, w, h) {
@@ -91,8 +91,9 @@ impl App {
         }
         let before = (self.arena3d.choice, row);
         let mut choice = self.arena3d.choice;
-        self.ui.adapted_header(tr3("ARENA 3D", "3D ARENA", "ARENA 3D"), "", VW);
-        self.arena3d_text(tr3("Olho da Maré", "Eye of the Tide", "Ojo de la Marea"), (VW - 56.0, 60.0), 24.0, 1.0, Align::Right);
+        self.arena3d_shade(150.0, 0.6);
+        self.arena3d_text(tr3("ARENA 3D", "3D ARENA", "ARENA 3D"), (X, 84.0), 52.0, 1.0, Align::Left);
+        self.arena3d_text(tr3("Olho da Maré", "Eye of the Tide", "Ojo de la Marea"), (VW - X, 84.0), 26.0, 1.0, Align::Right);
         crate::menu_art::glass(&self.ui, X, 136.0, W, 492.0, 1.4);
         self.arena3d_label(tr3("SEU LUTADOR", "YOUR FIGHTER", "TU LUCHADOR"), 168.0, row == HERO);
         if let Some(hero) = self.arena3d_heroes(182.0, choice.hero) {

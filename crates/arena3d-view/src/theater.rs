@@ -8,6 +8,7 @@ use crate::rail::{Actor, Mode, Rail, Shot};
 use crate::reactions::{Cue, Fx, Scene as Reaction};
 use crate::rig::Rig;
 use crate::sparks::{Spray, SPRAY};
+use crate::veil::{Veil, DEPTH};
 use crate::waves;
 use glam::camera::rh::{proj::directx, view as camera};
 use glam::{Mat4, Vec3};
@@ -37,6 +38,7 @@ pub struct Theater {
     rigs: [Rig; 2],
     fx: Fx,
     dice: Dice,
+    veil: Veil,
     time: f32,
 }
 
@@ -59,7 +61,7 @@ impl Theater {
             shadows: true,
             smooth_edges: true,
         };
-        Theater { rail: Rail::new(mode), cues: Vec::new(), stage: Rc::new(RefCell::new(Stage3d::new(surfaces, scene))), rigs, fx: Fx::default(), dice: Dice::new(0x9e37_79b9), time: 0.0 }
+        Theater { rail: Rail::new(mode), cues: Vec::new(), stage: Rc::new(RefCell::new(Stage3d::new(surfaces, scene))), rigs, fx: Fx::default(), dice: Dice::new(0x9e37_79b9), veil: Veil::default(), time: 0.0 }
     }
 
     pub fn stage(&self) -> Rc<RefCell<Stage3d>> {
@@ -114,6 +116,8 @@ impl Theater {
         self.fx.bursts.update(dt);
         self.fx.quake.iter_mut().for_each(|q| *q = (*q - beat.real * 3.0).max(0.0));
         self.rail.update(beat.real, &places.map(|p| Actor { at: Vec3::from(p.at), yaw: p.yaw }), shot);
+        let (_, eye) = self.rail.lens();
+        self.veil.update(beat.real, &bout.world.pillars, eye, places.map(|p| Vec3::from(p.at)));
         self.compose(bout, &places, framing);
     }
 
@@ -148,11 +152,12 @@ impl Theater {
         scene.shadows = framing.shadows;
         scene.smooth_edges = framing.smooth_edges;
         for (i, pillar) in bout.world.pillars.iter().enumerate() {
+            let sunk = self.veil.depth(i);
             let size = Mat4::from_scale(Vec3::splat(if pillar.standing() { 1.0 } else { 0.0 }));
-            let root = Mat4::from_translation(Vec3::new(pillar.x, 0.0, pillar.z)) * Mat4::from_rotation_z((self.time * 60.0).sin() * 0.05 * self.fx.quake[i]) * size;
+            let root = Mat4::from_translation(Vec3::new(pillar.x, -DEPTH * sunk, pillar.z)) * Mat4::from_rotation_z((self.time * 60.0).sin() * 0.05 * self.fx.quake[i]) * size;
             let bob = Vec3::Y * (5.35 + (self.time * 2.0 + i as f32).sin() * 0.08);
             scene.bodies[0].joints[STANDING + i] = root.to_cols_array_2d();
-            scene.bodies[0].joints[FLAME + i] = (root * Mat4::from_translation(bob) * Mat4::from_rotation_y(self.time * 1.4)).to_cols_array_2d();
+            scene.bodies[0].joints[FLAME + i] = (root * Mat4::from_translation(bob) * Mat4::from_rotation_y(self.time * 1.4) * Mat4::from_scale(Vec3::splat(1.0 - sunk))).to_cols_array_2d();
         }
         scene.loose.vertices.clear();
         scene.loose.indices.clear();

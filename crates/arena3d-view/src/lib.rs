@@ -11,6 +11,7 @@ mod rig;
 mod sparks;
 mod theater;
 mod trail;
+mod veil;
 mod waves;
 
 pub use kit::Kit;

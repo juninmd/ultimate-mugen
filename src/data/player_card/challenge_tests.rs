@@ -149,3 +149,16 @@ fn only_a_win_against_the_daily_boss_can_set_the_daily_boss_record() {
     let text = serde_json::to_string(&r).unwrap();
     assert_eq!(Record::parse(&text).boss_best, r.boss_best, "the record survives a save and load");
 }
+
+#[test]
+fn the_arena_goals_count_team_battles_and_ring_outs() {
+    let pick = |goal: Goal| (0..2000u64).find_map(|s| todays(s, &roster()).into_iter().find(|c| c.goal == goal)).unwrap();
+    let teams = pick(Goal::TeamsWin);
+    let rings = pick(Goal::RingOuts);
+    let bout = |won, teams, ring_outs| Bout { won, teams, ring_outs, ..Bout::default() };
+    assert_eq!(teams.gain(&bout(true, 3, 0)), 1);
+    assert_eq!(teams.gain(&bout(true, 2, 0)), 0);
+    assert_eq!(teams.gain(&bout(false, 4, 0)), 0);
+    assert_eq!(rings.gain(&bout(false, 0, 2)), 2);
+    assert!((3..=5).contains(&rings.need));
+}

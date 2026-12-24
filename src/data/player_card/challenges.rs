@@ -12,9 +12,11 @@ pub(crate) enum Goal {
     Quick,
     ArenaKos,
     BossWin,
+    TeamsWin,
+    RingOuts,
 }
 
-const POOL: [Goal; 7] = [
+const POOL: [Goal; 9] = [
     Goal::Wins,
     Goal::WinWith,
     Goal::Combo,
@@ -22,6 +24,8 @@ const POOL: [Goal; 7] = [
     Goal::Quick,
     Goal::ArenaKos,
     Goal::BossWin,
+    Goal::TeamsWin,
+    Goal::RingOuts,
 ];
 
 #[derive(Clone, Debug, PartialEq)]
@@ -44,6 +48,8 @@ pub(crate) struct Bout {
     pub boss: bool,
     pub daily_boss: bool,
     pub squad: u32,
+    pub teams: u32,
+    pub ring_outs: u32,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -71,6 +77,8 @@ fn make(goal: Goal, seed: u64, roster: &[String]) -> Challenge {
         Goal::Quick => (1, 45 - 5 * (roll % 2) as u32, 70),
         Goal::ArenaKos => (10 + 5 * (roll % 2) as u32, 0, 90),
         Goal::BossWin => (1, 0, 120),
+        Goal::TeamsWin => (1, 3, 100),
+        Goal::RingOuts => (3 + (roll % 3) as u32, 0, 90),
     };
     let fighter = (goal == Goal::WinWith)
         .then(|| roster[(mix(seed, 11) % roster.len() as u64) as usize].clone());
@@ -112,6 +120,8 @@ impl Challenge {
             Goal::Quick => u32::from(bout.won && bout.seconds <= self.bar),
             Goal::ArenaKos => bout.arena_kos,
             Goal::BossWin => u32::from(bout.won && bout.boss),
+            Goal::TeamsWin => u32::from(bout.won && bout.teams >= self.bar),
+            Goal::RingOuts => bout.ring_outs,
         }
     }
 
@@ -158,6 +168,18 @@ impl Challenge {
                 "Derrote um chefe no Modo Boss",
                 "Beat a boss in Boss Mode",
                 "Derrota a un jefe en el Modo Jefe",
+            )
+            .to_string(),
+            Goal::TeamsWin => tr3(
+                "Vença uma batalha de 3 times ou mais na Arena do Poder",
+                "Win a 3-team or bigger battle in the Power Arena",
+                "Gana una batalla de 3 equipos o más en la Arena del Poder",
+            )
+            .to_string(),
+            Goal::RingOuts => tr3(
+                &format!("Jogue {n} inimigos para fora da arena"),
+                &format!("Ring out {n} enemies"),
+                &format!("Saca a {n} enemigos de la arena"),
             )
             .to_string(),
         }

@@ -34,7 +34,7 @@ impl App {
         }
     }
 
-    pub(super) fn bout_summary(&self, won: bool, fighter: &str) -> Bout {
+    pub(crate) fn bout_summary(&self, won: bool, fighter: &str) -> Bout {
         let stats = crate::match_stats::snapshot();
         let Some(m) = self.session.as_ref().map(|s| &s.m) else {
             return Bout {
@@ -67,6 +67,8 @@ impl App {
             boss: self.mode == Mode::Boss,
             daily_boss: self.mode == Mode::Boss && self.boss.daily,
             squad: m.roots().filter(|f| f.side == 0).count() as u32,
+            teams: if m.power_arena && m.boss.is_none() { m.arena_teams() as u32 } else { 0 },
+            ring_outs: self.session.as_ref().map_or(0, |s| s.hud.squad_ring_outs()),
         }
     }
 

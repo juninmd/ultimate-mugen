@@ -3027,6 +3027,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "ume-arena3d"
+version = "0.2.0"
+
+[[package]]
 name = "ume-charforge"
 version = "0.2.0"
 dependencies = [

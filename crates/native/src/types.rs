@@ -196,7 +196,7 @@ pub struct NativeChar {
     pub moves: Vec<NativeMove>,
     #[serde(default)] pub palettes: Vec<Value>,
     #[serde(default, rename = "awakeningPalette")] pub awakening_palette: Option<Value>,
-    #[serde(default, rename = "awakeningSound")] pub awakening_sound: Option<[i32; 2]>,
+    #[serde(default, rename = "awakeningSound")] pub awakening_sound: Option<[i32; 2]>, #[serde(default, skip_serializing_if = "Option::is_none")] pub awakening: Option<super::awakening::AwakeningSpec>,
     #[serde(default, rename = "winQuote")] pub win_quote: Option<String>,
     /// round-start lines: `intro` is said first, `taunt` is the reply / provocation
     #[serde(default)] pub intro: Option<String>, #[serde(default)] pub taunt: Option<String>,

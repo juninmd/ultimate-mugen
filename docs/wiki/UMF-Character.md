@@ -70,6 +70,7 @@ UMF fighters also load from a folder without recompiling: drop the `.json` in `u
 | `palettes` | no | Alternate colors; each item overrides keys of `art.style.colors` |
 | `awakeningPalette` | no | Color overrides applied on top of the selected palette while awakened; effect sprites are unchanged |
 | `awakeningSound` | no | `[group, index]` of one of the fighter's own sounds, played when it transforms; not inherited through `extends` |
+| `awakening` | no | Element, emblem and colors of the transformation, see [Awakenings](Awakenings.md) |
 | `anims` | yes | Animations by name |
 | `moves` | yes | Moves |
 

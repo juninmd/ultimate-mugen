@@ -68,6 +68,7 @@ Lutadores UMF também carregam de uma pasta, sem recompilar: coloque o `.json` e
 | `palettes` | não | Cores alternativas; cada item sobrescreve chaves de `art.style.colors` |
 | `awakeningPalette` | não | Cores aplicadas sobre a paleta selecionada durante o despertar; sprites de efeitos não mudam |
 | `awakeningSound` | não | `[grupo, índice]` de um som do próprio lutador, tocado quando ele se transforma; não é herdado por `extends` |
+| `awakening` | não | Elemento, símbolo e cores da transformação, veja [Transformações](Transformacoes.md) |
 | `anims` | sim | Animações por nome |
 | `moves` | sim | Golpes |
 

@@ -49,11 +49,11 @@ impl Fighter {
     }
 
     pub fn form_speed_multiplier(&self) -> f32 {
-        1.0 + 0.08 * f32::from(self.form.min(6))
+        (1.0 + 0.08 * f32::from(self.form.min(6))) * self.awakening_gift().speed
     }
 
     pub fn exposed_damage_multiplier(&self) -> f32 {
-        1.0 + 0.15 * f32::from(self.form.min(6))
+        1.0 + 0.15 * f32::from(self.form.min(6)) * self.awakening_gift().exposure
     }
 
     pub(crate) fn form_exposure(&self) -> f32 {
@@ -61,7 +61,7 @@ impl Fighter {
     }
 
     pub(super) fn exposed_defence(&self) -> f32 {
-        self.effective_defence() / self.form_exposure()
+        self.effective_defence() * self.awakening_gift().defence / self.form_exposure()
     }
 
     pub fn revert_form(&mut self) {

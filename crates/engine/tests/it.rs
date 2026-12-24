@@ -11,6 +11,7 @@ mod angle_draw;
 mod arena_elixir;
 mod assert_special;
 mod blast_landing;
+mod awakening_look;
 mod boss_arena_layout;
 mod boss_bean;
 mod boss_mode;

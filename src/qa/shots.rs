@@ -2,7 +2,7 @@
 use crate::app::{App, Mode, Screen, Team};
 use crate::gfx::*;
 use crate::shots::replay::replay_determinism;
-mod announce_tour; mod vs_tour; mod mugen_roster_tour; mod market_view_tour; mod loading_tour; mod stage_filter_tour; mod epilogue_tour; mod flag_tour; mod i18n_tour; mod ki_tour; mod menu_motion_tour; mod passive_tour; mod transform_tour; mod pause_tour; mod photo_tour; mod trials_tour; mod replay; mod results_tour; mod story_tour; mod story_loop_tour; mod theme_tour; mod umf_kit_tour; mod story_objects_tour; mod storymode_tour; mod suzume_tour; mod training_tour; mod rush_tour; mod arena_tour; mod keys_tour; mod roster_tour; mod player_card_tour; mod studio_tour; mod team7_tour; mod tournament_tour; mod boss_tour; mod arena_rule_tour; mod arena_teams_tour;
+mod announce_tour; mod awakening_tour; mod vs_tour; mod mugen_roster_tour; mod market_view_tour; mod loading_tour; mod stage_filter_tour; mod epilogue_tour; mod flag_tour; mod i18n_tour; mod ki_tour; mod menu_motion_tour; mod passive_tour; mod transform_tour; mod pause_tour; mod photo_tour; mod trials_tour; mod replay; mod results_tour; mod story_tour; mod story_loop_tour; mod theme_tour; mod umf_kit_tour; mod story_objects_tour; mod storymode_tour; mod suzume_tour; mod training_tour; mod rush_tour; mod arena_tour; mod keys_tour; mod roster_tour; mod player_card_tour; mod studio_tour; mod team7_tour; mod tournament_tour; mod boss_tour; mod arena_rule_tour; mod arena_teams_tour;
 async fn frames(app: &mut App, n: usize) {
     for _ in 0..n {
         app.frame().await;
@@ -701,7 +701,7 @@ pub async fn run(app: &mut App, dir: &str) {
         story(app, dir).await;
         return;
     }
-    if std::env::var("UME_TOUR").as_deref() == Ok("storymode") { storymode_tour::run(app, dir).await; return; } if std::env::var("UME_TOUR").as_deref() == Ok("storyobjects") { story_objects_tour::run(app, dir).await; return; } if std::env::var("UME_TOUR").as_deref() == Ok("storyloop") { story_loop_tour::run(app, dir).await; return; } if std::env::var("UME_TOUR").as_deref() == Ok("umfkit") { umf_kit_tour::run(app, dir).await; return; } if std::env::var("UME_TOUR").as_deref() == Ok("epilogue") { epilogue_tour::run(app, dir).await; return; } if std::env::var("UME_TOUR").as_deref() == Ok("themes") { theme_tour::run(app, dir).await; return; }
+    if std::env::var("UME_TOUR").as_deref() == Ok("storymode") { storymode_tour::run(app, dir).await; return; } if std::env::var("UME_TOUR").as_deref() == Ok("awakening") { awakening_tour::run(app, dir).await; return; } if std::env::var("UME_TOUR").as_deref() == Ok("storyobjects") { story_objects_tour::run(app, dir).await; return; } if std::env::var("UME_TOUR").as_deref() == Ok("storyloop") { story_loop_tour::run(app, dir).await; return; } if std::env::var("UME_TOUR").as_deref() == Ok("umfkit") { umf_kit_tour::run(app, dir).await; return; } if std::env::var("UME_TOUR").as_deref() == Ok("epilogue") { epilogue_tour::run(app, dir).await; return; } if std::env::var("UME_TOUR").as_deref() == Ok("themes") { theme_tour::run(app, dir).await; return; }
     if std::env::var("UME_TOUR").as_deref() == Ok("passives") { passive_tour::run(app, dir).await; return; } if std::env::var("UME_TOUR").as_deref() == Ok("transform") { transform_tour::run(app, dir).await; return; }
     if std::env::var("UME_TOUR").as_deref() == Ok("story_plus") {
         story_tour::run(app, dir).await;

@@ -62,9 +62,18 @@ These screenshots come from the desktop and browser builds.
 
 ![Story Mode fight with the stage and combat HUD visible](docs/assets/readme/story-mode.webp)
 
+## Arena modes and daily progress
+
+| Power Arena: up to 100 enemies at once | Power Arena: 3 rival teams |
+| --- | --- |
+| ![Kaito alone against a crowd on the Realm of the Void map while the kill feed lists who is out](docs/assets/readme/power-arena.webp) | ![Two rival enemy teams, red and green, fight each other next to the player's squad](docs/assets/readme/power-arena-teams.webp) |
+| **Boss Mode: a squad of 20 against one boss** | **Daily challenges and fighter levels** |
+| ![A squad of fighters surrounds the enraged boss on the Eclipse Sanctum map](docs/assets/readme/boss-mode.webp) | ![The player card's Daily tab with today's three challenges and their XP rewards](docs/assets/readme/daily-challenges.webp) |
+
 ## Game modes and creation tools
 
-- **Matches and training.** Arcade, Versus CPU, 2 Players, Training, CPU vs CPU, Survival, Tower, Power Arena, Boss Mode (up to 20 vs 1), and Sequence, Parallel and Tag teams. The game also includes online rollback, replays, Combo Trials and Photo Mode. [Game modes](docs/wiki/Game-Modes.md) · [Netplay and replays](docs/wiki/Netplay-and-Replays.md)
+- **Matches and training.** Arcade, Versus CPU, 2 Players, Training, CPU vs CPU, Survival, Tower, Power Arena (up to 100 enemies at once, 2 to 4 rival teams, a ring-out rule), Boss Mode (up to 20 vs 1), and Sequence, Parallel and Tag teams. The game also includes online rollback, replays, Combo Trials and Photo Mode. [Game modes](docs/wiki/Game-Modes.md) · [Netplay and replays](docs/wiki/Netplay-and-Replays.md)
+- **Progress.** The player card keeps your record and achievements, three daily challenges and a level from 1 to 30 for each fighter. [Player card](docs/wiki/Configuration.md#player-card-player-cardjson)
 - **Story Mode.** Progress through five side-scrolling stages with enemy waves, bosses, breakable objects and bonus rounds. Each native fighter has a dedicated epilogue. [Story Mode](docs/wiki/Story-Mode.md)
 - **Community content.** Import M.U.G.E.N fighters and stages and use the GitHub Marketplace to install characters, stages and music from public repositories. [M.U.G.E.N content](docs/wiki/MUGEN-Content.md) · [Marketplace](docs/wiki/Marketplace.md)
 - **Fighter creation.** UMF defines moves, animations, passives and transformations in JSON and uses PNG sprites. The `mugen2umf` converter provides a CLI, an MCP server and parity checks against the source character. [UMF guide](docs/wiki/UMF-Character.md)

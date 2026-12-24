@@ -22,7 +22,7 @@ mkdir -p web/dist/assets/stages/thumbs
 cp assets/stages/thumbs/*.png web/dist/assets/stages/thumbs/
 mkdir -p web/dist/assets/stages/story
 cp assets/stages/story/*.png web/dist/assets/stages/story/
-for map in eclipse void; do
+for map in eclipse finale void; do
   mkdir -p "web/dist/assets/stages/$map"
   cp "assets/stages/$map"/*.png "web/dist/assets/stages/$map/"
 done

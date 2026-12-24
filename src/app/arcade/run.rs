@@ -1,6 +1,16 @@
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum Ally {
+    #[default]
+    Unasked,
+    Solo,
+    Joined(usize),
+}
+
 pub(crate) struct ArcadeRun {
     pub(crate) ladder: Vec<usize>,
     pub(crate) index: usize,
+    pub(crate) boss: Option<usize>,
+    pub(crate) ally: Ally,
     route_stages: Option<Vec<Option<usize>>>,
     route_storyboards: Option<Vec<Vec<String>>>,
     storyboard_cursors: Option<Vec<usize>>,
@@ -17,6 +27,8 @@ impl ArcadeRun {
         Self {
             ladder,
             index: 0,
+            boss: None,
+            ally: Ally::Unasked,
             route_stages,
             storyboard_cursors: route_storyboards
                 .as_ref()
@@ -29,14 +41,13 @@ impl ArcadeRun {
 
     pub(crate) fn at(ladder: Vec<usize>, index: usize) -> Self {
         Self {
-            ladder,
             index,
-            route_stages: None,
-            route_storyboards: None,
-            storyboard_cursors: None,
-            storyboard_player: None,
-            storyboard_after: None,
+            ..Self::new(ladder, None, None)
         }
+    }
+
+    pub(crate) fn facing(self, boss: Option<usize>) -> Self {
+        Self { boss, ..self }
     }
 
     pub(crate) fn stage_override(&self, fight: usize) -> Option<usize> {

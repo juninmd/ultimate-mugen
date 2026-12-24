@@ -257,4 +257,26 @@ Not implemented yet, and reported by the load diagnostics: `BGMVar`, `SoundVar` 
 
 ## Overlays for migrated fighters
 
-`tools/mugen2umf/overlays/` holds CNS patches layered on an exact migration through `--extra` (`scripts.cns`, with `override: true` for patches that replace a whole state). `goku_ssj4_ryuken.cns` replaces the Ryu Ken dragon helper (state 3050) with a homing version: it steers toward `NearestFoe` with a smoothed turn, flips with `Turn` when the target is behind, tilts with `AngleDraw` and slows on contact. `goku_ssj4_afterimage.cns` adds `AfterImage` trails to the Goku skills through `[Statedef -2]`, which appends to the original instead of replacing it.
+`tools/mugen2umf/overlays/` holds CNS patches layered on an exact migration through `--extra` (`scripts.cns`, with `override: true` for patches that replace a whole state). An entry of `scripts.cns` that is a single `*.cns` name is read from the folder of the extra file, so the CNS stays in its own file. `[Statedef -1]` and `[Statedef -2]` append to the original instead of replacing it, and added `-1` routes run before the original ones.
+
+`goku_ssj4_extra.json` rebuilds the Goku SSJ4 of `mugen-assets`:
+
+| File | Changes |
+|---|---|
+| `goku_ssj4_beam_kinds.cns`, `_beam_muzzle.cns`, `_beam_stream.cns` | Kamehameha x10, Instant and Super Kamehameha: the beam grows from the hands to `StageFrontEdgeDist`, so it also crosses the widest Tournament of Power arena, and it has no blind spot at point-blank range |
+| `goku_ssj4_ki_blast.cns` | ground and air ki blasts aim at the height of `NearestFoe`, accelerate, and live until the edge of the stage instead of the edge of the screen |
+| `goku_ssj4_energy_blast.cns` | Super Energy Blast fans out, then every blast homes in on `NearestFoe` |
+| `goku_ssj4_ryuken.cns` | the Ryu Ken dragon homes in at any distance and height, turns with `Turn`, tilts with `AngleDraw` and slows on contact |
+| `goku_ssj4_taiyoken.cns` | the light blinds the whole map (60 ticks far away, 100 ticks up close) |
+| `goku_ssj4_shunkan_ido.cns` | teleports next to `NearestFoe` on any platform and never past the edge of the arena |
+| `goku_ssj4_close_waves.cns` | wider Ki Liberation and an Explosive Wave that keeps growing |
+| `goku_ssj4_routes.cns` | the beams and the Super Energy Blast in the air, cancels from normals on contact, and AI entries for far foes |
+| `goku_ssj4_afterimage.cns` | `AfterImage` trails on the skills |
+
+`Pos Y` is the height above the fighter's own floor. To aim at a foe that may stand on another platform, use the difference of `ScreenPos Y`.
+
+`mugenCrops` adds art that the original does not have by cropping its own sprites: each entry copies the columns `x` (relative to the axis) or the last `tail` columns of the listed frames of group `from` to the new group `to`, and creates animation `anim` with them. Goku's beam uses it to split the original full-screen beam into source, stretchable body and head. The new numbers are listed in `mugen.added`, and the parity report leaves them out when it compares the original data.
+
+```json
+{"from": 3050, "frames": [12, 15, 18], "to": 3061, "x": [-150, 362], "axis": -150, "anim": 1482, "ticks": 2, "blend": "A", "clsn1": [[0, -36, 512, 56]]}
+```

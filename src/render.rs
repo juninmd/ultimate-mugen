@@ -12,6 +12,7 @@ use ume_engine::fighter::Fighter;
 use ume_engine::matchs::Match;
 use ume_engine::palette::{BlendMode, PalParams};
 
+mod arena_cull;
 mod debug;
 mod flash_guard;
 mod flat_color;
@@ -509,9 +510,8 @@ impl MatchRenderer {
                 ord += 1;
             }
         }
-        let near = |x: f32| !m.power_arena || (x - m.camera.x).abs() < m.view_w * 0.5 + 160.0;
         for (i, f) in m.fighters.iter().enumerate() {
-            if !f.destroyed && near(f.pos.x) && !self.flash_guard.takes_helper(m, i) {
+            if !f.destroyed && arena_cull::in_view(m, f) && !self.flash_guard.takes_helper(m, i) {
                 items.push((
                     f.spr_priority + (f.lane / 6.0) as i32
                         - if f.has_assert(ume_engine::flags::asf::DRAWUNDER) {

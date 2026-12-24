@@ -9,7 +9,10 @@ mod pool;
 mod route;
 pub(super) mod storyboard;
 mod run;
-pub(crate) use run::ArcadeRun;
+pub(crate) use ally::ALLY_PICK;
+pub(crate) use run::{Ally, ArcadeRun};
+mod ally;
+mod finale;
 
 impl App {
     pub(crate) fn player_char_id(&self) -> String {
@@ -19,6 +22,9 @@ impl App {
     }
 
     pub(crate) fn boss_idx(&self) -> Option<usize> {
+        if let Some(boss) = self.arcade.as_ref().filter(|_| self.mode == crate::app::Mode::Arcade).and_then(|run| run.boss) {
+            return Some(boss);
+        }
         let player = self.player_char_id();
         let target = self.boss_progression.current_boss_id(&player);
         (0..self.reg.chars.len())
@@ -66,6 +72,7 @@ impl App {
 
     pub(crate) fn arcade_start(&mut self, me: usize, mate: Option<usize>) {
         let n = self.reg.chars.len();
+        self.arcade = None;
         let boss = self.boss_idx();
         let mut ladder: Vec<usize> = (0..n)
             .filter(|&i| {
@@ -116,7 +123,7 @@ impl App {
         } else {
             vec![]
         };
-        self.arcade = Some(ArcadeRun::new(ladder, route_stages, route_storyboards));
+        self.arcade = Some(ArcadeRun::new(ladder, route_stages, route_storyboards).facing(boss));
         self.survival = None;
         self.ending_shown = false;
         if has_boss {

@@ -118,6 +118,11 @@ impl Match {
         }
     }
 
+    pub fn open_every_round_in_form(&mut self, form: u8) {
+        self.opening_form = form;
+        self.awaken_boss_phase(form);
+    }
+
     pub fn awaken_boss_phase(&mut self, phase: u8) {
         for f in self.fighters.iter_mut().filter(|f| !f.is_helper && f.def.boss) {
             let max_form = f.base_def.forms.len().max(1) as u8;

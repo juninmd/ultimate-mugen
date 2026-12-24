@@ -110,9 +110,13 @@ pub fn enabled() -> bool {
 mod tests {
     use super::*;
 
+    fn every_id() -> impl Iterator<Item = &'static str> {
+        profiles::ALL_STAGE_IDS.into_iter().chain(crate::stages::finale::ARENAS.map(|arena| arena.id))
+    }
+
     #[test]
     fn every_stage_is_alive_and_fits_the_primitive_budget() {
-        for id in profiles::ALL_STAGE_IDS {
+        for id in every_id() {
             let profile = profile_for(id);
             assert!((1..=PRIMITIVE_BUDGET).contains(&profile.primitives()), "{id}: {} primitives", profile.primitives());
         }
@@ -120,7 +124,7 @@ mod tests {
 
     #[test]
     fn profile_values_stay_inside_their_valid_ranges() {
-        for id in profiles::ALL_STAGE_IDS {
+        for id in every_id() {
             let p = profile_for(id);
             assert!((0.7..0.84).contains(&p.floor), "{id} floor line {}", p.floor);
             for m in p.mist {

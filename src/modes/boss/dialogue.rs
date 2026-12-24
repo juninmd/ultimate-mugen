@@ -54,6 +54,24 @@ pub fn script(
                 pg(2, "Que adorável. Mostre-me... o que existe depois do final."),
             ],
         },
+        5 => match clean_boss {
+            "garan" => vec![
+                pg(0, fill("Com um rugido que cala os vulcões, {hero} rompe a guarda do oni e acerta o golpe decisivo no peito de {boss}!", hero, boss_name)),
+                pg(1, "O fogo que você roubou deste mundo volta para casa. Apague-se!"),
+                pg(2, "Meus chifres... minhas chamas... como um mortal faz um oni ajoelhar?"),
+                pg(0, "As correntes do portão se partem. As labaredas violetas se quebram em brasas e somem no ar."),
+                pg(0, "A lava endurece em silêncio. Pela primeira vez em mil anos, o sol toca o Portão das Cinzas."),
+                pg(2, "O frio... então era assim... o amanhecer..."),
+            ],
+            _ => vec![
+                pg(0, fill("{hero} atravessa a chuva de lanças carmesim e atinge {boss} diante do próprio trono!", hero, boss_name)),
+                pg(1, "Esta sala vai lembrar de quem ficou de pé. E não vai ser você!"),
+                pg(2, "De joelhos... no meu próprio salão? Isto não estava... no protocolo..."),
+                pg(0, "A estrela rubra se apaga. A armadura imperial se desfaz em estilhaços sobre o mármore."),
+                pg(0, "Lá fora, os holofotes da cidade se desligam um a um, e a manhã entra pelas janelas do trono."),
+                pg(2, "Guarde a coroa... Ela pesa mais... do que parece..."),
+            ],
+        },
         _ => match clean_boss {
             "garan" => vec![
                 pg(2, "O portão de cinzas... está se fechando... desgraçado!..."),

@@ -1659,10 +1659,11 @@ impl App {
         } else if st == n {
             ume_shell::watchdog::label("load:stage");
             self.pending.jobs.clear();
-            let job = self
-                .pending
-                .stage_job
-                .get_or_insert_with(|| self.reg.prepare_stage(s));
+            let next = match self.pending.stage_job.take() {
+                Some(job) => job,
+                None => self.fight_stage_job(),
+            };
+            let job = self.pending.stage_job.insert(next);
             if !job.ready_now() {
                 return Ok(false);
             }
@@ -1674,14 +1675,7 @@ impl App {
             ume_shell::watchdog::label("load:session");
             let stage = self.pending.stage.take().ok_or("stage")?;
             let teams = std::mem::take(&mut self.pending.defs);
-            let boss_phase = if self.mode == Mode::Arcade {
-                self.arcade.as_ref().map(|run| {
-                    let b = self.boss_idx();
-                    if Some(run.ladder.get(run.index).copied().unwrap_or(usize::MAX)) == b {
-                        run.ladder[..=run.index].iter().filter(|&&x| Some(x) == b).count()
-                    } else { 0 }
-                }).unwrap_or(0)
-            } else { 0 };
+            let boss_phase = self.arcade_boss_phase();
             let lvl = if let Some(story_lvl) = self.story_level() {
                 story_lvl
             } else if let Some(tower_lvl) = self.tower_level() {
@@ -1820,6 +1814,7 @@ impl App {
             if self.mode.arena_props() { crate::stages::interactive::populate(&mut sess.m, &sess.stage); } else { sess.r.fx.keep_floor_clean(); }
             self.story_tune(&mut sess);
             self.tower_tune(&mut sess);
+            self.finale_tune(&mut sess, boss_phase);
             if seq {
                 if let Some(t) = &self.team {
                     for side in 0..2 {

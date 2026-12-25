@@ -115,13 +115,13 @@
       "frames": [
         "sup0*12",
         "tk0*3",
-        {"pose":"bar1","ticks":3,"hit":{"part":"handF","box":[10,-90,56,0]}},
-        {"pose":"bar2","ticks":3,"hit":{"part":"handB","box":[10,-90,56,0]}},
-        {"pose":"bar3","ticks":3,"hit":{"part":"footF","box":[10,-90,56,0]}},
-        {"pose":"lunge0","ticks":3,"hit":{"part":"handF","box":[10,-90,56,0]}},
-        {"pose":"hk1","ticks":3,"hit":{"part":"handB","box":[10,-90,56,0]}},
-        {"pose":"bar1","ticks":3,"hit":{"part":"footF","box":[10,-90,56,0]}},
-        {"pose":"special0","ticks":4,"hit":{"part":"handF","box":[10,-90,56,0]}},
+        {"pose":"bar1","ticks":3,"hit":{"part":"handF","box":[10,-102,100,0]}},
+        {"pose":"bar2","ticks":3,"hit":{"part":"handB","box":[10,-102,100,0]}},
+        {"pose":"bar3","ticks":3,"hit":{"part":"footF","box":[10,-102,100,0]}},
+        {"pose":"lunge0","ticks":3,"hit":{"part":"handF","box":[10,-102,100,0]}},
+        {"pose":"hk1","ticks":3,"hit":{"part":"handB","box":[10,-102,100,0]}},
+        {"pose":"bar1","ticks":3,"hit":{"part":"footF","box":[10,-102,100,0]}},
+        {"pose":"special0","ticks":4,"hit":{"part":"handF","box":[10,-102,100,0]}},
         "rise2*10",
         "jumpDown*-1"
       ]
@@ -129,7 +129,7 @@
     "stormToss": {"frames":[{"pose":"jab1","ticks":3,"hit":{"part":"handF","box":[10,-85,48,0]}},"jab1*8","jab0*8","idle0*6"]},
     "riseEx": {"frames":["rise0*2",{"pose":"rise0","ticks":4,"hit":{"part":"handF","box":[8,-130,92,-20]}},{"pose":"rise1","ticks":4,"hit":{"part":"handF","box":[8,-130,92,-20]}},"rise2*8","jumpDown*1"]},
     "slide": {"frames":["crouch*3","slide0*3",{"pose":"slide0","ticks":6,"hit":{"part":"footF","box":[10,-36,64,0]}},"slide0*4","crouch1*3"]},
-    "divekick": {"frames":["jumpTop*3",{"pose":"dive0","ticks":12,"hit":{"part":"footF","box":[6,-84,46,0]}},"dive0*4","jumpDown*-1"]},
+    "divekick": {"frames":["jumpTop*3",{"pose":"dive0","ticks":12,"hit":{"part":"handF","box":[6,-84,84,0]}},"dive0*4","jumpDown*-1"]},
     "burst": {"frames":["powerup0*4","powerup1*2",{"pose":"powerup2","ticks":4,"hit":{"part":"handB","box":[6,-95,46,0]}},"powerup2*3","powerup0*7","idle0*3"]},
     "fxDust": {
       "frames": [

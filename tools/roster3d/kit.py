@@ -91,6 +91,8 @@ def build(kit, base, timing, motion):
         'fallback': {'clip': 'Idle', 'loop': True}, 'anims': clips,
         'springs': {**timing['springs'], 'chains': chains},
     }
+    if 'blade' in kit:
+        model['blade'] = kit.pop('blade')
     if 'look' in kit:
         model['look'] = kit.pop('look')
         model.pop('springs')

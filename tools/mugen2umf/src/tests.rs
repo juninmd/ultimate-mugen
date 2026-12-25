@@ -25,7 +25,7 @@ fn kung_fu_man_migrates_with_identical_data_and_moves() {
     convert::write(&b, &out, "kfm_umf").unwrap();
     let sources = ume_engine::loader::read_mugen_sources(&src.vfs, &src.def).unwrap();
     let orig = Arc::new(ume_engine::loader::assemble_mugen_char(sources.clone(), 1, true));
-    let umf = Arc::new(bundle::compile(&bundle::load(&out).unwrap(), 1, true).unwrap());
+    let umf = Arc::new(bundle::compile_base(&bundle::load(&out).unwrap(), 1, true).unwrap());
     let routes = routes::routes(&sources, &orig.commands);
     assert!(routes.len() >= 10, "kfm exposes its specials and supers through Statedef -1, got {}", routes.len());
     let report = parity::parity("kfm", &orig, &umf, &umf, &routes);

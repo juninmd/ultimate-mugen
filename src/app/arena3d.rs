@@ -76,9 +76,10 @@ impl App {
 
     #[cfg(target_arch = "wasm32")]
     pub(crate) fn pad_kind(&self) -> i32 {
+        let paused = if self.session.as_ref().is_some_and(|s| s.paused) { 2 } else { 0 };
         match (&self.screen, &self.session) {
-            (Screen::Fight, Some(s)) if s.m.ring3d.is_some() => 2,
-            (Screen::Fight, _) => 1,
+            (Screen::Fight, Some(s)) if s.m.ring3d.is_some() => 2 + paused,
+            (Screen::Fight, _) => 1 + paused,
             _ => 0,
         }
     }

@@ -23,7 +23,7 @@ fn when_of(d: &CharDef, state: i32) -> &'static str {
 pub fn added(base: &CharDef, full: &Arc<CharDef>) -> Vec<AddedMove> {
     full.movelist
         .iter()
-        .filter(|m| !base.commands.iter().any(|c| c.name.eq_ignore_ascii_case(&m.command)))
+        .filter(|m| m.state != full.charge_state && !base.commands.iter().any(|c| c.name.eq_ignore_ascii_case(&m.command)))
         .map(|m| {
             let route = Route { command: m.command.clone(), input: m.input.clone(), state: m.state, when: when_of(full, m.state), cost: m.cost as i32 };
             let outcome = sim::run(full, &route, sim::LONG_TICKS).outcome;

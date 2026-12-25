@@ -1,6 +1,7 @@
 mod air_var;
 mod anims;
 mod effects;
+mod ki;
 mod overlay;
 mod pack;
 mod shared;
@@ -76,6 +77,13 @@ pub fn compile_exact(nc: &NativeChar, spec: &MugenSpec, pal_no: i32, with_images
 }
 
 pub fn compile_exact_with(nc: &NativeChar, spec: &MugenSpec, read: Reader, pal_no: i32, with_images: bool, only: Option<&[i32]>) -> CharDef {
+    let mut d = compile_original(nc, spec, read, pal_no, with_images, only);
+    let anim_no: HashMap<String, i32> = spec.anims.keys().map(|id| (id.to_string(), *id)).chain(effect_numbers(nc)).collect();
+    ki::add_charge(nc, spec, &anim_no, &mut d);
+    d
+}
+
+pub fn compile_original(nc: &NativeChar, spec: &MugenSpec, read: Reader, pal_no: i32, with_images: bool, only: Option<&[i32]>) -> CharDef {
     let mut d = assemble_mugen_char(sources(nc, spec, read, with_images, only), pal_no, with_images);
     if !spec.constants.is_empty() {
         d.constants.extend(spec.constants.iter().map(|(key, value)| (key.to_ascii_lowercase(), *value)));

@@ -1334,7 +1334,7 @@ impl App {
                 label,
             );
             if idx.is_some() && side == picking {
-                self.select_palette_strip(side, pal, team_mode);
+                self.select_palette_strip(side, pal, team_mode); self.select_level_strip(idx);
             }
         }
         self.sel_flash.1 = (self.sel_flash.1 - dt * 3.0).max(0.0);

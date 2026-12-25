@@ -86,4 +86,22 @@ impl App {
         let label = format!("{done}/{}", crate::player_card::DAILY_SLOTS);
         self.ui.text(&label, x + 25.0, y + 17.0, 16.0, Color { a: shown, ..tint }, Align::Center, true);
     }
+
+    pub(super) fn select_level_strip(&self, idx: Option<usize>) {
+        let Some(c) = idx.and_then(|i| self.reg.chars.get(i)) else {
+            return;
+        };
+        let level = crate::player_card::mastery(self.player.fighter_xp_of(&c.id));
+        let (x, y, w, h) = (VW - 40.0 - 256.0, 364.0, 256.0, 40.0);
+        crate::menu_art::glass(&self.ui, x, y, w, h, 0.55);
+        let lv = crate::i18n::tr3("NÍVEL", "LEVEL", "NIVEL");
+        self.ui.text(&format!("{lv} {}", level.level), x + 8.0, y + 16.0, 14.0, hex("#7dffb0"), Align::Left, true);
+        let next = match level.to_next {
+            Some(left) => crate::i18n::tr3(&format!("faltam {left} XP"), &format!("{left} XP to go"), &format!("faltan {left} XP")).to_string(),
+            None => crate::i18n::tr3("nível máximo", "max level", "nivel máximo").to_string(),
+        };
+        self.ui.text(&next, x + w - 8.0, y + 16.0, 13.0, Color::new(1.0, 1.0, 1.0, 0.75), Align::Right, false);
+        self.ui.rect(x + 8.0, y + 25.0, w - 16.0, 7.0, Color::new(1.0, 1.0, 1.0, 0.12));
+        self.ui.rect(x + 8.0, y + 25.0, (w - 16.0) * level.progress, 7.0, hex("#7dffb0"));
+    }
 }

@@ -711,7 +711,7 @@ pub async fn run(app: &mut App, dir: &str) {
     if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("select") {
         app.mode = Mode::Cpu;
         let ids = ["kaname", "valdric", "akio", "kaito"];
-        let cur = [find(app, ids[0]), find(app, ids[1])];
+        let cur = [find(app, ids[0]), find(app, ids[1])]; let seeded = app.reg.chars[cur[0]].id.clone(); app.player.fighter_xp.insert(seeded, 260);
         app.screen = Screen::Select {
             cur,
             picking: 0,

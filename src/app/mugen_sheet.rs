@@ -32,7 +32,8 @@ impl App {
         self.sheet_identity(i, ui.cur, list.len());
         self.sheet_facts(i, def.as_deref());
         self.sheet_compat(i, def.as_deref());
-        self.sheet_moves(def.as_deref(), failed, &mut ui);
+        let list_y = self.sheet_story(i);
+        self.sheet_moves(def.as_deref(), failed, &mut ui, list_y);
         self.sheet_preview(i, def.as_deref(), &mut ui);
         self.sheet_train_button(i, &mut ui);
         self.sheet_footer();

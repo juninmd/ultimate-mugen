@@ -25,6 +25,7 @@
     "winQuote": { "type": "string" },
     "intro": { "type": "string" },
     "taunt": { "type": "string" },
+    "speech": { "$ref": "#/$defs/speech" },
     "rivals": { "type": "object", "additionalProperties": { "$ref": "#/$defs/rivalLines" } },
     "profile": { "$ref": "#/$defs/profile" },
     "stats": { "$ref": "#/$defs/stats" },
@@ -73,7 +74,19 @@
     "element": { "enum": ["fire", "ice", "lightning", "water", "earth", "wind", "neutral"] },
     "localText": { "type": "object", "properties": { "en": { "type": "string" }, "pt": { "type": "string" }, "es": { "type": "string" } }, "required": ["en"], "additionalProperties": { "type": "string" } },
     "palette": { "type": "object", "additionalProperties": { "type": ["string", "object"] } },
-    "rivalLines": { "type": "object", "properties": { "intro": { "type": "string" }, "taunt": { "type": "string" }, "attack": { "type": "number" } }, "additionalProperties": false },
+    "rivalLines": { "type": "object", "properties": { "intro": { "type": "string" }, "taunt": { "type": "string" }, "attack": { "type": "number" }, "kind": { "enum": ["rival", "enemy", "family", "friend", "mentor", "teammate", "love"] }, "translations": { "type": "object", "additionalProperties": { "type": "object", "properties": { "intro": { "type": "string" }, "taunt": { "type": "string" } }, "additionalProperties": false } } }, "additionalProperties": false },
+    "speech": {
+      "type": "object",
+      "properties": {
+        "intro": { "$ref": "#/$defs/spokenLines" },
+        "taunt": { "$ref": "#/$defs/spokenLines" },
+        "win": { "$ref": "#/$defs/spokenLines" },
+        "transform": { "$ref": "#/$defs/spokenLines" },
+        "lowLife": { "$ref": "#/$defs/spokenLines" }
+      },
+      "additionalProperties": false
+    },
+    "spokenLines": { "type": "array", "items": { "$ref": "#/$defs/localText" } },
     "profile": {
       "type": "object",
       "properties": {
@@ -81,6 +94,7 @@
         "nationality": { "$ref": "#/$defs/localText" },
         "origin": { "$ref": "#/$defs/localText" },
         "bio": { "$ref": "#/$defs/localText" },
+        "motive": { "$ref": "#/$defs/localText" },
         "title": { "$ref": "#/$defs/localText" },
         "fightingStyle": { "$ref": "#/$defs/localText" },
         "affiliation": { "$ref": "#/$defs/localText" },

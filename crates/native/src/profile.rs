@@ -8,6 +8,10 @@ pub const FALLBACK_LANG: &str = "en";
 pub struct LocalText(pub BTreeMap<String, String>);
 
 impl LocalText {
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
     pub fn pick(&self, lang: &str) -> &str {
         self.0
             .get(lang)
@@ -28,6 +32,8 @@ pub struct CharProfile {
     pub origin: LocalText,
     #[serde(default)]
     pub bio: LocalText,
+    #[serde(default, skip_serializing_if = "LocalText::is_empty")]
+    pub motive: LocalText,
     #[serde(default)]
     pub title: LocalText,
     #[serde(default, rename = "fightingStyle")]

@@ -124,14 +124,21 @@ fn draw_top_ribbon(ui: &Ui, egg: &ActiveEgg, top: f32, slot: usize) {
     }
 }
 
+const SPEECH_EDGE: f32 = 190.0;
+const SPEECH_W: f32 = 320.0;
+const SPEECH_ROW: f32 = 20.0;
+const SPEECH_ROWS: usize = 3;
+
 fn draw_speech_bubble(ui: &Ui, egg: &ActiveEgg) {
     let alpha = envelope(egg.t, egg.dur);
     let pop = ease_out_back((egg.t / 0.22).clamp(0.0, 1.0));
-    let tw = ui.measure(&egg.title, 18.0, false).max(ui.measure(&egg.speaker, 14.0, true));
-    let w = (tw + 36.0).max(220.0).min(480.0);
-    let h = 58.0;
-    let x = if egg.side == 0 { 46.0 } else { VW - w - 46.0 };
-    let y = 148.0 + (1.0 - pop) * -28.0;
+    let mut rows = crate::profile::wrap(&egg.title, SPEECH_W - 36.0, |s| ui.measure(s, 18.0, false));
+    rows.truncate(SPEECH_ROWS);
+    let tw = rows.iter().map(|row| ui.measure(row, 18.0, false)).fold(ui.measure(&egg.speaker, 14.0, true), f32::max);
+    let w = (tw + 36.0).clamp(220.0, SPEECH_W);
+    let h = 38.0 + rows.len() as f32 * SPEECH_ROW;
+    let x = if egg.side == 0 { SPEECH_EDGE } else { VW - w - SPEECH_EDGE };
+    let y = 174.0 + (1.0 - pop) * -28.0;
     let accent = Color::new(egg.color[0], egg.color[1], egg.color[2], alpha);
 
     ui.rect(x, y, w, h, Color::new(0.07, 0.06, 0.14, 0.9 * alpha));
@@ -143,5 +150,7 @@ fn draw_speech_bubble(ui: &Ui, egg: &ActiveEgg) {
     if !egg.speaker.is_empty() {
         ui.text_bold(&egg.speaker, tx, y + 22.0, 14.0, accent, Color::new(0.05, 0.03, 0.1, alpha), align);
     }
-    ui.text(&egg.title, tx, y + 45.0, 18.0, Color::new(0.98, 0.98, 1.0, alpha), align, false);
+    for (n, row) in rows.iter().enumerate() {
+        ui.text(row, tx, y + 45.0 + n as f32 * SPEECH_ROW, 18.0, Color::new(0.98, 0.98, 1.0, alpha), align, false);
+    }
 }

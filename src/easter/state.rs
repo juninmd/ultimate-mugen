@@ -52,6 +52,7 @@ pub(crate) struct FightTracker {
     pub still_ticks: i32,
     pub corner_ticks: [i32; 2],
     pub awakened: [bool; 2],
+    pub spoken_low: [bool; 2],
 }
 
 impl FightTracker {
@@ -108,6 +109,12 @@ impl FightTracker {
         if !sfx.is_empty() {
             audio.sfx(sfx);
         }
+    }
+
+    pub(crate) fn say_over(&mut self, egg: ActiveEgg, audio: &mut Audio, sfx: &'static str) {
+        self.active.retain(|other| other.side != egg.side || other.style != EggStyle::SpeechBubble);
+        self.cooldown_until = self.last_tick + GLOBAL_COOLDOWN_TICKS;
+        self.push_now(egg, audio, sfx);
     }
 
     pub(crate) fn queue_delayed(&mut self, delay_ticks: i64, egg: ActiveEgg, sfx: &'static str) {

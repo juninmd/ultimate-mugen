@@ -58,12 +58,12 @@ O bônus soma com o que cada forma já dá, só vale enquanto o lutador está tr
 | Lian Feng | Vento | dragão enrolado no lutador | Dragão de Jade, Phoenix Lantern |
 | Mikazuki Oboro | Sombra | sol negro com coroa | Véu Desperto, Eclipse Absoluto, Eclipse Primordial |
 | Shion Kurogane | Sombra | lua cheia | Lua Cheia, Black Moon |
-| Suzume Kagerou | Sombra | lótus se abrindo | Lótus da Noite (Parcial), Sombra Carmesim (Corpo Todo), Metamorfose: Oboro |
+| Suzume Kagerou | Sombra | lótus se abrindo | Lótus da Noite (Parcial), Sombra Carmesim (Corpo Todo), Lótus Espectral |
 | Sylene Vashti | Gelo | floco de neve gigante e tiara de gelo | Rainha do Inverno, Frozen Queen |
 | VX-9 Volta | Raio | anéis de reator | Sobrecarga, Overclocked Core |
 | Valdric Morn | Luz | coroa flutuante e raios de sol | Dominância Escarlate, Imperial Ascension |
 
-A última forma da Suzume vira o Oboro, por isso usa o eclipse dele. Personagens importados do M.U.G.E.N sem esses dados continuam com o [Potencial Liberado](Potencial-Liberado.md).
+Personagens importados do M.U.G.E.N sem esses dados continuam com o [Potencial Liberado](Potencial-Liberado.md).
 
 ![Todas as primeiras formas](https://raw.githubusercontent.com/juninmd/ultimate-mugen/master/docs/evidence/awakenings/all-fighters.jpg)
 

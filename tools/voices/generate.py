@@ -27,27 +27,19 @@ CAST = {
     "oboro": dict(voice="pm_alex", speed=0.95, lang="pt-br", fx="aecho=0.8:0.7:70:0.3"),
     "ichigo3d": dict(voice="am_michael", speed=1.12, fx="aecho=0.8:0.6:25:0.2"),
 }
+if "VOICE_CAST" in os.environ:
+    CAST.update(json.load(open(os.environ["VOICE_CAST"], encoding="utf-8")))
 SHOUT = ("special", "super", "finisher")
 
 
 def char_doc(char):
-    doc = json.load(open(os.path.join(CHARS, char + ".json"), encoding="utf-8"))
-    if "extends" not in doc:
-        return doc
-    base = char_doc(doc["extends"])
-    moves = {m["id"]: m for m in base.get("moves", [])}
-    for m in doc.get("moves", []):
-        if m.get("remove"):
-            moves.pop(m["id"], None)
-        else:
-            moves[m["id"]] = {**moves.get(m["id"], {}), **m}
-    return {**doc, "moves": list(moves.values())}
+    return json.load(open(os.path.join(CHARS, char + ".json"), encoding="utf-8"))
 
 
 def shouts(doc):
     found = {}
     for m in doc.get("moves", []):
-        if m.get("kind") in SHOUT and not m["id"].startswith("ex_"):
+        if m.get("kind") in SHOUT and not m["id"].startswith("ex_") and "(" not in m["name"]:
             found[m["id"]] = m["name"]
     for form in doc.get("abilities", {}).get("forms", []):
         for m in form.get("moves", []):

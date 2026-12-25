@@ -4,7 +4,7 @@ Status: entregue atrás da feature `model3d` do Cargo, ligada por padrão. Rollb
 
 ## Princípio
 
-A simulação continua 2D. Hitboxes, física, máquina de estados e rollback nunca leem o modelo. Um lutador 3D é um lutador UMF (normalmente com `extends` de outro lutador) cujo desenho é trocado por um modelo GLB, então um lutador 3D luta contra um 2D com as mesmas regras. O modo leve (`lite::scale() < 1`) volta para os sprites 2D.
+A simulação continua 2D. Hitboxes, física, máquina de estados e rollback nunca leem o modelo. Um lutador 3D é um lutador UMF completo, com golpes, caixas, sons e voz próprios, cujo desenho é trocado por um modelo GLB, então um lutador 3D luta contra um 2D com as mesmas regras. O modo leve (`lite::scale() < 1`) desenha o modelo com uma amostra por pixel.
 
 ## Pipeline
 
@@ -43,7 +43,7 @@ O zip de um lutador 3D traz estes arquivos em `sprites/`. Todo lutador que os ti
 
 Na [Arena 3D](Arena-3D.md) o mesmo modelo é desenhado em resolução cheia. O `model.json` pode levar `look` com as cores `glow`, `rim`, `outline`, `cloth` e `clothEdge` (hex) para ela.
 
-O Ichigo é o `umf/Ichigo3D_UMF.zip` do repositório dos lutadores. Ele usa `extends` do Kaito, então o Kaito precisa estar no elenco.
+Os lutadores 3D são zips do repositório dos lutadores. Nenhum precisa de outro lutador: o zip leva tudo o que ele usa.
 
 ## Ferramentas
 
@@ -55,9 +55,9 @@ O Ichigo é o `umf/Ichigo3D_UMF.zip` do repositório dos lutadores. Ele usa `ext
 
 1. `python3 tools/retarget/library_rig.py <pacotes> <base.glb> --bare` junta num GLB os clipes listados em `library.json`. Também grava `<base>.motion.json`: o deslocamento de cada clipe, tirado do osso raiz.
 2. `node tools/roster3d/build.mjs <base.glb> <pasta>` simplifica o corpo, pinta por região de osso e adiciona máscara, equipamento, tecido e lâmina. Grava o modelo base e o despertado. Depois, `python3 tools/roster3d/pack.py <glb>...` compacta os dois.
-3. `python3 tools/roster3d/kit.py <kit.json> <base.motion.json> <pasta>` grava o arquivo UMF e o `model.json`. O `timing.json` marca onde cada golpe começa, acerta e termina dentro do clipe. Dessas marcas saem os quadros do golpe, o `start` do clipe e a velocidade, que segue a curva de deslocamento para os pés não deslizarem.
+3. `python3 tools/roster3d/kit.py <kit.json> <base.motion.json> <pasta>` grava o arquivo UMF e o `model.json`. O kit entra por cima do `base.json`, que guarda os quadros neutros, as caixas do corpo e os tempos dos golpes de todo lutador 3D, então o arquivo UMF gerado não depende de outro lutador. Ainda faltam os sons e a voz: liste os `snd_200_*` e `snd_210_*` no `meta.json` e rode `VOICE_CAST=<voices.json> tools/voices/generate.py <id>`. O `timing.json` marca onde cada golpe começa, acerta e termina dentro do clipe. Dessas marcas saem os quadros do golpe, o `start` do clipe e a velocidade, que segue a curva de deslocamento para os pés não deslizarem.
 
-O Caburé é o primeiro feito assim: um guardião da mata original, com máscara de coruja, cujo golpe de energia é uma coruja de luz (`owl` em [Efeitos](Efeitos.md)). Ele usa `extends` do Kaito. Alvor e Véspera usam os mesmos passos. Os três kits moram no repositório dos lutadores, junto dos zips.
+Três lutadores são feitos assim, e um deles usa a forma `owl` de [Efeitos](Efeitos.md). Os kits moram no repositório dos lutadores, junto dos zips.
 
 ## Cenário 3D: Aeroporto
 

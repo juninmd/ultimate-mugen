@@ -4,7 +4,7 @@ Status: shipped behind the Cargo feature `model3d`, on by default. Rollback: rem
 
 ## Principle
 
-The simulation stays 2D. Hitboxes, physics, state machine and rollback never read the model. A 3D fighter is a UMF fighter (usually with `extends` of another fighter) whose drawing is replaced by a GLB model, so a 3D fighter fights a 2D one with the same rules. Light mode (`lite::scale() < 1`) falls back to the 2D sprites.
+The simulation stays 2D. Hitboxes, physics, state machine and rollback never read the model. A 3D fighter is a complete UMF fighter, with its own moves, boxes, sounds and voice, whose drawing is replaced by a GLB model, so a 3D fighter fights a 2D one with the same rules. Light mode (`lite::scale() < 1`) draws the model with one sample per pixel.
 
 ## Pipeline
 
@@ -43,7 +43,7 @@ The zip of a 3D fighter adds these files to `sprites/`. Any fighter that has the
 
 In the [3D Arena](Arena-3D.md) the same model is drawn at full resolution. `model.json` may carry `look` with the colors `glow`, `rim`, `outline`, `cloth` and `clothEdge` (hex) for it.
 
-Ichigo is `umf/Ichigo3D_UMF.zip` in the fighter repository. He `extends` Kaito, so Kaito must be in the roster.
+The 3D fighters are zips in the fighter repository. Each one needs no other fighter: the zip carries everything it uses.
 
 ## Asset tools
 
@@ -63,9 +63,9 @@ Ichigo is `umf/Ichigo3D_UMF.zip` in the fighter repository. He `extends` Kaito, 
 
 1. `python3 tools/retarget/library_rig.py <packs> <bare.glb> --bare` merges the clips listed in `library.json` into one GLB. It also writes `<bare>.motion.json`: the travel of each clip, taken out of the root bone.
 2. `node tools/roster3d/build.mjs <bare.glb> <out dir>` simplifies the body, colours it by bone region and adds mask, gear, cloth and blade. It writes the base and the awakened model. `python3 tools/roster3d/pack.py <glb>...` then compacts them.
-3. `python3 tools/roster3d/kit.py <kit.json> <bare.motion.json> <out dir>` writes the UMF file and `model.json`. `timing.json` marks where each strike starts, lands and ends inside its clip. From those marks come the frame data, the `start` of the clip and the velocity of the move, which follows the travel curve so the feet do not slide.
+3. `python3 tools/roster3d/kit.py <kit.json> <bare.motion.json> <out dir>` writes the UMF file and `model.json`. The kit is laid over `base.json`, the neutral frame data, body boxes and move timings that every 3D fighter starts from, so the UMF file it writes depends on no other fighter. The result still lacks the sounds and the voice: list `snd_200_*` and `snd_210_*` in `meta.json`, and run `VOICE_CAST=<voices.json> tools/voices/generate.py <id>`. `timing.json` marks where each strike starts, lands and ends inside its clip. From those marks come the frame data, the `start` of the clip and the velocity of the move, which follows the travel curve so the feet do not slide.
 
-Caburé is the first fighter made this way: an original owl-masked keeper of the forest whose energy attack is an owl of light (`owl` in [Effects](Effects.md)). He `extends` Kaito. Alvor and Véspera use the same steps. The three kits live in the fighter repository, next to their zips.
+Three fighters are made this way, and one of them uses the `owl` shape of [Effects](Effects.md). Their kits live in the fighter repository, next to the zips.
 
 ## 3D stage: Airport
 

@@ -4,7 +4,6 @@ use ume_native::{anim_numbers, compile_native, parse_char};
 fn bankai_getsuga_keeps_a_dark_core_and_red_edge_after_sprite_compilation() {
     use ume_engine::chardef::Blend;
 
-    parse_char(include_str!("../../../assets/chars/kaito.json")).expect("kaito parses");
     let ichigo = parse_char(include_str!("../../../assets/chars/ichigo3d.json")).unwrap();
     let anims = anim_numbers(&ichigo);
     let def = compile_native(&ichigo, 1, true);

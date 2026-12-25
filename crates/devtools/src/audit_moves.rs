@@ -61,7 +61,7 @@ fn hit_problems(m: &Value, anims: &Map<String, Value>, problems: &mut Vec<String
             problems.push(format!("{id}: projectile anim {} missing", text(p, "anim")));
         }
     }
-    let evasive = truthy(m.get("blink"));
+    let evasive = truthy(m.get("blink")) || truthy(m.get("holdRelease")) || text(m, "kind") == "movement";
     if text(m, "kind") != "normal" && !evasive && !truthy(m.get("hits")) && !truthy(m.get("projectile")) && !truthy(m.get("throw")) {
         problems.push(format!("{id}: special has no damage source"));
     }
@@ -81,10 +81,10 @@ fn link_problems(moves: &[Value], anims: &Map<String, Value>, problems: &mut Vec
     let mut seen: Vec<((String, String), String)> = Vec::new();
     for m in moves {
         let id = text(m, "id");
-        let when = if text(m, "kind") == "normal" { m.get("when").and_then(Value::as_str).unwrap_or("stand").to_string() } else { String::new() };
+        let when = m.get("when").and_then(Value::as_str).unwrap_or(if text(m, "kind") == "normal" { "stand" } else { "" }).to_string();
         let situation = m.get("requires").map(|r| format!("{}{}", r.get("distance").map(Value::to_string).unwrap_or_default(), r.get("enemyState").map(Value::to_string).unwrap_or_default())).unwrap_or_default();
         let key = (text(m, "input").replace(' ', ""), when + &situation);
-        if !truthy(m.get("rekka")) {
+        if !truthy(m.get("rekka")) && !key.0.is_empty() {
             if let Some((_, other)) = seen.iter().find(|(k, _)| *k == key) {
                 problems.push(format!("{id}: input '{}' duplicates {other}", text(m, "input")));
             }
@@ -175,7 +175,7 @@ pub fn audit_directory(dir: &Path) -> Result<Vec<Value>, String> {
     paths.sort();
     let read = |p: &std::path::PathBuf| serde_json::from_slice::<Value>(&std::fs::read(p).map_err(|e| e.to_string())?).map_err(|e| format!("{}: {e}", p.display()));
     let characters = paths.iter().map(read).collect::<Result<Vec<_>, _>>()?;
-    Ok(characters.iter().filter(|character| character.get("extends").is_none()).map(audit).collect())
+    Ok(characters.iter().map(audit).collect())
 }
 
 pub fn report_lines(results: &[Value]) -> Vec<String> {

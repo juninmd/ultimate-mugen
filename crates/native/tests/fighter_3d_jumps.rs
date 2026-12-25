@@ -5,7 +5,6 @@ use ume_engine::matchs::Match;
 use ume_native::{compile_native, parse_char};
 
 fn compile_ichigo() -> Arc<ume_engine::chardef::CharDef> {
-    parse_char(include_str!("../../../assets/chars/kaito.json")).expect("kaito parses");
     let ichigo =
         parse_char(include_str!("../../../assets/chars/ichigo3d.json")).expect("ichigo3d parses");
     Arc::new(compile_native(&ichigo, 1, false))

@@ -23,10 +23,11 @@ mod tests {
             {
                 continue;
             }
-            let json = std::fs::read_to_string(path).unwrap();
-            if json.contains("\"extends\"") {
+            let is_3d = format!("../../assets/chars/sprites/{}/model.json", path.file_stem().unwrap().to_string_lossy());
+            if std::path::Path::new(&is_3d).exists() {
                 continue;
             }
+            let json = std::fs::read_to_string(path).unwrap();
             let character: NativeChar = serde_json::from_str(&json).unwrap();
             let mut character = complete(air_normals::complete(character));
             character.anims.0.retain(|(name, _)| LOW_KICKS.contains(&name.as_str()));

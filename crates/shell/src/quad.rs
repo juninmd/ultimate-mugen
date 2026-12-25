@@ -27,9 +27,9 @@ thread_local! {
 
 /// Per-frame counters for the F3 overlay: what the last frame cost on the CPU/GPU upload path.
 #[derive(Clone, Copy, Debug, Default)]
-pub struct FrameStats { pub vertices: u32, pub draw_calls: u32, pub uploads: u32, pub upload_kb: u32, pub rgba_fill: f32, pub index_fill: f32, pub rgba_resets: u32, pub transient_resets: u32 }
+pub struct FrameStats { pub vertices: u32, pub draw_calls: u32, pub uploads: u32, pub upload_kb: u32, pub rgba_fill: f32, pub index_fill: f32, pub rgba_resets: u32, pub transient_resets: u32, pub index_resets: u32 }
 
-impl FrameStats { pub const EMPTY: FrameStats = FrameStats { vertices: 0, draw_calls: 0, uploads: 0, upload_kb: 0, rgba_fill: 0.0, index_fill: 0.0, rgba_resets: 0, transient_resets: 0 }; }
+impl FrameStats { pub const EMPTY: FrameStats = FrameStats { vertices: 0, draw_calls: 0, uploads: 0, upload_kb: 0, rgba_fill: 0.0, index_fill: 0.0, rgba_resets: 0, transient_resets: 0, index_resets: 0 }; }
 
 pub fn stats() -> FrameStats { STATS.with(|s| s.get()) }
 
@@ -41,7 +41,7 @@ fn note_upload(bytes: u64) {
 /// Called by the shell once the frame is drawn, so the next frame can report it.
 pub fn publish_stats(vertices: usize, draw_calls: usize, rgba_fill: f32, index_fill: f32) {
     let (uploads, kb) = (UPLOAD_COUNT.with(|c| c.get()), (UPLOAD_BYTES.with(|b| b.get()) / 1024) as u32);
-    STATS.with(|s| s.set(FrameStats { vertices: vertices.min(u32::MAX as usize) as u32, draw_calls: draw_calls.min(u32::MAX as usize) as u32, uploads, upload_kb: kb, rgba_fill, index_fill, rgba_resets: generation(), transient_resets: zone::transient_resets() }));
+    STATS.with(|s| s.set(FrameStats { vertices: vertices.min(u32::MAX as usize) as u32, draw_calls: draw_calls.min(u32::MAX as usize) as u32, uploads, upload_kb: kb, rgba_fill, index_fill, rgba_resets: generation(), transient_resets: zone::transient_resets(), index_resets: index_generation() }));
     UPLOAD_BYTES.with(|b| b.set(0));
     UPLOAD_COUNT.with(|c| c.set(0));
 }
@@ -259,13 +259,6 @@ pub fn draw_texture_ex(t: &Texture2D, x: f32, y: f32, c: Color, p: DrawTexturePa
     })
 }
 
-pub fn draw_indexed_ex(t: &IndexedTexture, palette: &Palette, x: f32, y: f32, c: Color, p: DrawTextureParams) {
-    with(|f| {
-        let (Some(r), Some(row)) = (t.rect(f), palette.row(f)) else { return };
-        push_textured(f, r, row, [t.0.w as f32, t.0.h as f32], x, y, c, p);
-    })
-}
-
 #[allow(clippy::too_many_arguments)]
 fn push_textured(f: &mut Frame, r: ume_render::Rect, pal: u32, tex_size: [f32; 2], x: f32, y: f32, c: Color, p: DrawTextureParams) {
     let src = p.source.unwrap_or(Rect::new(0.0, 0.0, tex_size[0], tex_size[1]));
@@ -298,42 +291,11 @@ fn push_textured(f: &mut Frame, r: ume_render::Rect, pal: u32, tex_size: [f32; 2
     f.canvas.batch.push_quad_verts(&verts, blend);
 }
 
-struct IndexedInner { slot: Cell<Option<(u32, ume_render::Rect)>>, pixels: Arc<Vec<u8>>, w: u32, h: u32 }
-
-#[derive(Clone)]
-pub struct IndexedTexture(Rc<IndexedInner>);
-
-impl IndexedTexture {
-    pub fn new(w: u32, h: u32, pixels: Arc<Vec<u8>>) -> IndexedTexture {
-        let n = (w * h) as usize;
-        let pixels = if pixels.len() == n { pixels } else { let mut v = pixels[..pixels.len().min(n)].to_vec(); v.resize(n, 0); Arc::new(v) };
-        IndexedTexture(Rc::new(IndexedInner { slot: Cell::new(None), pixels, w, h }))
-    }
-
-    fn rect(&self, f: &mut Frame) -> Option<ume_render::Rect> {
-        let gen = index_generation();
-        if let Some((g, r)) = self.0.slot.get() { if g == gen { return Some(r); } }
-        let Some(r) = f.gpu.index_atlas.alloc(self.0.w, self.0.h) else { INDEX_FULL.with(|a| a.set(true)); return None };
-        f.gpu.renderer.upload_indexed(&f.gpu.queue, r, &self.0.pixels);
-        note_upload((self.0.w as u64) * (self.0.h as u64));
-        self.0.slot.set(Some((gen, r)));
-        Some(r)
-    }
-
-    pub fn is_resident(&self) -> bool { self.0.slot.get().is_some_and(|(g, _)| g == index_generation()) }
-
-    /// Bytes this sheet occupies in the index atlas (one byte per pixel).
-    pub fn pixels_len(&self) -> u64 { self.0.w as u64 * self.0.h as u64 }
-
-    pub fn prefetch(&self, max_occupancy: f32) -> bool {
-        with(|f| self.is_resident() || (f.gpu.index_atlas.occupancy() < max_occupancy && self.rect(f).is_some()))
-    }
-}
-
-mod card; mod palette; mod large; mod zone; pub use {card::set_card, ume_render::Card};
+mod card; mod indexed; mod palette; mod large; mod zone; pub use {card::set_card, ume_render::Card};
 mod shapes;
 pub use shapes::*;
 
+pub use indexed::{draw_indexed_ex, IndexedTexture};
 pub use palette::Palette;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]

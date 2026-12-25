@@ -1178,8 +1178,7 @@ impl App {
             self.ui
                 .rect(cx, cy + ch - 18.0, cw, 18.0, Color::new(0.0, 0.0, 0.0, 0.7)); self.draw_tile_flag(i, cx, cy, cw, cy + ch - 18.0);
             let up = self.names_up[i].as_str();
-            let name_size = (cw * 0.125).min(12.0);
-            let nm = self.fit_label(if emugen { up } else { up.split_whitespace().next().unwrap_or("") }, name_size, cw - 4.0);
+            let (nm, name_size) = self.tile_name(up, cw);
             self.ui.text(
                 &nm,
                 cx + cw / 2.0,

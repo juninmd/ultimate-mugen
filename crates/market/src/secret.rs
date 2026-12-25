@@ -34,7 +34,7 @@ pub fn holds_token(text: &str) -> bool {
 mod tests {
     use super::*;
 
-    const TOKEN: &str = "github_pat_aaaaaaaaaaaa_aaaaaaaaaaaaaa";
+    const TOKEN: &str = "github_pat_sample_only";
 
     #[test]
     fn accepts_github_tokens_with_stray_spaces_and_refuses_anything_else() {

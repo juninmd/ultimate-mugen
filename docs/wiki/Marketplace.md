@@ -2,7 +2,7 @@
 
 **English** · [Português (BR)](pt-BR/Mercado.md)
 
-Install characters, stages and music straight from any public GitHub repository. Open **Mercado GitHub** in the main menu.
+Install characters, stages and music straight from any GitHub repository, public or [private](#private-repositories). Open **Mercado GitHub** in the main menu.
 
 ## Quick start
 
@@ -55,9 +55,39 @@ Active music tracks play as the fight BGM in rotation whenever the stage has no 
 | Android | app internal storage, `market/` |
 | Web | IndexedDB database `ultimate-mugen-market` |
 
-Set `UME_MARKET_HOME` to move the folder on desktop. Each installed item is a single bundle file; the list of repositories, the installed items, the ETag of each listing and the optional token are in `state.json`. Bundle file names are percent-encoded with lowercase letters only, so items and folders whose names differ just in letter case never share a file on Windows or macOS.
+Set `UME_MARKET_HOME` to move the folder on desktop. Each installed item is a single bundle file; the list of repositories, the installed items and the ETag of each listing are in `state.json`; tokens are in `tokens.json`. Bundle file names are percent-encoded with lowercase letters only, so items and folders whose names differ just in letter case never share a file on Windows or macOS.
 
-## Rate limits, token and caching
+## Private repositories
+
+Each player can add their own private repository, on the web and on desktop. The game never ships with one.
+
+1. Press `U` and type `owner/repo`. GitHub answers "not found" for a private repository, so the game opens the token screen by itself. `T` (or the yellow button under the list) opens it at any other time.
+2. **Create a token on GitHub** opens the new token page with the name, the owner and the permission filled in. Under **Repository access** choose **Only select repositories** and pick that one. The permission it needs is **Contents: Read-only**, nothing else.
+3. Paste the token and save. The game lists the repository again and its items install, update and show portraits like any other.
+
+The same screen changes or removes the token. Removing the repository from the list also deletes its token; installed fighters stay.
+
+| What the game says | What to do |
+|---|---|
+| Not found. If the repository is private, press T | Check the name, or save a token for it |
+| The saved token does not reach this repository | Edit the token on GitHub and include this repository |
+| The token cannot read this repository | Give the token **Contents: Read-only** |
+| GitHub refused the token | It expired, was revoked or was pasted wrong: create another one |
+
+Zips of a private repository are not opened before the download, because the GitHub API does not serve parts of a file. Their kind comes from the folder (`chars/`, `umf/`, `stages/`).
+
+### How the token is kept
+
+| | |
+|---|---|
+| Where it goes | Only to `api.github.com`, in the `Authorization` header. Listings and files of a repository with a token come from there (`/git/trees`, `/git/blobs`); never from a URL with the token in it. Another repository never receives it |
+| Where it never is | Logs, error messages, replays, saves, online rooms, `state.json`. On screen it shows as dots |
+| Desktop | `tokens.json` in the marketplace folder, plain text. On Linux and macOS only your user can read the file (mode `0600`); on Windows it has the protection of your `%APPDATA%` folder. Any program running as you can read it |
+| Web | IndexedDB of the site, plain text. Whoever uses that browser profile can read it, and so can any other page published at the same address (`https://<owner>.github.io` is one address for all sites of that owner) |
+
+That is why the token should reach a single repository, only to read it, and have an expiry date. If a device is lost, delete the token on GitHub.
+
+## Rate limits, general token and caching
 
 The listing uses the GitHub API (60 requests per hour without a token) and file downloads use `raw.githubusercontent.com`, which is not limited the same way. Listings send the saved ETag, so an unchanged repository answers `304` and is served from the local cache. A repository is refreshed when you open it if the cache is older than 10 minutes, or on demand with `R`.
 
@@ -65,7 +95,7 @@ The listing uses the GitHub API (60 requests per hour without a token) and file 
 
 Every listing entry keeps the Git blob `sha` of each file. An item's version is a hash of its file paths and shas, saved with the installed item. While the game runs (and at startup) each repository that has installed items is re-listed every 10 minutes; any installed item whose version differs from the repository is downloaded again, and only that item. Updated items keep their active or inactive state. Downloads add `?v=<sha>` so a fresh push is never served from the `raw.githubusercontent.com` cache. Items installed before versions existed are reinstalled once.
 
-To raise the API limit press `T` and paste a personal access token (no scopes needed for public repositories), or set `UME_GITHUB_TOKEN` / `GITHUB_TOKEN` on desktop. The token is only ever sent to `api.github.com`.
+To raise the API limit press `H` and paste a personal access token with no permission at all, or set `UME_GITHUB_TOKEN` / `GITHUB_TOKEN` on desktop. This general token is only used to list repositories that have no token of their own; it never downloads files. An older version kept it in `state.json`: it moves to `tokens.json` on the first run.
 
 ## Safety limits
 
@@ -79,8 +109,9 @@ To raise the API limit press `T` and paste a personal access token (no scopes ne
 
 | Platform | Adding a repository |
 |---|---|
-| Desktop | type in the game (paste is not available in the game window; type `owner/repo`) |
-| Web and phone browser | the browser's own prompt, with paste |
+| Desktop | type in the game, or `Ctrl+V` / the **Paste** button |
+| Web and phone browser | a form over the game, with the browser's own keyboard and paste |
+| Android app | suggestions only: it has no text field, so use the web version for a private repository |
 
 ## Featured repository: zinclee123/mugen_chars
 

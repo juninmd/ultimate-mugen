@@ -158,7 +158,7 @@ pub(super) fn append_exotic(
     *cns += &crate::boss_ui::boss_ui_cns(nc.boss_rules.as_ref());
 }
 
-#[cfg(test)]
+#[cfg(all(test, fighters))]
 mod tests {
     use super::AWAKENING_SOUND;
 

@@ -2,13 +2,14 @@
 
 **English** · [Português](pt-BR/Pacote-de-Conteudo.md) · Short map in [AGENTS.md](../../AGENTS.md).
 
-The game has three independent parts: the engine, the stages, and the original Ultimate MUGEN (UME) fighters. The fighters live in a private repository as `umf/<Name>_UMF.zip`; this one only pins their hashes. The only fighter versioned here is Kung Fu Man.
+The game has three independent parts: the engine, the stages, and the original Ultimate MUGEN (UME) fighters. The fighters live in a private repository as `umf/<Name>_UMF.zip`; this one only pins their hashes. The only fighter versioned here is Kung Fu Man, and he is the only one inside the published site and releases: every other fighter is added by the player, from a zip or from a GitHub repository in the [marketplace](Marketplace.md#private-repositories).
 
 ## Play with M.U.G.E.N characters only
 
 | You have | Do this |
 |---|---|
-| Any build, including the web version | **Settings › Gameplay › M.U.G.E.N fighters only**. Every screen and mode stops showing the UME fighters; turn it off to get them back. The filter row keeps only All, Favorites and Recent, and a squad may repeat a fighter once everyone was picked |
+| The published site or a release | Nothing: they ship with Kung Fu Man only |
+| A build that has the UME fighters | **Settings › Gameplay › M.U.G.E.N fighters only**. Every screen and mode stops showing the UME fighters; turn it off to get them back. The filter row keeps only All, Favorites and Recent, and a squad may repeat a fighter once everyone was picked |
 | The source code, desktop | `cargo build --release --no-default-features --features builtin-stages`, or just build without running the fetch script |
 | The source code, web | `UME_FIGHTERS=off scripts/build-web.sh` |
 
@@ -18,7 +19,7 @@ The roster is never empty: Kung Fu Man (`assets/mugen`) ships with every build.
 
 ## Fetch the original fighters
 
-`node scripts/fetch-fighters.mjs` downloads the zips at the commit written in `fighters.lock.json`, checks each sha256, and unpacks them into `assets/chars` (ignored by git). It does nothing when they are already there. CI and the web and release workflows call it.
+`node scripts/fetch-fighters.mjs` downloads the zips at the commit written in `fighters.lock.json`, checks each sha256, and unpacks them into `assets/chars` (ignored by git). It does nothing when they are already there. No workflow calls it: it is for whoever builds the game with those fighters inside or runs the tests that need them.
 
 The fighter repository is private, so its address is not written here. The script reads both from the environment:
 
@@ -27,9 +28,9 @@ The fighter repository is private, so its address is not written here. The scrip
 | `UME_FIGHTERS_REPO` | `owner/name` of the fighter repository |
 | `UME_FIGHTERS_TOKEN` | Fine-grained token limited to that repository, permission **Contents: read-only**. Not needed while the repository is public |
 
-In GitHub Actions both are repository secrets. Only the download step receives them, the token goes only to `api.github.com`, a redirect is never followed, and an error says what to fix without showing either value. The site and release workflows stop when a value is missing, so they never publish a game without its fighters.
+The token goes only to `api.github.com`, a redirect is never followed, and an error says what to fix without showing either value. GitHub Actions has no secret for it: CI, the site and the releases build without these fighters.
 
-No access to the fighters? Everything still builds: `scripts/build-web.sh`, `scripts/install-local.ps1` and pull requests from forks or Dependabot (GitHub gives them no secrets) go on with M.U.G.E.N characters only.
+No access to the fighters? Everything still builds: `scripts/build-web.sh` and `scripts/install-local.ps1` go on with M.U.G.E.N characters only.
 
 | Command | Result |
 |---|---|
@@ -62,4 +63,4 @@ Behind a proxy, Node needs `NODE_USE_ENV_PROXY=1`.
 - `UME_CONTENT_ROOT=<dir>` points the crate at another folder that holds `assets/chars` and `assets/stages`.
 - Native sprite packs are embedded only when `UME_SPRITE_PACKS` is set. Small effect art (`assets/props`, `stagelook.toml`, `stageprops.toml`) belongs to the engine and always stays.
 
-`cargo test` needs the built-in content: run the fetch script first and use default features.
+`cargo test` runs without the fighters. The tests that need one are marked `#[cfg(fighters)]`, which the build scripts turn on when `assets/chars` was fetched: run the fetch script first when a change touches a native fighter, because CI does not run those.

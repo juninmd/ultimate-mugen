@@ -1,4 +1,4 @@
-// Marketplace smoke: adds a GitHub repository (API stubbed in the browser, no network needed), then checks that the
+// Marketplace smoke: adds a private GitHub repository (API stubbed in the browser, no network needed), saves its token, then checks that the
 // grid shows MUGEN and UMF packs, loads only the visible portraits lazily and draws the portrait pixels.
 // Usage: node scripts/web/market-smoke.js [web/dist]   (WEB_SMOKE_SHOTS=<dir> keeps the screenshots)
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), crypto = require('crypto');
@@ -8,6 +8,7 @@ const dir = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 'we
 const shotDir = process.env.WEB_SMOKE_SHOTS;
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 const PORTRAIT = [0, 200, 90];
+const TOKEN = 'github_pat_0123456789abcdefABCDEF';
 const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
 const crc = buf => { let c = 0xffffffff; for (const b of buf) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
 const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const body = Buffer.concat([Buffer.from(type), data]); const sum = Buffer.alloc(4); sum.writeUInt32BE(crc(body)); return Buffer.concat([len, body, sum]); };
@@ -45,12 +46,18 @@ const server = staticServer(dir, types);
   const problems = [], previews = new Set();
   p.on('pageerror', e => { if (!/register_plugin/.test(e.message)) problems.push(`pageerror: ${e.message}`); });
   p.on('console', m => { if (/panicked|PanicHookInfo/.test(m.text())) problems.push(`console: ${m.text().slice(0, 200)}`); });
-  p.on('dialog', d => d.accept('example/fighters'));
-  await p.route('https://api.github.com/**', r => r.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json', etag: '"stub"' }, body: JSON.stringify({ sha: 'x', truncated: false, tree: entries }) }));
-  await p.route('https://raw.githubusercontent.com/**', r => {
-    const url = new URL(r.request().url());
-    if (/\/previews\/.*\.png$/.test(url.pathname)) { previews.add(url.pathname); return r.fulfill({ status: 200, headers: { ...cors, 'content-type': 'image/png' }, body: solidPng(480, 270, PORTRAIT) }); }
-    return r.fulfill({ status: 404, headers: cors, body: '' });
+  const strays = [];
+  await p.route('https://raw.githubusercontent.com/**', r => { strays.push(r.request().url()); return r.fulfill({ status: 404, headers: cors, body: '' }); });
+  await p.route('https://api.github.com/**', r => {
+    const request = r.request(), url = new URL(request.url());
+    if (request.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { ...cors, 'access-control-allow-headers': 'authorization, accept, if-none-match', 'access-control-allow-methods': 'GET' } });
+    if (request.url().includes(TOKEN)) problems.push('the token must never be part of an address');
+    if (request.headers().authorization !== `Bearer ${TOKEN}`) return r.fulfill({ status: 404, headers: cors, body: '{}' });
+    if (url.pathname.includes('/git/trees/')) return r.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json', etag: '"stub"' }, body: JSON.stringify({ sha: 'x', truncated: false, tree: entries }) });
+    const file = entries.find(e => url.pathname.endsWith(`/git/blobs/${e.sha}`));
+    if (!file?.path.startsWith('previews/')) return r.fulfill({ status: 404, headers: cors, body: '' });
+    previews.add(file.path);
+    return r.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/octet-stream' }, body: solidPng(480, 270, PORTRAIT) });
   });
   await p.goto(`http://127.0.0.1:${server.address().port}/index.html?e2e=1`);
   await p.locator('#boot').waitFor({ state: 'detached', timeout: 45000 }).catch(() => {});
@@ -64,7 +71,16 @@ const server = staticServer(dir, types);
   for (let i = 0; i < 6; i++) await key('ArrowDown', 300);
   await key('Enter', 2500);
   if ((await screen()) !== 'market') problems.push(`expected the market screen, got ${await screen()}`);
-  await key('KeyU', 4000);
+  await key('KeyU', 500);
+  const form = p.locator('#market-ask'), field = form.locator('input');
+  await field.fill('example/fighters');
+  await field.press('Enter');
+  await form.getByText('example/fighters').waitFor({ timeout: 15000 }).catch(() => problems.push('a private repository must ask for its token'));
+  if (await field.getAttribute('type') !== 'password') problems.push('the token field must hide what is typed');
+  await snap('market-token');
+  await field.fill(TOKEN);
+  await field.press('Enter');
+  await p.waitForTimeout(4000);
   await snap('market-list');
   await key('KeyV', 6000);
   const grid = readPng(await snap('market-grid'));
@@ -83,6 +99,7 @@ const server = staticServer(dir, types);
   await key('KeyP', 1200);
   await snap('market-grid-outdated');
   await key('Escape', 1200);
+  if (strays.length) problems.push(`files of a private repository must come from the API, asked for ${strays[0]}`);
   await b.close(); server.close();
   if (problems.length) { console.error('MARKET SMOKE FAILED\n' + problems.join('\n')); process.exit(1); }
   console.log(`MARKET SMOKE OK: ${loaded} portraits requested for ${entries.filter(e => /previews\//.test(e.path)).length} listed`);

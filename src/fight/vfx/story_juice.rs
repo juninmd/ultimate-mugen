@@ -136,6 +136,6 @@ impl Vfx {
 #[path = "story_moves.rs"]
 mod story_moves;
 
-#[cfg(test)]
+#[cfg(all(test, fighters))]
 #[path = "story_juice_tests.rs"]
 mod story_juice_tests;

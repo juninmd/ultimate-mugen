@@ -21,7 +21,7 @@ fn pack_sound(root: &std::path::Path, group: i32, index: i32) -> Option<Vec<u8>>
     ["wav", "ogg"].iter().find_map(|ext| read_sprite(root, &format!("snd_{group}_{index}.{ext}"))).map(|data| data.to_vec())
 }
 
-#[cfg(test)]
+#[cfg(all(test, fighters))]
 mod tests {
     use super::*;
 

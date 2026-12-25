@@ -1,3 +1,4 @@
+#![cfg(fighters)]
 use ume_native::effects::set_art_res;
 use ume_native::{compile_native, compile_native_preview, NativeChar};
 

@@ -24,7 +24,7 @@ const TESTS = [/^src\/qa\//, /(^|\/)tests?(\/|\.rs$)/, /_tests?\.rs$/, /^crates\
 const FIGHTER_ASSET = /^assets\/(?!chars\/README\.md$|stages\/|story\/|stageprops|props\/)/;
 
 export function runtimeCode(source) {
-  return source.split(/^#\[cfg\(test\)\]\s*\n(?:#\[[^\n]*\]\s*\n)*mod \w+ \{/m)[0];
+  return source.split(/^#\[cfg\((?:test|all\(test, fighters\))\)\]\s*\n(?:#\[[^\n]*\]\s*\n)*mod \w+ \{/m)[0];
 }
 
 export function namedFighters(source, ids) {

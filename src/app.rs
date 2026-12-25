@@ -61,7 +61,7 @@ pub use team::Team;
 mod netplay_session;
 mod results_screen; mod results_epic;
 mod fight_screen;
-mod vs_screen; mod vs_profile;
+mod vs_screen; mod vs_profile; mod vs_bond; mod win_line; mod mugen_sheet_story;
 mod load_plan; mod load_queue;
 mod stage_select;
 mod fighter_draw;

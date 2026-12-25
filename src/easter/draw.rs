@@ -124,13 +124,15 @@ fn draw_top_ribbon(ui: &Ui, egg: &ActiveEgg, top: f32, slot: usize) {
     }
 }
 
+const SPEECH_EDGE: f32 = 190.0;
+
 fn draw_speech_bubble(ui: &Ui, egg: &ActiveEgg) {
     let alpha = envelope(egg.t, egg.dur);
     let pop = ease_out_back((egg.t / 0.22).clamp(0.0, 1.0));
     let tw = ui.measure(&egg.title, 18.0, false).max(ui.measure(&egg.speaker, 14.0, true));
     let w = (tw + 36.0).max(220.0).min(480.0);
     let h = 58.0;
-    let x = if egg.side == 0 { 46.0 } else { VW - w - 46.0 };
+    let x = if egg.side == 0 { SPEECH_EDGE } else { VW - w - SPEECH_EDGE };
     let y = 148.0 + (1.0 - pop) * -28.0;
     let accent = Color::new(egg.color[0], egg.color[1], egg.color[2], alpha);
 

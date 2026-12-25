@@ -8,7 +8,7 @@ use ume_engine::fighter::Fighter;
 use ume_engine::flags::{asf, gsf};
 use ume_engine::matchs::{Match, BASE_H, BASE_W};
 
-mod alert_plate; mod elements; mod face; mod form_label; mod round_pips; mod side_panel; mod slant; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod combo_tier; mod danger; mod team_info; pub(crate) use team_info::crowds_center; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod beam_clash; mod boss_bar; mod kill_feed; mod portrait_thumb; mod taunts; mod timer_ring; mod training_panel; pub(crate) mod training_data; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use palette::{side_tint, team_tint}; use palette::{poly_pt, side_color};
+mod alert_plate; mod elements; mod face; mod face_off; mod form_label; mod round_pips; mod side_panel; mod slant; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod combo_tier; mod danger; mod team_info; pub(crate) use team_info::crowds_center; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod beam_clash; mod boss_bar; mod kill_feed; mod portrait_thumb; mod timer_ring; mod training_panel; pub(crate) mod training_data; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use palette::{side_tint, team_tint}; use palette::{poly_pt, side_color};
 
 pub struct Hud {
     pub replay: bool,
@@ -479,10 +479,10 @@ impl Hud {
                     } else {
                         (100.0, 210.0)
                     };
-                    if rt < t0 || rt > t1 || matches!(f.def.source, ume_engine::chardef::Source::Mugen) {
+                    if rt < t0 || rt > t1 || !face_off::speaks(f) {
                         continue;
                     }
-                    let txt = face_off_line(f, lead[1 - side], side == 1);
+                    let txt = face_off::line(f, lead[1 - side], side == 1, face_off::pick(m));
                     let shown: String = txt.chars().take(((rt - t0) * 1.5) as usize + 1).collect();
                     let a = ((rt - t0) / 6.0)
                         .min(1.0)
@@ -694,23 +694,6 @@ impl Hud {
         }
         let _ = gt;
     }
-}
-
-/// Round-start line of a fighter: its own `intro` (first speaker) / `taunt` (answer), or a generic one.
-fn face_off_line(f: &Fighter, other: &Fighter, answer: bool) -> String {
-    if let Some(line) = f.base_def.rivals.line_against(&other.base_def.rivals.id, answer) {
-        return crate::i18n::fighter_lines::shown(line).to_string();
-    }
-    let own = if answer { &f.def.taunt } else { &f.def.intro };
-    if !own.is_empty() {
-        return crate::i18n::fighter_lines::shown(own).to_string();
-    }
-    let h = f
-        .def
-        .display_name
-        .bytes()
-        .fold(7usize, |a, b| a.wrapping_mul(31).wrapping_add(b as usize));
-    taunts::generic_line(answer, h).to_string()
 }
 
 const TILE_W: f32 = 10.5;

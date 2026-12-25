@@ -301,7 +301,7 @@ impl App {
         );
 
         self.draw_versus_compare(t);
-        self.draw_vs_profiles(t);
+        self.draw_vs_profiles(t); self.draw_vs_bond(t);
         let flash =
             (1.0 - ((t - 0.45).abs() / 0.12)).clamp(0.0, 1.0) * self.g.fx_gain.min(1.0) * 0.55;
         if flash > 0.01 {

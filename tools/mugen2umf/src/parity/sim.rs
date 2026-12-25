@@ -71,10 +71,31 @@ fn snapshot(m: &Match, t: usize, out: &mut String) {
         let _ = write!(out, " [{} {} {} {:.3},{:.3} {:.3},{:.3} {} {:.1} {:.1}]", f.state_no, f.anim_no, f.elem, f.pos.x, f.pos.y, f.vel.x, f.vel.y, f.ctrl as u8, f.life, f.power);
     }
 }
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Lead {
+    pub form: u8,
+    pub earlier_blows: usize,
+}
 
-pub fn play(def: &Arc<CharDef>, route: &Route, ticks: usize, mut on_tick: impl FnMut(&mut Match, usize)) -> f32 {
+fn chained(once: Vec<u32>, lead: Lead) -> Vec<u32> {
+    let mut seq = once.clone();
+    for _ in 0..lead.earlier_blows {
+        for _ in 0..4 {
+            seq.extend([0; 5]);
+            seq.extend(once.iter().copied());
+        }
+    }
+    seq
+}
+
+pub fn play(def: &Arc<CharDef>, route: &Route, ticks: usize, on_tick: impl FnMut(&mut Match, usize)) -> f32 {
+    play_after(def, route, Lead::default(), ticks, on_tick)
+}
+
+pub fn play_after(def: &Arc<CharDef>, route: &Route, lead: Lead, ticks: usize, mut on_tick: impl FnMut(&mut Match, usize)) -> f32 {
     let mut m = duel(def);
-    let seq = inputs(def, route);
+    m.fighters[0].form = lead.form;
+    let seq = chained(inputs(def, route), lead);
     let life = m.fighters[1].life;
     for t in 0..ticks {
         m.tick(&[seq.get(t).copied().unwrap_or(0), 0]);
@@ -84,8 +105,12 @@ pub fn play(def: &Arc<CharDef>, route: &Route, ticks: usize, mut on_tick: impl F
 }
 
 pub fn run(def: &Arc<CharDef>, route: &Route, ticks: usize) -> Trace {
+    run_after(def, route, Lead::default(), ticks)
+}
+
+pub fn run_after(def: &Arc<CharDef>, route: &Route, lead: Lead, ticks: usize) -> Trace {
     let mut trace = Trace { lines: Vec::with_capacity(ticks), outcome: Outcome::default() };
-    let damage = play(def, route, ticks, |m, t| {
+    let damage = play_after(def, route, lead, ticks, |m, t| {
         let mut line = String::new();
         snapshot(m, t, &mut line);
         for ev in m.events.drain(..) {

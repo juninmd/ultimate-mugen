@@ -12,6 +12,30 @@ pub struct RivalLines {
     pub taunt: Option<String>,
     #[serde(default)]
     pub attack: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<Bond>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub translations: BTreeMap<String, RivalText>,
+}
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Bond {
+    #[default]
+    Rival,
+    Enemy,
+    Family,
+    Friend,
+    Mentor,
+    Teammate,
+    Love,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct RivalText {
+    pub intro: String,
+    pub taunt: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -42,6 +66,11 @@ impl Rivals {
         let rival = self.against(opponent_id)?;
         let text = if answer { &rival.taunt } else { &rival.intro };
         text.as_deref().filter(|t| !t.is_empty())
+    }
+
+    pub fn line_in(&self, opponent_id: &str, answer: bool, lang: &str) -> Option<&str> {
+        let translated = self.against(opponent_id)?.translations.get(lang).map(|text| if answer { &text.taunt } else { &text.intro });
+        translated.map(String::as_str).filter(|t| !t.is_empty()).or_else(|| self.line_against(opponent_id, answer))
     }
 
     pub fn is_empty(&self) -> bool {

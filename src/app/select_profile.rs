@@ -16,12 +16,14 @@ const BIO_Y: f32 = 677.0;
 const BIO_LINE: f32 = 17.0;
 const BIO_SIZES: [f32; 3] = [15.0, 14.0, 13.0];
 const BIO_LINES: usize = 2;
+const PAGE_SECONDS: f32 = 6.0;
 const CARD_FLAG_W: f32 = 42.0;
 const TILE_FLAG_RATIO: f32 = 0.2;
 
 #[derive(Default)]
 struct Wrapped {
     key: String,
+    motive: bool,
     lang: &'static str,
     size: f32,
     lines: Vec<String>,
@@ -131,10 +133,13 @@ impl App {
             Color::new(1.0, 1.0, 1.0, 0.18),
         );
         let bio_x = divider_x + DIVIDER_GAP;
+        let motive = !profile.motive.is_empty() && (self.ui.t / PAGE_SECONDS) as i32 % 2 == 1;
         WRAPPED.with(|cell| {
             let mut wrapped = cell.borrow_mut();
-            if wrapped.key != entry.key || wrapped.lang != lang {
-                let (size, lines) = self.fit_bio(profile.bio.pick(lang), VW - EDGE - bio_x);
+            if wrapped.key != entry.key || wrapped.lang != lang || wrapped.motive != motive {
+                let shown = if motive { &profile.motive } else { &profile.bio };
+                let (size, lines) = self.fit_bio(shown.pick(lang), VW - EDGE - bio_x);
+                wrapped.motive = motive;
                 wrapped.size = size;
                 wrapped.lines = lines;
                 wrapped.key.clone_from(&entry.key);

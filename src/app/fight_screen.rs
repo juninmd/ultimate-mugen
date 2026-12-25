@@ -1,5 +1,7 @@
 use super::*;
 
+mod focus_pause;
+
 impl App {
     pub(super) async fn fight(&mut self, dt: f32) {
         if self.attract_running() { return; } self.simple_controls_sync();
@@ -29,8 +31,13 @@ impl App {
                 || is_key_pressed(KeyCode::P)
                 || (!s.paused && is_key_pressed(KeyCode::Enter))
         };
-        let (paused, accept_nav) = pause_step(s.paused, pause_btn);
-        if pause_btn {
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
+        let online = s.net.is_some();
+        #[cfg(any(target_os = "android", target_os = "ios"))]
+        let online = false;
+        let focus_pause = focus_pause::should_pause(focus_lost(), s.paused, replaying, online);
+        let (paused, accept_nav) = pause_step(s.paused, pause_btn || focus_pause);
+        if pause_btn || focus_pause {
             self.pause.reset();
             self.audio.sfx(if paused { "pause" } else { "select" });
         }

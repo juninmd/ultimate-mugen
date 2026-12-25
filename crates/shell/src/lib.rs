@@ -41,7 +41,7 @@ pub enum Phase { Started, Moved, Ended, Cancelled }
 pub struct Touch { pub id: u64, pub phase: Phase, pub position: [f32; 2] }
 
 #[derive(Default)]
-pub struct Input { down: HashSet<KeyCode>, pressed: HashSet<KeyCode>, pub pressed_order: Vec<KeyCode>, pub mouse: [f32; 2], pub mouse_delta: [f32; 2], pub wheel: [f32; 2], pub mouse_down: bool, pub mouse_pressed: bool, pub touches: Vec<Touch>, primary_touch: Option<u64>, pub typed: String, pub pointer_scale: [f32; 2] }
+pub struct Input { down: HashSet<KeyCode>, pressed: HashSet<KeyCode>, pub pressed_order: Vec<KeyCode>, pub mouse: [f32; 2], pub mouse_delta: [f32; 2], pub wheel: [f32; 2], pub mouse_down: bool, pub mouse_pressed: bool, pub touches: Vec<Touch>, primary_touch: Option<u64>, pub typed: String, pub pointer_scale: [f32; 2], pub focus_lost: bool }
 
 impl Input {
     pub fn is_down(&self, k: KeyCode) -> bool { self.down.contains(&k) }
@@ -61,11 +61,17 @@ impl Input {
         self.primary_touch = None;
     }
 
+    pub fn lose_focus(&mut self) {
+        self.release_all();
+        self.focus_lost = true;
+    }
+
     fn end_frame(&mut self) {
         self.pressed.clear();
         self.pressed_order.clear();
         self.typed.clear();
         self.mouse_pressed = false;
+        self.focus_lost = false;
         self.mouse_delta = [0.0; 2];
         self.wheel = [0.0; 2];
         self.touches.retain(|t| !matches!(t.phase, Phase::Ended | Phase::Cancelled));
@@ -357,7 +363,7 @@ impl<G: Game> ApplicationHandler for Shell<G> {
         wasm_bindgen_futures::spawn_local(task);
     }
 
-    fn suspended(&mut self, _: &ActiveEventLoop) { self.input.release_all(); if cfg!(target_os = "android") { self.live = None; self.pending = None; } }
+    fn suspended(&mut self, _: &ActiveEventLoop) { self.input.lose_focus(); if cfg!(target_os = "android") { self.live = None; self.pending = None; } }
 
     fn window_event(&mut self, event_loop: &ActiveEventLoop, _: WindowId, event: WindowEvent) {
         #[cfg(feature = "egui")]
@@ -366,7 +372,7 @@ impl<G: Game> ApplicationHandler for Shell<G> {
             WindowEvent::CloseRequested => event_loop.exit(),
             // focus and visibility changes swallow the matching key-up: forget what was held so the fighter
             // never keeps walking (or holding an attack, which stops every command from firing) after alt-tab
-            WindowEvent::Focused(false) | WindowEvent::Occluded(true) => self.input.release_all(),
+            WindowEvent::Focused(false) | WindowEvent::Occluded(true) => self.input.lose_focus(),
             WindowEvent::Resized(s) => if let Some(live) = self.live.as_mut() {
                 let (w, h) = (s.width.max(1), s.height.max(1));
                 if (w, h) != (live.config.width, live.config.height) {

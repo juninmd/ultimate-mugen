@@ -14,7 +14,12 @@ pub fn zoom(m: &mut Match, i: usize, sc: &Controller) {
         time: m.num(i, sc, "time", 1.0, 0) as i32,
         bound: m.num(i, sc, "bound", 1.0, 0) != 0.0,
     };
-    if request.scale > 0.0 && !m.crowded() { m.request_zoom(request); }
+    if request.scale > 0.0 && (!m.crowded() || pilots(m, i)) { m.request_zoom(request); }
+}
+
+fn pilots(m: &Match, i: usize) -> bool {
+    let f = &m.fighters[i];
+    if f.is_helper { m.fighters.iter().any(|root| root.id == f.root && root.piloted) } else { f.piloted }
 }
 
 pub fn camera(m: &mut Match, i: usize, sc: &Controller) {

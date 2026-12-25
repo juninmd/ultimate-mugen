@@ -7,6 +7,7 @@ pub(crate) mod builders;
 pub(crate) mod catalog;
 mod combat;
 mod draw;
+mod own_lines;
 pub(crate) mod sprite;
 mod stages;
 mod stages_catalog;
@@ -30,6 +31,7 @@ pub fn tick(m: &Match, stage_name: &str, audio: &mut Audio) {
         combat::check(m, stage_name, &mut tracker, audio);
         stages::check(m, stage_name, &mut tracker, audio);
         toml_eval::check(m, stage_name, &mut tracker, audio);
+        own_lines::check(m, &mut tracker, audio);
         tracker.record_snapshot(m);
     });
 }

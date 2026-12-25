@@ -13,10 +13,10 @@ Look up a task in the context table, open only that path, and read the wiki page
 | Render | `crates/render` | Atlas, sprite batch, PalFx, post-processing (wgpu). No winit, no app state |
 | Shell | `crates/shell` | Window, surface, input, `quad` draw API, audio out, pacer. No game rules |
 | Netplay | `crates/netplay` | ggrs rollback, checksum, replay format |
-| Content pack | `crates/content` | Embeds built-in fighters and stage data (`BUILTIN`, `STAGE_DATA`, `STAGE_LOOP_*`); features `builtin-fighters` and `builtin-stages` (default on). Fighters are not versioned here: `node scripts/fetch-fighters.mjs` unpacks them from mugen-assets at the commit in `fighters.lock.json`; `UME_CONTENT_ROOT` relocates assets. See Content-Pack wiki page |
+| Content pack | `crates/content` | Embeds built-in fighters and stage data (`BUILTIN`, `STAGE_DATA`, `STAGE_LOOP_*`); features `builtin-fighters` and `builtin-stages` (default on). Fighters are not versioned here: `node scripts/fetch-fighters.mjs` unpacks them from a private repository at the commit in `fighters.lock.json` (needs `UME_FIGHTERS_REPO` and `UME_FIGHTERS_TOKEN`, or `--from <local checkout>`); `UME_CONTENT_ROOT` relocates assets. See Content-Pack wiki page |
 | Market | `crates/market` | GitHub marketplace listing, bundles, safety limits. No UI |
 | Tools | `crates/devtools`, `crates/charforge`, `crates/model3d` | `ume-tools` CLI, character forge, 3D fighters (feature `model3d`) |
-| 3D arena | `crates/engine/src/ring3d.rs` (rules inside `Match`), `src/render/ring.rs`, `src/ring3d/`, `crates/arena3d-view` (cameras, models), `crates/render/src/scene3d` (GPU pass), `assets/fighters3d` | Menu mode for the whole roster, feature `model3d`; see Arena-3D wiki page |
+| 3D arena | `crates/engine/src/ring3d.rs` (rules inside `Match`), `src/render/ring.rs`, `src/ring3d/`, `crates/arena3d-view` (cameras, models), `crates/render/src/scene3d` (GPU pass) | Menu mode for the whole roster, feature `model3d`; see Arena-3D wiki page |
 | Screens | `src/app.rs`, `src/app/` | `App` state, frame dispatcher, one file per screen |
 | Fight runtime | `src/session.rs`, `src/render.rs`, `src/fight/` (`hud`, `vfx`, `voice`, `postfx`, `photo`, `match_stats`, `passive_fx`, `fx_cache`) | 60 Hz session, `Gfx`, HUD, VFX; `crate::hud` etc. re-exported in `main.rs` |
 | Stages | `src/stage/` (`stages`, `stagefx`, `stage_data`, `stagelook`, `stageprops`, `texgen`, `power_arena*`, `boss_arena`) | Stage adapter, layers, props, Power Arena, Boss Mode map. Reachable as `crate::stages` etc. via re-export in `main.rs` |
@@ -47,7 +47,8 @@ Quick lookups (full table in Agent-Reference): trigger `crates/engine/src/trigge
 - Never write that the engine will "beat" or "surpass" Ikemen GO; only credit it (and Elecbyte) as inspiration. Never bypass logins or Cloudflare challenges.
 - Never run `cargo fmt --all` (master is not rustfmt-clean); format only new files with `rustfmt --edition 2021 <file>`.
 - Only run `cargo` or build commands (`cargo check`, `cargo test`, `cargo build`, `scripts/build-web.sh`) when preparing to open a PR, not during intermediate edits; iterate with fast JSON/schema/lint checks first and run compilation and tests once before opening the PR.
-- To change a fighter, change its zip in mugen-assets, then `node scripts/fetch-fighters.mjs --pin <commit>`; edits in `assets/chars` are local only.
+- Kung Fu Man is the only fighter versioned here. Every other one lives in a private repository: never name it, link to it or show it in code, docs, images, commits or pull requests. Say "the fighter repository".
+- To change a fighter, change its zip there, then `node scripts/fetch-fighters.mjs --pin <commit>`; edits in `assets/chars` are local only.
 - Cloud build deps: `libudev-dev libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev pkg-config`.
 
 ## CI and release

@@ -37,6 +37,6 @@ pub fn overlay_moves(nc: &NativeChar, anim_no: &HashMap<String, i32>, d: &mut Ch
     super::air_var::reset_on_ground(&mut d.states, air_var);
     d.ai_commands.extend(movelist.iter().map(|m| m.command.clone()));
     d.commands.extend(commands);
-    d.movelist.extend(movelist);
+    d.movelist.splice(0..0, movelist);
     move_states
 }

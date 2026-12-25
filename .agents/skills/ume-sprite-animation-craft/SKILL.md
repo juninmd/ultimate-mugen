@@ -2,7 +2,7 @@
 name: ume-sprite-animation-craft
 description: >-
   Upgrade and author fighting-game pixel-art sprites and multi-frame animations for Ultimate MUGEN
-  fighters using empirical principles dissected from BlackWidow_UMF (juninmd/mugen-assets): frame
+  fighters using empirical principles dissected from BlackWidow_UMF: frame
   budgets, startup/active/recovery curves, silhouette economy, axis/floor anchoring, VFX layer
   separation, and per-character PR verification. Use when adding new combat sprites or polishing
   animations on existing native umf/2 fighters.
@@ -10,7 +10,7 @@ description: >-
 
 # Sprite & Animation Craft (BlackWidow_UMF Standard)
 
-Turn existing `umf/2` fighters into responsive, readable 2D fighting-game characters with distinct move silhouettes and arcade-grade animation pacing. Derived directly from dissecting `juninmd/mugen-assets/umf/BlackWidow_UMF` (978 sprites, 256 animations, 221 states, 43/43 moves identical to M.U.G.E.N, plus native UMF extensions).
+Turn existing `umf/2` fighters into responsive, readable 2D fighting-game characters with distinct move silhouettes and arcade-grade animation pacing. Derived directly from dissecting `BlackWidow_UMF` (978 sprites, 256 animations, 221 states, 43/43 moves identical to M.U.G.E.N, plus native UMF extensions).
 
 | Need | Use instead |
 |---|---|

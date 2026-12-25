@@ -1,4 +1,5 @@
 use super::binding::{fresh_slot, held_slots, ok_slot, toggle, Bound};
+use super::confirm::{confirm_step, needs_confirm, ConfirmLayout, ConfirmStep};
 use super::layout::Layout;
 use super::state::{Action, Tab};
 use crate::app::*;
@@ -12,6 +13,9 @@ pub(super) enum Outcome {
 
 impl App {
     pub(super) fn pause_input(&mut self, lay: &Layout, name: &str, moves: &[MoveInfo], accept_nav: bool) -> Outcome {
+        if self.pause.confirm.is_some() {
+            return self.pause_confirm_input(accept_nav);
+        }
         let held = held_slots(self.c.pad_info.iter().map(|p| p.bits), is_key_down);
         let key_slot = fresh_slot(held, self.c.shortcuts.prev[0]);
         self.c.shortcuts.prev[0] = held;
@@ -59,8 +63,55 @@ impl App {
         self.pause.switch_tab(tab);
     }
 
+    fn pause_confirm_input(&mut self, accept_nav: bool) -> Outcome {
+        let Some(action) = self.pause.confirm else { return Outcome::None };
+        if !accept_nav {
+            return Outcome::None;
+        }
+        if is_mouse_button_pressed(MouseButton::Left) {
+            let p = self.ui.to_virtual(mouse_position().into());
+            if let Some(yes) = ConfirmLayout::new(&Layout::new(self.ui.s)).hit(p.x, p.y) {
+                return self.pause_confirm_finish(action, yes);
+            }
+        }
+        let left = self.c.pressed(nav::LEFT | nav::UP);
+        let right = self.c.pressed(nav::RIGHT | nav::DOWN);
+        let ok = self.c.pressed(nav::OK);
+        let back = self.c.pressed(nav::BACK);
+        match confirm_step(action, self.pause.confirm_yes, left, right, ok, back) {
+            ConfirmStep::Idle => Outcome::None,
+            ConfirmStep::Toggled(yes) => {
+                self.pause.confirm_yes = yes;
+                self.audio.sfx("select");
+                Outcome::None
+            }
+            ConfirmStep::Cancelled => {
+                self.pause.clear_confirm();
+                self.audio.sfx("back");
+                Outcome::None
+            }
+            ConfirmStep::Accepted(act) => {
+                self.pause.clear_confirm();
+                self.audio.sfx("confirm");
+                Outcome::Run(act)
+            }
+        }
+    }
+
+    fn pause_confirm_finish(&mut self, action: Action, yes: bool) -> Outcome {
+        self.pause.clear_confirm();
+        if yes {
+            self.audio.sfx("confirm");
+            Outcome::Run(action)
+        } else {
+            self.audio.sfx("back");
+            Outcome::None
+        }
+    }
+
     fn pause_actions_input(&mut self, lay: &Layout, accept_nav: bool) -> Option<Outcome> {
-        let actions = self.pause.tab.actions(self.mode == super::super::Mode::Training);
+        let training = self.mode == super::super::Mode::Training;
+        let actions = self.pause.tab.actions(training);
         let n = actions.len();
         if self.c.pressed(nav::DOWN) {
             self.pause.cur = (self.pause.cur + 1) % n;
@@ -78,10 +129,16 @@ impl App {
         }
         ok.then(|| {
             let act = actions[self.pause.cur.min(n - 1)];
-            self.audio.sfx("confirm");
             if act == Action::Continue {
-                Outcome::Resume
+                self.audio.sfx("confirm");
+                return Outcome::Resume;
+            }
+            if needs_confirm(act, training) {
+                self.pause.arm_confirm(act);
+                self.audio.sfx("select");
+                Outcome::None
             } else {
+                self.audio.sfx("confirm");
                 Outcome::Run(act)
             }
         })

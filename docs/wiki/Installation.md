@@ -16,7 +16,7 @@ sudo apt-get install -y pkg-config libudev-dev libasound2-dev libx11-dev libxi-d
 
 | Target | Command |
 |---|---|
-| Original fighters | `node scripts/fetch-fighters.mjs` (Node 20+; skip it for a M.U.G.E.N only build, see [Content Pack](Content-Pack.md)) |
+| Original fighters | `node scripts/fetch-fighters.mjs` (Node 20+; needs access to the private fighter repository, a build without them is M.U.G.E.N only, see [Content Pack](Content-Pack.md)) |
 | Desktop | `cargo run --release` |
 | Tests | `cargo test --workspace --release` |
 | Web (PWA) | `rustup target add wasm32-unknown-unknown`, then `./scripts/build-web.sh` and `python3 -m http.server -d web/dist 8080` |

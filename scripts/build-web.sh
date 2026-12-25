@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")/.."
 FIGHTERS="${UME_FIGHTERS:-on}"
-if [ "$FIGHTERS" = off ]; then UME_CARGO_FLAGS="--no-default-features --features builtin-stages ${UME_CARGO_FLAGS:-}"; else node scripts/fetch-fighters.mjs; fi
+if [ "$FIGHTERS" = off ]; then UME_CARGO_FLAGS="--no-default-features --features builtin-stages ${UME_CARGO_FLAGS:-}"; else node scripts/fetch-fighters.mjs --optional; fi
 cargo build --profile web --target wasm32-unknown-unknown ${UME_CARGO_FLAGS:-}
 mkdir -p web/dist
 wasm-bindgen --target web --no-typescript --remove-name-section --out-dir web/dist target/wasm32-unknown-unknown/web/ultimate-mugen.wasm
@@ -29,5 +29,5 @@ done
 mkdir -p web/dist/assets/arena3d
 cp assets/arena3d/*.glb web/dist/assets/arena3d/
 rm -rf web/dist/assets/chars
-if [ "$FIGHTERS" != off ]; then cargo run --release -p ume-devtools --bin ume-tools -- pack-sprites web/dist; fi
+if [ "$FIGHTERS" != off ] && [ -d assets/chars/sprites ]; then cargo run --release -p ume-devtools --bin ume-tools -- pack-sprites web/dist; fi
 echo "OK: web/dist  (ex.: python3 -m http.server -d web/dist 8080)"

@@ -139,9 +139,17 @@ In Training the pause menu (Game tab) has a **Dummy behaviour** row. Confirming 
 
 The plan lives in `Pilot::Dummy(DummyPlan)` (`src/session/dummy.rs`); the dummy presses real input bits, so guard rules, pushback and chip damage are the engine's own. The recording lives in `src/session/dummy_tape.rs`. The right-side panel (`src/fight/hud/training_panel.rs`) always shows the current dummy plan during Training, and adds the best combo and the tape length when present. Screenshots: `UME_SHOTS_ONLY=pause` writes `training-dummy-*.png` and `pause-training-dummy.png`; `UME_SHOTS_ONLY=training` writes `training-tape-playback.png`. Evidence: `training-dummy-badge-before.png`, `training-dummy-badge-after.png`, `training-dummy-badge-panel.png`.
 
+## Reset positions in Training
+
+Press **Backspace** during a training fight, or pick **Reset positions** in the pause menu (Game tab, also available to touch and gamepad players), to bring both fighters back to their start points in the center with full life, full meter and neutral idle state. Projectiles, explods, combat text, pauses and active transformations are cleared, combo counters restart and the camera returns to its start; the dummy plan and the best combo stay. The action lives in `Match::training_reset` (`crates/engine/src/matchs/round_reset.rs`) and is wired to the Backspace shortcut in `src/app/fight_screen.rs` and the pause action in `src/app/pause.rs`. It is a no-op outside Training. Evidence: `UME_SHOTS_ONLY=training` writes `training-reset-before.png`, `training-reset-after.png` and `pause-training-reset.png`; tests in `crates/engine/tests/training_mode.rs`.
+
 ## Move list frame data
 
 The pause menu's **Moves** tab shows each move's frame data in the preview card header: startup, active, recovery and total ticks (`S n · A n · R n · T n`), or only `T n` for animations without hitboxes. The count comes from the Clsn1 boxes of the move's preview animation, using the same convention as the Training frame data panel (`training_data::analyze`). It works for native and imported M.U.G.E.N fighters and updates as you move through the list. Evidence: `UME_SHOTS_ONLY=pause` writes `pause-moves-frame-data.png`.
+
+## Confirm before leaving a fight
+
+Leaving a fight from the pause menu asks for confirmation first, so a stray key or tap cannot end a match by accident. **Restart fight** (outside Training), **Change fighters** and **Main menu** open a modal that starts on **Cancel**; `Left`/`Right` or `Up`/`Down` switch between Cancel and the action, `Enter` confirms, `Esc` cancels, and touch or mouse can tap either button. In Training, **Restart fight** still restarts at once because it only resets the drill. The dialog lives in `src/app/pause/confirm.rs` and its pure transition rules are covered by unit tests. Evidence: `UME_SHOTS_ONLY=pause` writes `pause-confirm-leave.png` and `pause-confirm-leave-selected.png`.
 
 ## Power Arena
 

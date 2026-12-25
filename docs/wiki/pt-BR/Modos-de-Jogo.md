@@ -124,9 +124,17 @@ No Treino, o menu de pausa (aba Jogo) tem a linha **Comportamento do boneco**. C
 
 O plano fica em `Pilot::Dummy(DummyPlan)` (`src/session/dummy.rs`); o boneco aperta bits reais de entrada, então regras de defesa, empurrão e dano de chip são os da própria engine. A gravação fica em `src/session/dummy_tape.rs`. O painel à direita (`src/fight/hud/training_panel.rs`) mostra sempre o plano atual do boneco no Treino e acrescenta o melhor combo e o tamanho da fita quando existem. Capturas: `UME_SHOTS_ONLY=pause` grava `training-dummy-*.png` e `pause-training-dummy.png`; `UME_SHOTS_ONLY=training` grava `training-tape-playback.png`. Evidência: `training-dummy-badge-before.png`, `training-dummy-badge-after.png`, `training-dummy-badge-panel.png`.
 
+## Reiniciar posições no Treino
+
+Aperte **Backspace** durante uma luta no Treino, ou escolha **Reiniciar posições** no menu de pausa (aba Jogo, também disponível para toque e controle), para trazer os dois lutadores de volta aos pontos iniciais no centro com vida e barra de poder cheias e estado neutro. Projéteis, explods, textos de combate, pausas e transformações ativas são limpos, contadores de combo zeram e a câmera volta ao início; o plano do boneco e o melhor combo permanecem. A ação fica em `Match::training_reset` (`crates/engine/src/matchs/round_reset.rs`) e é ligada ao atalho Backspace em `src/app/fight_screen.rs` e à ação de pausa em `src/app/pause.rs`. Fora do Treino não faz nada. Evidência: `UME_SHOTS_ONLY=training` grava `training-reset-before.png`, `training-reset-after.png` e `pause-training-reset.png`; testes em `crates/engine/tests/training_mode.rs`.
+
 ## Dados de quadro na lista de golpes
 
 A aba **GOLPES** do menu de pausa mostra os dados de quadro de cada golpe no cabeçalho do cartão de prévia: startup, ativo, recuperação e total em ticks (`S n · A n · R n · T n`), ou só `T n` em animações sem hitbox. A contagem vem das caixas Clsn1 da animação de prévia do golpe, com a mesma convenção do painel de dados de quadro do Treino (`training_data::analyze`). Vale para lutadores nativos e M.U.G.E.N importados e atualiza ao percorrer a lista. Evidência: `UME_SHOTS_ONLY=pause` grava `pause-moves-frame-data.png`.
+
+## Confirmar antes de sair da luta
+
+Sair da luta pelo menu de pausa pede confirmação antes, para que uma tecla ou toque sem querer não encerre a partida. **Reiniciar luta** (fora do Treino), **Trocar personagens** e **Menu principal** abrem um diálogo que começa em **Cancelar**; `Esq`/`Dir` ou `Cima`/`Baixo` alternam entre Cancelar e a ação, `Enter` confirma, `Esc` cancela, e toque ou mouse podem clicar em qualquer botão. No Treino, **Reiniciar luta** continua reiniciando na hora porque só reinicia o treino. O diálogo fica em `src/app/pause/confirm.rs` e as regras puras de transição têm testes unitários. Evidência: `UME_SHOTS_ONLY=pause` grava `pause-confirm-leave.png` e `pause-confirm-leave-selected.png`.
 
 ## Arena do Poder
 

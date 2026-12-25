@@ -17,4 +17,19 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     screen(app, dir, "stage-link-before", 6).await;
     app.open_stages(app.sel.2 + 1);
     screen(app, dir, "stage-link-after", 6).await;
+    for id in ["dojo", "neon", "bamboo"] {
+        let i = stage(app, id);
+        if !app.is_stage_favorite(i) {
+            app.toggle_stage_favorite(i);
+        }
+    }
+    app.note_recent_stage(stage(app, "bamboo"));
+    app.note_recent_stage(stage(app, "neon"));
+    app.set_stage_filter(3, "");
+    app.screen = Screen::Stages { cur: stage(app, "dojo") + 1 };
+    screen(app, dir, "stage-favorites", 8).await;
+    app.set_stage_filter(4, "");
+    app.screen = Screen::Stages { cur: stage(app, "neon") + 1 };
+    screen(app, dir, "stage-recent", 8).await;
+    app.set_stage_filter(0, "");
 }

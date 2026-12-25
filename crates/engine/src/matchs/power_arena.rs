@@ -112,7 +112,7 @@ impl Match {
             });
         let vertical_zoom = (lowest - highest + CAMERA_HEADROOM + CAMERA_FLOOR_MARGIN) / super::BASE_H;
         let needed = vertical_zoom.max((span + 112.0) / super::BASE_W).min(self.zoom_max * ARENA_ZOOM_SLACK);
-        let target = target.max(needed);
+        let target = target.max(needed).max(self.requested_width().unwrap_or(1.0)).min(self.zoom_max * ARENA_ZOOM_SLACK);
         self.zoom = (self.zoom + (target - self.zoom) * 0.15).max(needed);
         self.apply_zoom();
         let extent = (self.arena_half + 24.0).max(left.abs().max(right.abs()) + 74.0);

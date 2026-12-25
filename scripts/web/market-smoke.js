@@ -45,7 +45,7 @@ const server = staticServer(dir, types);
   const problems = [], previews = new Set();
   p.on('pageerror', e => { if (!/register_plugin/.test(e.message)) problems.push(`pageerror: ${e.message}`); });
   p.on('console', m => { if (/panicked|PanicHookInfo/.test(m.text())) problems.push(`console: ${m.text().slice(0, 200)}`); });
-  p.on('dialog', d => d.accept('juninmd/mugen-assets'));
+  p.on('dialog', d => d.accept('example/fighters'));
   await p.route('https://api.github.com/**', r => r.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json', etag: '"stub"' }, body: JSON.stringify({ sha: 'x', truncated: false, tree: entries }) }));
   await p.route('https://raw.githubusercontent.com/**', r => {
     const url = new URL(r.request().url());

@@ -187,6 +187,10 @@ impl Session {
     pub fn speed(&self) -> f32 {
         self.speed
     }
+    pub fn training_reset(&mut self) {
+        self.m.training_reset();
+        self.inputs.clear();
+    }
     pub fn step_frame(&mut self, c: &mut Controls, audio: &mut Audio) {
         self.step_visual(c, audio);
     }

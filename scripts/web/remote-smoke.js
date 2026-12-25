@@ -1,12 +1,11 @@
 // Remote-pack homologation: loads a fighter straight from a GitHub repository the way the marketplace does, and
-// reports the network and frame costs.  Usage: node scripts/web/remote-smoke.js [web/dist] [owner/repo] [zip path]
-// Defaults to juninmd/mugen-assets and chars/Aquaman.zip.  Needs network; not part of CI.
+// reports the network and frame costs.  Usage: node scripts/web/remote-smoke.js <web/dist> <owner/repo> <zip path>
+// Needs network and a public repository; not part of CI.
 const fs = require('fs'), path = require('path');
 const { openMatch, wait } = require('./match-driver');
 
-const dir = process.argv[2] || 'web/dist';
-const repo = process.argv[3] || 'juninmd/mugen-assets';
-const zipPath = process.argv[4] || 'chars/Aquaman.zip';
+const [dir, repo, zipPath] = process.argv.slice(2);
+if (!zipPath) { console.error('usage: node scripts/web/remote-smoke.js <web/dist> <owner/repo> <zip path>'); process.exit(2); }
 const api = `https://api.github.com/repos/${repo}/git/trees/main?recursive=1`;
 const raw = `https://raw.githubusercontent.com/${repo}/main/${zipPath}`;
 const shotDir = process.env.WEB_SMOKE_SHOTS;

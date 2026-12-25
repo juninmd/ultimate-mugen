@@ -46,6 +46,7 @@ pub mod passive_time;
 pub mod passives;
 pub mod ring3d;
 pub mod rivals;
+pub mod speech;
 pub mod rush;
 pub mod signature;
 pub mod potential;

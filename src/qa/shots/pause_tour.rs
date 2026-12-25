@@ -19,6 +19,10 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     screen(app, dir, "pause-moves-scrolled", 45).await;
     app.pause_preview(2, 0, &[]);
     screen(app, dir, "pause-system", 30).await;
+    app.pause_preview_confirm(2, 2, false);
+    screen(app, dir, "pause-confirm-leave", 30).await;
+    app.pause_preview_confirm(2, 2, true);
+    screen(app, dir, "pause-confirm-leave-selected", 30).await;
     training_dummy(app, dir).await;
 }
 

@@ -6,7 +6,7 @@
 
 ```bash
 node scripts/umf-schema.mjs                       # todos os lutadores, kits e exemplos do repositório
-node scripts/umf-schema.mjs caminho/lutador.json  # um arquivo, por exemplo um pacote do mugen-assets
+node scripts/umf-schema.mjs caminho/lutador.json  # um arquivo, por exemplo o de dentro de um pacote
 ```
 
 O validador fica no repositório (`scripts/umf-schema.mjs`, sem dependência). O CI roda por `scripts/umf-schema.test.mjs` no job `release-scripts`, então um lutador do jogo que quebre o esquema reprova o pull request. Os erros mostram o ponteiro JSON: `assets/chars/kaito.json: /moves/3/hits/0/level: "mid" is not one of ["light","medium","heavy"]`.

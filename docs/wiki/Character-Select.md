@@ -59,7 +59,8 @@ Limitation: sorting by a stat loads the preview of every character in the view t
 
 ## Stage select
 
-- Filter chips (All, Originals, M.U.G.E.N), cycled with `Tab`, and a search box opened with `/` or a click; `Esc` clears the search.
+- Filter chips (All, Originals, M.U.G.E.N, Favorites, Recent), cycled with `Tab`, and a search box opened with `/` or a click; `Esc` clears the search.
+- `F` or the favorite button marks the selected stage as a favorite; favorites show a gold star on their tile and are saved in `stage_favorites.txt`. Confirming a fight records the chosen stage in the 16 most recent (`stage_recent.txt`); the FAVORITES and RECENT chips show only those stages, recent ones newest first (`src/app/stage_select/marks.rs`).
 - Names are cut to the tile width with an ellipsis; `Home`/`End` jump to the ends; the footer shows position and page.
 - `Random` picks among the stages that match the current filter and search.
 - M.U.G.E.N stage previews start only after the cursor rests for 0.12 s, one per frame, and previews more than six rows away are released, so scrolling through hundreds of M.U.G.E.N stages does not keep every decoded stage in memory.

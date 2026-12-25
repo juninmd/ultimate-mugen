@@ -62,7 +62,7 @@ if (-not $NoBuild) {
     Push-Location $root
     try {
         if (Get-Command node -ErrorAction SilentlyContinue) {
-            & node scripts/fetch-fighters.mjs
+            & node scripts/fetch-fighters.mjs --optional
             if ($LASTEXITCODE -ne 0) { throw "download dos lutadores falhou (exit $LASTEXITCODE)" }
         } else {
             Write-Warning "Node.js nao encontrado: compilando sem os lutadores do UME, so com personagens M.U.G.E.N"

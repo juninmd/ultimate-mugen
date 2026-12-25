@@ -24,11 +24,8 @@ fn run(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
         Some("pack-sprites") => {
             let out = PathBuf::from(positional.first().map(|s| s.as_str()).unwrap_or("web/dist"));
-            let roots = flag("--sprites").map_or_else(|| ["assets/chars/sprites", "assets/fighters3d/sprites"].map(String::from).to_vec(), |root| vec![root]);
-            let mut packed = Vec::new();
-            for root in &roots {
-                packed.extend(pack::pack_all(Path::new(root), &out)?);
-            }
+            let root = flag("--sprites").unwrap_or_else(|| "assets/chars/sprites".into());
+            let packed = pack::pack_all(Path::new(&root), &out)?;
             let total: usize = packed.iter().map(|(_, size)| size).sum();
             for (id, size) in &packed {
                 println!("  {id}.pack {:.2} MB", *size as f64 / 1048576.0);

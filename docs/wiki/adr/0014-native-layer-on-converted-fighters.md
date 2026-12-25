@@ -5,7 +5,7 @@
 
 ## Context
 
-[ADR 0010](0010-exact-mugen-migration.md) made a converted fighter behave exactly like the original, but it stayed a guest: no element, no passive, no new move of its own, and a size set by whoever drew it. The 96 M.U.G.E.N. characters of `mugen-assets` had to become native fighters without losing the original moves or the credit of their authors.
+[ADR 0010](0010-exact-mugen-migration.md) made a converted fighter behave exactly like the original, but it stayed a guest: no element, no passive, no new move of its own, and a size set by whoever drew it. The 96 converted M.U.G.E.N. characters had to become native fighters without losing the original moves or the credit of their authors.
 
 ## Decision
 
@@ -14,7 +14,7 @@
 - Each fighter uses free variables of its own for the native layer, chosen by reading the original code.
 - `Name`, `P2Name` and `AuthorName` answer with the original `[Info]`; the new name is only the one on screen.
 - Sounds may be `.ogg`; the `.wav` still wins when both exist.
-- The roster is built by `tools/native/` in `mugen-assets` from one short spec per fighter.
+- The roster is built in the fighter repository from one short spec per fighter.
 
 Rejected: rewriting the original moves as native UMF moves (ADR 0010 already measured what is lost) and editing scale controller by controller (thousands of hard-coded offsets).
 

@@ -13,6 +13,7 @@ pub enum Action {
     Restart,
     Change,
     Dummy,
+    ResetPositions,
     Tutorial,
     Hitboxes,
     Settings,
@@ -33,7 +34,7 @@ impl Tab {
 
     pub fn actions(self, training: bool) -> &'static [Action] {
         match self {
-            Tab::Game if training => &[Action::Continue, Action::Restart, Action::Change, Action::Dummy, Action::Tutorial],
+            Tab::Game if training => &[Action::Continue, Action::Restart, Action::Change, Action::Dummy, Action::ResetPositions, Action::Tutorial],
             Tab::Game => &[Action::Continue, Action::Restart, Action::Change],
             Tab::Moves => &[],
             Tab::System => &[Action::Hitboxes, Action::Settings, Action::MainMenu],
@@ -52,6 +53,8 @@ pub struct PauseState {
     pub drag: Option<f32>,
     pub follow: bool,
     pub preview: (usize, f32),
+    pub confirm: Option<Action>,
+    pub confirm_yes: bool,
 }
 
 pub fn follow_target(scroll: f32, cur: usize, lay: &Layout) -> f32 {
@@ -79,7 +82,19 @@ impl PauseState {
             drag: None,
             follow: true,
             preview: (usize::MAX, 0.0),
+            confirm: None,
+            confirm_yes: false,
         }
+    }
+
+    pub fn arm_confirm(&mut self, action: Action) {
+        self.confirm = Some(action);
+        self.confirm_yes = false;
+    }
+
+    pub fn clear_confirm(&mut self) {
+        self.confirm = None;
+        self.confirm_yes = false;
     }
 
     pub fn reset(&mut self) {
@@ -131,8 +146,10 @@ mod tests {
     #[test]
     fn every_action_is_reachable_once() {
         let all: Vec<Action> = Tab::ALL.iter().flat_map(|t| t.actions(true).iter().copied()).collect();
-        assert_eq!(all.len(), 8);
-        assert!(!Tab::Game.actions(false).contains(&Action::Dummy)); assert!(!Tab::Game.actions(false).contains(&Action::Tutorial));
+        assert_eq!(all.len(), 9);
+        assert!(!Tab::Game.actions(false).contains(&Action::Dummy));
+        assert!(!Tab::Game.actions(false).contains(&Action::ResetPositions));
+        assert!(!Tab::Game.actions(false).contains(&Action::Tutorial));
         for a in &all {
             assert_eq!(all.iter().filter(|b| *b == a).count(), 1);
         }

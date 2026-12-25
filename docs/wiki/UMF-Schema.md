@@ -6,7 +6,7 @@
 
 ```bash
 node scripts/umf-schema.mjs                       # every fighter, kit and example in the repository
-node scripts/umf-schema.mjs path/to/fighter.json  # one file, e.g. a pack from mugen-assets
+node scripts/umf-schema.mjs path/to/fighter.json  # one file, e.g. the one inside a pack
 ```
 
 The validator is in-repo (`scripts/umf-schema.mjs`, no dependency). CI runs it through `scripts/umf-schema.test.mjs` in the `release-scripts` job, so a shipped fighter that breaks the schema fails the pull request. Errors name the JSON pointer: `assets/chars/kaito.json: /moves/3/hits/0/level: "mid" is not one of ["light","medium","heavy"]`.

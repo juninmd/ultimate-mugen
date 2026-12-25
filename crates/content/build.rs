@@ -72,8 +72,6 @@ fn no_fighters() -> String {
     String::from("pub const BUILTIN: &[(&str, &str)] = &[];\npub const MODELS: &[(&str, &[(&str, &[u8])])] = &[];\n")
 }
 
-const HOUSE_FIGHTERS: &str = "assets/fighters3d";
-
 fn ids_in(dir: &Path) -> Vec<String> {
     println!("cargo:rerun-if-changed={}", dir.display());
     let listed = fs::read_to_string(dir.join("index.json")).unwrap_or_default();
@@ -95,8 +93,6 @@ fn fighters() -> String {
         println!("cargo:warning=no UME fighters in assets/chars: building a M.U.G.E.N only engine (run node scripts/fetch-fighters.mjs to add them)");
         return no_fighters();
     }
-    let house = root().join(HOUSE_FIGHTERS);
-    roster.extend(ids_in(&house).into_iter().map(|id| (id, house.clone())));
     if env::var_os("CARGO_FEATURE_MODEL3D").is_none() {
         roster.retain(|(id, dir)| !is_model(dir, id));
     }

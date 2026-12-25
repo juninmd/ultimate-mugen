@@ -27,7 +27,7 @@ impl App {
             is_key_pressed(KeyCode::Space) || self.c.pressed(nav::START)
         } else {
             (self.c.pressed(nav::START) && !is_key_down(self.c.keys.slots[0][15]) && !is_key_pressed(KeyCode::Enter) && !is_key_pressed(KeyCode::KpEnter))
-                || is_key_pressed(KeyCode::Escape)
+                || (is_key_pressed(KeyCode::Escape) && focus_pause::escape_toggles_pause(s.paused, self.pause.confirm.is_some()))
                 || is_key_pressed(KeyCode::P)
                 || (!s.paused && is_key_pressed(KeyCode::Enter))
         };
@@ -60,6 +60,10 @@ impl App {
             if s.paused && (is_key_pressed(KeyCode::Period) || is_key_pressed(KeyCode::Right)) {
                 s.step_frame(&mut self.c, &mut self.audio);
             }
+        }
+        if s.m.training && !s.paused && !replaying && is_key_pressed(KeyCode::Backspace) {
+            s.training_reset();
+            self.audio.sfx("select");
         }
         #[cfg(not(any(target_os = "android", target_os = "ios")))]
         if s.net.is_some() {

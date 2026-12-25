@@ -121,6 +121,7 @@ pub fn compile_original(nc: &NativeChar, spec: &MugenSpec, read: Reader, pal_no:
     let cv = u32::from_str_radix(nc.color.trim_start_matches('#'), 16).unwrap_or(0x5a648c);
     d.color = [(cv >> 16) as u8, (cv >> 8) as u8, cv as u8];
     d.rivals = ume_engine::rivals::Rivals::new(&nc.id, &nc.rivals);
+    d.speech = nc.speech.clone();
     if let Some(p) = &nc.profile {
         d.element = d.element.or_else(|| p.element.as_deref().and_then(ume_engine::element::Element::parse));
         d.weakness = p.weakness.as_deref().and_then(ume_engine::element::Element::parse);

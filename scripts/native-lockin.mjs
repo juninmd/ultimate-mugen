@@ -8,6 +8,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 export const CAMPAIGN = [
   'src/app/arcade.rs',
+  'src/app/arena3d.rs',
   'src/app/cutscene.rs',
   'src/app/cutscene/',
   'src/app/menu_brawl.rs',
@@ -41,7 +42,7 @@ export function fighterAsset(path, ids) {
 
 export function lockins(files, ids, read) {
   const code = files.filter(path => path.endsWith('.rs') && !isExempt(path)).flatMap(path => namedFighters(read(path), ids).map(id => `${path} names the fighter "${id}"`));
-  const assets = files.filter(path => fighterAsset(path, ids)).map(path => `${path} belongs in mugen-assets`);
+  const assets = files.filter(path => fighterAsset(path, ids)).map(path => `${path} belongs in the fighter repository`);
   return [...code, ...assets];
 }
 

@@ -1,4 +1,5 @@
 use super::*;
+use crate::data::search_text;
 use crate::i18n::tr3;
 use std::cell::{Cell, RefCell};
 
@@ -42,10 +43,12 @@ impl App {
             return true;
         }
         let e = &self.reg.chars[i];
-        [&e.name, &e.id, &e.author, &e.series]
-            .iter()
-            .any(|field| field.to_lowercase().contains(&q))
-            || crate::profile::of(e).is_some_and(|p| crate::profile::matches_query(p, &q))
+        let profile = crate::profile::of(e);
+        search_text::matches(
+            &[&e.name, search_text::own_id(&e.id), &e.author, &e.series],
+            &q,
+            |word| profile.is_some_and(|p| crate::profile::matches_query(p, word)),
+        )
     }
 
     pub(crate) fn search_label(&self) -> String {
@@ -58,10 +61,16 @@ impl App {
     }
 
     fn search_hits(&self) -> Vec<usize> {
-        self.playable()
+        let mut hits: Vec<usize> = self
+            .playable()
             .into_iter()
             .filter(|&i| self.category_matches(i))
-            .collect()
+            .collect();
+        let q = query();
+        if !q.is_empty() {
+            hits.sort_by_cached_key(|&i| search_text::rank(&self.reg.chars[i].name, &q));
+        }
+        hits
     }
 
     fn open_search(&mut self) {

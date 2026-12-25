@@ -76,8 +76,7 @@ impl App {
         }
         let e = &self.reg.chars[i];
         if e.mugen {
-            e.stream_preview(1);
-            e.peek(1)
+            e.stream_full(1)
         } else {
             e.load(1).ok()
         }

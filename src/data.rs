@@ -5,6 +5,7 @@ pub mod profile_tags;
 pub mod registry;
 pub mod replay_link;
 pub mod replays;
+pub mod search_text;
 pub mod settings;
 pub mod settings_labels;
 pub mod storage;

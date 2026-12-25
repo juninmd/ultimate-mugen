@@ -2,7 +2,7 @@ use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, MutexGuard, Weak};
 
 const BUDGET: usize = if cfg!(target_arch = "wasm32") { 64 << 20 } else { 256 << 20 };
-const MAX_FILE: usize = 4 << 20;
+pub(super) const MAX_FILE: usize = 4 << 20;
 
 pub(super) type Slot = Arc<Mutex<Option<Arc<Vec<u8>>>>>;
 
@@ -26,6 +26,10 @@ pub(super) fn keep(slot: &Slot, data: &Arc<Vec<u8>>) {
         return;
     }
     lock(&LEDGER).admit(slot, data.len(), BUDGET);
+}
+
+pub(super) fn hold(slot: &Slot, data: Option<Arc<Vec<u8>>>) {
+    *lock(slot) = data;
 }
 
 impl Ledger {

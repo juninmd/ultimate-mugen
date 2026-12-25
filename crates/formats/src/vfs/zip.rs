@@ -7,7 +7,7 @@ const EOCD_SIG: u32 = 0x0605_4b50;
 const EOCD64_LOC_SIG: u32 = 0x0706_4b50;
 const EOCD64_SIG: u32 = 0x0606_4b50;
 const CDIR_SIG: u32 = 0x0201_4b50;
-const LOCAL_SIG: u32 = 0x0403_4b50;
+pub(super) const LOCAL_SIG: u32 = 0x0403_4b50;
 const MAX_ENTRY_BYTES: usize = 256 << 20;
 
 pub(super) struct ZipEntry {

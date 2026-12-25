@@ -14,6 +14,12 @@ impl IndexPixels {
         }
     }
 
+    pub fn held_bytes(&self) -> usize {
+        match self {
+            IndexPixels::Raw(bytes) | IndexPixels::Packed(bytes) => bytes.len(),
+        }
+    }
+
     pub fn id(&self) -> usize {
         match self {
             IndexPixels::Raw(bytes) | IndexPixels::Packed(bytes) => Arc::as_ptr(bytes) as usize,

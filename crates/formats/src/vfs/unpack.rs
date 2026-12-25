@@ -1,6 +1,7 @@
 use super::archive::{Blob, ByteStore, File, Source, ZipArchive};
-use super::zip::member_bytes;
+use super::zip::LOCAL_SIG;
 use super::{cache, Vfs};
+use crate::Reader;
 use miniz_oxide::inflate::core::{decompress, inflate_flags, DecompressorOxide};
 use miniz_oxide::inflate::TINFLStatus;
 use std::sync::Arc;
@@ -17,6 +18,13 @@ pub struct Unpacking {
     written: usize,
     done: bool,
     held: bool,
+}
+
+fn member_bytes(pack: &Blob, local: u64, csize: u64) -> Option<Blob> {
+    let header = pack.read(local, 30)?;
+    let r = Reader(&header);
+    let start = local + 30 + r.u16(26) as u64 + r.u16(28) as u64;
+    (r.u32(0) == LOCAL_SIG).then(|| pack.slice(start, csize))?
 }
 
 impl Vfs {

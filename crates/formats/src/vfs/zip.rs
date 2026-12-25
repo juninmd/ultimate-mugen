@@ -1,4 +1,4 @@
-use super::archive::{Blob, ByteStore, ZipArchive};
+use super::archive::{ByteStore, ZipArchive};
 use super::{join, text, File, Source, Vfs};
 use crate::Reader;
 use std::sync::Arc;
@@ -7,7 +7,7 @@ const EOCD_SIG: u32 = 0x0605_4b50;
 const EOCD64_LOC_SIG: u32 = 0x0706_4b50;
 const EOCD64_SIG: u32 = 0x0606_4b50;
 const CDIR_SIG: u32 = 0x0201_4b50;
-const LOCAL_SIG: u32 = 0x0403_4b50;
+pub(super) const LOCAL_SIG: u32 = 0x0403_4b50;
 const MAX_ENTRY_BYTES: usize = 256 << 20;
 
 pub(super) struct ZipEntry {
@@ -174,13 +174,6 @@ pub(super) fn zip_entries_with_max_entries(read: impl FnMut(u64, usize) -> Optio
         out.push(ZipEntry { name, method, csize, usize: usize_, local });
     }
     Ok(out)
-}
-
-pub(super) fn member_bytes(pack: &Blob, local: u64, csize: u64) -> Option<Blob> {
-    let header = pack.read(local, 30)?;
-    let r = Reader(&header);
-    let start = local + 30 + r.u16(26) as u64 + r.u16(28) as u64;
-    (r.u32(0) == LOCAL_SIG).then(|| pack.slice(start, csize))?
 }
 
 fn read_packed(archive: &ZipArchive, local: u64, len: u64) -> Option<Vec<u8>> {

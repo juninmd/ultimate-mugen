@@ -38,7 +38,7 @@ mod tower_screen;
 mod survival;
 mod update_banner;
 mod results_stats;
-mod attract; mod select_backdrop; mod select_category; mod select_hero; mod select_hero_card;
+mod attract; mod select_backdrop; mod select_category; mod select_hero; mod select_hero_art; mod select_hero_card;
 mod select_grid;
 mod portrait_bust; mod portrait_shrink; mod select_grid_fx;
 mod select_panel_fx;

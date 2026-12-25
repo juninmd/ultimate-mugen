@@ -28,7 +28,7 @@ mod register;
 mod stage_job;
 
 pub use import::{read_zip, read_zip_with_progress};
-pub use names::pretty_name;
+pub use names::{pretty_name, short_name};
 pub use progress::{rss_mb, ScanProgress};
 pub use stage_job::{StageBuild, StageJob};
 

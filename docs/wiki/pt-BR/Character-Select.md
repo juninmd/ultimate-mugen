@@ -7,6 +7,7 @@ Resumo em português de [Character-Select](../Character-Select.md).
 - Paletas: linha de 12 amostras numeradas sob cada painel; `,` / `.` trocam, `P` sorteia e o clique escolhe direto. Cada lado e cada membro de equipe guardam a própria paleta; a última paleta de cada jogador fica salva em `ultimate-mugen.cfg` (`pal1`, `pal2`) e nos replays.
 - Navegação pela grade por coluna: `Cima` e `Baixo` mantêm a coluna e caem no quadro mais próximo da linha de destino, então uma última linha mais curta nunca trava nem pula o cursor. `PgUp`/`PgDn` andam uma página, `Home`/`End` vão aos extremos, a roda rola por linha e `R` sorteia um quadro.
 - Tamanho uniforme: `draw_char_fit` encaixa a caixa envolvente da animação parada num quadro fixo, calculada uma vez por lutador. Sprites e cenários nunca são alterados.
+- O nome embaixo da imagem é o nome inteiro, até 20% menor para caber e cortado com reticências quando ainda não cabe. Lutadores com a mesma primeira palavra no nome deixam de parecer iguais.
 
 ## Força, vida e ordenação
 

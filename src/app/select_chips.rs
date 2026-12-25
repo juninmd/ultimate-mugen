@@ -15,7 +15,7 @@ impl App {
         self.select_chip_w(x, y, W, label, on)
     }
 
-    fn select_chip_w(&self, x: f32, y: f32, w: f32, label: &str, on: bool) -> bool {
+    pub(crate) fn select_chip_w(&self, x: f32, y: f32, w: f32, label: &str, on: bool) -> bool {
         let hover = self.hover_rect(x, y, w, H);
         let fill = if on {
             Color::new(1.0, 0.8, 0.2, 0.9)

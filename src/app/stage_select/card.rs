@@ -73,5 +73,8 @@ impl App {
         } else {
             self.ui.rect_lines(x, y, w, h, 1.0, alpha(WHITE, 0.22));
         }
+        if i > 0 && self.is_stage_favorite(i - 1) {
+            self.draw_favorite_mark(x + w - 22.0, y + 6.0);
+        }
     }
 }

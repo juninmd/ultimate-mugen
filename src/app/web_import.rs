@@ -1,11 +1,11 @@
 use super::*;
 use crate::i18n::tr;
-use ume_formats::vfs::{content_hash, ZipJob};
+use ume_formats::vfs::ZipJob;
 
 const SLICE_BYTES: u64 = 6 << 20;
 const STALL_SECS: f32 = 25.0;
 
-/// Web-only incremental import. Each frame inflates a bounded slice of one pack (real progress,
+/// Web-only incremental import. Each frame checks a bounded slice of one pack (real progress,
 /// never a frozen frame), registers it in a frame of its own, and a stalled loader or a bad pack
 /// ends in a message instead of an endless overlay.
 pub(crate) struct WasmImport {
@@ -66,7 +66,7 @@ impl App {
         if let Some((zip, id)) = crate::webimport::take_import() {
             state.stalled = 0.0;
             state.pack_id = id;
-            state.pack = content_hash(&zip);
+            state.pack = zip.content_hash().unwrap_or_default();
             match ZipJob::new(zip) {
                 Ok(job) => state.job = Some(job),
                 Err(e) => {

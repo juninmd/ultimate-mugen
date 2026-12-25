@@ -58,12 +58,12 @@ The bonus adds to what each form already gives, only lasts while transformed, an
 | Lian Feng | Wind | dragon coiling around the fighter | Jade Dragon, Phoenix Lantern |
 | Mikazuki Oboro | Shadow | black sun with a corona | Awakened Veil, Absolute Eclipse, Primordial Eclipse |
 | Shion Kurogane | Shadow | full moon | Full Moon, Black Moon |
-| Suzume Kagerou | Shadow | opening lotus | Night Lotus (Partial), Crimson Shadow (Full Body), Metamorphosis: Oboro |
+| Suzume Kagerou | Shadow | opening lotus | Night Lotus (Partial), Crimson Shadow (Full Body), Spectral Lotus |
 | Sylene Vashti | Ice | giant snowflake and ice tiara | Winter Queen, Frozen Queen |
 | VX-9 Volta | Lightning | reactor rings | Overload, Overclocked Core |
 | Valdric Morn | Light | floating crown and sun rays | Scarlet Dominance, Imperial Ascension |
 
-Suzume's last form becomes Oboro, so it borrows the eclipse. Imported M.U.G.E.N characters without this data keep [Unleashed Potential](Unleashed-Potential.md).
+Imported M.U.G.E.N characters without this data keep [Unleashed Potential](Unleashed-Potential.md).
 
 ![Every first form](https://raw.githubusercontent.com/juninmd/ultimate-mugen/master/docs/evidence/awakenings/all-fighters.jpg)
 

@@ -10,7 +10,7 @@ The simulation stays 2D. Hitboxes, physics, state machine and rollback never rea
 
 1. `Model::from_glb` parses a `.glb` (own parser over `serde_json`, PNG textures through `png`): nodes, skins, meshes, materials, animations.
 2. `StateMap` (JSON) maps native anim names (`anims`) or MUGEN state ranges (`states`) to a clip, loop flag, speed and `start` (seconds into the clip where the move begins, default 0). A looping clip with a negative speed plays backwards.
-3. The pose is a pure function of `anim_no`/`anim_elapsed` (or `stateno`/`statetime`), skinned on the CPU, so it is rollback safe.
+3. The pose is a pure function of `anim_no`/`anim_elapsed` (or `stateno`/`statetime`), skinned on the CPU, so it is rollback safe. The fight draws the pose of the end of the tick (`end_of_tick` in `src/model3d/pose_pick.rs`), so the hit stop freezes on the strike: time a clip so the weapon is in front `n + 1` ticks after the start when the hit frame opens at tick `n`.
    - In the fight, `src/model3d/fade.rs` blends the last pose of the previous clip into the new one over 4 ticks (`Model::pose_blend`), so an interrupted move, a chained hit or a hit reaction no longer snaps in one frame. It only remembers the previous clip per fighter slot to draw; the simulation never reads it, so rollback stays safe.
 4. `Model::project` uses an orthographic camera on the fight plane, flat Lambert shading and back-to-front triangles, drawn through `ume_shell::quad::draw_mesh` batched by texture. No GPU pipeline change.
 

@@ -8,6 +8,7 @@ pub(super) enum AccessAct {
     ReduceMotion,
     HudScale,
     HudOpacity,
+    MoveCallouts,
 }
 
 const HUD_SCALES: [f32; 5] = [0.8, 0.9, 1.0, 1.1, 1.25];
@@ -100,6 +101,16 @@ impl App {
                     "Más transparente para ver más del combate",
                 ),
             ),
+            row(
+                Act::Access(AccessAct::MoveCallouts),
+                tr3("Anúncio de golpes", "Move callouts", "Aviso de golpes"),
+                on_off(t.move_callouts),
+                tr3(
+                    "Faixa com o nome do especial ou super quando o golpe começa",
+                    "Banner with the special or super name when the move starts",
+                    "Franja con el nombre del especial o súper al iniciar el golpe",
+                ),
+            ),
         ]
     }
 
@@ -123,6 +134,7 @@ impl App {
                 )];
                 ("hud_opacity", format!("{next}"))
             }
+            AccessAct::MoveCallouts => ("move_callouts", (!t.move_callouts).to_string()),
         };
         crate::tweaks::set_accessibility(key, &value);
         true

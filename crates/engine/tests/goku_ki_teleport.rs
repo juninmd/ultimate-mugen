@@ -7,7 +7,7 @@ use ume_engine::input::k;
 use ume_engine::matchs::Match;
 
 const HALF: f32 = 554.0 * 5.0;
-const TELEPORT: &str = include_str!("../../../tools/mugen2umf/overlays/goku_ssj4_ki_teleport.cns");
+const TELEPORT: &str = include_str!("../../../assets/chars/scripts/goku_ssj4_ki_teleport.cns");
 const ROUTE: &str = "
 [Statedef -1]
 

@@ -47,13 +47,13 @@ trigger1 = IsHelper(999999)
 fvar(16) = 1
 ";
 const OVERLAYS: [&str; 7] = [
-    include_str!("../../../tools/mugen2umf/overlays/goku_ssj4_meteor_kicks.cns"),
-    include_str!("../../../tools/mugen2umf/overlays/goku_ssj4_ki_barrage.cns"),
-    include_str!("../../../tools/mugen2umf/overlays/goku_ssj4_zanzoken_counter.cns"),
-    include_str!("../../../tools/mugen2umf/overlays/goku_ssj4_meteor_rush.cns"),
-    include_str!("../../../tools/mugen2umf/overlays/goku_ssj4_genki_dama.cns"),
-    include_str!("../../../tools/mugen2umf/overlays/goku_ssj4_genki_dama_sphere.cns"),
-    include_str!("../../../tools/mugen2umf/overlays/goku_ssj4_genki_dama_burst.cns"),
+    include_str!("../../../assets/chars/scripts/goku_ssj4_meteor_kicks.cns"),
+    include_str!("../../../assets/chars/scripts/goku_ssj4_ki_barrage.cns"),
+    include_str!("../../../assets/chars/scripts/goku_ssj4_zanzoken_counter.cns"),
+    include_str!("../../../assets/chars/scripts/goku_ssj4_meteor_rush.cns"),
+    include_str!("../../../assets/chars/scripts/goku_ssj4_genki_dama.cns"),
+    include_str!("../../../assets/chars/scripts/goku_ssj4_genki_dama_sphere.cns"),
+    include_str!("../../../assets/chars/scripts/goku_ssj4_genki_dama_burst.cns"),
 ];
 const COMMANDS: [(&str, &str); 10] = [
     ("genki_dama", "/y+z"),

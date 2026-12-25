@@ -20,12 +20,12 @@ pos = 0,0
 postype = p1
 ";
 const OVERLAYS: [&str; 6] = [
-    include_str!("../../../tools/mugen2umf/overlays/goku_ssj4_genki_dama.cns"),
-    include_str!("../../../tools/mugen2umf/overlays/goku_ssj4_genki_dama_sphere.cns"),
-    include_str!("../../../tools/mugen2umf/overlays/goku_ssj4_genki_dama_burst.cns"),
-    include_str!("../../../tools/mugen2umf/overlays/goku_ssj4_dragon_fist.cns"),
-    include_str!("../../../tools/mugen2umf/overlays/goku_ssj4_dragon_fist_finish.cns"),
-    include_str!("../../../tools/mugen2umf/overlays/goku_ssj4_size_and_power.cns"),
+    include_str!("../../../assets/chars/scripts/goku_ssj4_genki_dama.cns"),
+    include_str!("../../../assets/chars/scripts/goku_ssj4_genki_dama_sphere.cns"),
+    include_str!("../../../assets/chars/scripts/goku_ssj4_genki_dama_burst.cns"),
+    include_str!("../../../assets/chars/scripts/goku_ssj4_dragon_fist.cns"),
+    include_str!("../../../assets/chars/scripts/goku_ssj4_dragon_fist_finish.cns"),
+    include_str!("../../../assets/chars/scripts/goku_ssj4_size_and_power.cns"),
 ];
 const GENKI_DAMA: u32 = k::Y | k::Z;
 const DRAGON_FIST: u32 = k::X | k::Z;

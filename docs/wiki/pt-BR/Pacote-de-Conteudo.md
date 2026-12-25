@@ -44,6 +44,8 @@ Atrás de um proxy, o Node precisa de `NODE_USE_ENV_PROXY=1`.
 
 **Tudo o que o lutador precisa está no zip dele**: o JSON com perfil e rivalidades, os sprites, a voz (`voice.json`, `voice.ogg`) e o modelo 3D (`model*`). O código da engine nunca cita um lutador; o `node scripts/native-lockin.mjs` falha o CI quando cita, ou quando um arquivo de lutador é commitado aqui. Só os arquivos de campanha listados nesse script (elenco da história, rodízio de chefes, cutscenes, dupla de abertura da arena 3D) podem citar, e todos têm alternativa quando o lutador não está no elenco.
 
+O lock também fixa, em `scripts`, os arquivos CNS de lutadores convertidos que os testes do motor usam; eles vão para `assets/chars/scripts` e não entram em nenhum build.
+
 **Mudar um lutador.** Edite o zip no repositório dos lutadores, teste aqui com `--from`, abra o pull request lá, depois use `--pin` com o commit dele e commite o `fighters.lock.json`. **Volte atrás** revertendo essa mudança.
 
 ## O que o crate embute

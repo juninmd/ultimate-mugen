@@ -46,7 +46,9 @@ impl App {
         let (me, rival) = (me.id.clone(), rival.id.clone());
         let bout = self.bout_summary(winner == 0, &me);
         let (date, seed, roster) = self.daily_key();
-        self.last_reward = Some(self.player.record_bout(&bout, &rival, &date, seed, &roster));
+        let reward = self.player.record_bout(&bout, &rival, &date, seed, &roster);
+        self.player.record_set_meta(self.mode.key(), bout.seconds, &date);
+        self.last_reward = Some(reward);
         self.difficulty_track(winner == 0);
     }
 

@@ -10,6 +10,8 @@ const USER_FILE: &str = "cinematic.toml";
 struct Raw {
     enabled: Option<bool>,
     intro: Vec<Beat>,
+    round: Vec<Beat>,
+    ko: Vec<Beat>,
     victory: Vec<Beat>,
 }
 
@@ -17,6 +19,8 @@ struct Raw {
 pub struct Config {
     pub enabled: bool,
     pub intro: Vec<Beat>,
+    pub round: Vec<Beat>,
+    pub ko: Vec<Beat>,
     pub victory: Vec<Beat>,
 }
 
@@ -30,15 +34,21 @@ impl Config {
         let mut config = Config {
             enabled: raw.enabled.unwrap_or(true),
             intro: clean(raw.intro),
+            round: clean(raw.round),
+            ko: clean(raw.ko),
             victory: clean(raw.victory),
         };
         if let Some(extra) = user.and_then(|text| toml::from_str::<Raw>(text).ok()) {
             config.enabled = extra.enabled.unwrap_or(config.enabled);
-            if !extra.intro.is_empty() {
-                config.intro = clean(extra.intro);
-            }
-            if !extra.victory.is_empty() {
-                config.victory = clean(extra.victory);
+            for (section, custom) in [
+                (&mut config.intro, extra.intro),
+                (&mut config.round, extra.round),
+                (&mut config.ko, extra.ko),
+                (&mut config.victory, extra.victory),
+            ] {
+                if !custom.is_empty() {
+                    *section = clean(custom);
+                }
             }
         }
         config

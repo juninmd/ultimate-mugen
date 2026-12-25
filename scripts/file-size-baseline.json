@@ -27,7 +27,6 @@
   "crates/formats/src/screenpack.rs": 610,
   "crates/formats/src/sff.rs": 523,
   "crates/formats/src/stage.rs": 322,
-  "crates/formats/src/vfs.rs": 265,
   "crates/formats/tests/decoders.rs": 350,
   "crates/formats/tests/parsers.rs": 363,
   "crates/formats/tests/real_files.rs": 335,

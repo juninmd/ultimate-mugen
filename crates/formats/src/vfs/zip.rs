@@ -1,4 +1,4 @@
-use super::archive::ZipArchive;
+use super::archive::{ByteStore, ZipArchive};
 use super::{join, text, File, Source, Vfs};
 use crate::Reader;
 use std::sync::Arc;
@@ -179,10 +179,7 @@ pub(super) fn zip_entries_with_max_entries(read: impl FnMut(u64, usize) -> Optio
 pub(super) fn read_zip_member(archive: &ZipArchive, method: u16, csize: u64, usize_: u64, local: u64) -> Option<Vec<u8>> {
     let read = |at: u64, len: usize| -> Option<Vec<u8>> {
         match archive {
-            ZipArchive::Bytes(b) => {
-                let start = usize::try_from(at).ok()?;
-                Some(b.get(start..start.checked_add(len)?)?.to_vec())
-            }
+            ZipArchive::Stored(blob) => blob.read(at, len),
             #[cfg(not(target_arch = "wasm32"))]
             ZipArchive::Disk(path) => {
                 let mut file = std::fs::File::open(&**path).ok()?;

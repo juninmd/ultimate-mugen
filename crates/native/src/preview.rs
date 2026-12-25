@@ -2,7 +2,7 @@ use super::compile::compile_native_with;
 use super::types::NativeChar;
 use ume_engine::chardef::CharDef;
 
-const MENU_ANIMS: [i32; 2] = [0, 181];
+pub const MENU_ANIMS: [i32; 2] = [0, 181];
 
 pub fn compile_native_preview(nc: &NativeChar, pal_no: i32) -> CharDef {
     if cfg!(target_arch = "wasm32") && !super::pack::contains(&nc.id) {

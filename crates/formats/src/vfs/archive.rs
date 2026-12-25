@@ -80,7 +80,7 @@ pub(crate) enum Source {
 
 pub(crate) struct File {
     pub(crate) source: Source,
-    cache: cache::Slot,
+    pub(super) cache: cache::Slot,
 }
 
 impl File {

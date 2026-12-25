@@ -66,8 +66,11 @@ impl App {
                 continue;
             }
             if !q.is_empty()
-                && !s.name.to_lowercase().contains(q.as_str())
-                && !crate::i18n::stage_names::shown(&s.name).to_lowercase().contains(q.as_str())
+                && !crate::data::search_text::matches(
+                    &[&s.name, crate::i18n::stage_names::shown(&s.name)],
+                    &q,
+                    |_| false,
+                )
             {
                 continue;
             }

@@ -79,8 +79,7 @@ impl App {
     fn scene_fighter(&self, index: usize, pal: i32, preview: bool) -> Option<Arc<CharDef>> {
         let entry = &self.reg.chars[index];
         if entry.mugen {
-            entry.stream_preview(pal);
-            return entry.peek(pal);
+            return entry.stream_full(pal);
         }
         #[cfg(target_arch = "wasm32")]
         let preview = preview || !matches!(crate::web_sprites::ready(entry), Ok(true));

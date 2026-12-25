@@ -11,6 +11,7 @@ impl CharEntry {
 
     pub fn drop_loaded(&self) {
         self.cache.borrow_mut().clear();
+        self.preview.borrow_mut().clear();
         self.errs.borrow_mut().clear();
     }
 }

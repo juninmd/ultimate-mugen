@@ -22,6 +22,7 @@ const BUDGET_SECS: f64 = 1.6;
 const SLICE_SECS: f64 = 0.012;
 const CARDS_PER_SEC: f64 = 45.0;
 const EXTERNAL_TIMEOUT: f64 = 20.0;
+const LOADING_SLICE: std::time::Duration = std::time::Duration::from_millis(40);
 
 impl App {
     fn gate_plan(&self) -> Vec<(usize, usize, usize)> {
@@ -89,13 +90,13 @@ impl App {
         let started = get_time();
         while self.market.loading_installed() && get_time() - started < EXTERNAL_TIMEOUT {
             self.market.poll();
-            if self.market.has_registry_work() && self.market.apply_to(&mut self.reg) {
+            if self.market.has_registry_work() && self.market.apply_for(&mut self.reg, LOADING_SLICE) {
                 self.after_registry_change();
             }
-            let t = (get_time() - started) as f32;
+            let (done, total) = self.market.installed_progress();
             self.ui.begin();
             let label = tr3("Carregando pacotes instalados…", "Loading installed packs…", "Cargando paquetes instalados…");
-            self.holo_gate_draw(0.9 * (1.0 - 1.0 / (1.0 + t)), label);
+            self.holo_gate_draw(0.9 * done as f32 / total.max(1) as f32, &format!("{label} {done}/{total}"));
             next_frame().await;
         }
     }

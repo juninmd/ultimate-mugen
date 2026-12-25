@@ -1,7 +1,10 @@
 (function () {
   const DB = 'ultimate-mugen-market';
   const STORE = 'kv';
+  const LANES = 16;
+  const SMALL = ['state.json', 'tokens.json', 'digests.json'];
   let wasm = null;
+  let lanes = 0;
   const waiting = [];
 
   function open() {
@@ -23,11 +26,22 @@
     });
   }
 
-  function deliver(key) {
-    open()
-      .then((db) => request(db, 'readonly', (s) => s.get(key)))
-      .then((value) => wasm.ume_market_deliver(key, value ?? new Uint8Array()))
-      .catch(() => wasm.ume_market_deliver(key, new Uint8Array()));
+  async function lane() {
+    const db = await open().catch(() => null);
+    while (waiting.length) {
+      const key = waiting.shift();
+      const value = db && await request(db, 'readonly', (s) => s.get(key)).catch(() => null);
+      wasm.ume_market_deliver(key, value ?? new Uint8Array());
+    }
+    if (db) db.close();
+    lanes--;
+  }
+
+  function pump() {
+    for (let idle = Math.min(LANES - lanes, waiting.length); wasm && idle > 0; idle--) {
+      lanes++;
+      lane();
+    }
   }
 
   window.ume_market_put = (key, data) => {
@@ -40,8 +54,8 @@
   };
 
   window.ume_market_get = (key) => {
-    if (wasm) deliver(key);
-    else waiting.push(key);
+    waiting.push(key);
+    pump();
   };
 
   window.umeStartMarket = async function (module) {
@@ -51,12 +65,12 @@
       const db = await open();
       const keys = await request(db, 'readonly', (s) => s.getAllKeys());
       for (const key of keys) {
-        if (typeof key !== 'string' || !(key === 'state.json' || key === 'tokens.json' || key.startsWith('catalog/'))) continue;
+        if (typeof key !== 'string' || !(SMALL.includes(key) || key.startsWith('catalog/'))) continue;
         const value = await request(db, 'readonly', (s) => s.get(key));
         if (value) wasm.ume_market_hydrate(key, new Uint8Array(value));
       }
     } catch (e) {}
     wasm.ume_market_hydrate_done();
-    waiting.splice(0).forEach(deliver);
+    pump();
   };
 })();

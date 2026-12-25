@@ -11,6 +11,7 @@ pub trait Persist: Send + Sync {
 }
 
 pub const STATE_KEY: &str = "state.json";
+pub const DIGESTS_KEY: &str = "digests.json";
 
 pub fn catalog_key(repo_key: &str) -> String {
     format!("catalog/{repo_key}")

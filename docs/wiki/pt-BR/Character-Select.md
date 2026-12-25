@@ -10,6 +10,7 @@ Resumo em português de [Character-Select](../Character-Select.md).
 - Um retrato desenhado menor que o próprio tamanho é reduzido por média e filtrado antes (`src/app/portrait_shrink.rs`), então uma imagem de 420 px não vira ruído em uma miniatura de 60 px. Retratos no tamanho original ou maiores seguem com pixels nítidos.
 - A marca MUGEN fica no canto inferior direito da imagem, acima do nome, no lugar da bandeira dos outros lutadores, para não cobrir o rosto.
 - Tamanho uniforme: `draw_char_fit` encaixa a caixa envolvente da animação parada num quadro fixo, calculada uma vez por lutador. Sprites e cenários nunca são alterados.
+- Retratos: só as miniaturas visíveis são decodificadas, por no máximo 4 ms por quadro (`src/app/select_thumb.rs`). A grade se completa em poucos quadros, também com o cursor em movimento.
 
 ## Força, vida e ordenação
 

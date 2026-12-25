@@ -37,7 +37,7 @@ The MUGEN mark sits in the bottom right corner of the picture, above the name, w
 
 ## Performance
 
-- Only visible tiles are drawn and decoded; one portrait is decoded per frame.
+- Only visible tiles are drawn and decoded. A frame decodes portraits for at most 4 ms (`src/app/select_thumb.rs`), so the grid fills in a few frames, also while the cursor moves, and no frame waits for all of them.
 - Upper-case names and the stage/filter labels are cached or written into a reused buffer, so the screen allocates nothing per frame in steady state.
 
 ## Strength, life and sorting

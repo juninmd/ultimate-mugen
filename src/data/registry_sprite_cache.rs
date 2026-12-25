@@ -50,7 +50,7 @@ impl CharEntry {
             (
                 d.c("data.attack", 100.0),
                 d.c("data.life", 1000.0),
-                d.c("velocity.walk.fwd.x", 2.4),
+                d.c("velocity.walk.fwd.x", 2.4) * 320.0 / d.local_w as f64,
             )
         } else {
             match &self.src {

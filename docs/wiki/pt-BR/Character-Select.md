@@ -10,7 +10,7 @@ Resumo em português de [Character-Select](../Character-Select.md).
 
 ## Força, vida e ordenação
 
-Cada cartão tem uma barra dourada fina na borda inferior, que mostra a força. O painel lateral mostra três medidores acima da placa de nome: FOR (força), VID (vida) e VEL (velocidade de caminhada). Força = ataque × vida / 1000; vida e velocidade vêm dos dados do personagem, nativo ou M.U.G.E.N. A tecla `O` alterna a ordem: elenco, força, vida, velocidade e nome. Detalhes em [Character-Select](../Character-Select.md).
+Cada cartão tem uma barra dourada fina na borda inferior, que mostra a força. O painel lateral mostra três medidores acima da placa de nome: FOR (força), VID (vida) e VEL (velocidade de caminhada). Força = ataque × vida / 1000; vida e velocidade vêm dos dados do personagem, nativo ou M.U.G.E.N, e a velocidade é levada para uma tela de 320 de largura, então um lutador HD com o mesmo passo mostra o mesmo número. A tecla `O` alterna a ordem: elenco, força, vida, velocidade e nome. Detalhes em [Character-Select](../Character-Select.md).
 
 ## Elencos grandes (1000+ lutadores e cenários)
 

@@ -23,11 +23,12 @@ pub fn load_mugen_stats(vfs: &Vfs, def_path: &str) -> Option<(f64, f64, f64)> {
     let mut constants = default_constants();
     let mut provided = HashSet::new();
     parse_constants(&cns_text, &mut constants, &mut provided);
-    scale_default_constants(&mut constants, &provided, local_w as f64 / 320.0);
+    let scale = local_w as f64 / 320.0;
+    scale_default_constants(&mut constants, &provided, scale);
     let attack = constants.get("data.attack").copied().unwrap_or(100.0);
     let life = constants.get("data.life").copied().unwrap_or(1000.0);
     let speed = constants.get("velocity.walk.fwd.x").copied().unwrap_or(2.4);
-    Some((attack, life, speed))
+    Some((attack, life, speed / scale))
 }
 
 #[cfg(test)]
@@ -43,5 +44,19 @@ mod tests {
         vfs.insert("chars/test/test.cns".into(), cns.as_bytes().to_vec());
         let stats = load_mugen_stats(&vfs, "chars/test/test.def").expect("stats");
         assert_eq!(stats, (110.0, 1200.0, 3.2));
+    }
+
+    #[test]
+    fn the_same_walk_reads_the_same_in_every_resolution() {
+        let speed = |def: &str, cns: &str| {
+            let mut vfs = Vfs::new();
+            vfs.insert("a.def".into(), def.as_bytes().to_vec());
+            vfs.insert("a.cns".into(), cns.as_bytes().to_vec());
+            load_mugen_stats(&vfs, "a.def").expect("stats").2
+        };
+        let hd = "[Info]\nname = \"A\"\nlocalcoord = 1280,720\n[Files]\ncns = a.cns\n";
+        let sd = "[Info]\nname = \"A\"\n[Files]\ncns = a.cns\n";
+        assert_eq!(speed(hd, "[Velocity]\nwalk.fwd = 9.6\n"), 2.4);
+        assert_eq!(speed(hd, "[Data]\n"), speed(sd, "[Data]\n"));
     }
 }

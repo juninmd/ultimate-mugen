@@ -6,6 +6,8 @@ use crate::replays::{self, StoredReplay, StoredRules};
 use crate::settings::Rules;
 use crate::ui::*;
 
+mod filter;
+
 pub(crate) const KEEP: usize = 64;
 
 fn rules_of(r: StoredRules) -> Rules {
@@ -253,8 +255,25 @@ impl App {
         if self.replay_list.is_empty() {
             self.replays_empty_state();
         }
-        let count = self.replay_list.len();
+        let editing = self.replay_rename.is_none()
+            && !self.replay_list.is_empty()
+            && self.replay_filter_keys(&mut cur);
+        let query = filter::query();
+        let visible = filter::visible_indices(&self.replay_list, &query);
+        let count = visible.len();
         cur = cur.min(count.saturating_sub(1));
+        self.replay_filter_header(count, self.replay_list.len());
+        if !self.replay_list.is_empty() && count == 0 {
+            self.ui.text(
+                crate::i18n::t("replays.no_matches"),
+                VW / 2.0,
+                132.0,
+                19.0,
+                hex("#a49cc0"),
+                Align::Center,
+                false,
+            );
+        }
         if let Some(buf) = &mut self.replay_rename {
             buf.push_str(&typed_text());
             if is_key_pressed(KeyCode::Backspace) {
@@ -332,7 +351,7 @@ impl App {
                 Some(commit) => {
                     let label = self.replay_rename.take().unwrap_or_default();
                     if commit {
-                        if let Some(e) = self.replay_list.get(cur) {
+                        if let Some(e) = visible.get(cur).and_then(|&orig| self.replay_list.get(orig)) {
                             match replays::rename(&e.path, &label) {
                                 Ok(_) => {
                                     self.refresh_replays();
@@ -352,16 +371,21 @@ impl App {
         if count > 0 {
             self.replay_selection_bar(cur - first);
         }
-        for (i, e) in self.replay_list.iter().enumerate().skip(first).take(12) {
+        let mut clicked_row = None;
+        for (i, &orig) in visible.iter().enumerate().skip(first).take(12) {
+            let e = &self.replay_list[orig];
             let y = 100.0 + (i - first) as f32 * 46.0;
             let selected = i == cur;
-            if self.hover_rect(50.0, y, 1180.0, 40.0) && mouse_delta_position().length() > 0.0 && cur != i {
+            if !editing
+                && self.hover_rect(50.0, y, 1180.0, 40.0)
+                && mouse_delta_position().length() > 0.0
+                && cur != i
+            {
                 cur = i;
                 self.replay_confirm = false;
             }
-            if self.clicked_rect(50.0, y, 1180.0, 40.0) {
-                self.play_stored(i);
-                return;
+            if !editing && self.clicked_rect(50.0, y, 1180.0, 40.0) {
+                clicked_row = Some(orig);
             }
             if !selected {
                 self.ui.adapted_row(50.0, y, 1180.0, 40.0, i % 2 == 0);
@@ -412,6 +436,10 @@ impl App {
                 false,
             );
         }
+        if let Some(orig) = clicked_row {
+            self.play_stored(orig);
+            return;
+        }
         if count > 12 {
             self.ui.text(
                 &format!("{} replays · {}", count, crate::i18n::tr3("use ↑/↓", "use ↑/↓", "usa ↑/↓")),
@@ -456,7 +484,7 @@ impl App {
                 Align::Center,
                 false,
             );
-            if self.clicked_rect(x, 668.0, 200.0, 44.0) {
+            if !editing && self.clicked_rect(x, 668.0, 200.0, 44.0) {
                 action = Some(i);
             }
         }
@@ -471,35 +499,46 @@ impl App {
                 true,
             );
         }
-        if self.c.pressed(nav::DOWN) && count > 0 {
+        if !editing && self.c.pressed(nav::DOWN) && count > 0 {
             cur = (cur + 1) % count;
             self.replay_confirm = false;
         }
-        if self.c.pressed(nav::UP) && count > 0 {
+        if !editing && self.c.pressed(nav::UP) && count > 0 {
             cur = (cur + count - 1) % count;
             self.replay_confirm = false;
         }
-        if is_key_pressed(KeyCode::R) && count > 0 {
+        if !editing && is_key_pressed(KeyCode::R) && count > 0 {
             action = Some(1);
         }
-        if is_key_pressed(KeyCode::Delete) && count > 0 {
+        if !editing && is_key_pressed(KeyCode::Delete) && count > 0 {
             action = Some(2);
         }
-        if is_key_pressed(KeyCode::S) {
+        if !editing && is_key_pressed(KeyCode::S) {
             action = Some(3);
         }
-        if self.c.pressed(nav::OK | nav::START) && count > 0 {
+        if !editing && self.c.pressed(nav::OK | nav::START) && count > 0 {
             action = Some(0);
         }
+        let pick = visible.get(cur).copied();
         match action {
-            Some(0) if count > 0 => self.play_stored(cur),
+            Some(0) if count > 0 => {
+                if let Some(orig) = pick {
+                    self.play_stored(orig);
+                }
+            }
             Some(1) if count > 0 => {
-                self.replay_rename = Some(self.replay_list[cur].replay.label.clone());
+                if let Some(orig) = pick {
+                    self.replay_rename = Some(self.replay_list[orig].replay.label.clone());
+                }
                 self.replay_confirm = false;
             }
             Some(2) if count > 0 => {
                 if self.replay_confirm {
-                    let path = self.replay_list[cur].path.clone();
+                    let Some(orig) = pick else {
+                        self.replay_confirm = false;
+                        return;
+                    };
+                    let path = self.replay_list[orig].path.clone();
                     match replays::delete(&path) {
                         Ok(_) => {
                             self.refresh_replays();
@@ -525,7 +564,7 @@ impl App {
             }
             _ => {}
         }
-        if self.c.pressed(nav::BACK) || is_key_pressed(KeyCode::Escape) { self.audio.sfx("back");
+        if !editing && (self.c.pressed(nav::BACK) || is_key_pressed(KeyCode::Escape)) { self.audio.sfx("back");
             self.screen = Screen::Menu { cur: 8 };
             return;
         }

@@ -132,6 +132,8 @@ catalog! {
     "replays.rename" => "Rename", "Renomear";
     "replays.delete" => "Delete", "Apagar";
     "replays.sort" => "Sort by name", "Ordenar por nome";
+    "replays.search" => "Search replay…", "Buscar replay…";
+    "replays.no_matches" => "No replay matches this search.", "Nenhum replay corresponde a essa busca.";
     "replays.back" => "Back", "Voltar";
     "replays.rename_title" => "RENAME REPLAY", "RENOMEAR REPLAY";
     "replays.confirm" => "Press Enter to confirm · Esc cancels", "Enter confirma · Esc cancela";

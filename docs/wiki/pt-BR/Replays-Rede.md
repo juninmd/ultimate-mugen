@@ -59,6 +59,7 @@ Teclas do navegador:
 | R | renomear (Enter confirma, Esc cancela) |
 | Delete (duas vezes) | apagar o arquivo selecionado |
 | S | alternar ordenação entre data e nome |
+| / | buscar pelo nome do replay ou pelo modo (Enter confirma, Esc limpa) |
 | Esc | voltar ao menu |
 
 Teclas durante a reprodução:

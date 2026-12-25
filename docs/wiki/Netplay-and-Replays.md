@@ -123,6 +123,7 @@ Browser keys:
 | R | rename (Enter confirms, Esc cancels) |
 | Delete (twice) | delete the selected file |
 | S | toggle sorting between date and name |
+| / | search by replay name or mode (Enter confirms, Esc clears) |
 | Esc | back to the menu |
 
 Playback keys:

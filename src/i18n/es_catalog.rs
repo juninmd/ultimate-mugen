@@ -120,6 +120,8 @@ pub(super) const ES: &[(&str, &str)] = &[
     ("replays.rename", "Renombrar"),
     ("replays.delete", "Borrar"),
     ("replays.sort", "Ordenar por nombre"),
+    ("replays.search", "Buscar repetición…"),
+    ("replays.no_matches", "Ninguna repetición coincide con esta búsqueda."),
     ("replays.back", "Volver"),
     ("replays.rename_title", "RENOMBRAR REPETICIÓN"),
     ("replays.confirm", "Enter confirma · Esc cancela"),

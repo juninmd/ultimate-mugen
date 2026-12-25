@@ -32,7 +32,7 @@ pub(super) fn check(m: &Match, tr: &mut FightTracker, audio: &mut Audio) {
     }
     let lang = crate::i18n::get().code();
     for side in 0..2 {
-        let Some(f) = m.roots().find(|f| f.side == side && !f.base_def.speech.is_empty()) else { continue };
+        let Some(f) = m.roots().find(|f| f.side == side).filter(|f| !f.base_def.speech.is_empty()) else { continue };
         let Some((moment, pick)) = moment_of(m, f, side, tr) else { continue };
         let Some(line) = f.base_def.speech.say(moment, lang, pick) else { continue };
         let color = f.base_def.color.map(|c| f32::from(c) / 255.0);

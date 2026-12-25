@@ -21,14 +21,15 @@ pub struct RivalLines {
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Bond {
-    #[default]
-    Rival,
     Enemy,
     Family,
     Friend,
     Mentor,
     Teammate,
     Love,
+    #[default]
+    #[serde(other)]
+    Rival,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

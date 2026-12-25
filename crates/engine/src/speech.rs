@@ -9,7 +9,8 @@ pub struct Line(pub BTreeMap<String, String>);
 
 impl Line {
     pub fn pick(&self, lang: &str) -> &str {
-        self.0.get(lang).or_else(|| self.0.get(FALLBACK_LANG)).map_or("", String::as_str)
+        let written = |code: &str| self.0.get(code).map(String::as_str).filter(|text| !text.is_empty());
+        written(lang).or_else(|| written(FALLBACK_LANG)).or_else(|| self.0.values().map(String::as_str).find(|text| !text.is_empty())).unwrap_or_default()
     }
 }
 
@@ -62,6 +63,13 @@ mod tests {
     fn a_line_comes_in_the_language_of_the_player_or_in_english() {
         assert_eq!(speech().say(Moment::Intro, "pt", 1), Some("Dois"));
         assert_eq!(speech().say(Moment::LowLife, "es", 7), Some("Ouch"));
+    }
+
+    #[test]
+    fn a_line_without_english_or_with_an_empty_translation_is_still_said() {
+        let line = |json: &str| serde_json::from_str::<Line>(json).unwrap();
+        assert_eq!(line(r#"{"pt":"Oi"}"#).pick("es"), "Oi");
+        assert_eq!(line(r#"{"en":"Hi","es":""}"#).pick("es"), "Hi");
     }
 
     #[test]

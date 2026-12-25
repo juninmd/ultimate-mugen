@@ -5,6 +5,7 @@ use ume_engine::speech::Moment;
 const LINE_X: f32 = 310.0;
 const LINE_Y: f32 = 612.0;
 const LINE_W: f32 = 430.0;
+const LINE_ROWS: usize = 4;
 
 impl App {
     fn win_line(&self, i: usize) -> Option<String> {
@@ -16,7 +17,8 @@ impl App {
 
     pub(super) fn draw_win_line(&self, i: usize, accent: Color) {
         let Some(line) = self.win_line(i) else { return };
-        let lines = crate::profile::wrap(&format!("\"{line}\""), LINE_W - 36.0, |s| self.ui.measure(s, 17.0, true));
+        let mut lines = crate::profile::wrap(&format!("\"{line}\""), LINE_W - 36.0, |s| self.ui.measure(s, 17.0, true));
+        lines.truncate(LINE_ROWS);
         let height = 14.0 + lines.len() as f32 * 21.0;
         self.glass(LINE_X - LINE_W / 2.0, LINE_Y - height, LINE_W, height, accent, 0.95);
         for (n, text) in lines.iter().enumerate() {

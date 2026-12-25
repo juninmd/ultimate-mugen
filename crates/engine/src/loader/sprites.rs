@@ -1,4 +1,4 @@
-use crate::chardef::{ImageData, IndexedSprite, PalKey, Sprite};
+use crate::chardef::{ImageData, IndexPixels, IndexedSprite, PalKey, Sprite};
 use std::collections::HashMap;
 use std::sync::Arc;
 use ume_formats::act::decode_act;
@@ -10,7 +10,7 @@ pub(super) struct SpriteTables {
     pub indexed: HashMap<(i32, i32), IndexedSprite>,
 }
 
-pub(super) fn sprite_tables(sff: &DecodedSff, pal_files: &[Option<Vec<u8>>], pal_no: i32, with_images: bool) -> SpriteTables {
+pub(super) fn sprite_tables(sff: &DecodedSff, packed: &HashMap<(i32, i32), Arc<Vec<u8>>>, pal_files: &[Option<Vec<u8>>], pal_no: i32, with_images: bool) -> SpriteTables {
     let pal_file = |n: i32| -> Option<&[u8]> {
         usize::try_from(n - 1).ok().and_then(|i| pal_files.get(i)).and_then(|p| p.as_deref()).filter(|a| a.len() >= 768)
     };
@@ -164,18 +164,19 @@ pub(super) fn sprite_tables(sff: &DecodedSff, pal_files: &[Option<Vec<u8>>], pal
             None => i,
         });
     }
-    let renders: Vec<usize> = (0..unique.len()).filter(|&i| with_images && owner_of[i] == i && unique[i].width > 0 && unique[i].height > 0 && (unique[i].indexed.is_none() || unique[i].group == 9000)).collect();
+    let renders: Vec<usize> = (0..unique.len()).filter(|&i| with_images && owner_of[i] == i && unique[i].width > 0 && unique[i].height > 0 && ((unique[i].indexed.is_none() && !packed.contains_key(&(unique[i].group, unique[i].index))) || unique[i].group == 9000)).collect();
     let images = crate::perf::time("sff:rgba", || ume_formats::par::map(&renders, |&i| ImageData::new(unique[i].width, unique[i].height, sprite_to_rgba(unique[i], pal_of(unique[i])))));
     let image_of: HashMap<usize, Arc<ImageData>> = renders.into_iter().zip(images).collect();
     for (i, s) in unique.iter().enumerate() {
         let key = (s.group, s.index);
-        if let (true, Some(px)) = (with_images, s.indexed.as_ref()) {
+        let pixels = s.indexed.clone().map(IndexPixels::Raw).or_else(|| packed.get(&key).cloned().map(IndexPixels::Packed));
+        if let Some(pixels) = pixels.filter(|_| with_images) {
             indexed.insert(
                 key,
                 IndexedSprite::new(
                     s.width,
                     s.height,
-                    px.clone(),
+                    pixels,
                     shared_key(s),
                     draw_palette(s),
                 ),

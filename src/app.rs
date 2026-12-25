@@ -112,9 +112,10 @@ fn opaque_box(d: &CharDef, key: (i32, i32), s: &ume_engine::chardef::Sprite) -> 
     let dims = s.image.as_ref().map(|im| (im.w as usize, im.h as usize)).or_else(|| d.indexed.get(&key).map(|ix| (ix.w as usize, ix.h as usize)));
     let Some((iw, ih)) = dims else { return (0.0, 0.0, s.width, s.height) };
     if iw == 0 || ih == 0 { return (0.0, 0.0, s.width, s.height); }
-    let visible = |x: usize, y: usize| match (&s.image, d.indexed.get(&key)) {
+    let pixels = d.indexed.get(&key).filter(|_| s.image.is_none()).map(|ix| ix.pixels.read());
+    let visible = |x: usize, y: usize| match (&s.image, &pixels) {
         (Some(im), _) => im.rgba()[(y * iw + x) * 4 + 3] > 16,
-        (None, Some(ix)) => ix.pixels.get(y * iw + x).is_some_and(|&p| p != 0),
+        (None, Some(pixels)) => pixels.get(y * iw + x).is_some_and(|&p| p != 0),
         _ => false,
     };
     let (mut x0, mut y0, mut x1, mut y1) = (iw, ih, 0, 0);

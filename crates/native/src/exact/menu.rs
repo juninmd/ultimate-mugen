@@ -1,7 +1,7 @@
 use super::effects::{add_effects, effect_numbers};
 use super::spec::{MugenFile, MugenSpec};
 use super::{
-    apply_constants, decode_pack, describe, import_anims, wanted_sprites, PackMeta, Reader, META,
+    apply_constants, describe, import_anims, unpack, wanted_sprites, Art, PackMeta, Reader, META,
 };
 use crate::types::NativeChar;
 use ume_engine::chardef::CharDef;
@@ -36,16 +36,17 @@ fn menu_sources(
         .filter(|_| with_images)
         .and_then(|bytes| serde_json::from_slice::<PackMeta>(&bytes).ok());
     let pack = meta.map(|meta| {
-        decode_pack(
+        unpack(
             &meta,
             read,
             wanted_sprites(spec, Some(shown)).as_ref(),
+            Art::OnDraw,
             false,
         )
     });
-    let (sff, pal_files) = pack.map_or_else(
-        || (None, vec![None; 12]),
-        |pack| (Some(pack.sff), pack.acts),
+    let (sff, pal_files, packed) = pack.map_or_else(
+        || (None, vec![None; 12], Default::default()),
+        |pack| (Some(pack.sff), pack.acts, pack.packed),
     );
     let anims = spec
         .anims
@@ -64,6 +65,7 @@ fn menu_sources(
         sff,
         anims: import_anims(&anims),
         pal_files,
+        packed,
         ..Default::default()
     }
 }

@@ -50,7 +50,9 @@ The helper is `ume_formats::par::map`. On the web (`wasm32`) it runs on the call
 | Technique | Where | Effect |
 |---|---|---|
 | Palette in the shader | `Gfx::sprite_tex`, `IndexedTexture`, `Palette` | M.U.G.E.N sprites with indexed pixels go to the 8-bit index atlas and are colored by a palette row in the shader: 4x less upload and atlas space than RGBA. `RemapPal` swaps the palette row instead of baking a new RGBA image |
-| Separate atlas resets | `ume_shell::quad` | The RGBA atlas (UI, text, true-color sprites) and the index atlas (+ palette rows) each reset on their own when full, so filling one never forces the other to re-upload |
+| Converted art unpacked on draw | `IndexPixels`, `exact::pack::unpack` | A converted fighter keeps its indexed pictures as the PNG files of its pack and unpacks one only when it is copied to the index atlas. Only the palette is read at load. Equal files share one copy and one atlas slot, so a mirror match or two palettes cost nothing extra. Eight heavy fighters on one core: load 1,627 to 251 ms, memory held after the load 240 to 18 MB |
+| Only the drawn part in the index atlas | `ume_shell::quad` (`cut.rs`) | The transparent margin around a sprite is cut at upload and put back as an offset when it is drawn, so sizes, axes and boxes in the engine do not change. A picture with nothing drawn takes no space. Two converted fighters with wide margins: index atlas after the warm-up 73% to 51% |
+| Separate atlas resets | `ume_shell::quad` | The RGBA atlas (UI, text, true-color sprites) and the index atlas (+ palette rows) each reset on their own when full, so filling one never forces the other to re-upload. The reset runs at the start of the next frame; an indexed sprite that finds the atlas full is painted with its palette into the transient RGBA zone for that one frame, so no fighter blinks out |
 | Composite fast paths | `post.wgsl` `fs_composite` | Without radial blur the full-resolution pass takes 1 sample per pixel (3 with chroma) instead of 21, and glass panels skip pixels beyond their shadow reach. Output is unchanged; software-GPU frame time in `UME_TOUR=perf` went from 44 ms to 25 ms |
 
 ## Measuring

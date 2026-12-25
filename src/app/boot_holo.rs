@@ -1,11 +1,13 @@
 use super::*;
 use crate::i18n::tr3;
 use reveal::GateReveal;
+use stall::Stall;
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::atomic::Ordering::Relaxed;
 use std::sync::{Mutex, MutexGuard};
 
 mod reveal;
+mod stall;
 
 static GATE: Mutex<GateReveal> = Mutex::new(GateReveal::new());
 
@@ -87,8 +89,8 @@ impl App {
 
     async fn boot_external(&mut self) {
         gate().request();
-        let started = get_time();
-        while self.market.loading_installed() && get_time() - started < EXTERNAL_TIMEOUT {
+        let mut stall = Stall::new(get_time(), EXTERNAL_TIMEOUT);
+        while self.market.loading_installed() && !stall.gave_up(get_time(), self.market.installed_progress().0) {
             self.market.poll();
             if self.market.has_registry_work() && self.market.apply_for(&mut self.reg, LOADING_SLICE) {
                 self.after_registry_change();

@@ -185,6 +185,10 @@ impl App {
                 crate::i18n::tr3("Reiniciar posições", "Reset positions", "Reiniciar posiciones").to_string(),
                 crate::i18n::tr3("Centraliza os lutadores com vida e barra cheias (Backspace)", "Centers both fighters with full life and meter (Backspace)", "Centra a los luchadores con vida y barra llenas (Backspace)"),
             ),
+            Action::ResetStats => (
+                crate::i18n::tr3("Zerar estatísticas do treino", "Reset training stats", "Borrar estadísticas de entrenamiento").to_string(),
+                crate::i18n::tr3("Zera o combo atual e o maior combo da sessão", "Clears the current combo and the session's best combo", "Borra el combo actual y el mejor combo de la sesión"),
+            ),
             Action::FrameStep => (
                 crate::i18n::tr3("Avançar um quadro", "Step one frame", "Avanzar un cuadro").to_string(),
                 crate::i18n::tr3("Avança a luta pausada em um quadro por vez (.)", "Advances the paused fight one frame at a time (.)", "Avanza la lucha pausada un cuadro por vez (.)"),

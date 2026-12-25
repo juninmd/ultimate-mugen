@@ -672,8 +672,12 @@ impl Session {
     pub fn draw(&mut self, g: &mut Gfx, ui: &Ui) {
         self.r.human = self.human_ids();
         g.post.begin();
+        let camera_gain = if crate::tweaks::current().reduce_motion { 0.0 } else { g.fx_gain };
+        let resting = self.vfx.shot.travel(&mut self.m, camera_gain);
         let p = self.r.draw(g, &self.m, &self.stage, &mut self.vfx, ui);
+        self.m.camera.x = resting;
         g.post.end(&p, ui.t);
+        crate::cinematic::draw_curtain(&self.m);
         if self.hud.hidden { return; }
         let human = self.human_ids();
         self.hud.replay = self.is_replay;

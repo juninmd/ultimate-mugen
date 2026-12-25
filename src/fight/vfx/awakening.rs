@@ -73,14 +73,6 @@ pub(super) fn color_of(f: &Fighter) -> Option<Rgb> {
     look_of(f).map(|look| unit(look.color))
 }
 
-fn standing_height(f: &Fighter) -> f32 {
-    let def = &f.anim_def;
-    let drawn = def.anims.get(&0).and_then(|idle| idle.frames.first()).and_then(|frame| def.sprites.get(&(frame.group, frame.index)));
-    let height = drawn.map_or(0.0, |sprite| sprite.axis_y * sprite.scale * def.scale_y * f.lscl);
-    let known = f.def.c("size.height", 60.0) as f32;
-    height.clamp(known * 0.8, known * 2.4)
-}
-
 pub(crate) fn draw_emblem(center: Vec2, [radius, reach]: [f32; 2], look: &AwakeningLook, form: u8, clock: f32, fade: f32) {
     let Some(emblem) = look.emblem else { return };
     let scene = Scene { t: clock, k: 1.0, grow: 1.0, h: BODY, form, facing: 1.0, main: unit(look.color), accent: unit(look.accent), front: false };
@@ -113,7 +105,7 @@ impl Vfx {
             front,
         };
         let origin = tp(at.x, at.y);
-        let scale = scale * standing_height(f) / BODY;
+        let scale = scale * crate::cinematic::standing_height(f) / BODY;
         if let Some(emblem) = look.emblem {
             let rest = if front { 0.8 } else { EMBLEM_REST };
             let mut pen = Pen::new(origin, scale, 1.0 + (rest - 1.0) * settled);

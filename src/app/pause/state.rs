@@ -15,6 +15,7 @@ pub enum Action {
     Dummy,
     InfiniteTraining,
     ResetPositions,
+    ResetStats,
     FrameStep,
     Tutorial,
     Hitboxes,
@@ -40,7 +41,7 @@ impl Tab {
             Tab::Game if training => &[Action::Continue, Action::Restart, Action::Change, Action::Dummy, Action::InfiniteTraining, Action::ResetPositions, Action::FrameStep, Action::Tutorial],
             Tab::Game => &[Action::Continue, Action::Restart, Action::Change],
             Tab::Moves => &[],
-            Tab::System if training => &[Action::Hitboxes, Action::InputHistory, Action::Settings, Action::MainMenu],
+            Tab::System if training => &[Action::Hitboxes, Action::InputHistory, Action::ResetStats, Action::Settings, Action::MainMenu],
             Tab::System => &[Action::Hitboxes, Action::Settings, Action::MainMenu],
         }
     }
@@ -150,12 +151,14 @@ mod tests {
     #[test]
     fn every_action_is_reachable_once() {
         let all: Vec<Action> = Tab::ALL.iter().flat_map(|t| t.actions(true).iter().copied()).collect();
-        assert_eq!(all.len(), 12);
+        assert_eq!(all.len(), 13);
         assert!(!Tab::Game.actions(false).contains(&Action::Dummy));
         assert!(Tab::System.actions(true).contains(&Action::InputHistory));
         assert!(!Tab::System.actions(false).contains(&Action::InputHistory));
         assert!(!Tab::Game.actions(false).contains(&Action::InfiniteTraining));
         assert!(!Tab::Game.actions(false).contains(&Action::ResetPositions));
+        assert!(Tab::System.actions(true).contains(&Action::ResetStats));
+        assert!(!Tab::System.actions(false).contains(&Action::ResetStats));
         assert!(!Tab::Game.actions(false).contains(&Action::FrameStep));
         assert!(!Tab::Game.actions(false).contains(&Action::Tutorial));
         for a in &all {

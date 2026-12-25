@@ -885,7 +885,8 @@ impl Vfx {
                 )
             }
         };
-        let ko = if self.ko_t > 0.0 {
+        let own_ko_zoom = self.ko_t > 0.0 && !self.shot.ends_the_round();
+        let ko = if own_ko_zoom {
             let e = (self.ko_t.min(1.0)).powf(0.6);
             e * if self.cinema.dramatic { 0.36 } else { 0.28 }
         } else {
@@ -908,7 +909,7 @@ impl Vfx {
         } else {
             mid
         };
-        let focus = if self.ko_t > 0.0 {
+        let focus = if own_ko_zoom {
             let e = self.ko_t.min(1.0);
             (
                 lerp(mid.0, self.ko_focus.0, e),

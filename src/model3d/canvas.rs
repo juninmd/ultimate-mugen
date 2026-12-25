@@ -9,6 +9,7 @@ const CLOSE_EDGE: usize = 640;
 const CLOSE_SLOT: usize = 1000;
 const FEET: f32 = 0.84;
 const FILL: f32 = 0.5;
+const CLOSE_COVER: f32 = 1.15;
 
 struct Canvas {
     edge: usize,
@@ -82,11 +83,16 @@ impl Drawn {
     }
 }
 
+fn close_scale(screen_scale: f32, screen_height: f32) -> f32 {
+    let reach = CLOSE_COVER * screen_height;
+    screen_scale * (CLOSE_EDGE as f32 / reach.max(1.0)).min(1.0)
+}
+
 pub(super) fn present(b: &mut Binding, key: (&str, bool, usize), at: Placement) -> Drawn {
     let close = at.aim > 0.0;
     let edge = if close { CLOSE_EDGE } else { EDGE };
     let render_scale = if close {
-        at.screen_scale
+        close_scale(at.screen_scale, screen_height())
     } else {
         at.screen_scale.min(EDGE as f32 * FILL / b.height)
     };
@@ -137,4 +143,19 @@ pub(super) fn present(b: &mut Binding, key: (&str, bool, usize), at: Placement) 
             ratio,
         }
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_close_up_covers_the_whole_screen_height_so_the_body_is_never_cut_in_view() {
+        for height in [360.0, 720.0, 1080.0, 2160.0] {
+            let screen_scale = 5.0;
+            let drawn = CLOSE_EDGE as f32 * screen_scale / close_scale(screen_scale, height);
+            assert!(drawn >= height * 1.1, "{drawn}px for a {height}px screen");
+        }
+        assert_eq!(close_scale(3.0, 360.0), 3.0, "small screens keep one texel per pixel");
+    }
 }

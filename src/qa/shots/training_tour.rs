@@ -34,6 +34,46 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     training_infinite_shots(app, dir).await;
     training_step_shots(app, dir).await;
     training_input_history_shots(app, dir).await;
+    training_stats_shots(app, dir).await;
+}
+
+fn live_training_combo(s: &mut crate::session::Session, hits: i32, damage: f32, on: bool) {
+    let roots = s.m.root_indices();
+    let att = roots[0];
+    let def = roots[1];
+    let att_id = s.m.fighters[att].id;
+    let opp = &mut s.m.fighters[def];
+    opp.move_type = if on { 'H' } else { 'I' };
+    opp.ghv.hitcount = if on { hits } else { 0 };
+    opp.last_hit_by = on.then_some(att_id);
+    s.m.fighters[att].combo_damage = if on { damage } else { 0.0 };
+}
+
+async fn training_stats_shots(app: &mut App, dir: &str) {
+    if let Some(s) = app.session.as_mut() {
+        s.paused = false;
+        s.hud.inject_training_combo(9, 312.0, false);
+    }
+    screen(app, dir, "training-stats-best", 4).await;
+    if let Some(s) = app.session.as_mut() {
+        live_training_combo(s, 4, 96.0, true);
+    }
+    screen(app, dir, "training-stats-current", 4).await;
+    if let Some(s) = app.session.as_mut() {
+        s.paused = true;
+    }
+    app.pause_preview(2, 2, &[]);
+    screen(app, dir, "pause-training-stats", 30).await;
+    app.reset_training_stats();
+    if let Some(s) = app.session.as_mut() {
+        live_training_combo(s, 0, 0.0, false);
+        s.paused = true;
+    }
+    screen(app, dir, "pause-training-stats-reset", 4).await;
+    if let Some(s) = app.session.as_mut() {
+        s.paused = false;
+    }
+    screen(app, dir, "training-stats-reset", 4).await;
 }
 
 async fn training_input_history_shots(app: &mut App, dir: &str) {

@@ -6,6 +6,7 @@ const MAX_DURATION: f32 = 10.0;
 const MAX_YAW: f32 = std::f32::consts::TAU * 2.0;
 const MAX_PITCH: f32 = 1.2;
 const MAX_SWEEP: f32 = 200.0;
+const DEFAULT_GLIDE: f32 = 0.3;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -28,6 +29,7 @@ pub struct Sample {
     pub detail: f32,
     pub aim: f32,
     pub sweep: f32,
+    pub glide: f32,
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -45,6 +47,7 @@ pub struct Beat {
     pub detail: [f32; 2],
     pub aim: [f32; 2],
     pub sweep: [f32; 2],
+    pub glide: f32,
 }
 
 impl Default for Beat {
@@ -62,6 +65,7 @@ impl Default for Beat {
             detail: [0.0; 2],
             aim: [0.55; 2],
             sweep: [0.0; 2],
+            glide: DEFAULT_GLIDE,
         }
     }
 }
@@ -91,6 +95,7 @@ impl Beat {
         self.detail = clamp_pair(self.detail, 0.0, 2.0);
         self.aim = clamp_pair(self.aim, 0.0, 1.0);
         self.sweep = clamp_pair(self.sweep, -MAX_SWEEP, MAX_SWEEP);
+        self.glide = if self.glide.is_finite() { self.glide.clamp(0.02, 2.0) } else { DEFAULT_GLIDE };
         self
     }
 
@@ -106,6 +111,7 @@ impl Beat {
             detail: mix(self.detail, p),
             aim: mix(self.aim, p),
             sweep: mix(self.sweep, p),
+            glide: self.glide,
         }
     }
 }

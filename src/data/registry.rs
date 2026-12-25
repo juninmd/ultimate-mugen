@@ -11,9 +11,10 @@ use ume_formats::ini::{find_section, parse_ini, unquote};
 use ume_formats::stage::load_stage;
 use ume_formats::vfs::{char_key, find_char_defs, find_stage_defs, stage_key, text, Vfs};
 
-mod bgm; mod roster_gate; mod umf_bundle; mod kits; mod stress; mod preview_gate; mod preview_stream; mod tuning; pub mod warnings; #[cfg(all(test, fighters))] mod umf_roundtrip_tests;
+mod bgm; mod roster_gate; mod umf_bundle; mod kits; mod stress; mod preview_gate; mod tuning; pub mod warnings; #[cfg(all(test, fighters))] mod umf_roundtrip_tests;
 #[path = "registry_sprite_cache.rs"]
 mod sprite_cache;
+mod preview_stream;
 pub use bgm::stage_bgm;
 
 pub use ume_content::BUILTIN;

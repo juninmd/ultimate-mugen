@@ -157,6 +157,7 @@ pub struct App {
     pause: pause::PauseState,
     pub debug_boxes: bool,
     pub dummy_plan: crate::session::dummy::DummyPlan,
+    pub training_infinite: bool,
     menu_focus: menu_focus::MenuFocus,
     menu_brawl: menu_brawl::MenuBrawl,
     pub quit: bool,
@@ -363,6 +364,7 @@ impl App {
             pause: pause::PauseState::new(),
             debug_boxes: settings.show_boxes,
             dummy_plan: Default::default(),
+            training_infinite: false,
             menu_focus: Default::default(),
             menu_brawl: Default::default(),
             quit: false,
@@ -1803,6 +1805,7 @@ impl App {
             sess.team = info;
             sess.is_replay = replay.is_some();
             sess.auto_skip_intro = self.settings.skip_intros;
+            sess.set_training_infinite(self.mode == Mode::Training && self.training_infinite);
             let seed = replay.as_ref().map_or_else(crate::app::fight_seed::fresh_seed, |r| r.seed);
             sess.m.rng = seed;
             sess.seed = seed;

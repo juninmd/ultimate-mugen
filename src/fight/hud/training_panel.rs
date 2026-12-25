@@ -14,8 +14,8 @@ pub(super) fn reset() {
     BEST.with(|b| b.set((0, 0, 0)));
 }
 
-fn rows_for(best_hits: i32, tape: usize, recording: bool) -> usize {
-    1 + usize::from(best_hits > 0) + usize::from(recording || tape > 0)
+fn rows_for(best_hits: i32, tape: usize, recording: bool, infinite: bool) -> usize {
+    1 + usize::from(infinite) + usize::from(best_hits > 0) + usize::from(recording || tape > 0)
 }
 
 fn plan_color(plan: DummyPlan) -> Color {
@@ -38,6 +38,7 @@ pub(super) fn draw<P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Color, Al
     hits: i32,
     dmg: f32,
     plan: DummyPlan,
+    infinite: bool,
 ) {
     let (mut best_owner, mut best_hits, mut best_dmg) = BEST.with(|b| b.get());
     if best_owner != owner {
@@ -52,7 +53,7 @@ pub(super) fn draw<P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Color, Al
     BEST.with(|b| b.set((best_owner, best_hits, best_dmg)));
     let tape = crate::session::dummy_tape::len();
     let recording = crate::session::dummy_tape::is_recording();
-    let rows = rows_for(best_hits, tape, recording);
+    let rows = rows_for(best_hits, tape, recording, infinite);
     let (x, y) = (w - 68.0, 50.0);
     crate::hud_card::draw(
         &crate::hud_card::Card {
@@ -83,6 +84,18 @@ pub(super) fn draw<P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Color, Al
         true,
     );
     let mut row = 1;
+    if infinite {
+        text(
+            crate::i18n::tr3("INFINITO", "INFINITE", "INFINITO"),
+            x + 4.0,
+            row_y(row),
+            4.6,
+            hex("#3ddc97"),
+            Align::Left,
+            true,
+        );
+        row += 1;
+    }
     if best_hits > 0 {
         text(
             &format!("BEST {best_hits}H · {best_dmg}"),
@@ -120,11 +133,13 @@ mod tests {
 
     #[test]
     fn the_dummy_badge_shows_even_without_best_or_tape() {
-        assert_eq!(rows_for(0, 0, false), 1);
-        assert_eq!(rows_for(7, 0, false), 2);
-        assert_eq!(rows_for(0, 120, false), 2);
-        assert_eq!(rows_for(7, 120, false), 3);
-        assert_eq!(rows_for(0, 0, true), 2);
-        assert_eq!(rows_for(7, 0, true), 3);
+        assert_eq!(rows_for(0, 0, false, false), 1);
+        assert_eq!(rows_for(7, 0, false, false), 2);
+        assert_eq!(rows_for(0, 120, false, false), 2);
+        assert_eq!(rows_for(7, 120, false, false), 3);
+        assert_eq!(rows_for(0, 0, true, false), 2);
+        assert_eq!(rows_for(7, 0, true, false), 3);
+        assert_eq!(rows_for(0, 0, false, true), 2);
+        assert_eq!(rows_for(7, 120, true, true), 4);
     }
 }

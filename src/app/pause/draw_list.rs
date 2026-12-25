@@ -150,6 +150,11 @@ impl App {
                 let pr = super::layout::Rect::new(r.right() - 214.0, mid - 15.0 * f, 190.0, 30.0 * f);
                 pill(ui, pr, 7.0, fade(Color::new(0.0, 0.0, 0.0, 0.35), a), fade(Color::new(0.0, 0.0, 0.0, 0.2), a), Some(fade(hex("#ffcc33"), 0.8 * a)));
                 ui.text(crate::i18n::t(self.dummy_plan.label_key()), pr.x + pr.w / 2.0, mid + 6.0 * f, 17.0 * f, fade(hex("#ffcc33"), a), Align::Center, true);
+            } else if *act == Action::InfiniteTraining {
+                let (txt, col) = if self.training_infinite { ("ON", hex("#3ddc97")) } else { ("OFF", hex(MUTED)) };
+                let pr = super::layout::Rect::new(r.right() - 90.0, mid - 15.0 * f, 66.0, 30.0 * f);
+                pill(ui, pr, 7.0, fade(Color::new(0.0, 0.0, 0.0, 0.35), a), fade(Color::new(0.0, 0.0, 0.0, 0.2), a), Some(fade(col, 0.8 * a)));
+                ui.text(txt, pr.x + pr.w / 2.0, mid + 6.0 * f, 17.0 * f, fade(col, a), Align::Center, true);
             } else {
                 ui.arrow(r.right() - 36.0, mid, 20.0 * f, (1.0, 0.0), fade(if on { WHITE } else { hex(MUTED) }, a));
             }
@@ -163,6 +168,10 @@ impl App {
             Action::Restart => (t("pause.restart").to_string(), tr("Recomeça a partida do zero", "Start the match over")),
             Action::Change => (t("pause.change").to_string(), tr("Volta para a seleção de personagens", "Back to character select")),
             Action::Dummy => (t("pause.dummy").to_string(), tr("Parado, agachado, pulando ou defendendo", "Standing, crouching, jumping or guarding")),
+            Action::InfiniteTraining => (
+                crate::i18n::tr3("Vida e barra infinitas", "Infinite life and meter", "Vida y barra infinitas").to_string(),
+                crate::i18n::tr3("Mantém os dois lutadores sempre com vida e barra de poder cheias", "Keeps both fighters at full life and power meter", "Mantiene a ambos luchadores con vida y barra de poder llenas"),
+            ),
             Action::ResetPositions => (
                 crate::i18n::tr3("Reiniciar posições", "Reset positions", "Reiniciar posiciones").to_string(),
                 crate::i18n::tr3("Centraliza os lutadores com vida e barra cheias (Backspace)", "Centers both fighters with full life and meter (Backspace)", "Centra a los luchadores con vida y barra llenas (Backspace)"),

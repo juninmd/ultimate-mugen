@@ -31,6 +31,7 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     }
     screen(app, dir, "training-best-after", 30).await;
     training_reset_shots(app, dir).await;
+    training_infinite_shots(app, dir).await;
 }
 
 async fn training_reset_shots(app: &mut App, dir: &str) {
@@ -53,6 +54,30 @@ async fn training_reset_shots(app: &mut App, dir: &str) {
     if let Some(s) = app.session.as_mut() {
         s.paused = true;
     }
-    app.pause_preview(0, 4, &[]);
+    app.pause_preview(0, 5, &[]);
     screen(app, dir, "pause-training-reset", 30).await;
+}
+
+async fn training_infinite_shots(app: &mut App, dir: &str) {
+    app.training_infinite = false;
+    if let Some(s) = app.session.as_mut() {
+        s.set_training_infinite(false);
+        s.paused = false;
+        let roots = s.m.root_indices();
+        for &i in &roots {
+            s.m.fighters[i].life = s.m.fighters[i].life_max * 0.35;
+            s.m.fighters[i].power = 120.0;
+        }
+    }
+    screen(app, dir, "training-infinite-before", 4).await;
+    app.training_infinite = true;
+    if let Some(s) = app.session.as_mut() {
+        s.set_training_infinite(true);
+    }
+    screen(app, dir, "training-infinite-after", 8).await;
+    if let Some(s) = app.session.as_mut() {
+        s.paused = true;
+    }
+    app.pause_preview(0, 4, &[]);
+    screen(app, dir, "pause-training-infinite", 30).await;
 }

@@ -100,6 +100,10 @@ impl App {
                 self.dummy_plan = self.dummy_plan.next();
                 if let Some(s) = self.session.as_mut() { s.set_dummy_plan(self.dummy_plan); }
             }
+            Action::InfiniteTraining => {
+                self.training_infinite = !self.training_infinite;
+                if let Some(s) = self.session.as_mut() { s.set_training_infinite(self.training_infinite); }
+            }
             Action::ResetPositions => {
                 if let Some(s) = self.session.as_mut() {
                     s.training_reset();

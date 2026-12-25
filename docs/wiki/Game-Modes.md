@@ -147,6 +147,10 @@ Press **Backspace** during a training fight, or pick **Reset positions** in the 
 
 The pause menu's **Moves** tab shows each move's frame data in the preview card header: startup, active, recovery and total ticks (`S n · A n · R n · T n`), or only `T n` for animations without hitboxes. The count comes from the Clsn1 boxes of the move's preview animation, using the same convention as the Training frame data panel (`training_data::analyze`). It works for native and imported M.U.G.E.N fighters and updates as you move through the list. Evidence: `UME_SHOTS_ONLY=pause` writes `pause-moves-frame-data.png`.
 
+## Confirm before leaving a fight
+
+Leaving a fight from the pause menu asks for confirmation first, so a stray key or tap cannot end a match by accident. **Restart fight** (outside Training), **Change fighters** and **Main menu** open a modal that starts on **Cancel**; `Left`/`Right` or `Up`/`Down` switch between Cancel and the action, `Enter` confirms, `Esc` cancels, and touch or mouse can tap either button. In Training, **Restart fight** still restarts at once because it only resets the drill. The dialog lives in `src/app/pause/confirm.rs` and its pure transition rules are covered by unit tests. Evidence: `UME_SHOTS_ONLY=pause` writes `pause-confirm-leave.png` and `pause-confirm-leave-selected.png`.
+
 ## Power Arena
 
 Choose **Power Arena** in the main menu, set up the match and pick your fighters to start against the CPU. The fight happens in the **Realm of the Void**, a map of its own: 29 floating slabs on six tiers of 64 px every 5,540 px, at least 300 px apart on the same tier, so each hop is a real double jump (80 to 120 px of open air between a slab and the next one up). Jump through them from below and land on them while descending. Fighters can recover while they are above the base. Once they fall past its edge, they tumble into the void, and the round ends when the fighter falls out. The camera follows changes in elevation and zooms out as fighters separate horizontally or vertically.

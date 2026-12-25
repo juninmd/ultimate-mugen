@@ -27,7 +27,7 @@ impl App {
             is_key_pressed(KeyCode::Space) || self.c.pressed(nav::START)
         } else {
             (self.c.pressed(nav::START) && !is_key_down(self.c.keys.slots[0][15]) && !is_key_pressed(KeyCode::Enter) && !is_key_pressed(KeyCode::KpEnter))
-                || is_key_pressed(KeyCode::Escape)
+                || (is_key_pressed(KeyCode::Escape) && focus_pause::escape_toggles_pause(s.paused, self.pause.confirm.is_some()))
                 || is_key_pressed(KeyCode::P)
                 || (!s.paused && is_key_pressed(KeyCode::Enter))
         };

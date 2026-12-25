@@ -2,7 +2,7 @@ use super::bindings::Binding;
 use crate::gfx::*;
 use std::cell::RefCell;
 use std::collections::HashMap;
-use ume_model3d::{Facing, Raster};
+use ume_model3d::{Facing, Raster, Triangle};
 
 const EDGE: usize = 448;
 const CLOSE_EDGE: usize = 640;
@@ -16,6 +16,27 @@ struct Canvas {
     samples: usize,
     pixels: Vec<u8>,
     texture: Option<Texture2D>,
+    shown: Vec<Triangle>,
+}
+
+impl Canvas {
+    fn picture(&mut self, b: &mut Binding) -> Texture2D {
+        if let Some(texture) = self.texture.as_ref().filter(|t| t.is_resident() && self.shown == b.triangles) {
+            return texture.clone();
+        }
+        self.raster.draw(&b.triangles, &b.model.images);
+        self.raster.resolve(&mut self.pixels);
+        let Some(texture) = self.texture.clone() else {
+            let edge = self.edge as u16;
+            return self.texture.insert(Texture2D::from_rgba8(edge, edge, &self.pixels)).clone();
+        };
+        texture.rewrite(&self.pixels);
+        self.shown.clear();
+        if texture.is_resident() {
+            std::mem::swap(&mut self.shown, &mut b.triangles);
+        }
+        texture
+    }
 }
 
 pub(super) struct Placement {
@@ -90,24 +111,15 @@ pub(super) fn present(b: &mut Binding, key: (&str, bool, usize), at: Placement) 
                 samples,
                 pixels: vec![0; edge * edge * 4],
                 texture: None,
+                shown: Vec::new(),
             });
         if canvas.samples != samples {
             canvas.raster = Raster::new(edge, edge, samples);
             canvas.samples = samples;
+            canvas.pixels.fill(0);
+            canvas.shown.clear();
         }
-        canvas.raster.draw(&b.triangles, &b.model.images);
-        canvas.raster.resolve(&mut canvas.pixels);
-        let texture = match &canvas.texture {
-            Some(texture) => {
-                texture.rewrite(&canvas.pixels);
-                texture.clone()
-            }
-            None => {
-                let texture = Texture2D::from_rgba8(edge as u16, edge as u16, &canvas.pixels);
-                canvas.texture = Some(texture.clone());
-                texture
-            }
-        };
+        let texture = canvas.picture(b);
         let dest = canvas.edge as f32 * at.screen_scale / render_scale;
         let ratio = dest / canvas.edge as f32;
         Drawn {

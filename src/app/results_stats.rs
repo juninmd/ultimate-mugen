@@ -2,7 +2,7 @@ use super::*;
 
 mod actions;
 mod stat_tile;
-use crate::match_stats::{clock_text, snapshot};
+use crate::match_stats::{clock_text, snapshot, MatchStats};
 
 pub(crate) fn performance_rank(life_pct: i32, best_combo: i32, ticks: i64) -> (&'static str, Color) {
     let mut pts = 0i32;
@@ -27,6 +27,17 @@ pub(crate) fn performance_rank(life_pct: i32, best_combo: i32, ticks: i64) -> (&
         2 => ("B", hex("#6be89b")),
         _ => ("C", hex("#c9c2e2")),
     }
+}
+
+fn pair_value([left, right]: [i32; 2]) -> String {
+    format!("{left} - {right}")
+}
+
+fn move_value(stats: &MatchStats) -> String {
+    format!(
+        "{}/{} - {}/{}",
+        stats.specials[0], stats.supers[0], stats.specials[1], stats.supers[1]
+    )
 }
 
 impl App {
@@ -68,18 +79,31 @@ impl App {
             (crate::i18n::t("results.time"), clock_text(stats.ticks), None),
             (
                 crate::i18n::t("results.best_combo"),
-                format!("{}  -  {}", stats.best_combo[0], stats.best_combo[1]),
+                pair_value(stats.best_combo),
                 Some(stats.best_combo.map(|v| v as f32)),
             ),
             (
                 crate::i18n::t("results.damage"),
-                format!("{}  -  {}", stats.damage_dealt[0].round() as i32, stats.damage_dealt[1].round() as i32),
+                pair_value(stats.damage_dealt.map(|v| v.round() as i32)),
                 Some(stats.damage_dealt.map(|v| v as f32)),
             ),
             (
                 crate::i18n::t("results.life_left"),
                 format!("{}%  -  {}%", life_pct(0), life_pct(1)),
                 Some([life_pct(0) as f32, life_pct(1) as f32]),
+            ),
+            (
+                crate::i18n::t("results.perfect_guards"),
+                pair_value(stats.perfect_guards),
+                Some(stats.perfect_guards.map(|v| v as f32)),
+            ),
+            (
+                crate::i18n::t("results.specials_supers"),
+                move_value(&stats),
+                Some([
+                    (stats.specials[0] + stats.supers[0]) as f32,
+                    (stats.specials[1] + stats.supers[1]) as f32,
+                ]),
             ),
         ];
         for (i, (label, value, sides)) in tiles.iter().enumerate() {
@@ -155,5 +179,15 @@ mod tests {
         assert_eq!(performance_rank(60, 4, 50 * 60).0, "A");
         assert_eq!(performance_rank(25, 3, 60 * 60).0, "B");
         assert_eq!(performance_rank(10, 1, 80 * 60).0, "C");
+    }
+
+    #[test]
+    fn results_tiles_format_guards_and_specials_per_side() {
+        assert_eq!(pair_value([2, 0]), "2 - 0");
+        let mut stats = MatchStats::default();
+        stats.perfect_guards = [3, 1];
+        stats.specials = [4, 2];
+        stats.supers = [1, 0];
+        assert_eq!(move_value(&stats), "4/1 - 2/0");
     }
 }

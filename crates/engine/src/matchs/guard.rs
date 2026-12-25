@@ -86,6 +86,7 @@ pub(super) fn apply_perfect_guard_reward(m: &mut Match, d: usize) {
         (fd.id, fd.side, (fd.life - before).max(0.0))
     };
     m.add_power(d, PERFECT_GUARD_METER);
+    m.tally.perfect_guard(side);
     m.events.push(Event::PerfectGuard {
         fighter,
         side,

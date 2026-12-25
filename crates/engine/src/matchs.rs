@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 pub const DEFAULT_SEED: u32 = 0x2545_f491;
 
-mod spawn; pub use spawn::STAGE_SHADOW; pub(crate) use spawn::cast_shadow; use spawn::ExplodAnchor; mod arena_layout; pub use arena_layout::{ArenaLayout, ArenaPlatform, BOSS_ARENA_HALF_WIDTH}; mod boss; pub use boss::{BossRules, BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_MIN_TILES, BOSS_SPEED_FACTOR, BOSS_SQUAD_MAX}; mod boss_phase; pub use boss_phase::{boss_phase_for, BOSS_FINAL_LIFE, BOSS_FINAL_SPEED, BOSS_RAGE_ATTACK, BOSS_RAGE_LIFE}; mod elixir; pub use elixir::{Elixir, ELIXIR_LIFE_FACTOR}; mod boss_bean; pub use boss_bean::{BEAN_RESPAWN_TICKS, BEAN_SPOTS}; mod swarm; pub use swarm::{arena_tiles, Swarm, ARENA_MAP_SCALE, SWARM_MAX_TOTAL}; mod duel; mod factions; pub use factions::ARENA_MAX_TEAMS; mod ring_out; pub use ring_out::{launch_scale, RING_OUT_MAX_LAUNCH}; mod power_arena; pub use power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ENGINE_STATE_ARENA_EXIT}; mod power_platforms; pub use power_platforms::{ARENA_PLATFORMS, ARENA_TIER}; mod air_dash; mod armor; mod award; mod bounds; mod clash; mod beam_clash; pub use beam_clash::{BeamClash, BEAM_CLASH_TICKS, BEAM_MASH, BEAM_WIN}; mod forms; pub(crate) use forms::LEGACY_COST as LEGACY_FORM_COST; mod wheel_wish; mod guard; mod knockdown; pub use knockdown::{KnockdownRule, KnockdownScope, DEFAULT_KNOCKDOWN_PRESET, KNOCKDOWN_PRESETS}; mod minus4; mod priority; mod telemetry; pub use telemetry::ComboTelemetry; mod types; mod unleash; mod walk; mod round_camera; mod crowd; mod captive; mod side_pick; pub use side_pick::Aim; mod round_reset; mod session; pub use session::Session;
+mod spawn; pub use spawn::STAGE_SHADOW; pub(crate) use spawn::cast_shadow; use spawn::ExplodAnchor; mod arena_layout; pub use arena_layout::{ArenaLayout, ArenaPlatform, BOSS_ARENA_HALF_WIDTH}; mod boss; pub use boss::{BossRules, BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_MIN_TILES, BOSS_SPEED_FACTOR, BOSS_SQUAD_MAX}; mod boss_phase; pub use boss_phase::{boss_phase_for, BOSS_FINAL_LIFE, BOSS_FINAL_SPEED, BOSS_RAGE_ATTACK, BOSS_RAGE_LIFE}; mod elixir; pub use elixir::{Elixir, ELIXIR_LIFE_FACTOR}; mod boss_bean; pub use boss_bean::{BEAN_RESPAWN_TICKS, BEAN_SPOTS}; mod swarm; pub use swarm::{arena_tiles, Swarm, ARENA_MAP_SCALE, SWARM_MAX_TOTAL}; mod duel; mod factions; pub use factions::ARENA_MAX_TEAMS; mod ring_out; pub use ring_out::{launch_scale, RING_OUT_MAX_LAUNCH}; mod power_arena; pub use power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ENGINE_STATE_ARENA_EXIT}; mod power_platforms; pub use power_platforms::{ARENA_PLATFORMS, ARENA_TIER}; mod air_dash; mod armor; mod award; mod bounds; mod clash; mod beam_clash; pub use beam_clash::{BeamClash, BEAM_CLASH_TICKS, BEAM_MASH, BEAM_WIN}; mod forms; pub(crate) use forms::LEGACY_COST as LEGACY_FORM_COST; mod wheel_wish; mod guard; mod knockdown; pub use knockdown::{KnockdownRule, KnockdownScope, DEFAULT_KNOCKDOWN_PRESET, KNOCKDOWN_PRESETS}; mod tally; pub use tally::BoutTally; mod minus4; mod priority; mod telemetry; pub use telemetry::ComboTelemetry; mod types; mod unleash; mod walk; mod round_camera; mod crowd; mod captive; mod side_pick; pub use side_pick::Aim; mod round_reset; mod session; pub use session::Session;
 pub use types::*;
 
 #[derive(Clone)]
@@ -63,6 +63,7 @@ pub struct Match {
     pub all_palfx: Option<PalFx>, pub bg_palfx: Option<PalFx>,
     pub slow_mo: i32,
     pub events: Vec<Event>,
+    pub tally: BoutTally,
     pub texts: Vec<crate::ikemen::TextItem>,
     pub team_maps: [crate::ikemen::MapStore; 2],
     pub console: crate::sctrl::console::ConsoleLog,
@@ -83,7 +84,7 @@ impl Match {
             fighters: vec![], explods: vec![], projectiles: vec![], common, fx, stage, camera: V2::default(), camera_target_y: 0.0, zoom_request: None, warnings: vec![], view_w: BASE_W, view_h: BASE_H, zoom: 1.0, zoom_min: 1.0, zoom_max: 1.0, zoffset0: 0.0, ground_k: 0.5,
             power_arena: false, arena_half: ARENA_HALF_WIDTH, swarm: None, elixir: None, boss: None, opening_form: 0, beam_clash: None, ring_out: false, team_simul: false, team_tag: false, lanes: Default::default(), ring3d: None, objects: Default::default(), classic_pushbox: true, knockdown: KnockdownRule::default(), mutators: Default::default(), tag_cooldown: [0; 2], tag_cooldown_max: crate::tag::DEFAULT_COOLDOWN, tag_cancel_window: crate::tag::DEFAULT_CANCEL_WINDOW, tag_ko_timer: [0; 2], team_turns: false, team_size: [0, 0], team_member: [0, 0], team_lead: [String::new(), String::new()], won_by_ko: false, finish_window: 0, corner_pushes: 0, intro_ticks: 0, intro_skipped: false, game_time: 0, bg_time: 0, round_state: 0, round_no: 1, round_time: 0, session: Session::default(), first_attack: None, timer: 99 * 60, round_ticks: 99 * 60, wins: [0, 0], rounds_to_win: 2, winner_side: -1,
             match_over: false, training: false, global_asserts: 0, pause: None, shake_time: 0, shake_ampl: 0.0, shake_freq: 60.0, shake_phase: 0.0, shake_elapsed: 0, shake_dir: 0, flash: None, all_palfx: None, bg_palfx: None, bg: None, slow_mo: 0,
-            events: vec![], texts: vec![], team_maps: Default::default(), console: Default::default(), restart_pending: false, announce: None, rng: DEFAULT_SEED, rand_state: Cell::new(DEFAULT_SEED), next_id: 56, assigns: RefCell::new(vec![]), tick_ids: vec![],
+            events: vec![], tally: BoutTally::default(), texts: vec![], team_maps: Default::default(), console: Default::default(), restart_pending: false, announce: None, rng: DEFAULT_SEED, rand_state: Cell::new(DEFAULT_SEED), next_id: 56, assigns: RefCell::new(vec![]), tick_ids: vec![],
             scratch_c1: Vec::with_capacity(16), scratch_c2: Vec::with_capacity(16),
         }
     }
@@ -145,6 +146,7 @@ impl Match {
         fn mix(h: &mut u64, v: u64) { *h ^= v; *h = h.wrapping_mul(0x100_0000_01b3); }
         let mut h: u64 = 0xcbf2_9ce4_8422_2325;
         for v in [self.game_time as u64, self.timer as u64, self.round_no as u64, self.round_state as u64, self.winner_side as u64, self.wins[0] as u64, self.wins[1] as u64, self.next_id as u64, self.rand_state.get() as u64] { mix(&mut h, v); }
+        for v in [self.tally.perfect_guards[0], self.tally.perfect_guards[1], self.tally.specials[0], self.tally.specials[1], self.tally.supers[0], self.tally.supers[1]] { mix(&mut h, v as u64); }
         for f in &self.fighters {
             for v in [f.id as u64, f.life.to_bits() as u64, f.life_max.to_bits() as u64, f.pos.x.to_bits() as u64, f.pos.y.to_bits() as u64, f.vel.x.to_bits() as u64, f.vel.y.to_bits() as u64, f.power.to_bits() as u64, f.state_no as u64, f.state_time as u64, f.facing.to_bits() as u64, f.ctrl as u64, f.move_type as u64, f.state_type as u64, f.combo_count as u64, f.combo_damage.to_bits() as u64] { mix(&mut h, v); }
         }
@@ -246,6 +248,7 @@ impl Match {
             f.state_time = 0; f.state_pending = true;
             f.persist.clear();
         }
+        self.tally_move_start(i, no);
         let fallback;
         let sd = if let Some(s) = owner.states.get(&no) {
             s

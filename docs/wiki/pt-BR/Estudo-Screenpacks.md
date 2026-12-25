@@ -19,7 +19,7 @@ Mesmas fontes da versão em inglês ([Screenpack-Study](../Screenpack-Study.md))
 
 ## Implementado
 
-A tela de resultados mostra quatro chips de vidro: tempo de luta, maior combo de cada lado, dano total causado por cada lado e vida restante em porcentagem. `src/fight/match_stats.rs` observa a partida a cada tick, fora do motor determinístico, então rollback e replays não mudam. Textos em inglês, português e espanhol.
+A tela de resultados mostra seis chips de vidro: tempo de luta, maior combo de cada lado, dano total causado por cada lado, vida restante em porcentagem, defesas perfeitas de cada lado e especiais/supers usados por cada lado (`especiais/supers`). `Match::tally_move_start` e a recompensa de defesa perfeita no motor determinístico contam cada lado, `src/fight/match_stats.rs` copia o placar a cada tick e `src/app/results_stats.rs` desenha os chips. Textos em inglês, português e espanhol.
 
 ## Próximos
 

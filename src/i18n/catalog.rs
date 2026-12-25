@@ -100,6 +100,8 @@ catalog! {
     "results.best_combo" => "BEST COMBO", "MAIOR COMBO";
     "results.damage" => "DAMAGE", "DANO";
     "results.life_left" => "LIFE LEFT", "VIDA RESTANTE";
+    "results.perfect_guards" => "PERFECT GUARD", "DEFESA PERFEITA";
+    "results.specials_supers" => "SPECIALS/SUPERS", "ESPECIAIS/SUPERS";
     "results.wins" => "{name} WINS!", "{name} VENCE!";
     "results.team_wins" => "TEAM {name} WINS!", "TIME {name} VENCEU!";
     "boss.unlocked_oboro" => "★ NEW FIGHTER UNLOCKED: OBORO! ★", "★ NOVO PERSONAGEM DESBLOQUEADO: OBORO! ★";

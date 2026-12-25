@@ -6,6 +6,9 @@ pub struct MatchStats {
     pub best_combo: [i32; 2],
     pub damage_dealt: [f32; 2],
     pub ticks: i64,
+    pub perfect_guards: [i32; 2],
+    pub specials: [i32; 2],
+    pub supers: [i32; 2],
     team_life: [f32; 2],
 }
 
@@ -23,6 +26,9 @@ pub fn observe(m: &Match) {
             s.team_life = [side_life(m, 0), side_life(m, 1)];
         }
         s.ticks = m.game_time;
+        s.perfect_guards = m.tally.perfect_guards.map(|v| v.min(i32::MAX as u32) as i32);
+        s.specials = m.tally.specials.map(|v| v.min(i32::MAX as u32) as i32);
+        s.supers = m.tally.supers.map(|v| v.min(i32::MAX as u32) as i32);
         for attacker in m.roots() {
             for defender in m.roots().filter(|d| d.side != attacker.side) {
                 let linked = defender.move_type == 'H'

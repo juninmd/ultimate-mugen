@@ -89,6 +89,8 @@ pub(super) const ES: &[(&str, &str)] = &[
     ("results.best_combo", "MEJOR COMBO"),
     ("results.damage", "DAÑO"),
     ("results.life_left", "VIDA RESTANTE"),
+    ("results.perfect_guards", "DEFENSA PERFECTA"),
+    ("results.specials_supers", "ESPECIALES/SUPERS"),
     ("results.wins", "¡{name} GANA!"),
     ("results.team_wins", "¡EL EQUIPO {name} GANA!"),
     ("boss.unlocked_oboro", "★ ¡NUEVO LUCHADOR DESBLOQUEADO: OBORO! ★"),

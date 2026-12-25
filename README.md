@@ -42,7 +42,7 @@ Drop in any M.U.G.E.N fighter and it keeps its original moves, effects and super
 | **Awakening** | **K.O.** |
 | ![Superman powers up with the awakening lightning while Batman closes in](docs/assets/readme/bvs-awakening.webp) | ![Superman’s final super ends the round with a K.O. on the Gotham rooftop](docs/assets/readme/bvs-ko.webp) |
 
-<sub>Batman by red hood and odin123 · Superman by Logansam · characters and stage from <a href="https://github.com/juninmd/mugen-assets">mugen-assets</a>. Third-party characters are not bundled with the engine; you import them yourself.</sub>
+<sub>Batman by red hood and odin123 · Superman by Logansam · shown as imported content. Third-party characters are not bundled with the engine; you import them yourself.</sub>
 
 ## How to play
 
@@ -89,11 +89,10 @@ sudo apt-get install -y pkg-config libudev-dev libasound2-dev libx11-dev libxi-d
 ```bash
 git clone https://github.com/juninmd/ultimate-mugen
 cd ultimate-mugen
-node scripts/fetch-fighters.mjs   # the 22 original fighters, from juninmd/mugen-assets
 cargo run --release
 ```
 
-Want only your own M.U.G.E.N characters? Skip the `node` line, or turn on **Settings › Gameplay › M.U.G.E.N fighters only** in any build. See [Content Pack](docs/wiki/Content-Pack.md).
+This builds the game with Kung Fu Man and the M.U.G.E.N characters you add. The original fighters come ready in the [releases](https://github.com/juninmd/ultimate-mugen/releases/latest) and in the web version; to play there with only your own characters, turn on **Settings › Gameplay › M.U.G.E.N fighters only**. See [Content Pack](docs/wiki/Content-Pack.md).
 
 <details>
 <summary><b>More build targets and flags</b></summary>

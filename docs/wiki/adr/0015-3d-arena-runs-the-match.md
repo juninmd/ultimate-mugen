@@ -12,7 +12,7 @@ The first 3D arena had its own rules and two fighters of its own. Players want i
 - The arena is a `Match` with `Match::ring3d` set. The two fighters keep fighting on the engine's own axis, and that axis turns on the disc when one of them steps aside. Scripts, commands and hit boxes run unchanged.
 - What leaves the pair (shots, helpers, effects) keeps its own offset and heading (`Drift`), so it stays on the line where it started.
 - Models are drawn by the `scene3d` pass. Sprites, shots and effects are drawn on projected cards inside the same pass, with the depth test.
-- Alvor and Véspera are UMF fighters in the repository (`assets/fighters3d`), next to the ones fetched from mugen-assets. On the web every fighter model travels in the sprite pack and not in the wasm file.
+- Alvor and Véspera are UMF fighters fetched like every other one. On the web every fighter model travels in the sprite pack and not in the wasm file.
 - The crate `ume-arena3d` is removed. The GPU pass and the feature flag of ADR 0013 stay.
 
 Rejected: porting the fighters to the separate rules (no M.U.G.E.N script would run) and real 3D positions for each fighter (every trigger that reads a distance would need a new meaning).

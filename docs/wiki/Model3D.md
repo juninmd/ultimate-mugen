@@ -39,7 +39,7 @@ The zip of a 3D fighter adds these files to `sprites/`. Any fighter that has the
 
 In the [3D Arena](Arena-3D.md) the same model is drawn at full resolution. `model.json` may carry `look` with the colors `glow`, `rim`, `outline`, `cloth` and `clothEdge` (hex) for it.
 
-Ichigo is `umf/Ichigo3D_UMF.zip` in mugen-assets. He `extends` Kaito, so Kaito must be in the roster.
+Ichigo is `umf/Ichigo3D_UMF.zip` in the fighter repository. He `extends` Kaito, so Kaito must be in the roster.
 
 ## Asset tools
 
@@ -61,7 +61,7 @@ Ichigo is `umf/Ichigo3D_UMF.zip` in mugen-assets. He `extends` Kaito, so Kaito m
 2. `node tools/roster3d/build.mjs <bare.glb> <out dir>` simplifies the body, colours it by bone region and adds mask, gear, cloth and blade. It writes the base and the awakened model. `python3 tools/roster3d/pack.py <glb>...` then compacts them.
 3. `python3 tools/roster3d/kit.py <kit.json> <bare.motion.json> <out dir>` writes the UMF file and `model.json`. `timing.json` marks where each strike starts, lands and ends inside its clip. From those marks come the frame data, the `start` of the clip and the velocity of the move, which follows the travel curve so the feet do not slide.
 
-Caburé (`tools/roster3d/cabure/kit.json`) is the first fighter made this way: an original owl-masked keeper of the forest whose energy attack is an owl of light (`owl` in [Effects](Effects.md)). He `extends` Kaito. Alvor and Véspera (`tools/arena3d/kits`) use the same steps and live in this repository, in `assets/fighters3d`.
+Caburé is the first fighter made this way: an original owl-masked keeper of the forest whose energy attack is an owl of light (`owl` in [Effects](Effects.md)). He `extends` Kaito. Alvor and Véspera use the same steps. The three kits live in the fighter repository, next to their zips.
 
 ## 3D stage: Airport
 

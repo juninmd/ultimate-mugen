@@ -7,7 +7,7 @@ import { layout, migrate, toUmf2 } from "./umf2-migrate.mjs";
 const dir = "assets/chars";
 const fighters = readdirSync(dir).filter((name) => name.endsWith(".json") && name !== "index.json");
 
-test("every shipped fighter is canonical umf/2", () => {
+test("every shipped fighter is canonical umf/2", { skip: fighters.length ? false : "the fighters were not fetched" }, () => {
   assert.ok(fighters.length >= 21);
   for (const name of fighters) {
     const text = readFileSync(join(dir, name), "utf8").replace(/\r\n/g, "\n");

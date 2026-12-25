@@ -1,6 +1,6 @@
-# What the mugen-assets corpus teaches
+# What a corpus of 99 characters teaches
 
-Measured on 2026-12-16 from every character of `juninmd/mugen-assets` (99 zips in `chars/`, 2,627 files, commit f3c3290) with `ume-tools mugen-census` and a one-off parser of the `.def`, `.cns`, `.st`, `.cmd` and `.air` text (HitDefs, `[Statedef -1]` routes, Clsn1 timing). To refresh or go deeper on one pack, use `mugen-census`, `mugen2umf inspect` and `mugen2umf hitdefs`. Values are `p25 / median / p75`. M.U.G.E.N units follow each pack's `localcoord` (most are 320x240), so read velocities as ratios, not as native numbers. Native defaults in `scripts/forge_kit.py` already apply these ratios to the native scale (`height` 100).
+Measured on 2026-12-16 from 99 M.U.G.E.N character zips (2,627 files) with `ume-tools mugen-census` and a one-off parser of the `.def`, `.cns`, `.st`, `.cmd` and `.air` text (HitDefs, `[Statedef -1]` routes, Clsn1 timing). To refresh or go deeper on one pack, use `mugen-census`, `mugen2umf inspect` and `mugen2umf hitdefs`. Values are `p25 / median / p75`. M.U.G.E.N units follow each pack's `localcoord` (most are 320x240), so read velocities as ratios, not as native numbers. Native defaults in `scripts/forge_kit.py` already apply these ratios to the native scale (`height` 100).
 
 ## Size of a complete M.U.G.E.N fighter
 

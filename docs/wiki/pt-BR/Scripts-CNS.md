@@ -259,7 +259,7 @@ Ainda não implementados, e apontados pelo diagnóstico de carregamento: `BGMVar
 
 `tools/mugen2umf/overlays/` guarda patches CNS aplicados sobre uma migração exata via `--extra` (`scripts.cns`, com `override: true` para patches que substituem um estado inteiro). Um item de `scripts.cns` que é só um nome `*.cns` é lido da pasta do arquivo extra, então o CNS fica no próprio arquivo. `[Statedef -1]` e `[Statedef -2]` acrescentam ao original sem substituí-lo, e as rotas `-1` novas rodam antes das originais.
 
-`goku_ssj4_extra.json` reconstrói o Goku SSJ4 do `mugen-assets`:
+`goku_ssj4_extra.json` reconstrói um Goku SSJ4 convertido:
 
 | Arquivo | O que muda |
 |---|---|
@@ -289,7 +289,7 @@ Outras quatro chaves do arquivo extra mudam um lutador exato sem tocar nos dados
 - `mugenAnims` acrescenta actions feitas com sprites que o lutador já tem. Recusa um número que já existe.
 - `mugenPalettes` acrescenta paletas `.act` copiadas de uma existente com alguns índices recoloridos, para o `RemapPal`.
 
-Qualquer outra chave vai direto para o lutador: `moves`, `anims` (inclusive quadros `effect` desenhados pela engine), `passives`, `awakening` e `abilities` funcionam num lutador exato como num nativo. Um golpe novo usa uma variável livre só dele, então nunca conflita com as variáveis do autor original. O nome dado ao lutador convertido é só o da tela: `Name`, `P2Name` e `AuthorName` continuam respondendo com o `[Info]` original, porque alguns autores decidem por eles. `data.attack` define a força: continua valendo depois de um `AttackMulSet` do original, como no M.U.G.E.N. `tools/native/` do `mugen-assets` monta o elenco inteiro assim, com uma ficha curta por lutador.
+Qualquer outra chave vai direto para o lutador: `moves`, `anims` (inclusive quadros `effect` desenhados pela engine), `passives`, `awakening` e `abilities` funcionam num lutador exato como num nativo. Um golpe novo usa uma variável livre só dele, então nunca conflita com as variáveis do autor original. O nome dado ao lutador convertido é só o da tela: `Name`, `P2Name` e `AuthorName` continuam respondendo com o `[Info]` original, porque alguns autores decidem por eles. `data.attack` define a força: continua valendo depois de um `AttackMulSet` do original, como no M.U.G.E.N. O repositório dos lutadores monta o elenco inteiro assim, com uma ficha curta por lutador.
 
 ```json
 {"from": 3050, "frames": [12, 15, 18], "to": 3061, "x": [-150, 362], "axis": -150, "anim": 1482, "ticks": 2, "blend": "A", "clsn1": [[0, -36, 512, 56]]}

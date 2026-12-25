@@ -6,7 +6,7 @@ Most content is data. This page maps each kind of content to the file that defin
 
 | Content | Where it lives | Documented in | Rust change |
 |---|---|---|---|
-| Native fighter | `umf/<Name>_UMF.zip` in mugen-assets, listed in `fighters.lock.json` | [UMF character](UMF-Character.md), [Make a character](Make-a-Character.md) | No |
+| Native fighter | `umf/<Name>_UMF.zip` in the fighter repository, listed in `fighters.lock.json` | [UMF character](UMF-Character.md), [Make a character](Make-a-Character.md) | No |
 | Fighter bios and nationality | `profile` in the fighter JSON | [UMF character](UMF-Character.md) | No |
 | Fighter voice | `sprites/voice.json` and `sprites/voice.ogg` in the fighter zip | [Audio](Audio.md) | No |
 | 3D fighter | `sprites/model.json` and `sprites/model*.glb` in the fighter zip | [3D fighters](Model3D.md) | No |

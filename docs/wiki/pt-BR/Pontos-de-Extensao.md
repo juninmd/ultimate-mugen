@@ -6,7 +6,7 @@ A maior parte do conteúdo é dado. Esta página liga cada tipo de conteúdo ao 
 
 | Conteúdo | Onde fica | Documentado em | Mudança em Rust |
 |---|---|---|---|
-| Lutador nativo | `umf/<Nome>_UMF.zip` no mugen-assets, listado em `fighters.lock.json` | [Personagem UMF](Personagem-UMF.md), [Criar um personagem](Criar-um-Personagem.md) | Não |
+| Lutador nativo | `umf/<Nome>_UMF.zip` no repositório dos lutadores, listado em `fighters.lock.json` | [Personagem UMF](Personagem-UMF.md), [Criar um personagem](Criar-um-Personagem.md) | Não |
 | Bios e nacionalidade | `profile` no JSON do lutador | [Personagem UMF](Personagem-UMF.md) | Não |
 | Voz do lutador | `sprites/voice.json` e `sprites/voice.ogg` no zip do lutador | [Audio](../Audio.md) | Não |
 | Lutador 3D | `sprites/model.json` e `sprites/model*.glb` no zip do lutador | [Lutadores 3D](Modelo3D.md) | Não |

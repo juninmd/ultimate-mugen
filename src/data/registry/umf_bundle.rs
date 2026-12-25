@@ -125,8 +125,9 @@ mod tests {
     }
 
     #[test]
-    fn real_goku_ssj4_bundle_registers_when_the_assets_repo_is_present() {
-        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../mugen-assets/umf/Goku_SSJ4_UMF");
+    fn real_goku_ssj4_bundle_registers_when_a_checkout_is_given() {
+        let Some(checkout) = std::env::var_os("UME_FIGHTERS_CHECKOUT") else { return };
+        let dir = std::path::Path::new(&checkout).join("umf/Goku_SSJ4_UMF");
         let Ok(json) = std::fs::read(dir.join("goku_ssj4_umf.json")) else { return };
         let mut vfs = Vfs::new();
         vfs.insert("g/goku_ssj4_umf.json".into(), json);

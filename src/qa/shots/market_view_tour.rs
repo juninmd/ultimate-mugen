@@ -34,7 +34,7 @@ fn tree() -> Tree {
 }
 
 fn seed(app: &mut App) -> String {
-    let repo = RepoRef::parse("juninmd/mugen-assets").unwrap();
+    let repo = RepoRef::parse("example/fighters").unwrap();
     let catalog = detect(&tree(), "", &repo.name);
     let persist = Arc::new(MemPersist::new());
     let mut state = MarketState::default();

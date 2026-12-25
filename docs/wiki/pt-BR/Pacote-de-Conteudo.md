@@ -2,7 +2,7 @@
 
 [English](../Content-Pack.md) · **Português** · Mapa curto no [AGENTS.md](../../../AGENTS.md).
 
-O jogo tem três partes independentes: a engine, os cenários e os 22 lutadores originais do Ultimate MUGEN (UME). Os lutadores moram em [juninmd/mugen-assets](https://github.com/juninmd/mugen-assets) como `umf/<Nome>_UMF.zip`; este repositório só fixa a versão deles.
+O jogo tem três partes independentes: a engine, os cenários e os lutadores originais do Ultimate MUGEN (UME). Os lutadores moram num repositório privado como `umf/<Nome>_UMF.zip`; este só guarda os hashes deles. O único lutador versionado aqui é o Kung Fu Man.
 
 ## Jogar só com personagens M.U.G.E.N
 
@@ -18,20 +18,32 @@ O elenco nunca fica vazio: o Kung Fu Man (`assets/mugen`) vem em todo build.
 
 ## Baixar os lutadores originais
 
-`node scripts/fetch-fighters.mjs` baixa os zips no commit escrito em `fighters.lock.json`, confere cada sha256 e descompacta em `assets/chars` (ignorada pelo git). Não faz nada quando já estão lá. O `scripts/build-web.sh`, o CI e o workflow de release chamam o script.
+`node scripts/fetch-fighters.mjs` baixa os zips no commit escrito em `fighters.lock.json`, confere cada sha256 e descompacta em `assets/chars` (ignorada pelo git). Não faz nada quando já estão lá. O CI e os workflows do site e de release chamam o script.
+
+O repositório dos lutadores é privado, então o endereço dele não está escrito aqui. O script lê os dois valores do ambiente:
+
+| Variável | Valor |
+|---|---|
+| `UME_FIGHTERS_REPO` | `dono/nome` do repositório dos lutadores |
+| `UME_FIGHTERS_TOKEN` | Token fine-grained limitado a esse repositório, permissão **Contents: read-only**. Dispensável enquanto o repositório for público |
+
+No GitHub Actions os dois são segredos do repositório. Só o passo do download recebe os valores, o token vai só para `api.github.com`, nenhum redirecionamento é seguido, e o erro diz o que corrigir sem mostrar nenhum dos dois. Os workflows do site e de release param quando falta um valor, então nunca publicam o jogo sem os lutadores.
+
+Sem acesso aos lutadores? Tudo continua compilando: o `scripts/build-web.sh`, o `scripts/install-local.ps1` e os pull requests de forks ou do Dependabot (o GitHub não entrega segredos a eles) seguem só com personagens M.U.G.E.N.
 
 | Comando | Resultado |
 |---|---|
 | `node scripts/fetch-fighters.mjs` | Lutadores fixados, hashes conferidos |
-| `... --from ../mugen-assets` | Descompacta um checkout local para testar uma mudança, sem conferir hashes |
-| `... --pin <commit>` | Move a fixação para outro commit do mugen-assets e reescreve os hashes |
+| `... --optional` | Igual, mas a falta de `UME_FIGHTERS_REPO` vira aviso e não erro |
+| `... --from <pasta>` | Descompacta um checkout local do repositório dos lutadores para testar uma mudança, sem conferir hashes |
+| `... --pin <commit>` | Move a fixação para outro commit do repositório dos lutadores e reescreve os hashes |
 | `... --clean` | Remove os lutadores; o próximo build só tem personagens M.U.G.E.N |
 
 Atrás de um proxy, o Node precisa de `NODE_USE_ENV_PROXY=1`.
 
-**Tudo o que o lutador precisa está no zip dele**: o JSON com perfil e rivalidades, os sprites, a voz (`voice.json`, `voice.ogg`) e o modelo 3D (`model*`). O código da engine nunca cita um lutador; o `node scripts/native-lockin.mjs` falha o CI quando cita, ou quando um arquivo de lutador é commitado aqui. Só os arquivos de campanha listados nesse script (elenco da história, rodízio de chefes, cutscenes) podem citar, e todos têm alternativa quando o lutador não está no elenco.
+**Tudo o que o lutador precisa está no zip dele**: o JSON com perfil e rivalidades, os sprites, a voz (`voice.json`, `voice.ogg`) e o modelo 3D (`model*`). O código da engine nunca cita um lutador; o `node scripts/native-lockin.mjs` falha o CI quando cita, ou quando um arquivo de lutador é commitado aqui. Só os arquivos de campanha listados nesse script (elenco da história, rodízio de chefes, cutscenes, dupla de abertura da arena 3D) podem citar, e todos têm alternativa quando o lutador não está no elenco.
 
-**Mudar um lutador.** Edite o zip no mugen-assets, teste aqui com `--from`, abra o pull request lá, depois use `--pin` com o commit dele e commite o `fighters.lock.json`. **Volte atrás** revertendo essa mudança.
+**Mudar um lutador.** Edite o zip no repositório dos lutadores, teste aqui com `--from`, abra o pull request lá, depois use `--pin` com o commit dele e commite o `fighters.lock.json`. **Volte atrás** revertendo essa mudança.
 
 ## O que o crate embute
 

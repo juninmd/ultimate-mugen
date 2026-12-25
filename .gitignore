@@ -22,6 +22,6 @@ __pycache__/
 *.cookies
 package.json
 package-lock.json
-# UME fighters live in juninmd/mugen-assets: node scripts/fetch-fighters.mjs
+# UME fighters are not versioned here: node scripts/fetch-fighters.mjs
 /assets/chars/*
 !/assets/chars/README.md

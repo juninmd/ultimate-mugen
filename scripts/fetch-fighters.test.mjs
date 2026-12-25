@@ -36,11 +36,11 @@ function project(name, zip, hash = sha256(zip)) {
   mkdirSync(assets, { recursive: true }); mkdirSync(join(source, 'umf'), { recursive: true });
   writeFileSync(join(assets, 'README.md'), 'kept');
   writeFileSync(join(source, 'umf/Ryo_UMF.zip'), zip);
-  writeFileSync(join(root, 'fighters.lock.json'), JSON.stringify({ repository: 'a/b', commit: COMMIT, fighters: [{ id: 'ryo', file: 'umf/Ryo_UMF.zip', sha256: hash }] }));
+  writeFileSync(join(root, 'fighters.lock.json'), JSON.stringify({ commit: COMMIT, fighters: [{ id: 'ryo', file: 'umf/Ryo_UMF.zip', sha256: hash }] }));
   return { root, assets, source };
 }
 
-const quiet = { log() {} };
+const quiet = { log() {}, env: { UME_FIGHTERS_REPO: 'a/b' } };
 
 test('reads stored and deflated entries', () => {
   assert.deepEqual(zipEntries(zipOf(RYO)).map(([name, data]) => [name, data.toString()]), RYO.map(([name, text]) => [name, text]));
@@ -91,4 +91,29 @@ test('cleaning keeps only the readme, and bad arguments change nothing', async (
   assert.ok(existsSync(join(assets, 'ryo.json')));
   await run(['--clean'], { root, ...quiet });
   assert.ok(!existsSync(join(assets, 'ryo.json')) && existsSync(join(assets, 'README.md')));
+});
+
+test('without a fighter repository a strict run stops and an optional one changes nothing', async t => {
+  const { root, assets } = project('unset', zipOf(RYO));
+  writeFileSync(join(assets, 'old.json'), 'old');
+  const fetched = t.mock.method(globalThis, 'fetch', async () => new Response(zipOf(RYO)));
+  for (const env of [{}, { UME_FIGHTERS_REPO: '' }]) {
+    await assert.rejects(run([], { root, log() {}, env }), /UME_FIGHTERS_REPO is not set/);
+    const said = [];
+    await run(['--optional'], { root, log: line => said.push(line), env });
+    assert.match(said.join(), /not downloaded/);
+  }
+  assert.equal(fetched.mock.callCount(), 0);
+  assert.equal(readFileSync(join(assets, 'old.json'), 'utf8'), 'old');
+});
+
+test('fighters fetched once need no repository or token afterwards', async t => {
+  const { root } = project('later', zipOf(RYO));
+  t.mock.method(globalThis, 'fetch', async () => new Response(zipOf(RYO)));
+  await run([], { root, ...quiet });
+  for (const args of [[], ['--optional']]) {
+    const said = [];
+    await run(args, { root, log: line => said.push(line), env: {} });
+    assert.match(said.join(), /already at/);
+  }
 });

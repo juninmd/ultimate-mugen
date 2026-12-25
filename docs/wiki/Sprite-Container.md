@@ -50,4 +50,4 @@ cargo run --release -p ume-devtools --bin ume-tools -- pack-sprites web/dist
 
 ## Measurements
 
-62 real M.U.G.E.N. characters from `mugen-assets` (54,382 sprites), one thread, per-sprite blocks: LZ4 decodes at about 1.5 GB/s of indexed pixels, 28 µs per sprite against 61 µs for the original RLE8/LZ5 decode. Totals, original `.sff` against `UMSF`: 853.6 MB against 624.1 MB, decode 2.30 s against 1.42 s with the default worker count. The comparison with zstd, PNG8, QOI and deflate is in [ADR 0009](adr/0009-lz4-sprite-container.md).
+62 real M.U.G.E.N. characters (54,382 sprites), one thread, per-sprite blocks: LZ4 decodes at about 1.5 GB/s of indexed pixels, 28 µs per sprite against 61 µs for the original RLE8/LZ5 decode. Totals, original `.sff` against `UMSF`: 853.6 MB against 624.1 MB, decode 2.30 s against 1.42 s with the default worker count. The comparison with zstd, PNG8, QOI and deflate is in [ADR 0009](adr/0009-lz4-sprite-container.md).

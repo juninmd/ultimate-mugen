@@ -39,7 +39,6 @@ Golpes, especiais, despertar e os atalhos de `1` a `4` são os mesmos dos outros
 | `crates/arena3d-view` | Câmeras, poses do modelo para a GPU, tecido da capa, rastro da lâmina, pilares |
 | `crates/render/src/scene3d`, `crates/render/src/card.rs` | O passe de GPU (profundidade, um mapa de sombra, sombreado de desenho, água) e os cartões projetados |
 | `src/app/arena3d.rs` | Entrada do menu, preparo da luta e dica |
-| `assets/fighters3d/` | Alvor e Véspera: arquivos UMF e modelos |
 | `assets/arena3d/arena.glb` | O ringue. Embutido no desktop, baixado quando o modo abre na web |
 
 - O modo fica atrás da feature `model3d`, ligada por padrão. Sem ela, o menu avisa que a versão vem sem a arena.
@@ -52,7 +51,7 @@ Descompacte os dois pacotes da Universal Animation Library como `a1.glb`, `a2.gl
 
 1. `python3 tools/arena3d/clips/build_glb.py <pacotes> <trabalho>`, `npm i three` e `node tools/arena3d/fighters.mjs <trabalho> <corpos>` gravam os dois corpos.
 2. `python3 tools/retarget/library_rig.py <pacotes> <base.glb> --bare` grava a biblioteca de clipes.
-3. `tools/arena3d/roster.sh <corpos> <base.glb>` grava `assets/fighters3d` a partir de `tools/arena3d/kits/*.json`.
+3. `tools/arena3d/roster.sh <corpos> <base.glb> <kits> <saida>` grava o Alvor e a Véspera a partir dos kits. Os kits e os zips prontos moram no repositório dos lutadores ([Pacote de conteúdo](Pacote-de-Conteudo.md)).
 4. `node tools/arena3d/arena.mjs assets/arena3d` grava o ringue.
 
 ## Testes

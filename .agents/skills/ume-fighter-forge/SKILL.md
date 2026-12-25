@@ -2,7 +2,7 @@
 name: ume-fighter-forge
 description: >-
   Create a complete native (umf/2) fighter from scratch for Ultimate MUGEN: design the kit with
-  numbers measured on the 99 mugen-assets characters, produce the PNG pose shot list, generate and
+  numbers measured on the 99 M.U.G.E.N characters, produce the PNG pose shot list, generate and
   normalize the pixel art, build the UMF JSON (normals, specials, EX, supers, ultimate, profile) and
   pass every roster gate. Use when asked for a new original character with new powers, animations
   and customizations that must play in native mode.
@@ -42,7 +42,7 @@ node scripts/umf2-migrate.mjs assets/chars
 
 ### 1. Design the kit (spec)
 
-Copy `examples/kael.toml`. Read `references/corpus-mugen-assets.md` first: it has the frame data, damage, hit pause, stun, inputs and meter costs that 99 real fighters use, and the forge defaults are built on it.
+Copy `examples/kael.toml`. Read `references/corpus-99-characters.md` first: it has the frame data, damage, hit pause, stun, inputs and meter costs that 99 real fighters use, and the forge defaults are built on it.
 
 | Key | Meaning |
 |---|---|

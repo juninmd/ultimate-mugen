@@ -50,6 +50,16 @@ impl Match {
         self.zoom_request = Some(request);
     }
 
+    pub(crate) fn requested_width(&mut self) -> Option<f32> {
+        let request = self.zoom_request.as_mut().filter(|request| request.time > 0);
+        let Some(request) = request else {
+            self.zoom_request = None;
+            return None;
+        };
+        request.time -= 1;
+        Some((1.0 / request.scale.max(FREE_SCALE_MIN)).max(1.0))
+    }
+
     pub(crate) fn step_zoom(&mut self, natural: f32) -> (V2, bool) {
         let mut target = natural;
         let mut speed = None;

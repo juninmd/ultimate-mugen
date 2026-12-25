@@ -1,0 +1,310 @@
+[Statedef 3300]
+type = A
+movetype = I
+physics = N
+velset = 0,0
+ctrl = 0
+anim = 3300
+sprpriority = 3
+
+[State 3300, Spend The Ki]
+type = PowerAdd
+trigger1 = Time = 5
+value = -300
+
+[State 3300, First Kick]
+type = VarSet
+trigger1 = Time = 0
+var(32) = 0
+
+[State 3300, Leap Above The Foe]
+type = VelSet
+trigger1 = Time = 5
+x = ifelse(NearestFoe,Alive, ifelse((NearestFoe,Pos X - Pos X) * Facing > 270, 9, (NearestFoe,Pos X - Pos X) * Facing / 30.0), 3)
+y = ifelse(Pos Y < -90, -8, -19)
+
+[State 3300, Slow Down]
+type = VelMul
+trigger1 = Time > 5
+y = .9
+
+[State 3300, Out Of Reach]
+type = NotHitBy
+trigger1 = Time < 14
+value = SCA
+time = 1
+
+[State 3300, Leap Sound]
+type = PlaySnd
+trigger1 = Time = 5
+value = S40,1
+volume = 50
+
+[State 3300, Face The Foe]
+type = Turn
+trigger1 = Time = 16 && NearestFoe,Alive && (NearestFoe,Pos X - Pos X) * Facing < 0
+
+[State 3300, Dive]
+type = ChangeState
+trigger1 = Time >= 17
+value = 3301
+
+[Statedef 3301]
+type = A
+movetype = A
+physics = N
+juggle = 0
+ctrl = 0
+anim = 3301
+sprpriority = 3
+
+[State 3301, Shout]
+type = PlaySnd
+trigger1 = Time = 0 && var(32) % 2 = 0
+value = S0,12
+volume = 999
+
+[State 3301, Dive Sound]
+type = PlaySnd
+trigger1 = Time = 0
+value = S5,8
+volume = 50
+
+[State 3301, Aim X]
+type = VarSet
+trigger1 = Time < 20 && NearestFoe,Alive
+fvar(36) = (NearestFoe,Pos X - Pos X) * Facing
+
+[State 3301, Aim Y]
+type = VarSet
+trigger1 = Time < 20 && NearestFoe,Alive
+fvar(37) = NearestFoe,ScreenPos Y - 24*Helper(999999),Fvar(16) - ScreenPos Y
+
+[State 3301, No One To Aim At X]
+type = VarSet
+trigger1 = Time = 0 && !(NearestFoe,Alive)
+fvar(36) = 60
+
+[State 3301, No One To Aim At Y]
+type = VarSet
+trigger1 = Time = 0 && !(NearestFoe,Alive)
+fvar(37) = 100
+
+[State 3301, Distance]
+type = VarSet
+trigger1 = 1
+fvar(38) = sqrt(fvar(36) * fvar(36) + fvar(37) * fvar(37)) + .01
+
+[State 3301, Speed]
+type = VarSet
+trigger1 = Time = 0
+fvar(39) = ifelse(fvar(38) > 330, fvar(38) / 15.0, 22)
+
+[State 3301, Dive At The Foe]
+type = VelSet
+trigger1 = Time < 20 && !MoveContact
+x = fvar(39) * fvar(36) / fvar(38)
+y = ifelse(fvar(39) * fvar(37) / fvar(38) > 3, fvar(39) * fvar(37) / fvar(38), 3)
+
+[State 3301, Feet First]
+type = AngleDraw
+trigger1 = 1
+value = 25 - Atan(Vel Y / (Abs(Vel X) + .01)) * 180 / pi
+
+[State 3301, Speed Trail]
+type = AfterImage
+trigger1 = Time = 0
+time = 20
+length = 8
+timegap = 1
+framegap = 2
+trans = add1
+palbright = 0,0,0
+palcontrast = 120,80,20
+paladd = 0,0,0
+palmul = .8,.7,.6
+
+[State 3301, Kick]
+type = HitDef
+triggerall = !MoveContact
+trigger1 = var(32) < 4 + Form
+attr = A, SA
+animtype = heavy
+damage = 22, 6
+hitflag = MAFDE
+guardflag = MA
+pausetime = 3,9
+sparkno = -1
+guard.sparkno = S7000
+hitsound = S1,14
+guardsound = S4,1
+ground.type = High
+ground.slidetime = 12
+ground.hittime = 18
+air.hittime = 24
+ground.velocity = -1,0
+air.velocity = -1,-2
+fall = 0
+fall.recover = 0
+air.juggle = 0
+getpower = 0,0
+sprpriority = 2
+
+[State 3301, Last Kick]
+type = HitDef
+triggerall = !MoveContact
+trigger1 = var(32) >= 4 + Form
+attr = A, SA
+animtype = heavy
+damage = 60, 15
+hitflag = MAFDE
+guardflag = MA
+pausetime = 8,14
+sparkno = -1
+guard.sparkno = S7000
+hitsound = S5,12
+guardsound = S4,1
+ground.type = High
+ground.slidetime = 12
+ground.hittime = 22
+air.hittime = 28
+ground.velocity = -7,-7
+air.velocity = -7,6
+fall = 1
+fall.recover = 0
+air.juggle = 0
+getpower = 0,0
+sprpriority = 2
+envshake.time = 14
+envshake.ampl = -8
+
+[State 3301, Spark]
+type = Explod
+trigger1 = MoveContact = 1 && NumExplod(7001) = 0
+anim = 7010
+ID = 7001
+postype = p2
+pos = 0,-30
+facing = -1
+sprpriority = 5
+removetime = -2
+bindtime = 1
+ownpal = 1
+scale = .6*Helper(999999),Fvar(16),.6*Helper(999999),Fvar(16)
+ontop = 1
+ignorehitpause = 1
+
+[State 3301, Bounce]
+type = ChangeState
+trigger1 = MoveContact
+value = 3302
+
+[State 3301, Land]
+type = ChangeState
+trigger1 = Pos Y >= 0 && Vel Y > 0 && Time > 0
+value = 3303
+
+[State 3301, Missed]
+type = ChangeState
+trigger1 = Time > 50
+value = 50
+ctrl = 1
+
+[Statedef 3302]
+type = A
+movetype = I
+physics = N
+ctrl = 0
+anim = 3302
+sprpriority = 3
+
+[State 3302, Count The Kick]
+type = VarAdd
+trigger1 = Time = 0
+var(32) = 1
+
+[State 3302, Bounce Off]
+type = VelSet
+trigger1 = Time = 0
+x = -3
+y = -13
+
+[State 3302, Slow Down]
+type = VelMul
+trigger1 = 1
+x = .92
+y = .9
+
+[State 3302, Out Of Reach]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+
+[State 3302, Face The Next Foe]
+type = Turn
+trigger1 = Time = 8 && NearestFoe,Alive && (NearestFoe,Pos X - Pos X) * Facing < 0
+
+[State 3302, Next Kick]
+type = ChangeState
+trigger1 = Time >= 9 && var(32) < 5 + Form && NearestFoe,Alive
+value = 3301
+
+[State 3302, Done]
+type = ChangeState
+trigger1 = Time >= 12
+value = 50
+ctrl = 1
+
+[Statedef 3303]
+type = S
+movetype = I
+physics = S
+velset = 0,0
+ctrl = 0
+anim = 47
+sprpriority = 2
+
+[State 3303, Never Below The Floor]
+type = PosSet
+trigger1 = Pos Y > 0
+y = 0
+
+[State 3303, Landing Sound]
+type = PlaySnd
+trigger1 = Time = 0
+value = S40,1
+volume = 50
+
+[State 3303, Quake]
+type = EnvShake
+trigger1 = Time = 0
+time = 8
+ampl = -4
+
+[State 3303, Done]
+type = ChangeState
+trigger1 = Time >= 9
+value = 0
+ctrl = 1
+
+[Statedef -1]
+
+[State -1, Meteor Kicks]
+type = ChangeState
+value = 3300
+triggerall = command = "meteor_kicks"
+triggerall = Power >= 300
+trigger1 = Ctrl
+trigger2 = StateNo = [200,399] && MoveContact
+trigger3 = StateNo = [600,699] && MoveContact
+
+[Statedef -2]
+
+[State -2, Meteor Kicks On A Near Foe]
+type = ChangeState
+triggerall = AILevel > 0 && RoundState = 2 && Ctrl && !IsHelper
+triggerall = Power >= 300
+triggerall = P2BodyDist X = [40,320]
+trigger1 = Random < (AILevel * 100) / 30
+value = 3300

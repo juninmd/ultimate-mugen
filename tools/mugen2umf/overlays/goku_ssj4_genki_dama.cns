@@ -14,10 +14,25 @@ type = VarSet
 trigger1 = Time = 0
 fvar(30) = 0
 
+[State 3100, Reset The Growth]
+type = VarSet
+trigger1 = Time = 0
+fvar(29) = 0
+
 [State 3100, Gather Energy]
 type = VarSet
 trigger1 = 1
-fvar(30) = ifelse(Time < 180, Time / 180.0, 1)
+fvar(30) = ifelse(Time < 60, Time / 60.0, 1)
+
+[State 3100, Grow With All The Ki He Has]
+type = VarAdd
+trigger1 = Time > 60 && Power >= 12 && fvar(29) < 1
+fvar(29) = .006
+
+[State 3100, Growing Spends Ki]
+type = PowerAdd
+trigger1 = Time > 60 && Power >= 12 && fvar(29) < 1
+value = -12
 
 [State 3100, Rise]
 type = VelSet
@@ -70,6 +85,20 @@ value = S5,15
 volume = 40
 channel = 6
 
+[State 3100, The Ground Trembles]
+type = EnvShake
+trigger1 = fvar(29) > 0 && Time % 8 = 0
+time = 8
+ampl = -1 - floor(5 * fvar(29))
+
+[State 3100, The Camera Steps Back]
+type = Zoom
+trigger1 = fvar(29) > 0
+scale = 1 / (1 + 2 * fvar(29))
+time = 2
+lag = .8
+bound = 0
+
 [State 3100, Darken The World]
 type = BGPalFX
 trigger1 = 1
@@ -79,9 +108,9 @@ add = floor(-110 * fvar(30)), floor(-90 * fvar(30)), floor(-40 * fvar(30))
 [State 3100, Throw]
 type = ChangeState
 triggerall = Time >= 30
-triggerall = AILevel = 0 || Time > 100
-trigger1 = command != "hold_y" || command != "hold_z"
-trigger2 = Time >= 240
+triggerall = AILevel = 0 || Time > 110
+trigger1 = command != "genki_hold"
+trigger2 = Time >= 600
 value = 3101
 
 [Statedef 3101]
@@ -110,6 +139,14 @@ trigger1 = Time = 4
 value = S5,18
 volume = 60
 
+[State 3101, The Camera Steps Back]
+type = Zoom
+trigger1 = fvar(29) > 0
+scale = 1 / (1 + 2 * fvar(29))
+time = 2
+lag = .8
+bound = 0
+
 [State 3101, Recoil]
 type = VelSet
 trigger1 = Time = 4
@@ -130,6 +167,7 @@ triggerall = command = "genki_dama"
 triggerall = Power >= 1000 && NumHelper(3110) = 0
 trigger1 = Ctrl
 trigger2 = StateNo = [200,399] && MoveContact
+trigger3 = Time < 5 && (StateNo = 3300 || StateNo = 3400 || StateNo = 3500 || StateNo = 3600)
 
 [Statedef -2]
 

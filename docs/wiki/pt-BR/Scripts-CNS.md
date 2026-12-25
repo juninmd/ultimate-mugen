@@ -153,6 +153,7 @@ Quando o pedido termina, a câmera volta à escala normal usando `zoominspeed` /
 
 O motor é 2D, então não há eixo Z: `Pos Z`, `Vel Z` e os outros componentes Z sempre valem 0.
 
+- `Zoom` é ignorado em lutas com muita gente (equipes com mais de um e Arena de Poder), menos quando vem do lutador que você controla ou de um ajudante dele. Ali ele só pode afastar a câmera.
 - `Camera` (`pos`, `zoom`, `bound`, `lag`, `time`): move o foco da câmera por `pos` (localcoord do jogador) e, opcionalmente, define a escala da câmera com `zoom`. Usa o mesmo mecanismo do `Zoom` (veja acima): `bound = 1` mantém o deslocamento dentro dos limites do cenário e a escala dentro dos limites de zoom do cenário, `lag` suaviza o zoom, `time` é o número de ticks em que o pedido fica ativo. Sem `zoom`, a escala atual é mantida.
 - `Cinema` (`bars`, `slow`, `invert`, `lines`, `flash`): ativa barras letterbox (`bars` 0..1), câmera lenta determinística (`slow` ticks), flash de impacto invertido (`invert = 1`), linhas de velocidade (`lines` 0..1) e flash colorido (`flash = r, g, b`).
 - `SlowMo` (`time`): ativa câmera lenta determinística por `time` ticks.
@@ -269,13 +270,17 @@ Ainda não implementados, e apontados pelo diagnóstico de carregamento: `BGMVar
 | `goku_ssj4_ryuken.cns` | o dragão Ryu Ken persegue em qualquer distância e altura, vira com `Turn`, inclina com `AngleDraw` e desacelera no contato |
 | `goku_ssj4_taiyoken.cns` | a luz cega o mapa todo (60 ticks longe, 100 ticks de perto) |
 | `goku_ssj4_shunkan_ido.cns` | teleporta para o lado do `NearestFoe` em qualquer plataforma e nunca para fora da arena |
-| `goku_ssj4_ki_teleport.cns` | teletransporte carregado: segure soco fraco e soco forte (`x+y`) para concentrar ki e mire com o direcional; quanto mais tempo segurar, mais longe ele vai, de um passo até o mapa inteiro do Torneio do Poder. Um fantasma mostra onde ele vai aparecer. Não gasta barra, mas ele fica parado e vulnerável enquanto concentra |
+| `goku_ssj4_ki_teleport.cns` | teletransporte carregado: segure soco fraco e soco forte (`x+y`) e mire com o direcional; quanto mais tempo segurar, mais longe ele vai, de um passo até 900 px em meio segundo e o mapa inteiro do Torneio do Poder em 1,4 segundo. Um fantasma mostra onde ele vai aparecer. Ele some 2 ticks depois de soltar e fica livre 8 ticks depois. Não gasta barra, mas ele fica parado e vulnerável enquanto mira |
 | `goku_ssj4_close_waves.cns` | Ki Liberation mais larga e Explosive Wave que continua crescendo |
 | `goku_ssj4_routes.cns` | feixes e Super Energy Blast no ar, cancelamento dos golpes normais no contato e entradas de IA para inimigos distantes |
 | `goku_ssj4_afterimage.cns` | rastros `AfterImage` nas habilidades |
 | `goku_ssj4_size_and_power.cns` | os efeitos seguem o tamanho novo do corpo, e cada golpe é 4 vezes mais forte, vezes 1,3 por transformação |
-| `goku_ssj4_genki_dama.cns`, `_genki_dama_sphere.cns`, `_genki_dama_burst.cns` | Genki Dama: segure soco forte e especial (`y+z`) para a esfera crescer acima das mãos por até 4 segundos e solte para lançar. Ela persegue o `NearestFoe`, esmaga e explode. Custa 1000 de barra, e ele pode apanhar enquanto junta energia |
+| `goku_ssj4_genki_dama.cns`, `_genki_dama_sphere.cns`, `_genki_dama_burst.cns` | Genki Dama (`y+z`, 1000 de barra): a esfera fica pronta em 1 segundo. Continue segurando e ela segue crescendo enquanto ele gasta 12 de barra por tick, até ficar mais larga que o mapa inteiro (mais 2000 de barra, uns 4 segundos). A câmera se afasta junto. Solte para lançar: o tamanho e o dano seguem o crescimento. Ela persegue o `NearestFoe`, esmaga e explode. Ele pode apanhar enquanto junta energia |
 | `goku_ssj4_dragon_fist.cns`, `_dragon_fist_finish.cns` | Golpe do Dragão (`x+z`): investida com o dragão dourado que atravessa qualquer mapa, perfura o inimigo e o lança. Custa 1000 de barra |
+| `goku_ssj4_meteor_kicks.cns` | Chutes Meteoro (`y`, 300 de barra): ele salta acima do inimigo e mergulha com os pés até 5 vezes, mais uma por transformação. Cada mergulho mira de novo no `NearestFoe`, de qualquer lado e altura |
+| `goku_ssj4_meteor_rush.cns` | Arrancada Meteoro (`x`, 500 de barra): avança através dos tiros, sequência de socos, gancho, teletransporte acima do inimigo e pancada para o chão |
+| `goku_ssj4_ki_barrage.cns` | Rajada de Ki (segure `z`, ou para baixo e `y`): tiros que perseguem enquanto o botão estiver apertado, 40 de barra cada, 200 para começar |
+| `goku_ssj4_zanzoken_counter.cns` | Contra-ataque Zanzoken (para baixo e `x`, de graça): por 28 ticks qualquer golpe ou tiro acerta só uma imagem, e ele responde por trás. Se nada vier, fica aberto por 12 ticks |
 | `goku_ssj4_forms.cns` | paleta de cada transformação: Limit Breaker e Super Saiyajin 5 |
 
 `Pos Y` é a altura em relação ao chão do próprio lutador. Para mirar num inimigo que pode estar em outra plataforma, use a diferença de `ScreenPos Y`.

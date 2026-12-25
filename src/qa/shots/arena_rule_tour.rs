@@ -64,6 +64,8 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     run_hit(app, dir, "vida-cheia", 1.0).await;
     run_hit(app, dir, "vida-baixa", 0.08).await;
     screen(app, dir, "arena-queda-fim", 90).await;
+    let bout = app.bout_summary(true, "umf:kaito");
+    println!("arena-queda bout: teams {} · ring outs {}", bout.teams, bout.ring_outs);
     let m = &app.session.as_ref().unwrap().m;
     println!("arena-queda: winner {} · p2 alive {} · announce {:?}", m.winner_side, m.fighters[1].alive, m.announce.as_ref().map(|a| a.text.clone()));
 }

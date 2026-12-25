@@ -81,6 +81,8 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     screen(app, dir, "arena-times-depois", 1).await;
     let more = rival_hits(app, 900);
     screen(app, dir, "arena-times-placar", 1).await;
+    let bout = app.bout_summary(true, "umf:kaito");
+    println!("arena-times bout: teams {} · ring outs {}", bout.teams, bout.ring_outs);
     let m = &app.session.as_ref().unwrap().m;
     println!(
         "arena-times: teams {} · rival hits {} · standing {:?} · kills {}",

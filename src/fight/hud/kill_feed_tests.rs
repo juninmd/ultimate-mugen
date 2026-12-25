@@ -86,3 +86,17 @@ fn only_the_arena_modes_keep_a_feed_and_it_never_grows_past_five_lines() {
     feed.observe(&m);
     assert!(feed.entries().is_empty());
 }
+
+#[test]
+fn only_ring_outs_landed_by_the_squad_count_for_the_daily_challenge() {
+    let mut m = arena();
+    let mut feed = KillFeed::default();
+    feed.observe(&m);
+    m.fighters[2].state_no = ENGINE_STATE_ARENA_EXIT;
+    feed.observe(&m);
+    assert_eq!(feed.squad_ring_outs(), 0, "a fall with no hit is nobody's");
+    m.fighters[1].last_hit_by = Some(m.fighters[0].id);
+    m.fighters[1].state_no = ENGINE_STATE_ARENA_EXIT;
+    feed.observe(&m);
+    assert_eq!(feed.squad_ring_outs(), 1);
+}

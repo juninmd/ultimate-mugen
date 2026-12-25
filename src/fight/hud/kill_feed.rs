@@ -26,6 +26,7 @@ pub(crate) struct Entry {
 pub(crate) struct KillFeed {
     out: Vec<u32>,
     entries: Vec<Entry>,
+    squad_ring_outs: u32,
 }
 
 fn is_out(f: &Fighter) -> bool {
@@ -38,6 +39,13 @@ fn tint(m: &Match, f: &Fighter) -> [f32; 3] {
     } else {
         super::side_tint(f.side)
     }
+}
+
+fn squad_hit(m: &Match, f: &Fighter) -> bool {
+    f.last_hit_by
+        .and_then(|id| m.fighters.iter().find(|k| k.id == id))
+        .and_then(|k| m.fighters.iter().find(|r| r.id == k.root))
+        .is_some_and(|r| r.side == 0)
 }
 
 fn entry(m: &Match, f: &Fighter) -> Entry {
@@ -68,7 +76,9 @@ impl KillFeed {
             if out && !known {
                 self.out.push(f.id);
                 if m.round_state >= 2 {
-                    self.entries.push(entry(m, f));
+                    let e = entry(m, f);
+                    self.squad_ring_outs += u32::from(e.ring_out && f.side != 0 && squad_hit(m, f));
+                    self.entries.push(e);
                 }
             } else if !out && known {
                 self.out.retain(|&id| id != f.id);
@@ -83,6 +93,10 @@ impl KillFeed {
 
     pub(crate) fn entries(&self) -> &[Entry] {
         &self.entries
+    }
+
+    pub(crate) fn squad_ring_outs(&self) -> u32 {
+        self.squad_ring_outs
     }
 }
 
@@ -133,6 +147,10 @@ fn draw_entry(ui: &Ui, e: &Entry, y: f32, a: f32) {
 }
 
 impl super::Hud {
+    pub fn squad_ring_outs(&self) -> u32 {
+        self.feed.squad_ring_outs()
+    }
+
     pub fn draw_kill_feed(&mut self, ui: &Ui, m: &Match) {
         self.feed.observe(m);
         let now = m.game_time;

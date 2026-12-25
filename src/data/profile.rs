@@ -33,7 +33,7 @@ pub(crate) fn alignment_label(raw: &str) -> Option<(&'static str, [f32; 3])> {
 }
 
 pub(crate) fn matches_query(profile: &CharProfile, q: &str) -> bool {
-    let hit = |s: &str| s.to_lowercase().contains(q);
+    let hit = |s: &str| super::search_text::fold(s).contains(q);
     if hit(&profile.country)
         || profile.element.as_deref().is_some_and(hit)
         || profile.weakness.as_deref().is_some_and(hit)

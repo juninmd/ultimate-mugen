@@ -12,7 +12,7 @@ mod i18n;
 mod market; mod clipboard; mod open_link;
 
 mod loading_tips;
-mod panic_report; #[cfg(target_arch = "wasm32")] mod web_memory;
+mod panic_report;
 #[cfg(not(target_arch = "wasm32"))]
 mod native_import;
 mod model3d;

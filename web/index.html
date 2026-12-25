@@ -105,21 +105,20 @@
     fatalCopy.addEventListener('click', async () => {
       try { await navigator.clipboard.writeText(fatalDetail.textContent); fatalCopy.textContent = tx.copied; } catch (e) { getSelection().selectAllChildren(fatalDetail); }
     });
-    const STARVED_MS = 5000;
-    let heap = null, starved = null;
-    window.ume_out_of_memory = (bytes) => { starved = { bytes, at: performance.now() }; };
-    const describeFatal = (err, outOfMemory) => [
+    const CROWDED_HEAP = 2 ** 31;
+    let heap = null;
+    const errorText = (err) => String((err && err.message) || err);
+    const ranOutOfMemory = (err) => !!heap && heap.buffer.byteLength >= CROWDED_HEAP && /^unreachable/.test(errorText(err));
+    const describeFatal = (err) => [
       '__BUILD__',
       heap && `${Math.round(heap.buffer.byteLength / 1048576)} MiB`,
-      outOfMemory && `allocation of ${starved.bytes} bytes failed`,
-      String((err && err.message) || err),
+      errorText(err),
     ].filter(Boolean).join(' · ');
     const showFatal = (err, message) => {
       console.error(err);
       if (fatal.classList.contains('on')) return;
-      const outOfMemory = !!starved && performance.now() - starved.at < STARVED_MS;
-      document.getElementById('fataltx').textContent = message || (outOfMemory ? tx.memory : tx.fatal);
-      fatalDetail.textContent = describeFatal(err, outOfMemory);
+      document.getElementById('fataltx').textContent = message || (ranOutOfMemory(err) ? tx.memory : tx.fatal);
+      fatalDetail.textContent = describeFatal(err);
       fatal.classList.add('on');
       fatalButton.focus();
     };

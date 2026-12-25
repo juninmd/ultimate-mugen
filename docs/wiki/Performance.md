@@ -450,7 +450,7 @@ etain_mut.
   - Previews wait until the fighter's sprite pack has arrived (`CharEntry::tile_art_ready`), so no placeholder art is drawn while the pack downloads.
   - On `wasm32` a fighter whose pack is missing previews only the first frame of each menu animation, and the automatic art resolution is capped at 3.0 (the effect rasterizer is single-threaded there).
   - `Recolor::apply_in_region` uses a multiplicative hasher and a last-colour memo instead of SipHash per pixel.
-  - The sprite pack cache holds 64 packs, so rosters above 24 fighters no longer evict each other.
+  - The sprite pack cache holds 64 packs downloaded from the site. The art of installed fighters does not count towards that limit and is never evicted, because the site has no copy to download again.
   - Measured with the profiler in headless Chromium (select screen, 53 cursor moves): main-thread busy time dropped from about 98 s to about 2.5 s.
 
 ## Sprite-sheet effects

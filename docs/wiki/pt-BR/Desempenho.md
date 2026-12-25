@@ -448,7 +448,7 @@ etain_mut.
   - As previas esperam o pacote de sprites chegar (`CharEntry::tile_art_ready`), entao nenhuma arte provisória é desenhada durante o download.
   - Em `wasm32`, um personagem sem pacote previsualiza so o primeiro quadro de cada animacao do menu, e a resolucao automatica da arte fica limitada a 3.0.
   - `Recolor::apply_in_region` usa um hasher multiplicativo e memoria do ultimo tom no lugar de SipHash por pixel.
-  - O cache de pacotes guarda 64 pacotes, entao elencos acima de 24 personagens nao se expulsam mais.
+  - O cache guarda 64 pacotes de sprites baixados do site. A arte dos lutadores instalados não conta nesse limite e nunca é descartada, porque o site não tem uma cópia para baixar de novo.
   - Medido com o profiler no Chromium headless (tela de selecao, 53 movimentos de cursor): tempo ocupado da thread principal caiu de cerca de 98 s para cerca de 2,5 s.
 
 ## Efeitos em sprite-sheet

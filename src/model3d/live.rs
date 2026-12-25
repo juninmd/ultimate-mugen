@@ -26,7 +26,7 @@ fn stance(b: &bindings::Binding, m: &Match, f: &Fighter) -> (ClipBinding, i32) {
     if m.ring3d.is_some() && f.state_no == 0 && f.strafe() != 0.0 {
         return pose_pick::pick(b, STROLL, m.game_time as i32, STROLL, m.game_time as i32);
     }
-    pose_pick::pick(b, f.anim_no, f.anim_elapsed, f.state_no, f.state_time)
+    pose_pick::pick(b, f.anim_no, pose_pick::end_of_tick(f.anim_elapsed), f.state_no, f.state_time)
 }
 
 pub(super) fn pose(b: &bindings::Binding, m: &Match, f: &Fighter, key: (&str, bool, usize)) -> Pose {

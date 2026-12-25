@@ -26,13 +26,17 @@ The simulation stays 2D. Hitboxes, physics, state machine and rollback never rea
 
 `springs` in `model.json` lists bone chains by node name (`chains`, root first) with `stiffness`, `damping`, `gravity` and `inertia`. `ume_model3d::Springs` keeps each chain point as a Verlet particle pulled toward the animated pose, keeps bone lengths, and turns each bone toward its particle; `inertia` scales how much the fighter's own movement on the stage drags the chain behind. `src/model3d/cloth.rs` runs it once per game tick per fighter slot, restarts it after a time jump (round start, rollback), and never feeds the simulation. A model with no `springs`, or whose names do not match (the Hollow form), draws as before. Ichigo uses it for the five coat panels.
 
+## Sword trail
+
+`blade` in `model.json` describes the edge of the weapon: `node` (the bone or mesh node that holds it), `from` and `to` (two points of the edge in the space of that node, `to` is the tip) and `color`. During an attack `src/model3d/trail.rs` samples the same clip up to 6 ticks back and fills the area that the edge crossed, light and fading with age; a slow blade leaves nothing. It is a pure function of the clip and the tick, so it needs no memory and stops with the hit stop. The low quality mode that turns off afterimages also turns it off. A model without the node (another form, with no sword) has no trail.
+
 ## Files
 
 The zip of a 3D fighter adds these files to `sprites/`. Any fighter that has them is drawn in 3D, imported ones included; no Rust change is needed.
 
 | File | Content |
 |---|---|
-| `model.json` | `height` and `awakenedHeight` in stage pixels, plus the clip map (`fallback`, `anims`, `states`) and optional `springs` (see Cloth) |
+| `model.json` | `height` and `awakenedHeight` in stage pixels, plus the clip map (`fallback`, `anims`, `states`) and optional `springs` (see Cloth) and `blade` (see Sword trail) |
 | `model.glb` | The model |
 | `model_awakened.glb` | Optional second model for the awakened form |
 | `model_portrait.png` | Portrait for tiles and loading |

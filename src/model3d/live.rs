@@ -19,7 +19,7 @@ pub(super) fn awakened(f: &Fighter) -> bool {
     f.form > 0 && (f.state_no != ENGINE_STATE_AWAKENING || f.state_time >= REVEAL_TICK)
 }
 
-fn stance(b: &bindings::Binding, m: &Match, f: &Fighter) -> (ClipBinding, i32) {
+pub(super) fn stance(b: &bindings::Binding, m: &Match, f: &Fighter) -> (ClipBinding, i32) {
     if f.state_no == ENGINE_STATE_AWAKENING {
         return (b.states.resolve(f.state_no).clone(), f.state_time);
     }

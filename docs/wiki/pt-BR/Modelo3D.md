@@ -26,13 +26,17 @@ A simulação continua 2D. Hitboxes, física, máquina de estados e rollback nun
 
 `springs` no `model.json` lista cadeias de ossos pelo nome do nó (`chains`, da raiz para a ponta) com `stiffness`, `damping`, `gravity` e `inertia`. `ume_model3d::Springs` trata cada ponto da cadeia como partícula Verlet puxada para a pose animada, mantém o comprimento dos ossos e gira cada osso para a sua partícula; `inertia` define quanto o próprio movimento do lutador no cenário arrasta a cadeia para trás. `src/model3d/cloth.rs` roda uma vez por tick de jogo para cada lutador, recomeça depois de um salto de tempo (início de round, rollback) e nunca alimenta a simulação. Modelo sem `springs`, ou com nomes que não batem (a forma Hollow), é desenhado como antes. O Ichigo usa isso nas cinco abas do sobretudo.
 
+## Rastro da espada
+
+`blade` no `model.json` descreve o fio da arma: `node` (o osso ou o nó da malha que a segura), `from` e `to` (dois pontos do fio no espaço desse nó, `to` é a ponta) e `color`. Durante um ataque, `src/model3d/trail.rs` amostra o mesmo clipe até 6 ticks antes e preenche a área que o fio cruzou, leve e sumindo com a idade; lâmina lenta não deixa nada. É função pura do clipe e do tick, então não guarda memória e para junto com o congelamento do golpe. O modo de qualidade baixa que desliga as imagens residuais também desliga o rastro. Modelo sem o nó (outra forma, sem espada) fica sem rastro.
+
 ## Arquivos
 
 O zip de um lutador 3D traz estes arquivos em `sprites/`. Todo lutador que os tiver é desenhado em 3D, inclusive os importados, sem mudança em Rust.
 
 | Arquivo | Conteúdo |
 |---|---|
-| `model.json` | `height` e `awakenedHeight` em pixels do cenário, e o mapa de clipes (`fallback`, `anims`, `states`), e `springs` opcional (ver Tecido) |
+| `model.json` | `height` e `awakenedHeight` em pixels do cenário, e o mapa de clipes (`fallback`, `anims`, `states`), e `springs` (ver Tecido) e `blade` (ver Rastro da espada) opcionais |
 | `model.glb` | O modelo |
 | `model_awakened.glb` | Segundo modelo, opcional, para a forma desperta |
 | `model_portrait.png` | Retrato para os quadros e o carregamento |

@@ -459,6 +459,7 @@ etain_mut.
   - The sprite pack cache holds 64 packs downloaded from the site. The art of installed fighters does not count towards that limit and is never evicted, because the site has no copy to download again.
   - Installed packs stay zipped outside the wasm heap, in buffers owned by the browser (`crates/market/src/web_blob.rs`), and `Vfs` inflates a file when something reads it. The identity of an installed fighter is still the hash of its whole sprite file, because favorites and records are saved under it. The heap ends at 4 GiB and never shrinks, so holding every pack in it aborted the game with a bare `unreachable`. With the 273 packs of the fighter repository plus 4 big imports the title went from 3,978 MiB (abort) to 687 MiB.
   - Files read from a pack are kept for reuse up to 64 MiB in the browser and 256 MiB on desktop, all packs together, and the oldest leaves first (`crates/formats/src/vfs/cache.rs`).
+  - The face of a M.U.G.E.N fighter is usually in the first 256 KB of its sprite file, so `Vfs::get_prefix` inflates only that much of a zipped file (`read_zip_head` in `crates/formats/src/vfs/zip.rs`). Over 121 fighters a face takes 6 ms on average instead of 57 ms.
   - Measured with the profiler in headless Chromium (select screen, 53 cursor moves): main-thread busy time dropped from about 98 s to about 2.5 s.
 
 ## Sprite-sheet effects

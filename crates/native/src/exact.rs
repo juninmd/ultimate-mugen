@@ -12,7 +12,7 @@ mod thumb;
 pub use anims::{export_anims, import_anims};
 pub use effects::{effect_numbers, EFFECT_BLOCK};
 pub use overlay::{overlay_block, overlay_moves};
-pub use pack::{decode_pack, encode_pack, PackMeta, SpriteMeta, META};
+pub use pack::{decode_pack, unpack, Art, encode_pack, PackMeta, SpriteMeta, META};
 pub use spec::{AddedArt, ExactAnim, ExactFrame, MugenFile, MugenSpec};
 pub(super) use thumb::thumbnail;
 
@@ -43,10 +43,10 @@ pub type Reader<'a> = &'a (dyn Fn(&str) -> Option<Arc<Vec<u8>>> + Sync);
 pub fn sources(nc: &NativeChar, spec: &MugenSpec, read: Reader, with_images: bool, only: Option<&[i32]>) -> MugenSources {
     let meta = read(META).and_then(|bytes| serde_json::from_slice::<PackMeta>(&bytes).ok());
     let wanted = if with_images { wanted_sprites(spec, only) } else { Some(HashSet::new()) };
-    let decoded = meta.map(|meta| decode_pack(&meta, read, wanted.as_ref(), true));
-    let (sff, sounds, pal_files) = match decoded {
-        Some(p) => (Some(p.sff), p.sounds, p.acts),
-        None => (None, HashMap::new(), vec![None; 12]),
+    let decoded = meta.map(|meta| unpack(&meta, read, wanted.as_ref(), Art::OnDraw, true));
+    let (sff, sounds, pal_files, packed) = match decoded {
+        Some(p) => (Some(p.sff), p.sounds, p.acts, p.packed),
+        None => (None, HashMap::new(), vec![None; 12], HashMap::new()),
     };
     MugenSources {
         id: format!("umf:{}", nc.id),
@@ -63,6 +63,7 @@ pub fn sources(nc: &NativeChar, spec: &MugenSpec, read: Reader, with_images: boo
         anims: import_anims(&spec.anims),
         sounds,
         pal_files,
+        packed,
     }
 }
 

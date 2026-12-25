@@ -11,7 +11,8 @@ mod constants;
 pub use constants::default_constants;
 mod image;
 pub use image::ImageData;
-use image::IMG_ID;
+mod index_pixels;
+pub use index_pixels::IndexPixels;
 mod portrait;
 pub use portrait::portrait_pixels_usable;
 
@@ -292,8 +293,9 @@ impl CharDef {
         if let Some(img) = cache.get(&(sprite, dst)) {
             return Some(img.clone());
         }
-        let mut rgba = vec![0u8; ix.pixels.len() * 4];
-        for (o, &c) in rgba.as_chunks_mut::<4>().0.iter_mut().zip(ix.pixels.iter()) {
+        let pixels = ix.pixels.read();
+        let mut rgba = vec![0u8; pixels.len() * 4];
+        for (o, &c) in rgba.as_chunks_mut::<4>().0.iter_mut().zip(pixels.iter()) {
             if c == 0 {
                 continue;
             }
@@ -316,8 +318,9 @@ impl CharDef {
         if let Some(img) = cache.get(&sprite) { return Some(img.clone()); }
         let pal: &[u8] = match ix.palette.as_deref() { Some(p) => p, None => self.palettes.get(&ix.pal).map(|p| p.as_slice())? };
         if pal.len() < 1024 { return None; }
-        let mut rgba = vec![0u8; ix.pixels.len() * 4];
-        for (o, &c) in rgba.chunks_exact_mut(4).zip(ix.pixels.iter()) {
+        let pixels = ix.pixels.read();
+        let mut rgba = vec![0u8; pixels.len() * 4];
+        for (o, &c) in rgba.chunks_exact_mut(4).zip(pixels.iter()) {
             if c == 0 { continue; }
             let p = c as usize * 4;
             o[..3].copy_from_slice(&pal[p..p + 3]);
@@ -354,27 +357,25 @@ pub type PalKey = (i32, i32);
 pub struct IndexedSprite {
     pub w: u32,
     pub h: u32,
-    pub pixels: Arc<Vec<u8>>,
+    pub pixels: IndexPixels,
     pub pal: PalKey,
     pub palette: Option<Arc<Vec<u8>>>,
-    pub id: u64,
 }
 
 impl IndexedSprite {
     pub fn new(
         w: u32,
         h: u32,
-        pixels: Arc<Vec<u8>>,
+        pixels: impl Into<IndexPixels>,
         pal: PalKey,
         palette: Option<Arc<Vec<u8>>>,
     ) -> Self {
         IndexedSprite {
             w,
             h,
-            pixels,
+            pixels: pixels.into(),
             pal,
             palette,
-            id: IMG_ID.fetch_add(1, Ordering::Relaxed),
         }
     }
 }

@@ -669,7 +669,8 @@ impl Session {
         self.hud.inputs = if self.m.training { self.inputs.clone() } else { vec![] };
         self.vfx.draw_cinema_bars(ui);
         let cpu = self.cpu_ids();
-        self.hud.draw(ui, g, &self.m, ui.t, self.team.as_ref(), &human, &cpu);
+        let dummy = self.dummy_plan();
+        self.hud.draw(ui, g, &self.m, ui.t, self.team.as_ref(), &human, &cpu, dummy);
         crate::power_arena::minimap(ui, &self.m, &human);
         self.hud.draw_kill_feed(ui, &self.m);
         if !self.paused { self.vfx.draw_cutin(ui, g, &self.m); self.vfx.draw_banners(ui); }

@@ -4,6 +4,7 @@ mod script_physics;
 mod target_state_first_tick;
 mod screen_bound;
 #[cfg(fighters)] mod abandoned_captive;
+mod ai_stance;
 #[cfg(fighters)] mod ai_tactics;
 #[cfg(fighters)] mod air_dash;
 mod air_hits;

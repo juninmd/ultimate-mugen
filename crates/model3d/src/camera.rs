@@ -1,4 +1,5 @@
 use crate::model::{Model, Posed};
+use crate::state_map::ClipBinding;
 
 #[derive(Clone, Copy, Debug)]
 pub struct Camera {
@@ -15,8 +16,7 @@ impl Camera {
     pub fn fit_height(model: &Model, pixels: f32) -> Camera {
         let mut posed = Posed::default();
         model.pose((!model.clips.is_empty()).then_some(0), 0.0, &mut posed);
-        let ys = posed.positions.iter().flatten().map(|p| p[1]);
-        let (lo, hi) = ys.fold((f32::MAX, f32::MIN), |(lo, hi), y| (lo.min(y), hi.max(y)));
+        let (lo, hi) = extent(&posed);
         Camera {
             pixels_per_unit: pixels / (hi - lo).max(f32::EPSILON),
             floor: lo,
@@ -27,4 +27,19 @@ impl Camera {
             span: (hi - lo).max(f32::EPSILON),
         }
     }
+    pub fn stand_on(mut self, model: &Model, idle: &ClipBinding) -> Camera {
+        let mut posed = Posed::default();
+        model.pose_binding(idle, 0, &mut posed);
+        let (low, _) = extent(&posed);
+        if low.is_finite() && low < f32::MAX {
+            self.pivot += low - self.floor;
+            self.floor = low;
+        }
+        self
+    }
+}
+
+fn extent(posed: &Posed) -> (f32, f32) {
+    let ys = posed.positions.iter().flatten().map(|p| p[1]);
+    ys.fold((f32::MAX, f32::MIN), |(lo, hi), y| (lo.min(y), hi.max(y)))
 }

@@ -30,7 +30,11 @@ fn anim_names(character: &str) -> HashMap<i32, String> {
 fn load(character: &str, awakened: bool) -> Option<Binding> {
     let spec = super::specs::spec(character, awakened)?;
     let model = Model::from_glb(&spec.glb).ok()?;
-    let camera = Camera::fit_height(&model, spec.height);
+    let states = StateMap::from_json(std::str::from_utf8(&spec.states).ok()?).ok()?;
+    let mut camera = Camera::fit_height(&model, spec.height);
+    if let Some(idle) = states.resolve_anim("idle") {
+        camera = camera.stand_on(&model, idle);
+    }
     let description: serde_json::Value = serde_json::from_slice(&spec.states).ok()?;
     let springs = Springs::from_json(&model, &description["springs"]);
     Some(Binding {
@@ -38,7 +42,7 @@ fn load(character: &str, awakened: bool) -> Option<Binding> {
         look: description["look"].clone(),
         springs,
         model,
-        states: StateMap::from_json(std::str::from_utf8(&spec.states).ok()?).ok()?,
+        states,
         camera,
         posed: Posed::default(),
         triangles: Vec::new(),

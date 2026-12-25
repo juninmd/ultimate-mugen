@@ -52,7 +52,7 @@ Definitions, read from each character's data (native and M.U.G.E.N alike):
 
 - **Strength** = `data.attack` × `data.life` / 1000 (defaults 100 and 1000, so an average character is 100). Gauge full at 200.
 - **Life** = `data.life` (default 1000). Gauge full at 2000.
-- **Speed** = `velocity.walk.fwd.x` (default 2.4). Gauge full at 6.0.
+- **Speed** = `velocity.walk.fwd.x` (default 2.4), brought to a 320 wide screen, so an HD fighter that walks at the same pace shows the same number. Gauge full at 6.0.
 
 Press `O` on the select screen to cycle the order: roster, strength, life, speed, name. The choice is saved as `sort=` in the config. Stats come from the character's cached preview and are computed once per character.
 

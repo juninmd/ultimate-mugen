@@ -27,6 +27,14 @@ Common traits of well-known fighting-game select screens (Street Fighter, Tekken
 
 `draw_char_fit` scales a fighter so the union of the bounding boxes of all idle-animation frames fits a fixed frame, centred horizontally with the feet on the baseline. The extent is computed once per fighter and cached (`App::char_extent`). The same function is used by the select panels, the roster tiles that fall back to sprites, and the versus screen. Sprite and stage art files are never modified.
 
+## Faces on the tiles
+
+A portrait that already shows the face is drawn whole. A full-body portrait (200 px or taller, on a mostly transparent background) is framed on head and shoulders instead, because the whole figure is a few pixels wide on a tile. `src/app/portrait_bust.rs` finds the frame once per picture: it skips thin things above the head, such as a spear, and centres on the solid mass below. The same frame is used by the team slots, the player card and the tournament. The picture itself is not changed.
+
+A portrait drawn smaller than its size is averaged down first and filtered (`src/app/portrait_shrink.rs`), so a 420 px picture does not turn into noise on a 60 px tile. Portraits drawn at their size or larger keep sharp pixels.
+
+The MUGEN mark sits in the bottom right corner of the picture, above the name, where the country flag of the other fighters goes, so it does not cover the face.
+
 ## Performance
 
 - Only visible tiles are drawn and decoded; one portrait is decoded per frame.

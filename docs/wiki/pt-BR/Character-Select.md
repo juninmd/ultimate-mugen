@@ -6,6 +6,9 @@ Resumo em português de [Character-Select](../Character-Select.md).
 - Design: painéis de vidro iguais ao menu e à HUD, retrato grande com brilho na cor do lutador, cursor suave com cantos e etiqueta P1/P2/CPU, até 5 slots de equipe, cenário no cabeçalho (`[` e `]`).
 - Paletas: linha de 12 amostras numeradas sob cada painel; `,` / `.` trocam, `P` sorteia e o clique escolhe direto. Cada lado e cada membro de equipe guardam a própria paleta; a última paleta de cada jogador fica salva em `ultimate-mugen.cfg` (`pal1`, `pal2`) e nos replays.
 - Navegação pela grade por coluna: `Cima` e `Baixo` mantêm a coluna e caem no quadro mais próximo da linha de destino, então uma última linha mais curta nunca trava nem pula o cursor. `PgUp`/`PgDn` andam uma página, `Home`/`End` vão aos extremos, a roda rola por linha e `R` sorteia um quadro.
+- Rosto nas miniaturas: um retrato que já mostra o rosto é desenhado inteiro. Um retrato de corpo inteiro (200 px ou mais de altura, fundo quase todo transparente) é enquadrado em cabeça e ombros, porque a figura inteira fica com poucos pixels de largura. `src/app/portrait_bust.rs` acha o enquadramento uma vez por imagem, ignorando objetos finos acima da cabeça, como uma lança. Vagas de time, cartão do jogador e torneio usam o mesmo enquadramento. A imagem não muda.
+- Um retrato desenhado menor que o próprio tamanho é reduzido por média e filtrado antes (`src/app/portrait_shrink.rs`), então uma imagem de 420 px não vira ruído em uma miniatura de 60 px. Retratos no tamanho original ou maiores seguem com pixels nítidos.
+- A marca MUGEN fica no canto inferior direito da imagem, acima do nome, no lugar da bandeira dos outros lutadores, para não cobrir o rosto.
 - Tamanho uniforme: `draw_char_fit` encaixa a caixa envolvente da animação parada num quadro fixo, calculada uma vez por lutador. Sprites e cenários nunca são alterados.
 
 ## Força, vida e ordenação

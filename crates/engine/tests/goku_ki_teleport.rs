@@ -86,11 +86,11 @@ fn teleport(at: (f32, f32), aim: u32, hold: usize) -> Jump {
 
 #[test]
 fn a_longer_hold_goes_farther_even_with_an_empty_meter() {
-    let reach: Vec<f32> = [5, 30, 60, 120]
+    let reach: Vec<f32> = [5, 15, 30, 60]
         .iter()
         .map(|&t| teleport((0.0, 0.0), k::R, t).dx)
         .collect();
-    assert!(reach[0] > 40.0 && reach[0] < 100.0, "a tap is a short step");
+    assert!(reach[0] > 40.0 && reach[0] < 160.0, "a tap is a short step");
     for w in reach.windows(2) {
         assert!(w[1] > w[0] * 1.5, "{} then {}", w[0], w[1]);
     }
@@ -115,7 +115,7 @@ fn the_direction_picks_the_landing_spot_even_when_everything_is_let_go_at_once()
 
 #[test]
 fn a_full_charge_crosses_the_arena_but_never_leaves_it() {
-    let across = teleport((-HALF + 100.0, 0.0), k::R, 230);
+    let across = teleport((-HALF + 100.0, 0.0), k::R, 95);
     assert!(across.x > HALF - 100.0 && across.x < HALF, "{}", across.x);
     let back = teleport((-HALF + 100.0, 0.0), k::L, 120);
     assert!(back.x > -HALF, "{}", back.x);

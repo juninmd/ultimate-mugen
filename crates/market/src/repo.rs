@@ -15,6 +15,9 @@ impl RepoRef {
         if raw.is_empty() {
             return Err("empty repository link".into());
         }
+        if crate::secret::holds_token(raw) {
+            return Err("this is a token, not a repository link".into());
+        }
         let path = if let Some(rest) = raw.strip_prefix("git@github.com:") {
             rest.to_string()
         } else if let Some(rest) = raw.strip_prefix("https://") {

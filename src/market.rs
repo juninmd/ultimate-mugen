@@ -8,14 +8,18 @@ use ume_market::bundle::{self, Files};
 use ume_market::ops::Progress;
 use ume_market::persist::{catalog_key, item_key, STATE_KEY};
 use ume_market::safety::lower_ext;
+mod access;
+pub mod ask;
 mod describe;
 mod inspect;
 mod portrait;
+mod preview;
 mod update;
+pub use access::{Access, Refusal};
 pub use describe::describe;
 pub use portrait::Art;
 use update::installed_notice;
-use ume_market::{Catalog, Installed, Item, Kind, MarketError, MarketState, Persist, RepoRef};
+use ume_market::{Catalog, Installed, Item, Kind, MarketError, MarketState, Persist, RepoRef, Secret, Source, Tokens};
 
 pub const SUGGESTED: [(&str, &str); 1] = [(
     "juninmd/ultimate-mugen",
@@ -27,7 +31,7 @@ const STALE_AFTER_SECS: u64 = 600;
 pub enum Event {
     Listed {
         repo_key: String,
-        result: Result<Option<(Catalog, Option<String>)>, String>,
+        result: Result<Option<(Catalog, Option<String>)>, Refusal>,
     },
     Progress(Progress),
     Installed {
@@ -77,6 +81,9 @@ fn first_audio(files: &Files) -> Option<Vec<u8>> {
 
 pub struct Market {
     pub state: MarketState,
+    tokens: Tokens,
+    refused: HashSet<String>,
+    wants_token: Option<String>,
     pub ready: bool,
     pub listing: HashSet<String>,
     pub queue: VecDeque<(String, String)>,
@@ -124,6 +131,9 @@ impl Market {
     pub fn with_persist(persist: Arc<dyn Persist>) -> Market {
         Market {
             state: MarketState::default(),
+            tokens: Tokens::default(),
+            refused: HashSet::new(),
+            wants_token: None,
             ready: false,
             listing: HashSet::new(),
             queue: VecDeque::new(),
@@ -155,35 +165,9 @@ impl Market {
             .read(STATE_KEY)
             .map(|b| MarketState::from_json(&b))
             .unwrap_or_default();
+        self.load_tokens();
         self.ready = true;
         self.sync_active();
-    }
-
-    pub fn token(&self) -> Option<String> {
-        let saved = self.state.token.clone().filter(|t| !t.is_empty());
-        #[cfg(not(target_arch = "wasm32"))]
-        let saved = saved.or_else(|| {
-            ["UME_GITHUB_TOKEN", "GITHUB_TOKEN"]
-                .iter()
-                .find_map(|k| std::env::var(k).ok())
-                .filter(|t| !t.is_empty())
-        });
-        saved
-    }
-
-    pub fn set_token(&mut self, token: &str) {
-        let t = token.trim();
-        self.state.token = if t.is_empty() {
-            None
-        } else {
-            Some(t.to_string())
-        };
-        self.save_state();
-        self.notice = if t.is_empty() {
-            "Token removido.".into()
-        } else {
-            "Token salvo neste aparelho.".into()
-        };
     }
 
     pub fn save_state(&self) {
@@ -215,7 +199,9 @@ impl Market {
     }
 
     pub fn remove_repo(&mut self, key: &str) {
+        let gone = self.state.repo(key).map(|r| r.repo.clone());
         if self.state.remove_repo(key) {
+            gone.iter().for_each(|repo| self.forget_token(key, repo));
             self.persist.delete(&catalog_key(key));
             self.catalogs.remove(key);
             self.portraits.forget(key);
@@ -245,12 +231,13 @@ impl Market {
             None
         };
         self.listing.insert(key.to_string());
+        let token = self.listing_token(&repo);
         spawn_list(
             self.events.clone(),
             repo,
             key.to_string(),
             etag,
-            self.token(),
+            token,
         );
     }
 
@@ -291,7 +278,7 @@ impl Market {
             return;
         }
         while let Some((repo_key, id)) = self.queue.pop_front() {
-            let Some(repo) = self.state.repo(&repo_key).map(|r| r.repo.clone()) else {
+            let Some(src) = self.source(&repo_key) else {
                 continue;
             };
             let Some(catalog) = self.catalog(&repo_key).cloned() else {
@@ -311,7 +298,7 @@ impl Market {
                 self.events.clone(),
                 self.persist.clone(),
                 self.cancel.clone(),
-                repo,
+                src,
                 repo_key,
                 item,
                 catalog,
@@ -474,11 +461,9 @@ impl Market {
             Event::Listed { repo_key, result } => {
                 self.listing.remove(&repo_key);
                 match result {
-                    Err(msg) => {
-                        self.notice = msg;
-                        self.notice_error = true;
-                    }
+                    Err(refusal) => self.listing_refused(&repo_key, refusal),
                     Ok(None) => {
+                        self.refused.remove(&repo_key);
                         if self.catalog(&repo_key).is_some() {
                             if let Some(r) = self.state.repo_mut(&repo_key) {
                                 r.listed_at = ume_market::now_secs();
@@ -493,6 +478,7 @@ impl Market {
                         }
                     }
                     Ok(Some((catalog, etag))) => {
+                        self.refused.remove(&repo_key);
                         let _ = self.persist.write(
                             &catalog_key(&repo_key),
                             &serde_json::to_vec(&catalog).unwrap_or_default(),
@@ -549,7 +535,7 @@ impl Market {
                 self.current = None;
                 self.notice = format!("{name}: {error}");
                 self.notice_error = true;
-                if error == describe(&MarketError::Cancelled) {
+                if error == describe(&MarketError::Cancelled, false) {
                     self.queue.clear();
                 }
                 self.start_next();
@@ -630,17 +616,17 @@ fn spawn_list(
     repo: RepoRef,
     repo_key: String,
     etag: Option<String>,
-    token: Option<String>,
+    token: Option<Secret>,
 ) {
     std::thread::spawn(move || {
         let t = ume_market::native::UreqTransport::default();
         let result =
-            match ume_market::native::list_repo(&t, &repo, etag.as_deref(), token.as_deref()) {
+            match ume_market::native::list_repo(&t, &repo, etag.as_deref(), token.as_ref()) {
                 Ok(ume_market::native::ListOutcome::NotModified) => Ok(None),
                 Ok(ume_market::native::ListOutcome::Fresh { catalog, etag }) => {
                     Ok(Some((catalog, etag)))
                 }
-                Err(e) => Err(describe(&e)),
+                Err(e) => Err(Refusal::of(&e, token.is_some())),
             };
         push(&events, Event::Listed { repo_key, result });
     });
@@ -652,15 +638,15 @@ fn spawn_list(
     repo: RepoRef,
     repo_key: String,
     etag: Option<String>,
-    token: Option<String>,
+    token: Option<Secret>,
 ) {
     ume_market::web::spawn(async move {
-        let result = match ume_market::web::list_repo(&repo, etag.as_deref(), token.as_deref())
+        let result = match ume_market::web::list_repo(&repo, etag.as_deref(), token.as_ref())
             .await
         {
             Ok(ume_market::web::ListOutcome::NotModified) => Ok(None),
             Ok(ume_market::web::ListOutcome::Fresh { catalog, etag }) => Ok(Some((catalog, etag))),
-            Err(e) => Err(describe(&e)),
+            Err(e) => Err(Refusal::of(&e, token.is_some())),
         };
         push(&events, Event::Listed { repo_key, result });
     });
@@ -671,7 +657,7 @@ fn finish_install(
     persist: &Arc<dyn Persist>,
     repo_key: String,
     item: Item,
-    result: Result<Files, MarketError>,
+    result: Result<Files, String>,
 ) {
     match result {
         Ok(files) => match persist.write(&item_key(&repo_key, &item.id), &bundle::encode(&files)) {
@@ -695,7 +681,7 @@ fn finish_install(
             events,
             Event::InstallFailed {
                 name: item.name,
-                error: describe(&e),
+                error: e,
             },
         ),
     }
@@ -706,7 +692,7 @@ fn spawn_install(
     events: Queue,
     persist: Arc<dyn Persist>,
     cancel: Arc<AtomicBool>,
-    repo: RepoRef,
+    src: Source,
     repo_key: String,
     item: Item,
     catalog: Catalog,
@@ -714,11 +700,12 @@ fn spawn_install(
     std::thread::spawn(move || {
         let t = ume_market::native::UreqTransport::default();
         let progress_events = events.clone();
+        let has_token = src.token.is_some();
         let result =
-            ume_market::native::install_item(&t, &repo, &item, &catalog, &cancel, &move |p| {
+            ume_market::native::install_item(&t, &src, &item, &catalog, &cancel, &move |p| {
                 push(&progress_events, Event::Progress(p))
             });
-        finish_install(&events, &persist, repo_key, item, result);
+        finish_install(&events, &persist, repo_key, item, result.map_err(|e| describe(&e, has_token)));
     });
 }
 
@@ -727,38 +714,20 @@ fn spawn_install(
     events: Queue,
     persist: Arc<dyn Persist>,
     cancel: Arc<AtomicBool>,
-    repo: RepoRef,
+    src: Source,
     repo_key: String,
     item: Item,
     catalog: Catalog,
 ) {
     ume_market::web::spawn(async move {
         let progress_events = events.clone();
-        let result = ume_market::web::install_item(&repo, &item, &catalog, &cancel, &move |p| {
+        let has_token = src.token.is_some();
+        let result = ume_market::web::install_item(&src, &item, &catalog, &cancel, &move |p| {
             push(&progress_events, Event::Progress(p))
         })
         .await;
-        finish_install(&events, &persist, repo_key, item, result);
+        finish_install(&events, &persist, repo_key, item, result.map_err(|e| describe(&e, has_token)));
     });
-}
-
-#[cfg(target_arch = "wasm32")]
-#[wasm_bindgen::prelude::wasm_bindgen]
-extern "C" {
-    fn ume_prompt(message: &str, default: &str) -> String;
-}
-
-pub fn ask_text(message: &str, default: &str) -> Option<String> {
-    #[cfg(target_arch = "wasm32")]
-    {
-        let v = ume_prompt(message, default);
-        return Some(v).filter(|s| !s.trim().is_empty());
-    }
-    #[allow(unreachable_code)]
-    {
-        let _ = (message, default);
-        None
-    }
 }
 
 pub const fn typing_supported() -> bool {
@@ -773,12 +742,14 @@ pub mod web_glue {
     struct Inbox {
         hydrated: Vec<(String, Vec<u8>)>,
         delivered: Vec<(String, Vec<u8>)>,
+        answers: Vec<(String, Option<String>)>,
         done: bool,
     }
 
     static INBOX: Mutex<Inbox> = Mutex::new(Inbox {
         hydrated: Vec::new(),
         delivered: Vec::new(),
+        answers: Vec::new(),
         done: false,
     });
 
@@ -789,6 +760,15 @@ pub mod web_glue {
             std::mem::take(&mut i.delivered),
             i.done,
         )
+    }
+
+    pub fn take_answers() -> Vec<(String, Option<String>)> {
+        std::mem::take(&mut INBOX.lock().unwrap().answers)
+    }
+
+    #[wasm_bindgen::prelude::wasm_bindgen]
+    pub fn ume_market_answer(code: String, value: Option<String>) {
+        INBOX.lock().unwrap().answers.push((code, value));
     }
 
     #[wasm_bindgen::prelude::wasm_bindgen]

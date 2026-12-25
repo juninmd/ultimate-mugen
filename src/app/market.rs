@@ -1,11 +1,13 @@
 use super::*;
 use super::market_text::mt;
-use crate::market::{ask_text, typing_supported, SUGGESTED};
+use crate::market::{ask::Ask, Access};
 use ume_market::Kind;
 
 mod actions;
 mod badges;
 mod confirm;
+mod entry;
+mod entry_copy;
 mod grid;
 mod items;
 mod list;
@@ -17,10 +19,11 @@ pub use ui_state::*;
 use rows::Row;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-enum Act {
+pub(super) enum Act {
     Add,
     Refresh,
-    Token,
+    RepoToken,
+    GeneralToken,
     ToggleView,
     CycleFilter,
     MarkAll,
@@ -43,7 +46,7 @@ enum Act {
     CancelRemove,
 }
 
-const REPO_ROWS: usize = 9;
+const REPO_ROWS: usize = 7;
 const FILTERS: [(Option<Kind>, &str); 5] = [
     (None, "Tudo"),
     (Some(Kind::Character), "Personagens"),
@@ -125,197 +128,22 @@ impl App {
         self.market.notice = format!("{} item(ns) removido(s) deste aparelho.", pairs.len());
         self.market_ui.marked.clear();
     }
+    pub(crate) fn market_ui_ask(&mut self, ask: Option<Ask>) {
+        self.market_ui.entry = ask.map(|ask| TextEntry { ask, buf: String::new(), suggestion: 0 });
+    }
+    pub(crate) fn market_ui_type(&mut self, text: &str) {
+        self.market_ui.entry.iter_mut().for_each(|e| e.buf = text.to_string());
+    }
     pub(crate) fn market_ui_view_installed(&mut self) {
         self.market_ui.view = View::Installed;
         self.market_ui.cur = 0;
-    }
-
-    fn market_entry_modal(&mut self) {
-        let Some(mut e) = self.market_ui.entry.take() else {
-            return;
-        };
-        let typed = typed_text();
-        e.buf.push_str(&typed);
-        if is_key_pressed(KeyCode::Backspace) {
-            e.buf.pop();
-            self.market_ui.backspace_hold = -0.4;
-        } else if is_key_down(KeyCode::Backspace) {
-            self.market_ui.backspace_hold += get_frame_time();
-            if self.market_ui.backspace_hold > 0.05 {
-                self.market_ui.backspace_hold = 0.0;
-                e.buf.pop();
-            }
-        } else {
-            self.market_ui.backspace_hold = 0.0;
-        }
-        let (x, y, w, h) = (190.0, 170.0, 900.0, 380.0);
-        self.ui.adapted_modal(x, y, w, h, VW, VH);
-        self.ui.text(
-            if e.token {
-                mt("TOKEN DO GITHUB (opcional)")
-            } else {
-                mt("ADICIONAR REPOSITÓRIO DO GITHUB")
-            },
-            x + 30.0,
-            y + 48.0,
-            26.0,
-            hex("#ffcc33"),
-            Align::Left,
-            true,
-        );
-        self.ui.text(if e.token { mt("Aumenta o limite de requisições da API. Fica salvo só neste aparelho.") } else { mt("Cole ou digite o link (ex.: https://github.com/dono/repositorio) ou apenas dono/repositorio.") }, x + 30.0, y + 82.0, 17.0, hex("#a49cc0"), Align::Left, false);
-        self.ui.adapted_field(x + 30.0, y + 104.0, w - 60.0, 46.0);
-        let shown = if e.token {
-            "•".repeat(e.buf.chars().count())
-        } else {
-            e.buf.clone()
-        };
-        let caret = if (self.ui.t * 2.0) as i32 % 2 == 0 {
-            "|"
-        } else {
-            ""
-        };
-        self.ui.text(
-            &format!("{}{caret}", short(&shown, 70)),
-            x + 44.0,
-            y + 136.0,
-            24.0,
-            WHITE,
-            Align::Left,
-            false,
-        );
-        if !typing_supported() && !e.token {
-            self.ui.text(
-                mt("Este aparelho não tem teclado em jogo: escolha uma sugestão abaixo."),
-                x + 30.0,
-                y + 176.0,
-                17.0,
-                hex("#ff9e6d"),
-                Align::Left,
-                false,
-            );
-        }
-        if !e.token {
-            self.ui.text(
-                mt("Sugestões"),
-                x + 30.0,
-                y + 206.0,
-                18.0,
-                hex("#a49cc0"),
-                Align::Left,
-                true,
-            );
-            for (i, (repo, desc)) in SUGGESTED.iter().enumerate() {
-                let ry = y + 218.0 + i as f32 * 46.0;
-                let sel = i == e.suggestion;
-                self.ui.adapted_row(x + 30.0, ry, w - 60.0, 40.0, true);
-                if sel {
-                    self.ui.adapted_highlight(("mkt.sug.x", "mkt.sug.y"), x + 30.0, ry, w - 60.0, 40.0);
-                }
-                self.ui
-                    .text(repo, x + 44.0, ry + 26.0, 20.0, WHITE, Align::Left, true);
-                self.ui.text(
-                    desc,
-                    x + 330.0,
-                    ry + 26.0,
-                    16.0,
-                    hex("#a49cc0"),
-                    Align::Left,
-                    false,
-                );
-                if self.clicked_rect(x + 30.0, ry, w - 60.0, 40.0) {
-                    e.suggestion = i;
-                    e.buf = repo.to_string();
-                }
-            }
-            if self.c.pressed(nav::DOWN) {
-                e.suggestion = (e.suggestion + 1) % SUGGESTED.len();
-            }
-            if self.c.pressed(nav::UP) {
-                e.suggestion = (e.suggestion + SUGGESTED.len() - 1) % SUGGESTED.len();
-            }
-        }
-        let ok = is_key_pressed(KeyCode::Enter)
-            || is_key_pressed(KeyCode::KpEnter)
-            || self.market_button(
-                x + w - 330.0,
-                y + h - 70.0,
-                150.0,
-                "OK",
-                "Enter",
-                hex("#2ecc71"),
-                true,
-            );
-        let cancel = is_key_pressed(KeyCode::Escape)
-            || self.market_button(
-                x + w - 170.0,
-                y + h - 70.0,
-                140.0,
-                mt("Cancelar"),
-                "Esc",
-                hex("#ff4d6d"),
-                true,
-            );
-        if ok {
-            let text = if e.buf.trim().is_empty() && !e.token {
-                SUGGESTED[e.suggestion].0.to_string()
-            } else {
-                e.buf.clone()
-            };
-            if e.token {
-                self.market.set_token(&text);
-            } else {
-                match self.market.add_repo(&text) {
-                    Ok(key) => {
-                        if let Some(i) = self.market.state.repos.iter().position(|r| r.key == key) {
-                            self.market_ui.repo = i;
-                            self.market_ui.view = View::Browse;
-                            self.market_ui.cur = 0;
-                            self.market_ui.scroll = 0;
-                        }
-                    }
-                    Err(m) => self.msg = m,
-                }
-            }
-            return;
-        }
-        if cancel {
-            return;
-        }
-        self.market_ui.entry = Some(e);
-    }
-
-    fn market_open_entry(&mut self, token: bool) {
-        if let Some(v) = ask_text(
-            if token {
-                mt("Token do GitHub (deixe vazio para remover)")
-            } else {
-                mt("Link do repositório no GitHub (dono/repositorio)")
-            },
-            "",
-        ) {
-            if token {
-                self.market.set_token(&v);
-            } else if let Err(m) = self.market.add_repo(&v) {
-                self.msg = m;
-            }
-            return;
-        }
-        if cfg!(target_arch = "wasm32") {
-            return;
-        }
-        self.market_ui.entry = Some(TextEntry {
-            token,
-            buf: String::new(),
-            suggestion: 0,
-        });
     }
 
     pub(super) fn market_screen(&mut self) {
         crate::screen_art::ScreenArt::Market.background(&self.ui);
         self.ui.adapted_header(mt("MERCADO · REPOSITÓRIOS GITHUB"), "", VW);
         self.ui.text(
-            mt("Importe personagens, cenários e músicas de qualquer repositório público do GitHub"),
+            mt("Importe personagens, cenários e músicas de repositórios do GitHub, públicos ou privados"),
             74.0,
             96.0,
             18.0,
@@ -352,6 +180,7 @@ impl App {
                 }
             }
         }
+        self.market_pending_ask();
         let modal = self.market_ui.entry.is_some() || self.market_ui.confirm.is_some();
         let n_repos = self.market.state.repos.len();
         self.market_ui.repo = self.market_ui.repo.min(n_repos.saturating_sub(1));
@@ -441,14 +270,15 @@ impl App {
             let sub = if self.market.listing.contains(&key) {
                 mt("listando…").to_string()
             } else {
-                format!("{count} itens · {}", ago(listed))
+                self.market_repo_line(&key, count, listed)
             };
+            let locked = self.market.access(&key) == Access::Refused;
             self.ui.text(
                 &sub,
                 lx + 20.0,
                 y + 38.0,
                 14.0,
-                hex("#a49cc0"),
+                if locked { hex("#ff9e6d") } else { hex("#a49cc0") },
                 Align::Left,
                 false,
             );
@@ -463,20 +293,7 @@ impl App {
                 }
             }
         }
-        let tok = self.market.token().is_some();
-        self.ui.text(
-            if tok {
-                mt("Token do GitHub: ativo (T altera)")
-            } else {
-                mt("Sem token: limite de 60 requisições/h (T define)")
-            },
-            lx + 16.0,
-            ly + 476.0,
-            14.0,
-            hex("#a49cc0"),
-            Align::Left,
-            false,
-        );
+        self.market_token_line(lx, ly, modal, &mut acts);
 
         let (rx, ry, rw) = (390.0, 112.0, 850.0);
         crate::menu_art::glass(&self.ui, rx, ry, rw, 484.0, 1.0);
@@ -604,8 +421,8 @@ impl App {
         }
         let by = 640.0;
         self.market_action_bar(&rows, rx, rw, modal, &mut acts);
-        self.market_links(rows.get(self.market_ui.cur).map(|r| (r.repo_key.clone(), r.id.clone())), modal);
-        for (k, line) in [mt("U adicionar · T token · Tab abas · F tipo"), mt("J formato · P desatualizados · K não instalados"), mt("V lista/grade · Espaço marca · Enter aplica")].into_iter().enumerate() {
+        self.market_links(&mut acts, rows.get(self.market_ui.cur).map(|r| (r.repo_key.clone(), r.id.clone())), modal);
+        for (k, line) in [mt("U adicionar · T/H tokens · Tab abas · F tipo"), mt("J formato · P desatualizados · K não instalados"), mt("V lista/grade · Espaço marca · Enter aplica")].into_iter().enumerate() {
             self.ui.text(line, 40.0, 606.0 + k as f32 * 16.0, 13.0, hex("#a79fc4"), Align::Left, false);
         }
 
@@ -676,7 +493,10 @@ impl App {
                 acts.push(Act::Add);
             }
             if is_key_pressed(KeyCode::T) {
-                acts.push(Act::Token);
+                acts.push(if cur_repo.is_some() { Act::RepoToken } else { Act::GeneralToken });
+            }
+            if is_key_pressed(KeyCode::H) {
+                acts.push(Act::GeneralToken);
             }
             if is_key_pressed(KeyCode::R) {
                 acts.push(Act::Refresh);
@@ -761,8 +581,13 @@ impl App {
                     self.market_ui.opened = false;
                     self.screen = Screen::Menu { cur: 6 };
                 }
-                Act::Add => self.market_open_entry(false),
-                Act::Token => self.market_open_entry(true),
+                Act::Add => self.market_ask(Ask::Repo),
+                Act::GeneralToken => self.market_ask(Ask::GeneralToken),
+                Act::RepoToken => {
+                    if let Some(k) = cur_repo.clone() {
+                        self.market_ask(Ask::RepoToken(k));
+                    }
+                }
                 Act::Refresh => {
                     if let Some(k) = cur_repo.clone() {
                         self.market.refresh(&k);

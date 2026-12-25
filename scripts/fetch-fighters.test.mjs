@@ -117,3 +117,17 @@ test('fighters fetched once need no repository or token afterwards', async t => 
     assert.match(said.join(), /already at/);
   }
 });
+
+test('scripts of the lock are checked like the fighters and land in their own folder', async t => {
+  const { root, assets } = project('scripts', zipOf(RYO));
+  const lockFile = join(root, 'fighters.lock.json'), lock = JSON.parse(readFileSync(lockFile, 'utf8'));
+  const serve = file => t.mock.method(globalThis, 'fetch', async url => new Response(url.endsWith('.zip') ? zipOf(RYO) : file));
+  writeFileSync(lockFile, JSON.stringify({ ...lock, scripts: [{ file: 'tools/beam.cns', sha256: sha256('[Statedef 1]') }] }));
+  serve('tampered');
+  await assert.rejects(run([], { root, ...quiet }), /beam\.cns does not match/);
+  serve('[Statedef 1]');
+  await run([], { root, ...quiet });
+  assert.equal(readFileSync(join(assets, 'scripts/beam.cns'), 'utf8'), '[Statedef 1]');
+  writeFileSync(lockFile, JSON.stringify({ ...lock, scripts: [{ file: 'tools/run.sh', sha256: sha256('[Statedef 1]') }] }));
+  await assert.rejects(run([], { root, ...quiet }), /unexpected script/);
+});

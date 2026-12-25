@@ -22,7 +22,7 @@ postype = p1
 facing = 1
 ";
 
-const DRAGON: &str = include_str!("../../../tools/mugen2umf/overlays/goku_ssj4_ryuken.cns");
+const DRAGON: &str = include_str!("../../../assets/chars/scripts/goku_ssj4_ryuken.cns");
 
 fn dragon_char(name: &str) -> Arc<ume_engine::chardef::CharDef> {
     let mut d = mugen_char(name, &format!("{SPAWN}\n{DRAGON}"));

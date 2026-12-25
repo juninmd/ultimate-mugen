@@ -44,6 +44,8 @@ Behind a proxy, Node needs `NODE_USE_ENV_PROXY=1`.
 
 **Everything a fighter needs is in its zip**: the JSON with its profile and rivalries, the sprites, the voice (`voice.json`, `voice.ogg`) and the 3D model (`model*`). Engine code never names a fighter; `node scripts/native-lockin.mjs` fails CI when it does, or when a fighter file is committed here. Only the campaign files listed in that script (story cast, boss rotation, cutscenes, opening pair of the 3D arena) may name them, and each one falls back when the fighter is not in the roster.
 
+The lock also pins, under `scripts`, the CNS files of converted fighters that the engine tests play; they land in `assets/chars/scripts` and are not part of any build.
+
 **Change a fighter.** Edit the zip in the fighter repository, test it here with `--from`, open the pull request there, then `--pin` its commit and commit `fighters.lock.json`. **Roll back** by reverting that lock change.
 
 ## What the crate embeds

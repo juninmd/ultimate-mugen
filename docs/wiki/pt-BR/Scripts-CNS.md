@@ -258,30 +258,9 @@ Ainda não implementados, e apontados pelo diagnóstico de carregamento: `BGMVar
 
 ## Overlays para lutadores migrados
 
-`tools/mugen2umf/overlays/` guarda patches CNS aplicados sobre uma migração exata via `--extra` (`scripts.cns`, com `override: true` para patches que substituem um estado inteiro). Um item de `scripts.cns` que é só um nome `*.cns` é lido da pasta do arquivo extra, então o CNS fica no próprio arquivo. `[Statedef -1]` e `[Statedef -2]` acrescentam ao original sem substituí-lo, e as rotas `-1` novas rodam antes das originais.
+Patches CNS podem ser aplicados sobre uma migração exata via `--extra` (`scripts.cns`, com `override: true` para patches que substituem um estado inteiro). Um item de `scripts.cns` que é só um nome `*.cns` é lido da pasta do arquivo extra, então o CNS fica no próprio arquivo. `[Statedef -1]` e `[Statedef -2]` acrescentam ao original sem substituí-lo, e as rotas `-1` novas rodam antes das originais.
 
-`goku_ssj4_extra.json` reconstrói um Goku SSJ4 convertido:
-
-| Arquivo | O que muda |
-|---|---|
-| `goku_ssj4_beam_kinds.cns`, `_beam_muzzle.cns`, `_beam_stream.cns` | Kamehameha x10, Instant e Super Kamehameha: o feixe cresce das mãos até `StageFrontEdgeDist`, então atravessa até a maior arena do Torneio do Poder, e acerta também quem está colado no Goku |
-| `goku_ssj4_ki_blast.cns` | as rajadas de ki no chão e no ar miram na altura do `NearestFoe`, aceleram e vivem até a borda do cenário, não até a borda da tela |
-| `goku_ssj4_energy_blast.cns` | a Super Energy Blast abre em leque e depois cada rajada persegue o `NearestFoe` |
-| `goku_ssj4_ryuken.cns` | o dragão Ryu Ken persegue em qualquer distância e altura, vira com `Turn`, inclina com `AngleDraw` e desacelera no contato |
-| `goku_ssj4_taiyoken.cns` | a luz cega o mapa todo (60 ticks longe, 100 ticks de perto) |
-| `goku_ssj4_shunkan_ido.cns` | teleporta para o lado do `NearestFoe` em qualquer plataforma e nunca para fora da arena |
-| `goku_ssj4_ki_teleport.cns` | teletransporte carregado: segure soco fraco e soco forte (`x+y`) e mire com o direcional; quanto mais tempo segurar, mais longe ele vai, de um passo até 900 px em meio segundo e o mapa inteiro do Torneio do Poder em 1,4 segundo. Um fantasma mostra onde ele vai aparecer. Ele some 2 ticks depois de soltar e fica livre 8 ticks depois. Não gasta barra, mas ele fica parado e vulnerável enquanto mira |
-| `goku_ssj4_close_waves.cns` | Ki Liberation mais larga e Explosive Wave que continua crescendo |
-| `goku_ssj4_routes.cns` | feixes e Super Energy Blast no ar, cancelamento dos golpes normais no contato e entradas de IA para inimigos distantes |
-| `goku_ssj4_afterimage.cns` | rastros `AfterImage` nas habilidades |
-| `goku_ssj4_size_and_power.cns` | os efeitos seguem o tamanho novo do corpo, e cada golpe é 4 vezes mais forte, vezes 1,3 por transformação |
-| `goku_ssj4_genki_dama.cns`, `_genki_dama_sphere.cns`, `_genki_dama_burst.cns` | Genki Dama (`y+z`, 1000 de barra): a esfera fica pronta em 1 segundo. Continue segurando e ela segue crescendo enquanto ele gasta 12 de barra por tick, até ficar mais larga que o mapa inteiro (mais 2000 de barra, uns 4 segundos). A câmera se afasta junto. Solte para lançar: o tamanho e o dano seguem o crescimento. Ela persegue o `NearestFoe`, esmaga e explode. Ele pode apanhar enquanto junta energia |
-| `goku_ssj4_dragon_fist.cns`, `_dragon_fist_finish.cns` | Golpe do Dragão (`x+z`): investida com o dragão dourado que atravessa qualquer mapa, perfura o inimigo e o lança. Custa 1000 de barra |
-| `goku_ssj4_meteor_kicks.cns` | Chutes Meteoro (`y`, 300 de barra): ele salta acima do inimigo e mergulha com os pés até 5 vezes, mais uma por transformação. Cada mergulho mira de novo no `NearestFoe`, de qualquer lado e altura |
-| `goku_ssj4_meteor_rush.cns` | Arrancada Meteoro (`x`, 500 de barra): avança através dos tiros, sequência de socos, gancho, teletransporte acima do inimigo e pancada para o chão |
-| `goku_ssj4_ki_barrage.cns` | Rajada de Ki (segure `z`, ou para baixo e `y`): tiros que perseguem enquanto o botão estiver apertado, 40 de barra cada, 200 para começar |
-| `goku_ssj4_zanzoken_counter.cns` | Contra-ataque Zanzoken (para baixo e `x`, de graça): por 28 ticks qualquer golpe ou tiro acerta só uma imagem, e ele responde por trás. Se nada vier, fica aberto por 12 ticks |
-| `goku_ssj4_forms.cns` | paleta de cada transformação: Limit Breaker e Super Saiyajin 5 |
+Os overlays pertencem a um lutador, então moram no repositório dos lutadores. Os que os testes do motor usam ficam fixados em `scripts` no `fighters.lock.json` e são baixados em `assets/chars/scripts` ([Pacote de conteúdo](Pacote-de-Conteudo.md)).
 
 `Pos Y` é a altura em relação ao chão do próprio lutador. Para mirar num inimigo que pode estar em outra plataforma, use a diferença de `ScreenPos Y`.
 

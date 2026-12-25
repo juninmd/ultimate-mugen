@@ -71,11 +71,11 @@ trigger1 = Time = 150
 const HALF: f32 = 554.0 * 5.0;
 
 const OVERLAYS: [&str; 5] = [
-    include_str!("../../../tools/mugen2umf/overlays/goku_ssj4_beam_kinds.cns"),
-    include_str!("../../../tools/mugen2umf/overlays/goku_ssj4_beam_muzzle.cns"),
-    include_str!("../../../tools/mugen2umf/overlays/goku_ssj4_beam_stream.cns"),
-    include_str!("../../../tools/mugen2umf/overlays/goku_ssj4_ki_blast.cns"),
-    include_str!("../../../tools/mugen2umf/overlays/goku_ssj4_taiyoken.cns"),
+    include_str!("../../../assets/chars/scripts/goku_ssj4_beam_kinds.cns"),
+    include_str!("../../../assets/chars/scripts/goku_ssj4_beam_muzzle.cns"),
+    include_str!("../../../assets/chars/scripts/goku_ssj4_beam_stream.cns"),
+    include_str!("../../../assets/chars/scripts/goku_ssj4_ki_blast.cns"),
+    include_str!("../../../assets/chars/scripts/goku_ssj4_taiyoken.cns"),
 ];
 
 fn goku() -> Arc<CharDef> {

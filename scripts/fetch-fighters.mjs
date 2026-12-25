@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { download, sourceOf } from './fighter-source.mjs';
 import { zipEntries } from './zip-entries.mjs';
@@ -18,7 +18,7 @@ UME_FIGHTERS_TOKEN  token with Contents read-only on it, needed while it is priv
 const KEEP = new Set(['README.md']);
 const STAMP = '.fetched';
 const PARALLEL = 4;
-const ID = /^[a-z0-9_]+$/, COMMIT = /^[0-9a-f]{40}$/, SPRITE = /^[A-Za-z0-9_.-]+\.(png|wav|ogg|act|json|glb)$/;
+const ID = /^[a-z0-9_]+$/, SCRIPT = /^[a-z0-9_]+\.cns$/, COMMIT = /^[0-9a-f]{40}$/, SPRITE = /^[A-Za-z0-9_.-]+\.(png|wav|ogg|act|json|glb)$/;
 
 export const sha256 = data => createHash('sha256').update(data).digest('hex');
 
@@ -40,8 +40,13 @@ export function clean(target) {
   for (const name of readdirSync(target)) if (!KEEP.has(name)) rmSync(join(target, name), { recursive: true });
 }
 
-export function unpack(target, lock, zips, stamp) {
-  const unpacked = lock.fighters.map(({ id }, i) => fighterFiles(id, zips[i]));
+export function scriptFile(file, data) {
+  if (!SCRIPT.test(basename(file))) throw new Error(`unexpected script ${file}`);
+  return [`scripts/${basename(file)}`, data];
+}
+
+export function unpack(target, lock, zips, scripts, stamp) {
+  const unpacked = [...lock.fighters.map(({ id }, i) => fighterFiles(id, zips[i])), scripts.map((data, i) => scriptFile(lock.scripts[i].file, data))];
   clean(target);
   for (const [name, data] of unpacked.flat()) {
     mkdirSync(dirname(join(target, name)), { recursive: true });
@@ -51,17 +56,17 @@ export function unpack(target, lock, zips, stamp) {
   writeFileSync(join(target, STAMP), stamp);
 }
 
-export async function zipsOf(lock, read, { verify }) {
-  const zips = new Array(lock.fighters.length);
-  const queue = lock.fighters.entries();
+export async function filesOf(entries, read, { verify }) {
+  const files = new Array(entries.length);
+  const queue = entries.entries();
   await Promise.all(Array.from({ length: PARALLEL }, async () => {
-    for (const [i, fighter] of queue) {
-      const zip = await read(fighter.file);
-      if (verify && sha256(zip) !== fighter.sha256) throw new Error(`${fighter.file} does not match fighters.lock.json`);
-      zips[i] = zip;
+    for (const [i, entry] of queue) {
+      const data = await read(entry.file);
+      if (verify && sha256(data) !== entry.sha256) throw new Error(`${entry.file} does not match fighters.lock.json`);
+      files[i] = data;
     }
   }));
-  return zips;
+  return files;
 }
 
 export async function run(args, { root = ROOT, log = console.log, env = process.env } = {}) {
@@ -90,9 +95,11 @@ export async function run(args, { root = ROOT, log = console.log, env = process.
   const read = from === undefined
     ? file => download(source, lock.commit, file)
     : async file => readFileSync(join(resolve(from), file));
-  const zips = await zipsOf(lock, read, { verify: !local && !pin });
-  if (pin) lock.fighters.forEach((fighter, i) => { fighter.sha256 = sha256(zips[i]); });
-  unpack(target, lock, zips, local ? 'local' : sha256(JSON.stringify(lock)));
+  const wanted = [...lock.fighters, ...lock.scripts ?? []];
+  const files = await filesOf(wanted, read, { verify: !local && !pin });
+  if (pin) wanted.forEach((entry, i) => { entry.sha256 = sha256(files[i]); });
+  const zips = files.slice(0, lock.fighters.length);
+  unpack(target, lock, zips, files.slice(zips.length), local ? 'local' : sha256(JSON.stringify(lock)));
   if (pin) writeFileSync(lockFile, JSON.stringify(lock, null, 2) + '\n');
   log(`${zips.length} UME fighters ready from ${local ? from : lock.commit.slice(0, 7)}`);
 }

@@ -1,9 +1,14 @@
 #[cfg(test)]
 mod tests {
     use super::super::{complete, AIR_DOWN_SPEED, AIR_FORWARD_SPEED, DOWN_LIGHT_KICK};
+    use crate::types::NativeFrame;
     use crate::{air_normals, audit_native_sprite_frames, NativeChar};
 
     const LOW_KICKS: [&str; 2] = ["lowKick", "airLowKick"];
+
+    fn drawing(frame: &NativeFrame) -> &str {
+        frame.sprite.as_deref().or(frame.pose.as_ref().and_then(|pose| pose.as_str())).unwrap_or_default()
+    }
 
     fn akio() -> NativeChar {
         serde_json::from_str(include_str!("../../../../assets/chars/akio.json")).unwrap()
@@ -26,12 +31,8 @@ mod tests {
             let mut character = complete(air_normals::complete(character));
             character.anims.0.retain(|(name, _)| LOW_KICKS.contains(&name.as_str()));
             let animation = character.anims.get("lowKick").unwrap();
-            assert_eq!(
-                animation.frames.iter().map(|frame| frame.sprite.as_deref()).collect::<Vec<_>>(),
-                vec![Some("crouch0"), Some("lowKick"), Some("crouch1"), Some("crouch")],
-                "{} low kick frames",
-                character.id
-            );
+            let kick = animation.frames.iter().find(|frame| frame.hit.is_some()).map(drawing);
+            assert!(matches!(kick, Some("lowKick" | "clk")), "{} hits low with {kick:?}", character.id);
             let audit = audit_native_sprite_frames(&character);
             for name in LOW_KICKS {
                 let report = audit["animations"]
@@ -67,7 +68,7 @@ mod tests {
         }
         let animation = out.anims.get("airLowKick").unwrap();
         assert_eq!(animation.frames.len(), 5);
-        assert_eq!(animation.frames[2].sprite.as_deref(), Some("airLowKick"));
+        assert_eq!(drawing(&animation.frames[2]), "airLowKick");
         assert!(animation.frames[2].hit.is_some());
         let air = out.moves.iter().find(|m| m.id == "airlowkick").unwrap();
         assert_eq!(

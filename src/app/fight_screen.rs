@@ -61,6 +61,10 @@ impl App {
                 s.step_frame(&mut self.c, &mut self.audio);
             }
         }
+        if s.m.training && !s.paused && !replaying && is_key_pressed(KeyCode::Backspace) {
+            s.training_reset();
+            self.audio.sfx("select");
+        }
         #[cfg(not(any(target_os = "android", target_os = "ios")))]
         if s.net.is_some() {
             s.paused = false;

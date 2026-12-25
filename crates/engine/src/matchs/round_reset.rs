@@ -1,6 +1,54 @@
 use super::*;
 
 impl Match {
+    pub fn training_reset(&mut self) {
+        if !self.training {
+            return;
+        }
+        self.explods.clear();
+        self.projectiles.clear();
+        self.texts.clear();
+        self.pause = None;
+        self.beam_clash = None;
+        self.finish_window = 0;
+        self.slow_mo = 0;
+        self.won_by_ko = false;
+        self.first_attack = None;
+        self.fighters.retain(|f| !f.is_helper || f.preserve);
+        self.reset_round_camera();
+        if let Some(bg) = self.bg.as_mut() {
+            bg.reset();
+        }
+        let mut slot = [0usize; 2];
+        for i in 0..self.fighters.len() {
+            if self.fighters[i].is_helper {
+                continue;
+            }
+            let side = self.fighters[i].side.min(1);
+            let k = slot[side] as f32;
+            slot[side] += 1;
+            let pos = V2 {
+                x: if side == 0 { self.stage.p1x - 52.0 * k } else { self.stage.p2x + 52.0 * k },
+                y: 0.0,
+            };
+            let facing = if side == 0 { 1.0 } else { -1.0 };
+            self.reset_fighter_for_round(i, pos, facing, false);
+            let def = self.fighters[i].def.clone();
+            self.change_state(i, 0, def);
+            let f = &mut self.fighters[i];
+            f.ctrl = true;
+            f.power = f.power_max;
+            f.received_damage = 0.0;
+            f.received_hits = 0;
+            f.combo_count = 0;
+            f.combo_damage = 0.0;
+            f.combo_target = None;
+            f.combo_timer = 0;
+        }
+        self.round_state = 2;
+        self.round_time = 0;
+    }
+
     pub(super) fn reset_fighter_for_round(&mut self, i: usize, pos: V2, facing: f32, first: bool) {
         {
             let f = &mut self.fighters[i];

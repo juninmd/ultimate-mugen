@@ -27,14 +27,14 @@ Common traits of well-known fighting-game select screens (Street Fighter, Tekken
 
 `draw_char_fit` scales a fighter so the union of the bounding boxes of all idle-animation frames fits a fixed frame, centred horizontally with the feet on the baseline. The extent is computed once per fighter and cached (`App::char_extent`). The same function is used by the select panels, the roster tiles that fall back to sprites, and the versus screen. Sprite and stage art files are never modified.
 
-## Names on the tiles
-
-The name under the picture is the whole name, made up to 20% smaller to fit and cut with an ellipsis when it still does not. Fighters whose names start with the same word stay apart.
-
 ## Performance
 
 - Only visible tiles are drawn and decoded; one portrait is decoded per frame.
 - Upper-case names and the stage/filter labels are cached or written into a reused buffer, so the screen allocates nothing per frame in steady state.
+
+## Names on the tiles
+
+The name under the picture is the whole name, made up to 20% smaller to fit and cut with an ellipsis when it still does not. Fighters whose names start with the same word stay apart.
 
 ## Strength, life and sorting
 

@@ -110,6 +110,7 @@ impl App {
                     s.paused = false;
                 }
             }
+            Action::FrameStep => self.training_step_frame(),
             Action::Tutorial => {
                 self.tutorial = if self.tutorial.is_some() { None } else { Some(crate::tutorial::Tracker::new()) };
                 self.session.as_mut().unwrap().paused = false;

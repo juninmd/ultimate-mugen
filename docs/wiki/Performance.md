@@ -131,7 +131,7 @@ Rule: the render thread never waits on disk, decoding, parsing or synthesis. On 
 
 | Work | Where it runs now |
 |---|---|
-| Select-screen MUGEN preview and portrait | `CharEntry::stream_preview` / `stream_portrait` (max 2 workers, collected by `Registry::reap_streams`). Call cost ~0.1 ms versus 28 ms (KFM) and 84 ms (KFM HD) synchronously |
+| Select-screen preview and portrait, MUGEN and UMF | `CharEntry::stream_preview` / `stream_portrait` (max 2 workers per fighter, collected by `Registry::reap_streams`). Call cost ~0.1 ms versus 28 ms (KFM) and 84 ms (KFM HD) synchronously |
 | `.zip` import (hash + decompression) | `registry::read_zip` on a worker; only `finish_import` (~4 ms) runs on the main thread |
 | Fight sample decoding | `Audio::preload_match` on a worker, the VS loading bar waits for it |
 | Stage music synthesis (17-31 ms per track) | `Audio::music_ready` on a worker |
@@ -447,6 +447,9 @@ etain_mut.
 
 - **Web select screen** (`scripts/web/frame-probe.js`, `scripts/web/profile.js`):
   - Native roster tiles draw `portrait.png` through `CharEntry::tile_portrait` (one small PNG decode, cached per pack revision) instead of compiling an idle+win preview per tile; the full preview is only built for the focused or picked fighter.
+  - A UMF fighter without `portrait.png` (every converted M.U.G.E.N fighter) gets its tile from one picture of the pack: sprite 9000,1, then 9000,0, then the first idle pose it has (`exact::thumbnail`), or the first idle frame of a native fighter. The grid never compiles a preview for a tile. Before, each visible tile without a portrait compiled one, `trim_cache` dropped it on the next frame (it keeps 4 native definitions, 2 on the web) and the work started again on every frame.
+  - `ThumbBudget` (`src/app/select_thumb.rs`) stops decoding new faces after 4 ms in one frame; the desktop also decodes them on the `portrait-warm` threads when the pack is registered.
+  - The menu compile of a converted fighter (`exact/menu.rs`) reads the constants, the idle and win pictures and the palettes they use. States, commands and sounds are left for the fight. On the desktop it runs on a worker, like the M.U.G.E.N one. The web has no worker, so the cursor has to rest 0.18 s on a fighter before its preview compiles: moving fast over the grid compiles nothing.
   - Previews wait until the fighter's sprite pack has arrived (`CharEntry::tile_art_ready`), so no placeholder art is drawn while the pack downloads.
   - On `wasm32` a fighter whose pack is missing previews only the first frame of each menu animation, and the automatic art resolution is capped at 3.0 (the effect rasterizer is single-threaded there).
   - `Recolor::apply_in_region` uses a multiplicative hasher and a last-colour memo instead of SipHash per pixel.

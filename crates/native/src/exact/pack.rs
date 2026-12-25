@@ -145,13 +145,22 @@ fn decode_sprite(m: &SpriteMeta, file: Option<&Arc<Vec<u8>>>) -> DecodedSprite {
     DecodedSprite { group: m.g, index: m.i, axis_x: m.axis[0], axis_y: m.axis[1], width: m.size[0], height: m.size[1], indexed, rgba, palette, palette_index: m.pal }
 }
 
-pub fn decode_pack(meta: &PackMeta, read: &(dyn Fn(&str) -> Option<Arc<Vec<u8>>> + Sync), wanted: Option<&HashSet<(i32, i32)>>) -> DecodedPack {
+fn palettes_of(sprites: &[SpriteMeta], wanted: &HashSet<(i32, i32)>) -> HashSet<i32> {
+    sprites.iter().filter(|s| wanted.contains(&(s.g, s.i))).map(|s| s.pal).chain([0]).collect()
+}
+
+pub fn decode_pack(meta: &PackMeta, read: &(dyn Fn(&str) -> Option<Arc<Vec<u8>>> + Sync), wanted: Option<&HashSet<(i32, i32)>>, with_sounds: bool) -> DecodedPack {
+    let blank = Arc::new(vec![0; 1024]);
+    let needed = wanted.map(|wanted| palettes_of(&meta.sff.sprites, wanted));
     let palettes: Vec<Palette> = meta
         .sff
         .palettes
         .iter()
         .enumerate()
-        .map(|(k, [group, index])| Palette { group: *group, index: *index, data: Arc::new(read(&palette_name(k)).and_then(|b| decode_png(&b).ok()?.rgba).unwrap_or_else(|| vec![0; 1024])) })
+        .map(|(k, [group, index])| {
+            let stored = needed.as_ref().is_none_or(|needed| *group == 1 || needed.contains(&(k as i32))).then(|| read(&palette_name(k))).flatten();
+            Palette { group: *group, index: *index, data: stored.and_then(|b| decode_png(&b).ok()?.rgba).map_or_else(|| blank.clone(), Arc::new) }
+        })
         .collect();
     let mut cache: BTreeMap<&str, Option<Arc<Vec<u8>>>> = BTreeMap::new();
     for m in &meta.sff.sprites {
@@ -163,7 +172,7 @@ pub fn decode_pack(meta: &PackMeta, read: &(dyn Fn(&str) -> Option<Arc<Vec<u8>>>
     }
     shared::forget_the_dead();
     let sprites = ume_formats::par::map(&meta.sff.sprites, |m| decode_sprite(m, m.file.as_deref().and_then(|f| cache.get(f)).and_then(Option::as_ref)));
-    let sounds = meta.sounds.iter().filter_map(|&[g, i]| Some(((g, i), read(&sound_name(g, i)).or_else(|| read(&ogg_name(g, i)))?.to_vec()))).collect();
+    let sounds = meta.sounds.iter().filter(|_| with_sounds).filter_map(|&[g, i]| Some(((g, i), read(&sound_name(g, i)).or_else(|| read(&ogg_name(g, i)))?.to_vec()))).collect();
     let mut acts = vec![None; 12];
     for &k in &meta.acts {
         if let Some(slot) = k.checked_sub(1).and_then(|i| acts.get_mut(i)) {

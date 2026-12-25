@@ -2,22 +2,26 @@ mod air_var;
 mod anims;
 mod effects;
 mod ki;
+mod menu;
 mod overlay;
 mod pack;
 mod shared;
 mod spec;
+mod thumb;
 
 pub use anims::{export_anims, import_anims};
 pub use effects::{effect_numbers, EFFECT_BLOCK};
 pub use overlay::{overlay_block, overlay_moves};
 pub use pack::{decode_pack, encode_pack, PackMeta, SpriteMeta, META};
 pub use spec::{AddedArt, ExactAnim, ExactFrame, MugenFile, MugenSpec};
+pub(super) use thumb::thumbnail;
 
 use super::compile::extras::passives_cns;
 use super::pack::read_sprite;
 use super::pixel::sprite_roots;
 use super::types::NativeChar;
 use std::collections::{HashMap, HashSet};
+use std::path::PathBuf;
 use std::sync::Arc;
 use ume_engine::chardef::{CharDef, Source};
 use ume_engine::cns::parse_states;
@@ -39,7 +43,7 @@ pub type Reader<'a> = &'a (dyn Fn(&str) -> Option<Arc<Vec<u8>>> + Sync);
 pub fn sources(nc: &NativeChar, spec: &MugenSpec, read: Reader, with_images: bool, only: Option<&[i32]>) -> MugenSources {
     let meta = read(META).and_then(|bytes| serde_json::from_slice::<PackMeta>(&bytes).ok());
     let wanted = if with_images { wanted_sprites(spec, only) } else { Some(HashSet::new()) };
-    let decoded = meta.map(|meta| decode_pack(&meta, read, wanted.as_ref()));
+    let decoded = meta.map(|meta| decode_pack(&meta, read, wanted.as_ref(), true));
     let (sff, sounds, pal_files) = match decoded {
         Some(p) => (Some(p.sff), p.sounds, p.acts),
         None => (None, HashMap::new(), vec![None; 12]),
@@ -70,25 +74,35 @@ fn rename_moves(d: &mut CharDef, spec: &MugenSpec) {
     }
 }
 
+fn pack_root(nc: &NativeChar) -> Option<PathBuf> {
+    sprite_roots(nc.sprite_dir()).into_iter().find(|root| read_sprite(root, META).is_some())
+}
+
 pub fn compile_exact(nc: &NativeChar, spec: &MugenSpec, pal_no: i32, with_images: bool, only: Option<&[i32]>) -> CharDef {
-    let roots = sprite_roots(nc.sprite_dir());
-    let root = roots.iter().find(|root| read_sprite(root, META).is_some()).cloned().unwrap_or_default();
+    let root = pack_root(nc).unwrap_or_default();
     compile_exact_with(nc, spec, &|name| read_sprite(&root, name), pal_no, with_images, only)
 }
 
 pub fn compile_exact_with(nc: &NativeChar, spec: &MugenSpec, read: Reader, pal_no: i32, with_images: bool, only: Option<&[i32]>) -> CharDef {
-    let mut d = compile_original(nc, spec, read, pal_no, with_images, only);
+    if let Some(shown) = only {
+        return menu::compile(nc, spec, read, pal_no, with_images, shown);
+    }
+    let mut d = compile_original(nc, spec, read, pal_no, with_images, None);
     let anim_no: HashMap<String, i32> = spec.anims.keys().map(|id| (id.to_string(), *id)).chain(effect_numbers(nc)).collect();
     ki::add_charge(nc, spec, &anim_no, &mut d);
     d
 }
 
-pub fn compile_original(nc: &NativeChar, spec: &MugenSpec, read: Reader, pal_no: i32, with_images: bool, only: Option<&[i32]>) -> CharDef {
-    let mut d = assemble_mugen_char(sources(nc, spec, read, with_images, only), pal_no, with_images);
+fn apply_constants(spec: &MugenSpec, d: &mut CharDef) {
     if !spec.constants.is_empty() {
         d.constants.extend(spec.constants.iter().map(|(key, value)| (key.to_ascii_lowercase(), *value)));
         d.refresh_sizes();
     }
+}
+
+pub fn compile_original(nc: &NativeChar, spec: &MugenSpec, read: Reader, pal_no: i32, with_images: bool, only: Option<&[i32]>) -> CharDef {
+    let mut d = assemble_mugen_char(sources(nc, spec, read, with_images, only), pal_no, with_images);
+    apply_constants(spec, &mut d);
     let effects = effect_numbers(nc);
     effects::add_effects(nc, &effects, with_images, only, &mut d);
     let anim_no: HashMap<String, i32> = spec.anims.keys().map(|id| (id.to_string(), *id)).chain(effects).collect();
@@ -105,6 +119,11 @@ pub fn compile_original(nc: &NativeChar, spec: &MugenSpec, read: Reader, pal_no:
     }
     super::scripts::script_commands(nc.scripts.as_ref(), &mut d.commands, &mut d.movelist);
     rename_moves(&mut d, spec);
+    describe(nc, pal_no, with_images, only, &mut d);
+    d
+}
+
+fn describe(nc: &NativeChar, pal_no: i32, with_images: bool, only: Option<&[i32]>, d: &mut CharDef) {
     d.source = Source::Mugen;
     d.series = nc.series.clone();
     d.description = nc.description.clone().unwrap_or_default();
@@ -126,5 +145,4 @@ pub fn compile_original(nc: &NativeChar, spec: &MugenSpec, read: Reader, pal_no:
         d.element = d.element.or_else(|| p.element.as_deref().and_then(ume_engine::element::Element::parse));
         d.weakness = p.weakness.as_deref().and_then(ume_engine::element::Element::parse);
     }
-    d
 }

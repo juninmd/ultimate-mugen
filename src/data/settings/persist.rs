@@ -39,6 +39,7 @@ impl Settings {
                 "sfx" => s.sfx = pick(v, 10, VOLUME_STEPS),
                 "voice" => s.voice = pick(v, 10, VOLUME_STEPS),
                 "mute" => s.mute = v == "1",
+                "rumble" => s.rumble = v == "1",
                 "difficulty" => s.difficulty = pick(v, 4, 8).max(1),
                 "round_time" => s.round_time = pick(v, 0, ROUND_SECONDS.len() - 1),
                 "rounds" => s.rounds = pick(v, 1, ROUNDS_TO_WIN.len() - 1),
@@ -74,8 +75,8 @@ impl Settings {
 
     pub fn to_text(&self) -> String {
         let mut t = format!(
-            "version={}\nfullscreen={}\nres_px={}\nquality={}\nfps={}\nfx={}\nimpact_lv={}\nkeep_aspect={}\nfilter={}\nwindow={}x{}\nvsync={}\nfps_cap={}\nmaster={}\nmusic={}\nsfx={}\nvoice={}\nmute={}\ndifficulty={}\nround_time={}\nrounds={}\nlife={}\nsingle_round={}\nclassic_pushbox={}\nknockdown={}\nteam_lifeshare={}\ngamespeed={}\nsurvival_recovery={}\nsurvival_best={}\npal1={}\npal2={}\nlang={}\ngrid={}\nsort={}\nauto_update={}\nshow_boxes={}\nstory_enabled={}\nskip_intros={}\nmugen_only={}\n",
-            FORMAT_VERSION, self.fullscreen as i32, self.res_text(), self.quality, self.fps as i32, self.fx, self.impact, self.keep_aspect as i32, if self.linear { "linear" } else { "nearest" }, self.window.0, self.window.1, self.vsync as i32, self.fps_cap, self.master, self.music, self.sfx, self.voice, self.mute as i32,
+            "version={}\nfullscreen={}\nres_px={}\nquality={}\nfps={}\nfx={}\nimpact_lv={}\nkeep_aspect={}\nfilter={}\nwindow={}x{}\nvsync={}\nfps_cap={}\nmaster={}\nmusic={}\nsfx={}\nvoice={}\nmute={}\nrumble={}\ndifficulty={}\nround_time={}\nrounds={}\nlife={}\nsingle_round={}\nclassic_pushbox={}\nknockdown={}\nteam_lifeshare={}\ngamespeed={}\nsurvival_recovery={}\nsurvival_best={}\npal1={}\npal2={}\nlang={}\ngrid={}\nsort={}\nauto_update={}\nshow_boxes={}\nstory_enabled={}\nskip_intros={}\nmugen_only={}\n",
+            FORMAT_VERSION, self.fullscreen as i32, self.res_text(), self.quality, self.fps as i32, self.fx, self.impact, self.keep_aspect as i32, if self.linear { "linear" } else { "nearest" }, self.window.0, self.window.1, self.vsync as i32, self.fps_cap, self.master, self.music, self.sfx, self.voice, self.mute as i32, self.rumble as i32,
             self.difficulty, self.round_time, self.rounds, self.life, self.single_round as i32, self.classic_pushbox as i32, self.knockdown, self.team_life_share as i32, self.game_speed, self.survival_recovery, self.survival_best, self.pal1, self.pal2, self.lang.code(), self.grid, self.sort, self.auto_update as i32, self.show_boxes as i32, self.story_enabled as i32, self.skip_intros as i32, self.mugen_only as i32,
         );
         t.push_str(&format!("simple_p1={}\nsimple_p2={}\n", self.simple[0], self.simple[1]));

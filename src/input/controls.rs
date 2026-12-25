@@ -237,7 +237,9 @@ impl Controls {
     }
     pub fn rumble(&mut self, slot: usize, strong: f32, weak: f32, ms: u32) {
         if slot < self.pad_info.len() {
-            self.pads.rumble(slot, strong, weak, ms);
+            if let Some((strong, weak)) = super::rumble::scaled(super::rumble::enabled(), strong, weak) {
+                self.pads.rumble(slot, strong, weak, ms);
+            }
         }
     }
 }

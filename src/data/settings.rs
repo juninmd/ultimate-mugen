@@ -66,6 +66,7 @@ pub struct Settings {
     pub sfx: u8,
     pub voice: u8,
     pub mute: bool,
+    pub rumble: bool,
     pub difficulty: i32,
     pub round_time: usize,
     pub rounds: usize,
@@ -112,6 +113,7 @@ impl Default for Settings {
             sfx: 10,
             voice: 10,
             mute: false,
+            rumble: true,
             difficulty: 4,
             round_time: 0,
             rounds: 1,
@@ -229,6 +231,10 @@ impl Settings {
         set_vsync(self.vsync);
         set_frame_cap(self.fps_cap_value());
         crate::voice::set_gain(self.voice as f32 / VOLUME_STEPS as f32);
+        self.apply_rumble();
+    }
+    pub fn apply_rumble(&self) {
+        crate::input::rumble::set_enabled(self.rumble);
     }
     /// Physical (pixel) height of the drawable area.
     pub fn physical_h() -> f32 {

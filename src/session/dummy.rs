@@ -46,6 +46,19 @@ impl DummyPlan {
         }
     }
 
+    pub fn hud_label(self) -> &'static str {
+        match self {
+            DummyPlan::Stand => crate::i18n::tr3("PARADO", "STAND", "DE PIE"),
+            DummyPlan::Crouch => crate::i18n::tr3("AGACHADO", "CROUCH", "AGACHADO"),
+            DummyPlan::Jump => crate::i18n::tr3("PULANDO", "JUMP", "SALTANDO"),
+            DummyPlan::Guard => crate::i18n::tr3("GUARDA", "GUARD", "DEFENSA"),
+            DummyPlan::CrouchGuard => crate::i18n::tr3("GUARDA BAIXA", "LOW GUARD", "DEFENSA BAJA"),
+            DummyPlan::Record => crate::i18n::tr3("GRAVANDO", "RECORDING", "GRABANDO"),
+            DummyPlan::Playback => crate::i18n::tr3("REPLAY", "REPLAY", "REPETIR"),
+            DummyPlan::Learn => crate::i18n::tr3("ADAPTATIVO", "ADAPTIVE", "ADAPTATIVO"),
+        }
+    }
+
     pub fn held_bits(self, facing: f32, airborne: bool, threatened: bool) -> u32 {
         let away = if facing >= 0.0 { k::L } else { k::R };
         let block = if threatened { away } else { 0 };
@@ -146,6 +159,17 @@ mod tests {
                 plan.label_key(),
                 "{plan:?}"
             );
+        }
+    }
+
+    #[test]
+    fn every_plan_has_a_distinct_short_hud_label() {
+        let mut seen = std::collections::HashSet::new();
+        for plan in DummyPlan::ALL {
+            let label = plan.hud_label();
+            assert!(!label.is_empty(), "{plan:?}");
+            assert!(label.chars().count() <= 12, "{plan:?}: {label}");
+            assert!(seen.insert(label), "duplicate HUD label for {plan:?}: {label}");
         }
     }
 }

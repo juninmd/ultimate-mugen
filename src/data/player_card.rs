@@ -10,6 +10,8 @@ mod record;
 mod tests;
 #[cfg(test)]
 mod challenge_tests;
+#[cfg(test)]
+mod streak_tests;
 
 pub(crate) use achievements::{achievements, Achievement};
 pub(crate) use boss_record::{clock, BossBest};

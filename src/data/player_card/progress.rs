@@ -9,6 +9,15 @@ pub(crate) struct BoutReward {
     pub xp_after: u32,
     pub finished: Vec<Challenge>,
     pub boss_record: Option<super::BossBest>,
+    pub streak: u32,
+    pub streak_bonus: u32,
+}
+
+pub(crate) const STREAK_STEP: u32 = 3;
+pub(crate) const STREAK_CAP: u32 = 15;
+
+pub(crate) fn streak_bonus(won: bool, streak: u32) -> u32 {
+    if won && streak >= 2 { ((streak - 1) * STREAK_STEP).min(STREAK_CAP) } else { 0 }
 }
 
 impl Record {
@@ -39,7 +48,8 @@ impl Record {
             .map(|k| list[k].clone())
             .collect();
         let bonus: u32 = finished.iter().map(|c| c.reward).sum();
-        let gained = if bout.won { XP_BOUT_WIN } else { XP_BOUT_LOSS } + bonus;
+        let streak_xp = streak_bonus(bout.won, self.streak);
+        let gained = if bout.won { XP_BOUT_WIN } else { XP_BOUT_LOSS } + bonus + streak_xp;
         let xp_after = xp_before + gained;
         self.fighter_xp.insert(bout.fighter.clone(), xp_after);
         self.xp += bonus / 2;
@@ -50,6 +60,8 @@ impl Record {
             xp_after,
             finished,
             boss_record,
+            streak: if streak_xp > 0 { self.streak } else { 0 },
+            streak_bonus: streak_xp,
         }
     }
 

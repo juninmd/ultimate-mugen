@@ -749,8 +749,7 @@ pub async fn run(app: &mut App, dir: &str) {
         app.screen = Screen::Mugen { view: 0, page: 0 }; screen(app, dir, "mugen-import", 20).await;
         return menu_motion_tour::run(app, dir).await;
     }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("i18n") { i18n_tour::run(app, dir).await; return; }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("settings-backup") { settings_tour::run(app, dir).await; return; }
+    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("i18n") { i18n_tour::run(app, dir).await; return; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("settings-backup") { settings_tour::run(app, dir).await; return; }
     if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("pause") { return pause_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("training") { return training_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("rush") { return rush_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("keys") { return keys_tour::run(app, dir).await; }
     if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("results") { return results_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("ficha") { return player_card_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("studio") { return studio_tour::run(app, dir).await; }
     if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("hud") { return hud_tour(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("photo") { return photo_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("trials") { return trials_tour::run(app, dir).await; }

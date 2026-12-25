@@ -30,6 +30,23 @@ fn analyze_matches_devtools_convention() {
 }
 
 #[test]
+fn anim_frame_data_reads_hitboxes_from_the_animation() {
+    let mk = |time, hit| ume_engine::chardef::AnimFrame {
+        group: 0, index: 0, x: 0.0, y: 0.0, time, flip_h: false, flip_v: false,
+        blend: ume_engine::chardef::Blend::None, alpha: None, xscale: 1.0, yscale: 1.0, angle: 0.0,
+        clsn1: if hit { vec![[0.0, 0.0, 1.0, 1.0]] } else { vec![] }, clsn2: vec![],
+    };
+    let anim = ume_engine::chardef::Animation {
+        id: 210,
+        frames: vec![mk(2, false), mk(3, true), mk(4, false)],
+        loop_start: 0,
+        total_time: 9,
+    };
+    let fd = anim_frame_data(&anim);
+    assert_eq!((fd.anim, fd.startup, fd.active, fd.recovery, fd.total), (210, 3, 3, 4, 9));
+}
+
+#[test]
 fn tracker_keeps_last_move_and_ignores_recovery_anim() {
     let mut tracker = MoveTracker::default();
     let hit = FrameData {

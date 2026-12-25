@@ -13,6 +13,8 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     screen(app, dir, "pause-game", 30).await;
     app.pause_preview(1, 0, &[(0, 0), (1, 2), (3, 4)]);
     screen(app, dir, "pause-moves", 30).await;
+    app.pause_preview(1, 6, &[]);
+    screen(app, dir, "pause-moves-frame-data", 45).await;
     app.pause_preview(1, 7, &[]);
     screen(app, dir, "pause-moves-scrolled", 45).await;
     app.pause_preview(2, 0, &[]);

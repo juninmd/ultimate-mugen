@@ -124,6 +124,10 @@ No Treino, o menu de pausa (aba Jogo) tem a linha **Comportamento do boneco**. C
 
 O plano fica em `Pilot::Dummy(DummyPlan)` (`src/session/dummy.rs`); o boneco aperta bits reais de entrada, então regras de defesa, empurrão e dano de chip são os da própria engine. A gravação fica em `src/session/dummy_tape.rs`; um painel à direita mostra o melhor combo e o tamanho da fita (`src/fight/hud/training_panel.rs`). Capturas: `UME_SHOTS_ONLY=pause` grava `training-dummy-*.png` e `pause-training-dummy.png`; `UME_SHOTS_ONLY=training` grava `training-tape-playback.png`.
 
+## Dados de quadro na lista de golpes
+
+A aba **GOLPES** do menu de pausa mostra os dados de quadro de cada golpe no cabeçalho do cartão de prévia: startup, ativo, recuperação e total em ticks (`S n · A n · R n · T n`), ou só `T n` em animações sem hitbox. A contagem vem das caixas Clsn1 da animação de prévia do golpe, com a mesma convenção do painel de dados de quadro do Treino (`training_data::analyze`). Vale para lutadores nativos e M.U.G.E.N importados e atualiza ao percorrer a lista. Evidência: `UME_SHOTS_ONLY=pause` grava `pause-moves-frame-data.png`.
+
 ## Arena do Poder
 
 Escolha **Arena do Poder** no menu principal, ajuste a partida e escolha seus lutadores para enfrentar a CPU. A luta acontece no **Reino do Vazio**, um mapa próprio: 29 lajes flutuantes em seis níveis de 64 px a cada 5.540 px, com pelo menos 300 px entre lajes do mesmo nível, então cada subida é um pulo duplo de verdade (80 a 120 px de vão entre uma laje e a próxima acima). Atravesse-as no salto e pouse nelas durante a descida. O lutador ainda pode voltar enquanto estiver acima da base. Ao cair pela borda, ele gira no ar e só é eliminado quando sai da arena. A câmera acompanha a altura e abre o enquadramento quando os lutadores se afastam na horizontal ou na vertical.

@@ -4,7 +4,7 @@ use super::layout::{Layout, Rect};
 use super::skin::{clip, fade, glass, pill, unclip};
 use crate::app::*;
 use crate::ui::hex;
-use ume_engine::chardef::{AnimFrame, CharDef, MoveInfo};
+use ume_engine::chardef::{AnimFrame, Animation, CharDef, MoveInfo};
 use ume_engine::move_preview::{frame_at, preview_anim};
 
 fn extent(def: &CharDef, fr: &AnimFrame) -> Option<[f32; 4]> {
@@ -21,6 +21,15 @@ fn union(def: &CharDef, frames: &[AnimFrame]) -> Option<[f32; 4]> {
     frames.iter().filter_map(|f| extent(def, f)).reduce(|a, b| [a[0].min(b[0]), a[1].min(b[1]), a[2].max(b[2]), a[3].max(b[3])])
 }
 
+fn frame_line(anim: &Animation) -> String {
+    let fd = crate::hud::training_data::anim_frame_data(anim);
+    if fd.active > 0 {
+        format!("S {} · A {} · R {} · T {}", fd.startup, fd.active, fd.recovery, fd.total)
+    } else {
+        format!("T {}", fd.total)
+    }
+}
+
 impl App {
     pub(super) fn pause_move_preview(&mut self, lay: &Layout, def: &CharDef, mv: Option<&MoveInfo>, a: f32) {
         let card = lay.preview;
@@ -30,6 +39,18 @@ impl App {
         let heading = fade(hex(MUTED), a);
         ui.text(crate::i18n::tr3("PRÉVIA", "PREVIEW", "VISTA PREVIA"), card.x + 18.0, card.y + 26.0 * f, 14.0 * f, heading, Align::Left, true);
         let Some(mv) = mv else { return };
+        let anim = preview_anim(def, mv);
+        if let Some(anim) = anim {
+            ui.text(
+                &frame_line(anim),
+                card.right() - 18.0,
+                card.y + 26.0 * f,
+                12.0 * f,
+                fade(hex("#ffcc33"), a),
+                Align::Right,
+                true,
+            );
+        }
         let idx = self.pause.move_cur;
         if self.pause.preview.0 != idx {
             self.pause.preview = (idx, 0.0);
@@ -41,7 +62,6 @@ impl App {
             self.pause_move_footer(card, f, mv, a, true);
             return;
         }
-        let anim = preview_anim(def, mv);
         match anim {
             Some(anim) => {
                 let ticks = (self.pause.preview.1 * 60.0) as u32;
@@ -131,5 +151,18 @@ mod tests {
             assert!(!l.list.overlaps(&l.preview) && l.preview.right() <= l.panel.right(), "{s}");
             assert!(l.preview.w >= 280.0 && l.preview.h == l.list.h, "{s}");
         }
+    }
+
+    #[test]
+    fn frame_line_shows_startup_active_recovery_and_total() {
+        let mk = |time, hit| AnimFrame {
+            group: 0, index: 0, x: 0.0, y: 0.0, time, flip_h: false, flip_v: false,
+            blend: ume_engine::chardef::Blend::None, alpha: None, xscale: 1.0, yscale: 1.0, angle: 0.0,
+            clsn1: if hit { vec![[0.0, 0.0, 1.0, 1.0]] } else { vec![] }, clsn2: vec![],
+        };
+        let hit = Animation { id: 1, frames: vec![mk(2, false), mk(3, true), mk(4, false)], loop_start: 0, total_time: 9 };
+        assert_eq!(frame_line(&hit), "S 3 · A 3 · R 4 · T 9");
+        let idle = Animation { id: 2, frames: vec![mk(5, false)], loop_start: 0, total_time: 5 };
+        assert_eq!(frame_line(&idle), "T 5");
     }
 }

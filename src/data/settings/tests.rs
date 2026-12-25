@@ -72,6 +72,7 @@ fn text_round_trips() {
         sfx: 7,
         voice: 4,
         mute: true,
+        rumble: false,
         difficulty: 7,
         round_time: 3,
         rounds: 2,
@@ -85,6 +86,19 @@ fn text_round_trips() {
         ..Settings::default()
     };
     assert_eq!(Settings::from_text(&s.to_text()), s);
+}
+
+#[test]
+fn rumble_preference_round_trips_and_reaches_the_input_hub() {
+    assert!(Settings::default().rumble);
+    let off = Settings::from_text("rumble=0\n");
+    assert!(!off.rumble);
+    off.apply_rumble();
+    assert!(!crate::input::rumble::enabled());
+    let on = Settings::from_text(&Settings { rumble: true, ..off }.to_text());
+    assert!(on.rumble);
+    on.apply_rumble();
+    assert!(crate::input::rumble::enabled());
 }
 
 #[test]

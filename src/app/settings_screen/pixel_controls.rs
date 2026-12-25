@@ -136,6 +136,7 @@ fn is_toggle(act: Act) -> bool {
             | Act::LinearFilter
             | Act::Vsync
             | Act::Mute
+            | Act::Rumble
             | Act::SingleRound
             | Act::ClassicPushbox
             | Act::TeamLifeShare

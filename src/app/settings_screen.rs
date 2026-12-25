@@ -33,6 +33,7 @@ enum Act {
     Sfx,
     Voice,
     Mute,
+    Rumble,
     Keys,
     CharTuning,
     StoryStudio,
@@ -222,6 +223,20 @@ impl App {
                         "Keyboard, Xbox, PlayStation and touch side by side",
                     ),
                 ));
+                r.push(row(
+                    Act::Rumble,
+                    tr3(
+                        "Vibração dos controles",
+                        "Controller rumble",
+                        "Vibración de mandos",
+                    ),
+                    on_off(s.rumble),
+                    tr3(
+                        "Vibra em golpes, defesa e K.O. · desligado deixa os controles parados",
+                        "Rumbles on hits, blocks and K.O. · off keeps controllers still",
+                        "Vibra en golpes, bloqueos y K.O. · apagado deja los mandos quietos",
+                    ),
+                ));
                 for slot in 0..2u8 {
                     let value = match s.simple[slot as usize] {
                         1 => tr3("Ligado", "On", "Activado"),
@@ -326,6 +341,7 @@ impl App {
             Act::Sfx if go => s.sfx = cycle(s.sfx as usize, step, VOLUME_STEPS as usize + 1) as u8,
             Act::Voice if go => s.voice = cycle(s.voice as usize, step, VOLUME_STEPS as usize + 1) as u8,
             Act::Mute if go => s.mute = !s.mute,
+            Act::Rumble if go => s.rumble = !s.rumble,
             Act::Difficulty if go => {
                 s.difficulty = (s.difficulty + step).clamp(1, 8);
                 self.ai_level = s.difficulty;

@@ -144,6 +144,7 @@ mod tests {
     use ume_market::MemPersist;
 
     const TOKEN: &str = "github_pat_aaaaaaaaaaaaaaaaaaaaaaaa";
+    const SAMPLE: &str = "own/fighters";
 
     fn market(persist: &Arc<MemPersist>) -> Market {
         let mut m = Market::with_persist(persist.clone());
@@ -159,7 +160,7 @@ mod tests {
     }
 
     fn refused(m: &mut Market, e: MarketError, has_token: bool) {
-        m.handle(Event::Listed { repo_key: "own/fighters".into(), result: Err(Refusal::of(&e, has_token)) });
+        m.handle(Event::Listed { repo_key: SAMPLE.into(), result: Err(Refusal::of(&e, has_token)) });
     }
 
     #[test]

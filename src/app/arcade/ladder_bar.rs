@@ -66,7 +66,7 @@ impl App {
                 .reg
                 .chars
                 .get(char_idx)
-                .map(|c| c.name.split_whitespace().next().unwrap_or(&c.name))
+                .map(|c| crate::registry::short_name(&c.name))
                 .unwrap_or("CPU")
                 .to_uppercase();
             let label = if rung_boss && !active {

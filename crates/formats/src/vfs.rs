@@ -11,12 +11,14 @@ mod archive;
 mod cache;
 mod file;
 mod find;
+mod unpack;
 mod zip; mod zip_import; mod zip_job;
 
 use archive::{File, Source};
 pub use archive::{Blob, ByteStore};
 pub use file::{FileHandle, VfsFile};
 pub use find::{char_key, content_hash, find_char_defs, find_stage_defs, resolve, resolve_key, resolve_prefix, stage_key};
+pub use unpack::Unpacking;
 pub use {zip::ZipProgress, zip_import::{index_zip, add_zip, add_zip_with_limits, add_zip_with_progress, MAX_ZIP_ENTRIES, MAX_ZIP_TOTAL_BYTES}, zip_job::ZipJob};
 
 #[cfg(not(target_arch = "wasm32"))]

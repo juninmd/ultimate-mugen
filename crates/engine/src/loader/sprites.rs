@@ -10,6 +10,10 @@ pub(super) struct SpriteTables {
     pub indexed: HashMap<(i32, i32), IndexedSprite>,
 }
 
+fn needs_image(s: &ume_formats::sff::DecodedSprite) -> bool {
+    s.rgba.is_some() || (s.indexed.is_some() && s.group == 9000)
+}
+
 pub(super) fn sprite_tables(sff: &DecodedSff, packed: &HashMap<(i32, i32), Arc<Vec<u8>>>, pal_files: &[Option<Vec<u8>>], pal_no: i32, with_images: bool) -> SpriteTables {
     let pal_file = |n: i32| -> Option<&[u8]> {
         usize::try_from(n - 1).ok().and_then(|i| pal_files.get(i)).and_then(|p| p.as_deref()).filter(|a| a.len() >= 768)
@@ -164,7 +168,7 @@ pub(super) fn sprite_tables(sff: &DecodedSff, packed: &HashMap<(i32, i32), Arc<V
             None => i,
         });
     }
-    let renders: Vec<usize> = (0..unique.len()).filter(|&i| with_images && owner_of[i] == i && unique[i].width > 0 && unique[i].height > 0 && ((unique[i].indexed.is_none() && !packed.contains_key(&(unique[i].group, unique[i].index))) || unique[i].group == 9000)).collect();
+    let renders: Vec<usize> = (0..unique.len()).filter(|&i| with_images && owner_of[i] == i && unique[i].width > 0 && unique[i].height > 0 && needs_image(unique[i])).collect();
     let images = crate::perf::time("sff:rgba", || ume_formats::par::map(&renders, |&i| ImageData::new(unique[i].width, unique[i].height, sprite_to_rgba(unique[i], pal_of(unique[i])))));
     let image_of: HashMap<usize, Arc<ImageData>> = renders.into_iter().zip(images).collect();
     for (i, s) in unique.iter().enumerate() {
@@ -200,4 +204,36 @@ pub(super) fn sprite_tables(sff: &DecodedSff, packed: &HashMap<(i32, i32), Arc<V
         );
     }
     SpriteTables { sprites, palettes, indexed }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ume_formats::sff::DecodedSprite;
+
+    fn sprite(group: i32, indexed: bool, rgba: bool) -> DecodedSprite {
+        DecodedSprite {
+            group,
+            index: 0,
+            axis_x: 0,
+            axis_y: 0,
+            width: 2,
+            height: 2,
+            indexed: indexed.then(|| Arc::new(vec![1; 4])),
+            rgba: rgba.then(|| Arc::new(vec![9; 16])),
+            palette: None,
+            palette_index: 0,
+        }
+    }
+
+    #[test]
+    fn a_sprite_that_was_not_decoded_costs_no_pixels() {
+        let sff = DecodedSff { version: 2, sprites: vec![sprite(0, false, false), sprite(1, true, false), sprite(2, false, true), sprite(9000, true, false)], palettes: vec![] };
+        let tables = sprite_tables(&sff, &HashMap::new(), &[], 1, true);
+        let pixels = |group: i32| tables.sprites[&(group, 0)].image.as_ref().map(|image| image.rgba().len());
+        assert_eq!(pixels(0), None, "a blank picture of every skipped sprite is what froze the select screen");
+        assert_eq!((pixels(2), pixels(9000)), (Some(16), Some(16)));
+        assert!(tables.indexed.contains_key(&(1, 0)));
+        assert_eq!(tables.sprites[&(0, 0)].width, 2.0, "its size stays known");
+    }
 }

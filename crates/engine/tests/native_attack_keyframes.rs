@@ -14,10 +14,7 @@ fn character_files() -> Vec<PathBuf> {
                 .is_some_and(|extension| extension == "json")
         })
         .filter(|path| path.file_stem().is_some_and(|stem| stem != "index"))
-        .filter(|path| {
-            let fighter: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
-            fighter.get("extends").is_none()
-        })
+        .filter(|path| !path.with_file_name("sprites").join(path.file_stem().unwrap()).join("model.json").exists())
         .collect();
     files.sort();
     files

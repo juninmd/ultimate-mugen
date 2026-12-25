@@ -1,5 +1,5 @@
 use super::canvas::{self, Placement};
-use super::{aura, bindings, live};
+use super::{aura, bindings, live, trail};
 use crate::gfx::WHITE;
 use crate::render::Gfx;
 use ume_engine::fighter::Fighter;
@@ -37,6 +37,10 @@ pub(super) fn draw(g: &mut Gfx, m: &Match, f: &Fighter, shx: f32, shy: f32) -> b
         let height = b.height * at.screen_scale;
         let drawn = canvas::present(b, (id, awakened, slot), at);
         aura::trail(g, f, &drawn, awakened);
+        if f.move_type == 'A' {
+            let (clip, ticks) = live::stance(b, m, f);
+            trail::draw(b, &drawn, &clip, ticks, height);
+        }
         drawn.draw([0.0, 0.0], WHITE);
         aura::guard(f, feet_px, height, awakened);
     })

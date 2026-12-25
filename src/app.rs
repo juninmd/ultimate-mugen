@@ -38,9 +38,9 @@ mod tower_screen;
 mod survival;
 mod update_banner;
 mod results_stats;
-mod attract; mod select_backdrop; mod select_category; mod select_hero; mod select_hero_card;
+mod attract; mod select_backdrop; mod select_category; mod select_hero; mod select_hero_art; mod select_hero_card;
 mod select_grid;
-mod select_grid_fx;
+mod portrait_bust; mod portrait_shrink; mod select_grid_fx;
 mod select_panel_fx;
 mod select_slam;
 mod select_roster; mod select_cursor; mod select_scroll;
@@ -62,7 +62,7 @@ mod netplay_session;
 mod results_screen; mod results_epic;
 mod fight_screen;
 mod vs_screen; mod vs_profile; mod vs_bond; mod win_line; mod mugen_sheet_story;
-mod boss_load; mod load_plan; mod load_queue;
+mod boss_load; mod load_plan; mod load_queue; mod warm_order;
 mod stage_select;
 mod fighter_draw;
 mod menu_screen;
@@ -1078,10 +1078,10 @@ impl App {
             let e = &self.reg.chars[i];
             #[cfg(target_arch = "wasm32")]
             if self.sel_dwell >= 0.25 { let _ = crate::web_sprites::ready(e); }
-            if e.peek(pal).is_some() || e.broken.get() || !e.tile_art_ready() {
+            if e.preview_in_use(pal) || e.broken.get() || !e.tile_art_ready() {
                 continue;
             }
-            if self.sel_dwell < if e.mugen || cfg!(target_arch = "wasm32") { 0.18 } else { 0.03 } {
+            if self.sel_dwell < if cfg!(target_arch = "wasm32") { 0.18 } else { 0.03 } {
                 continue;
             }
             e.stream_preview(pal);
@@ -1126,9 +1126,11 @@ impl App {
             let got = if thumb.is_none() { self.reg.chars[i].peek(1) } else { None };
             if thumb.is_some() || got.is_some() {
                 let por = thumb.and_then(|p| p.image.clone().map(|im| (im, p.width, p.height)));
+                let slot = Rect::new(cx + 4.0, cy + 4.0, cw - 8.0, ch - 26.0);
+                let por = por.filter(|(im, ..)| !self.draw_bust(im, slot, 1.0));
                 if let Some((im, pw, ph)) = por {
-                    let tex = self.g.texture(&im, true);
                     let kk = ((cw - 8.0) / pw).min((ch - 26.0) / ph);
+                    let (tex, _) = self.portrait_texture(&im, kk);
                     draw_texture_ex(
                         &tex,
                         self.ui.x(cx + (cw - pw * kk) / 2.0),
@@ -1176,8 +1178,7 @@ impl App {
             self.ui
                 .rect(cx, cy + ch - 18.0, cw, 18.0, Color::new(0.0, 0.0, 0.0, 0.7)); self.draw_tile_flag(i, cx, cy, cw, cy + ch - 18.0);
             let up = self.names_up[i].as_str();
-            let name_size = (cw * 0.125).min(12.0);
-            let nm = self.fit_label(if emugen { up } else { up.split_whitespace().next().unwrap_or("") }, name_size, cw - 4.0);
+            let (nm, name_size) = self.tile_name(up, cw);
             self.ui.text(
                 &nm,
                 cx + cw / 2.0,
@@ -1187,19 +1188,8 @@ impl App {
                 Align::Center,
                 true,
             );
-            if self.is_favorite(i) { self.draw_favorite_mark(cx, cy); } if emugen {
-                self.ui
-                    .rect(cx + cw - 44.0, cy + 3.0, 41.0, 13.0, hex("#22e8ff"));
-                self.ui.text(
-                    "MUGEN",
-                    cx + cw - 23.5,
-                    cy + 14.0,
-                    10.0,
-                    BLACK,
-                    Align::Center,
-                    true,
-                );
-            }
+            if self.is_favorite(i) { self.draw_favorite_mark(cx, cy); }
+            if emugen { self.draw_mugen_mark(cx + cw, cy + ch - 18.0); }
             let cursored = (cur[0] == i && active[0]) || (cur[1] == i && active[1]);
             if !cursored {
                 self.ui
@@ -1551,8 +1541,11 @@ impl App {
         else {
             return;
         };
-        let tex = self.g.texture(&im, true);
+        if self.draw_bust(&im, Rect::new(x, y, w, h), 1.0) {
+            return;
+        }
         let kk = (w / pw).min(h / ph);
+        let (tex, _) = self.portrait_texture(&im, kk);
         draw_texture_ex(
             &tex,
             self.ui.x(x + (w - pw * kk) / 2.0),
@@ -1742,6 +1735,7 @@ impl App {
                 seq,
                 life,
             );
+            sess.hud.show_inputs = self.settings.input_history;
             sess.hud.bars = self.sp.as_ref().map(|sp| {
                 [
                     sp.bar_span(0, false, sp.localcoord),

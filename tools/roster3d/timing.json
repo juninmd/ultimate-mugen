@@ -19,7 +19,9 @@
     "hitAir": ["HitHeavy", 0.8, 0.05], "fall": ["HitHeavy", 0.8, 0.12], "trip": ["HitHeavy", 1.0, 0.05], "bounce": ["HitHeavy", 1.0, 0.35], "bounceAir": ["HitHeavy", 0.8, 0.3],
     "lieDown": ["GetUp", 0.0, 0.0], "dead": ["GetUp", 0.0, 0.0], "lose": ["Down", 1.0, 0.0], "getUp": ["GetUp", 2.4, 0.0], "airRecover": ["AirDash", 1.0, 0.1],
     "win": ["Win", 1.0, 0.0], "draw": ["Idle", 1.0, 0.0], "intro": ["SlashHeavy", 0.8, 0.55], "taunt": ["Win", 1.0, 0.0],
-    "burst": ["Cast", 0.8, 0.0], "stormToss": ["Cast", 1.0, 0.0], "slide": ["Slide", 1.0, 0.0], "super": ["SlashCombo", 2.1, 0.0], "riseEx": ["SlashHeavy", 1.0, 0.72], "divekick": ["DashSlash", 1.0, 0.27]
+    "burst": ["Cast", 0.8, 0.0], "stormToss": ["Cast", 1.0, 0.0], "slide": ["Slide", 1.0, 0.0], "super": ["SlashCombo", 2.1, 0.0], "riseEx": ["SlashHeavy", 1.0, 0.72], "divekick": ["DashSlash", 1.0, 0.27],
+    "lowKick": ["SlashC", 1.0, 0.03], "airLowKick": ["SlashHeavy", 1.0, 0.34],
+    "defeat1": ["GetUp", 0.0, 0.0], "defeat2": ["GetUp", 0.0, 0.0], "defeat3": ["GetUp", 0.0, 0.0], "defeat4": ["GetUp", 0.0, 0.0]
   },
   "strikes": {
     "jab": {"clip": "SlashA", "start": 0.16, "strike": 0.24, "end": 0.43, "pose": ["jab0", "jab1"], "box": [14, -100, 82, -14]},
@@ -50,6 +52,6 @@
     "triadUlt": {"clip": "SlashC", "start": 0.16, "strike": 0.66, "end": 1.4, "pose": ["sup0", "bar1"], "still": true},
     "ajab": {"clip": "SlashB", "start": 0.17, "strike": 0.25, "end": 0.45, "pose": ["jumpTop", "ajab"], "box": [6, -90, 90, -14], "still": true, "air": true},
     "chain_ajab2": {"clip": "SlashA", "start": 0.17, "strike": 0.24, "end": 0.43, "pose": ["jumpTop", "ajab"], "box": [6, -104, 86, -14], "still": true, "air": true},
-    "akick": {"clip": "SlashHeavy", "start": 0.3, "strike": 0.42, "end": 0.65, "pose": ["jumpTop", "akick"], "box": [6, -100, 100, 4], "still": true, "air": true}
+    "akick": {"clip": "SlashHeavy", "start": 0.3, "strike": 0.42, "end": 0.65, "pose": ["jumpTop", "akick"], "box": [6, -100, 100, 2], "still": true, "air": true}
   }
 }

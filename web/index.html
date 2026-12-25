@@ -26,6 +26,7 @@
     canvas { margin: 0; padding: 0; width: 100%; height: 100%; display: block; position: absolute; outline: none; touch-action: none; -moz-user-select: none; user-select: none; }
     #imp { position: fixed; display: none; z-index: 5; opacity: 0; cursor: pointer; overflow: hidden; font-size: 0; }
     #imp input { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+    #fatal #fatalcopy { background: transparent; color: #22e8ff; box-shadow: inset 0 0 0 1px #22e8ff; }
     #boot { position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #0b0716; color: #e9e4ff; font: 600 15px system-ui, sans-serif; transition: opacity .25s; }
     #boot.done { opacity: 0; pointer-events: none; }
     #boot b { font: 800 28px system-ui, sans-serif; letter-spacing: .08em; color: #22e8ff; }
@@ -35,6 +36,8 @@
     @keyframes slide { from { margin-left: 0; } to { margin-left: 70%; } }
     #fatal { position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; background: #0b0716; color: #e9e4ff; font: 600 15px system-ui, sans-serif; }
     #fatal.on { display: flex; }
+    #fataltx { max-width: 640px; line-height: 1.5; }
+    #fataldetail { max-width: min(640px, 90vw); max-height: 30vh; overflow: auto; color: #b9b0d8; font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
     #fatal button { border: 0; border-radius: 6px; padding: 10px 22px; background: #22e8ff; color: #0b0716; font: 700 15px system-ui, sans-serif; cursor: pointer; }
     #rot { display: none; }
     #rot.off { display: none; }
@@ -46,7 +49,7 @@
   <canvas id="glcanvas" tabindex="0" aria-label="Ultimate MUGEN"></canvas>
   <label id="imp" aria-label="Import M.U.G.E.N">Import M.U.G.E.N<input id="ume-file" type="file" accept=".zip" multiple /></label>
   <div id="boot"><b>ULTIMATE MUGEN</b><div id="bar" role="progressbar" aria-labelledby="bootmsg" aria-valuemin="0" aria-valuemax="100"><i></i></div><span id="bootmsg" aria-live="polite">Downloading the game…</span></div>
-  <div id="fatal" role="alert"><span id="fataltx"></span><button id="fatalbtn" type="button"></button></div>
+  <div id="fatal" role="alert"><span id="fataltx"></span><button id="fatalbtn" type="button"></button><code id="fataldetail"></code><button id="fatalcopy" type="button"></button></div>
   <div id="rot" role="status"><span id="rottx"></span><button id="rotx" type="button" aria-label="Close">&times;</button></div>
   <script src="preflight.js"></script>
   <script src="gamepad.js"></script>
@@ -57,9 +60,9 @@
   <script src="online.js"></script>
   <script type="module">
     const TEXTS = {
-      pt: { fatal: 'O jogo parou: faltou memória ou ocorreu um erro interno.', reload: 'Recarregar', download: 'Baixando o jogo…', fail: 'Falha ao carregar', lost: 'Contexto gráfico perdido, recarregando…', rotate: 'Gire o aparelho para jogar na horizontal →', import: 'Importar M.U.G.E.N', close: 'Fechar' },
-      es: { fatal: 'El juego se detuvo: se quedó sin memoria o tuvo un error interno.', reload: 'Recargar', download: 'Descargando el juego…', fail: 'Error al cargar', lost: 'Contexto gráfico perdido, recargando…', rotate: 'Gira el dispositivo para jugar en horizontal →', import: 'Importar M.U.G.E.N', close: 'Cerrar' },
-      en: { fatal: 'The game stopped: it ran out of memory or hit an internal error.', reload: 'Reload', download: 'Downloading the game…', fail: 'Failed to load', lost: 'Graphics context lost, reloading…', rotate: 'Rotate your device to play in landscape →', import: 'Import M.U.G.E.N', close: 'Close' },
+      pt: { fatal: 'O jogo parou: faltou memória ou ocorreu um erro interno.', memory: 'O jogo parou: a memória do navegador acabou. Desative no Marketplace os pacotes que você não usa, ou feche outras abas, e recarregue.', copy: 'Copiar detalhes', copied: 'Copiado', reload: 'Recarregar', download: 'Baixando o jogo…', fail: 'Falha ao carregar', lost: 'Contexto gráfico perdido, recarregando…', rotate: 'Gire o aparelho para jogar na horizontal →', import: 'Importar M.U.G.E.N', close: 'Fechar' },
+      es: { fatal: 'El juego se detuvo: se quedó sin memoria o tuvo un error interno.', memory: 'El juego se detuvo: se acabó la memoria del navegador. Desactiva en el Marketplace los paquetes que no usas, o cierra otras pestañas, y recarga.', copy: 'Copiar detalles', copied: 'Copiado', reload: 'Recargar', download: 'Descargando el juego…', fail: 'Error al cargar', lost: 'Contexto gráfico perdido, recargando…', rotate: 'Gira el dispositivo para jugar en horizontal →', import: 'Importar M.U.G.E.N', close: 'Cerrar' },
+      en: { fatal: 'The game stopped: it ran out of memory or hit an internal error.', memory: 'The game stopped: the browser ran out of memory. Turn off the packs you do not use in the Marketplace, or close other tabs, then reload.', copy: 'Copy details', copied: 'Copied', reload: 'Reload', download: 'Downloading the game…', fail: 'Failed to load', lost: 'Graphics context lost, reloading…', rotate: 'Rotate your device to play in landscape →', import: 'Import M.U.G.E.N', close: 'Close' },
     };
     const tx = TEXTS[(navigator.language || 'en').slice(0, 2)] || TEXTS.en;
     document.documentElement.lang = (navigator.language || 'en');
@@ -96,22 +99,38 @@
     const fatalButton = document.getElementById('fatalbtn');
     fatalButton.textContent = tx.reload;
     fatalButton.addEventListener('click', () => location.reload());
-    const showFatal = (err, message = tx.fatal) => {
+    const fatalDetail = document.getElementById('fataldetail');
+    const fatalCopy = document.getElementById('fatalcopy');
+    fatalCopy.textContent = tx.copy;
+    fatalCopy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(fatalDetail.textContent); fatalCopy.textContent = tx.copied; } catch (e) { getSelection().selectAllChildren(fatalDetail); }
+    });
+    const CROWDED_HEAP = 2 ** 31;
+    let heap = null;
+    const errorText = (err) => String((err && err.message) || err);
+    const ranOutOfMemory = (err) => !!heap && heap.buffer.byteLength >= CROWDED_HEAP && /^unreachable/.test(errorText(err));
+    const describeFatal = (err) => [
+      '__BUILD__',
+      heap && `${Math.round(heap.buffer.byteLength / 1048576)} MiB`,
+      errorText(err),
+    ].filter(Boolean).join(' · ');
+    const showFatal = (err, message) => {
       console.error(err);
       if (fatal.classList.contains('on')) return;
-      document.getElementById('fataltx').textContent = message;
+      document.getElementById('fataltx').textContent = message || (ranOutOfMemory(err) ? tx.memory : tx.fatal);
+      fatalDetail.textContent = describeFatal(err);
       fatal.classList.add('on');
       fatalButton.focus();
     };
     // The wasm build aborts on the first Rust panic; the hook in src/panic_report.rs hands the message here so the
     // overlay names the real cause instead of "ran out of memory or hit an internal error".
-    window.ume_panic = (text) => showFatal(new Error(text), `${tx.fatal} (${text})`);
+    window.ume_panic = (text) => showFatal(new Error(text));
     let ume;
     try {
 const blocked = window.umePreflight && window.umePreflight(navigator.language);
 if (blocked) throw Object.assign(new Error(blocked), { preflight: true });
 ume = await import('./ultimate-mugen.js?v=__BUILD__');
-await ume.default({ module_or_path: await load().catch(() => new URL('./ultimate-mugen_bg.wasm?v=__BUILD__', import.meta.url)) });
+({ memory: heap } = await ume.default({ module_or_path: await load().catch(() => new URL('./ultimate-mugen_bg.wasm?v=__BUILD__', import.meta.url)) }));
 } catch (e) {
   boot.remove();
   showFatal(e, e && e.preflight ? e.message : `${tx.fail}: ${e && e.message ? e.message : e}`);

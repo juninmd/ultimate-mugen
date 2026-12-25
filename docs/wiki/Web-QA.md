@@ -24,6 +24,10 @@ Every scenario runs with `scripts/web/guard.js` preloaded. It watches every page
 
 On the first problems it saves `problem-N.png` immediately, and a `final-N.png` before the browser closes. It also writes `console.log` (every console line with the time and page) and `network.log` (failed requests and HTTP 400+). `fatal-trap` sets `expectFatal` because it throws a trap on purpose, so there the guard only records.
 
+## The fatal error screen
+
+When the wasm stops, the page covers the canvas with a message, a reload button and a line to copy into a bug report: build, heap size and the error text. `src/panic_report.rs` sends the text of a Rust panic. A failed allocation has no text, only a bare `unreachable`, so the page blames the memory when that arrives with a heap of 2 GiB or more. Do not report it from a custom `#[global_allocator]`: one build with it stopped at boot with a dlmalloc assertion. `?panic=1` (at boot), `?panic=frame` and `?panic=memory` cause each kind of failure on purpose; `fatal-smoke.js` checks the last two and a plain trap.
+
 ## Artifacts
 
 When run in CI, each shard uploads `web-qa-<shard>` (always, kept 7 days): `summary.md`, `summary.json` and one folder per scenario with `output.log`, `console.log`, `network.log`, `guard.json`, `shots/` and the `.png` files. The summary is also written to the job summary page with the failing problems and the last output lines.

@@ -6,6 +6,7 @@ mod arena_wait;
 mod charge;
 mod guard_budget;
 mod reading;
+mod stance;
 mod tactics;
 mod beam_mash;
 
@@ -150,6 +151,9 @@ impl Ai {
         }
         if charge::wants_to_charge(m, me, ei, self.level) {
             return k::S;
+        }
+        if let Some(bits) = stance::way_out(m, me) {
+            return bits;
         }
         if self.hold_ticks > 0 {
             self.hold_ticks -= 1;

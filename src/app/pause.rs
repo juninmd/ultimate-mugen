@@ -93,6 +93,14 @@ impl App {
         self.pause.confirm_yes = yes;
     }
 
+    pub(crate) fn set_input_history(&mut self, on: bool) {
+        self.settings.input_history = on;
+        self.settings.save();
+        if let Some(s) = self.session.as_mut() {
+            s.hud.show_inputs = on;
+        }
+    }
+
     async fn pause_run(&mut self, action: Action) {
         match action {
             Action::Continue => self.session.as_mut().unwrap().paused = false,
@@ -120,6 +128,7 @@ impl App {
                 s.r.debug = !s.r.debug;
                 self.debug_boxes = s.r.debug; crate::hud::debug_panel::set(s.r.debug);
             }
+            Action::InputHistory => self.set_input_history(!self.settings.input_history),
             Action::Restart => {
                 self.reset_team();
                 self.start_fight().await;

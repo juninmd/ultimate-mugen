@@ -162,6 +162,14 @@ fn mute_silences_master() {
 }
 
 #[test]
+fn input_history_is_on_by_default_and_round_trips_when_off() {
+    assert!(Settings::default().input_history);
+    let off = Settings { input_history: false, ..Settings::default() };
+    assert!(!Settings::from_text(&off.to_text()).input_history);
+    assert!(!Settings::from_text("input_history=0\n").input_history);
+}
+
+#[test]
 fn grid_preset_survives_a_save_and_load() {
     let mut s = Settings::default();
     s.grid = 2;

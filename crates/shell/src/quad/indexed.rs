@@ -1,7 +1,14 @@
+use super::cut::Cut;
 use super::*;
 
+#[derive(Clone, Copy)]
+enum Slot {
+    Blank,
+    At(ume_render::Rect, Cut),
+}
+
 struct IndexedInner {
-    slot: Cell<Option<(u32, ume_render::Rect)>>,
+    slot: Cell<Option<(u32, Slot)>>,
     source: Box<dyn Fn() -> Arc<Vec<u8>>>,
     w: u32,
     h: u32,
@@ -19,19 +26,26 @@ impl IndexedTexture {
         sized((self.0.source)(), self.pixels_len() as usize)
     }
 
-    fn rect(&self, f: &mut Frame) -> Option<ume_render::Rect> {
+    fn slot(&self, f: &mut Frame) -> Option<Slot> {
         let gen = index_generation();
-        if let Some((_, r)) = self.0.slot.get().filter(|(g, _)| *g == gen) {
-            return Some(r);
+        if let Some((_, slot)) = self.0.slot.get().filter(|(g, _)| *g == gen) {
+            return Some(slot);
         }
-        let Some(r) = f.gpu.index_atlas.alloc(self.0.w, self.0.h) else {
-            INDEX_FULL.with(|a| a.set(true));
-            return None;
+        let (pixels, w) = (self.pixels(), self.0.w as usize);
+        let slot = match Cut::around(&pixels, w, self.0.h as usize) {
+            None => Slot::Blank,
+            Some(cut) => {
+                let Some(r) = f.gpu.index_atlas.alloc(cut.w, cut.h) else {
+                    INDEX_FULL.with(|a| a.set(true));
+                    return None;
+                };
+                f.gpu.renderer.upload_indexed(&f.gpu.queue, r, &cut.take(&pixels, w));
+                note_upload(cut.w as u64 * cut.h as u64);
+                Slot::At(r, cut)
+            }
         };
-        f.gpu.renderer.upload_indexed(&f.gpu.queue, r, &self.pixels());
-        note_upload(self.pixels_len());
-        self.0.slot.set(Some((gen, r)));
-        Some(r)
+        self.0.slot.set(Some((gen, slot)));
+        Some(slot)
     }
 
     pub fn is_resident(&self) -> bool {
@@ -43,7 +57,7 @@ impl IndexedTexture {
     }
 
     pub fn prefetch(&self, max_occupancy: f32) -> bool {
-        with(|f| self.is_resident() || (f.gpu.index_atlas.occupancy() < max_occupancy && self.rect(f).is_some()))
+        with(|f| self.is_resident() || (f.gpu.index_atlas.occupancy() < max_occupancy && self.slot(f).is_some()))
     }
 }
 
@@ -69,8 +83,13 @@ fn draw_painted(f: &mut Frame, t: &IndexedTexture, palette: &Palette, x: f32, y:
 }
 
 pub fn draw_indexed_ex(t: &IndexedTexture, palette: &Palette, x: f32, y: f32, c: Color, p: DrawTextureParams) {
-    with(|f| match (t.rect(f), palette.row(f)) {
-        (Some(r), Some(row)) => push_textured(f, r, row, [t.0.w as f32, t.0.h as f32], x, y, c, p),
+    with(|f| match (t.slot(f), palette.row(f)) {
+        (Some(Slot::Blank), _) => {}
+        (Some(Slot::At(r, cut)), Some(row)) => {
+            if let Some((x, y, p)) = cut.place([t.0.w as f32, t.0.h as f32], x, y, p) {
+                push_textured(f, r, row, [r.w as f32, r.h as f32], x, y, c, p);
+            }
+        }
         _ => draw_painted(f, t, palette, x, y, c, p),
     })
 }

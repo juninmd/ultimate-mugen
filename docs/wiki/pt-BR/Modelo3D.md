@@ -4,13 +4,13 @@ Status: entregue atrás da feature `model3d` do Cargo, ligada por padrão. Rollb
 
 ## Princípio
 
-A simulação continua 2D. Hitboxes, física, máquina de estados e rollback nunca leem o modelo. Um lutador 3D é um lutador UMF (normalmente com `extends` de outro lutador) cujo desenho é trocado por um modelo GLB, então um lutador 3D luta contra um 2D com as mesmas regras. O modo leve (`lite::scale() < 1`) volta para os sprites 2D.
+A simulação continua 2D. Hitboxes, física, máquina de estados e rollback nunca leem o modelo. Um lutador 3D é um lutador UMF completo, com golpes, caixas, sons e voz próprios, cujo desenho é trocado por um modelo GLB, então um lutador 3D luta contra um 2D com as mesmas regras. O modo leve (`lite::scale() < 1`) desenha o modelo com uma amostra por pixel.
 
 ## Pipeline
 
 1. `Model::from_glb` lê o `.glb` (parser próprio sobre `serde_json`, texturas PNG via `png`).
 2. `StateMap` (JSON) liga nomes de anim nativos (`anims`) ou faixas de estado MUGEN (`states`) a um clipe, loop, velocidade e `start` (segundo do clipe em que o golpe começa, padrão 0). Um clipe em laço com velocidade negativa toca de trás para frente.
-3. A pose é função pura de `anim_no`/`anim_elapsed` (ou `stateno`/`statetime`), skinning na CPU, seguro para rollback.
+3. A pose é função pura de `anim_no`/`anim_elapsed` (ou `stateno`/`statetime`), skinning na CPU, seguro para rollback. A luta desenha a pose do fim do tick (`end_of_tick` em `src/model3d/pose_pick.rs`), para o congelamento do golpe parar no golpe e não no preparo: se o quadro de acerto abre no tick `n`, a arma deve estar à frente `n + 1` ticks depois do início.
    - Na luta, `src/model3d/fade.rs` mistura a última pose do clipe anterior com o novo em 4 ticks (`Model::pose_blend`), então golpe interrompido, golpe encadeado ou reação a golpe não pulam mais de pose em um quadro. Só guarda o clipe anterior de cada lutador para desenhar; a simulação nunca lê isso, então o rollback continua seguro.
 4. `Model::project` usa câmera ortográfica no plano da luta, sombreamento Lambert e triângulos de trás para frente, desenhados com `ume_shell::quad::draw_mesh` agrupados por textura.
 
@@ -26,20 +26,24 @@ A simulação continua 2D. Hitboxes, física, máquina de estados e rollback nun
 
 `springs` no `model.json` lista cadeias de ossos pelo nome do nó (`chains`, da raiz para a ponta) com `stiffness`, `damping`, `gravity` e `inertia`. `ume_model3d::Springs` trata cada ponto da cadeia como partícula Verlet puxada para a pose animada, mantém o comprimento dos ossos e gira cada osso para a sua partícula; `inertia` define quanto o próprio movimento do lutador no cenário arrasta a cadeia para trás. `src/model3d/cloth.rs` roda uma vez por tick de jogo para cada lutador, recomeça depois de um salto de tempo (início de round, rollback) e nunca alimenta a simulação. Modelo sem `springs`, ou com nomes que não batem (a forma Hollow), é desenhado como antes. O Ichigo usa isso nas cinco abas do sobretudo.
 
+## Rastro da espada
+
+`blade` no `model.json` descreve o fio da arma: `node` (o osso ou o nó da malha que a segura), `from` e `to` (dois pontos do fio no espaço desse nó, `to` é a ponta) e `color`. Durante um ataque, `src/model3d/trail.rs` amostra o mesmo clipe até 6 ticks antes e preenche a área que o fio cruzou, leve e sumindo com a idade; lâmina lenta não deixa nada. É função pura do clipe e do tick, então não guarda memória e para junto com o congelamento do golpe. O modo de qualidade baixa que desliga as imagens residuais também desliga o rastro. Modelo sem o nó (outra forma, sem espada) fica sem rastro.
+
 ## Arquivos
 
 O zip de um lutador 3D traz estes arquivos em `sprites/`. Todo lutador que os tiver é desenhado em 3D, inclusive os importados, sem mudança em Rust.
 
 | Arquivo | Conteúdo |
 |---|---|
-| `model.json` | `height` e `awakenedHeight` em pixels do cenário, e o mapa de clipes (`fallback`, `anims`, `states`), e `springs` opcional (ver Tecido) |
+| `model.json` | `height` e `awakenedHeight` em pixels do cenário, e o mapa de clipes (`fallback`, `anims`, `states`), e `springs` (ver Tecido) e `blade` (ver Rastro da espada) opcionais |
 | `model.glb` | O modelo |
 | `model_awakened.glb` | Segundo modelo, opcional, para a forma desperta |
 | `model_portrait.png` | Retrato para os quadros e o carregamento |
 
 Na [Arena 3D](Arena-3D.md) o mesmo modelo é desenhado em resolução cheia. O `model.json` pode levar `look` com as cores `glow`, `rim`, `outline`, `cloth` e `clothEdge` (hex) para ela.
 
-O Ichigo é o `umf/Ichigo3D_UMF.zip` do repositório dos lutadores. Ele usa `extends` do Kaito, então o Kaito precisa estar no elenco.
+Os lutadores 3D são zips do repositório dos lutadores. Nenhum precisa de outro lutador: o zip leva tudo o que ele usa.
 
 ## Ferramentas
 
@@ -51,9 +55,9 @@ O Ichigo é o `umf/Ichigo3D_UMF.zip` do repositório dos lutadores. Ele usa `ext
 
 1. `python3 tools/retarget/library_rig.py <pacotes> <base.glb> --bare` junta num GLB os clipes listados em `library.json`. Também grava `<base>.motion.json`: o deslocamento de cada clipe, tirado do osso raiz.
 2. `node tools/roster3d/build.mjs <base.glb> <pasta>` simplifica o corpo, pinta por região de osso e adiciona máscara, equipamento, tecido e lâmina. Grava o modelo base e o despertado. Depois, `python3 tools/roster3d/pack.py <glb>...` compacta os dois.
-3. `python3 tools/roster3d/kit.py <kit.json> <base.motion.json> <pasta>` grava o arquivo UMF e o `model.json`. O `timing.json` marca onde cada golpe começa, acerta e termina dentro do clipe. Dessas marcas saem os quadros do golpe, o `start` do clipe e a velocidade, que segue a curva de deslocamento para os pés não deslizarem.
+3. `python3 tools/roster3d/kit.py <kit.json> <base.motion.json> <pasta>` grava o arquivo UMF e o `model.json`. O kit entra por cima do `base.json`, que guarda os quadros neutros, as caixas do corpo e os tempos dos golpes de todo lutador 3D, então o arquivo UMF gerado não depende de outro lutador. Ainda faltam os sons e a voz: liste os `snd_200_*` e `snd_210_*` no `meta.json` e rode `VOICE_CAST=<voices.json> tools/voices/generate.py <id>`. O `timing.json` marca onde cada golpe começa, acerta e termina dentro do clipe. Dessas marcas saem os quadros do golpe, o `start` do clipe e a velocidade, que segue a curva de deslocamento para os pés não deslizarem.
 
-O Caburé é o primeiro feito assim: um guardião da mata original, com máscara de coruja, cujo golpe de energia é uma coruja de luz (`owl` em [Efeitos](Efeitos.md)). Ele usa `extends` do Kaito. Alvor e Véspera usam os mesmos passos. Os três kits moram no repositório dos lutadores, junto dos zips.
+Três lutadores são feitos assim, e um deles usa a forma `owl` de [Efeitos](Efeitos.md). Os kits moram no repositório dos lutadores, junto dos zips.
 
 ## Cenário 3D: Aeroporto
 

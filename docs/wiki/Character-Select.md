@@ -27,10 +27,22 @@ Common traits of well-known fighting-game select screens (Street Fighter, Tekken
 
 `draw_char_fit` scales a fighter so the union of the bounding boxes of all idle-animation frames fits a fixed frame, centred horizontally with the feet on the baseline. The extent is computed once per fighter and cached (`App::char_extent`). The same function is used by the select panels, the roster tiles that fall back to sprites, and the versus screen. Sprite and stage art files are never modified.
 
+## Faces on the tiles
+
+A portrait that already shows the face is drawn whole. A full-body portrait (200 px or taller, on a mostly transparent background) is framed on head and shoulders instead, because the whole figure is a few pixels wide on a tile. `src/app/portrait_bust.rs` finds the frame once per picture: it skips thin things above the head, such as a spear, and centres on the solid mass below. The same frame is used by the team slots, the player card and the tournament. The picture itself is not changed.
+
+A portrait drawn smaller than its size is averaged down first and filtered (`src/app/portrait_shrink.rs`), so a 420 px picture does not turn into noise on a 60 px tile. Portraits drawn at their size or larger keep sharp pixels.
+
+The MUGEN mark sits in the bottom right corner of the picture, above the name, where the country flag of the other fighters goes, so it does not cover the face.
+
 ## Performance
 
-- Only visible tiles are drawn and decoded; one portrait is decoded per frame.
+- Only visible tiles are drawn and decoded. A frame decodes portraits for at most 4 ms (`src/app/select_thumb.rs`), so the grid fills in a few frames, also while the cursor moves, and no frame waits for all of them.
 - Upper-case names and the stage/filter labels are cached or written into a reused buffer, so the screen allocates nothing per frame in steady state.
+
+## Names on the tiles
+
+The name under the picture is the whole name, made up to 20% smaller to fit and cut with an ellipsis when it still does not. Fighters whose names start with the same word stay apart.
 
 ## Strength, life and sorting
 
@@ -51,7 +63,7 @@ Limitation: sorting by a stat loads the preview of every character in the view t
 - The visible list (filter, search and sort) is computed once and reused until the filter, sort, search text or the playable set changes (`src/app/select_view.rs`). With 1017 fighters a name sort costs about 0.9 ms when rebuilt and 0.08 ms when reused.
 - The grid only uses as many rows as fit above the footer, or above the team slots in team modes, so the slots never cover the last row (`src/app/select_grid.rs`).
 - The cursor tag (P1, P2, CPU) is drawn inside the tile, so it no longer covers the name of the tile above. Tile names are cut to the tile width with an ellipsis (`App::fit_label`).
-- A search pill under the title shows the current search and the number of results; `/` or a click opens the search page, `Esc` or a click clears it. Search matches name, id, author and series. On the search page the arrows and `PgUp`/`PgDn` choose a result and `Enter` moves the cursor to it.
+- A search pill under the title shows the current search and the number of results; `/` or a click opens the search page, `Esc` or a click clears it. Search matches name, id, author, series and profile, ignores accents, case and hyphens, and needs every typed word to match (`src/data/search_text.rs`). Names that start with the search come first, and the pack or repository a fighter came from does not count. Each result shows the face, the credit and the three stats. On the search page the arrows and `PgUp`/`PgDn` choose a result and `Enter` moves the cursor to it.
 - The footer shows the page (`page 3/15`) next to the position.
 - `F` or the star button marks the fighter under the cursor as a favorite; favorites show a gold star on their tile and are saved (`favorites.txt`). Every pick is recorded in the 24 most recent picks (`recent.txt`). The FAVORITES and RECENT filter chips show only those fighters, recent ones newest first (`src/app/select_marks.rs`).
 - The author chip (`U`, `Shift+U` or a click) cycles through authors ordered by fighter count and combines with the other filters (`src/app/select_author.rs`).

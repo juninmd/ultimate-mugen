@@ -2,6 +2,8 @@ import json
 import sys
 from pathlib import Path
 
+from layer import layer, with_element, with_hurt
+
 TICK = 60.0
 ACTIVE = 4
 
@@ -56,8 +58,10 @@ def velocities(s, cuts, motion, metre, pace):
     return rows
 
 
-def build(kit, timing, motion):
-    anims, clips = kit.setdefault('anims', {}), {}
+def build(kit, base, timing, motion):
+    kit = with_element(layer(base, kit), kit['element'])
+    hurt = kit.pop('hurt')
+    anims, clips = kit['anims'], {}
     for name, (clip, speed) in timing['loops'].items():
         clips[name] = {'clip': clip, 'loop': True, 'speed': speed}
     for name, (clip, speed, start) in timing['once'].items():
@@ -73,6 +77,8 @@ def build(kit, timing, motion):
         walk = move.pop('walk', None)
         if walk:
             move['moves'] = steps[walk]
+    for anim in anims.values():
+        anim['frames'] = [with_hurt(f, hurt, kit['stats']['height']) for f in anim['frames']]
     chains = [[f'Mantle{side}{i}' for i in range(1, 5)] for side in ('BackL', 'BackC', 'BackR', 'FrontL', 'FrontR')]
     height = kit.pop('height', timing['height'])
     model = {
@@ -90,7 +96,8 @@ def main():
     source, motion, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
     model_dir = Path(sys.argv[4]) if len(sys.argv) > 4 else out
     here = Path(__file__).parent
-    kit, model = build(json.loads(source.read_text()), json.loads((here / 'timing.json').read_text()), json.loads(motion.read_text()))
+    read = lambda path: json.loads(path.read_text())
+    kit, model = build(read(source), read(here / 'base.json'), read(here / 'timing.json'), read(motion))
     (out / f"{kit['id']}.json").write_text(json.dumps(kit, ensure_ascii=False, indent=2) + '\n')
     (model_dir / 'model.json').write_text(json.dumps(model) + '\n')
 

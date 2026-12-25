@@ -90,7 +90,7 @@ A simulação e a montagem do lote ficam muito abaixo de um quadro de 16,6 ms; o
 |---|---|---|
 | Compartilhar o buffer RGBA entre `ImageData` e `Texture2D` | `chardef::ImageData`, `Texture2D::from_rgba_shared` | Remove a segunda cópia completa de cada sprite nativo: o RSS de 1v1 caiu de 455 para 380 MB |
 | Descartar o cache de texturas da GPU quando o roster muda | `App::warm_step` (`Gfx::trim(0)`) | Sprites e arte do cenário da luta anterior são liberados; uma revanche mantém os atlas já preenchidos |
-| Limitar definições nativas em cache | `Registry::trim_cache` (`CAP_NATIVE = 4`) | Percorrer o roster somava ~150 MB por luta e chegava a 1,3 GB após sete lutas; com o limite o cache guarda o par atual mais dois recentes e o time atual nunca é descartado |
+| Limitar definições nativas em cache | `Registry::trim_cache` (`FULL_NATIVE = 4`) | Percorrer o roster somava ~150 MB por luta e chegava a 1,3 GB após sete lutas; com o limite o cache guarda o par atual mais dois recentes e o time atual nunca é descartado |
 | Liberar poses decodificadas após compilar | `ume_native::decode_cache::release` | Cada sprite era decodificado uma vez e o RGBA sem recorte ficava na memória a sessão inteira, além da cópia recortada que o jogo desenha (cerca de 80 MB por lutador original). Agora ele só existe enquanto o lutador compila; as recolorações de forma decodificam a pose de novo no primeiro uso. 20 contra 1 no navegador com 16 lutadores diferentes: de 2.141 MB para 1.148 MB |
 
 Percorrer o roster nativo também mostra o atlas ciclando: quatro lutadores deixam o atlas RGBA em 83%, então uma animação que precisa de um quadro novo dispara um reset e reenvia só os sprites em tela (rajadas de algumas centenas de KB, pior quadro de desenho 1,4 ms). A arte M.U.G.E.N indexada não paga esse custo porque vive no atlas de 8 bits.
@@ -125,7 +125,7 @@ Regra: a thread de render nunca espera disco, decodificação, parsing ou sínte
 
 | Trabalho | Onde roda agora |
 |---|---|
-| Preview e retrato na seleção, MUGEN e UMF | `CharEntry::stream_preview` / `stream_portrait` (máx. 2 workers por lutador, coletados por `Registry::reap_streams`). Chamada ~0,1 ms contra 28 ms (KFM) e 84 ms (KFM HD) síncronos |
+| Preview e retrato na seleção, MUGEN e UMF | `CharEntry::stream_preview` / `stream_portrait` (máx. 2 workers por lutador, coletados por `Registry::reap_streams`). Chamada ~0,1 ms contra 28 ms (KFM) e 84 ms (KFM HD) síncronos. A prévia de um M.U.G.E.N (`load_mugen_menu`) lê as constantes e só as imagens de parado e vitória, 5 ms em média contra 40 ms do lutador inteiro; `stream_full` ainda monta tudo para a ficha do personagem e as cenas, e a luta carrega o resto na tela de carregamento |
 | Importação de `.zip` (hash + descompressão) | `registry::read_zip` em worker; só `finish_import` (~4 ms) roda na thread principal |
 | Decodificação dos sons da luta | `Audio::preload_match` em worker; a barra do VS espera |
 | Síntese da música do cenário (17-31 ms) | `Audio::music_ready` em worker |
@@ -448,12 +448,15 @@ etain_mut.
   - Um lutador UMF sem `portrait.png` (todo lutador convertido do M.U.G.E.N) tira a miniatura de uma única imagem do pacote: o sprite 9000,1, depois o 9000,0, depois a primeira pose parada que existir (`exact::thumbnail`), ou o primeiro quadro parado de um lutador nativo. A grade nunca compila uma prévia para um quadro. Antes, cada quadro visível sem retrato compilava uma, o `trim_cache` a descartava no quadro seguinte (ele guarda 4 definições nativas, 2 na web) e o trabalho recomeçava a cada quadro.
   - `ThumbBudget` (`src/app/select_thumb.rs`) para de decodificar rostos novos depois de 4 ms em um quadro; no desktop eles também são decodificados nas threads `portrait-warm` quando o pacote é registrado.
   - A compilação de menu de um lutador convertido (`exact/menu.rs`) lê as constantes, as imagens de parado e vitória e as paletas que elas usam. Estados, comandos e sons ficam para a luta. No desktop ela roda em um worker, como a do M.U.G.E.N. A web não tem worker, então o cursor precisa parar 0,18 s em um lutador antes de a prévia compilar: passar rápido pela grade não compila nada.
+  - As prévias têm o próprio orçamento (`registry/trim.rs`): as mais recentes ficam enquanto as imagens couberem em 128 MB no desktop e 32 MB na web, então voltar a um lutador não compila nada. Lutadores inteiros seguem os limites por quantidade do `trim_cache`, e `trim_for_fight` descarta todas as prévias menos as de quem vai lutar.
   - As previas esperam o pacote de sprites chegar (`CharEntry::tile_art_ready`), entao nenhuma arte provisória é desenhada durante o download.
   - Em `wasm32`, um personagem sem pacote previsualiza so o primeiro quadro de cada animacao do menu, e a resolucao automatica da arte fica limitada a 3.0.
   - `Recolor::apply_in_region` usa um hasher multiplicativo e memoria do ultimo tom no lugar de SipHash por pixel.
   - O cache guarda 64 pacotes de sprites baixados do site. A arte dos lutadores instalados não conta nesse limite e nunca é descartada, porque o site não tem uma cópia para baixar de novo.
   - Os pacotes instalados ficam compactados fora do heap do wasm, em buffers do próprio navegador (`crates/market/src/web_blob.rs`), e o `Vfs` descompacta um arquivo quando algo o lê. A identidade de um lutador instalado continua sendo o hash do arquivo de sprites inteiro, porque favoritos e recordes são salvos com ela. O heap termina em 4 GiB e nunca encolhe, então guardar todos os pacotes nele abortava o jogo só com `unreachable`. Com os 273 pacotes do repositório de lutadores mais 4 importações grandes, o título foi de 3.978 MiB (abortava) para 687 MiB.
+  - A prévia de um lutador M.U.G.E.N precisa do arquivo de sprites inteiro, de até 40 MB, então o navegador o descompacta por 6 ms a cada quadro (`crates/formats/src/vfs/unpack.rs`). O arquivo é descartado quando o cursor sai do lutador e liberado quando a prévia fica pronta.
   - Os arquivos lidos de um pacote ficam guardados para reuso até 64 MiB no navegador e 256 MiB no desktop, somando todos os pacotes, e o mais antigo sai primeiro (`crates/formats/src/vfs/cache.rs`).
+  - O rosto de um lutador M.U.G.E.N costuma estar nos primeiros 256 KB do arquivo de sprites, então `Vfs::get_prefix` descompacta só essa parte de um arquivo em zip (`read_zip_head` em `crates/formats/src/vfs/zip.rs`). Em 121 lutadores, um rosto leva 6 ms em média em vez de 57 ms.
   - Medido com o profiler no Chromium headless (tela de selecao, 53 movimentos de cursor): tempo ocupado da thread principal caiu de cerca de 98 s para cerca de 2,5 s.
 
 ## Efeitos em sprite-sheet

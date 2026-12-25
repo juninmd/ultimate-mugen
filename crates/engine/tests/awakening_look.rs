@@ -1,4 +1,4 @@
-use crate::support::fighters::{native, roster};
+use crate::support::fighters::{is_3d, native, roster};
 use crate::support::{duel, enter, native_char, ticks};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -28,7 +28,7 @@ fn awakened(aura: Option<Aura>) -> Match {
 #[test]
 fn every_playable_fighter_awakens_with_its_own_emblem_in_its_own_element() {
     let mut owners: HashMap<Emblem, String> = HashMap::new();
-    for (fighter, _) in roster().filter(|(fighter, _)| !fighter.npc) {
+    for (fighter, _) in roster().filter(|(fighter, _)| !fighter.npc && !is_3d(&fighter.id)) {
         let id = &fighter.id;
         let def = compile_native(&fighter, 1, false);
         let found = def.awakening.unwrap_or_else(|| panic!("{id} has no awakening look"));

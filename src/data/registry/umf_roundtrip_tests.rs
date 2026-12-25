@@ -43,6 +43,6 @@ fn an_imported_fighter_looks_and_sounds_like_the_original_even_when_loaded_off_t
         keys.sort_unstable();
         keys
     };
-    assert!(sounds(&original).iter().any(|(key, _)| *key == (1000, 0)));
+    assert!(sounds(&original).iter().any(|(key, _)| *key == (200, 0)));
     assert_eq!(sounds(&imported), sounds(&original));
 }

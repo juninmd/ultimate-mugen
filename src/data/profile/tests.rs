@@ -4,8 +4,7 @@ const LANGS: [&str; 3] = ["en", "pt", "es"];
 const BIO_MAX_CHARS: usize = 260;
 
 fn original_ids() -> Vec<String> {
-    let guest = |json: &str| serde_json::from_str::<serde_json::Value>(json).unwrap().get("extends").is_some();
-    crate::registry::BUILTIN.iter().filter(|(_, json)| !guest(json)).map(|(id, _)| id.to_string()).collect()
+    crate::registry::BUILTIN.iter().map(|(id, _)| id.to_string()).collect()
 }
 
 fn built_in(id: &str) -> CharProfile {

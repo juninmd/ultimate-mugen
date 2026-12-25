@@ -1,4 +1,4 @@
-use ume_formats::vfs::{char_key, content_hash, stage_key, Vfs};
+use ume_formats::vfs::{Blob, char_key, content_hash, stage_key, Vfs};
 
 fn char_vfs(dir: &str, def_text: &str, sff: &[u8]) -> Vfs {
     let mut v = Vfs::new();
@@ -41,6 +41,8 @@ fn stage_key_uses_bgdef_sprite() {
 fn content_hash_is_stable_and_discriminating() {
     assert_eq!(content_hash(b"zip"), content_hash(b"zip"));
     assert_ne!(content_hash(b"zip"), content_hash(b"zip2"));
+    let pack: Vec<u8> = (0..(2 << 20) + 7).map(|i| (i % 251) as u8).collect();
+    assert_eq!(Blob::from(pack.clone()).content_hash(), Some(content_hash(&pack)), "the pack id must not depend on where the bytes are stored");
 }
 
 #[test]

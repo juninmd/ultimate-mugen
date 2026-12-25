@@ -1,3 +1,4 @@
+use super::select_hero_art::HeroArt;
 use super::*;
 
 const HERO_CX: f32 = 250.0;
@@ -60,34 +61,27 @@ impl App {
             0.0,
             Color::new(0.0, 0.0, 0.0, 0.5),
         );
-        if let Some(d) = self.reg.chars[i].peek(pal) {
-            let anim = if locked && d.anims.contains_key(&181) {
-                181
-            } else {
-                0
-            };
-            self.char_tint = Color::new(1.0, 1.0, 1.0, ease);
-            let t = self.preview_t;
-            self.draw_char_fit(
-                &d,
-                anim,
-                t,
-                HERO_CX - (1.0 - ease) * 80.0,
-                HERO_FEET,
-                HERO_W,
-                HERO_H,
-                false,
-            );
-            self.char_tint = WHITE;
-        } else if !self.reg.chars[i].broken.get() {
-            self.ui.progress_bar(
+        self.char_tint = Color::new(1.0, 1.0, 1.0, ease);
+        let slide = (1.0 - ease) * 80.0;
+        match self.hero_art(i, pal) {
+            HeroArt::Pose(d) => {
+                let anim = if locked && d.anims.contains_key(&181) { 181 } else { 0 };
+                let t = self.preview_t;
+                self.draw_char_fit(&d, anim, t, HERO_CX - slide, HERO_FEET, HERO_W, HERO_H, false);
+            }
+            HeroArt::Portrait(sprite) => {
+                self.hero_portrait(&sprite, HERO_CX - slide, HERO_FEET, vec2(HERO_W, HERO_H));
+            }
+            HeroArt::Loading => self.ui.progress_bar(
                 HERO_CX - 90.0,
                 HERO_FEET - 160.0,
                 180.0,
                 (self.sel_dwell / 0.4).min(0.95),
                 crate::i18n::t("common.loading"),
-            );
+            ),
+            HeroArt::Nothing => {}
         }
+        self.char_tint = WHITE;
         if self.sel_flash.0 == side && self.sel_flash.1 > 0.0 {
             let f = self.sel_flash.1;
             draw_circle_lines(

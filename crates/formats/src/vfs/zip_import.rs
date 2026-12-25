@@ -106,4 +106,17 @@ mod tests {
         drop(vfs);
         assert_eq!(handle.bytes().unwrap().len() as u64, handle.size());
     }
+    #[test]
+    fn the_head_of_a_big_file_does_not_unpack_the_whole_file() {
+        let read = Arc::new(AtomicU64::new(0));
+        let mut vfs = Vfs::new();
+        index_zip(&mut vfs, Blob::new(Arc::new(Metered(PACK.to_vec(), read.clone()))), "").unwrap();
+        let sprites = "chars/kfm720/kfm720.sff";
+        read.store(0, Relaxed);
+        let head = vfs.get_prefix(sprites, 4 << 10).unwrap();
+        assert!(read.load(Relaxed) <= (4 << 10) + 30, "read {} bytes", read.load(Relaxed));
+        let whole = vfs.get(sprites).unwrap();
+        assert_eq!(head, whole[..4 << 10]);
+        assert_eq!(vfs.get_prefix(sprites, usize::MAX >> 1).unwrap().len(), whole.len(), "a file shorter than the head comes whole");
+    }
 }

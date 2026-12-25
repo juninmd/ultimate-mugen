@@ -2,12 +2,13 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use ume_arena3d_view::Cast;
 use ume_model3d::model::Posed;
-use ume_model3d::{Camera, Model, Springs, StateMap, Triangle};
+use ume_model3d::{Blade, Camera, Model, Springs, StateMap, Triangle};
 
 pub(super) struct Binding {
     pub model: Model,
     pub states: StateMap,
     pub springs: Option<Springs>,
+    pub blade: Option<(Blade, crate::gfx::Color)>,
     pub camera: Camera,
     pub posed: Posed,
     pub triangles: Vec<Triangle>,
@@ -37,10 +38,13 @@ fn load(character: &str, awakened: bool) -> Option<Binding> {
     }
     let description: serde_json::Value = serde_json::from_slice(&spec.states).ok()?;
     let springs = Springs::from_json(&model, &description["springs"]);
+    let edge = &description["blade"];
+    let blade = Blade::from_json(&model, edge).map(|blade| (blade, crate::ui::hex(edge["color"].as_str().unwrap_or("ffffff"))));
     Some(Binding {
         cast: Cast::new(&model).map_err(|e| eprintln!("{character}: {e}")).ok(),
         look: description["look"].clone(),
         springs,
+        blade,
         model,
         states,
         camera,

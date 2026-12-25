@@ -737,6 +737,7 @@ pub async fn run(app: &mut App, dir: &str) {
         app.screen = Screen::Select { cur: [find(app, ids[3]), 0], picking: 0, picked: [None, None] }; screen(app, dir, "select-team7", 60).await;
         return;
     }
+    if let Ok(code) = std::env::var("UME_LANG") { app.settings.lang = crate::i18n::Lang::from_code(&code); crate::i18n::set(app.settings.lang); }
     if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("vs") { return vs_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("mugenroster") { return mugen_roster_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("marketview") { return market_view_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("loading") { return loading_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("fx") { fx_tour(app, dir).await; return; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("flags") { return flag_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("roster") { return roster_tour::run(app, dir).await; }
     if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("menu") {
         app.screen = Screen::Title;
@@ -753,8 +754,7 @@ pub async fn run(app: &mut App, dir: &str) {
     if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("results") { return results_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("ficha") { return player_card_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("studio") { return studio_tour::run(app, dir).await; }
     if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("hud") { return hud_tour(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("photo") { return photo_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("trials") { return trials_tour::run(app, dir).await; }
     if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("arena") { return arena_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("arena-queda") { return arena_rule_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("arena-times") { return arena_teams_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("boss") { return boss_tour::run(app, dir).await; } #[cfg(feature = "model3d")] if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("arena3d") { return arena3d_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("finale") { return finale_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("announce") { return announce_tour::run(app, dir).await; }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("solo") { return solo_tour::run(app, dir).await; }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("market") {
+    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("solo") { return solo_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("market") {
         market_tour(app, dir).await;
         return;
     }

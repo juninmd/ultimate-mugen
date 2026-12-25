@@ -12,9 +12,17 @@ async fn fight(app: &mut App, dir: &str, name: &str) {
 
 pub(crate) async fn run(app: &mut App, dir: &str) {
     let _ = std::fs::create_dir_all(dir);
+    let wait = std::time::Instant::now();
+    while app.market.loading_installed() && wait.elapsed().as_secs() < 30 {
+        app.market.poll();
+        let _ = app.market.apply_to(&mut app.reg);
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
     println!("solo roster: {:?}", app.reg.chars.iter().map(|c| c.name.as_str()).collect::<Vec<_>>());
     app.screen = Screen::Menu { cur: 6 };
     screen(app, dir, "solo-menu", 40).await;
+    app.screen = Screen::Market;
+    screen(app, dir, "solo-market", 40).await;
     app.mode = Mode::Cpu;
     app.screen = Screen::Select { cur: [0, 0], picking: 0, picked: [None, None] };
     screen(app, dir, "solo-select", 40).await;

@@ -291,7 +291,7 @@ fn push_textured(f: &mut Frame, r: ume_render::Rect, pal: u32, tex_size: [f32; 2
     f.canvas.batch.push_quad_verts(&verts, blend);
 }
 
-mod card; mod indexed; mod palette; mod large; mod zone; pub use {card::set_card, ume_render::Card};
+mod card; mod cut; mod indexed; mod palette; mod large; mod zone; pub use {card::set_card, ume_render::Card};
 mod shapes;
 pub use shapes::*;
 

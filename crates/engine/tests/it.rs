@@ -138,6 +138,7 @@ mod round_reset_and_stun;
 #[cfg(fighters)] mod round_spawn_reset;
 #[cfg(fighters)] mod rush_cancel;
 #[cfg(fighters)] mod rush_chase;
+mod resized_script;
 mod scene_triggers;
 mod scripted_air_landing;
 #[cfg(fighters)] mod signature;

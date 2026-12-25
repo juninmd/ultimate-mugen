@@ -24,6 +24,10 @@ Todo cenário roda com `scripts/web/guard.js` pré-carregado. Ele observa cada p
 
 Nos primeiros problemas salva `problem-N.png` na hora, e um `final-N.png` antes de fechar o navegador. Também grava `console.log` (cada linha do console com tempo e página) e `network.log` (requisições que falharam e HTTP 400+). O `fatal-trap` usa `expectFatal` porque provoca um trap de propósito; ali o guard só registra.
 
+## A tela de erro fatal
+
+Quando o wasm para, a página cobre o canvas com uma mensagem, um botão de recarregar e uma linha para copiar no relato do bug: build, tamanho do heap, a alocação que falhou e o texto do erro. `src/panic_report.rs` envia o texto de um panic do Rust, e o alocador global em `src/web_memory.rs` avisa quando uma alocação falha, o que o navegador sozinho mostraria só como `unreachable`. `?panic=1` (no início), `?panic=frame` e `?panic=memory` provocam cada tipo de falha de propósito; o `fatal-smoke.js` confere os dois últimos e um trap simples.
+
 ## Artefatos
 
 Quando rodado no CI, cada shard envia `web-qa-<shard>` (sempre, guardado 7 dias): `summary.md`, `summary.json` e uma pasta por cenário com `output.log`, `console.log`, `network.log`, `guard.json`, `shots/` e os `.png`. O resumo também vai para a página do job, com os problemas e as últimas linhas de saída.

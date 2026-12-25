@@ -12,7 +12,7 @@ impl<'a> Ctx<'a> {
     fn f(&self) -> &Fighter { &self.m.fighters[self.i] }
     fn enemy_index(&self) -> Option<usize> { self.m.enemy(self.i, 0) }
     fn enemy(&self) -> Option<&Fighter> { self.enemy_index().map(|e| &self.m.fighters[e]) }
-    fn to_local(&self, world: f32) -> f64 { world as f64 / self.f().lscl as f64 }
+    fn to_local(&self, world: f32) -> f64 { crate::local_units::to_local(world, self.f().lscl) }
     fn local_delta(&self, other: &Fighter, comp: Option<char>) -> f64 {
         if comp == Some('z') { return 0.0; }
         let f = self.f(); self.to_local(if comp == Some('y') { other.pos.y - f.pos.y } else { (other.pos.x - f.pos.x) * f.facing })
@@ -79,14 +79,8 @@ impl<'a> Host for Ctx<'a> {
             "hitshakeover" => b(f.hit_shake <= 0),
             "hitover" => b(f.hit_over_time <= 0),
             "hitpausetime" => f.hit_pause as f64,
-            "vel" => {
-                let l = f.lscl as f64;
-                (match comp { Some('y') => f.vel.y, Some('z') => 0.0, _ => f.vel.x }) as f64 / l
-            }
-            "pos" => {
-                let l = f.lscl as f64;
-                (match comp { Some('y') => f.air_height(), Some('z') => 0.0, _ => f.pos.x - self.m.camera.x }) as f64 / l
-            }
+            "vel" => self.to_local(match comp { Some('y') => f.vel.y, Some('z') => 0.0, _ => f.vel.x }),
+            "pos" => self.to_local(match comp { Some('y') => f.air_height(), Some('z') => 0.0, _ => f.pos.x - self.m.camera.x }),
             _ => self.trigger(name, &[], comp, raw),
         }
     }
@@ -217,8 +211,8 @@ impl<'a> Host for Ctx<'a> {
             "fvar" => if a0() >= 0.0 && a0().is_finite() { f.fvars.get(a0() as usize).copied().unwrap_or(0.0) } else { 0.0 },
             "sysvar" => if a0() >= 0.0 && a0().is_finite() { f.sysvars.get(a0() as usize).copied().unwrap_or(0) as f64 } else { 0.0 },
             "sysfvar" => if a0() >= 0.0 && a0().is_finite() { f.sysfvars.get(a0() as usize).copied().unwrap_or(0.0) } else { 0.0 },
-            "vel" => (match comp { Some('y') => f.vel.y, Some('z') => 0.0, _ => f.vel.x }) as f64 / l,
-            "pos" => (match comp { Some('y') => f.air_height(), Some('z') => 0.0, _ => f.pos.x - m.camera.x }) as f64 / l,
+            "vel" => self.to_local(match comp { Some('y') => f.vel.y, Some('z') => 0.0, _ => f.vel.x }),
+            "pos" => self.to_local(match comp { Some('y') => f.air_height(), Some('z') => 0.0, _ => f.pos.x - m.camera.x }),
             "screenpos" => self.to_local(match comp { Some('y') => f.pos.y - m.camera.y + m.ground_y(), _ => f.pos.x - m.camera.x + m.view_w / 2.0 }),
             "camerapos" => (if comp == Some('y') { m.camera.y } else { m.camera.x }) as f64,
             "camerazoom" => m.camera_scale() as f64,
@@ -264,7 +258,7 @@ impl<'a> Host for Ctx<'a> {
                 let budget = f.last_hit_by.and_then(|id| m.idx(id)).filter(|_| f.move_type == 'H').map(|k| m.fighters[k].def.c("data.airjuggle", 15.0)).unwrap_or_else(|| f.def.c("data.airjuggle", 15.0));
                 (budget - f.juggle_spent(f.last_hit_by.unwrap_or(0)) as f64).max(0.0)
             }
-            "hitvel" => (if comp == Some('y') { f.ghv.yvel } else { f.ghv.xvel }) as f64 / l,
+            "hitvel" => self.to_local(if comp == Some('y') { f.ghv.yvel } else { f.ghv.xvel }),
             "parentexist" => b(f.parent.and_then(|p| m.idx(p)).is_some_and(|k| !m.fighters[k].destroyed)),
             "airjumpcount" => f.air_jumps as f64,
             "const" => self.const_val(raw.unwrap_or("")),

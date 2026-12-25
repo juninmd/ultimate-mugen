@@ -16,7 +16,7 @@ mod tests {
     #[cfg(fighters)]
     #[test]
     fn a_fighter_carries_files_that_are_not_sprites() {
-        assert!(fighter_file("kaito", "voice.json").is_some());
+        assert!(fighter_file("kaito", "meta.json").is_some());
         assert!(fighter_file("kaito", "no-such-file.ogg").is_none());
     }
 

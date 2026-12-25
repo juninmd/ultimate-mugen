@@ -24,7 +24,7 @@ sound = mine.snd
 pal1 = mine1.act
 ```
 
-`localcoord = 1280, 720` marks an HD character; the engine scales it automatically.
+`localcoord = 1280, 720` marks an HD character; the engine scales it automatically. At a scale that is not a power of two, such as a resized UMF fighter, `Pos`, `Vel`, `HitVel` and the distance triggers read back the number the script wrote (`Pos Y = 0` still matches).
 
 ## State example
 

@@ -5,7 +5,7 @@ use ume_native::{compile_native, parse_char};
 
 const KAITO: &str = include_str!("../../../assets/chars/kaito.json");
 const MOVES: &str = r#"
-{"id":"charge","name":"Charge","input":"c+z","kind":"special","anim":"triad","hits":[],
+{"id":"charge","name":"Charge","input":"c+z","kind":"special","anim":"longCharge","hits":[],
  "holdRelease":{"button":"y","tiers":[{"at":0,"to":"quick"},{"at":40,"to":"full"}]}},
 {"id":"quick","name":"Quick","input":"a+c+z","kind":"special","anim":"gale","hits":[]},
 {"id":"full","name":"Full","input":"b+c+z","kind":"special","anim":"gale","hits":[]}"#;
@@ -17,7 +17,7 @@ fn sid(m: &ume_engine::matchs::Match, name: &str) -> i32 {
 fn held_for(hold: usize) -> (i32, i32, i32) {
     parse_char(KAITO).unwrap();
     let text = format!(
-        r##"{{"format":"umf/2","id":"hold_tester","name":"T","series":"t","author":"t","color":"#808080","extends":"kaito","moves":[{MOVES}]}}"##
+        r##"{{"format":"umf/2","id":"hold_tester","name":"T","series":"t","author":"t","color":"#808080","extends":"kaito","anims":{{"longCharge":{{"frames":[{{"pose":"idle0","ticks":120}}]}}}},"moves":[{MOVES}]}}"##
     );
     let def = std::sync::Arc::new(compile_native(&parse_char(&text).unwrap(), 1, false));
     let mut m = duel(def, mugen_char("dummy", ""));

@@ -169,11 +169,12 @@ mod tests {
             let native = crate::parse_char(&fighter.to_string()).unwrap();
             crate::compile_native(&native, 1, false).sounds.contains_key(&AWAKENING_SOUND)
         };
+        fighter["awakeningSound"] = serde_json::json!([200, 0]);
         assert!(shouts(&fighter));
         fighter["id"] = "borrower".into();
         fighter["awakeningSound"] = serde_json::json!([9999, 0]);
         assert!(!shouts(&fighter));
-fighter.as_object_mut().unwrap().remove("awakeningSound");
+        fighter.as_object_mut().unwrap().remove("awakeningSound");
         fighter["extends"] = "kaito".into();
         assert!(!shouts(&fighter), "a guest that borrows a kit does not borrow the shout");
     }

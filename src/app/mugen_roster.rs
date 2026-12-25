@@ -4,6 +4,8 @@ use crate::holo::{self, CardState};
 use crate::i18n::tr3;
 use std::cell::Cell;
 
+pub(super) mod filter;
+
 const AREA: (f32, f32, f32, f32) = (40.0, 238.0, 1200.0, 404.0);
 const MAX_CARD_W: f32 = 150.0;
 const STREAMS_PER_FRAME: usize = 3;
@@ -73,12 +75,25 @@ fn cols_of(count: usize) -> usize {
 impl App {
     pub(super) fn roster_list(&self) -> Vec<usize> {
         let all = state().all;
-        (0..self.reg.chars.len())
+        let query = filter::query();
+        let mut list: Vec<usize> = (0..self.reg.chars.len())
             .filter(|&i| {
                 let e = &self.reg.chars[i];
-                all || e.mugen
+                let fields = [
+                    &e.name,
+                    crate::data::search_text::own_id(&e.id),
+                    &e.author,
+                    &e.series,
+                ];
+                filter::keeps(all, e.mugen, &fields, &query)
             })
-            .collect()
+            .collect();
+        if !query.is_empty() {
+            list.sort_by_cached_key(|&i| {
+                crate::data::search_text::rank(&self.reg.chars[i].name, &query)
+            });
+        }
+        list
     }
 
     pub(super) fn mugen_roster(&mut self, list: &[usize]) -> usize {
@@ -89,7 +104,9 @@ impl App {
             ui.button = total == 0;
         }
         ui.cur = ui.cur.min(total.saturating_sub(1));
-        self.roster_keys(&mut ui, total);
+        if !filter::busy() {
+            self.roster_keys(&mut ui, total);
+        }
         let page = ui.cur / PER_PAGE;
         let start = page * PER_PAGE;
         let count = nav_grid::page_len(total, page);
@@ -136,7 +153,7 @@ impl App {
             }
         }
         if total == 0 {
-            let empty = tr3("Nenhum personagem importado ainda.", "No characters imported yet.", "Ningún personaje importado todavía.");
+            let empty = filter::empty_text();
             self.ui.text(empty, VW / 2.0, 420.0, 22.0, hex("#a49cc0"), Align::Center, false);
         }
         self.roster_chrome(&mut ui, list, total);
@@ -221,6 +238,7 @@ impl App {
     }
 
     pub(super) fn open_character_sheets(&mut self) {
+        filter::reset();
         self.roster_tour_focus(0, true, true);
         let mut ui = state();
         ui.direct = true;

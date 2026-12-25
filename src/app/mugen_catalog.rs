@@ -52,11 +52,13 @@ impl App {
         self.import_button_row();
 
         let (mut view, mut page) = (view, page);
-        if is_key_pressed(KeyCode::Tab) {
+        let filter_busy = view == GALLERY && self.roster_filter_keys();
+        if !filter_busy && is_key_pressed(KeyCode::Tab) {
             view = if view == GALLERY { QUARANTINE } else { GALLERY };
             page = 0;
         }
         let (page, pages, total) = if view == GALLERY {
+            self.roster_filter_box();
             let list = self.roster_list();
             let page = self.mugen_roster(&list);
             (page, super::mugen_roster_nav::page_count(list.len()), list.len())
@@ -77,7 +79,7 @@ impl App {
         let picked = self.catalog_tabs(view, total);
         self.catalog_footer(page, pages);
 
-        if self.c.pressed(nav::BACK) {
+        if !filter_busy && self.c.pressed(nav::BACK) {
             return None;
         }
         Some((picked, if picked == view { page } else { 0 }))
@@ -145,7 +147,7 @@ impl App {
 
     fn catalog_footer(&self, page: usize, pages: usize) {
         let nav_hint = fill(
-            tr3("Página {p}/{n}   ·   SETAS navegam   ·   ENTER ficha   ·   F filtro   ·   TAB quarentena   ·   ESC voltar", "Page {p}/{n}   ·   ARROWS move   ·   ENTER sheet   ·   F filter   ·   TAB quarantine   ·   ESC back", "Página {p}/{n}   ·   FLECHAS mueven   ·   ENTER ficha   ·   F filtro   ·   TAB cuarentena   ·   ESC volver"),
+            tr3("Página {p}/{n}   ·   SETAS navegam   ·   [/] buscar   ·   ENTER ficha   ·   F filtro   ·   TAB quarentena   ·   ESC voltar", "Page {p}/{n}   ·   ARROWS move   ·   [/] search   ·   ENTER sheet   ·   F filter   ·   TAB quarantine   ·   ESC back", "Página {p}/{n}   ·   FLECHAS mueven   ·   [/] buscar   ·   ENTER ficha   ·   F filtro   ·   TAB cuarentena   ·   ESC volver"),
             &[("p", &(page + 1).to_string()), ("n", &pages.to_string())],
         );
         self.ui.text(&nav_hint, 156.0, 686.0, 15.0, hex("#c9c2e2"), Align::Left, false);

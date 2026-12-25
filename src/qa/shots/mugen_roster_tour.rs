@@ -18,4 +18,17 @@ pub(super) async fn run(app: &mut App, dir: &str) {
     screen(app, dir, "sheet-native", 60).await;
     app.roster_tour_focus(21, false, false);
     screen(app, dir, "roster-page2", 40).await;
+    app.set_roster_filter("", false);
+    app.roster_tour_focus(0, false, true);
+    app.screen = Screen::Mugen { view: 0, page: 0 };
+    screen(app, dir, "roster-search", 30).await;
+    app.set_roster_filter("hd", false);
+    app.roster_tour_focus(0, false, true);
+    app.screen = Screen::Mugen { view: 0, page: 0 };
+    screen(app, dir, "roster-search-hit", 30).await;
+    app.set_roster_filter("zzz", false);
+    app.roster_tour_focus(0, false, true);
+    app.screen = Screen::Mugen { view: 0, page: 0 };
+    screen(app, dir, "roster-search-empty", 30).await;
+    app.set_roster_filter("", false);
 }

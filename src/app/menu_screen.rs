@@ -92,7 +92,7 @@ impl App {
                         picked: [None, None],
                     });
                 }
-                5 => self.go(Screen::Mugen { view: 0, page: 0 }),
+                5 => { super::mugen_roster::filter::reset(); self.go(Screen::Mugen { view: 0, page: 0 }) }
                 6 => self.go(Screen::Market),
                 7 => {
                     self.settings_back = None;

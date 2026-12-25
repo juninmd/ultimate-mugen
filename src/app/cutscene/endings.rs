@@ -3,7 +3,7 @@ use super::{pg, Page};
 
 pub fn ending_script(hero_id: &str, hero: &str, hero_quote: &str) -> Vec<Page> {
     let id = clean_id(hero_id);
-    let first = hero.split_whitespace().next().unwrap_or(hero);
+    let first = crate::registry::short_name(hero);
     let (boss_fall, reply, epilogue_1, epilogue_2) = match id {
         "kaito" => (
             "Impossível... mesmo o meu Eclipse Absoluto foi despedaçado pelo seu punho...",

@@ -59,7 +59,7 @@ impl App {
         let ghost = self
             .names_up
             .get(i)
-            .map(|n| n.split_whitespace().next().unwrap_or("").to_string())
+            .map(|n| crate::registry::short_name(n).to_string())
             .unwrap_or_default();
         let drift = (ui.t * 0.35).sin() * 12.0;
         ui.text(

@@ -95,7 +95,7 @@ impl App {
         match self.team.as_ref() {
             Some(t) => {
                 let first = t.members[winner.min(1)].first().copied().unwrap_or(lead);
-                let word = self.reg.chars[first].name.split_whitespace().next().unwrap_or("").to_uppercase();
+                let word = crate::registry::short_name(&self.reg.chars[first].name).to_uppercase();
                 crate::i18n::tf("results.team_wins", &[("{name}", &word)])
             }
             None => crate::i18n::tf("results.wins", &[("{name}", &name(lead))]),

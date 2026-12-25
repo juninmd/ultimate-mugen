@@ -140,8 +140,12 @@ impl App {
             super::action_icons::draw(ui, *act, x + 32.0, mid, 30.0 * f, a);
             ui.text(&title, x + 64.0, mid - 2.0, 24.0 * f, fade(hex(INK), a), Align::Left, false);
             ui.text(sub, x + 64.0, mid + 20.0 * f, 15.0 * f, fade(if on { hex("#ffe3ea") } else { hex(MUTED) }, a), Align::Left, false);
-            if *act == Action::Hitboxes {
-                let on_off = self.session.as_ref().is_some_and(|s| s.r.debug);
+            if matches!(*act, Action::Hitboxes | Action::InputHistory) {
+                let on_off = if *act == Action::Hitboxes {
+                    self.session.as_ref().is_some_and(|s| s.r.debug)
+                } else {
+                    self.settings.input_history
+                };
                 let (txt, col) = if on_off { ("ON", hex("#3ddc97")) } else { ("OFF", hex(MUTED)) };
                 let pr = super::layout::Rect::new(r.right() - 90.0, mid - 15.0 * f, 66.0, 30.0 * f);
                 pill(ui, pr, 7.0, fade(Color::new(0.0, 0.0, 0.0, 0.35), a), fade(Color::new(0.0, 0.0, 0.0, 0.2), a), Some(fade(col, 0.8 * a)));
@@ -187,6 +191,10 @@ impl App {
             ),
             Action::Tutorial => (crate::i18n::tr3("Tutorial guiado", "Guided tutorial", "Tutorial guiado").to_string(), crate::i18n::tr3("Lições curtas: mover, defender, especial, super", "Short lessons: move, block, special, super", "Lecciones cortas: moverse, defender, especial, súper")),
             Action::Hitboxes => (t("pause.hitboxes").to_string(), tr("Mostra caixas de dano e colisão", "Show hit and hurt boxes")),
+            Action::InputHistory => (
+                crate::i18n::tr3("Histórico de inputs", "Input history", "Historial de entradas").to_string(),
+                crate::i18n::tr3("Mostra os últimos comandos no treino", "Shows recent inputs in Training", "Muestra las últimas entradas en Entrenamiento"),
+            ),
             Action::Settings => (t("pause.settings").to_string(), tr("Vídeo, áudio e controles", "Video, audio and controls")),
             Action::MainMenu => (t("pause.menu").to_string(), tr("Sai da luta atual", "Leave the current match")),
         }

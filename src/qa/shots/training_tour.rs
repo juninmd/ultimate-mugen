@@ -33,6 +33,40 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     training_reset_shots(app, dir).await;
     training_infinite_shots(app, dir).await;
     training_step_shots(app, dir).await;
+    training_input_history_shots(app, dir).await;
+}
+
+async fn training_input_history_shots(app: &mut App, dir: &str) {
+    app.set_input_history(true);
+    if let Some(s) = app.session.as_mut() {
+        s.paused = false;
+        s.inputs = vec![
+            (0, 18),
+            (k::D, 3),
+            (k::D | k::R, 3),
+            (k::R, 4),
+            (k::R | k::X, 2),
+            (0, 12),
+            (k::X, 2),
+            (0, 8),
+            (k::Y, 2),
+            (k::D, 5),
+            (k::D | k::A, 2),
+            (0, 9),
+            (k::R, 6),
+            (k::R | k::W, 2),
+        ];
+    }
+    screen(app, dir, "training-input-history-on", 4).await;
+    app.set_input_history(false);
+    screen(app, dir, "training-input-history-off", 4).await;
+    if let Some(s) = app.session.as_mut() {
+        s.paused = true;
+    }
+    app.pause_preview(2, 1, &[]);
+    screen(app, dir, "pause-training-input-history-off", 30).await;
+    app.set_input_history(true);
+    screen(app, dir, "pause-training-input-history-on", 30).await;
 }
 
 async fn training_step_shots(app: &mut App, dir: &str) {

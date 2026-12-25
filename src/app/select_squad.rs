@@ -57,7 +57,7 @@ impl App {
             }
             self.portrait_fit(i, x + 2.0, y + 2.0, face, face);
             self.ui.text(
-                clip(self.names_up[i].split_whitespace().next().unwrap_or(""), if n > 5 { 5 } else { 7 }),
+                clip(crate::registry::short_name(&self.names_up[i]), if n > 5 { 5 } else { 7 }),
                 x + 46.0,
                 y + 28.0,
                 if n > 5 { 10.0 } else if n > 4 { 11.0 } else { 13.0 },

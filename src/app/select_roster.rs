@@ -1,6 +1,15 @@
 use super::*;
 
+const NAME_SIZE: f32 = 12.0;
+const NAME_SHRINK: f32 = 0.8;
+
 impl App {
+    pub(super) fn tile_name(&self, name: &str, tile: f32) -> (String, f32) {
+        let (size, room) = ((tile * 0.125).min(NAME_SIZE), tile - 4.0);
+        let size = self.fit_size(name, size, size * NAME_SHRINK, room);
+        (self.fit_label(name, size, room), size)
+    }
+
     pub(super) fn draw_roster_panel(&self, x: f32, y: f32, w: f32, h: f32, picking: usize) {
         let edge = if picking == 0 {
             hex("#57d4ff")

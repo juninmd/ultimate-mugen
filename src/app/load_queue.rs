@@ -37,7 +37,9 @@ impl App {
             .iter()
             .enumerate()
             .map(|(k, key)| {
-                if order.fighters[..k].contains(key) {
+                if let Some(boss) = self.spawn_boss(plan[k], key.1) {
+                    boss
+                } else if order.fighters[..k].contains(key) {
                     None
                 } else {
                     self.reg.chars[key.0].spawn_load(key.1)

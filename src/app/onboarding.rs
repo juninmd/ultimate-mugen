@@ -21,9 +21,9 @@ const TOUCH_LINES: [[&str; 3]; 4] = [
         "ESP y SUPER: especiales rápidos",
     ],
     [
-        "DESP. transforma com a barra cheia · II pausa e lista de golpes",
-        "AWAKE transforms with a full bar · II pauses with the move list",
-        "DESP. transforma con la barra llena · II pausa y lista de golpes",
+        "DESP. abre a roda de transformações · II pausa e lista de golpes",
+        "AWAKE opens the transformation wheel · II pauses with the move list",
+        "DESP. abre la rueda de transformaciones · II pausa y lista de golpes",
     ],
 ];
 const PAD_LINES: [[&str; 3]; 4] = [
@@ -38,9 +38,9 @@ const PAD_LINES: [[&str; 3]; 4] = [
         "Botones frontales: puños y patadas",
     ],
     [
-        "Start: especial rápido · Select: transformar com a barra cheia",
-        "Start: quick special · Select: transform with a full bar",
-        "Start: especial rápido · Select: transformar con la barra llena",
+        "Start: especial rápido · Select: roda de transformações",
+        "Start: quick special · Select: transformation wheel",
+        "Start: especial rápido · Select: rueda de transformaciones",
     ],
     [
         "R3 carrega ki · pausa mostra a lista de golpes",
@@ -143,9 +143,9 @@ impl App {
             )
             .into(),
             tr3(
-                &format!("{charge} carrega ki · {awake} transforma com a barra cheia · P pausa e lista de golpes"),
-                &format!("{charge} charges ki · {awake} transforms with a full bar · P pauses with the move list"),
-                &format!("{charge} carga ki · {awake} transforma con la barra llena · P pausa y lista de golpes"),
+                &format!("{charge} carrega ki · {awake} abre a roda de transformações · P pausa e lista de golpes"),
+                &format!("{charge} charges ki · {awake} opens the transformation wheel · P pauses with the move list"),
+                &format!("{charge} carga ki · {awake} abre la rueda de transformaciones · P pausa y lista de golpes"),
             )
             .into(),
         ]

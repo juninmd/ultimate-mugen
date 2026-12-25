@@ -76,7 +76,7 @@ async function training(report) {
     await session.setKeys(keys());
     await capture(session, 'idle', 10);
     await performMoves(session, report);
-    await session.tap('t');
+    await session.pickForm('ArrowLeft');
     await untilFight(session, s => s.fighters.find(f => f.side === 0)?.form === 1 && s.fighters.find(f => f.side === 0)?.state !== 19902);
     await session.frames(30);
     await motion(session, QCB('s'));

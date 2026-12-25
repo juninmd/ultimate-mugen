@@ -309,7 +309,7 @@ impl Session {
         let Some(mut link) = self.net.take() else {
             return;
         };
-        let bits = c.player_bits(0, false) & !k::SLOT_MASK;
+        let bits = c.player_bits(0, false) & !k::SLOT_MASK | k::PILOT;
         let (vfx, rec) = (&mut self.vfx, &mut self.rec);
         let advanced = link.step(&mut self.m, bits, |m, inputs, newest| {
             if newest {

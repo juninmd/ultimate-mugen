@@ -1,6 +1,6 @@
 # Potencial Liberado
 
-Personagens sem transformação própria (importados do M.U.G.E.N. e UME) ganham uma transformação genérica que não exige editar os arquivos do personagem. Aperte o botão de transformação (`T`, o mesmo dos despertares nativos) com o lutador no chão, com controle e com a luta em andamento.
+Personagens sem transformação própria (importados do M.U.G.E.N. e UME) ganham uma transformação genérica que não exige editar os arquivos do personagem. Escolha na [roda de transformações](Transformacoes.md#a-roda-de-transformações) (`T`) com o lutador no chão, com controle e com a luta em andamento.
 
 | Etapa | Nome (pt-BR / en) | Custo | Duração | Efeito |
 |-------|-------------------|-------|---------|--------|

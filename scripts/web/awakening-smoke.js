@@ -3,6 +3,7 @@ const { openMatch } = require('./match-driver');
 
 const dir = process.argv[2] || 'web/dist';
 const shotDir = process.env.WEB_SMOKE_SHOTS;
+const WHEEL = [null, 'ArrowLeft', 'ArrowUp', 'ArrowRight'];
 
 async function check(fighter, forms) {
   const match = await openMatch({
@@ -23,6 +24,9 @@ async function check(fighter, forms) {
     await waitFor(0, true);
     await match.shot('base');
     for (let level = 1; level <= forms; level++) {
+      await match.tap('t');
+      await match.shot(`wheel-${level}`);
+      await match.tap(WHEEL[level]);
       await match.tap('t');
       await waitFor(level, false);
       await match.shot(`awakening-${level}`);

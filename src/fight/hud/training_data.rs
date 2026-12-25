@@ -1,6 +1,7 @@
 use crate::gfx::*;
 use crate::i18n::tr3;
 use crate::ui::{hex, Align};
+use ume_engine::chardef::Animation;
 use ume_engine::fighter::Fighter;
 use ume_engine::input::k;
 
@@ -92,24 +93,25 @@ pub fn analyze(frames: &[(i32, bool)]) -> (i32, i32, i32, i32) {
     (startup, active, recovery, elapsed)
 }
 
-pub fn from_fighter(fighter: &Fighter) -> Option<FrameData> {
-    if fighter.move_type != 'A' {
-        return None;
-    }
-    let anim = fighter.anim_def.anims.get(&fighter.anim_real)?;
+pub fn anim_frame_data(anim: &Animation) -> FrameData {
     let frames: Vec<(i32, bool)> = anim
         .frames
         .iter()
         .map(|frame| (frame.time, !frame.clsn1.is_empty()))
         .collect();
     let (startup, active, recovery, total) = analyze(&frames);
+    FrameData { state: 0, anim: anim.id, startup, active, recovery, total }
+}
+
+pub fn from_fighter(fighter: &Fighter) -> Option<FrameData> {
+    if fighter.move_type != 'A' {
+        return None;
+    }
+    let anim = fighter.anim_def.anims.get(&fighter.anim_real)?;
     Some(FrameData {
         state: fighter.state_no,
         anim: fighter.anim_real,
-        startup,
-        active,
-        recovery,
-        total,
+        ..anim_frame_data(anim)
     })
 }
 

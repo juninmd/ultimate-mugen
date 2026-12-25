@@ -139,6 +139,10 @@ In Training the pause menu (Game tab) has a **Dummy behaviour** row. Confirming 
 
 The plan lives in `Pilot::Dummy(DummyPlan)` (`src/session/dummy.rs`); the dummy presses real input bits, so guard rules, pushback and chip damage are the engine's own. The recording lives in `src/session/dummy_tape.rs`; a right-side panel shows the best combo and the tape length (`src/fight/hud/training_panel.rs`). Screenshots: `UME_SHOTS_ONLY=pause` writes `training-dummy-*.png` and `pause-training-dummy.png`; `UME_SHOTS_ONLY=training` writes `training-tape-playback.png`.
 
+## Move list frame data
+
+The pause menu's **Moves** tab shows each move's frame data in the preview card header: startup, active, recovery and total ticks (`S n · A n · R n · T n`), or only `T n` for animations without hitboxes. The count comes from the Clsn1 boxes of the move's preview animation, using the same convention as the Training frame data panel (`training_data::analyze`). It works for native and imported M.U.G.E.N fighters and updates as you move through the list. Evidence: `UME_SHOTS_ONLY=pause` writes `pause-moves-frame-data.png`.
+
 ## Power Arena
 
 Choose **Power Arena** in the main menu, set up the match and pick your fighters to start against the CPU. The fight happens in the **Realm of the Void**, a map of its own: 29 floating slabs on six tiers of 64 px every 5,540 px, at least 300 px apart on the same tier, so each hop is a real double jump (80 to 120 px of open air between a slab and the next one up). Jump through them from below and land on them while descending. Fighters can recover while they are above the base. Once they fall past its edge, they tumble into the void, and the round ends when the fighter falls out. The camera follows changes in elevation and zooms out as fighters separate horizontally or vertically.

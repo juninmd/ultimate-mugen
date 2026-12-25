@@ -33,6 +33,7 @@ pub mod sff;
 pub mod screenpack;
 pub mod select_roster;
 pub mod snd;
+pub mod sprite_border;
 pub mod stage;
 pub mod umsff;
 pub mod vfs;

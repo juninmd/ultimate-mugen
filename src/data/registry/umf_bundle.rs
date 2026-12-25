@@ -64,7 +64,7 @@ impl Registry {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, fighters))]
 mod tests {
     use super::*;
 

@@ -44,18 +44,14 @@
     else waiting.push(key);
   };
 
-  window.ume_prompt = (message, fallback) => {
-    const value = window.prompt(message, fallback || '');
-    return value == null ? '' : value;
-  };
-
   window.umeStartMarket = async function (module) {
     wasm = module;
+    window.umeStartMarketAsk(module);
     try {
       const db = await open();
       const keys = await request(db, 'readonly', (s) => s.getAllKeys());
       for (const key of keys) {
-        if (typeof key !== 'string' || !(key === 'state.json' || key.startsWith('catalog/'))) continue;
+        if (typeof key !== 'string' || !(key === 'state.json' || key === 'tokens.json' || key.startsWith('catalog/'))) continue;
         const value = await request(db, 'readonly', (s) => s.get(key));
         if (value) wasm.ume_market_hydrate(key, new Uint8Array(value));
       }

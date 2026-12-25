@@ -5,6 +5,9 @@ pub trait Persist: Send + Sync {
     fn read(&self, key: &str) -> Option<Vec<u8>>;
     fn write(&self, key: &str, data: &[u8]) -> Result<(), String>;
     fn delete(&self, key: &str);
+    fn write_private(&self, key: &str, data: &[u8]) -> Result<(), String> {
+        self.write(key, data)
+    }
 }
 
 pub const STATE_KEY: &str = "state.json";

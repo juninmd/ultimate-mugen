@@ -23,7 +23,7 @@ pub fn menu_sprite_files(nc: &NativeChar) -> Vec<String> {
     })
 }
 
-#[cfg(test)]
+#[cfg(all(test, fighters))]
 mod tests {
     use super::*;
     use std::sync::Arc;

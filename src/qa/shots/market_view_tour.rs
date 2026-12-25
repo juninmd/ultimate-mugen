@@ -1,10 +1,11 @@
 use super::screen;
 use crate::app::{App, Screen};
+use crate::market::ask::Ask;
 use std::sync::Arc;
 use ume_market::catalog::{detect, Tree, TreeEntry};
 use ume_market::persist::{catalog_key, MemPersist, Persist, STATE_KEY};
 use ume_market::view::Format;
-use ume_market::{Installed, MarketState, RepoRef};
+use ume_market::{Installed, MarketError, MarketState, RepoRef};
 
 const MUGEN: [&str; 12] = ["Aquaman", "Batman_Rebirth", "BlackPanther", "BlackWidow", "CaptainAmerica", "Cell_Perfect_Form", "Goku_SS4", "Deadpool", "Ironman", "Spiderman", "Thanos", "Storm"];
 const UMF: [&str; 2] = ["BlackWidow_UMF", "Goku_SSJ4_UMF"];
@@ -67,6 +68,29 @@ fn seed(app: &mut App) -> String {
     repo.key()
 }
 
+async fn private_repository(app: &mut App, dir: &str, key: &str) {
+    let sample = "github_pat_0123456789abcdef";
+    app.market_ui_ask(Some(Ask::Repo));
+    app.market_ui_type(key);
+    screen(app, dir, "market-private-1-add", 10).await;
+    app.market_ui_ask(Some(Ask::RepoToken(key.into())));
+    screen(app, dir, "market-private-2-ask", 10).await;
+    app.market_ui_type(sample);
+    screen(app, dir, "market-private-3-typed", 10).await;
+    app.market_ui_ask(None);
+    app.market.preview_private(key, sample);
+    screen(app, dir, "market-private-4-saved", 20).await;
+    app.market_ui_ask(Some(Ask::RepoToken(key.into())));
+    screen(app, dir, "market-private-5-change", 10).await;
+    app.market_ui_ask(Some(Ask::GeneralToken));
+    screen(app, dir, "market-private-6-general", 10).await;
+    app.market_ui_ask(None);
+    for (name, error, has_token) in [("7-refused", MarketError::BadToken, true), ("8-no-permission", MarketError::Forbidden, true), ("9-not-found", MarketError::NotFound, false)] {
+        app.market.preview_refusal(key, &error, has_token);
+        screen(app, dir, &format!("market-private-{name}"), 10).await;
+    }
+}
+
 pub(crate) async fn run(app: &mut App, dir: &str) {
     let _ = std::fs::create_dir_all(dir);
     let key = seed(app);
@@ -89,4 +113,5 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     app.market.state.grid_view = true;
     app.market_ui_view_installed();
     screen(app, dir, "market-grid-installed", 30).await;
+    private_repository(app, dir, &key).await;
 }

@@ -37,13 +37,13 @@ fn conclude(persist: &Arc<dyn Persist>, key: &str, file: &FileRef, entries: Vec<
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn spawn_probe(events: Queue, persist: Arc<dyn Persist>, repo: RepoRef, key: String, store: String, file: FileRef) {
+fn spawn_probe(events: Queue, persist: Arc<dyn Persist>, src: Source, key: String, store: String, file: FileRef) {
     std::thread::spawn(move || {
         let result = match cached(&persist, &store) {
             Some(info) => Ok(info),
             None => {
                 let t = ume_market::native::UreqTransport::default();
-                ume_market::probe::probe_zip(&t, &repo, &file).map(|e| conclude(&persist, &store, &file, e)).map_err(|e| describe(&e))
+                ume_market::probe::probe_zip(&t, &src, &file).map(|e| conclude(&persist, &store, &file, e)).map_err(|e| describe(&e, false))
             }
         };
         push(&events, Event::PackInfo(Probed { key, result }));
@@ -51,11 +51,11 @@ fn spawn_probe(events: Queue, persist: Arc<dyn Persist>, repo: RepoRef, key: Str
 }
 
 #[cfg(target_arch = "wasm32")]
-fn spawn_probe(events: Queue, persist: Arc<dyn Persist>, repo: RepoRef, key: String, store: String, file: FileRef) {
+fn spawn_probe(events: Queue, persist: Arc<dyn Persist>, src: Source, key: String, store: String, file: FileRef) {
     ume_market::web::spawn(async move {
         let result = match cached(&persist, &store) {
             Some(info) => Ok(info),
-            None => ume_market::web::probe_zip(&repo, &file).await.map(|e| conclude(&persist, &store, &file, e)).map_err(|e| describe(&e)),
+            None => ume_market::web::probe_zip(&src, &file).await.map(|e| conclude(&persist, &store, &file, e)).map_err(|e| describe(&e, false)),
         };
         push(&events, Event::PackInfo(Probed { key, result }));
     });
@@ -63,6 +63,7 @@ fn spawn_probe(events: Queue, persist: Arc<dyn Persist>, repo: RepoRef, key: Str
 
 impl Market {
     pub fn pack_info(&mut self, repo_key: &str, item_id: &str) -> Option<Arc<PackInfo>> {
+        let src = self.source(repo_key).filter(|s| s.token.is_none())?;
         let item = self.catalog(repo_key)?.find(item_id)?;
         let file = match (item.kind, item.files.as_slice()) {
             (Kind::Pack, [only]) if lower_ext(&only.path) == "zip" => only.clone(),
@@ -74,8 +75,7 @@ impl Market {
             Lookup::Ready(info) => Some(info),
             Lookup::Pending => None,
             Lookup::Start => {
-                let repo = self.state.repo(repo_key)?.repo.clone();
-                spawn_probe(self.events.clone(), self.persist.clone(), repo, key, persist_key(repo_key, &version), file);
+                spawn_probe(self.events.clone(), self.persist.clone(), src, key, persist_key(repo_key, &version), file);
                 None
             }
         }

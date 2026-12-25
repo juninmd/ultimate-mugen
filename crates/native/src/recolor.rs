@@ -147,6 +147,7 @@ mod tests {
         assert_eq!(pixels, skin, "skin is not in the palette, so it must stay byte-identical");
     }
 
+    #[cfg(fighters)]
     #[test]
     fn palette_swap_keeps_the_silhouette_and_replaces_the_gi() {
         let fighter: NativeChar = serde_json::from_str(include_str!("../../../assets/chars/kaito.json")).unwrap();
@@ -163,6 +164,7 @@ mod tests {
         assert!(count(swapped.rgba(), &red) > count(base.rgba(), &red) + 1_000, "palette 2 paints the gi red");
     }
 
+    #[cfg(fighters)]
     #[test]
     fn palette_swap_without_overrides_decodes_the_same_pixels() {
         let fighter: NativeChar = serde_json::from_str(include_str!("../../../assets/chars/kaito.json")).unwrap();

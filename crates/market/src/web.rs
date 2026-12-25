@@ -4,6 +4,8 @@ use crate::zipdir::{from_directory, from_tail, tail_range, Step};
 use crate::client::{check_request, file_request, interpret_file, interpret_range, interpret_tree, is_transient, range_request, tree_request, MarketError, RateLimit, Request, Response, TreeOutcome};
 use crate::ops::{InstallJob, Progress, PARALLEL_DOWNLOADS};
 use crate::repo::RepoRef;
+use crate::secret::Secret;
+use crate::tokens::{Source, TOKENS_KEY};
 use crate::safety::url_allowed;
 use futures_util::future::join_all;
 use js_sys::{Function, Promise, Uint8Array};
@@ -46,17 +48,8 @@ fn fetch_promise(req: &web_sys::Request) -> Promise {
 pub async fn get(req: &Request) -> Result<Response, MarketError> {
     check_request(req)?;
     let headers = Headers::new().map_err(js_err)?;
-    if req.url.starts_with("https://api.github.com/") {
-        headers.set("Accept", "application/vnd.github+json").map_err(js_err)?;
-        if let Some(e) = &req.etag {
-            headers.set("If-None-Match", e).map_err(js_err)?;
-        }
-        if let Some(t) = &req.token {
-            headers.set("Authorization", &format!("Bearer {t}")).map_err(js_err)?;
-        }
-    }
-    if let (Some((a, b)), false) = (req.range, req.url.starts_with("https://api.github.com/")) {
-        headers.set("Range", &format!("bytes={a}-{b}")).map_err(js_err)?;
+    for (name, value) in req.headers_for(&req.url) {
+        headers.set(name, &value).map_err(js_err)?;
     }
     let init = RequestInit::new();
     init.set_method("GET");
@@ -112,7 +105,7 @@ pub enum ListOutcome {
     Fresh { catalog: Catalog, etag: Option<String> },
 }
 
-pub async fn list_repo(repo: &RepoRef, etag: Option<&str>, token: Option<&str>) -> Result<ListOutcome, MarketError> {
+pub async fn list_repo(repo: &RepoRef, etag: Option<&str>, token: Option<&Secret>) -> Result<ListOutcome, MarketError> {
     let resp = get_retry(&tree_request(repo, etag, token), &AtomicBool::new(false)).await?;
     match interpret_tree(&resp)? {
         TreeOutcome::NotModified => Ok(ListOutcome::NotModified),
@@ -120,30 +113,30 @@ pub async fn list_repo(repo: &RepoRef, etag: Option<&str>, token: Option<&str>) 
     }
 }
 
-async fn download_one(repo: &RepoRef, f: &FileRef, cancel: &AtomicBool) -> Result<Vec<u8>, MarketError> {
+async fn download_one(src: &Source, f: &FileRef, cancel: &AtomicBool) -> Result<Vec<u8>, MarketError> {
     let limit = f.size.max(1).saturating_mul(2).max(1 << 20);
-    let resp = get_retry(&file_request(repo, &f.path, &f.sha, limit), cancel).await?;
+    let resp = get_retry(&file_request(src, &f.path, &f.sha, limit), cancel).await?;
     interpret_file(&resp, limit)
 }
 
-async fn fetch_range(repo: &RepoRef, f: &FileRef, start: u64, end: u64) -> Result<Vec<u8>, MarketError> {
-    let resp = get_retry(&range_request(repo, &f.path, &f.sha, start, end), &AtomicBool::new(false)).await?;
+async fn fetch_range(src: &Source, f: &FileRef, start: u64, end: u64) -> Result<Vec<u8>, MarketError> {
+    let resp = get_retry(&range_request(src, &f.path, &f.sha, start, end), &AtomicBool::new(false)).await?;
     interpret_range(&resp, start, end)
 }
 
-pub async fn probe_zip(repo: &RepoRef, f: &FileRef) -> Result<Vec<TreeEntry>, MarketError> {
+pub async fn probe_zip(src: &Source, f: &FileRef) -> Result<Vec<TreeEntry>, MarketError> {
     let (start, end) = tail_range(f.size).ok_or_else(|| MarketError::Invalid("not a zip".into()))?;
-    let tail = fetch_range(repo, f, start, end).await?;
+    let tail = fetch_range(src, f, start, end).await?;
     match from_tail(&tail, start).map_err(MarketError::Invalid)? {
         Step::Done(entries) => Ok(entries),
-        Step::Fetch { start, end, count } => from_directory(&fetch_range(repo, f, start, end).await?, count).map_err(MarketError::Invalid),
+        Step::Fetch { start, end, count } => from_directory(&fetch_range(src, f, start, end).await?, count).map_err(MarketError::Invalid),
     }
 }
 
-pub async fn download_files(repo: &RepoRef, wanted: &[FileRef], cancel: &AtomicBool, on_file: &dyn Fn(u64)) -> Result<Files, MarketError> {
+pub async fn download_files(src: &Source, wanted: &[FileRef], cancel: &AtomicBool, on_file: &dyn Fn(u64)) -> Result<Files, MarketError> {
     let mut out: Files = Vec::with_capacity(wanted.len());
     for chunk in wanted.chunks(PARALLEL_DOWNLOADS) {
-        let results = join_all(chunk.iter().map(|f| download_one(repo, f, cancel))).await;
+        let results = join_all(chunk.iter().map(|f| download_one(src, f, cancel))).await;
         for (f, r) in chunk.iter().zip(results) {
             let data = r?;
             on_file(data.len() as u64);
@@ -156,7 +149,7 @@ pub async fn download_files(repo: &RepoRef, wanted: &[FileRef], cancel: &AtomicB
     Ok(out)
 }
 
-pub async fn install_item(repo: &RepoRef, item: &Item, catalog: &Catalog, cancel: &AtomicBool, progress: &dyn Fn(Progress)) -> Result<Files, MarketError> {
+pub async fn install_item(src: &Source, item: &Item, catalog: &Catalog, cancel: &AtomicBool, progress: &dyn Fn(Progress)) -> Result<Files, MarketError> {
     let mut job = InstallJob::new(item, catalog)?;
     let (mut done_files, mut done_bytes, mut total_files, mut total_bytes) = (0usize, 0u64, 0usize, 0u64);
     while !job.is_done() {
@@ -165,7 +158,7 @@ pub async fn install_item(repo: &RepoRef, item: &Item, catalog: &Catalog, cancel
         total_bytes += wanted.iter().map(|f| f.size).sum::<u64>();
         let counters = std::cell::Cell::new((done_files, done_bytes));
         let (tf, tb) = (total_files, total_bytes);
-        let downloaded = download_files(repo, &wanted, cancel, &|n| {
+        let downloaded = download_files(src, &wanted, cancel, &|n| {
             let (f, b) = counters.get();
             counters.set((f + 1, b + n));
             progress(Progress { done_files: f + 1, total_files: tf, done_bytes: b + n, total_bytes: tb });
@@ -190,7 +183,7 @@ pub struct WebPersist {
 }
 
 fn cached_in_memory(key: &str) -> bool {
-    key == crate::persist::STATE_KEY || key.starts_with("catalog/")
+    key == crate::persist::STATE_KEY || key == TOKENS_KEY || key.starts_with("catalog/")
 }
 
 impl WebPersist {

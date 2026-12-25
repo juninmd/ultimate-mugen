@@ -19,6 +19,7 @@ fn sprite_pack(character: &str, color: tiny_skia::Color) -> Vec<u8> {
     bytes
 }
 
+#[cfg(fighters)]
 #[test]
 fn late_sprite_packs_replace_cached_native_definitions() {
     let mut registry = Registry::new();
@@ -74,6 +75,7 @@ fn late_sprite_packs_replace_cached_native_definitions() {
     );
 }
 
+#[cfg(fighters)]
 #[test]
 fn entry_stats_does_not_load_preview_or_decode_sprites() {
     let mut reg = Registry::new();

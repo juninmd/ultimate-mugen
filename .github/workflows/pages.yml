@@ -25,10 +25,6 @@ jobs:
           if ! command -v wasm-bindgen >/dev/null; then
             cargo install wasm-bindgen-cli --locked --version "$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p')"
           fi
-      - run: node scripts/fetch-fighters.mjs
-        env:
-          UME_FIGHTERS_REPO: ${{ secrets.UME_FIGHTERS_REPO }}
-          UME_FIGHTERS_TOKEN: ${{ secrets.UME_FIGHTERS_TOKEN }}
       - run: ./scripts/build-web.sh
         env: { UME_SIGNAL_URL: "${{ vars.UME_SIGNAL_URL }}" }
       - run: |

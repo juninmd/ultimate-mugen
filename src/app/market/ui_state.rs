@@ -1,3 +1,4 @@
+use crate::market::ask::Ask;
 use std::collections::HashSet;
 use ume_market::view::Format;
 use ume_market::Kind;
@@ -15,7 +16,7 @@ pub enum Pane {
 }
 
 pub struct TextEntry {
-    pub token: bool,
+    pub ask: Ask,
     pub buf: String,
     pub suggestion: usize,
 }

@@ -66,9 +66,7 @@ test('a redirect never carries the token to another host', async t => {
   assert.deepEqual(reached, []);
 });
 
-test('only the steps that download the fighters receive the token', () => {
+test('no workflow asks for a secret of the fighter repository', () => {
   const folder = join(dirname(fileURLToPath(import.meta.url)), '../.github/workflows');
-  const holders = readdirSync(folder).flatMap(name => readFileSync(join(folder, name), 'utf8').split(/^ {6}- /m).slice(1).map(step => [name, step])).filter(([, step]) => step.includes('UME_FIGHTERS_TOKEN'));
-  assert.deepEqual([...new Set(holders.map(([name]) => name))].sort(), ['ci.yml', 'nightly.yml', 'pages.yml', 'release.yml']);
-  for (const [name, step] of holders) assert.match(step, /^run: node scripts\/fetch-fighters\.mjs[^\n]*\n {8}env:\n(?: {10}UME_FIGHTERS_(?:REPO|TOKEN): \$\{\{ secrets\.UME_FIGHTERS_(?:REPO|TOKEN) \}\}\n?){2}\s*$/, name);
+  for (const name of readdirSync(folder)) assert.doesNotMatch(readFileSync(join(folder, name), 'utf8'), /UME_FIGHTERS|fetch-fighters/, name);
 });

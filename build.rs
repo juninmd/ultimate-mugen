@@ -1,5 +1,12 @@
 use std::{env, fs, path::Path};
 fn main() {
+    println!("cargo:rustc-check-cfg=cfg(fighters)");
+    println!("cargo:rerun-if-env-changed=UME_CONTENT_ROOT");
+    let index = Path::new(&env::var("UME_CONTENT_ROOT").unwrap_or_else(|_| ".".into())).join("assets/chars/index.json");
+    println!("cargo:rerun-if-changed={}", index.display());
+    if index.exists() {
+        println!("cargo:rustc-cfg=fighters");
+    }
     // the release tag is the version source of truth: CI exports it, local builds are marked `-dev`
     println!("cargo:rerun-if-env-changed=UME_RELEASE_VERSION");
     let version = env::var("UME_RELEASE_VERSION")

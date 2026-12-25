@@ -223,6 +223,7 @@ pub fn to_json(fd: &FighterFrameData) -> Value {
 mod tests {
     use super::*;
 
+    #[cfg(fighters)]
     #[test]
     fn extracts_frame_data_for_native_fighter_kaito() {
         let fd = extract("kaito").expect("extract kaito frame data");

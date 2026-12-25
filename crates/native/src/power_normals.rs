@@ -86,7 +86,7 @@ pub(super) fn with_power_normals(mut nc: NativeChar) -> NativeChar {
     nc
 }
 
-#[cfg(test)]
+#[cfg(all(test, fighters))]
 mod tests {
     use super::*;
 

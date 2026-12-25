@@ -168,6 +168,6 @@ pub(super) fn complete(mut nc: NativeChar) -> NativeChar {
     nc
 }
 
-#[cfg(test)]
+#[cfg(all(test, fighters))]
 #[path = "low_normals/tests.rs"]
 mod tests;

@@ -132,7 +132,11 @@ impl App {
         );
         let Some(i) = fighter else {
             self.ui.text(
-                tr3("ESCOLHENDO…", "CHOOSING…", "ELIGIENDO…"),
+                if room().remote.is_some() {
+                    tr3("VOCÊ NÃO TEM ESTE LUTADOR", "YOU DO NOT HAVE THIS FIGHTER", "NO TIENES ESTE LUCHADOR")
+                } else {
+                    tr3("ESCOLHENDO…", "CHOOSING…", "ELIGIENDO…")
+                },
                 x + CARD_W / 2.0,
                 CARD_Y + CARD_H / 2.0,
                 22.0,

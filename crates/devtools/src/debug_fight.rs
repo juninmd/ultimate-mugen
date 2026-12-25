@@ -232,6 +232,7 @@ pub fn format_text(v: &Value) -> String {
 mod tests {
     use super::*;
 
+    #[cfg(fighters)]
     #[test]
     fn debug_fight_inspects_moves_and_traces_kaito() {
         let opt = DebugOptions {

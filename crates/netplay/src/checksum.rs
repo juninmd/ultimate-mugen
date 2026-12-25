@@ -62,6 +62,9 @@ pub fn checksum(m: &Match) -> u128 {
     h.u32(m.next_id);
     h.u32(m.global_asserts);
     h.u32(m.match_over as u32);
+    for v in [m.tally.perfect_guards[0], m.tally.perfect_guards[1], m.tally.specials[0], m.tally.specials[1], m.tally.supers[0], m.tally.supers[1]] {
+        h.u32(v);
+    }
     h.v2(m.camera);
     h.f32(m.zoom);
     h.i32(m.pause.as_ref().map_or(-1, |p| p.time));

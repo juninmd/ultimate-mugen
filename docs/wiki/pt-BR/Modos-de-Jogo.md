@@ -132,6 +132,10 @@ Aperte **Backspace** durante uma luta no Treino, ou escolha **Reiniciar posiçõ
 
 A aba **GOLPES** do menu de pausa mostra os dados de quadro de cada golpe no cabeçalho do cartão de prévia: startup, ativo, recuperação e total em ticks (`S n · A n · R n · T n`), ou só `T n` em animações sem hitbox. A contagem vem das caixas Clsn1 da animação de prévia do golpe, com a mesma convenção do painel de dados de quadro do Treino (`training_data::analyze`). Vale para lutadores nativos e M.U.G.E.N importados e atualiza ao percorrer a lista. Evidência: `UME_SHOTS_ONLY=pause` grava `pause-moves-frame-data.png`.
 
+## Confirmar antes de sair da luta
+
+Sair da luta pelo menu de pausa pede confirmação antes, para que uma tecla ou toque sem querer não encerre a partida. **Reiniciar luta** (fora do Treino), **Trocar personagens** e **Menu principal** abrem um diálogo que começa em **Cancelar**; `Esq`/`Dir` ou `Cima`/`Baixo` alternam entre Cancelar e a ação, `Enter` confirma, `Esc` cancela, e toque ou mouse podem clicar em qualquer botão. No Treino, **Reiniciar luta** continua reiniciando na hora porque só reinicia o treino. O diálogo fica em `src/app/pause/confirm.rs` e as regras puras de transição têm testes unitários. Evidência: `UME_SHOTS_ONLY=pause` grava `pause-confirm-leave.png` e `pause-confirm-leave-selected.png`.
+
 ## Arena do Poder
 
 Escolha **Arena do Poder** no menu principal, ajuste a partida e escolha seus lutadores para enfrentar a CPU. A luta acontece no **Reino do Vazio**, um mapa próprio: 29 lajes flutuantes em seis níveis de 64 px a cada 5.540 px, com pelo menos 300 px entre lajes do mesmo nível, então cada subida é um pulo duplo de verdade (80 a 120 px de vão entre uma laje e a próxima acima). Atravesse-as no salto e pouse nelas durante a descida. O lutador ainda pode voltar enquanto estiver acima da base. Ao cair pela borda, ele gira no ar e só é eliminado quando sai da arena. A câmera acompanha a altura e abre o enquadramento quando os lutadores se afastam na horizontal ou na vertical.

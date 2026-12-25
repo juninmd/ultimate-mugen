@@ -1,6 +1,10 @@
 use super::*;
 
 mod binding;
+mod confirm;
+mod confirm_draw;
+#[cfg(test)]
+mod confirm_tests;
 mod action_icons;
 mod draw_chrome;
 mod draw_list;
@@ -58,6 +62,9 @@ impl App {
             self.pause_actions_list(&lay, self.pause.tab.actions(self.mode == Mode::Training), ease);
         }
         self.pause_footer(lay.footer, &lay, self.pause.tab, ease);
+        if self.pause.confirm.is_some() {
+            self.pause_confirm_draw(&lay, ease);
+        }
         match outcome {
             Outcome::None => {}
             Outcome::Resume => self.session.as_mut().unwrap().paused = false,
@@ -66,6 +73,7 @@ impl App {
     }
 
     pub(crate) fn pause_preview(&mut self, tab: usize, cur: usize, binds: &[(usize, usize)]) {
+        self.pause.clear_confirm();
         let def = self.session.as_ref().unwrap().m.fighters[0].def.clone();
         for (slot, mv) in binds {
             if let Some(m) = def.movelist.get(*mv) {
@@ -75,6 +83,14 @@ impl App {
         self.pause.switch_tab(Tab::ALL[tab % 3]);
         self.pause.cur = cur;
         self.pause.move_cur = cur;
+    }
+
+    pub(crate) fn pause_preview_confirm(&mut self, tab: usize, cur: usize, yes: bool) {
+        self.pause_preview(tab, cur, &[]);
+        let actions = Tab::ALL[tab % 3].actions(self.mode == Mode::Training);
+        let act = actions.get(cur).copied().unwrap_or(Action::MainMenu);
+        self.pause.arm_confirm(act);
+        self.pause.confirm_yes = yes;
     }
 
     async fn pause_run(&mut self, action: Action) {

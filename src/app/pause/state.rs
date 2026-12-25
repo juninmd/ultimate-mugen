@@ -53,6 +53,8 @@ pub struct PauseState {
     pub drag: Option<f32>,
     pub follow: bool,
     pub preview: (usize, f32),
+    pub confirm: Option<Action>,
+    pub confirm_yes: bool,
 }
 
 pub fn follow_target(scroll: f32, cur: usize, lay: &Layout) -> f32 {
@@ -80,7 +82,19 @@ impl PauseState {
             drag: None,
             follow: true,
             preview: (usize::MAX, 0.0),
+            confirm: None,
+            confirm_yes: false,
         }
+    }
+
+    pub fn arm_confirm(&mut self, action: Action) {
+        self.confirm = Some(action);
+        self.confirm_yes = false;
+    }
+
+    pub fn clear_confirm(&mut self) {
+        self.confirm = None;
+        self.confirm_yes = false;
     }
 
     pub fn reset(&mut self) {

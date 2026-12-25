@@ -10,6 +10,7 @@ pub struct Raster {
     color: Vec<[u8; 4]>,
     depth: Vec<f32>,
     bounds: [usize; 4],
+    shown: [usize; 4],
 }
 
 fn edge(a: [f32; 2], b: [f32; 2], p: [f32; 2]) -> f32 {
@@ -39,6 +40,7 @@ impl Raster {
             color: vec![[0; 4]; cells],
             depth: vec![f32::NEG_INFINITY; cells],
             bounds: [0, 0, 0, 0],
+            shown: [0, 0, 0, 0],
         }
     }
 
@@ -169,34 +171,52 @@ impl Raster {
         };
     }
 
-    pub fn resolve(&self, out: &mut [u8]) {
+    fn window(&self) -> [usize; 4] {
         let n = self.samples;
-        let stride = self.width * n;
-        let inv = 1.0 / (n * n) as f32;
-        for y in 0..self.height {
-            for x in 0..self.width {
-                let mut acc = [0.0f32; 4];
-                for sy in 0..n {
-                    for sx in 0..n {
-                        let c = self.color[(y * n + sy) * stride + x * n + sx];
-                        let a = c[3] as f32 / 255.0;
-                        for ch in 0..3 {
-                            acc[ch] += c[ch] as f32 * a;
-                        }
-                        acc[3] += a;
-                    }
-                }
-                let o = (y * self.width + x) * 4;
-                let alpha = acc[3] * inv;
-                for ch in 0..3 {
-                    out[o + ch] = if acc[3] > 0.0 {
-                        (acc[ch] / acc[3]) as u8
-                    } else {
-                        0
-                    };
-                }
-                out[o + 3] = (alpha * 255.0) as u8;
+        let [x0, y0, x1, y1] = self.bounds;
+        [x0 / n, y0 / n, x1.div_ceil(n), y1.div_ceil(n)]
+    }
+
+    pub fn resolve(&mut self, out: &mut [u8]) {
+        let window = self.window();
+        let [x0, y0, x1, y1] = join(std::mem::replace(&mut self.shown, window), window);
+        for y in y0..y1 {
+            let row = &mut out[(y * self.width + x0) * 4..(y * self.width + x1) * 4];
+            if self.samples == 1 {
+                row.copy_from_slice(self.color[y * self.width + x0..y * self.width + x1].as_flattened());
+            } else {
+                self.resolve_row(x0, y, row);
             }
         }
+    }
+
+    fn resolve_row(&self, x0: usize, y: usize, row: &mut [u8]) {
+        let n = self.samples;
+        let stride = self.width * n;
+        for (x, o) in (x0..).zip(row.chunks_exact_mut(4)) {
+            let (mut acc, mut solid) = ([0u32; 3], 0u32);
+            for sy in 0..n {
+                let from = (y * n + sy) * stride + x * n;
+                for c in self.color[from..from + n].iter().filter(|c| c[3] > 0) {
+                    for (sum, v) in acc.iter_mut().zip(c) {
+                        *sum += *v as u32;
+                    }
+                    solid += 1;
+                }
+            }
+            for (v, sum) in o.iter_mut().zip(acc) {
+                *v = sum.checked_div(solid).unwrap_or(0) as u8;
+            }
+            o[3] = (solid * 255 / (n * n) as u32) as u8;
+        }
+    }
+}
+
+fn join(a: [usize; 4], b: [usize; 4]) -> [usize; 4] {
+    let empty = |r: &[usize; 4]| r[0] >= r[2];
+    match (empty(&a), empty(&b)) {
+        (true, _) => b,
+        (_, true) => a,
+        _ => [a[0].min(b[0]), a[1].min(b[1]), a[2].max(b[2]), a[3].max(b[3])],
     }
 }

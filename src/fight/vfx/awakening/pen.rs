@@ -142,6 +142,13 @@ impl Pen {
         self.fan(&[base + side * 0.6, base, shoulder, tip, shoulder + side], colors[1], alpha);
     }
 
+    pub fn keep_within(&mut self, center: Vec2, radius: f32) {
+        for vertex in &mut self.mesh.vertices {
+            let away = vec2(vertex.position.x, vertex.position.y).distance(center) / radius;
+            vertex.color[3] = (f32::from(vertex.color[3]) * ((1.0 - away) * 5.0).clamp(0.0, 1.0)) as u8;
+        }
+    }
+
     pub fn flush(self) {
         if !self.mesh.indices.is_empty() {
             draw_mesh(&self.mesh);

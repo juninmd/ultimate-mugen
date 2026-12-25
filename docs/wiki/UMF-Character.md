@@ -335,6 +335,17 @@ All native fighters also receive two down-light-kick normals at compile time (`n
 
 Every native fighter can charge its meter: hold **R** (the `s` / Start input; the pause key in a fight is **Esc** or **P**). The fighter enters state `3920`, plays its `powerUp` animation on a loop with a blue glow and gains 9 to 48 power per tick (`native/charge_ramp.rs`, filling a 1000-power super in about one second) until the button is released (after at least 6 ticks) or the meter is full. The state is `movetype = I`, so a hit interrupts it, and a form-capable fighter still transforms with `T` once the meter reaches the form cost. The command is `charge_cmd` (`/s`) and shows as `Charge Energy` in the move list. The built-in AI charges only at level 3 or above, with less than 700 power, when the rival is more than 190 units away and is not attacking.
 
+A fighter migrated from M.U.G.E.N (a `mugen` block) charges with the same button:
+
+| What the author left on Start | What the engine does |
+|---|---|
+| A charge behind `power < 0`, a route that can never open (the Goku, Gohan, Trunks, Cell and Frieza packs) | Opens the author's own charge state, with its own look and sounds, and adds the native ramp: slow at first, faster the longer it is held |
+| A taunt (`190` to `199`) | A tap still taunts. Holding for 14 ticks turns it into the charge |
+| Combinations such as `s+x` | Charges and keeps `ctrl`, so the combination still comes out |
+| Nothing | Charges in state `3920`, posed with action `196`, `195` or `0` |
+
+`abilities.charge` changes it, as in any native fighter. `"charge": { "state": 700 }` points at another charge state of the pack. On a touch screen, hold **KI**. Check a folder of unpacked fighters with `cargo run --release -p ume-engine --example migrated_charge_check -- <dir>...`.
+
 `taunt`, `powerUp` and `defeat*` have default versions if you do not define them. Other names get free numbers in file order. Add `"id": 8801` to any animation entry to pin a fixed action number for custom scripts or `p2Anim`.
 
 ## Exotic mechanics (`helpers`, cinematic `throw`, `bossRules`, `scripts`)

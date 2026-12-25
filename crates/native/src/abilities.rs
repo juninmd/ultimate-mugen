@@ -27,7 +27,7 @@ fn anim_of(anim_no: &HashMap<String, i32>, wanted: Option<&String>, fallbacks: &
 }
 
 pub(super) fn ability_code(spec: Option<&AbilitySpec>, anim_no: &HashMap<String, i32>) -> AbilityCode {
-    let mut code = super::charge::charge_code(spec.and_then(|s| s.charge.as_ref()), anim_no);
+    let mut code = super::charge::charge_code(spec.and_then(|s| s.charge.as_ref()), anim_no, super::charge::CHARGE_STATE);
     code.minus2 += &super::air_variant::reset_rule();
     let Some(spec) = spec else { return code };
     if let Some(fly) = &spec.fly {

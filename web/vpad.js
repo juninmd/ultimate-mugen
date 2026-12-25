@@ -1,5 +1,5 @@
 (function () {
-  const K = { U: 1, D: 2, L: 4, R: 8, A: 16, B: 32, C: 64, X: 128, Y: 256, Z: 512, D2: 2048, W: 4096, T: 16384, TAG: 32768, LANE_UP: 65536, LANE_DOWN: 131072, GUARD: 262144 };
+  const K = { U: 1, D: 2, L: 4, R: 8, A: 16, B: 32, C: 64, X: 128, Y: 256, Z: 512, S: 1024, D2: 2048, W: 4096, T: 16384, TAG: 32768, LANE_UP: 65536, LANE_DOWN: 131072, GUARD: 262144 };
   const NAV = { OK: 16, BACK: 32, START: 64 };
   const DEAD = 0.28, KEEP = 0.18, AXIS = 0.414, TRAVEL = 0.32, TAP_FRAMES = 2;
   const lang = (navigator.language || 'en').slice(0, 2);
@@ -89,9 +89,13 @@
 
   function dress() {
     if (!root) return;
+    const arena = fight === 2 || fight === 4, playing = fight === 1 || fight === 2;
     root.classList.toggle('vp-menu', !fight);
-    root.classList.toggle('vp-arena', fight === 2);
-    const labels = fight === 2 ? ARENA_3D : ATTACKS;
+    root.classList.toggle('vp-arena', arena);
+    const ok = root.querySelector('.vp-ok');
+    ok.textContent = playing ? 'KI' : 'OK';
+    ok.dataset.bits = String(playing ? K.S : 0);
+    const labels = arena ? ARENA_3D : ATTACKS;
     root.querySelectorAll('#vp-right .vp-hit:not(.vp-sys)').forEach((el, i) => {
       el.textContent = labels[i][0];
       el.dataset.bits = String(labels[i][1]);

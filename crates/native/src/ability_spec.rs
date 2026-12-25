@@ -45,6 +45,7 @@ pub struct SuperSpeedSpec {
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct ChargeSpec {
+    #[serde(default, skip_serializing_if = "Option::is_none")] pub state: Option<i32>,
     #[serde(default)] pub input: Option<String>,
     #[serde(default)] pub anim: Option<String>,
     #[serde(default, rename = "auraColor")] pub aura_color: Option<[i32; 3]>,

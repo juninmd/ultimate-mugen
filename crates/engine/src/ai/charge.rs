@@ -1,5 +1,5 @@
 use crate::matchs::Match;
-use crate::rules::{CHARGE_COMMAND, CHARGE_STATE};
+use crate::rules::CHARGE_COMMAND;
 
 const MINIMUM_LEVEL: i32 = 3;
 const CHARGE_BELOW_POWER: f32 = 700.0;
@@ -7,7 +7,7 @@ const SAFE_DISTANCE: f32 = 190.0;
 
 pub(super) fn wants_to_charge(m: &Match, me: usize, enemy: usize, level: i32) -> bool {
     let (f, e) = (&m.fighters[me], &m.fighters[enemy]);
-    let ready = f.ctrl && f.state_type == 'S' || f.state_no == CHARGE_STATE;
+    let ready = f.ctrl && f.state_type == 'S' || f.state_no == f.def.charge_state;
     level >= MINIMUM_LEVEL
         && ready
         && f.power < CHARGE_BELOW_POWER

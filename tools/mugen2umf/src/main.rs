@@ -16,6 +16,8 @@ mod tests;
 mod additions_tests;
 #[cfg(test)]
 mod native_layer_tests;
+#[cfg(test)]
+mod charge_tests;
 
 use tools::{Args, TOOLS};
 

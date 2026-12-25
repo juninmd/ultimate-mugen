@@ -31,7 +31,7 @@ pub fn added(base: &CharDef, full: &Arc<CharDef>) -> Vec<AddedMove> {
     full.movelist
         .iter()
         .enumerate()
-        .filter(|(_, m)| !base.commands.iter().any(|c| c.name.eq_ignore_ascii_case(&m.command)))
+        .filter(|(_, m)| m.state != full.charge_state && !base.commands.iter().any(|c| c.name.eq_ignore_ascii_case(&m.command)))
         .map(|(index, m)| {
             let route = Route { command: m.command.clone(), input: m.input.clone(), state: m.state, when: when_of(full, m.state), cost: m.cost as i32 };
             let outcome = sim::run_after(full, &route, lead_of(full, index), sim::LONG_TICKS).outcome;

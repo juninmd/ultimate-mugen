@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use ume_engine::chardef::CharDef;
-use ume_native::exact::{AddedArt, PackMeta, META};
+use ume_native::exact::{AddedArt, MugenSpec, PackMeta, META};
 use ume_native::NativeChar;
 
 pub struct Loaded {
@@ -41,17 +41,20 @@ fn without_added(meta: &[u8], added: &AddedArt) -> Option<Vec<u8>> {
 }
 
 pub fn compile(loaded: &Loaded, pal_no: i32, with_images: bool) -> Result<CharDef, String> {
-    compile_without(loaded, &AddedArt::default(), pal_no, with_images)
+    let spec = exact(loaded)?;
+    Ok(ume_native::exact::compile_exact_with(&loaded.fighter, spec, &reader(loaded, &AddedArt::default()), pal_no, with_images, None))
 }
 
-fn compile_without(loaded: &Loaded, added: &AddedArt, pal_no: i32, with_images: bool) -> Result<CharDef, String> {
-    let spec = loaded.fighter.mugen.as_ref().ok_or("this UMF has no exact `mugen` block; convert it again with mugen2umf")?;
+fn exact(loaded: &Loaded) -> Result<&MugenSpec, String> {
+    loaded.fighter.mugen.as_ref().ok_or_else(|| "this UMF has no exact `mugen` block; convert it again with mugen2umf".to_string())
+}
+
+fn reader<'a>(loaded: &Loaded, added: &'a AddedArt) -> impl Fn(&str) -> Option<Arc<Vec<u8>>> + Sync + 'a {
     let dir = sprite_dir(&loaded.json_path);
-    let read = move |name: &str| {
+    move |name: &str| {
         let bytes = std::fs::read(dir.join(name)).ok()?;
         Some(Arc::new(if name == META && !added.is_empty() { without_added(&bytes, added)? } else { bytes }))
-    };
-    Ok(ume_native::exact::compile_exact_with(&loaded.fighter, spec, &read, pal_no, with_images, None))
+    }
 }
 
 pub fn compile_base(loaded: &Loaded, pal_no: i32, with_images: bool) -> Result<CharDef, String> {
@@ -68,5 +71,6 @@ pub fn compile_base(loaded: &Loaded, pal_no: i32, with_images: bool) -> Result<C
         spec.scale = None;
         added
     });
-    compile_without(&Loaded { json_path: loaded.json_path.clone(), fighter }, &added.unwrap_or_default(), pal_no, with_images)
+    let base = Loaded { json_path: loaded.json_path.clone(), fighter };
+    Ok(ume_native::exact::compile_original(&base.fighter, exact(&base)?, &reader(&base, &added.unwrap_or_default()), pal_no, with_images, None))
 }

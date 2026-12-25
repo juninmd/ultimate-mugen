@@ -12,7 +12,7 @@ mod i18n;
 mod market; mod clipboard; mod open_link;
 
 mod loading_tips;
-mod panic_report;
+mod panic_report; #[cfg(target_arch = "wasm32")] mod web_memory;
 #[cfg(not(target_arch = "wasm32"))]
 mod native_import;
 mod model3d;
@@ -210,8 +210,6 @@ fn main() {
 async fn game() {
     let args: Vec<String> = std::env::args().collect();
     let has = |f: &str| args.iter().any(|a| a == f);
-    #[cfg(target_arch = "wasm32")]
-    web_input::install_panic_hook();
     init_perf();
     crate::panic_report::install();
     crate::panic_report::debug_trigger();

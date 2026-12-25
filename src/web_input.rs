@@ -30,13 +30,3 @@ pub fn vpad_fight(kind: i32) {
 pub fn vpad() -> Option<(u32, u32)> {
     (ume_vpad_on() != 0).then(|| (ume_vpad_poll(), ume_vpad_nav()))
 }
-
-#[wasm_bindgen::prelude::wasm_bindgen]
-extern "C" {
-    #[wasm_bindgen(js_namespace = console, js_name = error)]
-    fn console_error(message: &str);
-}
-
-pub fn install_panic_hook() {
-    std::panic::set_hook(Box::new(|info| console_error(&format!("panic: {info}"))));
-}

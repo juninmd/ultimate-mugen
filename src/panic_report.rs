@@ -34,6 +34,16 @@ pub fn debug_trigger() {
     }
 }
 
+#[cfg(target_arch = "wasm32")]
+pub fn frame_trigger() {
+    thread_local!(static ASKED: Option<String> = crate::query_params().into_iter().find(|(key, _)| key == "panic").map(|(_, kind)| kind));
+    ASKED.with(|kind| match kind.as_deref() {
+        Some("frame") => panic!("panic reporter probe in a frame"),
+        Some("memory") => std::mem::forget(std::hint::black_box(Vec::<u8>::with_capacity(512 << 20))),
+        _ => {}
+    });
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 pub fn install() {}
 

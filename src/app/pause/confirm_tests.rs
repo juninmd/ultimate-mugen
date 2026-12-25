@@ -11,6 +11,7 @@ fn destructive_actions_ask_for_confirmation_but_training_restart_does_not() {
     assert!(!needs_confirm(Action::Continue, false));
     assert!(!needs_confirm(Action::Dummy, true));
     assert!(!needs_confirm(Action::Hitboxes, false));
+    assert!(!needs_confirm(Action::ResetStats, true));
 }
 
 #[test]

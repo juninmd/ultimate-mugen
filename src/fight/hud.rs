@@ -8,7 +8,7 @@ use ume_engine::fighter::Fighter;
 use ume_engine::flags::{asf, gsf}; mod form_wheel;
 use ume_engine::matchs::{Match, BASE_H, BASE_W};
 
-mod alert_plate; mod elements; mod face; mod face_off; mod form_label; mod round_pips; mod side_panel; mod slant; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod callout; mod combo_tier; mod danger; mod team_info; pub(crate) use team_info::crowds_center; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod beam_clash; mod boss_bar; mod kill_feed; mod portrait_thumb; mod timer_ring; mod training_panel; pub(crate) mod training_data; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use palette::{side_tint, team_tint}; use palette::{poly_pt, side_color};
+mod alert_plate; mod elements; mod face; mod face_off; mod form_label; mod round_pips; mod side_panel; mod slant; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod callout; mod combo_tier; mod danger; mod team_info; pub(crate) use team_info::crowds_center; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod beam_clash; mod boss_bar; mod kill_feed; mod portrait_thumb; mod timer_ring; mod training_panel; mod training_stats; mod training_stats_panel; pub(crate) mod training_data; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use palette::{side_tint, team_tint}; use palette::{poly_pt, side_color};
 
 pub struct Hud {
     pub replay: bool,
@@ -24,12 +24,12 @@ pub struct Hud {
     energy: energy::EnergyFx,
     pub advantage: advantage::AdvantageTracker,
     training: training_data::MoveTracker,
+    training_stats: training_stats::TrainingStats,
     feed: kill_feed::KillFeed,
 }
 
 impl Hud {
     pub fn new() -> Self {
-        training_panel::reset();
         Hud {
             replay: false,
             hidden: false,
@@ -44,13 +44,28 @@ impl Hud {
             energy: Default::default(),
             advantage: advantage::AdvantageTracker::new(),
             training: Default::default(),
+            training_stats: Default::default(),
             feed: Default::default(),
         }
     }
 
-    /// Test/demo hook: pretend a combo just finished (shows in the training "last combo" line).
     pub fn inject_last_combo(&mut self, hits: i32, dmg: f32) {
         self.combo[0] = (hits, dmg, 0, 0.0);
+        self.training_stats.observe(hits, dmg, false);
+    }
+
+    pub fn inject_training_combo(&mut self, hits: i32, dmg: f32, live: bool) {
+        self.training_stats.observe(hits, dmg, live);
+        if live {
+            self.combo[0] = (hits, dmg, 70, 0.0);
+            self.last_hits[0] = hits;
+        }
+    }
+
+    pub fn reset_training_stats(&mut self) {
+        self.training_stats.reset();
+        self.combo[0] = (0, 0.0, 0, 0.0);
+        self.last_hits[0] = 0;
     }
 
     pub fn draw(
@@ -384,15 +399,18 @@ impl Hud {
             {
                 let def = roots[1 - side];
                 let c = &mut self.combo[side];
-                if def.move_type == 'H'
+                let live = def.move_type == 'H'
                     && def.ghv.hitcount >= 2
                     && def
                         .last_hit_by
-                        .is_some_and(|id| m.fighters.iter().any(|f| f.id == id && f.root == att.id))
-                {
+                        .is_some_and(|id| m.fighters.iter().any(|f| f.id == id && f.root == att.id));
+                if live {
                     *c = (def.ghv.hitcount, combo_tier::shown_damage(c.3, def.life, att.combo_damage), 70, c.3);
                 } else {
                     *c = (c.0, c.1, (c.2 - 1).max(0), if def.move_type == 'H' { c.3 } else { def.life });
+                }
+                if side == 0 && m.training {
+                    self.training_stats.observe(c.0, c.1, c.2 > 0);
                 }
                 if c.2 <= 0 || c.0 < 2 {
                     self.last_hits[side] = 0;
@@ -637,7 +655,9 @@ impl Hud {
                     true,
                 );
             }
-            self.advantage.update(m); training_panel::draw(&p, &text, s, w, m.fighters.iter().find(|f| f.side == 0 && !f.is_helper).map_or(0, |f| f.id), self.combo[0].0, self.combo[0].1, dummy.unwrap_or_default(), training_infinite);
+            self.advantage.update(m);
+            training_panel::draw(&p, &text, s, w, dummy.unwrap_or_default(), training_infinite);
+            training_stats_panel::draw(&self.training_stats, &p, &text, s, w);
             if let Some(ref res) = self.advantage.result {
                 opacity::scope(opacity::ADVANTAGE, || advantage_draw::draw(res, &p, &text, s, w));
             }

@@ -1,21 +1,12 @@
 use crate::gfx::*;
 use crate::session::dummy::DummyPlan;
 use crate::ui::{hex, Align};
-use std::cell::Cell;
 
 pub(super) const BESIDE_INPUTS: f32 = 78.0;
 const ROW_H: f32 = 6.8;
 
-thread_local! {
-    static BEST: Cell<(u32, i32, i32)> = Cell::new((0, 0, 0));
-}
-
-pub(super) fn reset() {
-    BEST.with(|b| b.set((0, 0, 0)));
-}
-
-fn rows_for(best_hits: i32, tape: usize, recording: bool, infinite: bool) -> usize {
-    1 + usize::from(infinite) + usize::from(best_hits > 0) + usize::from(recording || tape > 0)
+fn rows_for(tape: usize, recording: bool, infinite: bool) -> usize {
+    1 + usize::from(infinite) + usize::from(recording || tape > 0)
 }
 
 fn plan_color(plan: DummyPlan) -> Color {
@@ -28,32 +19,17 @@ fn plan_color(plan: DummyPlan) -> Color {
     }
 }
 
-#[allow(clippy::too_many_arguments)]
 pub(super) fn draw<P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Color, Align, bool)>(
     p: &P,
     text: &T,
     s: f32,
     w: f32,
-    owner: u32,
-    hits: i32,
-    dmg: f32,
     plan: DummyPlan,
     infinite: bool,
 ) {
-    let (mut best_owner, mut best_hits, mut best_dmg) = BEST.with(|b| b.get());
-    if best_owner != owner {
-        best_owner = owner;
-        best_hits = 0;
-        best_dmg = 0;
-    }
-    if hits >= 2 && (hits > best_hits || (hits == best_hits && dmg as i32 > best_dmg)) {
-        best_hits = hits;
-        best_dmg = dmg as i32;
-    }
-    BEST.with(|b| b.set((best_owner, best_hits, best_dmg)));
     let tape = crate::session::dummy_tape::len();
     let recording = crate::session::dummy_tape::is_recording();
-    let rows = rows_for(best_hits, tape, recording, infinite);
+    let rows = rows_for(tape, recording, infinite);
     let (x, y) = (w - 68.0, 50.0);
     crate::hud_card::draw(
         &crate::hud_card::Card {
@@ -96,18 +72,6 @@ pub(super) fn draw<P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Color, Al
         );
         row += 1;
     }
-    if best_hits > 0 {
-        text(
-            &format!("BEST {best_hits}H · {best_dmg}"),
-            x + 4.0,
-            row_y(row),
-            5.0,
-            hex("#ffcc33"),
-            Align::Left,
-            true,
-        );
-        row += 1;
-    }
     if recording || tape > 0 {
         let label = if recording { "REC" } else { "TAPE" };
         let color = if recording {
@@ -132,14 +96,11 @@ mod tests {
     use super::rows_for;
 
     #[test]
-    fn the_dummy_badge_shows_even_without_best_or_tape() {
-        assert_eq!(rows_for(0, 0, false, false), 1);
-        assert_eq!(rows_for(7, 0, false, false), 2);
-        assert_eq!(rows_for(0, 120, false, false), 2);
-        assert_eq!(rows_for(7, 120, false, false), 3);
-        assert_eq!(rows_for(0, 0, true, false), 2);
-        assert_eq!(rows_for(7, 0, true, false), 3);
-        assert_eq!(rows_for(0, 0, false, true), 2);
-        assert_eq!(rows_for(7, 120, true, true), 4);
+    fn the_dummy_panel_counts_plan_infinite_and_tape_rows() {
+        assert_eq!(rows_for(0, false, false), 1);
+        assert_eq!(rows_for(0, false, true), 2);
+        assert_eq!(rows_for(120, false, false), 2);
+        assert_eq!(rows_for(0, true, false), 2);
+        assert_eq!(rows_for(120, true, true), 3);
     }
 }

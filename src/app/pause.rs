@@ -93,6 +93,21 @@ impl App {
         self.pause.confirm_yes = yes;
     }
 
+    pub(crate) fn reset_training_stats(&mut self) {
+        if let Some(s) = self.session.as_mut() {
+            s.hud.reset_training_stats();
+        }
+        self.pause.toast = Some((
+            crate::i18n::tr3(
+                "Estatísticas do treino zeradas",
+                "Training stats reset",
+                "Estadísticas de entrenamiento borradas",
+            )
+            .to_string(),
+            2.0,
+        ));
+    }
+
     pub(crate) fn set_input_history(&mut self, on: bool) {
         self.settings.input_history = on;
         self.settings.save();
@@ -118,6 +133,7 @@ impl App {
                     s.paused = false;
                 }
             }
+            Action::ResetStats => self.reset_training_stats(),
             Action::FrameStep => self.training_step_frame(),
             Action::Tutorial => {
                 self.tutorial = if self.tutorial.is_some() { None } else { Some(crate::tutorial::Tracker::new()) };

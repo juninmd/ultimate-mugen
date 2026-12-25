@@ -1,4 +1,4 @@
-use ume_formats::sff::decode_sff;
+use ume_formats::sff::{decode_sff, decode_sff_only, DecodedSff};
 
 fn pcx(color: u8, palette: Option<[u8; 3]>) -> Vec<u8> {
     let mut out = vec![0u8; 128];
@@ -83,4 +83,32 @@ fn a_linked_sprite_does_not_lend_its_palette_to_the_next_one() {
     let pal = |g: i32, i: i32| decoded.sprites.iter().find(|s| (s.group, s.index) == (g, i)).unwrap().palette_index;
     assert_eq!(pal(400, 0), pal(5, 0), "the linked sprite looks like its source");
     assert_eq!(pal(400, 1), pal(0, 0), "the next sprite continues the palette of the last picture stored in the file");
+}
+
+#[test]
+fn skipping_undrawn_sprites_changes_no_color_and_no_linked_picture() {
+    let sprites = [
+        (0, 0, false, pcx(1, Some([200, 30, 30]))),
+        (9000, 1, false, pcx(2, Some([40, 0, 40]))),
+        (200, 0, true, pcx(3, None)),
+        (300, 0, false, pcx(4, Some([0, 200, 0]))),
+        (300, 1, true, vec![]),
+    ];
+    for palette_type in [0, 1] {
+        let file = sff(palette_type, &sprites);
+        let full = decode_sff(&file).unwrap();
+        for (kept, (group, index, ..)) in sprites.iter().enumerate() {
+            let key = (*group as i32, *index as i32);
+            let slim = decode_sff_only(&file, |g, i| (g, i) == key).unwrap();
+            let look = |sff: &DecodedSff| {
+                let s = &sff.sprites[kept];
+                (s.width, s.indexed.clone(), s.palette.clone(), s.palette_index)
+            };
+            assert_eq!(look(&slim), look(&full), "sprite {key:?}, palette type {palette_type}");
+            let indexes = |sff: &DecodedSff| sff.sprites.iter().map(|s| s.palette_index).collect::<Vec<_>>();
+            assert_eq!(indexes(&slim), indexes(&full), "the main palette is picked by counting");
+        }
+        let slim = decode_sff_only(&file, |g, _| g == 0).unwrap();
+        assert!(slim.sprites[1..].iter().all(|s| s.indexed.is_none()), "undrawn pixels stay out of memory");
+    }
 }

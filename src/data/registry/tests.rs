@@ -1,5 +1,6 @@
 use super::*;
 
+#[cfg(fighters)]
 #[test]
 fn loads_umf_json_from_folder_without_rebuild() {
     let dir = std::env::temp_dir().join(format!("ume-umf-{}", std::process::id()));

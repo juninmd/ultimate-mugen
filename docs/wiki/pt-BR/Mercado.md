@@ -2,7 +2,7 @@
 
 [English](../Marketplace.md) · **Português (BR)**
 
-Instale personagens, cenários e músicas direto de qualquer repositório público do GitHub. Abra **Mercado GitHub** no menu principal.
+Instale personagens, cenários e músicas direto de qualquer repositório do GitHub, público ou [privado](#repositórios-privados). Abra **Mercado GitHub** no menu principal.
 
 ## Como usar
 
@@ -55,9 +55,39 @@ Músicas ativas tocam como trilha da luta em revezamento sempre que o cenário n
 | Android | armazenamento interno do app, pasta `market/` |
 | Web | banco IndexedDB `ultimate-mugen-market` |
 
-Defina `UME_MARKET_HOME` para trocar a pasta no computador. Cada item instalado é gravado em um pacote único; a lista de repositórios, itens instalados, o ETag de cada listagem e o token opcional ficam em `state.json`. Os nomes dos pacotes passam por percent-encoding só com minúsculas, então itens e pastas que diferem apenas por maiúsculas/minúsculas nunca dividem o mesmo arquivo no Windows ou no macOS.
+Defina `UME_MARKET_HOME` para trocar a pasta no computador. Cada item instalado é gravado em um pacote único; a lista de repositórios, os itens instalados e o ETag de cada listagem ficam em `state.json`; os tokens ficam em `tokens.json`. Os nomes dos pacotes passam por percent-encoding só com minúsculas, então itens e pastas que diferem apenas por maiúsculas/minúsculas nunca dividem o mesmo arquivo no Windows ou no macOS.
 
-## Limites da API, token e cache
+## Repositórios privados
+
+Cada jogador pode adicionar o próprio repositório privado, na web e no desktop. O jogo nunca vem com um.
+
+1. Aperte `U` e digite `dono/repo`. O GitHub responde "não encontrado" para um repositório privado, então o jogo abre sozinho a tela do token. O `T` (ou o botão amarelo embaixo da lista) abre essa tela em qualquer outro momento.
+2. **Criar token no GitHub** abre a página de token novo com o nome, o dono e a permissão já preenchidos. Em **Repository access**, escolha **Only select repositories** e marque só esse. A permissão necessária é **Contents: Read-only**, mais nenhuma.
+3. Cole o token e salve. O jogo lista o repositório de novo, e os itens instalam, atualizam e mostram retrato como os de qualquer outro.
+
+A mesma tela troca ou remove o token. Remover o repositório da lista também apaga o token dele; os lutadores instalados continuam.
+
+| O que o jogo diz | O que fazer |
+|---|---|
+| Não encontrado. Se o repositório for privado, aperte T | Confira o nome, ou salve um token para ele |
+| O token salvo não alcança este repositório | Edite o token no GitHub e inclua este repositório |
+| O token não pode ler este repositório | Dê ao token **Contents: Read-only** |
+| O GitHub recusou o token | Ele expirou, foi revogado ou foi colado errado: crie outro |
+
+Os zips de um repositório privado não são abertos antes do download, porque a API do GitHub não entrega pedaços de um arquivo. O tipo deles vem da pasta (`chars/`, `umf/`, `stages/`).
+
+### Como o token fica guardado
+
+| | |
+|---|---|
+| Para onde vai | Só para `api.github.com`, no cabeçalho `Authorization`. A listagem e os arquivos de um repositório com token vêm de lá (`/git/trees`, `/git/blobs`); nunca de um endereço com o token dentro. Outro repositório nunca recebe esse token |
+| Onde nunca aparece | Logs, mensagens de erro, replays, saves, salas online, `state.json`. Na tela ele vira pontinhos |
+| Desktop | `tokens.json` na pasta do mercado, em texto puro. No Linux e no macOS só o seu usuário lê o arquivo (modo `0600`); no Windows ele tem a proteção da sua pasta `%APPDATA%`. Qualquer programa rodando como você consegue ler |
+| Web | IndexedDB do site, em texto puro. Quem usa aquele perfil do navegador consegue ler, e também qualquer outra página publicada no mesmo endereço (`https://<dono>.github.io` é um endereço só para todos os sites desse dono) |
+
+Por isso o token deve alcançar um repositório só, apenas para leitura, e ter data para expirar. Se perder o aparelho, apague o token no GitHub.
+
+## Limites da API, token geral e cache
 
 A listagem usa a API do GitHub (60 requisições por hora sem token) e os downloads usam `raw.githubusercontent.com`, que não tem essa trava. As listagens guardam o ETag recebido: se o repositório não mudou, o GitHub devolve `304` e a listagem vem do cache local. Um repositório é atualizado ao abrir se o cache tiver mais de 10 minutos, ou manualmente com `R`.
 
@@ -65,7 +95,7 @@ A listagem usa a API do GitHub (60 requisições por hora sem token) e os downlo
 
 Cada entrada da listagem guarda o `sha` do blob Git de cada arquivo. A versão de um item é um hash dos caminhos e shas dos arquivos, salva junto do item instalado. Com o jogo aberto (e ao iniciar), cada repositório com itens instalados é listado de novo a cada 10 minutos; só os itens instalados cuja versão difere do repositório são baixados de novo. Itens atualizados mantêm o estado ativo ou inativo. Os downloads usam `?v=<sha>`, então um push recente nunca vem do cache do `raw.githubusercontent.com`. Itens instalados antes de existirem versões são reinstalados uma vez.
 
-Para aumentar o limite, aperte `T` e cole um personal access token (não precisa de permissões para repositórios públicos), ou defina `UME_GITHUB_TOKEN` / `GITHUB_TOKEN` no computador. O token só é enviado para `api.github.com`.
+Para aumentar o limite, aperte `H` e cole um personal access token sem nenhuma permissão, ou defina `UME_GITHUB_TOKEN` / `GITHUB_TOKEN` no computador. Esse token geral só serve para listar repositórios que não têm token próprio; ele nunca baixa arquivos. Uma versão antiga guardava o token em `state.json`: ele passa para `tokens.json` na primeira abertura.
 
 ## Limites de segurança
 
@@ -79,8 +109,9 @@ Para aumentar o limite, aperte `T` e cole um personal access token (não precisa
 
 | Plataforma | Adicionar repositório |
 |---|---|
-| Desktop | digitar no próprio jogo (colar não funciona na janela do jogo; digite `dono/repo`) |
-| Web e celular | prompt nativo do navegador, com colar |
+| Desktop | digitar no próprio jogo, ou `Ctrl+V` / botão **Colar** |
+| Web e celular | um formulário por cima do jogo, com o teclado e o colar do próprio navegador |
+| App Android | só as sugestões: ele não tem campo de texto, então use a versão web para um repositório privado |
 
 ## Repositório em destaque: zinclee123/mugen_chars
 

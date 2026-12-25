@@ -1,5 +1,6 @@
 use crate::catalog::Kind;
 use crate::repo::RepoRef;
+use crate::secret::Secret;
 use serde::{Deserialize, Serialize};
 
 const VERSION: u32 = 1;
@@ -38,7 +39,8 @@ pub struct MarketState {
     pub version: u32,
     pub repos: Vec<RepoRecord>,
     pub installed: Vec<Installed>,
-    pub token: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub token: Option<Secret>,
     #[serde(default)]
     pub grid_view: bool,
 }
@@ -149,7 +151,6 @@ mod tests {
         let mut s = MarketState::default();
         s.add_repo(RepoRef::parse("a/b").unwrap());
         s.upsert_installed(entry("a/b", "char:x", true));
-        s.token = Some("t".into());
         s.grid_view = true;
         assert_eq!(MarketState::from_json(&s.to_json()), s);
         assert!(!MarketState::from_json(br#"{"version":1,"repos":[],"installed":[],"token":null}"#).grid_view);

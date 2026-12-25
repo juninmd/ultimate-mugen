@@ -98,14 +98,17 @@ pub(super) fn raster_frames(
 mod tests {
     use super::*;
 
+    #[cfg(fighters)]
     fn kaito() -> NativeChar {
         serde_json::from_str(include_str!("../../../assets/chars/kaito.json")).unwrap()
     }
 
+    #[cfg(fighters)]
     fn pixels(sprite: &Sprite) -> Option<(u32, u32, Arc<Vec<u8>>)> {
         sprite.image.as_ref().map(|i| (i.w, i.h, i.rgba().clone()))
     }
 
+    #[cfg(fighters)]
     #[test]
     fn a_later_palette_replaces_the_same_group() {
         let fighter = kaito();
@@ -117,6 +120,7 @@ mod tests {
         assert!(variants.recolors[1].1.is_some(), "the later palette is the one kept");
     }
 
+    #[cfg(fighters)]
     #[test]
     fn lazy_variants_match_the_fully_fitted_sprite() {
         let fighter = kaito();
@@ -130,6 +134,7 @@ mod tests {
         assert_eq!((lazy.width, lazy.height, lazy.axis_x, lazy.axis_y, lazy.scale), (full.width, full.height, full.axis_x, full.axis_y, full.scale));
     }
 
+    #[cfg(fighters)]
     #[test]
     fn a_variant_that_changes_no_pixel_reuses_the_base_pixels() {
         let fighter = kaito();

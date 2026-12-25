@@ -1,7 +1,7 @@
 use super::*;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
-use ume_market::packinfo::{PackInfo, Shape};
+use ume_market::packinfo::{folder_kind, PackInfo, Shape};
 use ume_market::view::{display_key, format_of, Filter, Format};
 
 #[derive(Clone)]
@@ -90,7 +90,8 @@ impl App {
             row.kind = match row.info.as_ref().map(|i| i.shape()) {
                 Some(Shape::Single(_)) => Kind::Character,
                 Some(Shape::Stages(_)) => Kind::Stage,
-                _ => Kind::Pack,
+                Some(_) => Kind::Pack,
+                None => folder_kind(&row.id).unwrap_or(Kind::Pack),
             };
         }
         self.market_ui.outdated_total = rows.iter().filter(|r| r.outdated).count();

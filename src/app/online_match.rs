@@ -27,7 +27,7 @@ pub(super) fn update_room(f: impl FnOnce(&mut Room)) {
 impl App {
     pub(super) fn online_fighters(&self) -> Vec<usize> {
         (0..self.reg.chars.len())
-            .filter(|&i| self.reg.showcase(i) && !self.reg.chars[i].boss)
+            .filter(|&i| (self.reg.showcase(i) || self.reg.chars[i].id.starts_with("mugen:bundled:")) && !self.reg.chars[i].boss)
             .collect()
     }
 

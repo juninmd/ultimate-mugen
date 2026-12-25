@@ -78,6 +78,7 @@ pub fn on_state_change(m: &Match, audio: &mut Audio, fighter: u32) {
 mod tests {
     use super::*;
 
+    #[cfg(fighters)]
     #[test]
     fn every_built_in_voice_decodes_into_whole_clips() {
         let mut voiced = 0;

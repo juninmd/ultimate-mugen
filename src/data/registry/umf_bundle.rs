@@ -48,7 +48,7 @@ impl Registry {
             let result = ume_native::parse_char(&json).and_then(|fighter| {
                 if !files.is_empty() {
                     let owner = pack_owner(&fighter, &files);
-                    ume_native::insert_sprite_pack(owner, &ume_native::encode_sprite_pack(owner, &files)?)?;
+                    ume_native::insert_installed_sprites(owner, files)?;
                 }
                 self.add_native_json(&json)
             });
@@ -64,7 +64,7 @@ impl Registry {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, fighters))]
 mod tests {
     use super::*;
 

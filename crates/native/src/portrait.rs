@@ -1,5 +1,6 @@
 use super::pack::read_sprite;
-use super::pixel::sprite_roots;
+use super::frame_raster::sprite_of;
+use super::pixel::{sprite_roots, try_load};
 use super::recolor::Recolor;
 use super::types::NativeChar;
 use ume_engine::chardef::{ImageData, Sprite};
@@ -9,7 +10,17 @@ const MAX_PORTRAIT_EDGE: u32 = 256;
 
 pub fn select_portrait(nc: &NativeChar, pal_no: i32) -> Option<Sprite> {
     let palette = if pal_no > 1 && !nc.palettes.is_empty() { Some(&nc.palettes[(pal_no as usize - 2) % nc.palettes.len()]) } else { None };
-    portrait(nc, palette)
+    portrait(nc, palette).or_else(|| drawn_portrait(nc, palette, pal_no))
+}
+
+fn drawn_portrait(nc: &NativeChar, palette: Option<&Value>, pal_no: i32) -> Option<Sprite> {
+    let sprite = match &nc.mugen {
+        Some(spec) => super::exact::thumbnail(nc, spec, pal_no),
+        None => nc.anims.get("idle").and_then(|idle| idle.frames.first()).and_then(|frame| try_load(nc, frame, palette)).map(|art| sprite_of(&art)),
+    }?;
+    let image = sprite.image.as_ref()?;
+    let (width, height, rgba) = portrait_thumbnail(image.w, image.h, image.rgba());
+    Some(Sprite { image: Some(ImageData::new(width, height, rgba)), width: width as f32, height: height as f32, axis_x: 0.0, axis_y: 0.0, scale: 1.0 })
 }
 
 pub(super) fn portrait(nc: &NativeChar, palette: Option<&Value>) -> Option<Sprite> {

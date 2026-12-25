@@ -2,7 +2,7 @@
 use crate::app::{App, Mode, Screen, Team};
 use crate::gfx::*;
 use crate::shots::replay::replay_determinism;
-mod announce_tour; mod awakening_tour; mod vs_tour; mod speech_tour; mod mugen_roster_tour; mod market_view_tour; mod loading_tour; mod stage_filter_tour; mod epilogue_tour; mod flag_tour; mod i18n_tour; mod ki_tour; mod menu_motion_tour; mod passive_tour; mod transform_tour; mod pause_tour; mod settings_tour; mod photo_tour; mod trials_tour; mod replay; mod results_tour; mod story_tour; mod story_loop_tour; mod theme_tour; mod umf_kit_tour; mod story_objects_tour; mod storymode_tour; mod suzume_tour; mod training_tour; mod rush_tour; mod arena_tour; mod keys_tour; mod roster_tour; mod player_card_tour; mod studio_tour; mod team7_tour; mod tournament_tour; mod boss_tour; #[cfg(feature = "model3d")] mod arena3d_tour; mod finale_tour; mod arena_rule_tour; mod arena_teams_tour; mod input_script_tour;
+mod announce_tour; mod awakening_tour; mod vs_tour; mod speech_tour; mod mugen_roster_tour; mod market_view_tour; mod solo_tour; mod loading_tour; mod stage_filter_tour; mod epilogue_tour; mod flag_tour; mod i18n_tour; mod ki_tour; mod menu_motion_tour; mod passive_tour; mod transform_tour; mod pause_tour; mod settings_tour; mod photo_tour; mod trials_tour; mod replay; mod results_tour; mod story_tour; mod story_loop_tour; mod theme_tour; mod umf_kit_tour; mod story_objects_tour; mod storymode_tour; mod suzume_tour; mod training_tour; mod rush_tour; mod arena_tour; mod keys_tour; mod roster_tour; mod player_card_tour; mod studio_tour; mod team7_tour; mod tournament_tour; mod boss_tour; #[cfg(feature = "model3d")] mod arena3d_tour; mod finale_tour; mod arena_rule_tour; mod arena_teams_tour; mod input_script_tour;
 async fn frames(app: &mut App, n: usize) {
     for _ in 0..n {
         app.frame().await;
@@ -737,6 +737,7 @@ pub async fn run(app: &mut App, dir: &str) {
         app.screen = Screen::Select { cur: [find(app, ids[3]), 0], picking: 0, picked: [None, None] }; screen(app, dir, "select-team7", 60).await;
         return;
     }
+    if let Ok(code) = std::env::var("UME_LANG") { app.settings.lang = crate::i18n::Lang::from_code(&code); crate::i18n::set(app.settings.lang); }
     if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("vs") { return vs_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("mugenroster") { return mugen_roster_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("marketview") { return market_view_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("loading") { return loading_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("fx") { fx_tour(app, dir).await; return; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("flags") { return flag_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("roster") { return roster_tour::run(app, dir).await; }
     if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("menu") {
         app.screen = Screen::Title;
@@ -754,7 +755,7 @@ pub async fn run(app: &mut App, dir: &str) {
     if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("results") { return results_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("ficha") { return player_card_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("studio") { return studio_tour::run(app, dir).await; }
     if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("hud") { return hud_tour(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("photo") { return photo_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("trials") { return trials_tour::run(app, dir).await; }
     if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("arena") { return arena_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("arena-queda") { return arena_rule_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("arena-times") { return arena_teams_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("boss") { return boss_tour::run(app, dir).await; } #[cfg(feature = "model3d")] if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("arena3d") { return arena3d_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("finale") { return finale_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("announce") { return announce_tour::run(app, dir).await; }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("market") {
+    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("solo") { return solo_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("market") {
         market_tour(app, dir).await;
         return;
     }

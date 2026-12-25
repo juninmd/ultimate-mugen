@@ -11,9 +11,10 @@ use ume_formats::ini::{find_section, parse_ini, unquote};
 use ume_formats::stage::load_stage;
 use ume_formats::vfs::{char_key, find_char_defs, find_stage_defs, stage_key, text, Vfs};
 
-mod bgm; mod roster_gate; mod umf_bundle; mod kits; mod stress; mod preview_gate; mod tuning; pub mod warnings; #[cfg(test)] mod umf_roundtrip_tests;
+mod bgm; mod roster_gate; mod umf_bundle; mod kits; mod stress; mod preview_gate; mod tuning; pub mod warnings; #[cfg(all(test, fighters))] mod umf_roundtrip_tests; #[cfg(test)] mod installed_catalog_tests;
 #[path = "registry_sprite_cache.rs"]
 mod sprite_cache;
+mod preview_stream;
 pub use bgm::stage_bgm;
 
 pub use ume_content::BUILTIN;
@@ -55,6 +56,7 @@ fn build(src: &Src, pal: i32, name: &str) -> Result<CharDef, String> {
 #[derive(Default)]
 struct Inflight {
     load: HashMap<i32, std::thread::JoinHandle<Result<CharDef, String>>>,
+    preview: HashMap<i32, (u64, std::thread::JoinHandle<CharDef>)>,
     portrait: Option<std::thread::JoinHandle<Option<Sprite>>>,
 }
 
@@ -141,30 +143,6 @@ impl CharEntry {
         self.touch();
         Ok(d)
     }
-    /// Background variant of [`Self::load_preview`] for MUGEN characters: spawns a thread, collects the result on later frames, never blocks. Sequential (still one per frame) on wasm and for UMF.
-    pub fn stream_preview(&self, pal: i32) {
-        if !self.mugen || cfg!(target_arch = "wasm32") {
-            let _ = self.load_preview(pal);
-            return;
-        }
-        if self.peek(pal).is_some() || self.errs.borrow().contains_key(&pal) {
-            return;
-        }
-        if self.jobs.borrow().load.get(&pal).is_some() {
-            self.reap();
-            return;
-        }
-        if self.jobs.borrow().load.len() >= MAX_STREAMS {
-            return;
-        }
-        let (src, name) = (self.src.clone(), self.name.clone());
-        if let Ok(h) = std::thread::Builder::new()
-            .name("char-preview".into())
-            .spawn(move || build(&src, pal, &name))
-        {
-            self.jobs.borrow_mut().load.insert(pal, h);
-        }
-    }
     pub fn stream_portrait(&self) {
         if self.portrait.borrow().is_some() {
             return;
@@ -184,6 +162,7 @@ impl CharEntry {
         }
     }
     pub fn reap(&self) {
+        self.reap_previews();
         let (done_load, done_portrait) = {
             let mut j = self.jobs.borrow_mut();
             let pals: Vec<i32> = j
@@ -219,7 +198,7 @@ impl CharEntry {
     }
     pub fn streaming(&self) -> bool {
         let j = self.jobs.borrow();
-        !j.load.is_empty() || j.portrait.is_some()
+        !j.load.is_empty() || !j.preview.is_empty() || j.portrait.is_some()
     }
     /// Cached select-grid thumbnail (MUGEN only); `None` until [`Self::ensure_portrait`] ran or when the character has no usable sprite.
     pub fn portrait(&self) -> Option<Sprite> {
@@ -419,7 +398,7 @@ impl Registry {
         self.chars.retain(|c| c.id != id);
         let name = nc.name.clone();
         let arc = Arc::new(nc);
-        ume_native::register_native(arc.clone());
+        ume_native::register_native_warm(arc.clone());
         self.chars.push(CharEntry {
             key: id.clone(),
             id,

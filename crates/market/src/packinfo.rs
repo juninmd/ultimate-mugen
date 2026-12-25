@@ -16,6 +16,14 @@ pub enum Shape {
     Empty,
 }
 
+pub fn folder_kind(path: &str) -> Option<Kind> {
+    path.trim_start_matches("pack:").split('/').rev().skip(1).find_map(|dir| match dir.to_ascii_lowercase().as_str() {
+        "chars" | "characters" | "umf" => Some(Kind::Character),
+        "stages" => Some(Kind::Stage),
+        _ => None,
+    })
+}
+
 impl PackInfo {
     pub fn from_entries(entries: Vec<TreeEntry>, fallback: &str) -> PackInfo {
         let catalog = detect(&Tree { entries, truncated: false }, "", fallback);
@@ -67,6 +75,16 @@ mod tests {
         assert_eq!(PackInfo::from_entries(entries(&["readme.txt"]), "x").shape(), Shape::Empty);
         let stage = PackInfo::from_entries(entries(&["stages/a.def", "stages/a.sff"]), "x");
         assert_eq!(stage.shape(), Shape::Stages(1));
+    }
+
+    #[test]
+    fn a_zip_that_was_not_read_is_named_after_its_folder() {
+        assert_eq!(folder_kind("Chars/Kyo.zip"), Some(Kind::Character));
+        assert_eq!(folder_kind("umf/marvel/Hero_UMF.zip"), Some(Kind::Character));
+        assert_eq!(folder_kind("stages/Dojo.zip"), Some(Kind::Stage));
+        assert_eq!(folder_kind("pack:chars/Kyo.zip"), Some(Kind::Character));
+        assert_eq!(folder_kind("bundle.zip"), None);
+        assert_eq!(folder_kind("misc/chars.zip"), None);
     }
 
     #[test]

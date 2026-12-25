@@ -76,4 +76,4 @@ pub use portrait::select_portrait;
 pub use pixel::{audit_native_sprite_frames, native_frame_sprite_key};
 pub use sprite_assets::{fighter_file, sprite_assets_found};
 pub use pack_build::encode_pack as encode_sprite_pack;
-pub use pack::{complete as has_full_sprite_pack, contains as has_sprite_pack, insert as insert_sprite_pack, insert_menu as insert_menu_sprite_pack, read as sprite_pack_file, revision as sprite_pack_revision};
+pub use pack::{complete as has_full_sprite_pack, contains as has_sprite_pack, insert as insert_sprite_pack, insert_installed as insert_installed_sprites, insert_menu as insert_menu_sprite_pack, read as sprite_pack_file, revision as sprite_pack_revision};

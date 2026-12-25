@@ -163,7 +163,7 @@ fn failed_listing_reports_the_error_and_unblocks_refresh() {
     m.listing.insert(repo_key.clone());
     m.handle(Event::Listed {
         repo_key: repo_key.clone(),
-        result: Err("sem rede".into()),
+        result: Err(Refusal { message: "sem rede".into(), access: false, missing: false }),
     });
     assert!(m.notice_error && m.notice == "sem rede");
     assert!(!m.listing.contains(&repo_key));
@@ -181,7 +181,7 @@ fn add_repo_rejects_foreign_hosts() {
 fn rate_limit_message_mentions_the_wait() {
     let msg = describe(&MarketError::RateLimited {
         reset_epoch: Some(ume_market::now_secs() + 600),
-    });
+    }, false);
     assert!(msg.contains("min") && msg.contains("token"));
 }
 

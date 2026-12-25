@@ -125,7 +125,7 @@ Regra: a thread de render nunca espera disco, decodificação, parsing ou sínte
 
 | Trabalho | Onde roda agora |
 |---|---|
-| Preview e retrato MUGEN na seleção | `CharEntry::stream_preview` / `stream_portrait` (máx. 2 workers, coletados por `Registry::reap_streams`). Chamada ~0,1 ms contra 28 ms (KFM) e 84 ms (KFM HD) síncronos |
+| Preview e retrato na seleção, MUGEN e UMF | `CharEntry::stream_preview` / `stream_portrait` (máx. 2 workers por lutador, coletados por `Registry::reap_streams`). Chamada ~0,1 ms contra 28 ms (KFM) e 84 ms (KFM HD) síncronos |
 | Importação de `.zip` (hash + descompressão) | `registry::read_zip` em worker; só `finish_import` (~4 ms) roda na thread principal |
 | Decodificação dos sons da luta | `Audio::preload_match` em worker; a barra do VS espera |
 | Síntese da música do cenário (17-31 ms) | `Audio::music_ready` em worker |
@@ -445,10 +445,13 @@ etain_mut.
 
 - **Tela de selecao na web** (`scripts/web/frame-probe.js`, `scripts/web/profile.js`):
   - Os quadros dos personagens nativos desenham `portrait.png` por `CharEntry::tile_portrait` (uma decodificacao pequena, em cache por revisao do pacote) em vez de compilar uma previa de idle e vitoria por quadro; a previa completa so e montada para o personagem em foco ou escolhido.
+  - Um lutador UMF sem `portrait.png` (todo lutador convertido do M.U.G.E.N) tira a miniatura de uma única imagem do pacote: o sprite 9000,1, depois o 9000,0, depois a primeira pose parada que existir (`exact::thumbnail`), ou o primeiro quadro parado de um lutador nativo. A grade nunca compila uma prévia para um quadro. Antes, cada quadro visível sem retrato compilava uma, o `trim_cache` a descartava no quadro seguinte (ele guarda 4 definições nativas, 2 na web) e o trabalho recomeçava a cada quadro.
+  - `ThumbBudget` (`src/app/select_thumb.rs`) para de decodificar rostos novos depois de 4 ms em um quadro; no desktop eles também são decodificados nas threads `portrait-warm` quando o pacote é registrado.
+  - A compilação de menu de um lutador convertido (`exact/menu.rs`) lê as constantes, as imagens de parado e vitória e as paletas que elas usam. Estados, comandos e sons ficam para a luta. No desktop ela roda em um worker, como a do M.U.G.E.N. A web não tem worker, então o cursor precisa parar 0,18 s em um lutador antes de a prévia compilar: passar rápido pela grade não compila nada.
   - As previas esperam o pacote de sprites chegar (`CharEntry::tile_art_ready`), entao nenhuma arte provisória é desenhada durante o download.
   - Em `wasm32`, um personagem sem pacote previsualiza so o primeiro quadro de cada animacao do menu, e a resolucao automatica da arte fica limitada a 3.0.
   - `Recolor::apply_in_region` usa um hasher multiplicativo e memoria do ultimo tom no lugar de SipHash por pixel.
-  - O cache de pacotes guarda 64 pacotes, entao elencos acima de 24 personagens nao se expulsam mais.
+  - O cache guarda 64 pacotes de sprites baixados do site. A arte dos lutadores instalados não conta nesse limite e nunca é descartada, porque o site não tem uma cópia para baixar de novo.
   - Medido com o profiler no Chromium headless (tela de selecao, 53 movimentos de cursor): tempo ocupado da thread principal caiu de cerca de 98 s para cerca de 2,5 s.
 
 ## Efeitos em sprite-sheet

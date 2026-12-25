@@ -27,7 +27,16 @@ fn give_up(character: &str, error: String) -> Result<bool, String> {
     Err(error)
 }
 
-pub fn prefetch_roster(ids: Vec<String>) {
+fn on_site(id: &str) -> bool {
+    crate::registry::BUILTIN.iter().any(|(name, _)| *name == id)
+}
+
+fn keep_downloadable(ids: &mut Vec<String>) {
+    ids.retain(|id| on_site(id) && !ume_native::has_full_sprite_pack(id));
+}
+
+pub fn prefetch_roster(mut ids: Vec<String>) {
+    keep_downloadable(&mut ids);
     REQUESTS.with(|requests| {
         for id in &ids {
             requests
@@ -43,8 +52,8 @@ pub fn prefetch_roster(ids: Vec<String>) {
     });
 }
 
-pub fn prefetch_menu(ids: Vec<String>) {
-    let mut ids = ids;
+pub fn prefetch_menu(mut ids: Vec<String>) {
+    keep_downloadable(&mut ids);
     ids.sort();
     ids.dedup();
     REQUESTS.with(|requests| {
@@ -91,9 +100,8 @@ fn own_model(id: &str) -> Result<bool, String> {
 }
 
 fn fetch_own_files(id: &str, sprite_dir: &str) {
-    let built_in = || crate::registry::BUILTIN.iter().any(|(name, _)| *name == id);
     let asked = || REQUESTS.with(|requests| requests.borrow().contains_key(id));
-    if id == sprite_dir || ume_native::has_full_sprite_pack(id) || !built_in() || asked() {
+    if id == sprite_dir || ume_native::has_full_sprite_pack(id) || !on_site(id) || asked() {
         return;
     }
     let id = id.to_string();

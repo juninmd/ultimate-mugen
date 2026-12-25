@@ -61,6 +61,7 @@ impl Hud {
         human: &[u32],
         cpu: &[u32],
         dummy: Option<crate::session::dummy::DummyPlan>,
+        training_infinite: bool,
     ) {
         // the world may be zoomed out (big teams) — the HUD always lays out on the base 426×240 view
         g.fit(BASE_W / crate::tweaks::current().hud_scale, BASE_H / crate::tweaks::current().hud_scale);
@@ -634,7 +635,7 @@ impl Hud {
                     true,
                 );
             }
-            self.advantage.update(m); training_panel::draw(&p, &text, s, w, m.fighters.iter().find(|f| f.side == 0 && !f.is_helper).map_or(0, |f| f.id), self.combo[0].0, self.combo[0].1, dummy.unwrap_or_default());
+            self.advantage.update(m); training_panel::draw(&p, &text, s, w, m.fighters.iter().find(|f| f.side == 0 && !f.is_helper).map_or(0, |f| f.id), self.combo[0].0, self.combo[0].1, dummy.unwrap_or_default(), training_infinite);
             if let Some(ref res) = self.advantage.result {
                 opacity::scope(opacity::ADVANTAGE, || advantage_draw::draw(res, &p, &text, s, w));
             }

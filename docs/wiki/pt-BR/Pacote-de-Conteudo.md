@@ -2,13 +2,14 @@
 
 [English](../Content-Pack.md) · **Português** · Mapa curto no [AGENTS.md](../../../AGENTS.md).
 
-O jogo tem três partes independentes: a engine, os cenários e os lutadores originais do Ultimate MUGEN (UME). Os lutadores moram num repositório privado como `umf/<Nome>_UMF.zip`; este só guarda os hashes deles. O único lutador versionado aqui é o Kung Fu Man.
+O jogo tem três partes independentes: a engine, os cenários e os lutadores originais do Ultimate MUGEN (UME). Os lutadores moram num repositório privado como `umf/<Nome>_UMF.zip`; este só guarda os hashes deles. O único lutador versionado aqui é o Kung Fu Man, e só ele vem no site e nas versões publicadas: os outros são adicionados pelo jogador, de um zip ou de um repositório do GitHub no [mercado](Mercado.md#repositórios-privados).
 
 ## Jogar só com personagens M.U.G.E.N
 
 | Você tem | Faça isto |
 |---|---|
-| Qualquer build, inclusive a versão web | **Ajustes › Jogabilidade › Só personagens M.U.G.E.N**. Todas as telas e modos deixam de mostrar os lutadores do UME; desligue para tê-los de volta. A linha de filtros fica só com Todos, Favoritos e Recentes, e o time pode repetir um lutador depois que todos foram escolhidos |
+| O site publicado ou uma versão baixada | Nada: já vêm só com o Kung Fu Man |
+| Um build que tem os lutadores do UME | **Ajustes › Jogabilidade › Só personagens M.U.G.E.N**. Todas as telas e modos deixam de mostrar os lutadores do UME; desligue para tê-los de volta. A linha de filtros fica só com Todos, Favoritos e Recentes, e o time pode repetir um lutador depois que todos foram escolhidos |
 | O código, no desktop | `cargo build --release --no-default-features --features builtin-stages`, ou apenas compile sem rodar o script de download |
 | O código, na web | `UME_FIGHTERS=off scripts/build-web.sh` |
 
@@ -18,7 +19,7 @@ O elenco nunca fica vazio: o Kung Fu Man (`assets/mugen`) vem em todo build.
 
 ## Baixar os lutadores originais
 
-`node scripts/fetch-fighters.mjs` baixa os zips no commit escrito em `fighters.lock.json`, confere cada sha256 e descompacta em `assets/chars` (ignorada pelo git). Não faz nada quando já estão lá. O CI e os workflows do site e de release chamam o script.
+`node scripts/fetch-fighters.mjs` baixa os zips no commit escrito em `fighters.lock.json`, confere cada sha256 e descompacta em `assets/chars` (ignorada pelo git). Não faz nada quando já estão lá. Nenhum workflow chama o script: ele é para quem compila o jogo com esses lutadores dentro ou roda os testes que precisam deles.
 
 O repositório dos lutadores é privado, então o endereço dele não está escrito aqui. O script lê os dois valores do ambiente:
 
@@ -27,9 +28,9 @@ O repositório dos lutadores é privado, então o endereço dele não está escr
 | `UME_FIGHTERS_REPO` | `dono/nome` do repositório dos lutadores |
 | `UME_FIGHTERS_TOKEN` | Token fine-grained limitado a esse repositório, permissão **Contents: read-only**. Dispensável enquanto o repositório for público |
 
-No GitHub Actions os dois são segredos do repositório. Só o passo do download recebe os valores, o token vai só para `api.github.com`, nenhum redirecionamento é seguido, e o erro diz o que corrigir sem mostrar nenhum dos dois. Os workflows do site e de release param quando falta um valor, então nunca publicam o jogo sem os lutadores.
+O token vai só para `api.github.com`, nenhum redirecionamento é seguido, e o erro diz o que corrigir sem mostrar nenhum dos dois. O GitHub Actions não tem segredo para isso: o CI, o site e as versões compilam sem esses lutadores.
 
-Sem acesso aos lutadores? Tudo continua compilando: o `scripts/build-web.sh`, o `scripts/install-local.ps1` e os pull requests de forks ou do Dependabot (o GitHub não entrega segredos a eles) seguem só com personagens M.U.G.E.N.
+Sem acesso aos lutadores? Tudo continua compilando: o `scripts/build-web.sh` e o `scripts/install-local.ps1` seguem só com personagens M.U.G.E.N.
 
 | Comando | Resultado |
 |---|---|
@@ -42,6 +43,8 @@ Sem acesso aos lutadores? Tudo continua compilando: o `scripts/build-web.sh`, o 
 Atrás de um proxy, o Node precisa de `NODE_USE_ENV_PROXY=1`.
 
 **Tudo o que o lutador precisa está no zip dele**: o JSON com perfil e rivalidades, os sprites, a voz (`voice.json`, `voice.ogg`) e o modelo 3D (`model*`). O código da engine nunca cita um lutador; o `node scripts/native-lockin.mjs` falha o CI quando cita, ou quando um arquivo de lutador é commitado aqui. Só os arquivos de campanha listados nesse script (elenco da história, rodízio de chefes, cutscenes, dupla de abertura da arena 3D) podem citar, e todos têm alternativa quando o lutador não está no elenco.
+
+O lock também fixa, em `scripts`, os arquivos CNS de lutadores convertidos que os testes do motor usam; eles vão para `assets/chars/scripts` e não entram em nenhum build.
 
 **Mudar um lutador.** Edite o zip no repositório dos lutadores, teste aqui com `--from`, abra o pull request lá, depois use `--pin` com o commit dele e commite o `fighters.lock.json`. **Volte atrás** revertendo essa mudança.
 
@@ -62,4 +65,4 @@ O `crates/content` (`ume-content`) embute os lutadores e os dados dos cenários 
 - `UME_CONTENT_ROOT=<dir>` aponta o crate para outra pasta com `assets/chars` e `assets/stages`.
 - Os pacotes de sprites nativos só são embutidos quando `UME_SPRITE_PACKS` está definido. A arte pequena de efeitos (`assets/props`, `stagelook.toml`, `stageprops.toml`) é da engine e sempre fica.
 
-O `cargo test` precisa do conteúdo embutido: rode o script de download antes e use as features padrão.
+O `cargo test` roda sem os lutadores. Os testes que precisam de um são marcados com `#[cfg(fighters)]`, que os build scripts ligam quando `assets/chars` foi baixada: rode o script de download antes quando a mudança mexer num lutador nativo, porque o CI não roda esses.

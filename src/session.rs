@@ -5,7 +5,7 @@ use crate::hud::Hud;
 use crate::render::{Gfx, MatchRenderer};
 #[path = "session/awakening.rs"] mod awakening;
 #[path = "session/tension.rs"] mod tension;
-mod shortcut; mod ring_input; mod replay_cursor; mod intro_skip; pub mod debug_ctrl; pub mod dummy; pub mod dummy_tape; pub mod dummy_learn;
+mod shortcut; mod ring_input; mod replay_cursor; mod intro_skip; mod training_refill; pub mod debug_ctrl; pub mod dummy; pub mod dummy_tape; pub mod dummy_learn;
 use crate::stages::Stage;
 use crate::ui::Ui;
 use crate::vfx::Vfx;
@@ -48,6 +48,7 @@ pub struct Session {
     pub rec: Vec<Vec<u32>>,
     pub is_replay: bool,
     pub auto_skip_intro: bool,
+    pub training_infinite: bool,
     flag_sounds: Vec<(u32, i32, bool, bool)>,
     speed: f32,
     /// initial RNG seed of the match (stored in replays so a recorded fight rebuilds identically)
@@ -171,6 +172,7 @@ impl Session {
             rec: vec![],
             is_replay: false,
             auto_skip_intro: false,
+            training_infinite: false,
             flag_sounds: vec![],
             speed: 1.0,
             seed,
@@ -190,6 +192,9 @@ impl Session {
     pub fn training_reset(&mut self) {
         self.m.training_reset();
         self.inputs.clear();
+    }
+    pub fn set_training_infinite(&mut self, on: bool) {
+        self.training_infinite = on && self.m.training;
     }
     pub fn step_frame(&mut self, c: &mut Controls, audio: &mut Audio) {
         self.step_visual(c, audio);
@@ -302,6 +307,9 @@ impl Session {
         self.rec.push(bits.clone());
         self.vfx.pre_tick(&self.m);
         self.m.tick(&bits);
+        if self.training_infinite {
+            training_refill::refill(&mut self.m);
+        }
         self.vfx.human = self.human_ids();
         self.vfx.tick(&self.m); self.vfx.stage_objects(&mut self.m);
         crate::match_stats::observe(&self.m);
@@ -674,7 +682,7 @@ impl Session {
         self.vfx.draw_cinema_bars(ui);
         let cpu = self.cpu_ids();
         let dummy = self.dummy_plan();
-        self.hud.draw(ui, g, &self.m, ui.t, self.team.as_ref(), &human, &cpu, dummy);
+        self.hud.draw(ui, g, &self.m, ui.t, self.team.as_ref(), &human, &cpu, dummy, self.training_infinite);
         crate::power_arena::minimap(ui, &self.m, &human);
         self.hud.draw_kill_feed(ui, &self.m);
         if !self.paused { self.vfx.draw_cutin(ui, g, &self.m); self.vfx.draw_banners(ui); }

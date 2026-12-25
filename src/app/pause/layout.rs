@@ -218,7 +218,7 @@ mod tests {
     fn action_rows_fit_the_list() {
         for s in SCALES {
             let l = Layout::new(s);
-            for count in [3, 4] {
+            for count in [3, 4, 7] {
                 let last = l.action_row(count - 1, count);
                 assert!(last.bottom() <= l.list.bottom() && last.h > 0.0, "{s} {count}");
             }

@@ -1,11 +1,11 @@
 use crate::catalog::{FileRef, TreeEntry};
 use crate::client::{interpret_range, range_request, MarketError};
 use crate::native::Transport;
-use crate::repo::RepoRef;
+use crate::tokens::Source;
 use crate::zipdir::{from_directory, from_tail, tail_range, Step};
 
-fn fetch(t: &dyn Transport, repo: &RepoRef, f: &FileRef, start: u64, end: u64) -> Result<Vec<u8>, MarketError> {
-    let req = range_request(repo, &f.path, &f.sha, start, end);
+fn fetch(t: &dyn Transport, src: &Source, f: &FileRef, start: u64, end: u64) -> Result<Vec<u8>, MarketError> {
+    let req = range_request(src, &f.path, &f.sha, start, end);
     let mut last = MarketError::Cancelled;
     for _ in 0..2 {
         match t.get(&req) {
@@ -16,12 +16,12 @@ fn fetch(t: &dyn Transport, repo: &RepoRef, f: &FileRef, start: u64, end: u64) -
     Err(last)
 }
 
-pub fn probe_zip(t: &dyn Transport, repo: &RepoRef, f: &FileRef) -> Result<Vec<TreeEntry>, MarketError> {
+pub fn probe_zip(t: &dyn Transport, src: &Source, f: &FileRef) -> Result<Vec<TreeEntry>, MarketError> {
     let (start, end) = tail_range(f.size).ok_or_else(|| MarketError::Invalid("not a zip".into()))?;
-    let tail = fetch(t, repo, f, start, end)?;
+    let tail = fetch(t, src, f, start, end)?;
     match from_tail(&tail, start).map_err(MarketError::Invalid)? {
         Step::Done(entries) => Ok(entries),
-        Step::Fetch { start, end, count } => from_directory(&fetch(t, repo, f, start, end)?, count).map_err(MarketError::Invalid),
+        Step::Fetch { start, end, count } => from_directory(&fetch(t, src, f, start, end)?, count).map_err(MarketError::Invalid),
     }
 }
 
@@ -59,7 +59,8 @@ mod tests {
         rec[12..16].copy_from_slice(&(dir as u32).to_le_bytes());
         z.extend_from_slice(&rec);
         let file = FileRef { path: "chars/a.zip".into(), size: z.len() as u64, sha: "ab".into() };
-        let entries = probe_zip(&Fake(z), &RepoRef::parse("a/b").unwrap(), &file).unwrap();
+        let src = Source { repo: crate::repo::RepoRef::parse("a/b").unwrap(), token: None };
+        let entries = probe_zip(&Fake(z), &src, &file).unwrap();
         assert_eq!(entries.iter().map(|e| e.path.as_str()).collect::<Vec<_>>(), vec!["a/a.def", "a/a.sff"]);
     }
 }

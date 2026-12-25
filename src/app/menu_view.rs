@@ -78,12 +78,6 @@ impl App {
             }
         }
         ui.text(&crate::update::build_label(), LIST_X, VH - 20.0, TEXT_SM, hex("#a49cc0"), Align::Left, false);
-        let pads = &self.c.pad_info;
-        let pad_line = if pads.is_empty() {
-            crate::i18n::tr3("teclado", "keyboard", "teclado").to_string()
-        } else {
-            format!("{} {}", pads.len(), crate::i18n::tr3("controle(s)", "controller(s)", "mando(s)"))
-        };
-        ui.text(&pad_line, LIST_X + LIST_W, VH - 20.0, TEXT_SM, hex("#a49cc0"), Align::Right, false);
+        super::menu_device::draw_footer(ui, self.c.glyphs, self.c.pad_info.len());
     }
 }

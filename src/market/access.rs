@@ -143,7 +143,8 @@ mod tests {
     use ume_market::tokens::TOKENS_KEY;
     use ume_market::MemPersist;
 
-    const TOKEN: &str = "github_pat_0123456789abcdefABCDEF";
+    const TOKEN: &str = "github_pat_sample_only";
+    const SAMPLE: &str = "own/fighters";
 
     fn market(persist: &Arc<MemPersist>) -> Market {
         let mut m = Market::with_persist(persist.clone());
@@ -159,7 +160,7 @@ mod tests {
     }
 
     fn refused(m: &mut Market, e: MarketError, has_token: bool) {
-        m.handle(Event::Listed { repo_key: "own/fighters".into(), result: Err(Refusal::of(&e, has_token)) });
+        m.handle(Event::Listed { repo_key: SAMPLE.into(), result: Err(Refusal::of(&e, has_token)) });
     }
 
     #[test]
@@ -197,7 +198,7 @@ mod tests {
         m.set_repo_token("own/fighters", Some(TOKEN));
         assert!(m.source("other/pack").unwrap().token.is_none());
         assert_ne!(m.listing_token(&RepoRef::parse("other/pack").unwrap()).map(|t| t.expose().to_string()).as_deref(), Some(TOKEN));
-        m.set_general_token(Some("ghp_0123456789abcdefABCDEFgeneral"));
+        m.set_general_token(Some("general_sample_for_tests"));
         assert!(m.source("other/pack").unwrap().token.is_none());
         assert_eq!(m.listing_token(&RepoRef::parse("own/fighters").unwrap()).unwrap().expose(), TOKEN);
     }

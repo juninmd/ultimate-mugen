@@ -34,13 +34,13 @@ pub fn holds_token(text: &str) -> bool {
 mod tests {
     use super::*;
 
-    const TOKEN: &str = "github_pat_11AAAAAAA0123456789_abcdefghij";
+    const TOKEN: &str = "github_pat_sample_only";
 
     #[test]
     fn accepts_github_tokens_with_stray_spaces_and_refuses_anything_else() {
         assert_eq!(Secret::parse(&format!("  {TOKEN}\n")).unwrap().expose(), TOKEN);
-        assert!(Secret::parse("0123456789abcdef0123456789abcdef01234567").is_some());
-        for bad in ["", "short", "https://github.com/owner/name", "ghp_with spaces inside the token", "ghp_0123456789\r\nX-Evil: 1aaaaaa"] {
+        assert!(Secret::parse(&"a1".repeat(20)).is_some());
+        for bad in ["", "short", "https://github.com/owner/name", "some words with spaces between them", "aaaaaaaaaaaaaaaa\r\nX-Evil: 1aaaaaa"] {
             assert!(Secret::parse(bad).is_none(), "{bad}");
         }
         assert!(Secret::parse(&"a".repeat(MAX_LEN + 1)).is_none());

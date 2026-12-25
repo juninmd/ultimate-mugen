@@ -25,7 +25,8 @@ Cada cartão tem uma barra dourada fina na borda inferior, que mostra a força. 
 
 ## Seleção de cenário
 
-- Chips de filtro (Todos, Originais, M.U.G.E.N), alternados com `Tab`, e caixa de busca aberta com `/` ou um clique; `Esc` limpa a busca.
+- Chips de filtro (Todos, Originais, M.U.G.E.N, Favoritos, Recentes), alternados com `Tab`, e caixa de busca aberta com `/` ou um clique; `Esc` limpa a busca.
+- `F` ou o botão de favorito marca o cenário selecionado como favorito; favoritos ganham uma estrela dourada no tile e ficam salvos em `stage_favorites.txt`. Confirmar uma luta grava o cenário escolhido entre os 16 mais recentes (`stage_recent.txt`); os chips FAVORITOS e RECENTES mostram só esses cenários, os recentes do mais novo ao mais antigo (`src/app/stage_select/marks.rs`).
 - Nomes cortados na largura do tile com reticências; `Home`/`End` vão para as pontas; o rodapé mostra posição e página.
 - `Aleatório` sorteia entre os cenários que passam no filtro e na busca atuais.
 - As prévias de cenários M.U.G.E.N só começam depois que o cursor para por 0,12 s, uma por quadro, e prévias a mais de seis linhas de distância são liberadas, então rolar por centenas de cenários M.U.G.E.N não mantém todos decodificados na memória.

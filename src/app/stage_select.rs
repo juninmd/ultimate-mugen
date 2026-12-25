@@ -7,6 +7,7 @@ mod cursor;
 mod epic;
 mod filter;
 mod footer;
+mod marks;
 
 const COLS: usize = 4;
 const PAGE: usize = 8;
@@ -50,6 +51,17 @@ impl App {
         } else if wheel < 0.0 {
             pos = (pos + 1).min(n - 1);
         }
+        let mut toggled_away = false;
+        if !typing && view[pos] > 0 {
+            let (x, y, w, h) = marks::stage_fav_button_rect();
+            if self.clicked_rect(x, y, w, h) || is_key_pressed(KeyCode::F) {
+                let on = self.toggle_stage_favorite(view[pos] - 1);
+                if filter::stage_filter() == filter::STAGE_FILTER_FAVORITES && !on {
+                    pos = 0;
+                    toggled_away = true;
+                }
+            }
+        }
         let rested = RESTED.with(|r| {
             let (at, t) = r.get();
             let t = if at == pos { t + get_frame_time() } else { 0.0 };
@@ -61,6 +73,7 @@ impl App {
         self.stage_epic_header();
         self.stage_header();
         self.stage_counter(&view, pos);
+        self.stage_favorite_button(view[pos]);
         if !typing && is_key_pressed(KeyCode::M) {
             super::music_pick::cycle(1);
             self.audio.sfx("select");
@@ -70,7 +83,7 @@ impl App {
             ok |= k == pos;
             pos = k;
         }
-        if pos != old {
+        if pos != old && !toggled_away {
             self.audio.sfx("select");
         }
         self.stage_row = pos / PAGE;
@@ -88,6 +101,7 @@ impl App {
             } else {
                 cur - 1
             };
+            self.note_recent_stage(self.sel.2);
             self.go(Screen::Vs { t: 0.0, step: 0 });
             return;
         }

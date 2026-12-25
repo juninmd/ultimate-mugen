@@ -24,9 +24,10 @@ impl App {
             counter
         } else {
             format!(
-                "{counter} · [Tab] {} · [/] {} · [M] {}: {} · PgUp/PgDn · Home/End",
+                "{counter} · [Tab] {} · [/] {} · [F] {} · [M] {}: {} · PgUp/PgDn · Home/End",
                 tr("filtro", "filter", "filtro"),
                 tr("buscar", "search", "buscar"),
+                tr("favorito", "favorite", "favorito"),
                 tr("música", "music", "música"),
                 super::super::music_pick::label(),
             )
@@ -41,11 +42,23 @@ impl App {
             super::super::music_pick::cycle(1);
         }
         if n == 1 {
-            let msg = tr(
-                "Nenhum cenário encontrado",
-                "No stages found",
-                "Ningún escenario encontrado",
-            );
+            let msg = match super::filter::stage_filter() {
+                super::filter::STAGE_FILTER_FAVORITES => tr(
+                    "Nenhum cenário favorito ainda",
+                    "No favorite stages yet",
+                    "Ningún escenario favorito aún",
+                ),
+                super::filter::STAGE_FILTER_RECENT => tr(
+                    "Nenhum cenário recente ainda",
+                    "No recent stages yet",
+                    "Ningún escenario reciente aún",
+                ),
+                _ => tr(
+                    "Nenhum cenário encontrado",
+                    "No stages found",
+                    "Ningún escenario encontrado",
+                ),
+            };
             self.ui.text(
                 msg,
                 VW * 0.5 + carousel::CARD_W * 0.6 + 20.0,

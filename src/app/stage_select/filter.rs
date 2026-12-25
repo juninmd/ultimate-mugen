@@ -2,14 +2,17 @@ use super::*;
 use crate::i18n::tr3;
 use std::cell::{Cell, RefCell};
 
-const FILTERS: usize = 3;
+const FILTERS: usize = 5;
+pub(super) const STAGE_FILTER_FAVORITES: usize = 3;
+pub(super) const STAGE_FILTER_RECENT: usize = 4;
 const MAX_QUERY: usize = 24;
-const CHIP_X: f32 = 470.0;
-const CHIP_W: f32 = 98.0;
+const CHIP_X: f32 = 430.0;
+const CHIP_W: f32 = 86.0;
+const CHIP_GAP: f32 = 4.0;
 const HEADER_Y: f32 = 34.0;
-const BOX: (f32, f32, f32, f32) = (790.0, 34.0, 450.0, 26.0);
+const BOX: (f32, f32, f32, f32) = (886.0, 34.0, 354.0, 26.0);
 
-type ViewKey = (usize, String, usize);
+type ViewKey = (usize, String, usize, u64);
 
 thread_local! {
     static KIND: Cell<usize> = const { Cell::new(0) };
@@ -22,6 +25,20 @@ fn query() -> String {
     QUERY.with(|q| q.borrow().to_lowercase())
 }
 
+pub(super) fn stage_filter() -> usize {
+    KIND.with(|k| k.get())
+}
+
+pub(super) fn stage_kind_admits(kind: usize, mugen: bool, favorite: bool, recent: bool) -> bool {
+    match kind {
+        1 => !mugen,
+        2 => mugen,
+        STAGE_FILTER_FAVORITES => favorite,
+        STAGE_FILTER_RECENT => recent,
+        _ => true,
+    }
+}
+
 impl App {
     pub(crate) fn set_stage_filter(&mut self, kind: usize, text: &str) {
         KIND.with(|k| k.set(kind % FILTERS));
@@ -30,7 +47,9 @@ impl App {
     }
 
     pub(super) fn stage_view(&self) -> Vec<usize> {
-        let key = (KIND.with(|k| k.get()), query(), self.reg.stages.len());
+        let kind = KIND.with(|k| k.get());
+        let q = query();
+        let key = (kind, q.clone(), self.reg.stages.len(), super::marks::stage_marks_revision());
         if let Some(v) = VIEW.with(|c| {
             c.borrow()
                 .as_ref()
@@ -39,21 +58,24 @@ impl App {
         }) {
             return v;
         }
-        let (kind, q, _) = &key;
         let mut v = vec![0];
-        v.extend(
-            self.reg
-                .stages
-                .iter()
-                .enumerate()
-                .filter(|(_, s)| match kind {
-                    1 => !s.mugen,
-                    2 => s.mugen,
-                    _ => true,
-                })
-                .filter(|(_, s)| q.is_empty() || s.name.to_lowercase().contains(q.as_str()) || crate::i18n::stage_names::shown(&s.name).to_lowercase().contains(q.as_str()))
-                .map(|(i, _)| i + 1),
-        );
+        for (i, s) in self.reg.stages.iter().enumerate() {
+            let favorite = kind == STAGE_FILTER_FAVORITES && self.is_stage_favorite(i);
+            let recent = kind == STAGE_FILTER_RECENT && self.recent_stage_rank(i).is_some();
+            if !stage_kind_admits(kind, s.mugen, favorite, recent) {
+                continue;
+            }
+            if !q.is_empty()
+                && !s.name.to_lowercase().contains(q.as_str())
+                && !crate::i18n::stage_names::shown(&s.name).to_lowercase().contains(q.as_str())
+            {
+                continue;
+            }
+            v.push(i + 1);
+        }
+        if kind == STAGE_FILTER_RECENT {
+            v[1..].sort_by_key(|&i| self.recent_stage_rank(i - 1).unwrap_or(usize::MAX));
+        }
         VIEW.with(|c| *c.borrow_mut() = Some((key, v.clone())));
         v
     }
@@ -105,11 +127,13 @@ impl App {
             crate::i18n::t("select.filter_all"),
             crate::i18n::t("select.filter_originals"),
             crate::i18n::t("select.filter_mugen"),
+            tr3("FAVORITOS", "FAVORITES", "FAVORITOS"),
+            tr3("RECENTES", "RECENT", "RECIENTES"),
         ];
         let kind = KIND.with(|k| k.get());
         for (n, label) in labels.iter().enumerate() {
-            let x = CHIP_X + n as f32 * (CHIP_W + 6.0);
-            if self.select_chip(x, HEADER_Y, label, kind == n) && kind != n {
+            let x = CHIP_X + n as f32 * (CHIP_W + CHIP_GAP);
+            if self.select_chip_w(x, HEADER_Y, CHIP_W, label, kind == n) && kind != n {
                 KIND.with(|k| k.set(n));
                 self.audio.sfx("select");
             }
@@ -158,5 +182,26 @@ impl App {
         if self.clicked_rect(x, y, w, h) {
             TYPING.with(|t| t.set(!typing));
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn filter_kinds_select_originals_mugen_favorites_and_recent() {
+        let stage = |mugen, favorite, recent| (mugen, favorite, recent);
+        let all = [stage(false, true, true), stage(true, false, false)];
+        for kind in 0..FILTERS {
+            assert_eq!(all.iter().filter(|&&(m, f, r)| stage_kind_admits(kind, m, f, r)).count(), match kind {
+                1 | 2 | STAGE_FILTER_FAVORITES | STAGE_FILTER_RECENT => 1,
+                _ => 2,
+            });
+        }
+        assert!(stage_kind_admits(STAGE_FILTER_FAVORITES, true, true, false));
+        assert!(!stage_kind_admits(STAGE_FILTER_FAVORITES, true, false, true));
+        assert!(stage_kind_admits(STAGE_FILTER_RECENT, false, false, true));
+        assert!(!stage_kind_admits(STAGE_FILTER_RECENT, false, true, false));
     }
 }

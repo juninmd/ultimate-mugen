@@ -31,9 +31,9 @@ fn lesson_text(lesson: Lesson) -> (&'static str, &'static str, &'static str) {
             "Mantén el botón de cargar ki",
         ),
         Lesson::Transform => (
-            "Transforme-se com a barra cheia",
-            "Transform with a full meter",
-            "Transfórmate con la barra llena",
+            "Transforme-se pela roda",
+            "Transform with the wheel",
+            "Transfórmate con la rueda",
         ),
         Lesson::Super => (
             "Solte o super: especial 1 + especial 2",
@@ -88,9 +88,9 @@ impl App {
             Lesson::Transform => {
                 let key = self.tutorial_key(13, "DESP.");
                 (
-                    format!("Botão {key} com barra de sobra"),
-                    format!("Button {key} with meter to spare"),
-                    format!("Botón {key} con barra de sobra"),
+                    format!("Segure {key}, aponte uma forma e solte"),
+                    format!("Hold {key}, aim at a form and release"),
+                    format!("Mantén {key}, apunta a una forma y suelta"),
                 )
             }
             Lesson::Super => {

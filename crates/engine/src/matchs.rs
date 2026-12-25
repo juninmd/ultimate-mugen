@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 pub const DEFAULT_SEED: u32 = 0x2545_f491;
 
-mod spawn; pub use spawn::STAGE_SHADOW; pub(crate) use spawn::cast_shadow; use spawn::ExplodAnchor; mod arena_layout; pub use arena_layout::{ArenaLayout, ArenaPlatform, BOSS_ARENA_HALF_WIDTH}; mod boss; pub use boss::{BossRules, BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_MIN_TILES, BOSS_SPEED_FACTOR, BOSS_SQUAD_MAX}; mod boss_phase; pub use boss_phase::{boss_phase_for, BOSS_FINAL_LIFE, BOSS_FINAL_SPEED, BOSS_RAGE_ATTACK, BOSS_RAGE_LIFE}; mod elixir; pub use elixir::{Elixir, ELIXIR_LIFE_FACTOR}; mod boss_bean; pub use boss_bean::{BEAN_RESPAWN_TICKS, BEAN_SPOTS}; mod swarm; pub use swarm::{arena_tiles, Swarm, ARENA_MAP_SCALE, SWARM_MAX_TOTAL}; mod duel; mod factions; pub use factions::ARENA_MAX_TEAMS; mod ring_out; pub use ring_out::{launch_scale, RING_OUT_MAX_LAUNCH}; mod power_arena; pub use power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ENGINE_STATE_ARENA_EXIT}; mod power_platforms; pub use power_platforms::{ARENA_PLATFORMS, ARENA_TIER}; mod air_dash; mod armor; mod award; mod bounds; mod clash; mod beam_clash; pub use beam_clash::{BeamClash, BEAM_CLASH_TICKS, BEAM_MASH, BEAM_WIN}; mod forms; mod guard; mod knockdown; pub use knockdown::{KnockdownRule, KnockdownScope, DEFAULT_KNOCKDOWN_PRESET, KNOCKDOWN_PRESETS}; mod minus4; mod priority; mod telemetry; pub use telemetry::ComboTelemetry; mod types; mod unleash; mod walk; mod round_camera; mod crowd; mod captive; mod side_pick; pub use side_pick::Aim; mod round_reset; mod session; pub use session::Session;
+mod spawn; pub use spawn::STAGE_SHADOW; pub(crate) use spawn::cast_shadow; use spawn::ExplodAnchor; mod arena_layout; pub use arena_layout::{ArenaLayout, ArenaPlatform, BOSS_ARENA_HALF_WIDTH}; mod boss; pub use boss::{BossRules, BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_MIN_TILES, BOSS_SPEED_FACTOR, BOSS_SQUAD_MAX}; mod boss_phase; pub use boss_phase::{boss_phase_for, BOSS_FINAL_LIFE, BOSS_FINAL_SPEED, BOSS_RAGE_ATTACK, BOSS_RAGE_LIFE}; mod elixir; pub use elixir::{Elixir, ELIXIR_LIFE_FACTOR}; mod boss_bean; pub use boss_bean::{BEAN_RESPAWN_TICKS, BEAN_SPOTS}; mod swarm; pub use swarm::{arena_tiles, Swarm, ARENA_MAP_SCALE, SWARM_MAX_TOTAL}; mod duel; mod factions; pub use factions::ARENA_MAX_TEAMS; mod ring_out; pub use ring_out::{launch_scale, RING_OUT_MAX_LAUNCH}; mod power_arena; pub use power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ENGINE_STATE_ARENA_EXIT}; mod power_platforms; pub use power_platforms::{ARENA_PLATFORMS, ARENA_TIER}; mod air_dash; mod armor; mod award; mod bounds; mod clash; mod beam_clash; pub use beam_clash::{BeamClash, BEAM_CLASH_TICKS, BEAM_MASH, BEAM_WIN}; mod forms; pub(crate) use forms::LEGACY_COST as LEGACY_FORM_COST; mod wheel_wish; mod guard; mod knockdown; pub use knockdown::{KnockdownRule, KnockdownScope, DEFAULT_KNOCKDOWN_PRESET, KNOCKDOWN_PRESETS}; mod minus4; mod priority; mod telemetry; pub use telemetry::ComboTelemetry; mod types; mod unleash; mod walk; mod round_camera; mod crowd; mod captive; mod side_pick; pub use side_pick::Aim; mod round_reset; mod session; pub use session::Session;
 pub use types::*;
 
 #[derive(Clone)]
@@ -664,7 +664,8 @@ impl Match {
                 bits &= !crate::input::k::TAG;
                 if f.ikemen.standby { bits = 0; }
             }
-            if bits & crate::input::k::T != 0 && awaken_len < awaken.len() { awaken[awaken_len] = fi; awaken_len += 1; }
+            if inputs.get(k).is_some_and(|b| b & crate::input::k::PILOT != 0) { bits = f.sense_form_wheel(bits, self.round_state == 2 && paused_by.is_none()); }
+            if (bits & crate::input::k::T != 0 || f.wheel.wish.is_some()) && awaken_len < awaken.len() { awaken[awaken_len] = fi; awaken_len += 1; }
             f.piloted = inputs.get(k).is_some_and(|b| b & crate::input::k::PILOT != 0); k += 1; bits = f.rush.sense(bits); if self.lanes.active { f.lane_step(&mut bits, &self.lanes, &self.stage); } let ring_buttons = if self.ring3d.is_some() { bits & crate::input::k::RING_MASK } else { 0 }; if self.ring3d.is_some() { f.footwork.read(bits, f.facing); } f.guard_button = (self.lanes.active || self.swarm.is_some() || self.ring3d.is_some()) && bits & crate::input::k::GUARD != 0; bits &= !(crate::input::k::BRAWLER_MASK | crate::input::k::RING_MASK);
             if f.assert_input.1 > 0 { bits |= f.assert_input.0; f.assert_input.1 -= 1; }
             if f.input_shift > 0 { let (b, fa) = (bits, f.facing as i32); for _ in 0..f.input_shift { f.history.push(b, fa); } }
@@ -675,7 +676,7 @@ impl Match {
             f.cmd.update(&f.history, &f.def.commands, paused);
             f.asserted_commands.retain_mut(|(_, t)| { *t -= 1; *t > 0 }); f.read_ring_buttons(ring_buttons); f.angle_draw = false; f.draw_scale = [1.0, 1.0];
         }
-        for &fi in &awaken[..awaken_len] { if !self.try_transform(fi) { self.try_potential(fi); } } self.rush_step(); self.side_pick_step();
+        for &fi in &awaken[..awaken_len] { if self.fighters[fi].wheel.wish.is_some() { self.grant_wheel_wish(fi); } else if !self.try_transform(fi) { self.try_potential(fi); } } self.rush_step(); self.side_pick_step();
         if tagged { self.tag_step(&tag_requests[..tag_len]); }
         let mut ids = std::mem::take(&mut self.tick_ids);
         ids.clear();

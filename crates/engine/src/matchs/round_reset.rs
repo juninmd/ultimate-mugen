@@ -62,6 +62,7 @@ impl Match {
             f.revert_form();
             f.reset_passive_for_round();
             f.reset_potential();
+            f.wheel = Default::default();
             if first { f.power = 0.0; }
             f.hit_pause = 0;
             f.hit_shake = 0;

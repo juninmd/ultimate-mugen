@@ -90,9 +90,9 @@ const TOUCH_LINES: [[&str; 3]; 4] = [
         "Carga ki para llenar la barra",
     ],
     [
-        "DESP. transforma com a barra cheia",
-        "AWAKE transforms with a full bar",
-        "DESP. transforma con la barra llena",
+        "DESP. abre a roda: aponte e bata para transformar",
+        "AWAKE opens the wheel: aim and attack to transform",
+        "DESP. abre la rueda: apunta y golpea para transformarte",
     ],
     ["ESP ou SUPER: especial rápido", "SP or SUPER: quick special", "ESP o SUPER: especial rápido"],
 ];
@@ -104,9 +104,9 @@ const PAD_LINES: [[&str; 3]; 4] = [
     ],
     ["Segure R3 para carregar ki", "Hold R3 to charge ki", "Mantén R3 para cargar ki"],
     [
-        "Select transforma com a barra cheia",
-        "Select transforms with a full bar",
-        "Select transforma con la barra llena",
+        "Segure Select, aponte a forma e solte",
+        "Hold Select, aim at a form and release",
+        "Mantén Select, apunta a la forma y suelta",
     ],
     ["Start: especial rápido", "Start: quick special", "Start: especial rápido"],
 ];
@@ -147,9 +147,9 @@ impl App {
             )
             .into(),
             Step::Transform => tr3(
-                &format!("{awake} transforma com a barra cheia"),
-                &format!("{awake} transforms with a full bar"),
-                &format!("{awake} transforma con la barra llena"),
+                &format!("Segure {awake}, aponte a forma na roda e solte"),
+                &format!("Hold {awake}, aim at a form on the wheel and release"),
+                &format!("Mantén {awake}, apunta a la forma en la rueda y suelta"),
             )
             .into(),
             Step::Special => tr3(

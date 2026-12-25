@@ -47,7 +47,7 @@ async function energyAttack(match, button, name) {
     await untilPlayer(match, entry => entry?.state === 0, 'the start of the fight');
     await match.shot('idle');
     const attacks = [await energyAttack(match, 'q', 'projectile'), await energyAttack(match, 's', 'volley')];
-    await match.tap('t');
+    await match.pickForm('ArrowLeft');
     await untilPlayer(match, entry => entry.form === 1 && entry.state === 0, 'the awakened form');
     await match.shot('awakened');
     const from = Date.now();

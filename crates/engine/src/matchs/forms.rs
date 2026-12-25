@@ -1,6 +1,6 @@
 use super::*;
 
-const LEGACY_COST: f32 = 1000.0;
+pub(crate) const LEGACY_COST: f32 = 1000.0;
 const LEGACY_ATTACK: f32 = 1.3;
 
 
@@ -79,22 +79,16 @@ impl Match {
     pub fn try_transform(&mut self, i: usize) -> bool {
         let f = &self.fighters[i];
         let Some(cost) = f.next_form_cost() else { return false };
+        let next = (f.form + 1).min(f.base_def.forms.len().max(1) as u8);
+        self.awaken_into(i, next, cost)
+    }
+
+    pub(super) fn awaken_into(&mut self, i: usize, form: u8, cost: f32) -> bool {
+        let f = &self.fighters[i];
         if f.is_helper || !f.alive || !f.ctrl || f.state_type == 'A' || f.power < cost || self.round_state != 2 || self.pause.is_some() { return false; }
         let id = f.id;
-        let target_form = (f.form + 1).min(f.base_def.forms.len().max(1) as u8);
-        let old_a = stored_form_attack(&f.base_def, f.form);
-        let new_a = stored_form_attack(&f.base_def, target_form);
-        let defence_gain = form_defence(&f.base_def, target_form) / form_defence(&f.base_def, f.form);
-        let target = f.base_def.forms.get((target_form as usize).saturating_sub(1)).and_then(|fm| fm.target.clone());
-        {
-            let f = &mut self.fighters[i];
-            f.power = (f.power - cost).max(0.0);
-            f.form = target_form;
-            f.form_time = 0;
-            f.attack_mul = f.attack_mul / old_a * new_a;
-            f.defence_mul *= defence_gain;
-            if let Some(target) = target { f.def = target.clone(); f.anim_def = target; }
-        }
+        self.fighters[i].power = (f.power - cost).max(0.0);
+        self.wear_form(i, form);
         self.change_engine_state(i, ENGINE_STATE_AWAKENING);
         let f = &mut self.fighters[i];
         f.ctrl = false;
@@ -105,6 +99,16 @@ impl Match {
         self.awakening_flare(i);
         self.events.push(Event::Transform { fighter: id });
         true
+    }
+
+    pub(super) fn wear_form(&mut self, i: usize, form: u8) {
+        let f = &mut self.fighters[i];
+        f.attack_mul = f.attack_mul / stored_form_attack(&f.base_def, f.form) * stored_form_attack(&f.base_def, form);
+        f.defence_mul *= form_defence(&f.base_def, form) / form_defence(&f.base_def, f.form);
+        f.form = form;
+        f.form_time = 0;
+        let target = f.base_def.forms.get((form as usize).saturating_sub(1)).and_then(|info| info.target.clone());
+        if let Some(target) = target { f.def = target.clone(); f.anim_def = target; }
     }
 
     pub fn awaken_defeated_boss(&mut self) {

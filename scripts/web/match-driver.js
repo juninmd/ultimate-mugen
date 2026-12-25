@@ -39,6 +39,7 @@ async function openMatch({ dir, query, settings, shotDir, label, videoDir, extra
     page, problems, consoleTail,
     state: () => withTimeout(page.evaluate(() => { try { return { ...JSON.parse(window.__ume_state), raf: window.__rafFrames }; } catch { return null; } }), 30000, 'page state read'),
     frames: n => page.evaluate(n => new Promise(done => { const s = i => (i ? requestAnimationFrame(() => s(i - 1)) : done()); s(n); }), n),
+    async pickForm(direction) { await api.tap('t'); if (direction) await api.tap(direction); await api.tap('t'); },
     async tap(k) { await page.keyboard.down(k); await api.frames(2); await page.keyboard.up(k); await api.frames(3); },
     async setKeys(want) {
       for (const k of [...held]) if (!want.has(k)) { await page.keyboard.up(k); held.delete(k); }

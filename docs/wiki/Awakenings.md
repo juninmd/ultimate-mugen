@@ -1,6 +1,26 @@
 # Awakenings
 
-Press the transform button (`T`) with enough power, on the ground and with control. Every original fighter answers with its own transformation: the element decides the aura, the eruption, the particles, the sound and a small bonus; the emblem behind the body belongs to one fighter only.
+Hold the transform button (`T`) and choose a form on the wheel, on the ground and with control. Every original fighter answers with its own transformation: the element decides the aura, the eruption, the particles, the sound and a small bonus; the emblem behind the body belongs to one fighter only.
+
+## The transformation wheel
+
+Hold the transform button (`T`, numpad `0`, `SELECT` or `L3` + `R3`, `AWAKE` on touch) and a wheel opens beside your fighter with every form it has and the ki each one costs. The fight goes on while it is open.
+
+| Do this | Result |
+|---|---|
+| Hold, aim with the stick or the arrows, release | Transforms into the form you aimed at |
+| Hold and release without aiming | Transforms into the strongest form your ki pays for (that one starts selected) |
+| Tap | The wheel stays open for 4 seconds: aim, then press `T` or any attack to confirm |
+| Confirm the current form | Closes the wheel and changes nothing |
+
+- The base form sits at the bottom and the forms go around clockwise: with two forms, left, up and right.
+- Jumping straight to a stronger form pays every step in between. Going back to a lower form or to the base is free.
+- A form your ki cannot pay for is dark, fills up as you charge and shows how much is missing. Choosing it costs nothing.
+- Fighters with one or two forms, or none, also get [Unleashed Potential](Unleashed-Potential.md) and Fury on the wheel.
+- You cannot attack or walk while the wheel is open, and being hit closes it. A choice made in the air happens on landing.
+- In tag fights `T` still swaps partners, so the wheel does not open there. The CPU keeps transforming directly.
+
+A new fighter needs nothing extra: the wheel reads `abilities.forms` (`name`, `cost`, `awakening.color`).
 
 ## The elements
 

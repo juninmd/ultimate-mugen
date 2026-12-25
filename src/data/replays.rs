@@ -2,7 +2,7 @@ use serde_json::{json, Map, Value};
 use std::path::{Path, PathBuf};
 
 pub const FORMAT: &str = "ultimate-mugen-replay";
-pub const VERSION: u32 = 1;
+pub const VERSION: u32 = 2;
 pub const SUPERSEDED: &str = "Replay incompatível: este arquivo foi gravado por outra versão do jogo.";
 pub const MAX_REPLAY_BYTES: usize = 16 * 1024 * 1024;
 pub const MAX_REPLAY_FRAMES: u32 = 2_000_000;
@@ -471,7 +471,7 @@ mod tests {
 
     #[test]
     fn another_version_is_rejected_with_a_clear_message() {
-        let text = sample().to_json().replace("\"version\":1", "\"version\":99");
+        let text = sample().to_json().replace("\"version\":2", "\"version\":99");
         let err = StoredReplay::from_json(&text).unwrap_err();
         assert!(err.contains("versão 99"), "unexpected error: {err}");
         assert!(err.contains(SUPERSEDED));
@@ -532,7 +532,7 @@ mod tests {
     #[test]
     fn an_incompatible_file_is_reported_by_name() {
         let dir = scratch("broken");
-        std::fs::write(dir.join("old-1.umr.json"), sample().to_json().replace("\"version\":1", "\"version\":42")).unwrap();
+        std::fs::write(dir.join("old-1.umr.json"), sample().to_json().replace("\"version\":2", "\"version\":42")).unwrap();
         save(&dir, &sample()).unwrap();
         let problems = problems(&dir);
         assert_eq!(problems.len(), 1);

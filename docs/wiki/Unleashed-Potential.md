@@ -1,6 +1,6 @@
 # Unleashed Potential
 
-Characters without their own transformation (imported M.U.G.E.N. and UME characters) get a generic one that needs no edits to their files. Press the transform button (`T`, the same as native awakenings) when the fighter is grounded, has control and the round is live.
+Characters without their own transformation (imported M.U.G.E.N. and UME characters) get a generic one that needs no edits to their files. Choose it on the [transformation wheel](Awakenings.md#the-transformation-wheel) (`T`) when the fighter is grounded, has control and the round is live.
 
 | Step | Name (pt-BR / en) | Cost | Duration | Effect |
 |------|-------------------|------|----------|--------|

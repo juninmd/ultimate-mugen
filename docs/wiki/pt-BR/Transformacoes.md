@@ -1,6 +1,26 @@
 # Transformações
 
-Aperte o botão de transformação (`T`) com energia suficiente, no chão e com controle. Cada lutador original responde com a própria transformação: o elemento decide a aura, a erupção, as partículas, o som e um pequeno bônus; o símbolo atrás do corpo é só daquele lutador.
+Segure o botão de transformação (`T`) e escolha uma forma na roda, no chão e com controle. Cada lutador original responde com a própria transformação: o elemento decide a aura, a erupção, as partículas, o som e um pequeno bônus; o símbolo atrás do corpo é só daquele lutador.
+
+## A roda de transformações
+
+Segure o botão de transformação (`T`, `0` do teclado numérico, `SELECT` ou `L3` + `R3`, `DESP.` no toque) e uma roda abre ao lado do lutador com todas as formas dele e o ki que cada uma custa. A luta continua enquanto ela está aberta.
+
+| Faça | Resultado |
+|---|---|
+| Segure, aponte com o direcional ou as setas e solte | Transforma na forma apontada |
+| Segure e solte sem apontar | Transforma na forma mais forte que o seu ki paga (ela já começa escolhida) |
+| Toque rápido | A roda fica aberta por 4 segundos: aponte e aperte `T` ou qualquer golpe para confirmar |
+| Confirme a forma atual | Fecha a roda e não muda nada |
+
+- A forma base fica embaixo e as formas seguem no sentido horário: com duas formas, esquerda, cima e direita.
+- Pular direto para uma forma mais forte paga todos os degraus do caminho. Voltar para uma forma menor ou para a base é de graça.
+- Uma forma que o seu ki não paga fica escura, enche conforme você carrega e mostra quanto falta. Escolhê-la não gasta nada.
+- Lutadores com uma ou duas formas, ou nenhuma, também ganham o [Potencial Liberado](Potencial-Liberado.md) e a Fúria na roda.
+- Não dá para atacar nem andar com a roda aberta, e levar um golpe fecha a roda. Uma escolha feita no ar acontece no pouso.
+- Nas lutas em equipe com troca, `T` continua trocando de parceiro, então a roda não abre ali. A CPU continua se transformando direto.
+
+Um lutador novo não precisa de nada a mais: a roda lê `abilities.forms` (`name`, `cost`, `awakening.color`).
 
 ## Os elementos
 

@@ -6,6 +6,8 @@ use crate::replays::{self, StoredReplay, StoredRules};
 use crate::settings::Rules;
 use crate::ui::*;
 
+mod filter;
+
 pub(crate) const KEEP: usize = 64;
 
 fn rules_of(r: StoredRules) -> Rules {
@@ -250,10 +252,15 @@ impl App {
         crate::screen_art::ScreenArt::Records.background(&self.ui);
         self.ui.motes(30, 0.8);
         self.ui.adapted_title(40.0, 56.0, crate::i18n::t("replays.title"));
+        let typing = self.replay_rename.is_none() && self.replay_typing();
+        let visible = self.replay_visible();
+        if self.replay_rename.is_none() {
+            self.replay_search_box(visible.len(), self.replay_list.len());
+        }
         if self.replay_list.is_empty() {
             self.replays_empty_state();
         }
-        let count = self.replay_list.len();
+        let count = visible.len();
         cur = cur.min(count.saturating_sub(1));
         if let Some(buf) = &mut self.replay_rename {
             buf.push_str(&typed_text());
@@ -332,7 +339,10 @@ impl App {
                 Some(commit) => {
                     let label = self.replay_rename.take().unwrap_or_default();
                     if commit {
-                        if let Some(e) = self.replay_list.get(cur) {
+                        if let Some(e) = visible
+                            .get(cur)
+                            .and_then(|&i| self.replay_list.get(i))
+                        {
                             match replays::rename(&e.path, &label) {
                                 Ok(_) => {
                                     self.refresh_replays();
@@ -352,11 +362,12 @@ impl App {
         if count > 0 {
             self.replay_selection_bar(cur - first);
         }
-        for (i, e) in self.replay_list.iter().enumerate().skip(first).take(12) {
-            let y = 100.0 + (i - first) as f32 * 46.0;
-            let selected = i == cur;
-            if self.hover_rect(50.0, y, 1180.0, 40.0) && mouse_delta_position().length() > 0.0 && cur != i {
-                cur = i;
+        for (slot, &i) in visible.iter().enumerate().skip(first).take(12) {
+            let e = &self.replay_list[i];
+            let y = 100.0 + (slot - first) as f32 * 46.0;
+            let selected = slot == cur;
+            if self.hover_rect(50.0, y, 1180.0, 40.0) && mouse_delta_position().length() > 0.0 && cur != slot {
+                cur = slot;
                 self.replay_confirm = false;
             }
             if self.clicked_rect(50.0, y, 1180.0, 40.0) {
@@ -364,10 +375,10 @@ impl App {
                 return;
             }
             if !selected {
-                self.ui.adapted_row(50.0, y, 1180.0, 40.0, i % 2 == 0);
+                self.ui.adapted_row(50.0, y, 1180.0, 40.0, slot % 2 == 0);
             }
             self.ui.text(
-                &format!("{:02}", i + 1),
+                &format!("{:02}", slot + 1),
                 66.0,
                 y + 27.0,
                 18.0,
@@ -411,6 +422,9 @@ impl App {
                 Align::Left,
                 false,
             );
+        }
+        if count == 0 && !self.replay_list.is_empty() {
+            self.replay_filter_empty();
         }
         if count > 12 {
             self.ui.text(
@@ -471,41 +485,58 @@ impl App {
                 true,
             );
         }
-        if self.c.pressed(nav::DOWN) && count > 0 {
-            cur = (cur + 1) % count;
-            self.replay_confirm = false;
-        }
-        if self.c.pressed(nav::UP) && count > 0 {
-            cur = (cur + count - 1) % count;
-            self.replay_confirm = false;
-        }
-        if is_key_pressed(KeyCode::R) && count > 0 {
-            action = Some(1);
-        }
-        if is_key_pressed(KeyCode::Delete) && count > 0 {
-            action = Some(2);
-        }
-        if is_key_pressed(KeyCode::S) {
-            action = Some(3);
-        }
-        if self.c.pressed(nav::OK | nav::START) && count > 0 {
-            action = Some(0);
+        if !typing {
+            if self.c.pressed(nav::DOWN) && count > 0 {
+                cur = (cur + 1) % count;
+                self.replay_confirm = false;
+            }
+            if self.c.pressed(nav::UP) && count > 0 {
+                cur = (cur + count - 1) % count;
+                self.replay_confirm = false;
+            }
+            if is_key_pressed(KeyCode::R) && count > 0 {
+                action = Some(1);
+            }
+            if is_key_pressed(KeyCode::Delete) && count > 0 {
+                action = Some(2);
+            }
+            if is_key_pressed(KeyCode::S) {
+                action = Some(3);
+            }
+            if self.c.pressed(nav::OK | nav::START) && count > 0 {
+                action = Some(0);
+            }
         }
         match action {
-            Some(0) if count > 0 => self.play_stored(cur),
+            Some(0) if count > 0 => {
+                if let Some(&i) = visible.get(cur) {
+                    self.play_stored(i);
+                }
+            }
             Some(1) if count > 0 => {
-                self.replay_rename = Some(self.replay_list[cur].replay.label.clone());
-                self.replay_confirm = false;
+                let label = visible
+                    .get(cur)
+                    .and_then(|&i| self.replay_list.get(i))
+                    .map(|e| e.replay.label.clone());
+                if let Some(label) = label {
+                    self.replay_rename = Some(label);
+                    self.replay_confirm = false;
+                }
             }
             Some(2) if count > 0 => {
                 if self.replay_confirm {
-                    let path = self.replay_list[cur].path.clone();
-                    match replays::delete(&path) {
-                        Ok(_) => {
-                            self.refresh_replays();
-                            self.msg = crate::i18n::t("replays.deleted").into();
+                    let path = visible
+                        .get(cur)
+                        .and_then(|&i| self.replay_list.get(i))
+                        .map(|e| e.path.clone());
+                    if let Some(path) = path {
+                        match replays::delete(&path) {
+                            Ok(_) => {
+                                self.refresh_replays();
+                                self.msg = crate::i18n::t("replays.deleted").into();
+                            }
+                            Err(e) => self.msg = e,
                         }
-                        Err(e) => self.msg = e,
                     }
                     self.replay_confirm = false;
                     self.screen = Screen::Replays { cur: 0 };
@@ -525,7 +556,7 @@ impl App {
             }
             _ => {}
         }
-        if self.c.pressed(nav::BACK) || is_key_pressed(KeyCode::Escape) { self.audio.sfx("back");
+        if !typing && (self.c.pressed(nav::BACK) || is_key_pressed(KeyCode::Escape)) { self.audio.sfx("back");
             self.screen = Screen::Menu { cur: 8 };
             return;
         }

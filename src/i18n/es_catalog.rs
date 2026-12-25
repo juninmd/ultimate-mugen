@@ -130,6 +130,8 @@ pub(super) const ES: &[(&str, &str)] = &[
     ("replays.bar", "REPETICIÓN {speed}x · {tick}/{total} cuadros · ESPACIO {action} · 1/2/4 velocidad · . paso · ESC sale"),
     ("replays.resume", "reanuda"),
     ("replays.pause", "pausa"),
+    ("replays.search", "Buscar repetición…"),
+    ("replays.search_empty", "Ninguna repetición coincide con la búsqueda."),
     ("survival.over", "FIN DEL JUEGO"),
     ("survival.points", "{score} PUNTOS"),
     ("survival.wins", "{count} combate(s) ganado(s)"),

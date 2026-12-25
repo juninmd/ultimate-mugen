@@ -67,11 +67,18 @@ impl Registry {
     pub fn trim_cache(&self, keep: &[usize]) {
         self.trim_full(keep);
         self.trim_previews(keep, PREVIEW_BYTES);
+        self.stop_unpacking(keep);
     }
 
     pub fn trim_for_fight(&self, keep: &[usize]) {
         self.trim_full(keep);
         self.trim_previews(keep, 0);
+        self.stop_unpacking(&[]);
+    }
+
+    fn stop_unpacking(&self, keep: &[usize]) {
+        let others = self.chars.iter().enumerate().filter(|(i, _)| !keep.contains(i));
+        others.for_each(|(_, entry)| entry.drop_art());
     }
 
     fn trim_full(&self, keep: &[usize]) {

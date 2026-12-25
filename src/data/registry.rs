@@ -59,6 +59,7 @@ struct Inflight {
     load: HashMap<i32, std::thread::JoinHandle<Result<CharDef, String>>>,
     preview: HashMap<i32, (u64, std::thread::JoinHandle<Result<CharDef, String>>)>,
     portrait: Option<std::thread::JoinHandle<Option<Sprite>>>,
+    art: Option<ume_formats::vfs::Unpacking>,
 }
 
 const MAX_STREAMS: usize = 2;

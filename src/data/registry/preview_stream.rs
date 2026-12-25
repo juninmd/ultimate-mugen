@@ -2,8 +2,10 @@ use super::{build, CharEntry, Src, MAX_STREAMS};
 use std::sync::Arc;
 use std::thread::{Builder, JoinHandle};
 use ume_engine::chardef::CharDef;
-use ume_engine::loader::load_mugen_menu;
+use ume_engine::loader::{load_mugen_menu, mugen_sprite_key};
 use ume_native::{compile_native_preview, MENU_ANIMS};
+
+const UNPACK_SLICE_SECS: f64 = 0.006;
 
 fn build_preview(src: &Src, pal: i32, name: &str) -> Result<CharDef, String> {
     match src {
@@ -33,7 +35,10 @@ impl CharEntry {
 
     pub fn stream_preview(&self, pal: i32) {
         if cfg!(target_arch = "wasm32") {
-            let _ = self.load_preview(pal);
+            if self.art_unpacked() {
+                let _ = self.load_preview(pal);
+                self.drop_art();
+            }
         } else if self.peek(pal).is_none() && self.may_start(pal) {
             let (src, name, revision) = (self.src.clone(), self.name.clone(), self.pack_revision());
             let thread = Builder::new().name("char-preview".into());
@@ -41,6 +46,23 @@ impl CharEntry {
                 self.jobs.borrow_mut().preview.insert(pal, (revision, job));
             }
         }
+    }
+
+    fn art_unpacked(&self) -> bool {
+        let Src::Mugen { vfs, def } = &self.src else {
+            return true;
+        };
+        let mut jobs = self.jobs.borrow_mut();
+        if jobs.art.is_none() {
+            jobs.art = mugen_sprite_key(vfs, def).and_then(|key| vfs.unpack_in_slices(&key));
+        }
+        let clock = ume_shell::Clock::now();
+        let in_time = || clock.elapsed().as_secs_f64() < UNPACK_SLICE_SECS;
+        jobs.art.as_mut().is_none_or(|art| art.step(in_time))
+    }
+
+    pub(super) fn drop_art(&self) {
+        self.jobs.borrow_mut().art = None;
     }
 
     pub fn stream_full(&self, pal: i32) -> Option<Arc<CharDef>> {

@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet};
 use ume_formats::air::parse_air;
 use ume_formats::ini::{find_section, parse_ini_no_lines};
 use ume_formats::sff::decode_sff_only;
-use ume_formats::vfs::{norm_path, resolve, text, Vfs};
+use ume_formats::vfs::{norm_path, resolve, resolve_key, text, Vfs};
 
 const PORTRAITS: [(i32, i32); 2] = [(9000, 0), (9000, 1)];
 
@@ -33,6 +33,13 @@ fn pictures(anims: &HashMap<i32, Animation>) -> HashSet<(i32, i32)> {
         .flat_map(|anim| anim.frames.iter().map(|frame| (frame.group, frame.index)))
         .chain(PORTRAITS)
         .collect()
+}
+
+pub fn mugen_sprite_key(vfs: &Vfs, def_path: &str) -> Option<String> {
+    let def_path = norm_path(def_path);
+    let base = def_path.rsplit_once('/').map_or("", |(base, _)| base);
+    let secs = parse_ini_no_lines(&text(vfs.get(&def_path)?));
+    resolve_key(vfs, base, find_section(&secs, "files")?.get("sprite")?)
 }
 
 pub fn load_mugen_menu(

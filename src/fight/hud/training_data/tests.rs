@@ -13,6 +13,13 @@ fn input_buffer_coalesces_and_caps() {
 }
 
 #[test]
+fn input_history_only_shows_when_enabled_with_entries() {
+    assert!(history_visible(true, 1));
+    assert!(!history_visible(false, 5));
+    assert!(!history_visible(true, 0));
+}
+
+#[test]
 fn notation_is_facing_relative_numpad() {
     assert_eq!(notation(0, 1.0), "5");
     assert_eq!(notation(k::D | k::R | k::X, 1.0), "3LP");

@@ -8,12 +8,16 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 mod archive;
+mod cache;
+mod file;
 mod find;
 mod zip; mod zip_import; mod zip_job;
 
 use archive::{File, Source};
+pub use archive::{Blob, ByteStore};
+pub use file::{FileHandle, VfsFile};
 pub use find::{char_key, content_hash, find_char_defs, find_stage_defs, resolve, resolve_key, resolve_prefix, stage_key};
-pub use {zip::ZipProgress, zip_import::{add_zip, add_zip_with_limits, add_zip_with_progress, MAX_ZIP_ENTRIES, MAX_ZIP_TOTAL_BYTES}, zip_job::ZipJob};
+pub use {zip::ZipProgress, zip_import::{index_zip, add_zip, add_zip_with_limits, add_zip_with_progress, MAX_ZIP_ENTRIES, MAX_ZIP_TOTAL_BYTES}, zip_job::ZipJob};
 
 #[cfg(not(target_arch = "wasm32"))]
 pub fn add_dir(vfs: &mut Vfs, dir: &std::path::Path, prefix: &str) -> std::io::Result<usize> {
@@ -46,77 +50,8 @@ pub fn add_dir(vfs: &mut Vfs, dir: &std::path::Path, prefix: &str) -> std::io::R
     Ok(n)
 }
 
-pub enum VfsFile<'a> {
-    Borrowed(&'a [u8]),
-    Shared(Arc<Vec<u8>>),
-}
-
-impl VfsFile<'_> {
-    pub fn as_slice(&self) -> &[u8] {
-        match self {
-            VfsFile::Borrowed(b) => b,
-            VfsFile::Shared(a) => a.as_slice(),
-        }
-    }
-    pub fn len(&self) -> usize {
-        self.as_slice().len()
-    }
-    pub fn is_empty(&self) -> bool {
-        self.as_slice().is_empty()
-    }
-    pub fn to_vec(&self) -> Vec<u8> {
-        self.as_slice().to_vec()
-    }
-}
-
-impl std::ops::Deref for VfsFile<'_> {
-    type Target = [u8];
-    fn deref(&self) -> &[u8] {
-        self.as_slice()
-    }
-}
-
-impl AsRef<[u8]> for VfsFile<'_> {
-    fn as_ref(&self) -> &[u8] {
-        self.as_slice()
-    }
-}
-
-impl Clone for VfsFile<'_> {
-    fn clone(&self) -> Self {
-        match self {
-            VfsFile::Borrowed(b) => VfsFile::Borrowed(b),
-            VfsFile::Shared(a) => VfsFile::Shared(a.clone()),
-        }
-    }
-}
-
-impl std::fmt::Debug for VfsFile<'_> {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        self.as_slice().fmt(f)
-    }
-}
-
-impl PartialEq<[u8]> for VfsFile<'_> {
-    fn eq(&self, other: &[u8]) -> bool {
-        self.as_slice() == other
-    }
-}
-
-impl<const N: usize> PartialEq<&[u8; N]> for VfsFile<'_> {
-    fn eq(&self, other: &&[u8; N]) -> bool {
-        self.as_slice() == *other
-    }
-}
-
-impl PartialEq<&[u8]> for VfsFile<'_> {
-    fn eq(&self, other: &&[u8]) -> bool {
-        self.as_slice() == *other
-    }
-}
-
 pub struct Vfs {
-    files: BTreeMap<String, File>,
+    files: BTreeMap<String, Arc<File>>,
 }
 
 impl Default for Vfs {
@@ -139,17 +74,23 @@ impl Vfs {
         self.files.contains_key(key)
     }
     pub fn insert(&mut self, key: String, data: Vec<u8>) {
-        self.files.insert(key, File::new(Source::Bytes(Arc::new(data))));
+        self.put(key, File::new(Source::Bytes(Arc::new(data))));
     }
     pub fn insert_shared(&mut self, key: String, data: Arc<Vec<u8>>) {
-        self.files.insert(key, File::new(Source::Bytes(data)));
+        self.put(key, File::new(Source::Bytes(data)));
+    }
+    pub fn insert_blob(&mut self, key: String, data: Blob) {
+        self.put(key, File::new(Source::Stored(data)));
+    }
+    pub fn handle(&self, key: &str) -> Option<FileHandle> {
+        self.files.get(key).cloned().map(FileHandle::new)
     }
     pub(crate) fn put(&mut self, key: String, file: File) {
-        self.files.insert(key, file);
+        self.files.insert(key, Arc::new(file));
     }
     #[cfg(not(target_arch = "wasm32"))]
     pub fn insert_disk(&mut self, key: String, path: std::path::PathBuf) {
-        self.files.insert(key, File::new(Source::Disk(Arc::new(path))));
+        self.put(key, File::new(Source::Disk(Arc::new(path))));
     }
     pub fn get(&self, key: &str) -> Option<VfsFile<'_>> {
         let file = self.files.get(key)?;

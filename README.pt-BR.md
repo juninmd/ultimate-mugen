@@ -42,7 +42,7 @@ Importe qualquer lutador M.U.G.E.N e ele mantém os golpes, efeitos e supers ori
 | **Despertar** | **K.O.** |
 | ![Superman desperta envolto em raios enquanto o Batman se aproxima](docs/assets/readme/bvs-awakening.webp) | ![O super final do Superman fecha o round com K.O. no telhado de Gotham](docs/assets/readme/bvs-ko.webp) |
 
-<sub>Batman por red hood e odin123 · Superman por Logansam · personagens e cenário do <a href="https://github.com/juninmd/mugen-assets">mugen-assets</a>. Personagens de terceiros não vêm com o motor; você mesmo os importa.</sub>
+<sub>Batman por red hood e odin123 · Superman por Logansam · mostrados como conteúdo importado. Personagens de terceiros não vêm com o motor; você mesmo os importa.</sub>
 
 ## Como jogar
 
@@ -89,11 +89,10 @@ sudo apt-get install -y pkg-config libudev-dev libasound2-dev libx11-dev libxi-d
 ```bash
 git clone https://github.com/juninmd/ultimate-mugen
 cd ultimate-mugen
-node scripts/fetch-fighters.mjs   # os 22 lutadores originais, vindos do juninmd/mugen-assets
 cargo run --release
 ```
 
-Quer só os seus personagens M.U.G.E.N? Pule a linha do `node`, ou ligue **Ajustes › Jogabilidade › Só personagens M.U.G.E.N** em qualquer build. Veja [Pacote de conteúdo](docs/wiki/pt-BR/Pacote-de-Conteudo.md).
+Isso compila o jogo com o Kung Fu Man e os personagens M.U.G.E.N que você adicionar. Os lutadores originais já vêm nas [versões prontas](https://github.com/juninmd/ultimate-mugen/releases/latest) e na versão web; para jogar lá só com os seus personagens, ligue **Ajustes › Jogabilidade › Só personagens M.U.G.E.N**. Veja [Pacote de conteúdo](docs/wiki/pt-BR/Pacote-de-Conteudo.md).
 
 <details>
 <summary><b>Outros alvos de build e flags</b></summary>

@@ -3,7 +3,7 @@
 // (no dependency): $ref, type, enum, const, required, properties, additionalProperties, items, min/max, pattern,
 // oneOf, anyOf, if/then/else.
 //   node scripts/umf-schema.mjs                 check the repository fighters, kits and examples
-//   node scripts/umf-schema.mjs a.json b.json   check specific files (e.g. a pack from mugen-assets)
+//   node scripts/umf-schema.mjs a.json b.json   check specific files (e.g. the one inside a pack)
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

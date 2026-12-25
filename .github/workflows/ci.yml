@@ -18,14 +18,24 @@ jobs:
   ci:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # GitHub gives no secrets to pull requests from forks or Dependabot, so they run the tests that need no fighter
+    env:
+      FIGHTERS: ${{ (github.event.pull_request.head.repo.fork || github.actor == 'dependabot[bot]') && 'off' || 'on' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
       - run: sudo apt-get update && sudo apt-get install -y libudev-dev libasound2-dev libx11-dev libxi-dev libgl1-mesa-dev pkg-config
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with: { save-if: "${{ github.ref == 'refs/heads/master' }}" }
-      - run: node scripts/fetch-fighters.mjs
-      - run: node --test scripts/*.test.mjs scripts/web/*.test.mjs
+      - run: node scripts/fetch-fighters.mjs ${{ env.FIGHTERS == 'off' && '--optional' || '' }}
+        env:
+          UME_FIGHTERS_REPO: ${{ secrets.UME_FIGHTERS_REPO }}
+          UME_FIGHTERS_TOKEN: ${{ secrets.UME_FIGHTERS_TOKEN }}
+      - if: env.FIGHTERS == 'on'
+        run: node --test scripts/*.test.mjs scripts/web/*.test.mjs
       - run: node scripts/file-size.mjs
       - run: cargo check --workspace --locked
-      - run: cargo test --workspace --locked
+      - if: env.FIGHTERS == 'on'
+        run: cargo test --workspace --locked
+      - if: env.FIGHTERS == 'off'
+        run: cargo test --workspace --locked --exclude ultimate-mugen --exclude ume-engine --exclude ume-native --exclude ume-devtools

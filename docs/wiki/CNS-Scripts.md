@@ -259,7 +259,7 @@ Not implemented yet, and reported by the load diagnostics: `BGMVar`, `SoundVar` 
 
 `tools/mugen2umf/overlays/` holds CNS patches layered on an exact migration through `--extra` (`scripts.cns`, with `override: true` for patches that replace a whole state). An entry of `scripts.cns` that is a single `*.cns` name is read from the folder of the extra file, so the CNS stays in its own file. `[Statedef -1]` and `[Statedef -2]` append to the original instead of replacing it, and added `-1` routes run before the original ones.
 
-`goku_ssj4_extra.json` rebuilds the Goku SSJ4 of `mugen-assets`:
+`goku_ssj4_extra.json` rebuilds a converted Goku SSJ4:
 
 | File | Changes |
 |---|---|
@@ -289,7 +289,7 @@ Four more keys of the extra file change an exact fighter without touching the or
 - `mugenAnims` adds actions made of sprites the fighter already has. It refuses a number that exists.
 - `mugenPalettes` adds `.act` palettes copied from an existing one with some indexes recolored, for `RemapPal`.
 
-Any other key goes straight into the fighter: `moves`, `anims` (including `effect` frames drawn by the engine), `passives`, `awakening` and `abilities` work on an exact fighter as on a native one. A new move takes a free variable of its own, so it never clashes with the variables of the original author. The name given to the converted fighter is only the one on screen: `Name`, `P2Name` and `AuthorName` still answer with the original `[Info]`, because some authors branch on them. `data.attack` sets the strength: it keeps counting after an `AttackMulSet` of the original, as in M.U.G.E.N. `tools/native/` of `mugen-assets` builds the whole roster this way from one short spec per fighter.
+Any other key goes straight into the fighter: `moves`, `anims` (including `effect` frames drawn by the engine), `passives`, `awakening` and `abilities` work on an exact fighter as on a native one. A new move takes a free variable of its own, so it never clashes with the variables of the original author. The name given to the converted fighter is only the one on screen: `Name`, `P2Name` and `AuthorName` still answer with the original `[Info]`, because some authors branch on them. `data.attack` sets the strength: it keeps counting after an `AttackMulSet` of the original, as in M.U.G.E.N. The fighter repository builds the whole roster this way from one short spec per fighter.
 
 ```json
 {"from": 3050, "frames": [12, 15, 18], "to": 3061, "x": [-150, 362], "axis": -150, "anim": 1482, "ticks": 2, "blend": "A", "clsn1": [[0, -36, 512, 56]]}

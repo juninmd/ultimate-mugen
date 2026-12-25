@@ -39,7 +39,6 @@ Attacks, specials, awakening and the shortcuts on `1` to `4` are the same as in 
 | `crates/arena3d-view` | Cameras, model poses to GPU joints, cape cloth, blade trail, pillars |
 | `crates/render/src/scene3d`, `crates/render/src/card.rs` | The GPU pass (depth, one shadow map, cel shading, water) and projected cards |
 | `src/app/arena3d.rs` | Menu entry, session set-up and hint |
-| `assets/fighters3d/` | Alvor and Véspera: UMF files and models |
 | `assets/arena3d/arena.glb` | The ring. Embedded on desktop, fetched when the mode opens on the web |
 
 - The mode sits behind the feature `model3d`, on by default. Without it the menu entry says the build comes without the arena.
@@ -52,7 +51,7 @@ Unpack both Universal Animation Library packs as `a1.glb`, `a2.glb` and the seco
 
 1. `python3 tools/arena3d/clips/build_glb.py <packs> <work>`, `npm i three` and `node tools/arena3d/fighters.mjs <work> <bodies>` write the two bodies.
 2. `python3 tools/retarget/library_rig.py <packs> <bare.glb> --bare` writes the clip library.
-3. `tools/arena3d/roster.sh <bodies> <bare.glb>` writes `assets/fighters3d` from `tools/arena3d/kits/*.json`.
+3. `tools/arena3d/roster.sh <bodies> <bare.glb> <kits> <out>` writes Alvor and Véspera from their kits. Kits and finished zips live in the fighter repository ([Content Pack](Content-Pack.md)).
 4. `node tools/arena3d/arena.mjs assets/arena3d` writes the ring.
 
 ## Tests

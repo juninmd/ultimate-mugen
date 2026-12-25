@@ -2,7 +2,7 @@
 
 **English** · [Português](pt-BR/Pacote-de-Conteudo.md) · Short map in [AGENTS.md](../../AGENTS.md).
 
-The game has three independent parts: the engine, the stages, and the 22 original Ultimate MUGEN (UME) fighters. The fighters live in [juninmd/mugen-assets](https://github.com/juninmd/mugen-assets) as `umf/<Name>_UMF.zip`; this repository only pins them.
+The game has three independent parts: the engine, the stages, and the original Ultimate MUGEN (UME) fighters. The fighters live in a private repository as `umf/<Name>_UMF.zip`; this one only pins their hashes. The only fighter versioned here is Kung Fu Man.
 
 ## Play with M.U.G.E.N characters only
 
@@ -18,20 +18,32 @@ The roster is never empty: Kung Fu Man (`assets/mugen`) ships with every build.
 
 ## Fetch the original fighters
 
-`node scripts/fetch-fighters.mjs` downloads the zips at the commit written in `fighters.lock.json`, checks each sha256, and unpacks them into `assets/chars` (ignored by git). It does nothing when they are already there. `scripts/build-web.sh`, CI and the release workflow call it.
+`node scripts/fetch-fighters.mjs` downloads the zips at the commit written in `fighters.lock.json`, checks each sha256, and unpacks them into `assets/chars` (ignored by git). It does nothing when they are already there. CI and the web and release workflows call it.
+
+The fighter repository is private, so its address is not written here. The script reads both from the environment:
+
+| Variable | Value |
+|---|---|
+| `UME_FIGHTERS_REPO` | `owner/name` of the fighter repository |
+| `UME_FIGHTERS_TOKEN` | Fine-grained token limited to that repository, permission **Contents: read-only**. Not needed while the repository is public |
+
+In GitHub Actions both are repository secrets. Only the download step receives them, the token goes only to `api.github.com`, a redirect is never followed, and an error says what to fix without showing either value. The site and release workflows stop when a value is missing, so they never publish a game without its fighters.
+
+No access to the fighters? Everything still builds: `scripts/build-web.sh`, `scripts/install-local.ps1` and pull requests from forks or Dependabot (GitHub gives them no secrets) go on with M.U.G.E.N characters only.
 
 | Command | Result |
 |---|---|
 | `node scripts/fetch-fighters.mjs` | Pinned fighters, hashes checked |
-| `... --from ../mugen-assets` | Unpacks a local checkout to try a change, hashes not checked |
-| `... --pin <commit>` | Moves the pin to another mugen-assets commit and rewrites the hashes |
+| `... --optional` | Same, but a missing `UME_FIGHTERS_REPO` is a notice and not an error |
+| `... --from <dir>` | Unpacks a local checkout of the fighter repository to try a change, hashes not checked |
+| `... --pin <commit>` | Moves the pin to another commit of the fighter repository and rewrites the hashes |
 | `... --clean` | Removes the fighters; the next build has M.U.G.E.N characters only |
 
 Behind a proxy, Node needs `NODE_USE_ENV_PROXY=1`.
 
-**Everything a fighter needs is in its zip**: the JSON with its profile and rivalries, the sprites, the voice (`voice.json`, `voice.ogg`) and the 3D model (`model*`). Engine code never names a fighter; `node scripts/native-lockin.mjs` fails CI when it does, or when a fighter file is committed here. Only the campaign files listed in that script (story cast, boss rotation, cutscenes) may name them, and each one falls back when the fighter is not in the roster.
+**Everything a fighter needs is in its zip**: the JSON with its profile and rivalries, the sprites, the voice (`voice.json`, `voice.ogg`) and the 3D model (`model*`). Engine code never names a fighter; `node scripts/native-lockin.mjs` fails CI when it does, or when a fighter file is committed here. Only the campaign files listed in that script (story cast, boss rotation, cutscenes, opening pair of the 3D arena) may name them, and each one falls back when the fighter is not in the roster.
 
-**Change a fighter.** Edit the zip in mugen-assets, test it here with `--from`, open the pull request there, then `--pin` its commit and commit `fighters.lock.json`. **Roll back** by reverting that lock change.
+**Change a fighter.** Edit the zip in the fighter repository, test it here with `--from`, open the pull request there, then `--pin` its commit and commit `fighters.lock.json`. **Roll back** by reverting that lock change.
 
 ## What the crate embeds
 

@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")/.."
 FIGHTERS="${UME_FIGHTERS:-on}"
-if [ "$FIGHTERS" = off ]; then UME_CARGO_FLAGS="--no-default-features --features builtin-stages ${UME_CARGO_FLAGS:-}"; else node scripts/fetch-fighters.mjs; fi
+if [ "$FIGHTERS" = off ]; then UME_CARGO_FLAGS="--no-default-features --features builtin-stages ${UME_CARGO_FLAGS:-}"; else node scripts/fetch-fighters.mjs --optional; fi
 cargo build --profile web --target wasm32-unknown-unknown ${UME_CARGO_FLAGS:-}
 mkdir -p web/dist
 wasm-bindgen --target web --no-typescript --remove-name-section --out-dir web/dist target/wasm32-unknown-unknown/web/ultimate-mugen.wasm

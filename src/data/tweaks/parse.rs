@@ -91,6 +91,11 @@ mod tests {
     fn accessibility_section() {
         let (t, _, w) = parse("[accessibility]\nhud_opacity = 0.5\ncolorblind = true\nreduce_motion = true\nreduce_flash = true\nreduce_shake = true\n");
         assert_eq!(t.hud_opacity, 0.5);
+        assert!(t.move_callouts);
+        let (off, _, w_off) = parse("[accessibility]\nmove_callouts = false\n");
+        assert!(!off.move_callouts && w_off.is_empty());
+        let (bad, _, w_bad) = parse("[accessibility]\nmove_callouts = 1\n");
+        assert!(bad.move_callouts && w_bad.len() == 1);
         let (s, _, _) = parse("[accessibility]\nhud_scale = 1.2\n");
         assert_eq!(s.hud_scale, 1.2);
         assert!(t.colorblind && t.reduce_motion && t.reduce_flash && t.reduce_shake); assert!(t.flash_reduced() && t.shake_reduced());

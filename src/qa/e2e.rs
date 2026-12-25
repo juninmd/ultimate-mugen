@@ -129,6 +129,16 @@ mod web {
         let mut clock = String::from("null");
         let mut objects = String::from("null");
         if let Some(session) = app.session.as_mut() {
+            if crate::query_params().iter().any(|(k, _)| k == "e2e_super") && session.m.round_state == 2 {
+                let ready = session.m.fighters.first().is_some_and(|f| f.ctrl && f.state_no != 3000 && f.state_time > 24);
+                if ready {
+                    let def = session.m.fighters[0].def.clone();
+                    if def.movelist.iter().any(|mv| mv.state == 3000 && mv.cost >= 500.0) {
+                        session.m.fighters[0].power = 3000.0;
+                        session.m.change_state(0, 3000, def);
+                    }
+                }
+            }
             over = session.over.map(|w| w as i64).unwrap_or(-1);
             paused = session.paused;
             let m = &session.m;

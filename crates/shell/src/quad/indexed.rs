@@ -2,7 +2,7 @@ use super::*;
 
 struct IndexedInner {
     slot: Cell<Option<(u32, ume_render::Rect)>>,
-    pixels: Arc<Vec<u8>>,
+    source: Box<dyn Fn() -> Arc<Vec<u8>>>,
     w: u32,
     h: u32,
 }
@@ -11,16 +11,12 @@ struct IndexedInner {
 pub struct IndexedTexture(Rc<IndexedInner>);
 
 impl IndexedTexture {
-    pub fn new(w: u32, h: u32, pixels: Arc<Vec<u8>>) -> IndexedTexture {
-        let needed = (w * h) as usize;
-        let pixels = if pixels.len() == needed {
-            pixels
-        } else {
-            let mut padded = pixels[..pixels.len().min(needed)].to_vec();
-            padded.resize(needed, 0);
-            Arc::new(padded)
-        };
-        IndexedTexture(Rc::new(IndexedInner { slot: Cell::new(None), pixels, w, h }))
+    pub fn new(w: u32, h: u32, source: impl Fn() -> Arc<Vec<u8>> + 'static) -> IndexedTexture {
+        IndexedTexture(Rc::new(IndexedInner { slot: Cell::new(None), source: Box::new(source), w, h }))
+    }
+
+    fn pixels(&self) -> Arc<Vec<u8>> {
+        sized((self.0.source)(), self.pixels_len() as usize)
     }
 
     fn rect(&self, f: &mut Frame) -> Option<ume_render::Rect> {
@@ -32,7 +28,7 @@ impl IndexedTexture {
             INDEX_FULL.with(|a| a.set(true));
             return None;
         };
-        f.gpu.renderer.upload_indexed(&f.gpu.queue, r, &self.0.pixels);
+        f.gpu.renderer.upload_indexed(&f.gpu.queue, r, &self.pixels());
         note_upload(self.pixels_len());
         self.0.slot.set(Some((gen, r)));
         Some(r)
@@ -51,13 +47,22 @@ impl IndexedTexture {
     }
 }
 
+fn sized(pixels: Arc<Vec<u8>>, needed: usize) -> Arc<Vec<u8>> {
+    if pixels.len() == needed {
+        return pixels;
+    }
+    let mut padded = pixels[..pixels.len().min(needed)].to_vec();
+    padded.resize(needed, 0);
+    Arc::new(padded)
+}
+
 fn painted(pixels: &[u8], colors: &[[u8; 4]; 256]) -> Vec<u8> {
     pixels.iter().flat_map(|&p| colors[p as usize]).collect()
 }
 
 fn draw_painted(f: &mut Frame, t: &IndexedTexture, palette: &Palette, x: f32, y: f32, c: Color, p: DrawTextureParams) {
     let inner = &t.0;
-    let copy = Texture2D::from_rgba_transient(inner.w as u16, inner.h as u16, Arc::new(painted(&inner.pixels, palette.colors())));
+    let copy = Texture2D::from_rgba_transient(inner.w as u16, inner.h as u16, Arc::new(painted(&t.pixels(), palette.colors())));
     if let Some(r) = copy.rect(f) {
         push_textured(f, r, RGBA_SPRITE, [inner.w as f32, inner.h as f32], x, y, c, p);
     }
@@ -73,6 +78,12 @@ pub fn draw_indexed_ex(t: &IndexedTexture, palette: &Palette, x: f32, y: f32, c:
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_picture_of_the_wrong_size_is_padded_or_cut_to_its_slot() {
+        assert_eq!(*sized(Arc::new(vec![1, 2]), 3), [1, 2, 0]);
+        assert_eq!(*sized(Arc::new(vec![1, 2]), 1), [1]);
+    }
 
     #[test]
     fn a_sprite_painted_for_a_full_atlas_keeps_its_colours_and_its_transparency() {

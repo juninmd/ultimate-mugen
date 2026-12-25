@@ -183,7 +183,7 @@ pub struct WebPersist {
 }
 
 fn cached_in_memory(key: &str) -> bool {
-    key == crate::persist::STATE_KEY || key == TOKENS_KEY || key.starts_with("catalog/")
+    key == crate::persist::STATE_KEY || key == crate::persist::DIGESTS_KEY || key == TOKENS_KEY || key.starts_with("catalog/")
 }
 
 impl WebPersist {

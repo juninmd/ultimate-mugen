@@ -13,9 +13,11 @@ use ume_market::safety::lower_ext;
 mod access;
 pub mod ask;
 mod describe;
+mod digests;
 mod inspect;
 mod portrait;
 mod preview;
+mod roster;
 mod update;
 pub use access::{Access, Refusal};
 pub use describe::describe;
@@ -101,8 +103,9 @@ pub struct Market {
     requested: HashSet<String>,
     tracks: HashMap<String, Arc<(Vec<u8>, MusicLoop)>>,
     track_cursor: usize,
-    to_register: Vec<(String, Vfs)>,
+    to_register: VecDeque<(String, Kind, Contents)>,
     to_remove: Vec<String>,
+    digests: digests::Digests,
     auto_checked: u64,
     portraits: portrait::Portraits,
     inspected: inspect::Inspected,
@@ -151,8 +154,9 @@ impl Market {
             requested: HashSet::new(),
             tracks: HashMap::new(),
             track_cursor: 0,
-            to_register: Vec::new(),
+            to_register: VecDeque::new(),
             to_remove: Vec::new(),
+            digests: digests::Digests::default(),
             auto_checked: 0,
             portraits: portrait::new_cache(),
             inspected: inspect::new_cache(),
@@ -167,6 +171,7 @@ impl Market {
             .read(STATE_KEY)
             .map(|b| MarketState::from_json(&b))
             .unwrap_or_default();
+        self.digests = digests::Digests::load(self.persist.as_ref());
         self.load_tokens();
         self.ready = true;
         self.sync_active();
@@ -327,7 +332,8 @@ impl Market {
         self.registered.remove(&tag);
         self.requested.remove(&tag);
         self.tracks.remove(&tag);
-        self.to_remove.push(tag);
+        self.digests.forget(&tag);
+        self.unregister(tag);
         self.save_state();
     }
 
@@ -353,7 +359,7 @@ impl Market {
                 self.request_files(&it.repo_key, &it.item_id);
             } else if !it.active && (self.registered.remove(&tag) | self.requested.remove(&tag)) {
                 self.tracks.remove(&tag);
-                self.to_remove.push(tag);
+                self.unregister(tag);
             }
         }
     }
@@ -452,6 +458,9 @@ impl Market {
         for e in events {
             self.handle(e);
         }
+        if !self.loading_installed() {
+            self.digests.save(self.persist.as_ref());
+        }
         self.auto_check();
     }
 
@@ -528,7 +537,8 @@ impl Market {
                 self.state.upsert_installed(entry);
                 self.save_state();
                 self.requested.remove(&tag);
-                self.to_remove.push(tag.clone());
+                self.digests.forget(&tag);
+                self.unregister(tag.clone());
                 self.register_if_active(&tag, item.kind, files, prior);
                 self.notice = installed_notice(prior, &item.name);
                 self.start_next();
@@ -564,39 +574,6 @@ impl Market {
                 }
             }
         }
-    }
-
-    fn register(&mut self, tag: &str, kind: Kind, files: Contents) {
-        if kind == Kind::Music {
-            if let Some(bytes) = first_audio(&files) {
-                self.tracks
-                    .insert(tag.to_string(), Arc::new((bytes, MusicLoop::default())));
-            }
-        } else {
-            self.to_register
-                .push((tag.to_string(), vfs_of(kind, files)));
-        }
-        self.registered.insert(tag.to_string());
-    }
-
-    pub fn has_registry_work(&self) -> bool {
-        !self.to_register.is_empty() || !self.to_remove.is_empty()
-    }
-
-    pub fn apply_to(&mut self, reg: &mut Registry) -> bool {
-        let mut changed = false;
-        for tag in self.to_remove.drain(..) {
-            let (c, s) = reg.remove_tag(&tag);
-            changed |= c + s > 0;
-        }
-        for (tag, vfs) in self.to_register.drain(..) {
-            let (c, s, _) = reg.add_vfs_lazy(vfs, &tag);
-            changed |= !c.is_empty() || !s.is_empty();
-        }
-        if changed {
-            reg.sort_mugen();
-        }
-        changed
     }
 }
 

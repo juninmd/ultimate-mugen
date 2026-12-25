@@ -3,7 +3,7 @@ use super::find::{fnv, FNV_OFFSET};
 use super::zip::read_zip_member;
 #[cfg(not(target_arch = "wasm32"))]
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 
 pub trait ByteStore: Send + Sync {
     fn len(&self) -> u64;
@@ -92,11 +92,12 @@ pub(crate) enum Source {
 pub(crate) struct File {
     pub(crate) source: Source,
     pub(super) cache: cache::Slot,
+    pub(super) digest: OnceLock<u64>,
 }
 
 impl File {
     pub(super) fn new(source: Source) -> Self {
-        File { source, cache: Arc::new(Mutex::new(None)) }
+        File { source, cache: Arc::new(Mutex::new(None)), digest: OnceLock::new() }
     }
 
     pub(super) fn len(&self) -> Option<u64> {
@@ -156,8 +157,11 @@ impl File {
         let h = |bytes: &[u8]| bytes.iter().fold(super::find::FNV_OFFSET, |h, &b| (h ^ b as u64).wrapping_mul(super::find::FNV_PRIME));
         match &self.source {
             Source::Bytes(_) | Source::Stored(_) | Source::Zip { archive: ZipArchive::Stored(_), .. } => {
+                if let Some(digest) = self.digest.get() {
+                    return Some((self.len()?, *digest));
+                }
                 let data = self.bytes()?;
-                Some((data.len() as u64, h(&data)))
+                Some((data.len() as u64, *self.digest.get_or_init(|| h(&data))))
             }
             #[cfg(not(target_arch = "wasm32"))]
             Source::Disk(path) => {

@@ -4,6 +4,8 @@ use std::time::{Duration, Instant};
 use ume_market::catalog::{detect, Tree, TreeEntry};
 use ume_market::MemPersist;
 
+mod roster;
+
 fn elecbyte_files() -> Files {
     let mut vfs = Vfs::new();
     add_zip(&mut vfs, include_bytes!("../../assets/mugen/elecbyte.zip"), "").unwrap();

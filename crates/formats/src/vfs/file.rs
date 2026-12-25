@@ -80,6 +80,12 @@ impl FileHandle {
     pub fn bytes(&self) -> Option<Arc<Vec<u8>>> {
         self.0.bytes()
     }
+    pub fn digest(&self) -> Option<u64> {
+        self.0.digest.get().copied()
+    }
+    pub fn trust_digest(&self, digest: u64) {
+        let _ = self.0.digest.set(digest);
+    }
     pub fn size(&self) -> u64 {
         self.0.len().unwrap_or(0)
     }

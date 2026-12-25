@@ -1078,10 +1078,10 @@ impl App {
             let e = &self.reg.chars[i];
             #[cfg(target_arch = "wasm32")]
             if self.sel_dwell >= 0.25 { let _ = crate::web_sprites::ready(e); }
-            if e.peek(pal).is_some() || e.broken.get() || !e.tile_art_ready() {
+            if e.preview_in_use(pal) || e.broken.get() || !e.tile_art_ready() {
                 continue;
             }
-            if self.sel_dwell < if e.mugen || cfg!(target_arch = "wasm32") { 0.18 } else { 0.03 } {
+            if self.sel_dwell < if cfg!(target_arch = "wasm32") { 0.18 } else { 0.03 } {
                 continue;
             }
             e.stream_preview(pal);

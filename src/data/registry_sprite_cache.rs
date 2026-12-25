@@ -74,6 +74,6 @@ impl CharEntry {
         if let Some(d) = self.cache.borrow().get(&pal) {
             return Some(d.clone());
         }
-        self.preview.borrow().get(&pal).cloned()
+        self.preview.borrow().get(&pal).map(|(preview, _)| preview.clone())
     }
 }

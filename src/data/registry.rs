@@ -15,6 +15,7 @@ mod bgm; mod roster_gate; mod umf_bundle; mod kits; mod stress; mod preview_gate
 #[path = "registry_sprite_cache.rs"]
 mod sprite_cache;
 mod preview_stream;
+mod trim;
 pub use bgm::stage_bgm;
 
 pub use ume_content::BUILTIN;
@@ -76,7 +77,7 @@ pub struct CharEntry {
     pub src: Src,
     cache: RefCell<HashMap<i32, Arc<CharDef>>>,
     /// idle/win only: ~10x cheaper than a full compile, used by the select grid and VS screen
-    preview: RefCell<HashMap<i32, Arc<CharDef>>>,
+    preview: RefCell<HashMap<i32, (Arc<CharDef>, usize)>>,
     last_use: Cell<u64>,
     /// select-grid thumbnail (MUGEN): survives `unload()` so tiles keep their picture after the cache is trimmed; `Some(None)` = none available
     portrait: RefCell<Option<Option<Sprite>>>,
@@ -226,9 +227,6 @@ impl CharEntry {
         };
         *self.portrait.borrow_mut() = Some(p);
     }
-    pub fn is_loaded(&self) -> bool {
-        !self.cache.borrow().is_empty() || !self.preview.borrow().is_empty()
-    }
     fn touch(&self) {
         thread_local! { static CLOCK: Cell<u64> = const { Cell::new(0) }; }
         CLOCK.with(|c| {
@@ -237,14 +235,8 @@ impl CharEntry {
         });
     }
     pub fn unload(&self) {
-        let full: Vec<Arc<CharDef>> = self.cache.borrow_mut().drain().map(|(_, d)| d).collect();
-        let previews: Vec<Arc<CharDef>> = self.preview.borrow_mut().drain().map(|(_, d)| d).collect();
-        if !full.is_empty() {
-            drop_off_thread(full);
-        }
-        if !previews.is_empty() {
-            drop_off_thread(previews);
-        }
+        self.drop_full();
+        self.drop_previews();
     }
 }
 
@@ -472,31 +464,6 @@ impl Registry {
         for c in &self.chars {
             if c.streaming() {
                 c.reap();
-            }
-        }
-    }
-    pub fn trim_cache(&self, keep: &[usize]) {
-        const CAP_MUGEN: usize = 6;
-        const CAP_NATIVE: usize = if cfg!(target_arch = "wasm32") { 2 } else { 4 };
-        for (mugen, cap) in [(true, CAP_MUGEN), (false, CAP_NATIVE)] {
-            let total = self
-                .chars
-                .iter()
-                .filter(|c| c.mugen == mugen && c.is_loaded())
-                .count();
-            if total <= cap {
-                continue;
-            }
-            let mut cand: Vec<(u64, usize)> = self
-                .chars
-                .iter()
-                .enumerate()
-                .filter(|(i, c)| c.mugen == mugen && c.is_loaded() && !keep.contains(i))
-                .map(|(i, c)| (c.last_use.get(), i))
-                .collect();
-            cand.sort();
-            for (_, i) in cand.into_iter().take(total - cap) {
-                self.chars[i].unload();
             }
         }
     }

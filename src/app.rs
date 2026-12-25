@@ -38,7 +38,7 @@ mod tower_screen;
 mod survival;
 mod update_banner;
 mod results_stats;
-mod attract; mod select_backdrop; mod select_category; mod select_hero; mod select_hero_card;
+mod attract; mod portrait_bust; mod select_backdrop; mod select_category; mod select_hero; mod select_hero_card;
 mod select_grid;
 mod select_grid_fx;
 mod select_panel_fx;
@@ -1126,6 +1126,8 @@ impl App {
             let got = if thumb.is_none() { self.reg.chars[i].peek(1) } else { None };
             if thumb.is_some() || got.is_some() {
                 let por = thumb.and_then(|p| p.image.clone().map(|im| (im, p.width, p.height)));
+                let slot = Rect::new(cx + 4.0, cy + 4.0, cw - 8.0, ch - 26.0);
+                let por = por.filter(|(im, ..)| !self.draw_bust(im, slot, 1.0));
                 if let Some((im, pw, ph)) = por {
                     let tex = self.g.texture(&im, true);
                     let kk = ((cw - 8.0) / pw).min((ch - 26.0) / ph);
@@ -1551,6 +1553,9 @@ impl App {
         else {
             return;
         };
+        if self.draw_bust(&im, Rect::new(x, y, w, h), 1.0) {
+            return;
+        }
         let tex = self.g.texture(&im, true);
         let kk = (w / pw).min(h / ph);
         draw_texture_ex(

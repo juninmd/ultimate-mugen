@@ -21,6 +21,9 @@ impl App {
             ui.text(&initial, x + size * 0.5, y + size * 0.7, size * 0.6, Color::new(1.0, 1.0, 1.0, 0.5 * opacity), Align::Center, true);
             return;
         };
+        if self.draw_bust(&image, Rect::new(x, y, size, size), opacity) {
+            return;
+        }
         let texture = self.g.texture(&image, true);
         draw_texture_ex(
             &texture,

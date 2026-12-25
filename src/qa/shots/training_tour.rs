@@ -32,6 +32,21 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     screen(app, dir, "training-best-after", 30).await;
     training_reset_shots(app, dir).await;
     training_infinite_shots(app, dir).await;
+    training_step_shots(app, dir).await;
+}
+
+async fn training_step_shots(app: &mut App, dir: &str) {
+    if let Some(s) = app.session.as_mut() {
+        s.paused = true;
+    }
+    app.pause_preview(0, 6, &[]);
+    screen(app, dir, "pause-training-frame-step", 30).await;
+    let before = app.session.as_ref().map_or(0, |s| s.m.game_time);
+    app.training_step_frame();
+    let after = app.session.as_ref().map_or(0, |s| s.m.game_time);
+    assert_eq!(after, before + 1, "frame step must advance exactly one tick");
+    println!("training frame step: {before} -> {after}");
+    screen(app, dir, "training-frame-step-advanced", 2).await;
 }
 
 async fn training_reset_shots(app: &mut App, dir: &str) {

@@ -155,6 +155,11 @@ impl App {
                 let pr = super::layout::Rect::new(r.right() - 90.0, mid - 15.0 * f, 66.0, 30.0 * f);
                 pill(ui, pr, 7.0, fade(Color::new(0.0, 0.0, 0.0, 0.35), a), fade(Color::new(0.0, 0.0, 0.0, 0.2), a), Some(fade(col, 0.8 * a)));
                 ui.text(txt, pr.x + pr.w / 2.0, mid + 6.0 * f, 17.0 * f, fade(col, a), Align::Center, true);
+            } else if *act == Action::FrameStep {
+                let frame = self.session.as_ref().map_or(0, |s| s.m.game_time);
+                let pr = super::layout::Rect::new(r.right() - 104.0, mid - 15.0 * f, 80.0, 30.0 * f);
+                pill(ui, pr, 7.0, fade(Color::new(0.0, 0.0, 0.0, 0.35), a), fade(Color::new(0.0, 0.0, 0.0, 0.2), a), Some(fade(hex(CYAN), 0.8 * a)));
+                ui.text(&format!("F {frame}"), pr.x + pr.w / 2.0, mid + 5.5 * f, 15.0 * f, fade(hex(CYAN), a), Align::Center, true);
             } else {
                 ui.arrow(r.right() - 36.0, mid, 20.0 * f, (1.0, 0.0), fade(if on { WHITE } else { hex(MUTED) }, a));
             }
@@ -175,6 +180,10 @@ impl App {
             Action::ResetPositions => (
                 crate::i18n::tr3("Reiniciar posições", "Reset positions", "Reiniciar posiciones").to_string(),
                 crate::i18n::tr3("Centraliza os lutadores com vida e barra cheias (Backspace)", "Centers both fighters with full life and meter (Backspace)", "Centra a los luchadores con vida y barra llenas (Backspace)"),
+            ),
+            Action::FrameStep => (
+                crate::i18n::tr3("Avançar um quadro", "Step one frame", "Avanzar un cuadro").to_string(),
+                crate::i18n::tr3("Avança a luta pausada em um quadro por vez (.)", "Advances the paused fight one frame at a time (.)", "Avanza la lucha pausada un cuadro por vez (.)"),
             ),
             Action::Tutorial => (crate::i18n::tr3("Tutorial guiado", "Guided tutorial", "Tutorial guiado").to_string(), crate::i18n::tr3("Lições curtas: mover, defender, especial, super", "Short lessons: move, block, special, super", "Lecciones cortas: moverse, defender, especial, súper")),
             Action::Hitboxes => (t("pause.hitboxes").to_string(), tr("Mostra caixas de dano e colisão", "Show hit and hurt boxes")),

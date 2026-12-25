@@ -1,0 +1,51 @@
+use crate::app::App;
+use crate::audio::Audio;
+use crate::controls::Controls;
+use crate::i18n::tr3;
+use crate::session::Session;
+
+pub(crate) const TOAST_SECONDS: f32 = 2.0;
+
+pub(crate) fn can_step(training: bool, paused: bool, replaying: bool, confirm_open: bool) -> bool {
+    training && paused && !replaying && !confirm_open
+}
+
+pub(crate) fn frame_label(frame: i64) -> String {
+    format!("{} {frame}", tr3("Quadro", "Frame", "Cuadro"))
+}
+
+pub(crate) fn step(s: &mut Session, c: &mut Controls, audio: &mut Audio) -> String {
+    s.step_frame(c, audio);
+    frame_label(s.m.game_time)
+}
+
+impl App {
+    pub(crate) fn training_step_frame(&mut self) {
+        let App { session, c, audio, pause, .. } = self;
+        let Some(s) = session.as_mut() else { return };
+        let label = step(s, c, audio);
+        pause.toast = Some((label, TOAST_SECONDS));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_paused_training_without_a_dialog_can_step() {
+        assert!(can_step(true, true, false, false));
+        assert!(!can_step(false, true, false, false));
+        assert!(!can_step(true, false, false, false));
+        assert!(!can_step(true, true, true, false));
+        assert!(!can_step(true, true, false, true));
+    }
+
+    #[test]
+    fn frame_label_keeps_the_tick_number() {
+        for frame in [0, 1, 12345] {
+            let label = frame_label(frame);
+            assert!(label.ends_with(&frame.to_string()), "{label}");
+        }
+    }
+}

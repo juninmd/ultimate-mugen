@@ -17,7 +17,7 @@ pub(crate) mod arcade;
 mod cutscene;
 mod fight_seed;
 mod keyedit; pub(crate) mod keyedit_note;
-mod loading;
+mod loading; mod opaque_box; pub(crate) use opaque_box::{opaque_box, opaque_box_above};
 mod pause; mod photo_mode; mod photo_overlay; mod trials_hud; mod tutorial_hud; mod simple_hud;
 mod market;
 mod market_text; mod market_links;
@@ -107,34 +107,6 @@ pub struct Replay {
 }
 
 const VIEW_ROWS: usize = 4;
-
-fn opaque_box(d: &CharDef, key: (i32, i32), s: &ume_engine::chardef::Sprite) -> (f32, f32, f32, f32) {
-    let dims = s.image.as_ref().map(|im| (im.w as usize, im.h as usize)).or_else(|| d.indexed.get(&key).map(|ix| (ix.w as usize, ix.h as usize)));
-    let Some((iw, ih)) = dims else { return (0.0, 0.0, s.width, s.height) };
-    if iw == 0 || ih == 0 { return (0.0, 0.0, s.width, s.height); }
-    let pixels = d.indexed.get(&key).filter(|_| s.image.is_none()).map(|ix| ix.pixels.read());
-    let visible = |x: usize, y: usize| match (&s.image, &pixels) {
-        (Some(im), _) => im.rgba()[(y * iw + x) * 4 + 3] > 16,
-        (None, Some(pixels)) => pixels.get(y * iw + x).is_some_and(|&p| p != 0),
-        _ => false,
-    };
-    let (mut x0, mut y0, mut x1, mut y1) = (iw, ih, 0, 0);
-    for y in 0..ih {
-        for x in 0..iw {
-            if visible(x, y) { x0 = x0.min(x); x1 = x1.max(x + 1); y0 = y0.min(y); y1 = y1.max(y + 1); }
-        }
-    }
-    if x0 >= x1 || y0 >= y1 {
-        return (0.0, 0.0, s.width, s.height);
-    }
-    let (kx, ky) = (s.width / iw as f32, s.height / ih as f32);
-    (
-        x0 as f32 * kx,
-        y0 as f32 * ky,
-        (x1 - x0) as f32 * kx,
-        (y1 - y0) as f32 * ky,
-    )
-}
 
 fn clip(s: &str, n: usize) -> &str {
     s.char_indices().nth(n).map_or(s, |(i, _)| &s[..i])

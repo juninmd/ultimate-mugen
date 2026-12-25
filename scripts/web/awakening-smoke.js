@@ -24,10 +24,12 @@ async function check(fighter, forms) {
     await waitFor(0, true);
     await match.shot('base');
     for (let level = 1; level <= forms; level++) {
-      await match.tap('t');
+      await match.setKeys(new Set(['t', WHEEL[level]]));
+      await match.frames(6);
       await match.shot(`wheel-${level}`);
-      await match.tap(WHEEL[level]);
-      await match.tap('t');
+      await match.setKeys(new Set([WHEEL[level]]));
+      await match.frames(2);
+      await match.setKeys(new Set());
       await waitFor(level, false);
       await match.shot(`awakening-${level}`);
       await waitFor(level, true);

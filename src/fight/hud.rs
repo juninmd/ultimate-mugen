@@ -720,7 +720,7 @@ impl Hud {
                 }
             }
         }
-        if !self.paused { form_wheel::Pen { p: &p, text: &text, outlined: &outlined, s, gt }.draw(m); }
+        if !self.paused { form_wheel::Pen { g: &mut *g, p: &p, text: &text, outlined: &outlined, s }.draw(m); }
     }
 }
 

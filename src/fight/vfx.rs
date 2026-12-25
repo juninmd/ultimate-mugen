@@ -7,7 +7,7 @@ use crate::render::Gfx;
 use crate::ui::Ui;
 use ume_engine::matchs::{Event, Match};
 
-mod awaken; mod awakening;
+mod awaken; mod awakening; pub(crate) use awakening::draw_emblem;
 mod boss_banner;
 mod aura_anchor;
 mod final_form;

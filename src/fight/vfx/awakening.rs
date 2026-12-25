@@ -73,6 +73,16 @@ pub(super) fn color_of(f: &Fighter) -> Option<Rgb> {
     look_of(f).map(|look| unit(look.color))
 }
 
+pub(crate) fn draw_emblem(center: Vec2, [radius, reach]: [f32; 2], look: &AwakeningLook, form: u8, clock: f32, fade: f32) {
+    let Some(emblem) = look.emblem else { return };
+    let scene = Scene { t: clock, k: 1.0, grow: 1.0, h: BODY, form, facing: 1.0, main: unit(look.color), accent: unit(look.accent), front: false };
+    let scale = radius / scene.radius();
+    let mut pen = Pen::new(center - scene.halo() * scale, scale, fade);
+    emblem::draw(&mut pen, &scene, emblem);
+    pen.keep_within(center, reach);
+    pen.flush();
+}
+
 fn ease_out(t: f32) -> f32 {
     1.0 - (1.0 - t.clamp(0.0, 1.0)).powi(3)
 }

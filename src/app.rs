@@ -38,7 +38,7 @@ mod tower_screen;
 mod survival;
 mod update_banner;
 mod results_stats;
-mod attract; mod portrait_bust; mod select_backdrop; mod select_category; mod select_hero; mod select_hero_card;
+mod attract; mod portrait_bust; mod portrait_shrink; mod select_backdrop; mod select_category; mod select_hero; mod select_hero_card;
 mod select_grid;
 mod select_grid_fx;
 mod select_panel_fx;
@@ -1129,8 +1129,8 @@ impl App {
                 let slot = Rect::new(cx + 4.0, cy + 4.0, cw - 8.0, ch - 26.0);
                 let por = por.filter(|(im, ..)| !self.draw_bust(im, slot, 1.0));
                 if let Some((im, pw, ph)) = por {
-                    let tex = self.g.texture(&im, true);
                     let kk = ((cw - 8.0) / pw).min((ch - 26.0) / ph);
+                    let (tex, _) = self.portrait_texture(&im, kk);
                     draw_texture_ex(
                         &tex,
                         self.ui.x(cx + (cw - pw * kk) / 2.0),
@@ -1545,8 +1545,8 @@ impl App {
         if self.draw_bust(&im, Rect::new(x, y, w, h), 1.0) {
             return;
         }
-        let tex = self.g.texture(&im, true);
         let kk = (w / pw).min(h / ph);
+        let (tex, _) = self.portrait_texture(&im, kk);
         draw_texture_ex(
             &tex,
             self.ui.x(x + (w - pw * kk) / 2.0),

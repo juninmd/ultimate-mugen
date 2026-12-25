@@ -85,7 +85,13 @@ impl App {
             return false;
         };
         let (source, at) = place(bust, (image.w as f32, image.h as f32), slot);
-        let texture = self.g.texture(image, true);
+        let (texture, scale) = self.portrait_texture(image, slot.h / bust.height);
+        let source = Rect::new(
+            source.x * scale,
+            source.y * scale,
+            source.w * scale,
+            source.h * scale,
+        );
         draw_texture_ex(
             &texture,
             self.ui.x(at.x),

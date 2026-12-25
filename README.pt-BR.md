@@ -25,24 +25,24 @@ Motor de jogos de luta 2D de código aberto, escrito em Rust.<br>Jogue com o ele
 </div>
 
 <p align="center">
-  <img src="docs/assets/readme/bvs-fight.webp" alt="Batman vs Superman no telhado de Gotham City: combo de 9 golpes, a visão de calor do Superman e o super final até o K.O." width="860">
+  <img src="docs/assets/readme/kfm-fight.webp" alt="Kung Fu Man vs Kung Fu Man HD em uma cidade de neon: combo de joelhada, um super art, os dois lutadores despertando e a palma final até o K.O." width="860">
   <br>
-  <sub><b>Batman vs Superman</b> · dois lutadores M.U.G.E.N importados no motor, lutando ao vivo no cenário Gotham City</sub>
+  <sub><b>Kung Fu Man vs Kung Fu Man HD</b> · o clássico lutador M.U.G.E.N da Elecbyte rodando no motor, lutando ao vivo no cenário Neo-Metrópole 2099</sub>
 </p>
 
-## Batman vs Superman
+## Lutadores M.U.G.E.N em ação
 
 Importe qualquer lutador M.U.G.E.N e ele mantém os golpes, efeitos e supers originais, enquanto o motor acrescenta o próprio HUD, contador de combos, faixas de super art e o despertar.
 
-| Escolha seu lutador | Combo de 9 golpes |
+| Escolha seu lutador | Combo |
 | --- | --- |
-| ![Tela de seleção do Versus CPU com o Batman em destaque e a ficha M.U.G.E.N dele](docs/assets/readme/bvs-select.webp) | ![Superman e Batman trocam golpes enquanto o contador marca 9 hits e 388 de dano](docs/assets/readme/bvs-combo.webp) |
-| **Visão de calor** | **Super art** |
-| ![Superman dispara a visão de calor em Gotham depois de um combo de 9 golpes](docs/assets/readme/bvs-heat-vision.webp) | ![A faixa de super art do Superman entra enquanto raios estalam aos pés dele](docs/assets/readme/bvs-super.webp) |
+| ![Tela de seleção do Versus CPU com o Kung Fu Man em destaque e a ficha M.U.G.E.N dele](docs/assets/readme/kfm-select.webp) | ![Kung Fu Man lança o rival no ar com uma joelhada enquanto o contador marca 2 hits e 113 de dano](docs/assets/readme/kfm-combo.webp) |
+| **Kung Fu Upper** | **Super art** |
+| ![Kung Fu Man HD responde com um gancho ascendente e uma explosão de faíscas](docs/assets/readme/kfm-uppercut.webp) | ![A faixa de super art do Kung Fu Man entra enquanto raios estalam ao redor da palma dele](docs/assets/readme/kfm-super.webp) |
 | **Despertar** | **K.O.** |
-| ![Superman desperta envolto em raios enquanto o Batman se aproxima](docs/assets/readme/bvs-awakening.webp) | ![O super final do Superman fecha o round com K.O. no telhado de Gotham](docs/assets/readme/bvs-ko.webp) |
+| ![Kung Fu Man HD desperta em uma coluna de luz e raios enquanto o rival, já desperto, espera](docs/assets/readme/kfm-awakening.webp) | ![Uma palma em contra-ataque fecha o round com K.O. em uma nuvem de fumaça](docs/assets/readme/kfm-ko.webp) |
 
-<sub>Batman por red hood e odin123 · Superman por Logansam · mostrados como conteúdo importado. Personagens de terceiros não vêm com o motor; você mesmo os importa.</sub>
+<sub>Kung Fu Man e Kung Fu Man HD por Elecbyte, incluídos sob a [licença não comercial](assets/mugen/LICENSE-ELECBYTE.txt) dela. Os demais personagens de terceiros não vêm com o motor; você mesmo os importa.</sub>
 
 ## Como jogar
 

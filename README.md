@@ -25,24 +25,24 @@ An open-source 2D fighting game engine written in Rust.<br>Play with the origina
 </div>
 
 <p align="center">
-  <img src="docs/assets/readme/bvs-fight.webp" alt="Batman vs Superman on the Gotham City rooftop: a 9-hit combo, Superman’s heat vision and the final super into a K.O." width="860">
+  <img src="docs/assets/readme/kfm-fight.webp" alt="Kung Fu Man vs Kung Fu Man HD in a neon city: a knee combo, a super art, both fighters awakening and the final palm into a K.O." width="860">
   <br>
-  <sub><b>Batman vs Superman</b> · two M.U.G.E.N fighters imported into the engine, fighting live on the Gotham City stage</sub>
+  <sub><b>Kung Fu Man vs Kung Fu Man HD</b> · Elecbyte’s classic M.U.G.E.N fighter running in the engine, fighting live on the Neo-Metropolis 2099 stage</sub>
 </p>
 
-## Batman vs Superman
+## M.U.G.E.N fighters in action
 
 Drop in any M.U.G.E.N fighter and it keeps its original moves, effects and supers, while the engine adds its own HUD, combo counter, super-art banners and awakening.
 
-| Pick your fighter | 9-hit combo |
+| Pick your fighter | Combo |
 | --- | --- |
-| ![Versus CPU select screen with Batman highlighted and his M.U.G.E.N profile](docs/assets/readme/bvs-select.webp) | ![Superman and Batman trade blows as the combo counter hits 9 hits for 388 damage](docs/assets/readme/bvs-combo.webp) |
-| **Heat vision** | **Super art** |
-| ![Superman fires his heat vision across Gotham after a 9-hit combo](docs/assets/readme/bvs-heat-vision.webp) | ![Superman’s super-art banner slides in as lightning cracks at his feet](docs/assets/readme/bvs-super.webp) |
+| ![Versus CPU select screen with Kung Fu Man highlighted and his M.U.G.E.N profile](docs/assets/readme/kfm-select.webp) | ![Kung Fu Man knees his rival into the air as the combo counter shows 2 hits for 113 damage](docs/assets/readme/kfm-combo.webp) |
+| **Kung Fu Upper** | **Super art** |
+| ![Kung Fu Man HD answers with a rising uppercut and a burst of hit sparks](docs/assets/readme/kfm-uppercut.webp) | ![Kung Fu Man’s super-art banner slides in as lightning cracks around his palm strike](docs/assets/readme/kfm-super.webp) |
 | **Awakening** | **K.O.** |
-| ![Superman powers up with the awakening lightning while Batman closes in](docs/assets/readme/bvs-awakening.webp) | ![Superman’s final super ends the round with a K.O. on the Gotham rooftop](docs/assets/readme/bvs-ko.webp) |
+| ![Kung Fu Man HD powers up in a column of light and lightning while his awakened rival waits](docs/assets/readme/kfm-awakening.webp) | ![A counter palm strike ends the round with a K.O. in a cloud of smoke](docs/assets/readme/kfm-ko.webp) |
 
-<sub>Batman by red hood and odin123 · Superman by Logansam · shown as imported content. Third-party characters are not bundled with the engine; you import them yourself.</sub>
+<sub>Kung Fu Man and Kung Fu Man HD by Elecbyte, included under its [non-commercial license](assets/mugen/LICENSE-ELECBYTE.txt). Other third-party characters are not bundled with the engine; you import them yourself.</sub>
 
 ## How to play
 

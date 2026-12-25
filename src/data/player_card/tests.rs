@@ -41,6 +41,27 @@ fn sets_history_is_capped() {
 }
 
 #[test]
+fn match_history_keeps_mode_duration_and_date() {
+    let mut r = Record::default();
+    r.apply_set(true, "kaito", "garan");
+    r.set_latest_meta("Arcade", 95, "2026-12-25");
+    assert_eq!(r.sets[0].mode, "Arcade");
+    assert_eq!(r.sets[0].seconds, 95);
+    assert_eq!(r.sets[0].date, "2026-12-25");
+    let back = Record::parse(&serde_json::to_string(&r).unwrap());
+    assert_eq!(back.sets[0], r.sets[0]);
+}
+
+#[test]
+fn old_sets_without_mode_or_duration_still_load() {
+    let old = Record::parse(r#"{"wins":1,"matches":1,"sets":[{"won":true,"fighter":"kaito","rival":"garan"}]}"#);
+    assert_eq!(old.sets.len(), 1);
+    assert_eq!(old.sets[0].mode, "");
+    assert_eq!(old.sets[0].seconds, 0);
+    assert_eq!(old.sets[0].date, "");
+}
+
+#[test]
 fn achievements_level_by_tiers() {
     let mut r = Record::default();
     for _ in 0..10 {

@@ -53,6 +53,12 @@ pub(crate) struct SetRec {
     pub won: bool,
     pub fighter: String,
     pub rival: String,
+    #[serde(default)]
+    pub mode: String,
+    #[serde(default)]
+    pub seconds: u32,
+    #[serde(default)]
+    pub date: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -114,9 +120,25 @@ impl Record {
                 won,
                 fighter: fighter.to_string(),
                 rival: rival.to_string(),
+                mode: String::new(),
+                seconds: 0,
+                date: String::new(),
             },
         );
         self.sets.truncate(SETS_KEPT);
+    }
+
+    pub(crate) fn set_latest_meta(&mut self, mode: &str, seconds: u32, date: &str) {
+        if let Some(last) = self.sets.first_mut() {
+            last.mode = mode.to_string();
+            last.seconds = seconds;
+            last.date = date.to_string();
+        }
+    }
+
+    pub(crate) fn record_set_meta(&mut self, mode: &str, seconds: u32, date: &str) {
+        self.set_latest_meta(mode, seconds, date);
+        self.save();
     }
 
     pub(crate) fn record_set(&mut self, won: bool, fighter: &str, rival: &str) {

@@ -5,6 +5,22 @@ use crate::player_card::achievements;
 
 const LIST_TOP: f32 = 212.0;
 
+fn duration_label(seconds: u32) -> String {
+    if seconds == 0 {
+        "—".into()
+    } else {
+        format!("{}:{:02}", seconds / 60, seconds % 60)
+    }
+}
+
+fn mode_label(key: &str) -> &'static str {
+    if key.is_empty() {
+        "—"
+    } else {
+        Mode::from_key(key).label()
+    }
+}
+
 impl App {
     fn empty_hint(&self) {
         self.ui.text(
@@ -42,16 +58,33 @@ impl App {
             tr3("derrotas", "losses", "derrotas"),
         );
         self.ui.text(&summary, 40.0, LIST_TOP, 22.0, hex("#ffcc33"), Align::Left, true);
-        let sets: Vec<(bool, String, String)> = self
+        let sets: Vec<(bool, String, String, String, u32, String)> = self
             .player
             .sets
             .iter()
-            .map(|s| (s.won, self.fighter_name(&s.fighter), self.fighter_name(&s.rival)))
+            .map(|s| {
+                (
+                    s.won,
+                    self.fighter_name(&s.fighter),
+                    self.fighter_name(&s.rival),
+                    mode_label(&s.mode).to_string(),
+                    s.seconds,
+                    s.date.clone(),
+                )
+            })
             .collect();
         if sets.is_empty() {
             return self.empty_hint();
         }
-        for (i, (won, fighter, rival)) in sets.iter().enumerate() {
+        let headers = [
+            (tr3("MODO", "MODE", "MODO"), 660.0, Align::Left),
+            (tr3("DURAÇÃO", "DURATION", "DURACIÓN"), 930.0, Align::Left),
+            (tr3("DATA", "DATE", "FECHA"), 1220.0, Align::Right),
+        ];
+        for (label, x, align) in headers {
+            self.ui.text(label, x, LIST_TOP + 32.0, 13.0, hex("#a49cc0"), align, false);
+        }
+        for (i, (won, fighter, rival, mode, seconds, date)) in sets.iter().enumerate() {
             let y = LIST_TOP + 40.0 + i as f32 * 40.0;
             self.ui.adapted_row(40.0, y, 1200.0, 34.0, true);
             let tint = if *won { hex("#2ecc71") } else { hex("#ff4d6d") };
@@ -59,6 +92,10 @@ impl App {
             let verdict = if *won { tr3("VITÓRIA", "WIN", "VICTORIA") } else { tr3("DERROTA", "LOSS", "DERROTA") };
             self.ui.text(verdict, 111.0, y + 22.0, 14.0, WHITE, Align::Center, true);
             self.ui.text(&format!("{fighter}  vs  {rival}"), 190.0, y + 23.0, 19.0, WHITE, Align::Left, false);
+            self.ui.text(mode, 660.0, y + 22.0, 15.0, hex("#22e8ff"), Align::Left, true);
+            self.ui.text(&duration_label(*seconds), 930.0, y + 22.0, 16.0, hex("#e6e0f5"), Align::Left, false);
+            let date = if date.is_empty() { "—" } else { date.as_str() };
+            self.ui.text(date, 1220.0, y + 22.0, 15.0, hex("#a49cc0"), Align::Right, false);
         }
     }
 
@@ -110,5 +147,20 @@ impl App {
             };
             self.ui.text(&progress, 1220.0, y + 52.0, 24.0, WHITE, Align::Right, true);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{duration_label, mode_label};
+
+    #[test]
+    fn match_rows_format_duration_and_missing_values() {
+        assert_eq!(duration_label(7), "0:07");
+        assert_eq!(duration_label(65), "1:05");
+        assert_eq!(duration_label(600), "10:00");
+        assert_eq!(duration_label(0), "—");
+        assert_eq!(mode_label(""), "—");
+        assert_eq!(mode_label("Arcade"), "ARCADE");
     }
 }

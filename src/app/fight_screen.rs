@@ -1,6 +1,7 @@
 use super::*;
 
 mod focus_pause;
+pub(crate) mod training_step;
 
 impl App {
     pub(super) async fn fight(&mut self, dt: f32) {
@@ -46,6 +47,12 @@ impl App {
             self.photo = Some(crate::photo::Photo::new());
             self.audio.sfx("select");
             return;
+        }
+        if training_step::can_step(s.m.training, s.paused, replaying, self.pause.confirm.is_some())
+            && is_key_pressed(KeyCode::Period)
+        {
+            let label = training_step::step(s, &mut self.c, &mut self.audio);
+            self.pause.toast = Some((label, training_step::TOAST_SECONDS));
         }
         if replaying {
             if is_key_pressed(KeyCode::Key1) {

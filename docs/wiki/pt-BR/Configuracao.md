@@ -27,6 +27,10 @@ Fica ao lado do executável e é gravado pelo menu **Configurações** (menu pri
 | `filter` | `nearest` (padrão) / `linear` | Amostragem dos sprites ao ampliar: pixels nítidos ou suavização bilinear |
 | `window` | `LARGURAxALTURA`, `0x0` sem valor | Tamanho da janela, gravado automaticamente cerca de um segundo depois de parar de redimensionar; vale mais que `res` até você escolher um tamanho no menu Vídeo |
 
+## Backup das configurações (`ultimate-mugen-settings.cfg`)
+
+Configurações › **Sobre** tem **Exportar configurações** e **Importar configurações**. Exportar grava todas as opções (vídeo, áudio, controles, jogabilidade, idioma e desempenho) em `ultimate-mugen-settings.cfg` ao lado do executável (armazenamento local do navegador na web) e confirma no aviso da tela. Importar valida o arquivo antes, rejeitando backups ausentes, grandes demais (mais de 64 KiB), malformados ou de versão mais nova sem alterar as configurações atuais; valores válidos são limitados às faixas e aplicados na hora, e o resultado vira o `ultimate-mugen.cfg` ativo. O backup usa o mesmo formato `chave=valor`, incluindo `version=2`.
+
 ## Ficha do Jogador (`player-card.json`)
 
 A tela **Ficha do Jogador** (menu principal) guarda card, partidas, lutadores, rivais e conquistas em `player-card.json`, ao lado do executável (no navegador, no armazenamento local). Partidas de Treino não contam. O arquivo fica só neste aparelho; não há sincronização com servidor. A tela de seleção mostra o nível do lutador escolhido e quanto XP falta para o próximo, abaixo da faixa de paletas.

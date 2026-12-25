@@ -33,7 +33,7 @@ use placement::{Placement, Pose};
 
 pub struct Gfx {
     tex: HashMap<u64, Texture2D>,
-    indexed: HashMap<u64, IndexedTexture>,
+    indexed: HashMap<(usize, u32, u32), IndexedTexture>,
     palettes: HashMap<usize, (Arc<Vec<u8>>, Palette)>,
     pub view_scale: f32,
     pub ox: f32,
@@ -108,8 +108,11 @@ impl Gfx {
                 let palette = self.palette(pal);
                 let tex = self
                     .indexed
-                    .entry(ix.id)
-                    .or_insert_with(|| IndexedTexture::new(ix.w, ix.h, ix.pixels.clone()))
+                    .entry((ix.pixels.id(), ix.w, ix.h))
+                    .or_insert_with(|| {
+                        let pixels = ix.pixels.clone();
+                        IndexedTexture::new(ix.w, ix.h, move || pixels.read())
+                    })
                     .clone();
                 return Some(SpriteTex::Indexed(tex, palette));
             }

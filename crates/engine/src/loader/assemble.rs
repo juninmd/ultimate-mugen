@@ -35,7 +35,7 @@ pub fn assemble_mugen_char(src: MugenSources, pal_no: i32, with_images: bool) ->
             commands.push(parse_command(n, c, 1, 1));
         }
     }
-    let tables = src.sff.as_ref().map(|sff| super::sprites::sprite_tables(sff, &src.pal_files, pal_no, with_images));
+    let tables = src.sff.as_ref().map(|sff| super::sprites::sprite_tables(sff, &src.packed, &src.pal_files, pal_no, with_images));
     let movelist = super::movelist::movelist(&commands, &states);
     let ai_commands = super::movelist::ai_commands(&commands);
     let mut d = CharDef::empty(&src.id);

@@ -23,8 +23,9 @@ fn main() {
             let Some(ix) = d.indexed.get(&key) else { continue };
             let pal = ix.palette.clone().or_else(|| d.palettes.get(&ix.pal).cloned());
             let Some(pal) = pal else { continue };
-            let mut rgba = vec![0u8; ix.pixels.len() * 4];
-            for (o, &c) in rgba.chunks_exact_mut(4).zip(ix.pixels.iter()) {
+            let pixels = ix.pixels.read();
+            let mut rgba = vec![0u8; pixels.len() * 4];
+            for (o, &c) in rgba.chunks_exact_mut(4).zip(pixels.iter()) {
                 if c != 0 { let c = c as usize * 4; o[..3].copy_from_slice(&pal[c..c + 3]); o[3] = 255; }
             }
             let mut pm = Pixmap::new(ix.w, ix.h).unwrap();

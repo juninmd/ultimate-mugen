@@ -10,7 +10,7 @@ A simulação continua 2D. Hitboxes, física, máquina de estados e rollback nun
 
 1. `Model::from_glb` lê o `.glb` (parser próprio sobre `serde_json`, texturas PNG via `png`).
 2. `StateMap` (JSON) liga nomes de anim nativos (`anims`) ou faixas de estado MUGEN (`states`) a um clipe, loop, velocidade e `start` (segundo do clipe em que o golpe começa, padrão 0). Um clipe em laço com velocidade negativa toca de trás para frente.
-3. A pose é função pura de `anim_no`/`anim_elapsed` (ou `stateno`/`statetime`), skinning na CPU, seguro para rollback.
+3. A pose é função pura de `anim_no`/`anim_elapsed` (ou `stateno`/`statetime`), skinning na CPU, seguro para rollback. A luta desenha a pose do fim do tick (`end_of_tick` em `src/model3d/pose_pick.rs`), para o congelamento do golpe parar no golpe e não no preparo: se o quadro de acerto abre no tick `n`, a arma deve estar à frente `n + 1` ticks depois do início.
    - Na luta, `src/model3d/fade.rs` mistura a última pose do clipe anterior com o novo em 4 ticks (`Model::pose_blend`), então golpe interrompido, golpe encadeado ou reação a golpe não pulam mais de pose em um quadro. Só guarda o clipe anterior de cada lutador para desenhar; a simulação nunca lê isso, então o rollback continua seguro.
 4. `Model::project` usa câmera ortográfica no plano da luta, sombreamento Lambert e triângulos de trás para frente, desenhados com `ume_shell::quad::draw_mesh` agrupados por textura.
 
@@ -26,13 +26,17 @@ A simulação continua 2D. Hitboxes, física, máquina de estados e rollback nun
 
 `springs` no `model.json` lista cadeias de ossos pelo nome do nó (`chains`, da raiz para a ponta) com `stiffness`, `damping`, `gravity` e `inertia`. `ume_model3d::Springs` trata cada ponto da cadeia como partícula Verlet puxada para a pose animada, mantém o comprimento dos ossos e gira cada osso para a sua partícula; `inertia` define quanto o próprio movimento do lutador no cenário arrasta a cadeia para trás. `src/model3d/cloth.rs` roda uma vez por tick de jogo para cada lutador, recomeça depois de um salto de tempo (início de round, rollback) e nunca alimenta a simulação. Modelo sem `springs`, ou com nomes que não batem (a forma Hollow), é desenhado como antes. O Ichigo usa isso nas cinco abas do sobretudo.
 
+## Rastro da espada
+
+`blade` no `model.json` descreve o fio da arma: `node` (o osso ou o nó da malha que a segura), `from` e `to` (dois pontos do fio no espaço desse nó, `to` é a ponta) e `color`. Durante um ataque, `src/model3d/trail.rs` amostra o mesmo clipe até 6 ticks antes e preenche a área que o fio cruzou, leve e sumindo com a idade; lâmina lenta não deixa nada. É função pura do clipe e do tick, então não guarda memória e para junto com o congelamento do golpe. O modo de qualidade baixa que desliga as imagens residuais também desliga o rastro. Modelo sem o nó (outra forma, sem espada) fica sem rastro.
+
 ## Arquivos
 
 O zip de um lutador 3D traz estes arquivos em `sprites/`. Todo lutador que os tiver é desenhado em 3D, inclusive os importados, sem mudança em Rust.
 
 | Arquivo | Conteúdo |
 |---|---|
-| `model.json` | `height` e `awakenedHeight` em pixels do cenário, e o mapa de clipes (`fallback`, `anims`, `states`), e `springs` opcional (ver Tecido) |
+| `model.json` | `height` e `awakenedHeight` em pixels do cenário, e o mapa de clipes (`fallback`, `anims`, `states`), e `springs` (ver Tecido) e `blade` (ver Rastro da espada) opcionais |
 | `model.glb` | O modelo |
 | `model_awakened.glb` | Segundo modelo, opcional, para a forma desperta |
 | `model_portrait.png` | Retrato para os quadros e o carregamento |
@@ -43,7 +47,7 @@ Os lutadores 3D são zips do repositório dos lutadores. Nenhum precisa de outro
 
 ## Ferramentas
 
-`tools/retarget` (Python, só stdlib): `retarget.py` aplica os clipes de `clips.json` num rig de `rigs.json`; `autorig.py` cria esqueleto e pesos para malha sem rig; `keyposes.py <in.glb> <out.glb> <rig>` aplica os clipes feitos à mão de `keyposes.json` (postura Bankai, sequência de espada, Getsuga com preparo, carga e disparo, Juujishou, Shunpo, Cero, defesa e pose de vitória), com direções de membros em `[azimute, elevação]` e `bladeR` resolvido por `blade_solve.py` para apontar a Zangetsu, gravados a 60 quadros por segundo (`FPS` em `retarget.py`) para não pular chaves curtas; `motion.py` é a camada de movimento que `keyposes.py` aplica em todo clipe feito à mão, para as poses não chegarem todas no mesmo quadro: o peito vem 2 quadros depois do quadril, a cabeça 4, o braço esquerdo 3 e o braço da espada 1; uma mola amortecida (`OMEGA` por parte do corpo, `ZETA` 0,5) dá um pequeno passar do ponto e voltar; clipes cuja primeira e última chave são a mesma pose fecham o loop sem emenda e ganham uma respiração lenta no peito, na cabeça e no braço livre. Quadril e pernas ficam como estão para os pés não deslizarem. `keyposes.py ... --stiff` grava sem ela (a saída antiga, idêntica byte a byte); `grip.py <in.glb> <out.glb> <rig>` fecha a mão direita em volta do cabo da espada (rigs com `grip` em `rigs.json`; a esquerda fica relaxada) gravando a rotação de repouso dos dedos, sem dados de animação, e roda depois de `keyposes.py` no `model.glb`. Folha de clipes: `cargo run --release -p ume-model3d --example clip_sheet -- <modelo.glb> <saida.png> Clip1,Clip2 <quadros>`. Retrato: `cargo run -p ume-model3d --example portrait`. Vozes: `tools/voices/generate.py <id>` (grava os arquivos de voz daquele lutador).
+`tools/retarget` (Python, só stdlib): `retarget.py` aplica os clipes de `clips.json` num rig de `rigs.json`; `autorig.py` cria esqueleto e pesos para malha sem rig; `keyposes.py <in.glb> <out.glb> <rig>` aplica os clipes feitos à mão de `keyposes.json` (postura Bankai, sequência de espada, Getsuga com preparo, carga e disparo, Juujishou, Shunpo, Cero, defesa e pose de vitória), com direções de membros em `[azimute, elevação]` e `bladeR` resolvido por `blade_solve.py` para apontar a Zangetsu, gravados a 60 quadros por segundo (`FPS` em `retarget.py`) para não pular chaves curtas, e `cloth` (0 a 1) numa pose faz o tecido solto girar junto com a parte do corpo que o guia: sem ele para pose em pé, em que o tecido pende, e 1 para pose deitada; `motion.py` é a camada de movimento que `keyposes.py` aplica em todo clipe feito à mão, para as poses não chegarem todas no mesmo quadro: o peito vem 2 quadros depois do quadril, a cabeça 4, o braço esquerdo 3 e o braço da espada 1; uma mola amortecida (`OMEGA` por parte do corpo, `ZETA` 0,5) dá um pequeno passar do ponto e voltar; clipes cuja primeira e última chave são a mesma pose fecham o loop sem emenda e ganham uma respiração lenta no peito, na cabeça e no braço livre. Quadril e pernas ficam como estão para os pés não deslizarem. `keyposes.py ... --stiff` grava sem ela (a saída antiga, idêntica byte a byte); `grip.py <in.glb> <out.glb> <rig>` fecha a mão direita em volta do cabo da espada (rigs com `grip` em `rigs.json`; a esquerda fica relaxada) gravando a rotação de repouso dos dedos, sem dados de animação, e roda depois de `keyposes.py` no `model.glb`. Folha de clipes: `cargo run --release -p ume-model3d --example clip_sheet -- <modelo.glb> <saida.png> Clip1,Clip2 <quadros>`. Retrato: `cargo run -p ume-model3d --example portrait`. Vozes: `tools/voices/generate.py <id>` (grava os arquivos de voz daquele lutador).
 
 ## Lutadores montados com animações prontas
 

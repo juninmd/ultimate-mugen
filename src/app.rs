@@ -38,9 +38,9 @@ mod tower_screen;
 mod survival;
 mod update_banner;
 mod results_stats;
-mod attract; mod select_backdrop; mod select_category; mod select_hero; mod select_hero_card;
+mod attract; mod select_backdrop; mod select_category; mod select_hero; mod select_hero_art; mod select_hero_card;
 mod select_grid;
-mod select_grid_fx;
+mod portrait_bust; mod portrait_shrink; mod select_grid_fx;
 mod select_panel_fx;
 mod select_slam;
 mod select_roster; mod select_cursor; mod select_scroll;
@@ -62,7 +62,7 @@ mod netplay_session;
 mod results_screen; mod results_epic;
 mod fight_screen;
 mod vs_screen; mod vs_profile; mod vs_bond; mod win_line; mod mugen_sheet_story;
-mod load_plan; mod load_queue;
+mod boss_load; mod load_plan; mod load_queue; mod warm_order;
 mod stage_select;
 mod fighter_draw;
 mod menu_screen;
@@ -112,9 +112,10 @@ fn opaque_box(d: &CharDef, key: (i32, i32), s: &ume_engine::chardef::Sprite) -> 
     let dims = s.image.as_ref().map(|im| (im.w as usize, im.h as usize)).or_else(|| d.indexed.get(&key).map(|ix| (ix.w as usize, ix.h as usize)));
     let Some((iw, ih)) = dims else { return (0.0, 0.0, s.width, s.height) };
     if iw == 0 || ih == 0 { return (0.0, 0.0, s.width, s.height); }
-    let visible = |x: usize, y: usize| match (&s.image, d.indexed.get(&key)) {
+    let pixels = d.indexed.get(&key).filter(|_| s.image.is_none()).map(|ix| ix.pixels.read());
+    let visible = |x: usize, y: usize| match (&s.image, &pixels) {
         (Some(im), _) => im.rgba()[(y * iw + x) * 4 + 3] > 16,
-        (None, Some(ix)) => ix.pixels.get(y * iw + x).is_some_and(|&p| p != 0),
+        (None, Some(pixels)) => pixels.get(y * iw + x).is_some_and(|&p| p != 0),
         _ => false,
     };
     let (mut x0, mut y0, mut x1, mut y1) = (iw, ih, 0, 0);
@@ -1125,9 +1126,11 @@ impl App {
             let got = if thumb.is_none() { self.reg.chars[i].peek(1) } else { None };
             if thumb.is_some() || got.is_some() {
                 let por = thumb.and_then(|p| p.image.clone().map(|im| (im, p.width, p.height)));
+                let slot = Rect::new(cx + 4.0, cy + 4.0, cw - 8.0, ch - 26.0);
+                let por = por.filter(|(im, ..)| !self.draw_bust(im, slot, 1.0));
                 if let Some((im, pw, ph)) = por {
-                    let tex = self.g.texture(&im, true);
                     let kk = ((cw - 8.0) / pw).min((ch - 26.0) / ph);
+                    let (tex, _) = self.portrait_texture(&im, kk);
                     draw_texture_ex(
                         &tex,
                         self.ui.x(cx + (cw - pw * kk) / 2.0),
@@ -1186,19 +1189,8 @@ impl App {
                 Align::Center,
                 true,
             );
-            if self.is_favorite(i) { self.draw_favorite_mark(cx, cy); } if emugen {
-                self.ui
-                    .rect(cx + cw - 44.0, cy + 3.0, 41.0, 13.0, hex("#22e8ff"));
-                self.ui.text(
-                    "MUGEN",
-                    cx + cw - 23.5,
-                    cy + 14.0,
-                    10.0,
-                    BLACK,
-                    Align::Center,
-                    true,
-                );
-            }
+            if self.is_favorite(i) { self.draw_favorite_mark(cx, cy); }
+            if emugen { self.draw_mugen_mark(cx + cw, cy + ch - 18.0); }
             let cursored = (cur[0] == i && active[0]) || (cur[1] == i && active[1]);
             if !cursored {
                 self.ui
@@ -1550,8 +1542,11 @@ impl App {
         else {
             return;
         };
-        let tex = self.g.texture(&im, true);
+        if self.draw_bust(&im, Rect::new(x, y, w, h), 1.0) {
+            return;
+        }
         let kk = (w / pw).min(h / ph);
+        let (tex, _) = self.portrait_texture(&im, kk);
         draw_texture_ex(
             &tex,
             self.ui.x(x + (w - pw * kk) / 2.0),
@@ -1609,34 +1604,9 @@ impl App {
             {
                 return Ok(false);
             }
-            let (side, _, r) = plan[st];
             let job = self.pending.jobs.get_mut(st).and_then(|j| j.take());
-            let mut d = self.reg.chars[r].finish_load(self.pal_for(&plan, st), job)?;
-            let is_boss_match = self.mode == Mode::Arcade
-                && side == 1
-                && self
-                    .arcade
-                    .as_ref()
-                    .is_some_and(|run| run.index + 1 == run.ladder.len() && run.ladder.last() == Some(&r));
-            if is_boss_match {
-                if let crate::registry::Src::Native(nc) = &self.reg.chars[r].src {
-                    let mut boss_nc = (**nc).clone();
-                    boss_nc.boss = true;
-                    let mut def = ume_native::compile_native(
-                        &boss_nc,
-                        self.pal_for(&plan, st),
-                        true,
-                    );
-                    if def.c("data.life", 0.0) < 1800.0 {
-                        def.constants.insert("data.life".into(), 2000.0);
-                    }
-                    if def.c("data.attack", 0.0) < 115.0 {
-                        def.constants.insert("data.attack".into(), 125.0);
-                    }
-                    d = Arc::new(def);
-                }
-            }
-            self.pending.defs[side].push(d);
+            let d = self.finish_fighter(&plan, st, job)?;
+            self.pending.defs[plan[st].0].push(d);
         } else if st == n {
             ume_shell::watchdog::label("load:stage"); if !self.arena3d_ready()? { return Ok(false); }
             self.pending.jobs.clear();

@@ -400,7 +400,7 @@ cargo test --workspace --release
 
 Review fighter art with `ume-tools audit-sprites`, which lists missing and reused poses, or in the game itself.
 
-Browser sprite packs load asynchronously. A newly downloaded or replaced pack invalidates the affected native fighter’s cached previews and all palettes; other fighters keep their caches. Match loading waits for the chosen built-in fighters’ packs and reports download failures rather than starting with a cached procedural fallback. Imported native definitions without a bundled pack remain supported. The browser only asks the site for the packs of the fighters built into it; the art of an installed fighter comes from its own archive and stays in memory for as long as the fighter is on the roster.
+Browser sprite packs load asynchronously. A newly downloaded or replaced pack invalidates the affected native fighter’s cached previews and all palettes; other fighters keep their caches. Match loading waits for the chosen built-in fighters’ packs and reports download failures rather than starting with a cached procedural fallback. Imported native definitions without a bundled pack remain supported. The browser only asks the site for the packs of the fighters built into it; the art of an installed fighter comes from its own archive, which stays zipped outside the wasm heap for as long as the fighter is on the roster.
 
 ## Share a fighter as a pack
 

@@ -26,6 +26,8 @@ pub mod native;
 pub mod probe;
 #[cfg(target_arch = "wasm32")]
 pub mod web;
+#[cfg(target_arch = "wasm32")]
+pub mod web_blob;
 
 pub use catalog::{Catalog, FileRef, Item, Kind, Tree, TreeEntry};
 pub use client::{MarketError, RateLimit, Request, Response};

@@ -26,6 +26,8 @@ mod portrait;
 mod pose_pick;
 #[cfg(feature = "model3d")]
 mod specs;
+#[cfg(feature = "model3d")]
+mod trail;
 
 #[cfg(feature = "model3d")]
 pub(crate) fn draw(g: &mut Gfx, m: &Match, f: &Fighter, shx: f32, shy: f32) -> bool {

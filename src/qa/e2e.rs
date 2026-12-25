@@ -204,7 +204,10 @@ mod web {
 
 pub fn publish(app: &mut crate::app::App) {
     #[cfg(target_arch = "wasm32")]
-    web::publish(app);
+    {
+        crate::panic_report::frame_trigger();
+        web::publish(app);
+    }
     #[cfg(not(target_arch = "wasm32"))]
     let _ = app;
 }

@@ -26,4 +26,12 @@ impl App {
             .gradient_v(x, y, w, h, alpha(tint, 0.44), alpha(tint, 0.08));
         self.ui.rect_lines(x, y, w, h, 1.0, alpha(WHITE, 0.12));
     }
+
+    pub(super) fn draw_mugen_mark(&self, right: f32, name_top: f32) {
+        let (w, h) = (36.0, 12.0);
+        let (x, y) = (right - w - 3.0, name_top - h - 1.0);
+        self.ui.rect(x, y, w, h, Color::new(0.02, 0.03, 0.08, 0.82));
+        self.ui.rect(x, y, 2.0, h, hex("#22e8ff"));
+        self.ui.text("MUGEN", x + w / 2.0 + 1.0, y + 9.5, 9.0, hex("#8ff4ff"), Align::Center, true);
+    }
 }

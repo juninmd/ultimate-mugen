@@ -1,3 +1,4 @@
+pub mod blade;
 pub mod camera;
 pub mod clip;
 pub mod error;
@@ -12,6 +13,7 @@ pub mod scene;
 pub mod skin;
 pub mod spring;
 pub mod state_map;
+pub mod view;
 
 mod accessor;
 mod image_read;
@@ -19,6 +21,7 @@ mod mesh_read;
 mod quat;
 mod skeleton_read;
 
+pub use blade::Blade;
 pub use camera::Camera;
 pub use error::ModelError;
 pub use figure::{Bone, Corner, Figure};
@@ -29,3 +32,4 @@ pub use raster::Raster;
 pub use scene::{Facing, Triangle};
 pub use spring::{SpringState, Springs};
 pub use state_map::{ClipBinding, StateMap};
+pub use view::View;

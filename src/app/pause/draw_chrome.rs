@@ -77,7 +77,7 @@ impl App {
             return;
         }
         let mut x = r.x;
-        let hints: Vec<(Vec<&'static str>, &str)> = match tab {
+        let mut hints: Vec<(Vec<&'static str>, &str)> = match tab {
             Tab::Moves => vec![
                 (vec!["^", "v"], crate::i18n::tr("escolher", "select")),
                 (vec!["1", "2", "3", "4"], crate::i18n::tr("atribuir slot", "bind slot")),
@@ -91,6 +91,10 @@ impl App {
                 (vec!["Esc"], crate::i18n::tr("voltar ao jogo", "resume")),
             ],
         };
+        if tab == Tab::Game && self.mode == Mode::Training {
+            let at = hints.len() - 1;
+            hints.insert(at, (vec!["."], crate::i18n::tr3("quadro", "frame", "cuadro")));
+        }
         for (keys, label) in hints {
             for k in keys {
                 x += self.hint_key(k, x, base, size) + 4.0;

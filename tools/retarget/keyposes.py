@@ -26,7 +26,7 @@ LEG = (0.48, 0.47, 0.15)
 DEFAULT = {
     'hips': [0, 0], 'torso': [0, 0, 0], 'chest': [0, 0, 0], 'head': [0, 0, 0],
     'armL': [[80, -70], [60, -60]], 'armR': [[-80, -70], [-60, -60]], 'wristL': [0, 0, 0], 'wristR': [0, 0, 0],
-    'legL': [[10, -90], [10, -90], [0, 0]], 'legR': [[-10, -90], [-10, -90], [0, 0]],
+    'legL': [[10, -90], [10, -90], [0, 0]], 'legR': [[-10, -90], [-10, -90], [0, 0]], 'cloth': 0.0,
 }
 
 
@@ -178,7 +178,7 @@ def bake(doc, binary, rig_name, rig, names, data):
             shake = clip.get('shake', 0.0)
             if shake:
                 spec['chest'] = [spec['chest'][0], spec['chest'][1] + shake * math.sin(t * 90.0), spec['chest'][2]]
-            local, translation = target.frame(src, src.frame(Pose(spec)), srest)
+            local, translation = target.frame(src, src.frame(Pose(spec)), srest, spec['cloth'])
             times.append(t)
             for i in target.driven:
                 rotations[i].append(local[i])

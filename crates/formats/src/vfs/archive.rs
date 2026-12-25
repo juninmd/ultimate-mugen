@@ -1,5 +1,5 @@
 use super::cache;
-use super::zip::{read_zip_head, read_zip_member};
+use super::zip::read_zip_member;
 #[cfg(not(target_arch = "wasm32"))]
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -132,7 +132,7 @@ impl File {
             }
             Source::Zip { archive: archive @ ZipArchive::Stored(_), method, csize, local, .. } => match cache::hit(&self.cache) {
                 Some(data) => Some(data[..data.len().min(max_len)].to_vec()),
-                None => read_zip_head(archive, *method, *csize, *local, max_len),
+                None => super::zip::read_zip_head(archive, *method, *csize, *local, max_len),
             },
             #[cfg(not(target_arch = "wasm32"))]
             Source::Zip { .. } => None,

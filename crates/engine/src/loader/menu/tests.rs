@@ -20,7 +20,7 @@ fn the_menu_draws_the_same_poses_as_the_fight_without_its_moves() {
     assert_eq!(menu.palettes[&(1, 1)], full.palettes[&(1, 1)]);
     for frame in menu.anims.values().flat_map(|anim| &anim.frames) {
         let key = (frame.group, frame.index);
-        assert_eq!(menu.indexed[&key].pixels, full.indexed[&key].pixels);
+        assert_eq!(menu.indexed[&key].pixels.read(), full.indexed[&key].pixels.read());
         assert_eq!(menu.indexed[&key].pal, full.indexed[&key].pal);
     }
     assert!(menu.anims.contains_key(&0) && !menu.anims.contains_key(&200));

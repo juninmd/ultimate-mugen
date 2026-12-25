@@ -3,10 +3,10 @@ use super::*;
 const LANGS: [&str; 3] = ["en", "pt", "es"];
 
 fn roster() -> Vec<String> {
-    let original = |json: &str| serde_json::from_str::<serde_json::Value>(json).unwrap().get("extends").is_none();
+    let is_3d = |id: &str| ume_native::fighter_file(id, "model.json").is_some();
     crate::registry::BUILTIN
         .iter()
-        .filter(|(id, json)| !id.starts_with("npc_") && original(json))
+        .filter(|(id, _)| !id.starts_with("npc_") && !is_3d(id))
         .map(|(id, _)| id.to_string())
         .collect()
 }

@@ -1,5 +1,5 @@
 {
-  "commit": "3f037d7fce12893d49a45ff5aa8b7c67b2179784",
+  "commit": "d0d5c3ae688dc4cb200f8f67f836590810bd3681",
   "fighters": [
     {
       "id": "kaito",
@@ -114,17 +114,17 @@
     {
       "id": "ichigo3d",
       "file": "umf/Ichigo3D_UMF.zip",
-      "sha256": "a84089a8460b98723b0277b842ba472bf444ad7c967ccf287866a8ad5fa84805"
+      "sha256": "e7f620f1e77a34989674cbdd0523d4aa42009d521cbbbc9ec2b615691d9c00a1"
     },
     {
       "id": "alvor",
       "file": "umf/Alvor_UMF.zip",
-      "sha256": "ead39ba1d2f736d1968ca9de347c7d1dfbf74e27ecd7c4aca7f80a20829e66c1"
+      "sha256": "84edd5e7e232bfaf0794c7475b8b18b79ba48a21e536d4649cc494b6ebbbc900"
     },
     {
       "id": "vespera",
       "file": "umf/Vespera_UMF.zip",
-      "sha256": "accb4a25582e56b09d1a25acd6b8c1569c60e285388922545eda55fd24d4f1df"
+      "sha256": "091117fae407b5983da9aaa3c6174817318551f9abc96a2729a0be3875c1190e"
     }
   ],
   "scripts": [

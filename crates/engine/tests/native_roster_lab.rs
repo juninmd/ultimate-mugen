@@ -19,10 +19,7 @@ fn characters() -> Vec<NativeChar> {
     for entry in std::fs::read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
         if path.extension().is_some_and(|e| e == "json") && path.file_stem().is_some_and(|s| s != "index" && (only.is_empty() || only.iter().any(|o| s.to_string_lossy() == o.as_str()))) {
-            let fighter: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-            if fighter.get("extends").is_none() {
-                out.push(serde_json::from_value(fighter).unwrap());
-            }
+            out.push(serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap());
         }
     }
     out.sort_by(|a, b| a.id.cmp(&b.id));
@@ -66,7 +63,10 @@ fn run(base: &Match, def: &Arc<ume_engine::chardef::CharDef>, state: i32) -> Pro
 fn lab(nc: &NativeChar) -> Vec<Probe> {
     let def = Arc::new(compile_native(nc, 1, true));
     let base = arena(&def);
-    let mut states: Vec<i32> = def.states.keys().copied().filter(|s| ATTACK_RANGES.iter().any(|(a, b)| (a..=b).contains(&s))).collect();
+    let steps: Vec<String> = nc.moves.iter().filter(|m| m.kind == "movement").map(|m| format!("State -1, {}", m.name)).collect();
+    let starts = def.states.get(&-1).into_iter().flat_map(|entry| &entry.controllers).filter(|c| steps.contains(&c.label));
+    let harmless: Vec<i32> = starts.filter_map(|c| c.raw("value")?.trim().parse().ok()).collect();
+    let mut states: Vec<i32> = def.states.keys().copied().filter(|s| !harmless.contains(s) && ATTACK_RANGES.iter().any(|(a, b)| (a..=b).contains(&s))).collect();
     states.sort();
     states.into_iter().map(|s| run(&base, &def, s)).collect()
 }

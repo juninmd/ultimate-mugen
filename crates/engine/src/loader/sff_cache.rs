@@ -1,6 +1,7 @@
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex, OnceLock};
 use ume_formats::sff::{decode_sff, decode_sff_only, DecodedSff};
+use ume_formats::sprite_border::crop_all;
 
 const SLOTS: usize = 4;
 const SAMPLE: usize = 64 << 10;
@@ -54,11 +55,13 @@ pub fn decode_cached(buf: &[u8], wanted: &HashSet<(i32, i32)>) -> Result<Decoded
             return Ok(out);
         }
     }
-    let decoded = Arc::new(if wanted.is_empty() {
+    let mut decoded = if wanted.is_empty() {
         decode_sff(buf)?
     } else {
         decode_sff_only(buf, |group, index| wanted.contains(&(group, index)))?
-    });
+    };
+    crop_all(&mut decoded);
+    let decoded = Arc::new(decoded);
     if let Ok(mut guard) = cache.lock() {
         guard.retain(|s| s.fingerprint != key);
         if guard.len() >= SLOTS {

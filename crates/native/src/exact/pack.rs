@@ -5,6 +5,7 @@ use std::sync::Arc;
 use ume_formats::png::decode_png;
 use ume_formats::png_encode::{encode_palette_png, encode_rgba_png};
 use ume_formats::sff::{DecodedSff, DecodedSprite, Palette};
+use ume_formats::sprite_border::{keeps_canvas, Ink};
 
 pub const META: &str = "meta.json";
 
@@ -140,9 +141,10 @@ pub struct DecodedPack {
 }
 
 fn decode_sprite(m: &SpriteMeta, file: Option<&Arc<Vec<u8>>>) -> DecodedSprite {
-    let Pixels { indexed, rgba, palette } = file.map(|file| shared::decode(file, m.rgba)).unwrap_or_default();
+    let Pixels { indexed, rgba, palette, cropped } = file.map(|file| shared::decode(file, m.rgba, keeps_canvas(m.g))).unwrap_or_default();
+    let Ink { left, top, width, height } = cropped.unwrap_or(Ink { left: 0, top: 0, width: m.size[0], height: m.size[1] });
     let palette = palette.filter(|_| !m.no_palette);
-    DecodedSprite { group: m.g, index: m.i, axis_x: m.axis[0], axis_y: m.axis[1], width: m.size[0], height: m.size[1], indexed, rgba, palette, palette_index: m.pal }
+    DecodedSprite { group: m.g, index: m.i, axis_x: m.axis[0] - left as i32, axis_y: m.axis[1] - top as i32, width, height, indexed, rgba, palette, palette_index: m.pal }
 }
 
 fn palettes_of(sprites: &[SpriteMeta], wanted: &HashSet<(i32, i32)>) -> HashSet<i32> {

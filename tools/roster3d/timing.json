@@ -19,7 +19,7 @@
     "hitAir": ["HitHeavy", 0.8, 0.05], "fall": ["HitHeavy", 0.8, 0.12], "trip": ["HitHeavy", 1.0, 0.05], "bounce": ["HitHeavy", 1.0, 0.35], "bounceAir": ["HitHeavy", 0.8, 0.3],
     "lieDown": ["GetUp", 0.0, 0.0], "dead": ["GetUp", 0.0, 0.0], "lose": ["Down", 1.0, 0.0], "getUp": ["GetUp", 2.4, 0.0], "airRecover": ["AirDash", 1.0, 0.1],
     "win": ["Win", 1.0, 0.0], "draw": ["Idle", 1.0, 0.0], "intro": ["SlashHeavy", 0.8, 0.55], "taunt": ["Win", 1.0, 0.0],
-    "burst": ["Cast", 0.8, 0.0], "stormToss": ["Cast", 1.0, 0.0], "slide": ["Slide", 1.0, 0.0], "super": ["SlashCombo", 2.1, 0.0], "riseEx": ["SlashHeavy", 1.0, 0.72], "divekick": ["DashSlash", 1.0, 0.27],
+    "burst": ["Cast", 0.8, 0.0], "stormToss": ["Cast", 1.0, 0.0], "slide": ["Slide", 1.0, 0.0], "super": ["SlashCombo", 1.17, 0.88], "riseEx": ["SlashHeavy", 1.0, 0.72], "divekick": ["DashSlash", 0.1, 0.32],
     "lowKick": ["SlashC", 1.0, 0.03], "airLowKick": ["SlashHeavy", 1.0, 0.34],
     "defeat1": ["GetUp", 0.0, 0.0], "defeat2": ["GetUp", 0.0, 0.0], "defeat3": ["GetUp", 0.0, 0.0], "defeat4": ["GetUp", 0.0, 0.0]
   },
@@ -42,7 +42,7 @@
     "lunge": {"clip": "DashSlash", "start": 0.2, "strike": 0.33, "end": 0.75, "pose": ["str0", "lunge0"], "box": [10, -84, 96, -24], "reach": 0.45},
     "stringA": {"clip": "SlashB", "start": 0.13, "strike": 0.25, "end": 0.5, "pose": ["str0", "str1"], "box": [14, -82, 94, -26]},
     "stormRush": {"clip": "DashSlash", "start": 0.17, "strike": 0.33, "end": 0.95, "pose": ["str0", "lunge0"], "box": [0, -88, 98, -20]},
-    "tempest": {"clip": "SlashC", "start": 0.03, "strike": 0.13, "second": 0.6, "end": 0.92, "pose": ["str0", "str1"], "box": [10, -96, 102, 0]},
+    "tempest": {"clip": "SlashC", "start": 0.03, "strike": 0.13, "second": 0.66, "end": 0.92, "pose": ["str0", "str1"], "box": [10, -96, 102, 0]},
     "tide": {"clip": "SlashHeavy", "start": 0.6, "strike": 0.83, "end": 1.2, "pose": ["guard", "str1"], "box": [10, -124, 104, -10]},
     "rise": {"clip": "SlashHeavy", "start": 0.72, "strike": 0.83, "end": 1.25, "pose": ["rise0", "rise1"], "box": [8, -130, 92, -20]},
     "gale": {"clip": "SlashHeavy", "start": 0.22, "strike": 0.43, "end": 0.84, "pose": ["gale0", "gale2"]},

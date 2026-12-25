@@ -58,15 +58,20 @@ def velocities(s, cuts, motion, metre, pace):
     return rows
 
 
+def lands(anim):
+    return any(isinstance(f, dict) and 'hit' in f for f in anim['frames'])
+
+
 def build(kit, base, timing, motion):
     kit = with_element(layer(base, kit), kit['element'])
     hurt = kit.pop('hurt')
     anims, clips = kit['anims'], {}
     for name, (clip, speed) in timing['loops'].items():
         clips[name] = {'clip': clip, 'loop': True, 'speed': speed}
-    for name, (clip, speed, start) in timing['once'].items():
-        clips[name] = {'clip': clip, 'loop': False, 'speed': speed, 'start': start}
     steps, pace = {}, kit.get('speed', 1.0)
+    for name, (clip, speed, start) in timing['once'].items():
+        speed = round(speed * pace, 3) if name in anims and lands(anims[name]) else speed
+        clips[name] = {'clip': clip, 'loop': False, 'speed': speed, 'start': start}
     for name, s in timing['strikes'].items():
         frames, cuts = strike_frames(s)
         anims[name] = {'frames': frames}

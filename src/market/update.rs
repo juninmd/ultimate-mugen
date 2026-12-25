@@ -39,7 +39,7 @@ impl Market {
         self.state.installed_item(repo_key, item_id).map(|i| i.active)
     }
 
-    pub(super) fn register_if_active(&mut self, tag: &str, kind: Kind, files: Files, prior: Option<bool>) {
+    pub(super) fn register_if_active(&mut self, tag: &str, kind: Kind, files: Contents, prior: Option<bool>) {
         if prior != Some(false) {
             self.register(tag, kind, files);
         }
@@ -68,7 +68,7 @@ mod tests {
     use ume_market::catalog::FileRef;
 
     fn item(id: &str, version: &str, installable: bool) -> Item {
-        let file = FileRef { path: format!("{id}.ogg"), size: 4, sha: "ab".into() };
+        let file = FileRef { path: format!("{}.ogg", id.replace(':', "/")), size: 4, sha: "ab".into() };
         Item { id: id.into(), kind: Kind::Music, name: id.into(), files: vec![file], bytes: 4, installable, version: version.into() }
     }
 

@@ -1,4 +1,5 @@
 use super::*;
+use ume_formats::vfs::FileHandle;
 
 const SPRITES: &str = "sprites/";
 const EXTENSIONS: [&str; 5] = [".png", ".wav", ".act", ".ogg", ".glb"];
@@ -17,17 +18,16 @@ fn document(bytes: &[u8]) -> String {
     std::str::from_utf8(body).map_or_else(|_| text(bytes), str::to_string)
 }
 
-fn sprite_files(vfs: &Vfs, dir: &str) -> Vec<(String, Vec<u8>)> {
+fn sprite_files(vfs: &Vfs, dir: &str) -> Vec<(String, FileHandle)> {
     let prefix = format!("{dir}{SPRITES}");
-    vfs.iter()
-        .filter_map(|(key, file)| {
-            let name = key.strip_prefix(&prefix)?;
-            (!name.contains('/') && (EXTENSIONS.iter().any(|end| name.ends_with(end)) || DOCUMENTS.contains(&name))).then(|| (name.to_string(), file.to_vec()))
-        })
+    vfs.keys_from(&prefix)
+        .map_while(|key| key.strip_prefix(&prefix).map(|name| (key, name)))
+        .filter(|(_, name)| !name.contains('/') && (EXTENSIONS.iter().any(|end| name.ends_with(end)) || DOCUMENTS.contains(name)))
+        .filter_map(|(key, name)| Some((name.to_string(), vfs.handle(key)?)))
         .collect()
 }
 
-fn pack_owner<'a>(fighter: &'a NativeChar, files: &[(String, Vec<u8>)]) -> &'a str {
+fn pack_owner<'a>(fighter: &'a NativeChar, files: &[(String, FileHandle)]) -> &'a str {
     let brings_a_model = files.iter().any(|(name, _)| name == "model.glb");
     if brings_a_model { &fighter.id } else { fighter.sprite_dir() }
 }

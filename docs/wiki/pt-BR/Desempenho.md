@@ -455,6 +455,7 @@ etain_mut.
   - O cache guarda 64 pacotes de sprites baixados do site. A arte dos lutadores instalados não conta nesse limite e nunca é descartada, porque o site não tem uma cópia para baixar de novo.
   - Os pacotes instalados ficam compactados fora do heap do wasm, em buffers do próprio navegador (`crates/market/src/web_blob.rs`), e o `Vfs` descompacta um arquivo quando algo o lê. A identidade de um lutador instalado continua sendo o hash do arquivo de sprites inteiro, porque favoritos e recordes são salvos com ela. O heap termina em 4 GiB e nunca encolhe, então guardar todos os pacotes nele abortava o jogo só com `unreachable`. Com os 273 pacotes do repositório de lutadores mais 4 importações grandes, o título foi de 3.978 MiB (abortava) para 687 MiB.
   - Os arquivos lidos de um pacote ficam guardados para reuso até 64 MiB no navegador e 256 MiB no desktop, somando todos os pacotes, e o mais antigo sai primeiro (`crates/formats/src/vfs/cache.rs`).
+  - O rosto de um lutador M.U.G.E.N costuma estar nos primeiros 256 KB do arquivo de sprites, então `Vfs::get_prefix` descompacta só essa parte de um arquivo em zip (`read_zip_head` em `crates/formats/src/vfs/zip.rs`). Em 121 lutadores, um rosto leva 6 ms em média em vez de 57 ms.
   - Medido com o profiler no Chromium headless (tela de selecao, 53 movimentos de cursor): tempo ocupado da thread principal caiu de cerca de 98 s para cerca de 2,5 s.
 
 ## Efeitos em sprite-sheet

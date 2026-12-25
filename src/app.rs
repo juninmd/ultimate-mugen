@@ -46,7 +46,7 @@ mod select_slam;
 mod select_roster; mod select_cursor; mod select_scroll;
 mod select_palette; mod select_squad; mod select_stats; mod select_search; mod select_mode; mod select_team_chips; mod select_chips; mod select_chip_layout; mod select_profile; mod select_tags; mod select_view; mod select_thumb; mod text_fit; mod select_marks; mod select_author;
 mod versus; mod versus_compare; mod vs_epic; mod vs_emblem;
-mod menu_view; mod menu_icons;
+mod menu_view; mod menu_device; mod menu_icons;
 mod face_tile; mod menu_focus; mod menu_tiles;
 mod menu_return;
 mod select_lockin;

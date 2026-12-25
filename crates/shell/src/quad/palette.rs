@@ -23,6 +23,10 @@ impl Palette {
         Palette(Rc::new(PaletteInner { slot: Cell::new(None), colors }))
     }
 
+    pub(super) fn colors(&self) -> &[[u8; 4]; 256] {
+        &self.0.colors
+    }
+
     pub(super) fn row(&self, f: &mut Frame) -> Option<u32> {
         let gen = index_generation();
         if let Some((g, row)) = self.0.slot.get() {

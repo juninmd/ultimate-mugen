@@ -436,7 +436,6 @@ pub fn run<G: Game + 'static>(cfg: Config, game: G) -> Result<u64, String> {
     #[cfg(target_arch = "wasm32")]
     {
         use winit::platform::web::EventLoopExtWebSys;
-        std::panic::set_hook(Box::new(|info| web_sys::console::error_1(&info.to_string().into())));
         let _ = &mut shell;
         event_loop.spawn_app(shell);
         Ok(0)

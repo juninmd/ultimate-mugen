@@ -147,6 +147,10 @@ Press **Backspace** during a training fight, or pick **Reset positions** in the 
 
 Training's pause menu (Game tab) has an **Infinite life and meter** row. When turned on, both non-helper fighters refill to full life and full power meter on every tick, so combos, supers and transformations can be practised without stopping to reset. The training HUD panel shows **INFINITE** while it is active and the pause row shows **ON**; the toggle stays across restarts inside Training and never applies outside it. The pure refill lives in `src/session/training_refill.rs` and runs from `Session::step` only in training matches. Evidence: `UME_SHOTS_ONLY=training` writes `training-infinite-before.png`, `training-infinite-after.png` and `pause-training-infinite.png`.
 
+## Step one frame in Training
+
+While paused in Training, press **`.`** (or pick **Step one frame** in the pause menu Game tab, which also works with touch and gamepad) to advance the frozen fight by exactly one 60 Hz tick. The pause menu stays open, the row shows the current frame (`F n`), and a short toast confirms the new frame number; use it to inspect startup, active and recovery ticks one at a time. The shortcut is disabled during replays and while a confirmation dialog is open. It reuses `Session::step_frame` (`src/session.rs`), with the training gate in `src/app/fight_screen/training_step.rs`; the pause action lives in `src/app/pause.rs` and `src/app/pause/state.rs`. Evidence: `UME_SHOTS_ONLY=training` writes `pause-training-frame-step.png` and `training-frame-step-advanced.png`.
+
 ## Move list frame data
 
 The pause menu's **Moves** tab shows each move's frame data in the preview card header: startup, active, recovery and total ticks (`S n · A n · R n · T n`), or only `T n` for animations without hitboxes. The count comes from the Clsn1 boxes of the move's preview animation, using the same convention as the Training frame data panel (`training_data::analyze`). It works for native and imported M.U.G.E.N fighters and updates as you move through the list. Evidence: `UME_SHOTS_ONLY=pause` writes `pause-moves-frame-data.png`.

@@ -1,6 +1,7 @@
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
+use ume_formats::vfs::FileHandle;
 use std::sync::{Arc, LazyLock, Mutex, RwLock, RwLockReadGuard, RwLockWriteGuard};
 
 const MAGIC: &[u8; 4] = b"UMEP";
@@ -10,22 +11,21 @@ pub(crate) const MAX_PACK_BYTES: usize = 64 << 20;
 
 pub struct SpritePack {
     pub character: String,
-    files: HashMap<String, Arc<Vec<u8>>>,
+    files: HashMap<String, FileHandle>,
     revision: u64,
     partial: bool,
     installed: bool,
 }
 
 impl SpritePack {
-    fn from_files(character: &str, files: Vec<(String, Vec<u8>)>) -> Result<Self, String> {
+    fn from_files(character: &str, files: Vec<(String, FileHandle)>) -> Result<Self, String> {
         if character.is_empty() { return Err("sprite pack: empty id".into()); }
-        let size: usize = files.iter().map(|(_, data)| data.len()).sum();
+        let size = files.iter().map(|(_, file)| file.size()).sum::<u64>() as usize;
         if size > MAX_PACK_BYTES { return Err(format!("sprite pack: {} MiB exceeds the {} MiB limit", size >> 20, MAX_PACK_BYTES >> 20)); }
-        let files = files.into_iter().map(|(name, data)| (name, Arc::new(data))).collect();
-        Ok(SpritePack { character: character.to_string(), files, revision: 0, partial: false, installed: true })
+        Ok(SpritePack { character: character.to_string(), files: files.into_iter().collect(), revision: 0, partial: false, installed: true })
     }
 
-    pub(super) fn file(&self, name: &str) -> Option<Arc<Vec<u8>>> { self.files.get(name).or_else(|| self.files.get(&name.to_ascii_lowercase())).cloned() }
+    pub(super) fn file(&self, name: &str) -> Option<Arc<Vec<u8>>> { self.files.get(name).or_else(|| self.files.get(&name.to_ascii_lowercase()))?.bytes() }
 
     pub fn parse(bytes: &[u8]) -> Result<Self, String> {
         if bytes.len() > MAX_PACK_BYTES { return Err(format!("sprite pack: {} MiB exceeds the {} MiB limit", bytes.len() >> 20, MAX_PACK_BYTES >> 20)); }
@@ -51,7 +51,7 @@ impl SpritePack {
             let data_end = at.checked_add(data_len).ok_or("sprite pack: truncated payload")?;
             let data = bytes.get(at..data_end).ok_or("sprite pack: truncated payload")?;
             at = data_end;
-            if files.insert(name.clone(), Arc::new(data.to_vec())).is_some() { return Err(format!("sprite pack: duplicate entry {name}")); }
+            if files.insert(name.clone(), data.to_vec().into()).is_some() { return Err(format!("sprite pack: duplicate entry {name}")); }
         }
         Ok(SpritePack { character, files, revision: 0, partial: false, installed: false })
     }
@@ -100,7 +100,7 @@ pub fn insert_menu(character: &str, bytes: &[u8]) -> Result<(), String> {
     store(character, bytes, true)
 }
 
-pub fn insert_installed(character: &str, files: Vec<(String, Vec<u8>)>) -> Result<(), String> {
+pub fn insert_installed(character: &str, files: Vec<(String, FileHandle)>) -> Result<(), String> {
     keep(&mut packs_mut(), SpritePack::from_files(character, files)?);
     Ok(())
 }
@@ -168,8 +168,8 @@ mod tests {
         let bytes = pack("kaito", &[("01_idle.png", b"idle"), ("meta.json", b"{}")]);
         let parsed = SpritePack::parse(&bytes).unwrap();
         assert_eq!(parsed.character, "kaito");
-        assert_eq!(parsed.files.get("01_idle.png").unwrap().as_slice(), b"idle");
-        assert_eq!(parsed.files.get("meta.json").unwrap().as_slice(), b"{}");
+        assert_eq!(parsed.file("01_idle.png").unwrap().as_slice(), b"idle");
+        assert_eq!(parsed.file("meta.json").unwrap().as_slice(), b"{}");
     }
 
     #[test]
@@ -213,7 +213,7 @@ mod tests {
     #[test]
     fn a_roster_bigger_than_the_download_cache_keeps_the_art_of_every_installed_fighter() {
         let mut packs = Packs::new();
-        let files = || vec![("01_idle.png".to_string(), b"idle".to_vec())];
+        let files = || vec![("01_idle.png".to_string(), b"idle".to_vec().into())];
         for n in 0..MAX_DOWNLOADS * 2 {
             keep(&mut packs, SpritePack::from_files(&format!("installed_{n}"), files()).unwrap());
         }

@@ -132,6 +132,10 @@ Aperte **Backspace** durante uma luta no Treino, ou escolha **Reiniciar posiçõ
 
 O menu de pausa do Treino (aba Jogo) tem a linha **Vida e barra infinitas**. Quando ligada, os dois lutadores (sem contar ajudantes) recuperam vida e barra de poder cheias a cada quadro, permitindo praticar combos, supers e transformações sem parar para reiniciar. O painel do HUD do treino mostra **INFINITO** enquanto está ativo e a linha da pausa mostra **ON**; a opção permanece ao reiniciar a luta dentro do Treino e nunca se aplica fora dele. A recarga pura fica em `src/session/training_refill.rs` e é chamada por `Session::step` apenas em lutas de treino. Evidência: `UME_SHOTS_ONLY=training` grava `training-infinite-before.png`, `training-infinite-after.png` e `pause-training-infinite.png`.
 
+## Avançar um quadro no Treino
+
+Com a luta pausada no Treino, aperte **`.`** (ou escolha **Avançar um quadro** no menu de pausa, aba Jogo, que também funciona no toque e no controle) para avançar a luta congelada em exatamente um tick de 60 Hz. O menu de pausa continua aberto, a linha mostra o quadro atual (`F n`) e um aviso curto confirma o novo número do quadro; use para inspecionar startup, ativo e recuperação tick a tick. O atalho fica desligado em replays e enquanto um diálogo de confirmação está aberto. Ele reutiliza `Session::step_frame` (`src/session.rs`), com a regra do Treino em `src/app/fight_screen/training_step.rs`; a ação de pausa fica em `src/app/pause.rs` e `src/app/pause/state.rs`. Evidência: `UME_SHOTS_ONLY=training` grava `pause-training-frame-step.png` e `training-frame-step-advanced.png`.
+
 ## Dados de quadro na lista de golpes
 
 A aba **GOLPES** do menu de pausa mostra os dados de quadro de cada golpe no cabeçalho do cartão de prévia: startup, ativo, recuperação e total em ticks (`S n · A n · R n · T n`), ou só `T n` em animações sem hitbox. A contagem vem das caixas Clsn1 da animação de prévia do golpe, com a mesma convenção do painel de dados de quadro do Treino (`training_data::analyze`). Vale para lutadores nativos e M.U.G.E.N importados e atualiza ao percorrer a lista. Evidência: `UME_SHOTS_ONLY=pause` grava `pause-moves-frame-data.png`.

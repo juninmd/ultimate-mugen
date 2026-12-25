@@ -1,4 +1,5 @@
 use super::*;
+use ume_formats::vfs::add_zip;
 use std::time::{Duration, Instant};
 use ume_market::catalog::{detect, Tree, TreeEntry};
 use ume_market::MemPersist;

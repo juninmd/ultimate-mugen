@@ -152,15 +152,7 @@ pub fn decode_png(buf: &[u8]) -> Result<DecodedPng, String> {
             }
             out
         };
-        let palette = plte.map(|plte| {
-            let mut pal = vec![0u8; 1024];
-            let cnt = (plte.len() / 3).min(256);
-            for c in 0..cnt {
-                pal[c * 4..c * 4 + 3].copy_from_slice(&plte[c * 3..c * 3 + 3]);
-                pal[c * 4 + 3] = trns.and_then(|t| t.get(c).copied()).unwrap_or(255);
-            }
-            pal
-        });
+        let palette = plte.map(|plte| crate::png_palette::expand(plte, trns));
         return Ok(DecodedPng {
             width,
             height,

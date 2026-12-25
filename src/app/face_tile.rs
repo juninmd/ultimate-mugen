@@ -21,13 +21,18 @@ impl App {
             ui.text(&initial, x + size * 0.5, y + size * 0.7, size * 0.6, Color::new(1.0, 1.0, 1.0, 0.5 * opacity), Align::Center, true);
             return;
         };
-        let texture = self.g.texture(&image, true);
+        if self.draw_bust(&image, Rect::new(x, y, size, size), opacity) {
+            return;
+        }
+        let crop = square_crop(w, h);
+        let (texture, scale) = self.portrait_texture(&image, size / crop.w);
+        let source = Rect::new(crop.x * scale, crop.y * scale, crop.w * scale, crop.h * scale);
         draw_texture_ex(
             &texture,
             self.ui.x(x),
             self.ui.y(y),
             Color::new(1.0, 1.0, 1.0, opacity),
-            DrawTextureParams { dest_size: Some(vec2(size * self.ui.s, size * self.ui.s)), source: Some(square_crop(w, h)), ..Default::default() },
+            DrawTextureParams { dest_size: Some(vec2(size * self.ui.s, size * self.ui.s)), source: Some(source), ..Default::default() },
         );
     }
 

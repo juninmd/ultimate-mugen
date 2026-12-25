@@ -34,7 +34,7 @@ class Retarget:
         self.relative = {ix(d): (ix(p), ix(gp), sb, sp, sgp) for d, p, gp, sb, sp, sgp in rig.get('relative', [])}
         self.driven = sorted(set(self.delta) | set(self.direction) | set(self.follow) | set(self.relative), key=lambda i: depth(self.dst, i))
 
-    def frame(self, src, sworld, srest):
+    def frame(self, src, sworld, srest, cloth=0.0):
         def node(name):
             return src.by_name[self.names[name]]
 
@@ -80,7 +80,7 @@ class Retarget:
             if i in self.follow:
                 lead, k = self.follow[i]
                 lead_delta = qmul(rot(lead), qinv(self.rest[lead][1]))
-                target[i] = qnorm(qmul(qslerp(IDENTITY, lead_delta, k), self.rest[i][1]))
+                target[i] = qnorm(qmul(qslerp(IDENTITY, lead_delta, k + (1 - k) * cloth), self.rest[i][1]))
             p = self.dst.parent[i]
             local[i] = qnorm(qmul(qinv(rot(p)), target[i]))
             world_rot.pop(i, None)

@@ -35,9 +35,9 @@ impl App {
     pub(crate) fn holo_gate_draw(&mut self, p: f32, label: &str) -> bool {
         self.reg.reap_streams();
         let plan = self.gate_plan();
-        let slice = get_time();
+        let slice = ume_shell::Clock::now();
         let mut cur = gate().warm_from(plan.len());
-        while cur < plan.len() && get_time() - slice < SLICE_SECS {
+        while cur < plan.len() && slice.elapsed().as_secs_f64() < SLICE_SECS {
             self.warm_portrait(plan[cur].2);
             cur += 1;
         }
@@ -110,8 +110,8 @@ impl App {
         let mut shown = base;
         while (shown < plan.len() || done < plan.len()) && get_time() - started < BUDGET_SECS {
             self.reg.reap_streams();
-            let slice = get_time();
-            while done < plan.len() && get_time() - slice < SLICE_SECS {
+            let slice = ume_shell::Clock::now();
+            while done < plan.len() && slice.elapsed().as_secs_f64() < SLICE_SECS {
                 self.warm_portrait(plan[done].2);
                 done += 1;
             }

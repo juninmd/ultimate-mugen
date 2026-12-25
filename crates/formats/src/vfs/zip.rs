@@ -1,4 +1,4 @@
-use super::archive::ZipArchive;
+use super::archive::{ByteStore, ZipArchive};
 use super::{join, text, File, Source, Vfs};
 use crate::Reader;
 use std::sync::Arc;
@@ -176,13 +176,10 @@ pub(super) fn zip_entries_with_max_entries(read: impl FnMut(u64, usize) -> Optio
     Ok(out)
 }
 
-pub(super) fn read_zip_member(archive: &ZipArchive, method: u16, csize: u64, usize_: u64, local: u64) -> Option<Vec<u8>> {
+fn read_packed(archive: &ZipArchive, local: u64, len: u64) -> Option<Vec<u8>> {
     let read = |at: u64, len: usize| -> Option<Vec<u8>> {
         match archive {
-            ZipArchive::Bytes(b) => {
-                let start = usize::try_from(at).ok()?;
-                Some(b.get(start..start.checked_add(len)?)?.to_vec())
-            }
+            ZipArchive::Stored(blob) => blob.read(at, len),
             #[cfg(not(target_arch = "wasm32"))]
             ZipArchive::Disk(path) => {
                 let mut file = std::fs::File::open(&**path).ok()?;
@@ -190,7 +187,7 @@ pub(super) fn read_zip_member(archive: &ZipArchive, method: u16, csize: u64, usi
             }
         }
     };
-    if csize > MAX_ENTRY_BYTES as u64 {
+    if len > MAX_ENTRY_BYTES as u64 {
         return None;
     }
     let header = read(local, 30)?;
@@ -199,7 +196,28 @@ pub(super) fn read_zip_member(archive: &ZipArchive, method: u16, csize: u64, usi
         return None;
     }
     let data_start = local + 30 + r.u16(26) as u64 + r.u16(28) as u64;
-    let data = read(data_start, usize::try_from(csize).ok()?)?;
+    read(data_start, usize::try_from(len).ok()?)
+}
+
+pub(super) fn read_zip_head(archive: &ZipArchive, method: u16, csize: u64, local: u64, max_len: usize) -> Option<Vec<u8>> {
+    use miniz_oxide::inflate::core::{decompress, inflate_flags, DecompressorOxide};
+    use miniz_oxide::inflate::TINFLStatus;
+    let packed = read_packed(archive, local, csize.min(max_len as u64))?;
+    match method {
+        0 => Some(packed),
+        8 => {
+            let flags = inflate_flags::TINFL_FLAG_USING_NON_WRAPPING_OUTPUT_BUF | inflate_flags::TINFL_FLAG_HAS_MORE_INPUT;
+            let mut head = vec![0u8; max_len];
+            let (status, _, written) = decompress(&mut DecompressorOxide::new(), &packed, &mut head, 0, flags);
+            head.truncate(written);
+            matches!(status, TINFLStatus::Done | TINFLStatus::HasMoreOutput | TINFLStatus::NeedsMoreInput).then_some(head)
+        }
+        _ => None,
+    }
+}
+
+pub(super) fn read_zip_member(archive: &ZipArchive, method: u16, csize: u64, usize_: u64, local: u64) -> Option<Vec<u8>> {
+    let data = read_packed(archive, local, csize)?;
     match method {
         0 => Some(data),
         8 => inflate_raw(&data, usize::try_from(usize_).unwrap_or(0)).ok(),

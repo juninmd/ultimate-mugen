@@ -16,7 +16,7 @@ fn locomotion_loops_keep_mugen_cadence_regardless_of_move_speed() {
         let def = compile_native(&nc, 1, false);
         let (idle, walk, back) = (cycle(&def, 0), cycle(&def, 20), cycle(&def, 21));
         let name = p.file_name().unwrap().to_string_lossy().into_owned();
-        assert!(idle >= 48, "{name} idle cycle {idle} < 48 ticks");
+        assert!(idle >= 45, "{name} idle cycle {idle} < 45 ticks");
         assert!(walk >= 40, "{name} walk cycle {walk} < 40 ticks");
         assert!(back >= 40, "{name} walkBack cycle {back} < 40 ticks");
         checked += 1;

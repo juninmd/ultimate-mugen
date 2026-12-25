@@ -62,7 +62,7 @@ mod netplay_session;
 mod results_screen; mod results_epic;
 mod fight_screen;
 mod vs_screen; mod vs_profile; mod vs_bond; mod win_line; mod mugen_sheet_story;
-mod boss_load; mod load_plan; mod load_queue;
+mod boss_load; mod load_plan; mod load_queue; mod warm_order;
 mod stage_select;
 mod fighter_draw;
 mod menu_screen;

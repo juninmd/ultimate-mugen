@@ -32,7 +32,7 @@ thread_local! {
 fn index(action: Action) -> usize {
     match action {
         Action::Continue => 0,
-        Action::Restart => 1,
+        Action::Restart | Action::ResetPositions => 1,
         Action::Change => 2,
         Action::Dummy | Action::Tutorial => 3,
         Action::Hitboxes => 4,

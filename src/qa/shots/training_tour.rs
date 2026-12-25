@@ -1,4 +1,4 @@
-use super::{find, screen, stage};
+use super::{find, frames, screen, stage};
 use crate::app::{App, Mode};
 use crate::session::dummy::DummyPlan;
 use crate::session::dummy_tape;
@@ -30,4 +30,29 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         s.hud = crate::hud::Hud::new();
     }
     screen(app, dir, "training-best-after", 30).await;
+    training_reset_shots(app, dir).await;
+}
+
+async fn training_reset_shots(app: &mut App, dir: &str) {
+    if let Some(s) = app.session.as_mut() {
+        s.training_reset();
+        let roots = s.m.root_indices();
+        if let (Some(&a), Some(&b)) = (roots.first(), roots.get(1)) {
+            s.m.fighters[a].pos.x = -150.0;
+            s.m.fighters[b].pos.x = -95.0;
+            s.m.fighters[a].life = s.m.fighters[a].life_max * 0.35;
+            s.m.fighters[b].life = s.m.fighters[b].life_max * 0.6;
+        }
+    }
+    frames(app, 6).await;
+    screen(app, dir, "training-reset-before", 4).await;
+    if let Some(s) = app.session.as_mut() {
+        s.training_reset();
+    }
+    screen(app, dir, "training-reset-after", 8).await;
+    if let Some(s) = app.session.as_mut() {
+        s.paused = true;
+    }
+    app.pause_preview(0, 4, &[]);
+    screen(app, dir, "pause-training-reset", 30).await;
 }

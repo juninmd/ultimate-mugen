@@ -84,6 +84,12 @@ impl App {
                 self.dummy_plan = self.dummy_plan.next();
                 if let Some(s) = self.session.as_mut() { s.set_dummy_plan(self.dummy_plan); }
             }
+            Action::ResetPositions => {
+                if let Some(s) = self.session.as_mut() {
+                    s.training_reset();
+                    s.paused = false;
+                }
+            }
             Action::Tutorial => {
                 self.tutorial = if self.tutorial.is_some() { None } else { Some(crate::tutorial::Tracker::new()) };
                 self.session.as_mut().unwrap().paused = false;

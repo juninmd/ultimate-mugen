@@ -2,7 +2,7 @@ use super::bindings::Binding;
 use crate::gfx::*;
 use std::cell::RefCell;
 use std::collections::HashMap;
-use ume_model3d::{Facing, Raster, Triangle};
+use ume_model3d::{Facing, Raster, Triangle, View};
 
 const EDGE: usize = 448;
 const CLOSE_EDGE: usize = 640;
@@ -58,9 +58,16 @@ pub(super) struct Drawn {
     pub texture: Texture2D,
     pub corner: [f32; 2],
     pub size: f32,
+    view: View,
+    ratio: f32,
 }
 
 impl Drawn {
+    pub fn screen(&self, p: [f32; 3]) -> [f32; 2] {
+        let [x, y] = self.view.point(p);
+        [self.corner[0] + x * self.ratio, self.corner[1] + y * self.ratio]
+    }
+
     pub fn draw(&self, offset: [f32; 2], tint: Color) {
         draw_texture_ex(
             &self.texture,
@@ -126,6 +133,8 @@ pub(super) fn present(b: &mut Binding, key: (&str, bool, usize), at: Placement) 
             texture,
             corner: [at.feet[0] - origin[0] * ratio, at.feet[1] - origin[1] * ratio],
             size: dest,
+            view: View::new(camera, at.facing, origin),
+            ratio,
         }
     })
 }

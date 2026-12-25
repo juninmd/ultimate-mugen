@@ -1,5 +1,6 @@
 use crate::camera::Camera;
 use crate::model::{Model, Posed};
+use crate::view::View;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Facing {
@@ -87,26 +88,10 @@ impl Model {
         out: &mut Vec<Triangle>,
     ) {
         out.clear();
-        let yaw = cam.yaw_offset
-            + match facing {
-                Facing::Right => std::f32::consts::FRAC_PI_2,
-                Facing::Left => -std::f32::consts::FRAC_PI_2,
-            };
-        let (s, c) = yaw.sin_cos();
-        let (sp, cp) = cam.pitch.sin_cos();
-        let reach = cam.lens / cam.span;
+        let at = View::new(*cam, facing, origin);
         let mut normals = Vec::new();
         for (prim, verts) in self.primitives.iter().zip(&posed.positions) {
-            let view: Vec<[f32; 3]> = verts
-                .iter()
-                .map(|p| {
-                    let (x, z) = (p[0] * c + p[2] * s, -p[0] * s + p[2] * c);
-                    let dy = p[1] - cam.pivot;
-                    let (y, z) = (dy * cp - z * sp, dy * sp + z * cp);
-                    let near = if reach == 0.0 { 1.0 } else { 1.0 / (1.0 - z * reach).max(0.35) };
-                    [x * near, y * near + cam.pivot, z]
-                })
-                .collect();
+            let view: Vec<[f32; 3]> = verts.iter().map(|&p| at.turn(p)).collect();
             vertex_normals(&view, &prim.indices, &mut normals);
             for tri in prim.indices.chunks_exact(3) {
                 let [a, b, d] = [
@@ -114,14 +99,8 @@ impl Model {
                     view[tri[1] as usize],
                     view[tri[2] as usize],
                 ];
-                let to_screen = |p: [f32; 3]| {
-                    [
-                        origin[0] + p[0] * cam.pixels_per_unit,
-                        origin[1] - (p[1] - cam.floor) * cam.pixels_per_unit,
-                    ]
-                };
                 out.push(Triangle {
-                    points: [to_screen(a), to_screen(b), to_screen(d)],
+                    points: [at.flat(a), at.flat(b), at.flat(d)],
                     depth: (a[2] + b[2] + d[2]) / 3.0,
                     z: [a[2], b[2], d[2]],
                     colors: [tri[0], tri[1], tri[2]].map(|i| shade(normals[i as usize], prim.tone(i as usize))),

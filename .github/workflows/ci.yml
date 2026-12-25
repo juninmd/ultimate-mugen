@@ -31,8 +31,7 @@ jobs:
         env:
           UME_FIGHTERS_REPO: ${{ secrets.UME_FIGHTERS_REPO }}
           UME_FIGHTERS_TOKEN: ${{ secrets.UME_FIGHTERS_TOKEN }}
-      - if: env.FIGHTERS == 'on'
-        run: node --test scripts/*.test.mjs scripts/web/*.test.mjs
+      - run: node --test scripts/*.test.mjs scripts/web/*.test.mjs
       - run: node scripts/file-size.mjs
       - run: cargo check --workspace --locked
       - if: env.FIGHTERS == 'on'

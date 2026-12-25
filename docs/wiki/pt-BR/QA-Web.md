@@ -26,7 +26,7 @@ Nos primeiros problemas salva `problem-N.png` na hora, e um `final-N.png` antes 
 
 ## A tela de erro fatal
 
-Quando o wasm para, a página cobre o canvas com uma mensagem, um botão de recarregar e uma linha para copiar no relato do bug: build, tamanho do heap, a alocação que falhou e o texto do erro. `src/panic_report.rs` envia o texto de um panic do Rust, e o alocador global em `src/web_memory.rs` avisa quando uma alocação falha, o que o navegador sozinho mostraria só como `unreachable`. `?panic=1` (no início), `?panic=frame` e `?panic=memory` provocam cada tipo de falha de propósito; o `fatal-smoke.js` confere os dois últimos e um trap simples.
+Quando o wasm para, a página cobre o canvas com uma mensagem, um botão de recarregar e uma linha para copiar no relato do bug: build, tamanho do heap e o texto do erro. `src/panic_report.rs` envia o texto de um panic do Rust. Uma alocação que falha não tem texto, só um `unreachable`, então a página culpa a memória quando ele chega com um heap de 2 GiB ou mais. Não avise por um `#[global_allocator]` próprio: um build com ele parou na abertura com uma asserção do dlmalloc. `?panic=1` (no início), `?panic=frame` e `?panic=memory` provocam cada tipo de falha de propósito; o `fatal-smoke.js` confere os dois últimos e um trap simples.
 
 ## Artefatos
 

@@ -12,7 +12,7 @@ mod i18n;
 mod market; mod clipboard; mod open_link;
 
 mod loading_tips;
-mod panic_report; #[cfg(target_arch = "wasm32")] mod web_memory;
+mod panic_report;
 #[cfg(not(target_arch = "wasm32"))]
 mod native_import;
 mod model3d;
@@ -111,26 +111,13 @@ fn conf() -> WindowConf {
     }
 }
 
-/// Browser imports: JS writes a .zip into wasm memory and queues it for the registry.
 #[cfg(target_arch = "wasm32")]
 pub mod web_input;
 #[cfg(target_arch = "wasm32")]
 pub mod webimport;
+#[cfg(not(target_arch = "wasm32"))]
 pub fn take_imports() -> Vec<Vec<u8>> {
-    #[cfg(target_arch = "wasm32")]
-    {
-        return webimport::QUEUE
-            .lock()
-            .map(|mut q| q.drain(..).collect())
-            .unwrap_or_default();
-    }
-
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        native_import::take()
-    }
-    #[cfg(target_arch = "wasm32")]
-    vec![]
+    native_import::take()
 }
 
 /// Query string of the page (`?p1=...)`, percent-decoded, for the web deep link.

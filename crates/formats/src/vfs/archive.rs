@@ -1,4 +1,5 @@
 use super::cache;
+use super::find::{fnv, FNV_OFFSET};
 use super::zip::read_zip_member;
 #[cfg(not(target_arch = "wasm32"))]
 use std::path::PathBuf;
@@ -36,6 +37,16 @@ impl Blob {
     }
     pub fn slice(&self, at: u64, len: u64) -> Option<Blob> {
         (at.checked_add(len)? <= self.len).then(|| Blob { store: self.store.clone(), at: self.at + at, len })
+    }
+    pub fn content_hash(&self) -> Option<String> {
+        let mut hash = FNV_OFFSET;
+        let mut at = 0;
+        while at < self.len {
+            let chunk = self.read(at, (self.len - at).min(1 << 20) as usize)?;
+            hash = fnv(hash, &chunk);
+            at += chunk.len() as u64;
+        }
+        Some(format!("{hash:016x}"))
     }
     pub fn to_vec(&self) -> Option<Vec<u8>> {
         self.read(0, usize::try_from(self.len).ok()?)

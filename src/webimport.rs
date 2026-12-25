@@ -1,9 +1,10 @@
-//! Browser import queue: JS writes `.zip` bytes into wasm memory, the app drains one pack per frame.
+//! Browser import queue: JS hands over `.zip` buffers that stay outside wasm memory, the app drains one pack per frame.
 use std::collections::{BTreeSet, VecDeque};
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 use std::sync::Mutex;
+use ume_formats::vfs::Blob;
 
-pub static QUEUE: Mutex<VecDeque<Vec<u8>>> = Mutex::new(VecDeque::new());
+static QUEUE: Mutex<VecDeque<Blob>> = Mutex::new(VecDeque::new());
 static IDS: Mutex<VecDeque<String>> = Mutex::new(VecDeque::new());
 static DONE: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
 static CANCELS: AtomicU32 = AtomicU32::new(0);
@@ -32,12 +33,12 @@ pub fn ume_import_end() {
 }
 
 #[wasm_bindgen::prelude::wasm_bindgen]
-pub fn ume_import(bytes: Vec<u8>, id: String) -> bool {
+pub fn ume_import(bytes: js_sys::Uint8Array, id: String) -> bool {
     if DISCARD.load(Ordering::Relaxed) {
         return false;
     }
     let (Ok(mut q), Ok(mut ids)) = (QUEUE.lock(), IDS.lock()) else { return false };
-    q.push_back(bytes);
+    q.push_back(ume_market::web_blob::park(bytes));
     ids.push_back(id);
     true
 }
@@ -70,14 +71,14 @@ pub fn set_working(on: bool) {
     WORKING.store(on, Ordering::Relaxed);
 }
 
-/// Backpressure for the JS loader: keep at most a couple of raw packs in wasm memory.
+/// Backpressure for the JS loader: keep at most a couple of packs waiting.
 #[wasm_bindgen::prelude::wasm_bindgen]
 pub fn ume_import_pending() -> usize {
     queued_imports()
 }
 
 /// Next pack for the incremental web importer (one per frame, never the whole batch).
-pub fn take_import() -> Option<(Vec<u8>, String)> {
+pub fn take_import() -> Option<(Blob, String)> {
     let bytes = QUEUE.lock().ok().and_then(|mut q| q.pop_front())?;
     let id = IDS.lock().ok().and_then(|mut ids| ids.pop_front()).unwrap_or_default();
     Some((bytes, id))

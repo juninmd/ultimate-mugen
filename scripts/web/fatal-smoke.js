@@ -14,7 +14,7 @@ const server = staticServer(dir, types);
   const cases = [
     { name: 'trap', query: '', detail: /unreachable/, trap: true },
     { name: 'panic', query: '?panic=frame', detail: /MiB · panicked at .*panic reporter probe in a frame/ },
-    { name: 'memory', query: '?panic=memory', message: /ran out of memory\. Turn off/, detail: /allocation of \d+ bytes failed/ },
+    { name: 'memory', query: '?panic=memory', message: /ran out of memory\. Turn off/, detail: /\d{4} MiB · unreachable/ },
   ];
   const failures = [];
   for (const { name, query, message = /./, detail, trap } of cases) {

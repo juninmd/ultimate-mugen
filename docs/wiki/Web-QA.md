@@ -26,7 +26,7 @@ On the first problems it saves `problem-N.png` immediately, and a `final-N.png` 
 
 ## The fatal error screen
 
-When the wasm stops, the page covers the canvas with a message, a reload button and a line to copy into a bug report: build, heap size, the allocation that failed and the error text. `src/panic_report.rs` sends the text of a Rust panic, and the global allocator in `src/web_memory.rs` reports a failed allocation, which the browser alone would show as a bare `unreachable`. `?panic=1` (at boot), `?panic=frame` and `?panic=memory` cause each kind of failure on purpose; `fatal-smoke.js` checks the last two and a plain trap.
+When the wasm stops, the page covers the canvas with a message, a reload button and a line to copy into a bug report: build, heap size and the error text. `src/panic_report.rs` sends the text of a Rust panic. A failed allocation has no text, only a bare `unreachable`, so the page blames the memory when that arrives with a heap of 2 GiB or more. Do not report it from a custom `#[global_allocator]`: one build with it stopped at boot with a dlmalloc assertion. `?panic=1` (at boot), `?panic=frame` and `?panic=memory` cause each kind of failure on purpose; `fatal-smoke.js` checks the last two and a plain trap.
 
 ## Artifacts
 

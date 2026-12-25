@@ -13,11 +13,7 @@ use super::*;
 /// 50 % atlas cap (~33 MB of RGBA art) still fits inside the 1.8 s VS splash.
 const WARM_BUDGET: u64 = 512 << 10;
 
-/// Sprite atlas warm-up: every distinct fighter art, the sprite keys to copy, and how far it got.
-#[derive(Default)]
-pub struct Warm {
-    jobs: Vec<(Arc<CharDef>, Vec<(i32, i32)>, usize)>,
-}
+pub use super::warm_order::Warm;
 
 impl App {
     pub(super) fn load_total(&self) -> u8 {
@@ -48,34 +44,28 @@ impl App {
             let Some(sess) = self.pending.sess.as_ref() else {
                 return true;
             };
-            let mut jobs: Vec<(Arc<CharDef>, Vec<(i32, i32)>, usize)> = vec![];
+            let mut fighters: Vec<Arc<CharDef>> = vec![];
             let mut key = String::new();
             for f in &sess.m.fighters {
-                if jobs.iter().any(|(d, _, _)| d.id == f.def.id) {
+                if fighters.iter().any(|d| d.id == f.def.id) {
                     continue;
                 }
                 key.push_str(&f.def.id);
                 key.push(';');
-                let mut keys: Vec<(i32, i32)> = f.def.sprites.iter().filter(|(_, sprite)| !sprite.image.as_ref().is_some_and(|image| image.is_pending())).map(|(key, _)| *key).collect();
-                keys.sort_unstable();
-                jobs.push((f.def.clone(), keys, 0));
+                fighters.push(f.def.clone());
             }
             if key != self.warm_key {
                 self.g.trim(0);
                 self.warm_key = key;
             }
-            self.pending.warm.jobs = jobs;
+            self.pending.warm = Warm::new(fighters);
         }
         let mut remaining = WARM_BUDGET;
-        for (def, keys, at) in &mut self.pending.warm.jobs {
-            if *at >= keys.len() {
-                continue;
-            }
-            let (next, used) =
-                self.g.prefetch_step(def, keys, *at, remaining, remaining == WARM_BUDGET);
-            *at = next;
+        while let Some(job) = self.pending.warm.next_turn() {
+            let (next, used) = self.g.prefetch_step(&job.def, &job.keys, job.at, remaining, remaining == WARM_BUDGET);
+            job.at = next;
             remaining = remaining.saturating_sub(used);
-            if *at < keys.len() {
+            if job.at < job.keys.len() {
                 return false;
             }
         }
@@ -84,14 +74,6 @@ impl App {
 
     /// Fraction of the warm-up already copied, for a progress bar.
     pub(super) fn warm_progress(&self) -> f32 {
-        let (mut done, mut total) = (0u64, 0u64);
-        for (_, keys, at) in &self.pending.warm.jobs {
-            done += *at as u64;
-            total += keys.len() as u64;
-        }
-        if total == 0 {
-            return 1.0;
-        }
-        (done as f32 / total as f32).clamp(0.0, 1.0)
+        self.pending.warm.progress()
     }
 }

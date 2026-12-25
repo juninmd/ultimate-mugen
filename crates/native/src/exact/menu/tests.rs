@@ -98,7 +98,8 @@ fn the_menu_reads_only_the_shown_poses_and_none_of_the_move_code() {
     }
     for key in [(0, 0), (0, 1), (0, 2)] {
         assert_eq!(
-            menu.indexed[&key].pixels, full.indexed[&key].pixels,
+            menu.indexed[&key].pixels.read(),
+            full.indexed[&key].pixels.read(),
             "{key:?}"
         );
     }

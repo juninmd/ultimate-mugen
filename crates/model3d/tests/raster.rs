@@ -39,6 +39,35 @@ fn nearer_surface_wins_whatever_the_draw_order() {
 }
 
 #[test]
+fn a_reused_picture_keeps_nothing_of_the_frame_before() {
+    let moved = |by: f32| {
+        let mut quad = quad(0.0, 90);
+        for t in &mut quad {
+            for p in &mut t.points {
+                p[0] = p[0] / 3.0 + by;
+            }
+        }
+        quad
+    };
+    for samples in [1, 2, 3] {
+        let mut raster = Raster::new(16, 16, samples);
+        let mut reused = vec![0; 16 * 16 * 4];
+        for by in [0.0, 9.0, 4.5] {
+            raster.draw(&moved(by), &[]);
+            raster.resolve(&mut reused);
+            let mut alone = Raster::new(16, 16, samples);
+            let mut fresh = vec![0; 16 * 16 * 4];
+            alone.draw(&moved(by), &[]);
+            alone.resolve(&mut fresh);
+            assert!(reused == fresh, "{samples} samples, moved by {by}");
+        }
+        raster.draw(&[], &[]);
+        raster.resolve(&mut reused);
+        assert!(reused.iter().all(|v| *v == 0), "an empty frame clears the last one");
+    }
+}
+
+#[test]
 fn redraw_clears_the_previous_frame() {
     let mut raster = Raster::new(16, 16, 1);
     raster.draw(&quad(0.0, 90), &[]);

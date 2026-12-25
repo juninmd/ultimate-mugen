@@ -7,7 +7,7 @@ pub enum Facing {
     Left,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Triangle {
     pub points: [[f32; 2]; 3],
     pub depth: f32,

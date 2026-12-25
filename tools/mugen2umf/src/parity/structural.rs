@@ -48,7 +48,7 @@ pub fn structural(orig: &CharDef, umf: &CharDef) -> Structural {
     out.insert("commands", compare(&cmds(orig), &cmds(umf), String::clone));
     out.insert("anims", compare(&orig.anims, &umf.anims, |a| format!("{:?}|{}|{}", a.frames, a.loop_start, a.total_time)));
     out.insert("sprites", compare(&orig.sprites, &umf.sprites, image_key));
-    out.insert("indexed", compare(&orig.indexed, &umf.indexed, |s| format!("{}|{}|{:?}|{}|{:?}", s.w, s.h, s.pal, ume_formats::vfs::content_hash(&s.pixels), s.palette.as_ref().map(|p| ume_formats::vfs::content_hash(p)))));
+    out.insert("indexed", compare(&orig.indexed, &umf.indexed, |s| format!("{}|{}|{:?}|{}|{:?}", s.w, s.h, s.pal, ume_formats::vfs::content_hash(&s.pixels.read()), s.palette.as_ref().map(|p| ume_formats::vfs::content_hash(p)))));
     out.insert("palettes", compare(&orig.palettes, &umf.palettes, |p| ume_formats::vfs::content_hash(p)));
     out.insert("sounds", compare(&orig.sounds, &umf.sounds, |s| ume_formats::vfs::content_hash(s)));
     let size = |d: &CharDef| format!("{}x{} v{} {:?}", d.local_w, d.local_h, d.mugen_version, [d.size_ground_back, d.size_ground_front, d.size_air_back, d.size_air_front, d.size_height, d.size_attack_dist]);

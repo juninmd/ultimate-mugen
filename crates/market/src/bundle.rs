@@ -1,8 +1,10 @@
 use crate::safety::{safe_rel_path, MAX_ITEM_BYTES, MAX_ITEM_FILES};
+use ume_formats::vfs::Blob;
 
 const MAGIC: &[u8; 6] = b"UMKT1\n";
 
 pub type Files = Vec<(String, Vec<u8>)>;
+pub type Contents = Vec<(String, Blob)>;
 
 pub fn encode(files: &[(String, Vec<u8>)]) -> Vec<u8> {
     let total: usize = files.iter().map(|(p, d)| p.len() + d.len() + 12).sum();
@@ -18,16 +20,20 @@ pub fn encode(files: &[(String, Vec<u8>)]) -> Vec<u8> {
     out
 }
 
-struct Cursor<'a>(&'a [u8]);
+struct Cursor<'a> {
+    bundle: &'a Blob,
+    at: u64,
+}
 
-impl<'a> Cursor<'a> {
-    fn take(&mut self, n: usize) -> Result<&'a [u8], String> {
-        if n > self.0.len() {
-            return Err("bundle is truncated".into());
-        }
-        let (head, rest) = self.0.split_at(n);
-        self.0 = rest;
-        Ok(head)
+impl Cursor<'_> {
+    fn skip(&mut self, len: u64) -> Result<Blob, String> {
+        let part = self.bundle.slice(self.at, len).ok_or("bundle is truncated")?;
+        self.at += len;
+        Ok(part)
+    }
+
+    fn take(&mut self, len: u64) -> Result<Vec<u8>, String> {
+        self.skip(len)?.to_vec().ok_or_else(|| "bundle is truncated".into())
     }
 
     fn u32(&mut self) -> Result<u32, String> {
@@ -39,9 +45,9 @@ impl<'a> Cursor<'a> {
     }
 }
 
-pub fn decode(bytes: &[u8]) -> Result<Files, String> {
-    let mut c = Cursor(bytes);
-    if c.take(MAGIC.len())? != MAGIC {
+pub fn open(bundle: &Blob) -> Result<Contents, String> {
+    let mut c = Cursor { bundle, at: 0 };
+    if c.take(MAGIC.len() as u64)? != MAGIC {
         return Err("not a market bundle".into());
     }
     let count = c.u32()? as usize;
@@ -51,15 +57,15 @@ pub fn decode(bytes: &[u8]) -> Result<Files, String> {
     let mut out = Vec::with_capacity(count.min(1024));
     let mut total = 0u64;
     for _ in 0..count {
-        let plen = c.u32()? as usize;
-        let path = std::str::from_utf8(c.take(plen)?).map_err(|_| "bundle path is not utf-8")?;
-        let path = safe_rel_path(path).ok_or("bundle contains an unsafe path")?;
+        let path_len = c.u32()?;
+        let path = String::from_utf8(c.take(path_len.into())?).map_err(|_| "bundle path is not utf-8")?;
+        let path = safe_rel_path(&path).ok_or("bundle contains an unsafe path")?;
         let len = c.u64()?;
         total = total.saturating_add(len);
-        if total > MAX_ITEM_BYTES * 2 || len > c.0.len() as u64 {
+        if total > MAX_ITEM_BYTES * 2 {
             return Err("bundle is truncated or too large".into());
         }
-        out.push((path, c.take(len as usize)?.to_vec()));
+        out.push((path, c.skip(len)?));
     }
     Ok(out)
 }
@@ -67,6 +73,10 @@ pub fn decode(bytes: &[u8]) -> Result<Files, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn decode(bytes: &[u8]) -> Result<Files, String> {
+        Ok(open(&bytes.to_vec().into())?.into_iter().map(|(path, blob)| (path, blob.to_vec().unwrap())).collect())
+    }
 
     fn sample() -> Files {
         vec![("chars/a/a.def".into(), b"[Info]".to_vec()), ("music/x.ogg".into(), vec![0, 1, 2, 255]), ("empty.txt".into(), vec![])]

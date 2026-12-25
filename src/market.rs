@@ -3,8 +3,10 @@ use crate::registry::Registry;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
-use ume_formats::vfs::{add_zip, norm_path, Vfs};
-use ume_market::bundle::{self, Files};
+use ume_formats::vfs::{index_zip, norm_path, Blob, Vfs};
+#[cfg(target_arch = "wasm32")]
+use ume_formats::vfs::ByteStore;
+use ume_market::bundle::{self, Contents, Files};
 use ume_market::ops::Progress;
 use ume_market::persist::{catalog_key, item_key, STATE_KEY};
 use ume_market::safety::lower_ext;
@@ -37,7 +39,7 @@ pub enum Event {
     Installed {
         repo_key: String,
         item: Item,
-        files: Files,
+        files: Contents,
     },
     InstallFailed {
         name: String,
@@ -46,7 +48,7 @@ pub enum Event {
     ItemFiles {
         repo_key: String,
         item_id: String,
-        result: Result<Files, String>,
+        result: Result<Contents, String>,
     },
     Portrait(portrait::Loaded),
     PackInfo(inspect::Probed),
@@ -60,23 +62,23 @@ fn push(queue: &Queue, e: Event) {
     }
 }
 
-pub fn vfs_of(kind: Kind, files: Files) -> Vfs {
+pub fn vfs_of(kind: Kind, files: Contents) -> Vfs {
     let mut vfs = Vfs::new();
     for (path, data) in files {
         if kind == Kind::Pack && lower_ext(&path) == "zip" {
-            let _ = add_zip(&mut vfs, &data, "");
+            let _ = index_zip(&mut vfs, data, "");
         } else {
-            vfs.insert(norm_path(&path), data);
+            vfs.insert_blob(norm_path(&path), data);
         }
     }
     vfs
 }
 
-fn first_audio(files: &Files) -> Option<Vec<u8>> {
+fn first_audio(files: &Contents) -> Option<Vec<u8>> {
     files
         .iter()
         .find(|(p, _)| matches!(lower_ext(p).as_str(), "ogg" | "mp3" | "flac" | "wav"))
-        .map(|(_, d)| d.clone())
+        .and_then(|(_, d)| d.to_vec())
 }
 
 pub struct Market {
@@ -370,7 +372,7 @@ impl Market {
                 .ok_or_else(|| {
                     "Arquivos do item não encontrados no armazenamento local.".to_string()
                 })
-                .and_then(|b| bundle::decode(&b));
+                .and_then(|b| bundle::open(&b.into()));
             push(
                 &events,
                 Event::ItemFiles {
@@ -422,10 +424,10 @@ impl Market {
                 .find(|i| item_key(&i.repo_key, &i.item_id) == key)
                 .map(|i| (i.repo_key.clone(), i.item_id.clone()));
             if let Some((repo_key, item_id)) = found {
-                let result = if data.is_empty() {
+                let result = if ByteStore::is_empty(&data) {
                     Err("Arquivos do item não encontrados no armazenamento local.".to_string())
                 } else {
-                    bundle::decode(&data)
+                    bundle::open(&data)
                 };
                 push(
                     &self.events,
@@ -564,7 +566,7 @@ impl Market {
         }
     }
 
-    fn register(&mut self, tag: &str, kind: Kind, files: Files) {
+    fn register(&mut self, tag: &str, kind: Kind, files: Contents) {
         if kind == Kind::Music {
             if let Some(bytes) = first_audio(&files) {
                 self.tracks
@@ -659,32 +661,27 @@ fn finish_install(
     item: Item,
     result: Result<Files, String>,
 ) {
-    match result {
-        Ok(files) => match persist.write(&item_key(&repo_key, &item.id), &bundle::encode(&files)) {
-            Ok(()) => push(
-                events,
-                Event::Installed {
-                    repo_key,
-                    item,
-                    files,
-                },
-            ),
-            Err(e) => push(
-                events,
-                Event::InstallFailed {
-                    name: item.name,
-                    error: format!("{}: {e}", crate::i18n::tr3("não foi possível salvar", "could not save", "no se pudo guardar")),
-                },
-            ),
-        },
-        Err(e) => push(
-            events,
-            Event::InstallFailed {
-                name: item.name,
-                error: e,
-            },
-        ),
-    }
+    let stored = result.and_then(|files| {
+        let bundle = bundle::encode(&files);
+        drop(files);
+        persist.write(&item_key(&repo_key, &item.id), &bundle).map_err(|e| format!("{}: {e}", crate::i18n::tr3("não foi possível salvar", "could not save", "no se pudo guardar")))?;
+        bundle::open(&park(bundle))
+    });
+    let event = match stored {
+        Ok(files) => Event::Installed { repo_key, item, files },
+        Err(error) => Event::InstallFailed { name: item.name, error },
+    };
+    push(events, event);
+}
+
+#[cfg(target_arch = "wasm32")]
+fn park(bundle: Vec<u8>) -> Blob {
+    ume_market::web_blob::park(js_sys::Uint8Array::from(bundle.as_slice()))
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn park(bundle: Vec<u8>) -> Blob {
+    bundle.into()
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -737,11 +734,12 @@ pub const fn typing_supported() -> bool {
 #[cfg(target_arch = "wasm32")]
 pub mod web_glue {
     use std::sync::Mutex;
+    use ume_formats::vfs::Blob;
 
     #[derive(Default)]
     struct Inbox {
         hydrated: Vec<(String, Vec<u8>)>,
-        delivered: Vec<(String, Vec<u8>)>,
+        delivered: Vec<(String, Blob)>,
         answers: Vec<(String, Option<String>)>,
         done: bool,
     }
@@ -753,7 +751,7 @@ pub mod web_glue {
         done: false,
     });
 
-    pub fn take() -> (Vec<(String, Vec<u8>)>, Vec<(String, Vec<u8>)>, bool) {
+    pub fn take() -> (Vec<(String, Vec<u8>)>, Vec<(String, Blob)>, bool) {
         let mut i = INBOX.lock().unwrap();
         (
             std::mem::take(&mut i.hydrated),
@@ -782,8 +780,8 @@ pub mod web_glue {
     }
 
     #[wasm_bindgen::prelude::wasm_bindgen]
-    pub fn ume_market_deliver(key: String, data: Vec<u8>) {
-        INBOX.lock().unwrap().delivered.push((key, data));
+    pub fn ume_market_deliver(key: String, data: js_sys::Uint8Array) {
+        INBOX.lock().unwrap().delivered.push((key, ume_market::web_blob::park(data)));
     }
 }
 

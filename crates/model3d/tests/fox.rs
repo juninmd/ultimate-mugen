@@ -89,6 +89,22 @@ fn projection_fits_requested_height_and_flips_with_facing() {
 }
 
 #[test]
+fn the_idle_pose_stands_on_the_floor_whatever_the_first_clip_does() {
+    let m = fox();
+    let map = StateMap::from_json(STATES).unwrap();
+    let mut cam = Camera::fit_height(&m, 120.0);
+    let scale = cam.pixels_per_unit;
+    cam.floor -= 40.0;
+    let cam = cam.stand_on(&m, map.resolve(20));
+    let (mut posed, mut tris) = (Posed::default(), Vec::new());
+    m.pose_binding(map.resolve(20), 0, &mut posed);
+    m.project(&posed, &cam, Facing::Right, [0.0, 0.0], &mut tris);
+    let lowest = tris.iter().flat_map(|t| t.points.iter().map(|p| p[1])).fold(f32::MIN, f32::max);
+    assert!(lowest.abs() < 0.5, "lowest point at {lowest}");
+    assert_eq!(cam.pixels_per_unit, scale, "the size does not change");
+}
+
+#[test]
 fn textures_decode_and_uvs_stay_inside_the_image() {
     let m = fox();
     assert!(m

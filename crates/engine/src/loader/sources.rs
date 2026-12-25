@@ -1,5 +1,6 @@
 use crate::chardef::Animation;
 use std::collections::HashMap;
+use std::sync::Arc;
 use ume_formats::sff::DecodedSff;
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -30,4 +31,5 @@ pub struct MugenSources {
     pub anims: HashMap<i32, Animation>,
     pub sounds: HashMap<(i32, i32), Vec<u8>>,
     pub pal_files: Vec<Option<Vec<u8>>>,
+    pub packed: HashMap<(i32, i32), Arc<Vec<u8>>>,
 }

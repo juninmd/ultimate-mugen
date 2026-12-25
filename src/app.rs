@@ -1736,6 +1736,7 @@ impl App {
                 seq,
                 life,
             );
+            sess.hud.show_inputs = self.settings.input_history;
             sess.hud.bars = self.sp.as_ref().map(|sp| {
                 [
                     sp.bar_span(0, false, sp.localcoord),

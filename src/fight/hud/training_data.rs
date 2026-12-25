@@ -17,6 +17,10 @@ pub fn push_input(entries: &mut Vec<(u32, u16)>, bits: u32, cap: usize) {
     }
 }
 
+pub fn history_visible(show_inputs: bool, entries: usize) -> bool {
+    show_inputs && entries > 0
+}
+
 pub fn notation(bits: u32, facing: f32) -> String {
     let dx = (bits & k::R != 0) as i32 - (bits & k::L != 0) as i32;
     let dy = (bits & k::D != 0) as i32 - (bits & k::U != 0) as i32;

@@ -15,6 +15,7 @@ pub struct Hud {
     pub hidden: bool,
     pub paused: bool,
     pub inputs: Vec<(u32, u16)>,
+    pub show_inputs: bool,
     life: life_bar::LifeFx,
     combo: [(i32, f32, i32, f32); 2],
     pop: [f32; 2],
@@ -34,6 +35,7 @@ impl Hud {
             hidden: false,
             paused: false,
             inputs: vec![],
+            show_inputs: true,
             life: Default::default(),
             combo: [(0, 0.0, 0, 0.0); 2],
             pop: [0.0; 2],
@@ -402,7 +404,7 @@ impl Hud {
                 }
                 self.pop[side] = (self.pop[side] - 0.06).max(0.0);
                 let a = (c.2 as f32 / 20.0).min(1.0);
-                let x = if side == 1 { w - 18.0 } else if m.training { training_panel::BESIDE_INPUTS } else { 18.0 };
+                let x = if side == 1 { w - 18.0 } else if m.training && training_data::history_visible(self.show_inputs, self.inputs.len()) { training_panel::BESIDE_INPUTS } else { 18.0 };
                 let al = if side == 0 { Align::Left } else { Align::Right };
                 let heat = (c.0 as f32 / 12.0).min(1.0);
                 let col = Color::new(1.0, 0.75 - 0.5 * heat, 0.25 - 0.1 * heat, a);
@@ -641,59 +643,61 @@ impl Hud {
             }
             training_data::draw(&mut self.training, roots[0], self.advantage.result.map(|r| r.frames), &p, &text, s, w);
             // input history (newest at the bottom): direction arrow, buttons, frames held
-            let n = self.inputs.len();
-            crate::hud_card::draw(
-                &crate::hud_card::Card { at: p(6.0, 48.0), size: vec2(62.0, n as f32 * 8.2 + 11.0) * s, accent: side_color(0), alpha: 1.0 },
-                0.5 * s,
-            );
-            text(
-                crate::i18n::tr3("COMANDOS", "INPUTS", "COMANDOS"),
-                10.0,
-                55.0,
-                5.0,
-                Color::new(1.0, 1.0, 1.0, 0.85),
-                Align::Left,
-                true,
-            );
-            use ume_engine::input::k;
-            for (i, (bits, fr)) in self.inputs.iter().enumerate() {
-                let y = 62.0 + i as f32 * 8.2;
-                let a = 0.45 + 0.55 * (i as f32 + 1.0) / n.max(1) as f32;
-                let (dx, dy) = (
-                    (bits & k::R != 0) as i32 - (bits & k::L != 0) as i32,
-                    (bits & k::D != 0) as i32 - (bits & k::U != 0) as i32,
+            if training_data::history_visible(self.show_inputs, self.inputs.len()) {
+                let n = self.inputs.len();
+                crate::hud_card::draw(
+                    &crate::hud_card::Card { at: p(6.0, 48.0), size: vec2(62.0, n as f32 * 8.2 + 11.0) * s, accent: side_color(0), alpha: 1.0 },
+                    0.5 * s,
                 );
-                let c = p(14.0, y - 2.0);
-                if dx != 0 || dy != 0 {
-                    let ang = (dy as f32).atan2(dx as f32);
-                    let r = 3.0 * s;
-                    let (tip, l, rr) = (
-                        c + vec2(ang.cos(), ang.sin()) * r,
-                        c + vec2((ang + 2.5).cos(), (ang + 2.5).sin()) * r,
-                        c + vec2((ang - 2.5).cos(), (ang - 2.5).sin()) * r,
-                    );
-                    draw_triangle(tip, l, rr, Color::new(0.4, 0.9, 1.0, a));
-                } else {
-                    draw_circle(c.x, c.y, 0.9 * s, Color::new(1.0, 1.0, 1.0, a * 0.5));
-                }
                 text(
-                    &training_data::notation(*bits, roots[0].facing),
-                    22.0,
-                    y,
+                    crate::i18n::tr3("COMANDOS", "INPUTS", "COMANDOS"),
+                    10.0,
+                    55.0,
                     5.0,
-                    Color::new(1.0, 0.85, 0.3, a),
+                    Color::new(1.0, 1.0, 1.0, 0.85),
                     Align::Left,
                     true,
                 );
-                text(
-                    &fr.to_string(),
-                    64.0,
-                    y,
-                    4.6,
-                    Color::new(1.0, 1.0, 1.0, a * 0.55),
-                    Align::Right,
-                    true,
-                );
+                use ume_engine::input::k;
+                for (i, (bits, fr)) in self.inputs.iter().enumerate() {
+                    let y = 62.0 + i as f32 * 8.2;
+                    let a = 0.45 + 0.55 * (i as f32 + 1.0) / n.max(1) as f32;
+                    let (dx, dy) = (
+                        (bits & k::R != 0) as i32 - (bits & k::L != 0) as i32,
+                        (bits & k::D != 0) as i32 - (bits & k::U != 0) as i32,
+                    );
+                    let c = p(14.0, y - 2.0);
+                    if dx != 0 || dy != 0 {
+                        let ang = (dy as f32).atan2(dx as f32);
+                        let r = 3.0 * s;
+                        let (tip, l, rr) = (
+                            c + vec2(ang.cos(), ang.sin()) * r,
+                            c + vec2((ang + 2.5).cos(), (ang + 2.5).sin()) * r,
+                            c + vec2((ang - 2.5).cos(), (ang - 2.5).sin()) * r,
+                        );
+                        draw_triangle(tip, l, rr, Color::new(0.4, 0.9, 1.0, a));
+                    } else {
+                        draw_circle(c.x, c.y, 0.9 * s, Color::new(1.0, 1.0, 1.0, a * 0.5));
+                    }
+                    text(
+                        &training_data::notation(*bits, roots[0].facing),
+                        22.0,
+                        y,
+                        5.0,
+                        Color::new(1.0, 0.85, 0.3, a),
+                        Align::Left,
+                        true,
+                    );
+                    text(
+                        &fr.to_string(),
+                        64.0,
+                        y,
+                        4.6,
+                        Color::new(1.0, 1.0, 1.0, a * 0.55),
+                        Align::Right,
+                        true,
+                    );
+                }
             }
         }
         if !self.paused { form_wheel::Pen { p: &p, text: &text, outlined: &outlined, s, gt }.draw(m); }

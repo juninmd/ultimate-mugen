@@ -6,6 +6,7 @@ value = 1350
 triggerall = command = "ki_teleport"
 trigger1 = Ctrl
 trigger2 = StateNo = [200,399] && MoveContact
+trigger3 = Time < 5 && (StateNo = 3300 || StateNo = 3400 || StateNo = 3500 || StateNo = 3600)
 
 [State -1, Ryu Ken Cancel]
 type = ChangeState

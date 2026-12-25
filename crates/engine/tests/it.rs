@@ -46,6 +46,7 @@ mod freeze_rules;
 mod gethitvar;
 mod goku_ki_teleport;
 mod goku_map_reach;
+mod goku_new_moves;
 mod goku_new_powers;
 mod guard_requires_input;
 mod guard_threat;

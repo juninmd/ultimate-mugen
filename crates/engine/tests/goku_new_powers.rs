@@ -54,6 +54,7 @@ fn arena(foe_at: (f32, f32), power: f32) -> Match {
     }
     def.commands = [
         ("genki_dama", "/y+z"),
+        ("genki_hold", "/y+z"),
         ("dragon_fist", "/x+z"),
         ("hold_y", "/y"),
         ("hold_z", "/z"),

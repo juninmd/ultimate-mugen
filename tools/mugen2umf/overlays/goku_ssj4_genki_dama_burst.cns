@@ -34,7 +34,7 @@ scale = fvar(0) * (1 + Time * .09) / 540, fvar(0) * (1 + Time * .09) / 540
 type = Trans
 trigger1 = 1
 trans = addalpha
-alpha = ifelse(Time < 6, 150, 150 - (Time - 6) * 7), 256
+alpha = floor(ifelse(Time < 6, 150, 150 - (Time - 6) * 7) * (1 - .6 * fvar(8))), 256
 
 [State 3121, Shock Ring]
 type = Explod
@@ -65,7 +65,7 @@ sprpriority = 5
 removetime = -2
 bindtime = 1
 ownpal = 1
-scale = .3 + fvar(1) * .6, .3 + fvar(1) * .6
+scale = .3 + fvar(1) * .6 + fvar(8) * 2, .3 + fvar(1) * .6 + fvar(8) * 2
 
 [State 3121, No Shadow]
 type = AssertSpecial
@@ -77,7 +77,7 @@ type = HitDef
 trigger1 = Time = 1
 attr = A, HA
 animtype = heavy
-damage = 90 + floor(160 * fvar(1)), 30
+damage = 90 + floor(160 * fvar(1) + 500 * fvar(8)), 30
 hitflag = MAFDE
 guardflag = MA
 pausetime = 0,6

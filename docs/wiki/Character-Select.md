@@ -31,6 +31,8 @@ Common traits of well-known fighting-game select screens (Street Fighter, Tekken
 
 A portrait that already shows the face is drawn whole. A full-body portrait (200 px or taller, on a mostly transparent background) is framed on head and shoulders instead, because the whole figure is a few pixels wide on a tile. `src/app/portrait_bust.rs` finds the frame once per picture: it skips thin things above the head, such as a spear, and centres on the solid mass below. The same frame is used by the team slots, the player card and the tournament. The picture itself is not changed.
 
+The MUGEN mark sits in the bottom right corner of the picture, above the name, where the country flag of the other fighters goes, so it does not cover the face.
+
 ## Performance
 
 - Only visible tiles are drawn and decoded; one portrait is decoded per frame.

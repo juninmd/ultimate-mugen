@@ -1189,19 +1189,8 @@ impl App {
                 Align::Center,
                 true,
             );
-            if self.is_favorite(i) { self.draw_favorite_mark(cx, cy); } if emugen {
-                self.ui
-                    .rect(cx + cw - 44.0, cy + 3.0, 41.0, 13.0, hex("#22e8ff"));
-                self.ui.text(
-                    "MUGEN",
-                    cx + cw - 23.5,
-                    cy + 14.0,
-                    10.0,
-                    BLACK,
-                    Align::Center,
-                    true,
-                );
-            }
+            if self.is_favorite(i) { self.draw_favorite_mark(cx, cy); }
+            if emugen { self.draw_mugen_mark(cx + cw, cy + ch - 18.0); }
             let cursored = (cur[0] == i && active[0]) || (cur[1] == i && active[1]);
             if !cursored {
                 self.ui

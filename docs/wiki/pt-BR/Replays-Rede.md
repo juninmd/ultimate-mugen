@@ -51,10 +51,15 @@ O replay alimenta as entradas gravadas por `Pilot::Replay`; a simulação é det
 reconstruída exatamente. Um teste de ida e volta grava 1200 ticks, recarrega o arquivo e compara o checksum final
 (`cargo test -p ume-engine --test it replay_roundtrip::`).
 
+## Busca rápida no navegador de replays
+
+Aperte `/` ou clique na caixa de busca no topo da tela **Replays** para filtrar a lista ao vivo. A busca compara o rótulo do replay, o modo, os nomes e ids dos lutadores (inclusive membros de equipe) e o nome e id do cenário; cada palavra digitada precisa casar com algum campo, ignorando maiúsculas e acentos. `Esc` limpa a busca (aperte de novo para sair), `Enter` mantém o filtro e a caixa mostra quantos replays casam (`exibidos/total`). Curtir, renomear ou apagar age sobre a lista filtrada. Código: `src/app/replay_browser/filter.rs`.
+
 Teclas do navegador:
 
 | Tecla | Ação |
 |---|---|
+| `/` | buscar por nome, lutador, cenário ou modo |
 | ↑ / ↓, Enter | escolher e jogar |
 | R | renomear (Enter confirma, Esc cancela) |
 | Delete (duas vezes) | apagar o arquivo selecionado |

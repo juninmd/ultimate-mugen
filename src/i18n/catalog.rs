@@ -142,6 +142,8 @@ catalog! {
     "replays.bar" => "REPLAY {speed}x · {tick}/{total} frames · SPACE {action} · 1/2/4 speed · . step · ESC exits", "REPLAY {speed}x · {tick}/{total} quadros · ESPAÇO {action} · 1/2/4 velocidade · . avança · ESC sai";
     "replays.resume" => "resume", "continua";
     "replays.pause" => "pause", "pausa";
+    "replays.search" => "Search replay…", "Buscar replay…";
+    "replays.search_empty" => "No replay matches the search.", "Nenhum replay corresponde à busca.";
 
     "survival.over" => "GAME OVER", "FIM DE JOGO";
     "survival.points" => "{score} POINTS", "{score} PONTOS";

@@ -115,10 +115,15 @@ Replaying feeds the recorded inputs through `Pilot::Replay`; the simulation is d
 rebuilt exactly. A round-trip test records 1200 ticks, reloads the file and compares the final state checksum
 (`cargo test -p ume-engine --test it replay_roundtrip::`).
 
+## Replay browser quick search
+
+Press `/` or click the search box at the top of the Replays screen to filter the list live. The search matches the replay label, mode, fighter names and ids (including team members), and stage name and id; every typed word must match some field, ignoring case and accents. `Esc` clears the search (press it again to leave), `Enter` keeps the filter, and the box shows how many replays match (`shown/total`). Selecting, renaming or deleting acts on the filtered list. Code: `src/app/replay_browser/filter.rs`.
+
 Browser keys:
 
 | Key | Action |
 |---|---|
+| `/` | search by name, fighter, stage or mode |
 | ↑ / ↓, Enter | pick and play |
 | R | rename (Enter confirms, Esc cancels) |
 | Delete (twice) | delete the selected file |

@@ -27,6 +27,10 @@ Lives next to the executable and is written by the **Settings** menu (main menu 
 | `filter` | `nearest` (default) / `linear` | Sprite sampling when scaled: crisp pixels or bilinear smoothing |
 | `window` | `WIDTHxHEIGHT`, `0x0` when unset | Windowed size, saved automatically about one second after you stop resizing; overrides `res` until you pick a size in the Video menu |
 
+## Settings backup (`ultimate-mugen-settings.cfg`)
+
+Settings › **About** has **Export settings** and **Import settings**. Export writes every option (video, audio, controls, gameplay, language and performance) to `ultimate-mugen-settings.cfg` next to the executable (browser local storage on the web) and confirms it in the status toast. Import validates that file first, rejecting missing, oversized (over 64 KiB), malformed or newer-version backups without touching the current settings; valid values are clamped to their ranges and applied immediately, and the result becomes the active `ultimate-mugen.cfg`. The backup uses the same `key=value` format, including `version=2`.
+
 ## Player card (`player-card.json`)
 
 The Player card screen (main menu, **Player card**) stores the card, record, roster, rivals and achievements in `player-card.json`, next to the executable (browser: local storage). Training bouts do not count. The file stays on this device; there is no server sync. The character select screen shows the hovered fighter's level and the XP left to the next one under the palette strip.

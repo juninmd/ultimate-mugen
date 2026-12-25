@@ -11,6 +11,7 @@ use knockdown_label::knockdown_label;
 mod row_scroll;
 mod gameplay_rows;
 mod accessibility_rows; use accessibility_rows::AccessAct;
+mod backup_rows; use backup_rows::backup_rows;
 mod lite_rows; use lite_rows::LiteAct;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -55,6 +56,8 @@ enum Act {
     Language,
     CheckUpdate,
     AutoUpdate,
+    ExportSettings,
+    ImportSettings,
     Reset,
     Info,
 }
@@ -298,6 +301,7 @@ impl App {
                         ),
                     ));
                 }
+                r.extend(backup_rows());
                 r.push(row(
                     Act::Reset,
                     tr("Restaurar padrões", "Restore defaults"),
@@ -317,6 +321,13 @@ impl App {
         let go = ok || dir != 0;
         if let Act::Access(act) = act {
             return go && self.accessibility_adjust(act, step);
+        }
+        if ok && matches!(act, Act::ExportSettings) {
+            self.export_settings_action();
+            return false;
+        }
+        if ok && matches!(act, Act::ImportSettings) {
+            return self.import_settings_action();
         }
         let s = &mut self.settings;
         let mut changed = true;
@@ -402,7 +413,7 @@ impl App {
             }
             _ => changed = false,
         }
-        if changed && matches!(act, Act::ShowBoxes | Act::Reset) {
+        if changed && matches!(act, Act::ShowBoxes | Act::Reset | Act::ImportSettings) {
             self.apply_show_boxes();
         }
         changed

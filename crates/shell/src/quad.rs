@@ -444,6 +444,7 @@ keys! {
 
 pub fn is_key_down(k: KeyCode) -> bool { with(|f| f.input.is_down(k.winit())) }
 pub fn is_key_pressed(k: KeyCode) -> bool { with(|f| f.input.is_pressed(k.winit())) }
+pub fn focus_lost() -> bool { with(|f| f.input.focus_lost) }
 pub fn get_last_key_pressed() -> Option<KeyCode> { KEY_QUEUE.with(|q| q.borrow_mut().pop()) }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

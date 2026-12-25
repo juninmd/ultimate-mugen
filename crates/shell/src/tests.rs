@@ -35,6 +35,18 @@ fn releasing_a_key_normally_is_unchanged() {
 }
 
 #[test]
+fn focus_loss_is_reported_for_one_frame_and_clears_held_input() {
+    let mut i = Input::default();
+    i.key(ElementState::Pressed, Some(KeyCode::KeyX), false, "x");
+    i.mouse_down = true;
+    i.lose_focus();
+    assert!(i.focus_lost, "the game sees the focus loss on the next frame");
+    assert!(!i.is_down(KeyCode::KeyX) && !i.mouse_down, "held input is dropped");
+    i.end_frame();
+    assert!(!i.focus_lost, "the flag is consumed after one frame");
+}
+
+#[test]
 fn a_repeated_key_does_not_queue_extra_presses() {
     let mut i = Input::default();
     i.key(ElementState::Pressed, Some(KeyCode::ArrowUp), false, "");

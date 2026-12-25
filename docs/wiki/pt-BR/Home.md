@@ -31,6 +31,7 @@ Guia para jogadores e criadores que querem customizar a engine: instalar, config
 | [Transformações](Transformacoes.md) | Jogadores e Criadores | Uma transformação por lutador: elemento, símbolo, bônus e como declarar |
 | [Potencial Liberado](Potencial-Liberado.md) | Jogadores | Transformação genérica para personagens importados: Potencial, depois Fúria |
 | [Câmera de Replay](Camera-de-Replay.md) | Jogadores | Enquadramento cinematográfico do replay: aproxima em lutas próximas e acompanha o ataque |
+| [Câmeras Cinematográficas](Cameras-Cinematicas.md) | Jogadores | Tomadas da abertura do round, do nocaute e da vitória, e como trocar por um arquivo próprio |
 | [Modo Foto](Modo-Foto.md) | Jogadores | Câmera livre, filtros e captura PNG limpa em luta pausada ou replay |
 | [Desafios de Combo](Desafios-de-Combo.md) | Jogadores | Sete metas de combo no treino, salvas por lutador |
 | [Mutadores](Mutadores.md) | Criadores | Mudanças de regra por partida; gravidade é o primeiro mutador |

@@ -351,15 +351,16 @@ impl MatchRenderer {
                 }
             })
             .collect();
-        let (zoom, focus) = vfx.camera(m, if reduce_motion { 0.0 } else { gain });
+        let camera_gain = if reduce_motion { 0.0 } else { gain };
+        let (zoom, focus) = vfx.camera(m, camera_gain);
         let (fvx, fvy) = (
             focus.0 - m.camera.x + m.view_w / 2.0,
             focus.1 - m.camera.y + m.stage.zoffset,
         );
-        let (px, py) = (ox0 + fvx * s0, oy0 + fvy * s0);
+        let center = vfx.shot.center(m, zoom, (fvx, fvy), camera_gain);
+        let on_screen = |at: (f32, f32)| (ox0 + (m.view_w * 0.5 + (at.0 - center.0) * zoom) * s0, oy0 + (m.view_h * 0.5 + (at.1 - center.1) * zoom) * s0);
         g.view_scale = s0 * zoom;
-        g.ox = px + (ox0 - px) * zoom;
-        g.oy = py + (oy0 - py) * zoom;
+        (g.ox, g.oy) = on_screen((0.0, 0.0));
         let s = g.view_scale;
         self.fx.begin_frame(m, gain); crate::stagelook::select(stage.kind);
         if m.power_arena { crate::power_arena::draw(g, m, shx, shy); } else { self.draw_stage(g, m, stage, false, shx, shy); crate::stageprops::draw(g, stage.kind, false, m.camera.x, (m.view_w, m.view_h), m.game_time as f32 / 60.0); crate::story::objects_art::draw(g, m, false, shx, shy); }
@@ -631,7 +632,7 @@ impl MatchRenderer {
         g.ox = ox0;
         g.oy = oy0;
         let s = g.view_scale;
-        let focus_screen = (ox0 + fvx * s0, oy0 + fvy * s0);
+        let focus_screen = on_screen((fvx, fvy));
         if gain > 0.0 {
             vfx.draw_weather(gain);
             vfx.draw_lines(focus_screen, gain);

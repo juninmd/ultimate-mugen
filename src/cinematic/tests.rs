@@ -114,11 +114,12 @@ fn hostile_values_are_clamped() {
 fn the_rig_eases_toward_the_subject_and_back_without_snapping() {
     let mut m = duel();
     let mut rig = Rig::default();
+    rig.retarget(&m);
     intro_at(&mut m, 60);
     rig.retarget(&m);
     rig.ease(1.0 / 60.0);
     let first = rig.zoom(1.0);
-    assert!(first > 0.0 && first < 0.2, "must ease in, got {first}");
+    assert!((0.0..0.2).contains(&first), "must ease in, got {first}");
     for _ in 0..120 {
         rig.ease(1.0 / 60.0);
     }

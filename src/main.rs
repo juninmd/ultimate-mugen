@@ -9,7 +9,7 @@ mod gfx;
 mod fight; use fight::{fx_cache, hud, match_stats, passive_fx, photo, postfx, vfx, voice};
 mod i18n;
 
-mod market; mod open_link;
+mod market; mod clipboard; mod open_link;
 
 mod loading_tips;
 mod panic_report;

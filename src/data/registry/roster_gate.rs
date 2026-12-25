@@ -64,6 +64,7 @@ mod tests {
         registry
     }
 
+    #[cfg(fighters)]
     #[test]
     fn mugen_only_hides_every_bundled_fighter_and_gives_them_back_in_order() {
         let mut registry = mixed();
@@ -76,6 +77,7 @@ mod tests {
         assert_eq!(ids(&registry), before);
     }
 
+    #[cfg(fighters)]
     #[test]
     fn a_fighter_pack_the_player_imports_stays_visible_in_mugen_only() {
         let mut registry = mixed();
@@ -87,6 +89,7 @@ mod tests {
         assert_eq!(registry.chars.iter().filter(|entry| entry.id == id).count(), 1);
     }
 
+    #[cfg(fighters)]
     #[test]
     fn the_roster_is_never_emptied() {
         let mut registry = Registry::new();

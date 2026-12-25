@@ -60,16 +60,16 @@ fn file_ref(entry: &TreeEntry) -> FileRef {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn spawn_portrait(events: Queue, persist: Arc<dyn Persist>, repo: RepoRef, key: String, entry: TreeEntry) {
+fn spawn_portrait(events: Queue, persist: Arc<dyn Persist>, src: Source, key: String, entry: TreeEntry) {
     std::thread::spawn(move || {
-        let cache = format!("portrait/{}/{}", repo.key(), entry.sha);
+        let cache = format!("portrait/{}/{}", src.repo.key(), entry.sha);
         let cached = if entry.sha.is_empty() { None } else { persist.read(&cache) };
         let bytes = match cached {
             Some(b) => Ok(b),
             None => {
                 let t = ume_market::native::UreqTransport::default();
-                let got = ume_market::native::download_files(&t, &repo, &[file_ref(&entry)], &AtomicBool::new(false), &|_| {});
-                got.map_err(|e| describe(&e)).and_then(|f| f.into_iter().next().map(|(_, d)| d).ok_or_else(|| "empty".to_string()))
+                let got = ume_market::native::download_files(&t, &src, &[file_ref(&entry)], &AtomicBool::new(false), &|_| {});
+                got.map_err(|e| describe(&e, src.token.is_some())).and_then(|f| f.into_iter().next().map(|(_, d)| d).ok_or_else(|| "empty".to_string()))
             }
         };
         if let (Ok(b), false) = (&bytes, entry.sha.is_empty()) {
@@ -81,10 +81,10 @@ fn spawn_portrait(events: Queue, persist: Arc<dyn Persist>, repo: RepoRef, key: 
 }
 
 #[cfg(target_arch = "wasm32")]
-fn spawn_portrait(events: Queue, _persist: Arc<dyn Persist>, repo: RepoRef, key: String, entry: TreeEntry) {
+fn spawn_portrait(events: Queue, _persist: Arc<dyn Persist>, src: Source, key: String, entry: TreeEntry) {
     ume_market::web::spawn(async move {
-        let got = ume_market::web::download_files(&repo, &[file_ref(&entry)], &AtomicBool::new(false), &|_| {}).await;
-        let bytes = got.map_err(|e| describe(&e)).and_then(|f| f.into_iter().next().map(|(_, d)| d).ok_or_else(|| "empty".to_string()));
+        let got = ume_market::web::download_files(&src, &[file_ref(&entry)], &AtomicBool::new(false), &|_| {}).await;
+        let bytes = got.map_err(|e| describe(&e, src.token.is_some())).and_then(|f| f.into_iter().next().map(|(_, d)| d).ok_or_else(|| "empty".to_string()));
         let result = bytes.and_then(|b| decode_art(&b));
         push(&events, Event::Portrait(Loaded { key, result }));
     });
@@ -106,8 +106,8 @@ impl Market {
             Lookup::Ready(art) => Some(art),
             Lookup::Pending => None,
             Lookup::Start => {
-                let repo = self.state.repo(repo_key)?.repo.clone();
-                spawn_portrait(self.events.clone(), self.persist.clone(), repo, key, entry);
+                let src = self.source(repo_key)?;
+                spawn_portrait(self.events.clone(), self.persist.clone(), src, key, entry);
                 None
             }
         }

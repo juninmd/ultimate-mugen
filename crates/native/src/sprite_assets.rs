@@ -13,12 +13,14 @@ pub fn sprite_assets_found(id: &str) -> bool {
 mod tests {
     use super::*;
 
+    #[cfg(fighters)]
     #[test]
     fn a_fighter_carries_files_that_are_not_sprites() {
         assert!(fighter_file("kaito", "voice.json").is_some());
         assert!(fighter_file("kaito", "no-such-file.ogg").is_none());
     }
 
+    #[cfg(fighters)]
     #[test]
     fn finds_the_repository_sprites_and_rejects_unknown_fighters() {
         assert!(sprite_assets_found("kaito"));

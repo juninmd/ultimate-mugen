@@ -28,10 +28,9 @@ fn lookup_falls_back_to_english_then_to_the_key() {
 #[test]
 fn missing_keys_are_logged_only_once() {
     set(Lang::En);
-    let n = missing_logged().len();
     let _ = t("another.missing.key");
     let _ = t("another.missing.key");
-    assert_eq!(missing_logged().len(), n + 1);
+    assert_eq!(missing_logged().iter().filter(|key| **key == "another.missing.key").count(), 1);
 }
 
 #[test]

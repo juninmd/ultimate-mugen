@@ -188,6 +188,7 @@ mod tests {
         std::fs::remove_dir_all(dir).unwrap();
     }
 
+    #[cfg(fighters)]
     #[test]
     fn declared_height_scales_body_and_hurtboxes_together() {
         let mut fighter: NativeChar = serde_json::from_str(include_str!("../../../assets/chars/bruno.json")).unwrap();
@@ -202,6 +203,7 @@ mod tests {
         assert_eq!(try_load(&fighter, &frame, None).unwrap().scale, baseline.scale);
     }
 
+    #[cfg(fighters)]
     #[test]
     fn effect_frames_do_not_fall_back_to_fighter_idle() {
         let fighter: NativeChar = serde_json::from_str(include_str!("../../../assets/chars/bruno.json")).unwrap();

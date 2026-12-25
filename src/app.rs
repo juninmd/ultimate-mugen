@@ -75,7 +75,7 @@ mod title_screen; mod title_epic;
 #[cfg(target_arch = "wasm32")]
 mod web_import;
 mod mugen_roster; mod mugen_roster_nav; mod mugen_sheet; mod mugen_sheet_compat; mod mugen_sheet_moves; mod mugen_sheet_preview; mod online_lobby; #[cfg(target_arch = "wasm32")] mod online_match; #[cfg(any(target_arch = "wasm32", test))] mod online_note; #[cfg(target_arch = "wasm32")] mod online_pick; #[cfg(target_arch = "wasm32")] mod online_wait; mod replay_link; mod controls_screen; mod holo_loading; mod market_holo; mod boot_holo;
-pub(crate) mod arena3d; mod empty_art; mod menu_bgm; mod music_pick; mod key_hint; mod mugen_only; mod team_repeat;
+pub(crate) mod arena3d; mod empty_art; mod menu_bgm; mod music_pick; mod key_hint; mod mugen_only; mod more_fighters; mod team_repeat;
 pub(crate) use keyedit::KeyEdit;
 
 
@@ -1051,7 +1051,7 @@ impl App {
             Align::Right,
             false,
         );
-        if self.select_chips() || self.select_team_chips() { return; }
+        if self.select_chips() || self.select_team_chips() || self.offer_more_fighters() { return; }
 
         let focus = cur[picking];
         if self.sel_last[picking] != focus {

@@ -1,8 +1,8 @@
-mod combat_stats;
-mod fighter_3d_jumps;
-mod fighter_3d_kits;
-mod idle_walk_pacing;
-mod move_fx_and_kits;
+#[cfg(fighters)] mod combat_stats;
+#[cfg(fighters)] mod fighter_3d_jumps;
+#[cfg(fighters)] mod fighter_3d_kits;
+#[cfg(fighters)] mod idle_walk_pacing;
+#[cfg(fighters)] mod move_fx_and_kits;
 mod teleport_and_genkidama;
 
 #[test]

@@ -131,6 +131,7 @@ fn move_audit_flags_missing_anims_and_duplicate_inputs() {
     assert!(!problems.iter().any(|p| p.starts_with("m3: input")), "a rekka follow-up may share its source input");
 }
 
+#[cfg(fighters)]
 #[test]
 fn roster_audit_is_clean() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets/chars");

@@ -8,13 +8,18 @@ pub mod persist;
 pub mod portrait_cache;
 pub mod refs;
 pub mod repo;
+pub mod request;
 pub mod safety;
+pub mod secret;
 mod sfx_filter;
 pub mod state;
+pub mod tokens;
 pub mod version;
 pub mod zipdir;
 pub mod view;
 
+#[cfg(not(target_arch = "wasm32"))]
+mod fs_persist;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod native;
 #[cfg(not(target_arch = "wasm32"))]
@@ -26,6 +31,8 @@ pub use catalog::{Catalog, FileRef, Item, Kind, Tree, TreeEntry};
 pub use client::{MarketError, RateLimit, Request, Response};
 pub use persist::{MemPersist, Persist};
 pub use repo::RepoRef;
+pub use secret::Secret;
+pub use tokens::{Source, Tokens};
 pub use state::{Installed, MarketState, RepoRecord};
 
 pub fn now_secs() -> u64 {

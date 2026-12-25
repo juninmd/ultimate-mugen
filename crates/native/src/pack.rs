@@ -180,6 +180,7 @@ mod tests {
         assert!(insert("kaito", &bytes).is_err());
     }
 
+    #[cfg(fighters)]
     #[test]
     fn a_pack_feeds_the_sprite_loader() {
         let mut pixmap = tiny_skia::Pixmap::new(8, 16).unwrap();

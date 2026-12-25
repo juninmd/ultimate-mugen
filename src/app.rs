@@ -44,7 +44,7 @@ mod select_grid_fx;
 mod select_panel_fx;
 mod select_slam;
 mod select_roster; mod select_cursor; mod select_scroll;
-mod select_palette; mod select_squad; mod select_stats; mod select_search; mod select_mode; mod select_team_chips; mod select_chips; mod select_chip_layout; mod select_profile; mod select_tags; mod select_view; mod text_fit; mod select_marks; mod select_author;
+mod select_palette; mod select_squad; mod select_stats; mod select_search; mod select_mode; mod select_team_chips; mod select_chips; mod select_chip_layout; mod select_profile; mod select_tags; mod select_view; mod select_thumb; mod text_fit; mod select_marks; mod select_author;
 mod versus; mod versus_compare; mod vs_epic; mod vs_emblem;
 mod menu_view; mod menu_icons;
 mod face_tile; mod menu_focus; mod menu_tiles;
@@ -1080,7 +1080,7 @@ impl App {
             if e.peek(pal).is_some() || e.broken.get() || !e.tile_art_ready() {
                 continue;
             }
-            if self.sel_dwell < if e.mugen { 0.18 } else { 0.03 } {
+            if self.sel_dwell < if e.mugen || cfg!(target_arch = "wasm32") { 0.18 } else { 0.03 } {
                 continue;
             }
             e.stream_preview(pal);
@@ -1103,6 +1103,7 @@ impl App {
         let first = self.sel_row * cols;
         let last = ((self.sel_row + self.grid_rows()) * cols).min(m);
         let is_focus = |k: usize| (0..2).any(|sd| active[sd] && view[k] == cur[sd]);
+        let mut thumbs = select_thumb::ThumbBudget::new(loaded_one);
         for k in (first..last).filter(|&k| !is_focus(k)).chain((first..last).filter(|&k| is_focus(k))) {
             let i = view[k];
             let (cx, cy) = (
@@ -1120,30 +1121,8 @@ impl App {
             let col = rgb(ecol);
             self.draw_roster_tile(cx, cy, cw, ch, col);
             self.draw_tile_force(cx, cy, cw, ch, i);
-            let mut got = self.reg.chars[i].peek(1);
-            let tile_thumb = if emugen { None } else { self.reg.chars[i].tile_portrait(1) };
-            if got.is_none() && tile_thumb.is_none() && !emugen && !loaded_one && !broken && self.reg.chars[i].tile_art_ready() {
-                got = self.reg.chars[i].load_preview(1).ok();
-                loaded_one = got.is_some();
-            }
-            // MUGEN tiles use a thumbnail cached apart from the (size-capped) definition cache, decoded one per frame once the cursor rests
-            if emugen
-                && !loaded_one
-                && !broken
-                && self.sel_dwell > 0.15
-                && !self.reg.chars[i].has_portrait_attempt()
-            {
-                self.reg.chars[i].stream_portrait();
-                loaded_one = true;
-            }
-            let thumb = if emugen {
-                self.reg.chars[i].portrait()
-            } else {
-                tile_thumb.or_else(|| {
-                    got.as_ref()
-                        .and_then(|d| d.sprites.get(&(9000, 1)).cloned())
-                })
-            };
+            let thumb = self.roster_thumb(i, &mut thumbs);
+            let got = if thumb.is_none() { self.reg.chars[i].peek(1) } else { None };
             if thumb.is_some() || got.is_some() {
                 let por = thumb.and_then(|p| p.image.clone().map(|im| (im, p.width, p.height)));
                 if let Some((im, pw, ph)) = por {

@@ -20,18 +20,21 @@ impl CharEntry {
             self.unload();
         }
     }
-    pub fn tile_portrait(&self, pal: i32) -> Option<Sprite> {
-        let Src::Native(character) = &self.src else { return self.portrait() };
-        if let Some(own) = crate::model3d::portrait(&character.id) { return Some(own); }
+    pub(super) fn sprite_pack_changed_since(&self, revision: u64) -> bool {
+        matches!(&self.src, Src::Native(character) if sprite_pack_revision(&character.id) != revision)
+    }
+    pub fn cached_tile_portrait(&self, pal: i32) -> Option<Option<Sprite>> {
+        let Src::Native(character) = &self.src else { return Some(self.portrait()) };
+        if let Some(own) = crate::model3d::portrait(&character.id) { return Some(Some(own)); }
         let revision = sprite_pack_revision(&character.id);
         let key = (character.id.clone(), pal);
-        if let Some((cached, sprite)) = TILE_PORTRAITS.with(|cache| cache.borrow().get(&key).cloned()) {
-            if cached == revision {
-                return sprite;
-            }
-        }
+        TILE_PORTRAITS.with(|cache| cache.borrow().get(&key).filter(|(cached, _)| *cached == revision).map(|(_, sprite)| sprite.clone()))
+    }
+    pub fn tile_portrait(&self, pal: i32) -> Option<Sprite> {
+        if let Some(cached) = self.cached_tile_portrait(pal) { return cached; }
+        let Src::Native(character) = &self.src else { return None };
         let sprite = ume_formats::perf::time(&format!("portrait:{}", character.id), || select_portrait(character, pal));
-        TILE_PORTRAITS.with(|cache| cache.borrow_mut().insert(key, (revision, sprite.clone())));
+        TILE_PORTRAITS.with(|cache| cache.borrow_mut().insert((character.id.clone(), pal), (sprite_pack_revision(&character.id), sprite.clone())));
         sprite
     }
     pub fn tile_art_ready(&self) -> bool {

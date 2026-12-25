@@ -23,14 +23,14 @@ pub fn load_mugen_portrait(vfs: &Vfs, def_path: &str) -> Option<Sprite> {
         .map(|a| decode_act(&a));
     if let Some(head) = resolve_prefix(vfs, &base, spr_name, PREFIX_BYTES) {
         if let Ok(sff) = decode_sff_only(&head, |g, i| g == 9000 && (i == 0 || i == 1)) {
-            if let Some(p) = pick_from(&sff, act.as_deref(), &[(9000, 1), (9000, 0)]) {
+            if let Some(p) = portrait_from(&sff, act.as_deref(), &[(9000, 1), (9000, 0)]) {
                 return Some(p);
             }
         }
     }
     let sff_bytes = resolve(vfs, &base, spr_name)?;
     if let Ok(sff) = decode_sff_only(&sff_bytes, |g, i| g == 9000 && (i == 0 || i == 1)) {
-        if let Some(p) = pick_from(&sff, act.as_deref(), &[(9000, 1), (9000, 0)]) {
+        if let Some(p) = portrait_from(&sff, act.as_deref(), &[(9000, 1), (9000, 0)]) {
             return Some(p);
         }
     }
@@ -43,10 +43,10 @@ pub fn load_mugen_portrait(vfs: &Vfs, def_path: &str) -> Option<Sprite> {
                 .map(|f| (f.group, f.index))
         })?;
     let sff = decode_sff_only(&sff_bytes, |g, i| (g, i) == idle_key).ok()?;
-    pick_from(&sff, act.as_deref(), &[idle_key])
+    portrait_from(&sff, act.as_deref(), &[idle_key])
 }
 
-fn pick_from(sff: &DecodedSff, act: Option<&[u8]>, keys: &[(i32, i32)]) -> Option<Sprite> {
+pub fn portrait_from(sff: &DecodedSff, act: Option<&[u8]>, keys: &[(i32, i32)]) -> Option<Sprite> {
     let fallback = act.or_else(|| sff.palettes.first().map(|p| p.data.as_slice()));
     keys.iter().copied().find_map(|(g, i)| {
         let spr = sff
@@ -69,4 +69,4 @@ fn pick_from(sff: &DecodedSff, act: Option<&[u8]>, keys: &[(i32, i32)]) -> Optio
         })
     })
 }
-
+

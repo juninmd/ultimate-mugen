@@ -26,7 +26,7 @@
   function deliver(key) {
     open()
       .then((db) => request(db, 'readonly', (s) => s.get(key)))
-      .then((value) => wasm.ume_market_deliver(key, value ? new Uint8Array(value) : new Uint8Array()))
+      .then((value) => wasm.ume_market_deliver(key, value ?? new Uint8Array()))
       .catch(() => wasm.ume_market_deliver(key, new Uint8Array()));
   }
 

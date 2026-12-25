@@ -1,8 +1,7 @@
-use super::archive::ZipArchive;
+use super::archive::{Blob, ByteStore, ZipArchive};
 use super::zip::{read_zip_member, zip_entries, ZipEntry};
 use super::zip_import::{check_zip_limits, total_limit_exceeded, MAX_ZIP_ENTRIES, MAX_ZIP_TOTAL_BYTES};
 use super::{join, Vfs};
-use std::sync::Arc;
 
 /// Incremental in-memory zip unpacking: each `step` inflates a bounded amount of data, so a
 /// single-threaded host (the browser) can paint a real progress bar between slices.
@@ -18,17 +17,11 @@ pub struct ZipJob {
 
 impl ZipJob {
     pub fn new(bytes: Vec<u8>) -> Result<ZipJob, String> {
-        let archive = Arc::new(bytes);
-        let entries = zip_entries(
-            |at, len| {
-                let start = usize::try_from(at).ok()?;
-                Some(archive.get(start..start.checked_add(len)?)?.to_vec())
-            },
-            archive.len() as u64,
-        )?;
+        let archive = Blob::from(bytes);
+        let entries = zip_entries(|at, len| archive.read(at, len), archive.len())?;
         check_zip_limits(&entries, MAX_ZIP_TOTAL_BYTES, MAX_ZIP_ENTRIES)?;
         let total_bytes = entries.iter().map(|e| e.usize).sum();
-        Ok(ZipJob { source: ZipArchive::Bytes(archive), entries, next: 0, vfs: Vfs::new(), done_bytes: 0, read_bytes: 0, total_bytes })
+        Ok(ZipJob { source: ZipArchive::Stored(archive), entries, next: 0, vfs: Vfs::new(), done_bytes: 0, read_bytes: 0, total_bytes })
     }
 
     /// Unpack entries until about `budget` uncompressed bytes were produced. Returns true when

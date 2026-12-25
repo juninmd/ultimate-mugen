@@ -31,7 +31,7 @@ impl App {
             return;
         }
         let keep: Vec<usize> = plan.iter().map(|p| p.2).collect();
-        self.reg.trim_cache(&keep);
+        self.reg.trim_for_fight(&keep);
         let jobs = order
             .fighters
             .iter()

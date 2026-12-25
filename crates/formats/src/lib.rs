@@ -26,6 +26,7 @@ pub mod par;
 pub mod pcx;
 pub mod png;
 pub mod png_encode;
+pub mod png_palette;
 mod png_unfilter;
 pub mod perf;
 pub mod sff;

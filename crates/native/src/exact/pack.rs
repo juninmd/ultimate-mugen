@@ -5,7 +5,6 @@ use std::sync::Arc;
 use ume_formats::png::decode_png;
 use ume_formats::png_encode::{encode_palette_png, encode_rgba_png};
 use ume_formats::sff::{DecodedSff, DecodedSprite, Palette};
-use ume_formats::sprite_border::{keeps_canvas, Ink};
 
 pub const META: &str = "meta.json";
 
@@ -138,13 +137,28 @@ pub struct DecodedPack {
     pub sff: DecodedSff,
     pub sounds: HashMap<(i32, i32), Vec<u8>>,
     pub acts: Vec<Option<Vec<u8>>>,
+    pub packed: HashMap<(i32, i32), Arc<Vec<u8>>>,
 }
 
-fn decode_sprite(m: &SpriteMeta, file: Option<&Arc<Vec<u8>>>) -> DecodedSprite {
-    let Pixels { indexed, rgba, palette, cropped } = file.map(|file| shared::decode(file, m.rgba, keeps_canvas(m.g))).unwrap_or_default();
-    let Ink { left, top, width, height } = cropped.unwrap_or(Ink { left: 0, top: 0, width: m.size[0], height: m.size[1] });
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Art {
+    Now,
+    OnDraw,
+}
+
+type Unpacked = (DecodedSprite, Option<Arc<Vec<u8>>>);
+
+fn unpack_sprite(m: &SpriteMeta, file: Option<&Arc<Vec<u8>>>, art: Art) -> Unpacked {
+    let waits = art == Art::OnDraw && !m.rgba && m.g != 9000;
+    match file.and_then(|file| Some((file, shared::palette(file).filter(|_| waits)?))) {
+        Some((file, palette)) => (sprite_of(m, Pixels { palette: Some(palette), ..Default::default() }), Some(shared::same_file(file))),
+        None => (sprite_of(m, file.map(|file| shared::decode(file, m.rgba)).unwrap_or_default()), None),
+    }
+}
+
+fn sprite_of(m: &SpriteMeta, Pixels { indexed, rgba, palette }: Pixels) -> DecodedSprite {
     let palette = palette.filter(|_| !m.no_palette);
-    DecodedSprite { group: m.g, index: m.i, axis_x: m.axis[0] - left as i32, axis_y: m.axis[1] - top as i32, width, height, indexed, rgba, palette, palette_index: m.pal }
+    DecodedSprite { group: m.g, index: m.i, axis_x: m.axis[0], axis_y: m.axis[1], width: m.size[0], height: m.size[1], indexed, rgba, palette, palette_index: m.pal }
 }
 
 fn palettes_of(sprites: &[SpriteMeta], wanted: &HashSet<(i32, i32)>) -> HashSet<i32> {
@@ -152,6 +166,10 @@ fn palettes_of(sprites: &[SpriteMeta], wanted: &HashSet<(i32, i32)>) -> HashSet<
 }
 
 pub fn decode_pack(meta: &PackMeta, read: &(dyn Fn(&str) -> Option<Arc<Vec<u8>>> + Sync), wanted: Option<&HashSet<(i32, i32)>>, with_sounds: bool) -> DecodedPack {
+    unpack(meta, read, wanted, Art::Now, with_sounds)
+}
+
+pub fn unpack(meta: &PackMeta, read: &(dyn Fn(&str) -> Option<Arc<Vec<u8>>> + Sync), wanted: Option<&HashSet<(i32, i32)>>, art: Art, with_sounds: bool) -> DecodedPack {
     let blank = Arc::new(vec![0; 1024]);
     let needed = wanted.map(|wanted| palettes_of(&meta.sff.sprites, wanted));
     let palettes: Vec<Palette> = meta
@@ -173,7 +191,15 @@ pub fn decode_pack(meta: &PackMeta, read: &(dyn Fn(&str) -> Option<Arc<Vec<u8>>>
         }
     }
     shared::forget_the_dead();
-    let sprites = ume_formats::par::map(&meta.sff.sprites, |m| decode_sprite(m, m.file.as_deref().and_then(|f| cache.get(f)).and_then(Option::as_ref)));
+    let unpacked = ume_formats::par::map(&meta.sff.sprites, |m| unpack_sprite(m, m.file.as_deref().and_then(|f| cache.get(f)).and_then(Option::as_ref), art));
+    let mut packed = HashMap::new();
+    let mut sprites = Vec::with_capacity(unpacked.len());
+    for (sprite, file) in unpacked {
+        if let Some(file) = file {
+            packed.entry((sprite.group, sprite.index)).or_insert(file);
+        }
+        sprites.push(sprite);
+    }
     let sounds = meta.sounds.iter().filter(|_| with_sounds).filter_map(|&[g, i]| Some(((g, i), read(&sound_name(g, i)).or_else(|| read(&ogg_name(g, i)))?.to_vec()))).collect();
     let mut acts = vec![None; 12];
     for &k in &meta.acts {
@@ -181,5 +207,5 @@ pub fn decode_pack(meta: &PackMeta, read: &(dyn Fn(&str) -> Option<Arc<Vec<u8>>>
             *slot = read(&act_name(k)).map(|b| b.to_vec());
         }
     }
-    DecodedPack { sff: DecodedSff { version: meta.sff.version, sprites, palettes }, sounds, acts }
+    DecodedPack { sff: DecodedSff { version: meta.sff.version, sprites, palettes }, sounds, acts, packed }
 }

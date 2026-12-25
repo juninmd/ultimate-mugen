@@ -143,7 +143,7 @@ mod tests {
     use ume_market::tokens::TOKENS_KEY;
     use ume_market::MemPersist;
 
-    const TOKEN: &str = "github_pat_aaaaaaaaaaaaaaaaaaaaaaaa";
+    const TOKEN: &str = "github_pat_sample_only";
     const SAMPLE: &str = "own/fighters";
 
     fn market(persist: &Arc<MemPersist>) -> Market {
@@ -198,7 +198,7 @@ mod tests {
         m.set_repo_token("own/fighters", Some(TOKEN));
         assert!(m.source("other/pack").unwrap().token.is_none());
         assert_ne!(m.listing_token(&RepoRef::parse("other/pack").unwrap()).map(|t| t.expose().to_string()).as_deref(), Some(TOKEN));
-        m.set_general_token(Some("ghp_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"));
+        m.set_general_token(Some("general_sample_for_tests"));
         assert!(m.source("other/pack").unwrap().token.is_none());
         assert_eq!(m.listing_token(&RepoRef::parse("own/fighters").unwrap()).unwrap().expose(), TOKEN);
     }

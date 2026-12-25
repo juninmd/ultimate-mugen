@@ -132,7 +132,7 @@ Rule: the render thread never waits on disk, decoding, parsing or synthesis. On 
 
 | Work | Where it runs now |
 |---|---|
-| Select-screen preview and portrait, MUGEN and UMF | `CharEntry::stream_preview` / `stream_portrait` (max 2 workers per fighter, collected by `Registry::reap_streams`). Call cost ~0.1 ms versus 28 ms (KFM) and 84 ms (KFM HD) synchronously |
+| Select-screen preview and portrait, MUGEN and UMF | `CharEntry::stream_preview` / `stream_portrait` (max 2 workers per fighter, collected by `Registry::reap_streams`). Call cost ~0.1 ms versus 28 ms (KFM) and 84 ms (KFM HD) synchronously. A M.U.G.E.N preview (`load_mugen_menu`) reads the constants and only the idle and win art, 5 ms on average against 40 ms for the whole fighter; `stream_full` still builds everything for the character sheet and the cutscenes, and the fight loads the rest on its loading screen |
 | `.zip` import (hash + decompression) | `registry::read_zip` on a worker; only `finish_import` (~4 ms) runs on the main thread |
 | Fight sample decoding | `Audio::preload_match` on a worker, the VS loading bar waits for it |
 | Stage music synthesis (17-31 ms per track) | `Audio::music_ready` on a worker |

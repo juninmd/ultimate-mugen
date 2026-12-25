@@ -32,3 +32,31 @@ fn native_previews_stream_and_never_keep_art_of_a_replaced_pack() {
     reaped(e);
     assert!(e.peek(1).is_some());
 }
+
+#[test]
+fn the_select_screen_leaves_the_moves_of_a_mugen_fighter_for_the_fight() {
+    let mut reg = Registry::new();
+    reg.import_zip(include_bytes!("../../../assets/mugen/elecbyte.zip"))
+        .unwrap();
+    let e = reg.chars.iter().find(|c| c.mugen).unwrap();
+    e.stream_preview(1);
+    reaped(e);
+    let preview = e.peek(1).unwrap();
+    assert!(preview.states.is_empty() && preview.anims.contains_key(&0));
+    let full = e.load(1).unwrap();
+    assert!(!full.states.is_empty() && full.anims.len() > preview.anims.len());
+    assert!(std::sync::Arc::ptr_eq(&full, &e.peek(1).unwrap()));
+}
+
+#[test]
+fn a_preview_without_a_portrait_leaves_the_tile_free_to_find_another_face() {
+    let mut reg = Registry::new();
+    reg.import_zip(include_bytes!("../../../assets/mugen/elecbyte.zip"))
+        .unwrap();
+    let e = reg.chars.iter().find(|c| c.mugen).unwrap();
+    let faceless = ume_engine::chardef::CharDef::empty("faceless");
+    e.adopt_portrait(&faceless);
+    assert!(!e.has_portrait_attempt());
+    e.ensure_portrait();
+    assert!(e.portrait().is_some());
+}

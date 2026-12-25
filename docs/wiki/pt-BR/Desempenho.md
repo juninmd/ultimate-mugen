@@ -125,7 +125,7 @@ Regra: a thread de render nunca espera disco, decodificação, parsing ou sínte
 
 | Trabalho | Onde roda agora |
 |---|---|
-| Preview e retrato na seleção, MUGEN e UMF | `CharEntry::stream_preview` / `stream_portrait` (máx. 2 workers por lutador, coletados por `Registry::reap_streams`). Chamada ~0,1 ms contra 28 ms (KFM) e 84 ms (KFM HD) síncronos |
+| Preview e retrato na seleção, MUGEN e UMF | `CharEntry::stream_preview` / `stream_portrait` (máx. 2 workers por lutador, coletados por `Registry::reap_streams`). Chamada ~0,1 ms contra 28 ms (KFM) e 84 ms (KFM HD) síncronos. A prévia de um M.U.G.E.N (`load_mugen_menu`) lê as constantes e só as imagens de parado e vitória, 5 ms em média contra 40 ms do lutador inteiro; `stream_full` ainda monta tudo para a ficha do personagem e as cenas, e a luta carrega o resto na tela de carregamento |
 | Importação de `.zip` (hash + descompressão) | `registry::read_zip` em worker; só `finish_import` (~4 ms) roda na thread principal |
 | Decodificação dos sons da luta | `Audio::preload_match` em worker; a barra do VS espera |
 | Síntese da música do cenário (17-31 ms) | `Audio::music_ready` em worker |

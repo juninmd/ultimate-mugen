@@ -8,6 +8,7 @@ use ume_formats::vfs::{norm_path, resolve, text, Vfs};
 
 mod assemble;
 mod format;
+mod menu;
 mod movelist;
 mod portrait;
 mod sff_cache;
@@ -15,7 +16,7 @@ mod sff_cache;
 mod sources;
 mod sprites;
 mod stats;
-pub use {assemble::assemble_mugen_char, format::local_size, portrait::{load_mugen_portrait, portrait_from}, sources::{MugenSources, MugenText}, stats::load_mugen_stats};
+pub use {assemble::assemble_mugen_char, format::local_size, menu::{load_mugen_menu, without_states}, portrait::{load_mugen_portrait, portrait_from}, sources::{MugenSources, MugenText}, stats::load_mugen_stats};
 
 pub fn load_mugen_char(vfs: &Vfs, def_path: &str, pal_no: i32, with_images: bool) -> Result<CharDef, String> {
     let def_path = norm_path(def_path);

@@ -56,7 +56,7 @@ fn build(src: &Src, pal: i32, name: &str) -> Result<CharDef, String> {
 #[derive(Default)]
 struct Inflight {
     load: HashMap<i32, std::thread::JoinHandle<Result<CharDef, String>>>,
-    preview: HashMap<i32, (u64, std::thread::JoinHandle<CharDef>)>,
+    preview: HashMap<i32, (u64, std::thread::JoinHandle<Result<CharDef, String>>)>,
     portrait: Option<std::thread::JoinHandle<Option<Sprite>>>,
 }
 
@@ -75,7 +75,7 @@ pub struct CharEntry {
     pub boss: bool,
     pub src: Src,
     cache: RefCell<HashMap<i32, Arc<CharDef>>>,
-    /// idle/win only (native fighters): ~10x cheaper than a full compile, used by the select grid and VS screen
+    /// idle/win only: ~10x cheaper than a full compile, used by the select grid and VS screen
     preview: RefCell<HashMap<i32, Arc<CharDef>>>,
     last_use: Cell<u64>,
     /// select-grid thumbnail (MUGEN): survives `unload()` so tiles keep their picture after the cache is trimmed; `Some(None)` = none available
@@ -124,16 +124,11 @@ impl CharEntry {
         let d = match self.tuned(r) {
             Ok(d) => Arc::new(d),
             Err(e) => {
-                if self.mugen {
-                    self.broken.set(true);
-                }
-                self.errs.borrow_mut().insert(pal, e.clone());
+                self.fail(pal, &e);
                 return Err(e);
             }
         };
-        if self.mugen && self.portrait.borrow().is_none() {
-            *self.portrait.borrow_mut() = Some(portrait_of(&d));
-        }
+        self.adopt_portrait(&d);
         if let Some(old) = self.cache.borrow_mut().insert(pal, d.clone()) {
             drop_off_thread(old);
         }
@@ -142,6 +137,19 @@ impl CharEntry {
         }
         self.touch();
         Ok(d)
+    }
+    fn adopt_portrait(&self, d: &CharDef) {
+        if self.mugen && self.portrait.borrow().is_none() {
+            if let Some(own) = portrait_of(d) {
+                *self.portrait.borrow_mut() = Some(Some(own));
+            }
+        }
+    }
+    fn fail(&self, pal: i32, error: &str) {
+        if self.mugen {
+            self.broken.set(true);
+        }
+        self.errs.borrow_mut().insert(pal, error.to_string());
     }
     pub fn stream_portrait(&self) {
         if self.portrait.borrow().is_some() {

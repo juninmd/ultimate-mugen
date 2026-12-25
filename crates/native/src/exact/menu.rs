@@ -1,29 +1,11 @@
 use super::effects::{add_effects, effect_numbers};
-use super::spec::{MugenFile, MugenSpec};
+use super::spec::MugenSpec;
 use super::{
     apply_constants, describe, import_anims, unpack, wanted_sprites, Art, PackMeta, Reader, META,
 };
 use crate::types::NativeChar;
 use ume_engine::chardef::CharDef;
-use ume_engine::loader::{assemble_mugen_char, MugenSources, MugenText};
-
-fn without_states(cns: &MugenFile) -> MugenText {
-    let mut kept = String::new();
-    let mut keep = true;
-    for line in cns.text.lines() {
-        if let Some(section) = line.trim_start().strip_prefix('[') {
-            keep = !section
-                .trim_start()
-                .get(..5)
-                .is_some_and(|word| word.eq_ignore_ascii_case("state"));
-        }
-        if keep {
-            kept.push_str(line);
-            kept.push('\n');
-        }
-    }
-    MugenText::new(cns.name.clone(), kept)
-}
+use ume_engine::loader::{assemble_mugen_char, without_states, MugenSources, MugenText};
 
 fn menu_sources(
     nc: &NativeChar,
@@ -61,7 +43,7 @@ fn menu_sources(
         author: spec.credit("author").unwrap_or(&nc.author).to_string(),
         localcoord: spec.drawing_size(),
         mugen_version: spec.mugen_version.clone(),
-        cns: without_states(&spec.cns),
+        cns: MugenText::new(spec.cns.name.clone(), without_states(&spec.cns.text)),
         sff,
         anims: import_anims(&anims),
         pal_files,

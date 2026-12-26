@@ -266,9 +266,10 @@ Os overlays pertencem a um lutador, então moram no repositório dos lutadores. 
 
 `mugenCrops` acrescenta arte que o original não tem recortando os próprios sprites dele: cada item copia as colunas `x` (relativas ao eixo) ou as últimas `tail` colunas dos quadros listados do grupo `from` para o grupo novo `to`, e cria a animação `anim` com eles. O feixe do Goku usa isso para separar o feixe original de tela cheia em origem, corpo esticável e ponta. Os números novos ficam em `mugen.added`, e o relatório de paridade os deixa de fora ao comparar os dados originais.
 
-Outras quatro chaves do arquivo extra mudam um lutador exato sem tocar nos dados originais, que continuam passando na checagem de paridade:
+Outras cinco chaves do arquivo extra mudam um lutador exato sem tocar nos dados originais, que continuam passando na checagem de paridade:
 
 - `mugenConstants` troca constantes do `.cns` pelo nome usado em `Const()`, por exemplo `"size.yscale": 1.8`. Caixas de acerto, helpers e `Const()` acompanham.
+- `mugenRetired` lista comandos do `.cmd` original, pelo nome, aos quais o lutador deixa de responder e que saem da lista de golpes. Use quando uma entrada nova já faz o golpe. Recusa um nome que o `.cmd` não tem. O código de IA do original ainda pode pular para o estado, então dê a ele um destino novo em `scripts` quando o golpe deixar de existir.
 - `mugenScale` define o tamanho na tela (0,25 a 4) pelo `localcoord`: sprites, caixas, velocidades, helpers, projéteis e efeitos de tela cheia escalam juntos e nenhum controlador precisa mudar. As velocidades também escalam: divida as constantes de andar, correr e pular pelo mesmo número em `mugenConstants` para manter o ritmo original. Use `size.xscale` só quando apenas o corpo deve crescer.
 - `mugenAnims` acrescenta actions feitas com sprites que o lutador já tem. Recusa um número que já existe.
 - `mugenPalettes` acrescenta paletas `.act` copiadas de uma existente com alguns índices recoloridos, para o `RemapPal`.

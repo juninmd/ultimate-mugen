@@ -2,6 +2,7 @@ use crate::convert::Bundle;
 use serde::Deserialize;
 use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
+use ume_engine::cns::parse_cmd;
 use ume_native::exact::{ExactAnim, PackMeta, META};
 
 const ACT_BYTES: usize = 768;
@@ -41,6 +42,25 @@ fn parse<T: serde::de::DeserializeOwned>(key: &str, raw: Value) -> Result<T, Str
 fn constants(bundle: &mut Bundle, key: &str, raw: Value) -> Result<(), String> {
     let values: BTreeMap<String, f64> = parse(key, raw)?;
     block(bundle)?.insert("constants".into(), json!(values));
+    Ok(())
+}
+
+fn retired(bundle: &mut Bundle, key: &str, raw: Value) -> Result<(), String> {
+    let names: Vec<String> = parse(key, raw)?;
+    let mugen = block(bundle)?;
+    let cmd = mugen
+        .get("cmd")
+        .and_then(|cmd| cmd.get("text"))
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let (known, _) = parse_cmd(cmd);
+    if let Some(unknown) = names
+        .iter()
+        .find(|name| !known.iter().any(|c| c.name.eq_ignore_ascii_case(name)))
+    {
+        return Err(format!("{key}: the .cmd has no command {unknown}"));
+    }
+    mugen.insert("retired".into(), json!(names));
     Ok(())
 }
 
@@ -129,9 +149,10 @@ fn palettes(bundle: &mut Bundle, key: &str, raw: Value) -> Result<(), String> {
 }
 
 type Step = fn(&mut Bundle, &str, Value) -> Result<(), String>;
-const STEPS: [(&str, Step); 4] = [
+const STEPS: [(&str, Step); 5] = [
     ("mugenScale", scale),
     ("mugenConstants", constants),
+    ("mugenRetired", retired),
     ("mugenAnims", anims),
     ("mugenPalettes", palettes),
 ];

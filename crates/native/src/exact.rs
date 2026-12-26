@@ -67,6 +67,14 @@ pub fn sources(nc: &NativeChar, spec: &MugenSpec, read: Reader, with_images: boo
     }
 }
 
+fn retire_commands(spec: &MugenSpec, d: &mut CharDef) {
+    if !spec.retired.is_empty() {
+        d.commands.retain(|command| !spec.is_retired(&command.name));
+        d.movelist.retain(|mv| !spec.is_retired(&mv.command));
+        d.ai_commands.retain(|name| !spec.is_retired(name));
+    }
+}
+
 fn rename_moves(d: &mut CharDef, spec: &MugenSpec) {
     for mv in &mut d.movelist {
         if let Some(name) = spec.names.iter().find(|(k, _)| k.eq_ignore_ascii_case(&mv.command)).map(|(_, v)| v) {
@@ -118,6 +126,7 @@ pub fn compile_original(nc: &NativeChar, spec: &MugenSpec, read: Reader, pal_no:
         let added = routes.controllers.len().saturating_sub(routes_before);
         routes.controllers.rotate_right(added);
     }
+    retire_commands(spec, &mut d);
     super::scripts::script_commands(nc.scripts.as_ref(), &mut d.commands, &mut d.movelist);
     rename_moves(&mut d, spec);
     describe(nc, pal_no, with_images, only, &mut d);

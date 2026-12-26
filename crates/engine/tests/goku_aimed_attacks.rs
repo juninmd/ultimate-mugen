@@ -22,10 +22,6 @@ type = S
 type = DestroySelf
 trigger1 = Time = 1
 
-[Statedef 3303]
-type = S
-ctrl = 1
-
 [Statedef -2]
 
 [State -2, Body Size]
@@ -41,13 +37,12 @@ type = VarSet
 trigger1 = IsHelper(999999)
 fvar(16) = 1
 ";
-const SCRIPTS: [&str; 4] = [
+const SCRIPTS: [&str; 3] = [
     include_str!("../../../assets/chars/scripts/goku_ssj4_ki_blast.cns"),
     include_str!("../../../assets/chars/scripts/goku_ssj4_ki_barrage.cns"),
-    include_str!("../../../assets/chars/scripts/goku_ssj4_energy_blast.cns"),
     include_str!("../../../assets/chars/scripts/goku_ssj4_aimed_kick.cns"),
 ];
-const SHOTS: [i32; 4] = [405, 625, 1550, 3410];
+const SHOTS: [i32; 3] = [405, 625, 3410];
 
 fn goku() -> Arc<CharDef> {
     let throws: String = SHOTS
@@ -61,7 +56,7 @@ fn goku() -> Arc<CharDef> {
     let d = Arc::get_mut(&mut def).unwrap();
     let shot = [-12.0, -12.0, 12.0, 12.0];
     let foot = [-16.0, -34.0, 28.0, 8.0];
-    for (id, attack) in [(405, shot), (1550, shot), (3301, foot)] {
+    for (id, attack) in [(405, shot), (3301, foot)] {
         d.anims
             .insert(id, anim(id, vec![frame(-1, vec![attack], vec![HURT])]));
     }
@@ -113,15 +108,18 @@ fn every_ki_shot_reaches_the_foe_wherever_it_stands() {
 }
 
 #[test]
-fn a_ki_shot_goes_for_the_nearest_foe_first() {
+fn a_ki_shot_goes_for_the_nearest_living_foe_first() {
     for shot in SHOTS {
-        let mut m = fight(&[(-200.0, 0.0), (900.0, 0.0)]);
-        act(&mut m, 9000 + shot, 3, 60);
+        let mut m = fight(&[(-200.0, 0.0), (900.0, 0.0), (-120.0, 0.0)]);
+        m.fighters[3].alive = false;
+        assert_eq!(m.nearest_foe(0), Some(1));
+        act(&mut m, 9000 + shot, 4, 60);
         assert!(
             m.fighters[1].life < LIFE,
             "shot {shot} ignored the near foe behind"
         );
         assert_eq!(m.fighters[2].life, LIFE, "shot {shot} went for the far foe");
+        assert_eq!(m.fighters[3].life, LIFE, "shot {shot} went for a fallen foe");
     }
 }
 

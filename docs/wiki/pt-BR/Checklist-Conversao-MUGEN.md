@@ -14,7 +14,7 @@
 | Paletas | paletas do SFF (`sffpal_<k>.png`) e `pal1.act`..`pal12.act`: troca de paleta e `RemapPal`/`PalFX` veem as mesmas cores |
 | Sons | cada entrada do `.snd` como `snd_g_i.wav`; um pacote pode recodificá-las como `snd_g_i.ogg` (cerca de um décimo do tamanho), lidas quando o `.wav` não existe |
 | Campos só do UMF | `profile` (país, nacionalidade, origem, bio, título, estilo de luta, afiliação em en/pt/es), `series`, falas, `rivals`: `profile_facts` junta os fatos, a skill escreve, `set_profile` valida |
-| Melhorias | `--extra`: nomes dos golpes (`mugen.names`), `mugenRoutes` para estados que o `.cmd` deixou sem comando, `mugenCrops` para animações novas recortadas da arte original, `mugenAnims`, `mugenPalettes`, `mugenScale` e `mugenConstants` para actions, cores, tamanho e força novos, golpes novos em `scripts` (CNS/ZSS) ou como `moves` UMF nativos com `anim` igual ao número de uma action M.U.G.E.N |
+| Melhorias | `--extra`: nomes dos golpes (`mugen.names`), `mugenRoutes` para estados que o `.cmd` deixou sem comando, `mugenCrops` para animações novas recortadas da arte original, `mugenRetired` para tirar um comando cujo golpe outra entrada já faz, `mugenAnims`, `mugenPalettes`, `mugenScale` e `mugenConstants` para actions, cores, tamanho e força novos, golpes novos em `scripts` (CNS/ZSS) ou como `moves` UMF nativos com `anim` igual ao número de uma action M.U.G.E.N |
 
 ## Prova
 

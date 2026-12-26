@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 pub const DEFAULT_SEED: u32 = 0x2545_f491;
 
-mod spawn; pub use spawn::STAGE_SHADOW; pub(crate) use spawn::cast_shadow; use spawn::ExplodAnchor; mod arena_layout; pub use arena_layout::{ArenaLayout, ArenaPlatform, BOSS_ARENA_HALF_WIDTH}; mod boss; pub use boss::{BossRules, BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_MIN_TILES, BOSS_SPEED_FACTOR, BOSS_SQUAD_MAX}; mod fury; pub use fury::FURY_GAIN; mod boss_stun; pub use boss_stun::{boss_bars, BOSS_STUN_TICKS, ENGINE_STATE_BOSS_STUN}; mod boss_phase; pub use boss_phase::{boss_phase_for, BOSS_FINAL_LIFE, BOSS_FINAL_SPEED, BOSS_RAGE_ATTACK, BOSS_RAGE_LIFE}; mod elixir; pub use elixir::{Elixir, ELIXIR_LIFE_FACTOR}; mod boss_bean; pub use boss_bean::{BEAN_RESPAWN_TICKS, BEAN_SPOTS}; mod swarm; pub use swarm::{arena_tiles, Swarm, ARENA_MAP_SCALE, SWARM_MAX_TOTAL}; mod duel; mod factions; pub use factions::ARENA_MAX_TEAMS; mod ring_out; pub use ring_out::{launch_scale, RING_OUT_MAX_LAUNCH}; mod power_arena; pub use power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ENGINE_STATE_ARENA_EXIT}; mod power_platforms; pub use power_platforms::{ARENA_PLATFORMS, ARENA_TIER}; mod air_dash; mod armor; mod award; mod bounds; mod clash; mod beam_clash; pub use beam_clash::{BeamClash, BEAM_CLASH_TICKS, BEAM_MASH, BEAM_WIN}; mod forms; mod linked_form; pub(crate) use forms::LEGACY_COST as LEGACY_FORM_COST; mod wheel_wish; mod guard; mod knockdown; pub use knockdown::{KnockdownRule, KnockdownScope, DEFAULT_KNOCKDOWN_PRESET, KNOCKDOWN_PRESETS}; mod tally; pub use tally::BoutTally; mod minus4; mod priority; mod telemetry; pub use telemetry::ComboTelemetry; mod types; mod unleash; mod walk; mod round_camera; mod crowd; mod captive; mod side_pick; pub use side_pick::Aim; mod round_reset; mod session; pub use session::Session;
+mod spawn; pub use spawn::STAGE_SHADOW; pub(crate) use spawn::cast_shadow; use spawn::ExplodAnchor; mod arena_layout; pub use arena_layout::{ArenaLayout, ArenaPlatform, BOSS_ARENA_HALF_WIDTH}; mod boss; pub use boss::{BossRules, BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_MIN_TILES, BOSS_SPEED_FACTOR, BOSS_SQUAD_MAX}; mod fury; pub use fury::FURY_GAIN; mod boss_stun; pub use boss_stun::{boss_bars, BOSS_STUN_TICKS, ENGINE_STATE_BOSS_STUN}; mod boss_phase; pub use boss_phase::{boss_phase_for, BOSS_FINAL_LIFE, BOSS_FINAL_SPEED, BOSS_RAGE_ATTACK, BOSS_RAGE_LIFE}; mod elixir; pub use elixir::{Elixir, ELIXIR_LIFE_FACTOR}; mod boss_bean; pub use boss_bean::{BEAN_RESPAWN_TICKS, BEAN_SPOTS}; mod swarm; pub use swarm::{arena_tiles, Swarm, ARENA_MAP_SCALE, SWARM_MAX_TOTAL}; mod duel; mod factions; pub use factions::ARENA_MAX_TEAMS; mod ring_out; pub use ring_out::{launch_scale, RING_OUT_MAX_LAUNCH}; mod power_arena; pub use power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ENGINE_STATE_ARENA_EXIT}; mod power_platforms; pub use power_platforms::{ARENA_PLATFORMS, ARENA_TIER}; mod air_dash; mod armor; mod award; mod bounds; mod clash; mod beam_clash; pub use beam_clash::{BeamClash, BEAM_CLASH_TICKS, BEAM_MASH, BEAM_WIN}; mod forms; mod linked_form; pub(crate) use forms::LEGACY_COST as LEGACY_FORM_COST; mod wheel_wish; mod guard; mod knockdown; pub use knockdown::{KnockdownRule, KnockdownScope, DEFAULT_KNOCKDOWN_PRESET, KNOCKDOWN_PRESETS}; mod tally; pub use tally::BoutTally; mod minus4; mod priority; mod telemetry; pub use telemetry::ComboTelemetry; mod types; mod budget; pub use budget::MAX_HELPERS; mod unleash; mod walk; mod round_camera; mod crowd; mod captive; mod side_pick; pub use side_pick::Aim; mod round_reset; mod session; pub use session::Session;
 pub use types::*;
 
 #[derive(Clone)]
@@ -1380,12 +1380,6 @@ impl Match {
         self.shake_ampl * decay * (self.shake_phase + self.shake_freq * self.shake_elapsed as f32).to_radians().sin()
     }
 
-    fn push_explod(&mut self, e: Explod) {
-        if self.explods.len() < MAX_EXPLODS {
-            self.explods.push(e);
-        }
-    }
-
     fn make_explod(&self, owner: &Fighter, def: Arc<CharDef>, anim: i32, x: f32, y: f32, lscl: f32) -> Explod {
         Explod { owner: owner.id, id: -1, cur: AnimCursor::new(def, anim), pos: V2 { x, y }, vel: V2::default(), accel: V2::default(), facing: owner.facing, vfacing: 1.0,
             bind_time: 0, bind_to: None, bind_off: V2::default(), remove_time: -2, time: 0, spr_priority: 5, on_top: true, under: false, scale: [1.0, 1.0],
@@ -1396,7 +1390,7 @@ impl Match {
         if own && f.def.anims.contains_key(&no) {
             let mut e = self.make_explod(f, f.def.clone(), no, x, y, f.lscl);
             e.scale = [scale, scale];
-            self.push_explod(e);
+            self.push_explod(e, a);
             return;
         }
         let Some(fx) = self.fx.clone() else { return };
@@ -1405,14 +1399,14 @@ impl Match {
         if !fx.anims.contains_key(&n) { return; }
         let mut e = self.make_explod(f, fx, n, x, y, 1.0);
         e.scale = [scale, scale];
-        self.push_explod(e);
+        self.push_explod(e, a);
     }
     pub fn spawn_fx(&mut self, i: usize, no: i32, x: f32, y: f32, under: bool) {
         let Some(fx) = self.fx.clone() else { return };
         let n = if fx.anims.contains_key(&no) { no } else { 0 };
         let mut e = self.make_explod(&self.fighters[i], fx, n, x, y, 1.0);
         e.under = under; e.on_top = !under;
-        self.push_explod(e);
+        self.push_explod(e, i);
     }
     pub fn spawn_super_fx(&mut self, i: usize, ox: f32, oy: f32, own_anim: i32) {
         let f = &self.fighters[i];
@@ -1420,18 +1414,18 @@ impl Match {
         if !def.anims.contains_key(&no) { return; }
         let mut e = self.make_explod(f, def, no, f.pos.x + ox * f.facing, f.pos.y + oy, l);
         e.super_move = 9999; e.add = true;
-        self.push_explod(e);
+        self.push_explod(e, i);
     }
     pub fn spawn_dust(&mut self, i: usize, x: f32, y: f32) {
         let Some(fx) = self.fx.clone() else { return };
         if !fx.anims.contains_key(&120) || self.fighters[i].has_assert(asf::NOMAKEDUST) { return; }
         let mut e = self.make_explod(&self.fighters[i], fx, 120, x, y, 1.0);
         e.on_top = false; e.spr_priority = -3;
-        self.push_explod(e);
+        self.push_explod(e, i);
     }
 
     pub fn spawn_explod(&mut self, i: usize, sc: &Controller) {
-        if self.explods.len() >= 512 { return; }
+        if !self.explod_room(i) { return; }
         let num = |m: &Match, k: &str, d: f64, idx: usize| m.num(i, sc, k, d, idx) as f32;
         let (anim_value, anim_own) = crate::value_ref::eval(self, i, sc.raw("anim").unwrap_or("0"), true);
         let from_fx = !anim_own;
@@ -1467,7 +1461,7 @@ impl Match {
         e.ignore_hit_pause = num(self, "ignorehitpause", 1.0, 0) != 0.0;
         e.screen = screen_space || sc.raw("space").is_some_and(|s| s.trim().eq_ignore_ascii_case("screen"));
         if e.screen && !screen_space { e.pos.x -= self.camera.x; e.pos.y -= self.camera.y; e.bind_to = None; }
-        self.push_explod(e);
+        self.push_explod(e, i);
     }
 
     fn update_explods(&mut self, paused: bool) {
@@ -1515,7 +1509,7 @@ impl Match {
     }
 
     pub fn spawn_helper(&mut self, i: usize, sc: &Controller) {
-        if self.fighters.len() > 60 { return; }
+        if !self.helper_room(i) { return; }
         let num = |m: &Match, k: &str, d: f64, idx: usize| m.num(i, sc, k, d, idx) as f32;
         let root_i = self.idx(self.fighters[i].root).unwrap_or(i);
         let (root_id, root_def, root_ai, root_life_max) = {
@@ -1580,7 +1574,7 @@ impl Match {
     }
 
     pub fn spawn_projectile(&mut self, i: usize, sc: &Controller) {
-        if self.projectiles.len() >= 256 { return; }
+        if !self.projectile_room(i) { return; }
         let num = |m: &Match, k: &str, d: f64, idx: usize| m.num(i, sc, k, d, idx) as f32;
         let f = &self.fighters[i];
         let anim = self.num(i, sc, "projanim", 0.0, 0) as i32;
@@ -1611,9 +1605,7 @@ impl Match {
             remove_on_hit: num(self, "projremove", 1.0, 0) != 0.0, stage_bound: num(self, "projstagebound", 40.0, 0) * f.lscl,
             super_move: num(self, "supermovetime", 0.0, 0) as i32, pause_move: num(self, "pausemovetime", 0.0, 0) as i32, shadow: spawn::cast_shadow(sc.raw("projshadow")), drift: Default::default(),
         };
-        if self.projectiles.len() < MAX_PROJECTILES {
-            self.projectiles.push(p);
-        }
+        self.projectiles.push(p);
     }
     pub fn proj_boxes(p: &Projectile, kind: u8) -> Vec<Box4> {
         let Some(fr) = p.cur.frame() else { return vec![] };

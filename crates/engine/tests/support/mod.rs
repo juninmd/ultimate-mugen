@@ -1,4 +1,5 @@
 #![allow(dead_code)]
+pub mod arena_power;
 pub mod duel;
 pub mod fighters;
 pub mod gogeta;

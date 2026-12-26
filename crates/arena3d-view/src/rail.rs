@@ -4,6 +4,8 @@ use std::f32::consts::{FRAC_PI_2, PI};
 
 const NEAR: f32 = 0.1;
 const FAR: f32 = 400.0;
+const LEAP: f32 = 2.6;
+const SKY_HASTE: f32 = 5.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {
@@ -108,11 +110,13 @@ impl Rail {
         let back = 4.3 + (hero.y * 0.4).min(1.6) + (2.4 - gap).max(0.0) * 0.55;
         let side = 1.35 + (2.6 - gap).max(0.0) * 1.15;
         let reach = (2.4 / gap.max(0.1)).min(0.5);
+        let sky = (hero.y - LEAP).max(0.0);
+        let shared = hero.y + rival.y.min(hero.y + LEAP);
         Goal {
-            eye: Vec3::new(hero.x + s * back + c * side, 2.4 + hero.y * 0.7, hero.z + c * back - s * side),
-            look: Vec3::new(hero.x + (rival.x - hero.x) * reach, 1.15 + (hero.y + rival.y) * 0.42, hero.z + (rival.z - hero.z) * reach),
+            eye: Vec3::new(hero.x + s * back + c * side, 2.4 + hero.y * 0.7 + sky * 0.3, hero.z + c * back - s * side),
+            look: Vec3::new(hero.x + (rival.x - hero.x) * reach, 1.15 + shared * 0.42 + (sky - (rival.y - LEAP).max(0.0)).max(0.0) * 0.58, hero.z + (rival.z - hero.z) * reach),
             fov: 54.0,
-            speed: 9.0,
+            speed: 9.0 + sky * SKY_HASTE,
         }
     }
 
@@ -126,7 +130,9 @@ impl Rail {
         self.span += (gap.max(3.2) - self.span) * damp(4.0, dt);
         let back = (3.2 + self.span * 0.82) * (1.45 / self.aspect).max(1.0);
         let middle = (hero + rival) * 0.5;
-        Goal { eye: around(middle, self.yaw, back, 1.75 + middle.y * 0.8 + self.span * 0.06), look: Vec3::new(middle.x, 1.05 + middle.y, middle.z), fov: 46.0, speed: 9.0 }
+        let rise = middle.y.clamp(hero.y - LEAP * 0.5, hero.y + LEAP * 0.5);
+        let sky = (rise - LEAP * 0.5).max(0.0);
+        Goal { eye: around(middle, self.yaw, back, 1.75 + rise * 0.8 + sky * 0.2 + self.span * 0.06), look: Vec3::new(middle.x, 1.05 + rise, middle.z), fov: 46.0, speed: 9.0 + sky * SKY_HASTE }
     }
 
     pub fn update(&mut self, dt: f32, cast: &[Actor; 2], shot: Shot) {
@@ -158,6 +164,24 @@ mod tests {
 
     fn seen(rail: &Rail, at: Vec3) -> f32 {
         rail.lens().0.project_point3(at + Vec3::Y).x
+    }
+
+    #[test]
+    fn a_super_jump_never_leaves_the_view_of_whoever_plays() {
+        let actor = |x: f32, y: f32| Actor { at: Vec3::new(x, y, 0.0), yaw: 0.0 };
+        for mode in [Mode::Behind, Mode::Side] {
+            for jumper in [0, 1] {
+                let mut rail = Rail::new(mode);
+                for tick in 0..240 {
+                    let t = (tick as f32 - 60.0).clamp(0.0, 114.0) / 57.0;
+                    let mut cast = [actor(-1.5, 0.0), actor(1.5, 0.0)];
+                    cast[jumper].at.y = 14.0 * t * (2.0 - t);
+                    rail.update(1.0 / 60.0, &cast, Shot::Play);
+                    let y = rail.lens().0.project_point3(cast[0].at + Vec3::Y).y;
+                    assert!(y.abs() < 1.0, "{mode:?}, jumper {jumper}, tick {tick}: hero at {y}");
+                }
+            }
+        }
     }
 
     #[test]

@@ -142,7 +142,7 @@ impl Rig {
             return (free_x, free_y);
         }
         let x = self.aim.unwrap_or(self.x.at) - m.camera.x + w * 0.5;
-        let y = center_above(self.feet.at - m.camera.y + m.stage.zoffset, h, zoom);
+        let y = center_above(self.feet.at - m.view_top() + m.stage.zoffset, h, zoom);
         (
             keep_inside(free_x + (x - free_x) * lean, w, zoom),
             keep_inside(free_y + (y - free_y) * lean, h, zoom),

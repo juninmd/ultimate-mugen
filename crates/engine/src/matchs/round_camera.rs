@@ -6,6 +6,7 @@ impl Match {
         self.apply_zoom();
         self.camera = V2 { x: self.stage.start_x, y: self.stage.start_y };
         self.camera_target_y = self.camera.y;
+        self.sky_lift = 0.0;
         self.zoom_request = None;
     }
 

@@ -15,6 +15,8 @@ mod canvas;
 #[cfg(feature = "model3d")]
 mod cloth;
 #[cfg(feature = "model3d")]
+mod face;
+#[cfg(feature = "model3d")]
 mod fade;
 #[cfg(feature = "model3d")]
 mod fit;
@@ -89,6 +91,16 @@ pub(crate) fn portrait(id: &str) -> Option<ume_engine::chardef::Sprite> {
 
 #[cfg(not(feature = "model3d"))]
 pub(crate) fn portrait(_: &str) -> Option<ume_engine::chardef::Sprite> {
+    None
+}
+
+#[cfg(feature = "model3d")]
+pub(crate) fn face_of_form(id: &str, form: u8) -> Option<ume_engine::chardef::Sprite> {
+    face::of_form(id.trim_start_matches("umf:"), form > 0)
+}
+
+#[cfg(not(feature = "model3d"))]
+pub(crate) fn face_of_form(_: &str, _: u8) -> Option<ume_engine::chardef::Sprite> {
     None
 }
 

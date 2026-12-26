@@ -1,30 +1,21 @@
 use super::shapes::{arc, padlock, spark};
-use super::{bust, info, Pen, Wheel, GOLD, INK, ORBIT};
+use super::bust::Bust;
+use super::{info, Pen, Wheel, GOLD, INK, ORBIT};
 use crate::gfx::*;
 use crate::poly;
 use crate::ui::{hex, Align};
 use std::f32::consts::{FRAC_PI_2, TAU};
-use ume_engine::fighter::Fighter;
-use ume_engine::form_wheel::{slot_angle, Choice, Reach, WheelOption};
+use ume_engine::form_wheel::{slot_angle, Reach};
 
 const RADIUS: f32 = 11.5;
 const GROWTH: f32 = 2.6;
 const COST_SIZE: f32 = 4.2;
 const SMALLEST_FONT: f32 = 9.0;
 
-pub(super) fn tint_of(f: &Fighter, option: &WheelOption, color: Color) -> Color {
-    let tone = tone(option.reach);
-    if option.choice == Choice::Form(0) || bust::has_own_costume(f, option.choice) {
-        return tone;
-    }
-    let dyed = poly::lerp_c(WHITE, color, 0.4);
-    Color::new(tone.r * dyed.r, tone.g * dyed.g, tone.b * dyed.b, 1.0)
-}
-
-fn tone(reach: Reach) -> Color {
+pub(super) fn tone(reach: Reach) -> Color {
     match reach {
         Reach::Current | Reach::Ready => WHITE,
-        Reach::Missing(_) => Color::new(0.55, 0.55, 0.66, 1.0),
+        Reach::Missing(_) => Color::new(0.82, 0.82, 0.88, 1.0),
         Reach::Locked => Color::new(0.24, 0.25, 0.36, 1.0),
     }
 }
@@ -53,7 +44,9 @@ impl<P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Color, Align, bool), O:
         let disc = poly::regular(center, radius, poly::facets(radius), 0.0);
         let light = if usable { 0.75 } else { 0.3 };
         poly::grad_v(&disc, poly::shade(color, light), poly::shade(color, light * 0.28));
-        bust::draw(self.g, w.f, option.choice, center, radius, w.side == 1, tint_of(w.f, &option, color));
+        if let Some(bust) = Bust::of(self.g, w.m, w.f, option.choice) {
+            bust.draw(center, radius, w.side == 1, tone(option.reach));
+        }
         let rim = poly::lerp_c(poly::with_a(color, if usable { 0.95 } else { 0.45 }), WHITE, swell * 0.9);
         poly::ring(center, radius, (0.9 + 0.7 * swell) * s, rim);
         if let Reach::Missing(lack) = option.reach {

@@ -15,15 +15,16 @@ Hold the transform button (`T`, numpad `0`, `SELECT` or `L3` + `R3`, `AWAKE` on 
 
 How to read it:
 
-- Each form is a medallion with the face the fighter has in that form. The one you aim at grows, lights up and fills the centre, with its emblem turning behind the wheel.
+- Each form is a medallion with the fighter as it looks in that form: same art, palette and tint as in the fight. The one you aim at grows, lights up and fills the centre, with its emblem turning behind the wheel.
 - The plate below shows its name, its cost or what blocks it, and the attack and defense it gives.
 - The blue ring around the centre is your ki; the gold part is what the chosen form will spend.
 - A green dot marks the current form, a padlock a form you cannot use yet, and the gold ring outside counts down the 4 seconds after a tap.
 - Reduce motion shows the wheel still: no opening bounce, no turning.
+- A pack that changes colour with `RemapPal` when `Form` changes, in `Statedef -4` to `-1`, gets the right colours on the wheel with nothing else to set.
 
 - The base form sits at the bottom and the forms go around clockwise: with two forms, left, up and right.
 - Jumping straight to a stronger form pays every step in between. Going back to a lower form or to the base is free.
-- A form your ki cannot pay for is dark, fills up as you charge and shows how much is missing. Choosing it costs nothing.
+- A form your ki cannot pay for is a little darker, fills up as you charge and shows how much is missing. Choosing it costs nothing.
 - Fighters with one or two forms, or none, also get [Unleashed Potential](Unleashed-Potential.md) and Fury on the wheel.
 - You cannot attack or walk while the wheel is open, and being hit closes it. A choice made in the air happens on landing.
 - In tag fights `T` still swaps partners, so the wheel does not open there. The CPU keeps transforming directly.

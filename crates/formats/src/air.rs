@@ -263,8 +263,8 @@ pub fn parse_air(text: &str) -> HashMap<i32, Animation> {
         if let Some((kind, is_default)) = parse_clsn_header(line) {
             pending = Some((kind, is_default));
             match (kind, is_default) {
-                (1, true) => def1 = Vec::with_capacity(4),
-                (2, true) => def2 = Vec::with_capacity(4),
+                (1, true) => def1.clear(),
+                (2, true) => def2.clear(),
                 (1, false) => next1 = Some(Vec::with_capacity(4)),
                 _ => next2 = Some(Vec::with_capacity(4)),
             }
@@ -307,7 +307,6 @@ pub fn parse_air(text: &str) -> HashMap<i32, Animation> {
         if a.loop_start >= a.frames.len() {
             a.loop_start = 0;
         }
-        a.compute_total();
     }
     anims
 }

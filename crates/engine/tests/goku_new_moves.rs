@@ -46,8 +46,7 @@ type = VarSet
 trigger1 = IsHelper(999999)
 fvar(16) = 1
 ";
-const OVERLAYS: [&str; 7] = [
-    include_str!("../../../assets/chars/scripts/goku_ssj4_meteor_kicks.cns"),
+const OVERLAYS: [&str; 6] = [
     include_str!("../../../assets/chars/scripts/goku_ssj4_ki_barrage.cns"),
     include_str!("../../../assets/chars/scripts/goku_ssj4_zanzoken_counter.cns"),
     include_str!("../../../assets/chars/scripts/goku_ssj4_meteor_rush.cns"),
@@ -55,13 +54,11 @@ const OVERLAYS: [&str; 7] = [
     include_str!("../../../assets/chars/scripts/goku_ssj4_genki_dama_sphere.cns"),
     include_str!("../../../assets/chars/scripts/goku_ssj4_genki_dama_burst.cns"),
 ];
-const COMMANDS: [(&str, &str); 10] = [
+const COMMANDS: [(&str, &str); 8] = [
     ("genki_dama", "/y+z"),
     ("genki_hold", "/y+z"),
-    ("meteor_kicks", "y"),
     ("meteor_rush", "x"),
     ("ki_barrage", "z"),
-    ("ki_barrage", "/$D,y"),
     ("zanzoken_counter", "/$D,x"),
     ("hold_y", "/y"),
     ("hold_z", "/z"),
@@ -74,8 +71,8 @@ fn goku() -> Arc<ume_engine::chardef::CharDef> {
     let sphere = [-400.0, -400.0, 400.0, 400.0];
     let strike = [0.0, -60.0, 60.0, 0.0];
     let bullet = [-10.0, -10.0, 10.0, 10.0];
-    let attacks = [(3110, sphere), (3301, strike), (405, bullet), (3502, strike), (3601, strike), (3602, strike), (3603, strike)];
-    for id in [47, 1300, 3100, 3101, 3110, 3300, 3301, 3302, 3400, 405, 410, 3500, 3501, 3502, 3600, 3601, 3602, 3603] {
+    let attacks = [(3110, sphere), (405, bullet), (3502, strike), (3601, strike), (3602, strike), (3603, strike)];
+    for id in [1300, 3100, 3101, 3110, 3400, 405, 410, 3500, 3501, 3502, 3600, 3601, 3602, 3603] {
         let attack: Vec<_> = attacks.iter().filter(|(strikes, _)| *strikes == id).map(|(_, area)| *area).collect();
         let endless = [3100, 3101, 3110, 3500].contains(&id);
         d.anims.insert(id, anim(id, vec![frame(if endless { -1 } else { 24 }, attack, vec![HURT])]));
@@ -109,28 +106,6 @@ fn play(m: &mut Match, bits: u32, hold: usize, after: usize) -> f32 {
         m.tick(&[if tick < hold { bits } else { 0 }, 0]);
     }
     LIFE - m.fighters[1].life
-}
-
-#[test]
-fn the_meteor_kicks_dive_on_the_foe_again_and_again() {
-    let mut m = fight(140.0, 1000.0);
-    let (mut dives, mut highest, mut last) = (0, 0.0f32, 0);
-    for tick in 0..260 {
-        m.tick(&[if tick < 3 { k::Y } else { 0 }, 0]);
-        let f = &m.fighters[0];
-        dives += usize::from(f.state_no == 3301 && last != 3301);
-        (highest, last) = (highest.min(f.pos.y), f.state_no);
-    }
-    assert!(highest < -60.0, "he kicks from above ({highest})");
-    assert_eq!(dives, 5, "one dive after the other, all aimed at the foe");
-    assert!((m.fighters[0].power - 700.0).abs() < 60.0, "{}", m.fighters[0].power);
-    assert!(m.fighters[1].life < LIFE - 100.0 && m.fighters[0].ctrl, "state {}", m.fighters[0].state_no);
-}
-
-#[test]
-fn the_meteor_kicks_turn_to_a_foe_behind() {
-    let mut m = fight(-140.0, 1000.0);
-    assert!(play(&mut m, k::Y, 3, 200) > 100.0);
 }
 
 #[test]
@@ -171,7 +146,7 @@ fn the_meteor_rush_starts_far_and_ends_with_a_smash() {
 
 #[test]
 fn no_new_move_starts_without_ki() {
-    for (bits, state) in [(k::Y, 3300), (k::X, 3600), (k::Z, 3400)] {
+    for (bits, state) in [(k::X, 3600), (k::Z, 3400)] {
         let mut m = fight(140.0, 100.0);
         play(&mut m, bits, 3, 1);
         assert_ne!(m.fighters[0].state_no, state);

@@ -124,3 +124,26 @@ fn a_bad_palette_is_refused() {
     assert!(refused(json!({"9": {"from": 2, "colors": {}}})).contains("no palette 2"));
     assert!(refused(json!({"9": {"from": 1, "colors": {"250": "silver"}}})).contains("bad color"));
 }
+
+#[test]
+fn a_retired_command_leaves_the_fighter_but_stays_in_the_original_data() {
+    let has = |d: &ume_engine::chardef::CharDef, name: &str| {
+        let listed = d.movelist.iter().any(|mv| mv.command == name);
+        let typed = d.commands.iter().any(|c| c.name == name);
+        let cpu = d.ai_commands.iter().any(|c| c == name);
+        (typed, listed, cpu)
+    };
+    let extra = json!({"mugenRetired": ["qcf_x"]});
+    let (_folder, loaded) = layered("retired", extra).unwrap();
+    let full = bundle::compile(&loaded, 1, false).unwrap();
+    let base = bundle::compile_base(&loaded, 1, false).unwrap();
+    assert_eq!(has(&full, "QCF_x"), (false, false, false));
+    assert_eq!(has(&base, "QCF_x"), (true, true, true));
+    assert_eq!(has(&full, "QCF_y"), has(&base, "QCF_y"));
+}
+
+#[test]
+fn a_command_the_fighter_never_had_cannot_be_retired() {
+    let error = layered("retired-unknown", json!({"mugenRetired": ["SPECIAL 99"]})).err();
+    assert!(error.unwrap().contains("no command SPECIAL 99"));
+}

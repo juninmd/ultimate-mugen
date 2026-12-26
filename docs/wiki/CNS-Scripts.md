@@ -266,9 +266,10 @@ The overlays themselves belong to a fighter, so they live in the fighter reposit
 
 `mugenCrops` adds art that the original does not have by cropping its own sprites: each entry copies the columns `x` (relative to the axis) or the last `tail` columns of the listed frames of group `from` to the new group `to`, and creates animation `anim` with them. Goku's beam uses it to split the original full-screen beam into source, stretchable body and head. The new numbers are listed in `mugen.added`, and the parity report leaves them out when it compares the original data.
 
-Four more keys of the extra file change an exact fighter without touching the original data, which still has to pass the parity check:
+Five more keys of the extra file change an exact fighter without touching the original data, which still has to pass the parity check:
 
 - `mugenConstants` replaces constants of the `.cns` by their `Const()` name, for example `"size.yscale": 1.8`. Hit boxes, helpers and `Const()` follow it.
+- `mugenRetired` lists commands of the original `.cmd`, by name, that the fighter stops answering to and that leave the move list. Use it when a new input already does the move. It refuses a name that the `.cmd` does not have. The AI code of the original may still jump to the state, so give that state a new destination in `scripts` when the move itself is gone.
 - `mugenScale` sets the size on screen (0.25 to 4) through `localcoord`, so sprites, boxes, velocities, helpers, projectiles and full-screen effects all scale together and no controller has to be touched. Speeds scale too: divide the walk, run and jump constants by the same number in `mugenConstants` to keep the original pace. Use `size.xscale` only when just the body must grow.
 - `mugenAnims` adds actions made of sprites the fighter already has. It refuses a number that exists.
 - `mugenPalettes` adds `.act` palettes copied from an existing one with some indexes recolored, for `RemapPal`.

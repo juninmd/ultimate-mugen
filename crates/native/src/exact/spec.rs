@@ -29,6 +29,8 @@ pub struct MugenSpec {
     pub names: BTreeMap<String, String>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub constants: BTreeMap<String, f64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub retired: Vec<String>,
     #[serde(default, skip_serializing_if = "AddedArt::is_empty")]
     pub added: AddedArt,
 }
@@ -48,6 +50,10 @@ impl MugenSpec {
         let Some(scale) = self.scale.filter(|scale| *scale > 0.0) else { return self.localcoord.clone() };
         let (width, height) = local_size(self.localcoord.as_deref());
         Some(format!("{},{}", width / scale, height / scale))
+    }
+
+    pub fn is_retired(&self, command: &str) -> bool {
+        self.retired.iter().any(|name| name.eq_ignore_ascii_case(command))
     }
 
     pub fn credit(&self, key: &str) -> Option<&str> {

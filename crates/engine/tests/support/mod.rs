@@ -2,6 +2,7 @@
 pub mod duel;
 pub mod fighters;
 pub mod gogeta;
+pub mod goku;
 pub mod render;
 use std::collections::HashMap;
 use std::sync::Arc;

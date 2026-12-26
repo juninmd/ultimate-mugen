@@ -83,13 +83,13 @@ impl Match {
 
     pub fn colors_of_form(&self, i: usize, form: u8) -> Vec<Recolor> {
         let f = &self.fighters[i];
-        let mut worn = f.remap.clone();
         if form == f.form {
-            return worn;
+            return f.remap.clone();
         }
         let def = self.costume_of_form(i, form);
+        let mut worn = if Arc::ptr_eq(&def, &f.def) { f.remap.clone() } else { vec![] };
         let asked = Cell::new(false);
-        let host = Pretending { ctx: Ctx { m: self, i }, form: Some(form), asked: &asked };
+        let host = Pretending { ctx: Ctx { m: self, i }, form: Some(f.script_form_as(form)), asked: &asked };
         let always = ALWAYS_RUNNING.iter().filter_map(|state| def.states.get(state)).flat_map(|state| &state.controllers);
         for controller in always.filter(|controller| controller.kind == "remappal") {
             if fires(controller, &host) {

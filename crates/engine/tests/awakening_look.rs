@@ -14,7 +14,7 @@ fn look(aura: Aura) -> AwakeningLook {
 fn elemental(aura: Option<Aura>, cns: &str) -> Arc<CharDef> {
     let mut def = Arc::try_unwrap(native_char("elemental", cns)).ok().unwrap();
     def.awakening = aura.map(look);
-    def.forms = (1..=2).map(|n| FormInfo { name: format!("Form {n}"), cost: 0.0, attack: 1.3, defense: 1.25, target: None, look: None }).collect();
+    def.forms = (1..=2).map(|n| FormInfo { name: format!("Form {n}"), cost: 0.0, attack: 1.3, defense: 1.25, target: None, target_form: 0, look: None }).collect();
     Arc::new(def)
 }
 

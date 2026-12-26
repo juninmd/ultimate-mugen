@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 pub const DEFAULT_SEED: u32 = 0x2545_f491;
 
-mod spawn; pub use spawn::STAGE_SHADOW; pub(crate) use spawn::cast_shadow; use spawn::ExplodAnchor; mod arena_layout; pub use arena_layout::{ArenaLayout, ArenaPlatform, BOSS_ARENA_HALF_WIDTH}; mod boss; pub use boss::{BossRules, BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_MIN_TILES, BOSS_SPEED_FACTOR, BOSS_SQUAD_MAX}; mod fury; pub use fury::FURY_GAIN; mod boss_stun; pub use boss_stun::{boss_bars, BOSS_STUN_TICKS, ENGINE_STATE_BOSS_STUN}; mod boss_phase; pub use boss_phase::{boss_phase_for, BOSS_FINAL_LIFE, BOSS_FINAL_SPEED, BOSS_RAGE_ATTACK, BOSS_RAGE_LIFE}; mod elixir; pub use elixir::{Elixir, ELIXIR_LIFE_FACTOR}; mod boss_bean; pub use boss_bean::{BEAN_RESPAWN_TICKS, BEAN_SPOTS}; mod swarm; pub use swarm::{arena_tiles, Swarm, ARENA_MAP_SCALE, SWARM_MAX_TOTAL}; mod duel; mod factions; pub use factions::ARENA_MAX_TEAMS; mod ring_out; pub use ring_out::{launch_scale, RING_OUT_MAX_LAUNCH}; mod power_arena; pub use power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ENGINE_STATE_ARENA_EXIT}; mod power_platforms; pub use power_platforms::{ARENA_PLATFORMS, ARENA_TIER}; mod air_dash; mod armor; mod award; mod bounds; mod clash; mod beam_clash; pub use beam_clash::{BeamClash, BEAM_CLASH_TICKS, BEAM_MASH, BEAM_WIN}; mod forms; pub(crate) use forms::LEGACY_COST as LEGACY_FORM_COST; mod wheel_wish; mod guard; mod knockdown; pub use knockdown::{KnockdownRule, KnockdownScope, DEFAULT_KNOCKDOWN_PRESET, KNOCKDOWN_PRESETS}; mod tally; pub use tally::BoutTally; mod minus4; mod priority; mod telemetry; pub use telemetry::ComboTelemetry; mod types; mod unleash; mod walk; mod round_camera; mod crowd; mod captive; mod side_pick; pub use side_pick::Aim; mod round_reset; mod session; pub use session::Session;
+mod spawn; pub use spawn::STAGE_SHADOW; pub(crate) use spawn::cast_shadow; use spawn::ExplodAnchor; mod arena_layout; pub use arena_layout::{ArenaLayout, ArenaPlatform, BOSS_ARENA_HALF_WIDTH}; mod boss; pub use boss::{BossRules, BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_MIN_TILES, BOSS_SPEED_FACTOR, BOSS_SQUAD_MAX}; mod fury; pub use fury::FURY_GAIN; mod boss_stun; pub use boss_stun::{boss_bars, BOSS_STUN_TICKS, ENGINE_STATE_BOSS_STUN}; mod boss_phase; pub use boss_phase::{boss_phase_for, BOSS_FINAL_LIFE, BOSS_FINAL_SPEED, BOSS_RAGE_ATTACK, BOSS_RAGE_LIFE}; mod elixir; pub use elixir::{Elixir, ELIXIR_LIFE_FACTOR}; mod boss_bean; pub use boss_bean::{BEAN_RESPAWN_TICKS, BEAN_SPOTS}; mod swarm; pub use swarm::{arena_tiles, Swarm, ARENA_MAP_SCALE, SWARM_MAX_TOTAL}; mod duel; mod factions; pub use factions::ARENA_MAX_TEAMS; mod ring_out; pub use ring_out::{launch_scale, RING_OUT_MAX_LAUNCH}; mod power_arena; pub use power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ENGINE_STATE_ARENA_EXIT}; mod power_platforms; pub use power_platforms::{ARENA_PLATFORMS, ARENA_TIER}; mod air_dash; mod armor; mod award; mod bounds; mod clash; mod beam_clash; pub use beam_clash::{BeamClash, BEAM_CLASH_TICKS, BEAM_MASH, BEAM_WIN}; mod forms; mod linked_form; pub(crate) use forms::LEGACY_COST as LEGACY_FORM_COST; mod wheel_wish; mod guard; mod knockdown; pub use knockdown::{KnockdownRule, KnockdownScope, DEFAULT_KNOCKDOWN_PRESET, KNOCKDOWN_PRESETS}; mod tally; pub use tally::BoutTally; mod minus4; mod priority; mod telemetry; pub use telemetry::ComboTelemetry; mod types; mod unleash; mod walk; mod round_camera; mod crowd; mod captive; mod side_pick; pub use side_pick::Aim; mod round_reset; mod session; pub use session::Session;
 pub use types::*;
 
 #[derive(Clone)]
@@ -252,11 +252,12 @@ impl Match {
         let fallback;
         let sd = if let Some(s) = owner.states.get(&no) {
             s
-        } else if let Some(_) = self.common.states.get(&no) {
-            fallback = self.common.clone();
-            fallback.states.get(&no).unwrap()
         } else {
-            return;
+            fallback = self.common.clone();
+            match fallback.states.get(&no) {
+                Some(s) => s,
+                None => return,
+            }
         };
         let kind = |k: &str| sd.param(k).map(|p| p.raw.trim().chars().next().map(|c| c.to_ascii_uppercase()));
         let ev = |m: &Match, k: &str, idx: usize| sd.param(k).and_then(|p| p.exprs.get(idx)).map(|e| m.ev(i, e));
@@ -321,23 +322,21 @@ impl Match {
             self.apply_assigns();
             if sc.persistent != 1 {
                 let f = &mut self.fighters[i];
-                if let Some(&(_, last)) = f.persist.iter().find(|(k, _)| *k == sc.uid) {
-                    if sc.persistent == 0 || f.state_time - last < sc.persistent { continue; }
-                }
                 if let Some(entry) = f.persist.iter_mut().find(|(k, _)| *k == sc.uid) {
+                    if sc.persistent == 0 || f.state_time - entry.1 < sc.persistent { continue; }
                     entry.1 = f.state_time;
                 } else {
                     f.persist.push((sc.uid, f.state_time));
                 }
             }
-            let (sno, sdef, st) = { let f = &self.fighters[i]; (f.state_no, f.st_def.clone(), f.state_time) };
+            let (sno, sdef, st) = { let f = &self.fighters[i]; (f.state_no, Arc::as_ptr(&f.st_def), f.state_time) };
             let id = self.fighters[i].id;
             crate::controllers::run(self, i, sc);
             self.apply_assigns();
             let Some(i2) = self.idx(id) else { return true };
             if i2 != i { return true; }
             let f = &self.fighters[i];
-            if f.state_no != sno || !Arc::ptr_eq(&f.st_def, &sdef) || (f.state_time == 0 && st != 0) { return true; }
+            if f.state_no != sno || Arc::as_ptr(&f.st_def) != sdef || (f.state_time == 0 && st != 0) { return true; }
         }
         false
     }
@@ -843,16 +842,39 @@ impl Match {
 
     fn push_and_bound(&mut self) {
         let n = self.fighters.len();
+        let mut cache = [(0.0f32, 0.0f32, 0.0f32, 0.0f32, false); 128];
+        if n <= cache.len() {
+            for (slot, f) in cache[..n].iter_mut().zip(self.fighters.iter()) {
+                let ok = !f.destroyed && (!f.is_helper || f.helper_player) && f.player_push && f.state_type != 'L';
+                if ok {
+                    let lw = if f.facing > 0.0 { f.front_width() } else { f.back_width() };
+                    let rw = if f.facing > 0.0 { f.back_width() } else { f.front_width() };
+                    *slot = (f.pos.y - f.height_top(), f.pos.y + f.height_bottom(), lw, rw, true);
+                }
+            }
+        }
         for a in 0..n {
+            if n <= cache.len() && !cache[a].4 { continue; }
             for b in a + 1..n {
+                if n <= cache.len() && !cache[b].4 { continue; }
                 let (fa, fb) = (&self.fighters[a], &self.fighters[b]);
-                let pushable = |f: &Fighter| !f.destroyed && (!f.is_helper || f.helper_player) && f.player_push && f.state_type != 'L';
-                if fa.faction == fb.faction || !pushable(fa) || !pushable(fb) || !self.same_lane(a, b) { continue; }
-                if fa.pos.y - fa.height_top() > fb.pos.y + fb.height_bottom() || fb.pos.y - fb.height_top() > fa.pos.y + fa.height_bottom() { continue; }
-                let (l, r) = if fa.pos.x <= fb.pos.x { (a, b) } else { (b, a) };
+                if fa.faction == fb.faction || !self.same_lane(a, b) { continue; }
+                let (a_top, a_bot, a_lw, a_rw, b_top, b_bot, b_lw, b_rw) = if n <= cache.len() {
+                    let ca = cache[a];
+                    let cb = cache[b];
+                    (ca.0, ca.1, ca.2, ca.3, cb.0, cb.1, cb.2, cb.3)
+                } else {
+                    let pushable = |f: &Fighter| !f.destroyed && (!f.is_helper || f.helper_player) && f.player_push && f.state_type != 'L';
+                    if !pushable(fa) || !pushable(fb) { continue; }
+                    let al = if fa.facing > 0.0 { fa.front_width() } else { fa.back_width() };
+                    let ar = if fa.facing > 0.0 { fa.back_width() } else { fa.front_width() };
+                    let bl = if fb.facing > 0.0 { fb.front_width() } else { fb.back_width() };
+                    let br = if fb.facing > 0.0 { fb.back_width() } else { fb.front_width() };
+                    (fa.pos.y - fa.height_top(), fa.pos.y + fa.height_bottom(), al, ar, fb.pos.y - fb.height_top(), fb.pos.y + fb.height_bottom(), bl, br)
+                };
+                if a_top > b_bot || b_top > a_bot { continue; }
+                let (l, r, lw, rw) = if fa.pos.x <= fb.pos.x { (a, b, a_lw, b_rw) } else { (b, a, b_lw, a_rw) };
                 let (fl, fr) = (&self.fighters[l], &self.fighters[r]);
-                let lw = if fl.facing > 0.0 { fl.front_width() } else { fl.back_width() };
-                let rw = if fr.facing < 0.0 { fr.front_width() } else { fr.back_width() };
                 let overlap = fl.pos.x + lw - (fr.pos.x - rw);
                 if overlap > 0.0 {
                     let (mut lp, mut rp) = (overlap / 2.0, overlap / 2.0);
@@ -1106,8 +1128,18 @@ impl Match {
         let gt = self.game_time;
         let (id, root) = (self.fighters[a].helper_id, self.fighters[a].root);
         self.fighters[a].proj_contacts.push(('c', id, gt));
-        let fresh: Vec<_> = self.fighters[a].proj_contacts[from..].to_vec();
-        if let Some(r) = self.idx(root) { if r != a { self.fighters[r].proj_contacts.extend(fresh); } }
+        if let Some(r) = self.idx(root) {
+            if r != a {
+                let (src, dst) = if a < r {
+                    let (l, hi) = self.fighters.split_at_mut(r);
+                    (&l[a], &mut hi[0])
+                } else {
+                    let (l, hi) = self.fighters.split_at_mut(a);
+                    (&hi[0], &mut l[r])
+                };
+                dst.proj_contacts.extend_from_slice(&src.proj_contacts[from..]);
+            }
+        }
     }
 
     /// Is fighter `i` standing against the edge of the playable area (screen / stage bound)?
@@ -1486,14 +1518,17 @@ impl Match {
         if self.fighters.len() > 60 { return; }
         let num = |m: &Match, k: &str, d: f64, idx: usize| m.num(i, sc, k, d, idx) as f32;
         let root_i = self.idx(self.fighters[i].root).unwrap_or(i);
-        let root = self.fighters[root_i].clone();
+        let (root_id, root_def, root_ai, root_life_max) = {
+            let r = &self.fighters[root_i];
+            (r.id, r.def.clone(), r.ai_level, r.life_max)
+        };
         let f = &self.fighters[i];
         let id = self.next_id;
-        let mut h = Fighter::new(id, root.def.clone(), f.side, f.player_no); h.faction = f.faction; h.lscl = f.lscl;
+        let mut h = Fighter::new(id, root_def, f.side, f.player_no); h.faction = f.faction; h.lscl = f.lscl;
         h.is_helper = true;
         h.helper_id = self.num(i, sc, "id", 0.0, 0) as i32;
         h.ikemen.helper_name = sc.raw("name").map(|s| s.trim().trim_matches('"').into());
-        h.parent = Some(f.id); h.root = root.id;
+        h.parent = Some(f.id); h.root = root_id;
         h.key_ctrl = num(self, "keyctrl", 0.0, 0) != 0.0;
         h.pause_move_time = if num(self, "pausemove", 0.0, 0) != 0.0 { 999_999 } else { num(self, "pausemovetime", 0.0, 0) as i32 };
         h.pause_bool = num(self, "pausebool", 0.0, 0) != 0.0;
@@ -1515,7 +1550,7 @@ impl Match {
             if v.is_nan() { continue; }
             match h.size_overrides.iter_mut().find(|(n, _)| n == name) { Some(slot) => slot.1 = v, None => h.size_overrides.push((name.clone(), v)) }
         }
-        h.pal_no = f.pal_no; h.ai_level = root.ai_level; h.life = root.life_max; h.life_max = root.life_max;
+        h.pal_no = f.pal_no; h.ai_level = root_ai; h.life = root_life_max; h.life_max = root_life_max;
         let postype = sc.raw("postype").unwrap_or("p1").to_ascii_lowercase();
         let (px, py) = (num(self, "pos", 0.0, 0) * f.lscl, num(self, "pos", 0.0, 1) * f.lscl);
         let fac = if num(self, "facing", 1.0, 0) < 0.0 { -1.0 } else { 1.0 };

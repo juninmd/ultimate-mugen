@@ -13,6 +13,7 @@ thread_local! {
 impl CharEntry {
     pub(super) fn pack_revision(&self) -> u64 {
         match &self.src {
+            Src::Native(character) if ume_native::has_links(character) => sprite_pack_revision(&character.id) ^ ume_native::links_revision(character),
             Src::Native(character) => sprite_pack_revision(&character.id),
             Src::Mugen { .. } => 0,
         }

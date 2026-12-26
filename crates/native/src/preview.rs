@@ -29,7 +29,7 @@ mod tests {
     use std::sync::Arc;
 
     #[test]
-    fn the_menu_preview_does_not_compile_the_form_target_in_full() {
+    fn the_menu_preview_does_not_compile_the_form_target() {
         let json = include_str!("../../../assets/chars/oboro.json");
         let mut shifter: serde_json::Value = serde_json::from_str(json).unwrap();
         shifter["id"] = "shifter".into();
@@ -37,10 +37,9 @@ mod tests {
         let shifter = crate::parse_char(&shifter.to_string()).unwrap();
         crate::register_native(Arc::new(crate::parse_char(json).unwrap()));
         let preview = compile_native_preview(&shifter, 1);
-        let target = preview.forms.iter().find_map(|form| form.target.as_ref()).expect("the form turns into another fighter");
         let full = compile_native_with(&shifter, 1, false, None);
-        let full_target = full.forms.iter().find_map(|form| form.target.as_ref()).unwrap();
-        assert!(target.anims.keys().all(|no| MENU_ANIMS.contains(no)), "only the menu animations");
-        assert!(full_target.anims.len() > target.anims.len());
+        assert!(preview.forms.iter().all(|form| form.target.is_none()), "the menu draws no other fighter");
+        assert_eq!(preview.forms.len(), full.forms.len());
+        assert!(full.forms.iter().any(|form| form.target.is_some()));
     }
 }

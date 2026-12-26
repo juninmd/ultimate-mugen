@@ -1,23 +1,20 @@
 use super::ability_spec::FormSpec;
-use super::lookup::find_native;
 use super::types::{NativeChar, NativeMove};
 use ume_engine::chardef::FormInfo;
 use serde_json::Value;
-use std::sync::Arc;
 
 pub(super) fn build_forms(nc: &NativeChar, pal_no: i32, with_images: bool, only: Option<&[i32]>) -> Vec<FormInfo> {
     let mut forms = vec![];
     if let Some(spec) = &nc.abilities {
         for f in &spec.forms {
-            let target = f.character.as_deref().and_then(find_native).map(|target_nc| {
-                Arc::new(super::compile::compile_native_with(&target_nc, pal_no, with_images, only))
-            });
+            let target = f.character.as_deref().filter(|_| only.is_none()).and_then(|id| super::linked::body(id, pal_no, with_images));
             forms.push(FormInfo {
                 name: f.name.clone(),
                 cost: f.cost.unwrap_or(1000.0).max(0.0),
                 attack: f.attack.unwrap_or(1.3),
                 defense: f.defense.unwrap_or(1.25),
                 target,
+                target_form: f.character_form,
                 look: f.awakening.as_ref().and_then(|spec| super::awakening::form_look(nc, spec)),
             });
         }
@@ -30,6 +27,7 @@ pub(super) fn build_forms(nc: &NativeChar, pal_no: i32, with_images: bool, only:
                 attack: 1.3,
                 defense: 1.25,
                 target: None,
+                target_form: 0,
                 look: None,
             });
         }

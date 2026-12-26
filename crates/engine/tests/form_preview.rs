@@ -39,7 +39,7 @@ dest = 3,2
 ";
 
 fn form(target: Option<Arc<ume_engine::chardef::CharDef>>) -> FormInfo {
-    FormInfo { name: "Form".into(), cost: 500.0, attack: 1.0, defense: 1.0, target, look: None }
+    FormInfo { name: "Form".into(), cost: 500.0, attack: 1.0, defense: 1.0, target, target_form: 1, look: None }
 }
 
 fn bout(forms: Vec<FormInfo>) -> Match {

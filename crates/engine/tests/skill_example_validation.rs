@@ -11,7 +11,7 @@ fn test_skill_example_character_compilation() {
 
     let def = compile_native(&nc, 1, false);
     assert_eq!(def.name, "Zephyr Skywalker");
-    assert_eq!(def.forms.len(), 3);
+    assert_eq!(def.forms.len(), 2, "a form that is a fighter who is not installed stays out");
     assert!(def.commands.iter().any(|c| c.name == "fly_toggle"));
     assert!(def.commands.iter().any(|c| c.name == "teleport_cmd"));
     assert!(def.commands.iter().any(|c| c.name == "speed_toggle"));

@@ -306,9 +306,7 @@ pub fn run(m: &mut Match, i: usize, sc: &Controller) {
         "remappal" => {
             let src = (n2(m, "source", 1.0, 0) as i32, n2(m, "source", 1.0, 1) as i32);
             let dst = (n2(m, "dest", 1.0, 0) as i32, n2(m, "dest", 1.0, 1) as i32);
-            let f = &mut m.fighters[i];
-            f.remap.retain(|(s, _)| *s != src);
-            if dst.0 >= 0 && dst != src { f.remap.push((src, dst)); }
+            crate::form_preview::recolor(&mut m.fighters[i].remap, src, dst);
         }
         "trans" => {
             let alpha = if sc.has("alpha", 0) { Some((n2(m, "alpha", 256.0, 0) as f32, n2(m, "alpha", 0.0, 1) as f32)) } else { None };

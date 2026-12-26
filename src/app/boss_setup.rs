@@ -2,7 +2,7 @@ use super::boss_pick::rules_line;
 use super::boss_squad::{pick_choices, squad_cap, BOSS_SQUADS};
 use super::*;
 use crate::i18n::tr3;
-use ume_engine::matchs::BOSS_ARENA_HALF_WIDTH;
+use ume_engine::matchs::{BOSS_ARENA_HALF_WIDTH, BOSS_STUN_TICKS};
 
 const ROW_SQUAD: usize = 0;
 const ROW_PICKS: usize = 1;
@@ -71,11 +71,12 @@ impl App {
         crate::menu_art::glass(&self.ui, 120.0, info_y, VW - 240.0, 180.0, 1.0);
         self.ui.text(&rules_line(), VW / 2.0, info_y + 44.0, 24.0, hex("#ff6b7d"), Align::Center, true);
         let wide = (BOSS_ARENA_HALF_WIDTH * 2.0) as u32;
+        let stun = BOSS_STUN_TICKS / 60;
         let mut lines = vec![
             tr3(
-                "O chefe não sofre stun e não cai: só para quando a vida acaba.",
-                "The boss never gets stunned or knocked down: it only stops when its life runs out.",
-                "El jefe no sufre aturdimiento ni cae: solo se detiene cuando se acaba su vida.",
+                &format!("O chefe não cai, mas fica atordoado por {stun} segundos a cada barra de vida perdida."),
+                &format!("The boss never falls, but it is stunned for {stun} seconds each time it loses a life bar."),
+                &format!("El jefe no cae, pero queda aturdido {stun} segundos cada vez que pierde una barra de vida."),
             )
             .to_string(),
             squad_line(picks, squad - picks),

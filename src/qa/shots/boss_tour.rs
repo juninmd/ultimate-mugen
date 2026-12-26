@@ -44,12 +44,17 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         bean_shots(app, dir).await;
         return;
     }
+    if std::env::var("UME_BOSS_STUN").is_ok() {
+        stun_shot(app, dir).await;
+        return;
+    }
     if let Some(ratio) = std::env::var("UME_BOSS_LIFE").ok().and_then(|v| v.parse::<f32>().ok()) {
         phase_shot(app, dir, ratio).await;
         return;
     }
 
     let (mut step, mut draw, mut worst) = (0.0f32, 0.0f32, 0.0f32);
+    let mut stunned = 0usize;
     let frames = std::env::var("UME_BOSS_FRAMES").ok().and_then(|v| v.parse().ok()).unwrap_or(900);
     for _ in 0..frames {
         let t = Instant::now();
@@ -62,6 +67,7 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         app.draw_session_only();
         let dr = t.elapsed().as_secs_f32() * 1000.0;
         next_frame().await;
+        stunned += usize::from(app.session.as_ref().is_some_and(|s| s.m.boss.is_some_and(|rules| rules.stunned())));
         step += st;
         draw += dr;
         worst = worst.max(st + dr);
@@ -71,7 +77,7 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     let s = app.session.as_ref().unwrap();
     let b = s.m.boss_index().map(|i| &s.m.fighters[i]);
     println!(
-        "boss: {} frames · step avg {:.2} ms · draw avg {:.2} ms · worst {:.1} ms · fighters {} · squad alive {} · boss life {:.0}/{:.0} · power {:.0}/{:.0} · map {:.0} px · round {}",
+        "boss: {} frames · step avg {:.2} ms · draw avg {:.2} ms · worst {:.1} ms · fighters {} · squad alive {} · boss life {:.0}/{:.0} · power {:.0}/{:.0} · bars {} · stunned {} frames · map {:.0} px · round {}",
         frames,
         step / frames as f32,
         draw / frames as f32,
@@ -82,6 +88,8 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         b.map_or(0.0, |f| f.life_max),
         b.map_or(0.0, |f| f.power),
         b.map_or(0.0, |f| f.power_max),
+        s.m.boss.map_or(0, |rules| rules.bars),
+        stunned,
         s.m.arena_half * 2.0,
         s.m.round_state
     );
@@ -120,6 +128,22 @@ async fn phase_shot(app: &mut App, dir: &str, ratio: f32) {
         println!("boss: life {:.0}% · phase {}", ratio * 100.0, s.m.boss.map_or(0, |rules| rules.phase));
     }
     screen(app, dir, &format!("boss-life-{:.0}", ratio * 100.0), 1).await;
+}
+
+async fn stun_shot(app: &mut App, dir: &str) {
+    for (frames, name) in [(40, "boss-stun"), (150, "boss-stun-over")] {
+        let App { session, c, audio, .. } = app;
+        let s = session.as_mut().unwrap();
+        if let Some(b) = s.m.boss_index().filter(|_| name == "boss-stun") {
+            let f = &mut s.m.fighters[b];
+            f.life -= f.life_max / ume_engine::matchs::BOSS_LIFE_FACTOR;
+        }
+        for _ in 0..frames {
+            s.step_visual(c, audio);
+        }
+        println!("boss: {name} · stun {} ticks left · bars {}", s.m.boss.map_or(0, |rules| rules.stun), s.m.boss.map_or(0, |rules| rules.bars));
+        screen(app, dir, name, 1).await;
+    }
 }
 
 async fn bean_shots(app: &mut App, dir: &str) {

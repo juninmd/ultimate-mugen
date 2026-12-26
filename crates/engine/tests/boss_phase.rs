@@ -5,7 +5,7 @@ use ume_engine::common::{common_def, flat_stage};
 use ume_engine::fighter::HitDefData;
 use ume_engine::matchs::{
     boss_phase_for, Event, Match, BOSS_ATTACK_FACTOR, BOSS_FINAL_SPEED, BOSS_RAGE_ATTACK,
-    BOSS_SPEED_FACTOR,
+    BOSS_SPEED_FACTOR, BOSS_STUN_TICKS,
 };
 
 fn boss_match() -> Match {
@@ -99,13 +99,16 @@ fn near_the_end_the_boss_takes_its_final_form_and_moves_faster() {
     assert_eq!(m.boss_phase(), 2);
     assert_eq!(m.boss.unwrap().speed, BOSS_FINAL_SPEED);
     let b = m.boss_index().unwrap();
+    for _ in 0..=BOSS_STUN_TICKS {
+        m.tick(&[0, 0]);
+    }
     let t = m.fighters[b].state_time;
     for _ in 0..5 {
         m.tick(&[0, 0]);
     }
     assert!(
         m.fighters[b].state_time - t >= 5 * BOSS_FINAL_SPEED as i32 - 4,
-        "the boss runs four steps per frame"
+        "the boss runs one more step per frame"
     );
 }
 

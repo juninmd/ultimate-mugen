@@ -34,7 +34,7 @@ catalog! {
     "menu.sheets" => "Character Sheets", "Fichas dos Personagens";
     "desc.sheets" => "Every fighter: bio, stats, move list and MUGEN compatibility", "Todos os lutadores: bio, atributos, golpes e compatibilidade MUGEN";
     "menu.boss" => "Boss Mode", "Modo Boss";
-    "desc.boss" => "Up to 20 fighters against a giant boss: 100x life, 10x power, 3x speed.", "Até 20 lutadores contra um chefe gigante: 100x vida, 10x força, 3x velocidade.";
+    "desc.boss" => "Up to 20 fighters against a giant boss: 50x life, 10x power, 2x speed.", "Até 20 lutadores contra um chefe gigante: 50x vida, 10x força, 2x velocidade.";
     "desc.online" => "Create a room, send the link and fight a friend browser to browser", "Crie uma sala, mande o link e lute com um amigo de navegador para navegador";
     "desc.tournament" => "8-fighter knockout bracket: win three rounds for the cup", "Chave eliminatória de 8 lutadores: vença três rodadas pela taça";
     "mode.tournament" => "TOURNAMENT", "TORNEIO";

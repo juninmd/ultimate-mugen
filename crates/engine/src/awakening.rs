@@ -84,8 +84,12 @@ pub struct AwakeningLook {
 
 impl Fighter {
     pub fn awakening_look(&self) -> Option<AwakeningLook> {
+        self.awakening_look_as(self.form)
+    }
+
+    pub fn awakening_look_as(&self, form: u8) -> Option<AwakeningLook> {
         let own = self.base_def.awakening;
-        let entered = (self.form as usize).checked_sub(1);
+        let entered = (form as usize).checked_sub(1);
         entered.and_then(|index| self.base_def.forms.get(index)).and_then(|form| form.look).or(own)
     }
 

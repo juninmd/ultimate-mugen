@@ -1,8 +1,8 @@
-use super::palette::side_color;
 use crate::gfx::*;
 use crate::poly;
 use crate::render::Gfx;
 use crate::ui::{hex, Align};
+use bust::Bust;
 use motion::Motion;
 use plate::Plate;
 use shapes::{arc, haze, spark};
@@ -36,6 +36,7 @@ pub(super) struct Pen<'a, P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Co
 }
 
 struct Wheel<'a> {
+    m: &'a Match,
     f: &'a Fighter,
     side: usize,
     at: (f32, f32),
@@ -95,8 +96,13 @@ impl<P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Color, Align, bool), O:
         let radius = CORE * s * w.motion.open;
         let disc = poly::regular(center, radius, poly::facets(radius), 0.0);
         poly::grad_v(&disc, poly::shade(w.color, 0.62), poly::shade(w.color, 0.16));
-        let tint = medallion::tint_of(w.f, &w.picked, w.color);
-        bust::draw(self.g, w.f, w.picked.choice, center, radius - 0.6 * s, w.side == 1, tint);
+        if let Some(bust) = Bust::of(self.g, w.m, w.f, w.picked.choice) {
+            let (inside, mirror) = (radius - 0.6 * s, w.side == 1);
+            if w.picked.reach != Reach::Locked {
+                bust.draw_glow(center, inside, mirror, 0.38 + 0.14 * (w.motion.clock * 6.0).sin());
+            }
+            bust.draw(center, inside, mirror, medallion::tone(w.picked.reach));
+        }
         poly::ring(center, radius, 1.4 * s, poly::lerp_c(w.color, WHITE, 0.35));
         self.energy(w, center, radius);
     }
@@ -114,11 +120,11 @@ impl<P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Color, Align, bool), O:
         }
     }
 
-    fn wheel(&mut self, f: &Fighter, side: usize) {
+    fn wheel(&mut self, m: &Match, f: &Fighter, side: usize) {
         let slots = f.wheel_slots();
         let Some(picked) = f.wheel_option(f.wheel.pick as usize) else { return };
         let motion = motion::advance(side, f, slots);
-        let w = Wheel { f, side, at: place(side), picked, color: info::color_of(f, picked.choice), motion };
+        let w = Wheel { m, f, side, at: place(side), picked, color: info::color_of(f, picked.choice), motion };
         self.backdrop(&w);
         self.links(&w, slots);
         for slot in (0..slots).filter(|&slot| slot != f.wheel.pick as usize) {
@@ -136,7 +142,7 @@ impl<P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Color, Align, bool), O:
         for side in 0..2 {
             let team = || m.roots().filter(move |f| f.side.min(1) == side);
             if let Some(f) = team().find(|f| f.wheel.open) {
-                self.wheel(f, side);
+                self.wheel(m, f, side);
             } else if let Some(f) = team().find(|f| f.wheel.denied > 0) {
                 plate::refusal(self.outlined, place(side), f.wheel.denied);
             }

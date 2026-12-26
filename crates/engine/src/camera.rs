@@ -10,6 +10,7 @@ pub struct ZoomRequest {
     pub delay: i32,
     pub time: i32,
     pub bound: bool,
+    pub from: V2,
 }
 
 const FREE_SCALE_MIN: f32 = 0.25;
@@ -58,6 +59,11 @@ impl Match {
         };
         request.time -= 1;
         Some((1.0 / request.scale.max(FREE_SCALE_MIN)).max(1.0))
+    }
+
+    pub(crate) fn requested_focus(&self) -> Option<V2> {
+        let request = self.zoom_request.as_ref().filter(|request| request.time > 0 && (request.pos.x != 0.0 || request.pos.y != 0.0))?;
+        Some(V2 { x: request.from.x + request.pos.x, y: request.from.y + request.pos.y })
     }
 
     pub(crate) fn step_zoom(&mut self, natural: f32) -> (V2, bool) {

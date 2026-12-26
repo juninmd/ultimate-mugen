@@ -61,6 +61,11 @@ pub(super) fn loaded(character: &str) -> bool {
     file(character, MODEL).is_some()
 }
 
+#[cfg(test)]
+pub(super) fn has_awakened_model(character: &str) -> bool {
+    file(character, AWAKENED_MODEL).is_some()
+}
+
 pub(super) fn portrait(character: &str) -> Option<Bytes> {
     file(character, PORTRAIT)
 }

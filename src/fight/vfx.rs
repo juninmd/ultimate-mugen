@@ -7,12 +7,13 @@ use crate::render::Gfx;
 use crate::ui::Ui;
 use ume_engine::matchs::{Event, Match};
 
-mod awaken; mod awakening; pub(crate) use awakening::draw_emblem;
+mod awaken; mod awakening; pub(crate) use awakening::draw_emblem; mod form_tint; pub(crate) use form_tint::{awakened_tint, color_as};
 mod boss_banner;
 mod aura_anchor;
 mod final_form;
 mod elixir;
 mod boss_phase;
+mod boss_stun;
 mod crack;
 mod dash;
 #[cfg(test)]
@@ -359,20 +360,7 @@ impl Vfx {
     }
     /// Colour of a fighter's awakened aura: its own colour pushed towards bright.
     pub fn form_color(f: &ume_engine::fighter::Fighter) -> [f32; 3] {
-        if let Some(color) = awakening::color_of(f) { return color; }
-        if f.def.boss && f.form >= 3 {
-            return [0.15, 0.92, 1.0];
-        }
-        if f.def.boss && f.form >= 2 {
-            return [1.0, 0.78, 0.22];
-        }
-        let c = [
-            f.def.color[0] as f32 / 255.0,
-            f.def.color[1] as f32 / 255.0,
-            f.def.color[2] as f32 / 255.0,
-        ];
-        let mx = c[0].max(c[1]).max(c[2]).max(0.2);
-        [lerp(c[0] / mx, 1.0, 0.18), lerp(c[1] / mx, 1.0, 0.18), lerp(c[2] / mx, 1.0, 0.18)]
+        awakening::color_of(f).unwrap_or_else(|| form_tint::plain(&f.def, f.form))
     }
     fn ember(
         &mut self,
@@ -577,6 +565,7 @@ impl Vfx {
             Event::Transform { fighter } => self.on_transform(*fighter, m),
             Event::Elixir { fighter } => self.on_elixir(*fighter, m),
             Event::BossPhase { fighter, phase } => self.on_boss_phase(*fighter, *phase, m),
+            Event::BossStun { fighter } => self.on_boss_stun(*fighter, m),
             Event::Rush { fighter, guarded, .. } => self.on_rush(*fighter, *guarded, m),
             Event::Cinema { fighter, bars, slow, invert, lines, flash } => self.on_cinema_event(*fighter, *bars, *slow, *invert, *lines, *flash, m),
             Event::Fight => {
@@ -1135,6 +1124,7 @@ impl Vfx {
         let s = g.view_scale;
         let tp = g.world(m, shx, shy);
         for (f, at) in m.fighters.iter().filter(|f| !f.is_helper && f.form > 0).filter_map(|f| aura_anchor::aura_anchor(f).map(|at| (f, at))) { self.draw_awakening(&tp, s, f, at, true); }
+        boss_stun::draw_stars(&tp, s, m);
         self.draw_cracks(&tp, s);
         self.sheets.draw(&tp, s, g.fx_gain, sheet::SheetLayer::Foreground);
         for p in self

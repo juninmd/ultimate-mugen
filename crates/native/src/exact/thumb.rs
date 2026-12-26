@@ -34,6 +34,7 @@ pub(crate) fn thumbnail(nc: &NativeChar, spec: &MugenSpec, pal_no: i32) -> Optio
     let keys: Vec<(i32, i32)> = PORTRAITS.into_iter().chain(idle).collect();
     let wanted = keys.iter().copied().collect();
     meta.sff.sprites.retain(|s| keys.contains(&(s.g, s.i)));
+    meta.sff.sprites.iter_mut().for_each(|s| s.detail = None);
     meta.acts.clear();
     let pack = decode_pack(&meta, &read, Some(&wanted), false);
     portrait_from(&pack.sff, palette(&root, pal_no).as_deref(), &keys)

@@ -8,6 +8,14 @@ const SKIP_HIT_BOX: (f32, f32, f32, f32) = (985.0, 0.0, 180.0, 44.0);
 
 impl App {
     pub(crate) fn skip_chip(&mut self) -> bool {
+        self.skip_chip_label(tr3("PULAR · ESC/START", "SKIP · ESC/START", "SALTAR · ESC/START"))
+    }
+
+    pub(crate) fn skip_chip_start(&mut self) -> bool {
+        self.skip_chip_label(tr3("PULAR · START", "SKIP · START", "SALTAR · START"))
+    }
+
+    fn skip_chip_label(&mut self, label: &str) -> bool {
         let (x, y, w, h) = SKIP_BOX;
         let fill = if self.hover_rect(x, y, w, h) {
             hex("#4a3478")
@@ -17,7 +25,7 @@ impl App {
         self.ui.rect(x, y, w, h, fill);
         self.ui.rect_lines(x, y, w, h, 1.5, alpha(WHITE, 0.6));
         self.ui.text(
-            tr3("PULAR · ESC/START", "SKIP · ESC/START", "SALTAR · ESC/START"),
+            label,
             x + w / 2.0,
             y + 18.0,
             13.0,

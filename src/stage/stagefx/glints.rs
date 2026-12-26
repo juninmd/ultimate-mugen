@@ -97,6 +97,31 @@ impl StageReact {
                     self.shards(x + jx, 1, s);
                 }
             }
+            StageKind::GlacierLagoon => {
+                self.sparks(x, -8.0, n, hx(0xc8f8ff, 1.0), s * 0.8);
+                self.embers(x, n / 2, hx(0x8affea, 1.0), 0.6);
+            }
+            StageKind::SkyArchipelago => {
+                self.leaves(x, n * 2, s, false);
+                self.dust_at(x, n, 2.6 + s, 0.4, self.look.dust);
+            }
+            StageKind::AtlantisDepths => {
+                self.drops(x, n * 2, s);
+                self.sparks(x, -10.0, n / 2, hx(0x9cffe8, 1.0), s * 0.7);
+            }
+            StageKind::SteampunkFoundry => {
+                self.embers(x, n * 2, hx(0xff9a3a, 1.0), 1.2);
+                self.sparks(x, -4.0, n, hx(0xffd070, 1.0), s);
+                self.shards(x, n / 2, s);
+            }
+            StageKind::HauntedHollow => {
+                self.leaves(x, n * 2, s, false);
+                self.embers(x, n / 2, hx(0x9cff70, 1.0), 0.5);
+            }
+            StageKind::OrbitalStation => {
+                self.sparks(x, -6.0, n * 2, hx(0x3ce8ff, 1.0), s);
+                self.shards(x, n / 2, s);
+            }
             StageKind::Arena | StageKind::Airport => {
                 self.dust_at(x, n, 2.8 + s, 0.45, self.look.dust);
                 self.sparks(x, -6.0, (n / 2).max(2), hx(0xffe098, 1.0), s * 0.9);

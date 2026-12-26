@@ -76,7 +76,14 @@ impl App {
     }
 }
 
-pub(super) fn hint(last: bool) -> &'static str {
+pub(super) fn hint(kind: u8, last: bool) -> &'static str {
+    if kind == 0 {
+        return tr3(
+            "ENTER/A avançar · START pular · ESC/B voltar",
+            "ENTER/A next · START skip · ESC/B back",
+            "ENTER/A avanzar · START saltar · ESC/B volver",
+        );
+    }
     if last {
         tr3("ENTER/A voltar ao menu · ESC/START pular", "ENTER/A back to menu · ESC/START skip", "ENTER/A volver al menú · ESC/START saltar")
     } else {

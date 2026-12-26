@@ -68,15 +68,7 @@ impl App {
                     return;
                 }
                 self.sel.1 = next_char;
-                let st_spirit = self.reg.stages.iter().position(|s| s.id.contains("spirit"));
-                let route_stage = self.arcade.as_ref().and_then(|run| run.stage_override(idx));
-                self.sel.2 = route_stage.unwrap_or_else(|| if boss_cnt >= 2 {
-                    st_spirit.unwrap_or(0)
-                } else if is_boss {
-                    self.boss_stage_idx(next_char)
-                } else {
-                    (idx * 3 + 1) % self.reg.stages.len()
-                });
+                self.sel.2 = self.arcade_stage_for(idx, next_char, is_boss, boss_cnt);
                 if let Some(t) = self.team.as_mut() {
                     t.members[1] = vec![next_char];
                 }
@@ -197,6 +189,7 @@ impl App {
                     self.session = None;
                     self.team = None;
                     self.team_pick.clear();
+                    if self.mode == Mode::Arcade { self.arcade_end_run(); }
                     self.screen = Screen::Select {
                         cur: [self.sel.0, self.sel.1],
                         picking: 0,
@@ -207,6 +200,7 @@ impl App {
                     self.replaying = None;
                     self.session = None;
                     self.team = None;
+                    if self.mode == Mode::Arcade { self.arcade_end_run(); }
                     self.screen = Screen::Menu { cur: menu_return::slot() };
                 }
             }

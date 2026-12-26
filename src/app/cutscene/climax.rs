@@ -20,6 +20,7 @@ pub fn climax_script(hero_id: &str, hero: &str, boss: &str) -> Vec<Page> {
         "daichi" => "Esta montanha permanece inabalável! Seu eclipse não tem força para nos derrubar!",
         "valdric" => "Você ousou reivindicar a noite? Curve-se diante do verdadeiro pesadelo carmesim!",
         "haruki" => "Seja o que for que você invoque, meu combo definitivo vai passar por cima!",
+        "byakuren" => "Shukei: Hakuteiken! Uma única lâmina reunirá toda a minha vontade e selará a sua noite!",
         _ => "Chegou a sua hora! Não recuarei nem diante de um deus!",
     };
     vec![
@@ -50,6 +51,7 @@ pub fn defeat_script(hero_id: &str, hero: &str, boss: &str) -> Vec<Page> {
         "daichi" => "A terra firme protegeu a todos. O sol finalmente voltou a brilhar.",
         "valdric" => "O eclipse pereceu... e a verdadeira lenda da noite perdura.",
         "haruki" => "Vitória limpa e incontestável! Essa luta entra para a história!",
+        "byakuren" => "As mil pétalas caem em silêncio. Seu eclipse foi cortado pela lâmina da primavera.",
         _ => "A sua era de tirania acabou! O eclipse finalmente encontrou o seu fim!",
     };
     vec![

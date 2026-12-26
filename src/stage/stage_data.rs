@@ -84,5 +84,7 @@ mod tests {
             }
             _ => panic!("data stages are MUGEN-style layers"),
         }
+        let preview = crate::stages::illustration_preview(&entry.id).expect("example thumbnail");
+        assert_eq!((preview.w, preview.h), (240, 135));
     }
 }

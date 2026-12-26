@@ -25,6 +25,7 @@ mod panel;
 mod pick_strip;
 #[path = "cutscene/plates.rs"]
 mod plates;
+mod rival;
 mod skip;
 #[path = "cutscene/stagecraft.rs"]
 mod stagecraft;
@@ -45,27 +46,43 @@ pub fn script(kind: u8, hero: &str, hero_quote: &str, boss: &str, boss_line: &st
     script_for(kind, hero, hero, hero_quote, boss, boss_line)
 }
 
+fn guess_boss_id(name: &str) -> &str {
+    let lower = name.strip_prefix("umf:").unwrap_or(name).to_lowercase();
+    for id in crate::boss::FINAL_BOSSES {
+        if lower.contains(id) || (id == "byakuren" && lower.contains("kuchiki")) {
+            return id;
+        }
+    }
+    ""
+}
+
 pub fn script_for(kind: u8, hero_id: &str, hero: &str, hero_quote: &str, boss: &str, boss_line: &str) -> Vec<Page> {
-    let clean_boss = boss.strip_prefix("umf:").unwrap_or(boss).to_lowercase();
+    script_for_boss(kind, hero_id, hero, hero_quote, guess_boss_id(boss), boss, boss_line)
+}
+
+pub fn script_for_boss(kind: u8, hero_id: &str, hero: &str, hero_quote: &str, boss_id: &str, boss_name: &str, boss_line: &str) -> Vec<Page> {
+    let id = crate::boss::clean_id(boss_id);
     match kind {
         0 => story::opening_script(hero_id, hero),
-        1 | 2 | 5 => {
-            if clean_boss.contains("garan") || clean_boss.contains("valdric") {
-                let boss_key = if clean_boss.contains("garan") { "garan" } else { "valdric" };
-                crate::boss::dialogue::script(kind, hero, hero_quote, boss_key, boss, boss_line)
+        1 | 2 | 3 | 4 | 5 => {
+            if crate::boss::profile(id).is_some() && id != "oboro" {
+                crate::boss::dialogue::script(kind, hero, hero_quote, id, boss_name, boss_line)
                     .into_iter()
                     .map(|p| Page { who: p.who, text: p.text })
                     .collect()
             } else if kind == 1 {
-                story::preboss_script(hero_id, boss, boss_line)
+                story::preboss_script(hero_id, boss_name, boss_line)
+            } else if kind == 3 {
+                story::awakening_script(hero_id, hero)
+            } else if kind == 4 {
+                climax::climax_script(hero_id, hero, boss_name)
             } else if kind == 5 {
-                climax::defeat_script(hero_id, hero, boss)
+                climax::defeat_script(hero_id, hero, boss_name)
             } else {
                 endings::ending_script(hero_id, hero, hero_quote)
             }
         }
-        3 => story::awakening_script(hero_id, hero),
-        4 => climax::climax_script(hero_id, hero, boss),
+        10 => rival::script(hero_id, hero, id, boss_name),
         _ => endings::ending_script(hero_id, hero, hero_quote),
     }
 }
@@ -105,7 +122,8 @@ impl App {
         if let (7, Some(ally)) = (kind, ally) {
             return ally::arrival_script(&ally.id, hero_name);
         }
-        let mut script = script_for(kind, hero_id, hero_name, &self.native_quote(hero, false), &self.reg.chars[boss].name, &self.native_quote(boss, true));
+        let boss_id = self.reg.chars[boss].id.clone();
+        let mut script = script_for_boss(kind, hero_id, hero_name, &self.native_quote(hero, false), &boss_id, &self.reg.chars[boss].name, &self.native_quote(boss, true));
         if let (2, Some(ally)) = (kind, ally) {
             script.insert(script.len() - 1, ally::farewell_page(hero_name, &ally.name));
         }
@@ -147,25 +165,33 @@ impl App {
         let hero_col = rgb(self.reg.chars[hero].color);
         let boss_col = match beat.form { 3 => hex("#00f0ff"), 2 => hex("#ffbe3d"), _ => rgb(self.reg.chars[boss].color) };
         let chapter = titles::chapter_title(kind, &hero_name, &boss_id, &boss_name);
-        self.scene_bars((chapter.0, &chapter.1), boss_col, page, script.len());
+        self.scene_bars((&chapter.0, &chapter.1), boss_col, page, script.len());
         if shot.titled {
             let card = titles::card(kind, &hero_name, &boss_id, &boss_name, &ally_name);
             self.scene_card((&card.0, &card.1), boss_col, t);
         }
         let (name, col) = match cur.who {
             1 => (hero_name.to_uppercase(), hero_col),
-            2 => (titles::speaker(beat.form, &boss_name), boss_col),
+            2 => (titles::speaker(beat.form, &boss_id, &boss_name), boss_col),
             3 => (ally_name.to_uppercase(), ally.map_or(WHITE, |i| rgb(self.reg.chars[i].color))),
             _ => (tr3("NARRADOR", "NARRATOR", "NARRADOR").to_string(), hex("#a49cc0")),
         };
-        self.scene_panel(&name, col, cur, t, panel::hint(kind == 2 && page + 1 == script.len()));
+        self.scene_panel(&name, col, cur, t, panel::hint(kind, kind == 2 && page + 1 == script.len()));
         if kind == 0 {
             if let Some(txt) = self.sp.as_ref().and_then(|sp| sp.intro_text((t * 60.0) as i64)) {
                 self.ui.text(&txt, VW / 2.0, 96.0, 26.0, hex("#ffcc33"), Align::Center, true);
             }
         }
         let adv = self.c.pressed(nav::OK) || self.tap_any() || is_key_pressed(KeyCode::Space);
-        if self.skip_chip() || self.c.pressed(nav::BACK | nav::START) { self.cutscene_done(kind); return; }
+        if arcade::intro_back_returns_to_select(kind) && self.c.pressed(nav::BACK) {
+            self.screen = self.arcade_cancel_to_select();
+            return;
+        }
+        let skip = if kind == 0 { self.skip_chip_start() } else { self.skip_chip() };
+        if skip || self.c.pressed(nav::START) || (kind != 0 && self.c.pressed(nav::BACK)) {
+            self.cutscene_done(kind);
+            return;
+        }
         if adv {
             if !panel::spoken(cur, t).1 { t = 99.0; } else { page += 1; t = 0.0; self.audio.sfx("select"); }
         }
@@ -175,7 +201,7 @@ impl App {
     pub(crate) fn cutscene_done(&mut self, kind: u8) {
         if kind == 6 { self.route_storyboard_done(); return; }
         if kind == 0 {
-            self.open_stages(1);
+            self.begin_arcade_first_fight();
             return;
         }
         if kind == 1 && self.offers_ally() {
@@ -184,7 +210,7 @@ impl App {
         }
         if kind != 5 { plates::release(); }
         self.screen = match kind {
-            1 | 3 | 4 | 7 | arcade::ALLY_PICK => Screen::Vs { t: 0.0, step: 0 },
+            1 | 3 | 4 | 7 | 10 | arcade::ALLY_PICK => Screen::Vs { t: 0.0, step: 0 },
             5 => Screen::Cutscene { kind: 2, page: 0, t: 0.0 },
             _ => {
                 self.replaying = None;

@@ -1,6 +1,6 @@
 use super::{get, Lang};
 
-const NAMES: [(&str, &str, &str); 27] = [
+const NAMES: [(&str, &str, &str); 42] = [
     ("Telhado do Dojo — Pôr do Sol", "Dojo Rooftop — Sunset", "Tejado del Dojo — Atardecer"),
     ("Neo-Metrópole 2099", "Neo-Metropolis 2099", "Neo-Metrópolis 2099"),
     ("Bambuzal ao Luar", "Moonlit Bamboo Grove", "Bambú a la Luz de la Luna"),
@@ -28,6 +28,21 @@ const NAMES: [(&str, &str, &str); 27] = [
     ("Salão do Eclipse — Vazio Primordial", "Hall of the Eclipse — Primordial Void", "Salón del Eclipse — Vacío Primordial"),
     ("Portão das Cinzas", "Gate of Ashes", "Portal de las Cenizas"),
     ("Trono da Estrela Rubra", "Throne of the Red Star", "Trono de la Estrella Roja"),
+    ("Templo do Lótus Carmesim", "Temple of the Crimson Lotus", "Templo del Loto Carmesí"),
+    ("Lótus Escarlate — Sombra Carmesim", "Scarlet Lotus — Crimson Shadow", "Loto Escarlata — Sombra Carmesí"),
+    ("Lótus Escarlate — Jardim Espectral", "Scarlet Lotus — Spectral Garden", "Loto Escarlata — Jardín Espectral"),
+    ("Coroa Glacial — Inverno Eterno", "Glacial Crown — Eternal Winter", "Corona Glacial — Invierno Eterno"),
+    ("Santuário da Lâmina de Gelo", "Sanctuary of the Frost Blade", "Santuario de la Hoja de Hielo"),
+    ("Convés da Tempestade Salgada", "Deck of the Salt Storm", "Cubierta de la Tormenta Salada"),
+    ("Santuário das Mil Pétalas", "Sanctuary of a Thousand Petals", "Santuario de los Mil Pétalos"),
+    ("Altar da Lua Negra", "Altar of the Black Moon", "Altar de la Luna Negra"),
+    ("Cais da Aurora (exemplo)", "Aurora Harbor (example)", "Puerto de la Aurora (ejemplo)"),
+    ("Lagoa Glacial — Aurora Boreal", "Glacial Lagoon — Aurora Borealis", "Laguna Glacial — Aurora Boreal"),
+    ("Arquipélago nas Nuvens", "Sky Archipelago", "Archipiélago en las Nubes"),
+    ("Atlântida Submersa", "Sunken Atlantis", "Atlántida Sumergida"),
+    ("Fundição a Vapor — Distrito das Engrenagens", "Steampunk Foundry — Gear District", "Fundición a Vapor — Distrito de los Engranajes"),
+    ("Vale Assombrado — Lua de Outono", "Haunted Hollow — Autumn Moon", "Valle Embrujado — Luna de Otoño"),
+    ("Estação Orbital — Cais Estelar", "Orbital Station — Star Dock", "Estación Orbital — Muelle Estelar"),
 ];
 
 pub fn shown(name: &str) -> &str {
@@ -45,12 +60,18 @@ mod tests {
 
     #[test]
     fn every_builtin_stage_name_has_a_translation() {
-        let builtin = crate::stages::builtin();
-        for stage in builtin.iter().filter(|s| !s.id.starts_with("mugen")) {
+        for stage in crate::stage_data::builtin_all().iter().filter(|s| !s.id.starts_with("mugen")) {
             assert!(NAMES.iter().any(|(pt, _, _)| *pt == stage.name), "missing translation for {}", stage.name);
         }
         for arena in crate::stages::finale::ARENAS {
             assert!(NAMES.iter().any(|(pt, _, _)| *pt == arena.name), "missing translation for {}", arena.name);
+        }
+    }
+
+    #[test]
+    fn every_translation_entry_has_all_three_languages() {
+        for (pt, en, es) in NAMES {
+            assert!(!pt.trim().is_empty() && !en.trim().is_empty() && !es.trim().is_empty(), "{pt}");
         }
     }
 }

@@ -146,6 +146,33 @@ mod tests {
         assert_eq!(find(" random "), Some(1));
         assert_eq!(find("missing"), None);
     }
+
+    #[test]
+    fn arcade_routes_and_random_pool_include_every_frontier_stage() {
+        let registry = crate::data::registry::Registry::new();
+        let stages: Vec<(&str, &str)> = registry
+            .stages
+            .iter()
+            .filter(|stage| !stage.mugen)
+            .map(|stage| (stage.id.as_str(), stage.name.as_str()))
+            .collect();
+        assert!(stages.len() >= 28, "27 native stages plus the example stage");
+        for id in crate::stages::frontiers::FRONTIER_IDS {
+            let native = format!("native:{id}");
+            assert!(super::stage_selection(&native, 0, stages.iter().copied()).is_some(), "arcade route cannot resolve {native}");
+            assert!(super::stage_selection(id, 0, stages.iter().copied()).is_some(), "arcade route cannot resolve {id}");
+            let name = crate::stages::builtin()
+                .into_iter()
+                .find(|entry| entry.id == id)
+                .map(|entry| entry.name)
+                .unwrap();
+            assert!(super::stage_selection(&name, 0, stages.iter().copied()).is_some(), "arcade route cannot resolve {name}");
+        }
+        for index in 0..stages.len() {
+            assert_eq!(super::stage_selection("random", index, stages.iter().copied()), Some(index));
+            assert_eq!(super::stage_selection(" Random ", index, stages.iter().copied()), Some(index));
+        }
+    }
 }
 
 fn stage_selection<'a>(

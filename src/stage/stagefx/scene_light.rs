@@ -33,7 +33,16 @@ pub fn scene_light(image: &ImageData) -> [f32; 3] {
 
 impl StageReact {
     pub fn light_from(&mut self, image: &ImageData) {
-        if self.kind == StageKind::Arena {
+        if matches!(
+            self.kind,
+            StageKind::Arena
+                | StageKind::GlacierLagoon
+                | StageKind::SkyArchipelago
+                | StageKind::AtlantisDepths
+                | StageKind::SteampunkFoundry
+                | StageKind::HauntedHollow
+                | StageKind::OrbitalStation
+        ) {
             self.look.tint = scene_light(image);
         }
     }

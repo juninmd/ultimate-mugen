@@ -1,13 +1,19 @@
 use super::{Beam, Glow, Mist, MoteKind, Motes, Profile};
 
+mod challengers;
 mod classic;
 mod finale;
+mod frontiers;
+mod frontiers_props;
+mod frontiers_props_b;
 mod wonders;
+mod wonders_b;
 
-pub const ALL_STAGE_IDS: [&str; 21] = [
+pub const ALL_STAGE_IDS: [&str; 27] = [
     "dojo", "neon", "bamboo", "plains", "spirit", "volcano", "brazil", "great_wall", "petra", "christ_redeemer", "texas", "chichen_itza",
     "colosseum", "taj_mahal", "pyramids_giza", "hanging_gardens", "temple_artemis", "statue_zeus", "mausoleum_halicarnassus",
-    "colossus_rhodes", "lighthouse_alexandria",
+    "colossus_rhodes", "lighthouse_alexandria", "glacier_lagoon", "sky_archipelago", "atlantis_depths", "steampunk_foundry",
+    "haunted_hollow", "orbital_station",
 ];
 
 const DEFAULT_MOTES: [Motes; 1] = [dust(18, 0xffffff, 0.25)];
@@ -15,7 +21,12 @@ const DEFAULT: Profile = Profile { mist: &[], motes: &DEFAULT_MOTES, glows: &[],
 
 /// Ambient layers of a built-in illustrated stage; unknown ids get a few drifting dust motes.
 pub fn profile_for(id: &str) -> &'static Profile {
-    classic::profile(id).or_else(|| wonders::profile(id)).or_else(|| finale::profile(id)).unwrap_or(&DEFAULT)
+    classic::profile(id)
+        .or_else(|| wonders::profile(id))
+        .or_else(|| frontiers::profile(id))
+        .or_else(|| finale::profile(id))
+        .or_else(|| challengers::profile(id))
+        .unwrap_or(&DEFAULT)
 }
 
 pub(super) const fn mist(v: f32, height: f32, speed: f32, depth: f32, color: u32, alpha: f32, blobs: u8) -> Mist {

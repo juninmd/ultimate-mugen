@@ -9,6 +9,13 @@ const RUNS = [
   { name: 'garan', query: 'e2e_arcade_boss=1', arena: 'finale/ash_gate', form: 0 },
   { name: 'garan-round-2', query: 'e2e_arcade_boss=1&e2e_round=2', arena: 'finale/ash_gate', form: 1, round: 2 },
   { name: 'valdric', query: 'e2e_arcade_boss=2', arena: 'finale/crown_hall', form: 0 },
+  { name: 'suzume-1', query: 'e2e_arcade_boss=3', arena: 'finale/lotus_temple', form: 0 },
+  { name: 'suzume-3', query: 'e2e_arcade_boss=3&e2e_arcade_rung=2', arena: 'finale/lotus_spectral', form: 3 },
+  { name: 'sylene', query: 'e2e_arcade_boss=4', arena: 'finale/frozen_crown', form: 0 },
+  { name: 'kaname', query: 'e2e_arcade_boss=5', arena: 'finale/frost_sanctum', form: 0 },
+  { name: 'marlow', query: 'e2e_arcade_boss=6', arena: 'finale/tempest_deck', form: 0 },
+  { name: 'byakuren', query: 'e2e_arcade_boss=7', arena: 'finale/petal_sanctum', form: 0 },
+  { name: 'shion', query: 'e2e_arcade_boss=8', arena: 'finale/black_moon_altar', form: 0 },
 ];
 
 const bare = id => id.replace(/^umf:/, '');

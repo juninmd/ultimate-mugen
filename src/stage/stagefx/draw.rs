@@ -10,7 +10,15 @@ impl StageReact {
             StageKind::Plains => self.plains_layer(i, cx, g),
             StageKind::Spirit => self.spirit_layer(i, cx, g),
             StageKind::Volcano => self.volcano_layer(i, cx, g),
-            StageKind::Arena | StageKind::Airport | StageKind::Custom => {}
+            StageKind::Arena
+            | StageKind::Airport
+            | StageKind::GlacierLagoon
+            | StageKind::SkyArchipelago
+            | StageKind::AtlantisDepths
+            | StageKind::SteampunkFoundry
+            | StageKind::HauntedHollow
+            | StageKind::OrbitalStation
+            | StageKind::Custom => {}
         }
         if i == 4 {
             self.floor_common(cx, g, m);
@@ -25,7 +33,15 @@ impl StageReact {
             StageKind::Plains => self.plains_front(cx, g),
             StageKind::Spirit => self.spirit_front(cx, g),
             StageKind::Volcano => self.volcano_front(cx, g),
-            StageKind::Arena | StageKind::Airport | StageKind::Custom => {}
+            StageKind::Arena
+            | StageKind::Airport
+            | StageKind::GlacierLagoon
+            | StageKind::SkyArchipelago
+            | StageKind::AtlantisDepths
+            | StageKind::SteampunkFoundry
+            | StageKind::HauntedHollow
+            | StageKind::OrbitalStation
+            | StageKind::Custom => {}
         }
         self.draw_bits(cx, g);
     }
@@ -43,6 +59,12 @@ impl StageReact {
             StageKind::Spirit => (0.15, [0.97, 1.02, 1.02]),
             StageKind::Volcano => (0.2, [1.05, 0.98, 0.94]),
             StageKind::Arena | StageKind::Airport => (0.1, [1.02, 1.0, 0.97]),
+            StageKind::GlacierLagoon => (0.18, [0.96, 1.02, 1.05]),
+            StageKind::SkyArchipelago => (0.08, [1.02, 1.01, 0.98]),
+            StageKind::AtlantisDepths => (0.22, [0.96, 1.02, 1.05]),
+            StageKind::SteampunkFoundry => (0.18, [1.04, 0.98, 0.94]),
+            StageKind::HauntedHollow => (0.2, [1.0, 0.97, 1.05]),
+            StageKind::OrbitalStation => (0.18, [0.97, 1.01, 1.05]),
             StageKind::Custom => (0.0, [1.0; 3]),
         };
         p.vignette += v + self.flicker * 0.07 * gain.min(1.0);

@@ -30,10 +30,59 @@ const CROWN: Set = Set {
     path: [[562.0, 552.0, 118.0], [655.0, 480.0, 64.0]],
 };
 
+const LOTUS: Set = Set {
+    wide: "finale/lotus_temple.png",
+    close: "finale/lotus_crimson.png",
+    arena: ["finale/lotus_temple.png", "finale/lotus_crimson.png", "finale/lotus_spectral.png"],
+    dawn: "finale/eclipse_dawn.png",
+    path: [[715.0, 552.0, 118.0], [622.0, 498.0, 64.0]],
+};
+const FROZEN: Set = Set {
+    wide: "finale/frozen_crown.png",
+    close: "finale/frozen_crown.png",
+    arena: ["finale/frozen_crown.png"; 3],
+    dawn: "finale/crown_dawn.png",
+    path: [[562.0, 552.0, 118.0], [655.0, 480.0, 64.0]],
+};
+const FROST_SANCTUM: Set = Set {
+    wide: "finale/frost_sanctum.png",
+    close: "finale/frost_sanctum.png",
+    arena: ["finale/frost_sanctum.png"; 3],
+    dawn: "finale/eclipse_dawn.png",
+    path: [[715.0, 552.0, 118.0], [622.0, 498.0, 64.0]],
+};
+const TEMPEST: Set = Set {
+    wide: "finale/tempest_deck.png",
+    close: "finale/tempest_deck.png",
+    arena: ["finale/tempest_deck.png"; 3],
+    dawn: "finale/crown_dawn.png",
+    path: [[550.0, 552.0, 118.0], [655.0, 497.0, 64.0]],
+};
+const PETAL: Set = Set {
+    wide: "finale/petal_sanctum.png",
+    close: "finale/petal_sanctum.png",
+    arena: ["finale/petal_sanctum.png"; 3],
+    dawn: "finale/eclipse_dawn.png",
+    path: [[715.0, 552.0, 118.0], [622.0, 498.0, 64.0]],
+};
+const BLACK_MOON: Set = Set {
+    wide: "finale/black_moon_altar.png",
+    close: "finale/black_moon_altar.png",
+    arena: ["finale/black_moon_altar.png"; 3],
+    dawn: "finale/crown_dawn.png",
+    path: [[550.0, 552.0, 118.0], [655.0, 497.0, 64.0]],
+};
+
 pub(super) fn set(boss: &str) -> &'static Set {
     match boss.strip_prefix("umf:").unwrap_or(boss) {
         "garan" => &ASH,
         "valdric" => &CROWN,
+        "suzume" => &LOTUS,
+        "sylene" => &FROZEN,
+        "kaname" => &FROST_SANCTUM,
+        "marlow" => &TEMPEST,
+        "byakuren" => &PETAL,
+        "shion" => &BLACK_MOON,
         _ => &ECLIPSE,
     }
 }
@@ -67,6 +116,14 @@ fn bytes(file: &str) -> &'static [u8] {
         "finale/crown_throne.png" => art::FINALE_CROWN_THRONE,
         "finale/crown_hall.png" => art::FINALE_CROWN_HALL,
         "finale/crown_dawn.png" => art::FINALE_CROWN_DAWN,
+        "finale/lotus_temple.png" => art::FINALE_LOTUS_TEMPLE,
+        "finale/lotus_crimson.png" => art::FINALE_LOTUS_CRIMSON,
+        "finale/lotus_spectral.png" => art::FINALE_LOTUS_SPECTRAL,
+        "finale/frozen_crown.png" => art::FINALE_FROZEN_CROWN,
+        "finale/frost_sanctum.png" => art::FINALE_FROST_SANCTUM,
+        "finale/tempest_deck.png" => art::FINALE_TEMPEST_DECK,
+        "finale/petal_sanctum.png" => art::FINALE_PETAL_SANCTUM,
+        "finale/black_moon_altar.png" => art::FINALE_BLACK_MOON_ALTAR,
         _ => &[],
     }
 }
@@ -107,7 +164,7 @@ mod tests {
 
     #[test]
     fn every_camera_angle_of_every_boss_is_shipped() {
-        for boss in ["oboro", "umf:garan", "valdric", "someone_else"] {
+        for boss in ["oboro", "umf:garan", "valdric", "suzume", "sylene", "kaname", "marlow", "byakuren", "shion", "someone_else"] {
             for file in set(boss).files() {
                 let image = crate::stages::decode_illustration(bytes(file)).unwrap_or_else(|error| panic!("{file}: {error}"));
                 assert!(image.w >= 1280 && image.h >= 720, "{file} is too small for a full screen shot");

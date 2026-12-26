@@ -18,6 +18,7 @@ pub(super) fn plains() -> Stage {
         c: [232, 200, 160],
     });
     Stage {
+        id: "plains",
         info: info("Planalto Rochoso"),
         art: StageArt::Procedural {
             back,

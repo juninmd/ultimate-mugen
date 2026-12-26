@@ -21,6 +21,10 @@ thread_local! {
 
 impl App {
     pub(crate) fn open_stages(&mut self, cur: usize) {
+        if !super::arcade::stage_select_for_mode(self.mode) {
+            self.begin_arcade_first_fight();
+            return;
+        }
         self.set_stage_filter(0, "");
         self.screen = Screen::Stages { cur };
     }
@@ -114,5 +118,31 @@ impl App {
             return;
         }
         self.screen = Screen::Stages { cur };
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::app::arcade::stage_select_for_mode;
+    use crate::app::Mode;
+
+    #[test]
+    fn arcade_skips_stage_select_while_other_modes_keep_it() {
+        assert!(!stage_select_for_mode(Mode::Arcade));
+        for mode in [
+            Mode::Versus,
+            Mode::Cpu,
+            Mode::Training,
+            Mode::Survival,
+            Mode::TeamSeq,
+            Mode::TeamSimul,
+            Mode::TeamTag,
+            Mode::Watch,
+            Mode::Story,
+            Mode::Tower,
+            Mode::Tournament,
+        ] {
+            assert!(stage_select_for_mode(mode), "{mode:?}");
+        }
     }
 }

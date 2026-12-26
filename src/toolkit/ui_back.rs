@@ -1,4 +1,4 @@
-use crate::app::Screen;
+use crate::app::{Mode, Screen};
 use crate::controls::nav;
 use crate::gfx::*;
 use crate::i18n::tr3;
@@ -103,7 +103,12 @@ impl BackChip {
 
 impl crate::app::App {
     pub(crate) fn back_chip_visible(&self) -> bool {
-        has_chip(&self.screen) && !self.c.touch.enabled && self.trans <= 0.0
+        let first_storyboard =
+            matches!(&self.screen, Screen::Cutscene { kind: 6, .. }) && self.arcade_first_storyboard_active();
+        let arcade_back = self.mode == Mode::Arcade
+            && (matches!(&self.screen, Screen::Cutscene { kind: 0, .. } | Screen::Vs { .. })
+                || first_storyboard);
+        (has_chip(&self.screen) || arcade_back) && !self.c.touch.enabled && self.trans <= 0.0
     }
 
     pub(crate) fn back_chip_input(&mut self) {

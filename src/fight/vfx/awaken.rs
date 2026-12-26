@@ -195,6 +195,7 @@ impl Vfx {
             col,
             rot,
             vrot: 0.0,
+            priority: self.priority,
         });
     }
 }

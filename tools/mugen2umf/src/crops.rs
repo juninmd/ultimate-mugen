@@ -105,6 +105,7 @@ pub fn apply(bundle: &mut Bundle, extra: &mut Map<String, Value>) -> Result<bool
                 axis: [axis, src.axis[1]],
                 size: [(r - l) as u32, src.size[1]],
                 file: Some(name.clone()),
+                detail: None,
                 ..src
             });
             bundle.files.push((name, bytes));

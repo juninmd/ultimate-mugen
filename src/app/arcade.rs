@@ -4,13 +4,17 @@ use crate::controls::nav;
 use crate::gfx::*;
 use crate::ui::*;
 
+mod flow;
 mod ladder_bar;
 mod pool;
 mod route;
+mod stage;
+mod story;
 pub(super) mod storyboard;
 mod run;
 pub(crate) use ally::ALLY_PICK;
 pub(crate) use boss_choice::BOSS_PICK;
+pub(crate) use flow::{intro_back_returns_to_select, stage_select_for_mode, versus_back_cancels_arcade};
 pub(crate) use run::{Ally, ArcadeRun};
 mod ally;
 mod boss_choice;
@@ -89,7 +93,14 @@ impl App {
         let ll = ladder.len().max(1);
         ladder.rotate_left(seed % ll);
         ladder.sort_by_key(|&i| self.reg.chars[i].mugen as u8);
-        ladder.truncate(8);
+        let story = self.story_ladder(me, mate, boss, &ladder);
+        let mut story_stages = None;
+        if let Some((story_ladder, stages)) = story {
+            ladder = story_ladder;
+            story_stages = Some(stages);
+        } else {
+            ladder.truncate(8);
+        }
         if ladder.is_empty() {
             ladder.push(me);
         }
@@ -97,13 +108,16 @@ impl App {
             ladder.extend(std::iter::repeat_n(b, crate::boss::phases(&self.reg.chars[b].id)));
         }
         let routed = self.route_ladder(me, mate, &ladder, boss);
-        let mut route_stages = None;
+        let mut route_stages = story_stages;
         let mut route_storyboards = None;
         let has_boss = boss.is_some() && routed.is_none();
         if let Some((route_ladder, stages, storyboards)) = routed {
             ladder = route_ladder;
             route_stages = Some(stages);
             route_storyboards = Some(storyboards);
+        }
+        if let Some(stages) = route_stages.as_mut() {
+            stages.resize(ladder.len(), None);
         }
         self.sel = (me, ladder[0], self.sel.2);
         self.team = mate.map(|m| Team::new(vec![me, m], vec![ladder[0]], true));
@@ -130,21 +144,32 @@ impl App {
     }
 
     pub(crate) fn begin_arcade_first_fight(&mut self) {
-        if let Some(stage) = self.arcade.as_ref().and_then(|run| run.stage_override(0)) {
-            self.sel.2 = stage;
-            self.screen = Screen::Vs { t: 0.0, step: 0 };
-        } else {
-            self.open_stages(1);
-        }
+        let boss = self.boss_idx();
+        let (index, opponent, is_boss, boss_count) = match &self.arcade {
+            Some(run) => {
+                let opponent = run.ladder.get(run.index).copied().unwrap_or(self.sel.1);
+                let is_boss = Some(opponent) == boss;
+                let boss_count = finale::boss_rungs(&run.ladder, run.index, boss);
+                (run.index, opponent, is_boss, boss_count)
+            }
+            None => (0, self.sel.1, Some(self.sel.1) == boss, 0),
+        };
+        self.sel.1 = opponent;
+        self.sel.2 = self.arcade_stage_for(index, opponent, is_boss, boss_count);
+        self.screen = Screen::Vs { t: 0.0, step: 0 };
     }
 
     pub(crate) fn continue_arcade_fight(&mut self, index: usize, is_boss: bool, boss_count: usize) {
+        if !is_boss && self.story_rival_cue(index) {
+            self.screen = Screen::Cutscene { kind: 10, page: 0, t: 0.0 };
+            return;
+        }
         self.screen = match (is_boss, boss_count) {
             (true, 3..) => Screen::Cutscene { kind: 4, page: 0, t: 0.0 },
             (true, 2) => Screen::Cutscene { kind: 3, page: 0, t: 0.0 },
             (true, _) => Screen::Cutscene { kind: 1, page: 0, t: 0.0 },
-            _ if index == 0 && self.arcade.as_ref().and_then(|run| run.stage_override(0)).is_none() => {
-                self.open_stages(1);
+            _ if index == 0 => {
+                self.begin_arcade_first_fight();
                 return;
             }
             _ => Screen::Vs { t: 0.0, step: 0 },

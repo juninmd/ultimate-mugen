@@ -1,8 +1,8 @@
 use super::*;
 
-pub const BOSS_LIFE_FACTOR: f32 = 100.0;
+pub const BOSS_LIFE_FACTOR: f32 = 50.0;
 pub const BOSS_ATTACK_FACTOR: f32 = 10.0;
-pub const BOSS_SPEED_FACTOR: u32 = 3;
+pub const BOSS_SPEED_FACTOR: u32 = 2;
 pub const BOSS_MIN_TILES: u32 = 5;
 pub const BOSS_SQUAD_MAX: usize = 20;
 const BOSS_ROUND_TICKS: i32 = 20 * 60 * 60;
@@ -16,6 +16,8 @@ pub struct BossRules {
     pub id: u32,
     pub speed: u32,
     pub phase: u8,
+    pub bars: u32,
+    pub stun: u32,
 }
 
 impl Match {
@@ -44,7 +46,7 @@ impl Match {
         f.power = f.power_max;
         f.pos.x = BOSS_SPAWN_X;
         f.facing = -1.0;
-        self.boss = Some(BossRules { id: f.id, speed: BOSS_SPEED_FACTOR, phase: 0 });
+        self.boss = Some(BossRules { id: f.id, speed: BOSS_SPEED_FACTOR, phase: 0, bars: boss_bars(f.life, f.life_max), stun: 0 });
         self.update_camera();
         true
     }
@@ -116,6 +118,7 @@ impl Match {
 
     pub(super) fn boss_step(&mut self) {
         self.boss_phase_step();
+        self.boss_stun_step();
         self.boss_extra_steps();
         self.hold_boss_on_map();
     }

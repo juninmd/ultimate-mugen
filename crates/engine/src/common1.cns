@@ -981,6 +981,14 @@ trigger1 = Time >= 58
 value = 0
 ctrl = 1
 
+[Statedef 19904]
+type = S
+movetype = H
+physics = S
+anim = 5300
+ctrl = 0
+velset = 0,0
+
 [Statedef 5190]
 type = L
 movetype = H

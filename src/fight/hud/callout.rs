@@ -22,7 +22,7 @@ fn is_important(mv: &MoveInfo) -> bool {
     mv.cost >= MIN_COST || mv.drain
 }
 
-fn active(m: &Match) -> Option<(&Fighter, &MoveInfo)> {
+fn active<'a>(m: &'a Match, human: &[u32]) -> Option<(&'a Fighter, &'a MoveInfo)> {
     let mut best: Option<(&Fighter, &MoveInfo)> = None;
     for f in m.fighters.iter().filter(|f| !f.is_helper && !f.destroyed && f.alive) {
         if f.state_no < 1000 || !(0..=SHOW_TICKS).contains(&f.state_time) {
@@ -31,11 +31,15 @@ fn active(m: &Match) -> Option<(&Fighter, &MoveInfo)> {
         let Some(mv) = f.def.movelist.iter().find(|mv| mv.state == f.state_no && is_important(mv)) else {
             continue;
         };
+        let mine = human.contains(&f.id);
         let better = match best {
             None => true,
             Some((b, bmv)) => {
-                f.state_time < b.state_time
-                    || (f.state_time == b.state_time && mv.cost > bmv.cost)
+                let b_mine = human.contains(&b.id);
+                mine > b_mine
+                    || (mine == b_mine
+                        && (f.state_time < b.state_time
+                            || (f.state_time == b.state_time && mv.cost > bmv.cost)))
             }
         };
         if better {
@@ -73,7 +77,7 @@ fn fit_size(ui: &Ui, text: &str, size: f32, max_px: f32, s: f32) -> f32 {
     }
 }
 
-pub(super) fn draw<P, O>(ui: &Ui, p: &P, outlined: &O, s: f32, gt: f32, m: &Match)
+pub(super) fn draw<P, O>(ui: &Ui, p: &P, outlined: &O, s: f32, gt: f32, m: &Match, human: &[u32])
 where
     P: Fn(f32, f32) -> Vec2,
     O: Fn(&str, f32, f32, f32, Color, Align),
@@ -81,7 +85,7 @@ where
     if !crate::tweaks::current().move_callouts {
         return;
     }
-    let Some((f, mv)) = active(m) else {
+    let Some((f, mv)) = active(m, human) else {
         return;
     };
     let t = f.state_time as f32;
@@ -180,16 +184,16 @@ mod tests {
         let mut m = arena(Arc::new(def));
         m.fighters[0].state_no = 1000;
         m.fighters[0].state_time = 4;
-        assert!(active(&m).is_none(), "normals stay quiet");
+        assert!(active(&m, &[]).is_none(), "normals stay quiet");
         m.fighters[0].state_no = 3000;
         m.fighters[0].state_time = 4;
-        assert_eq!(active(&m).map(|(_, mv)| mv.name.as_str()), Some("Nova Cannon"));
+        assert_eq!(active(&m, &[]).map(|(_, mv)| mv.name.as_str()), Some("Nova Cannon"));
         m.fighters[1].state_no = 3001;
         m.fighters[1].state_time = 2;
-        assert_eq!(active(&m).map(|(_, mv)| mv.name.as_str()), Some("Supernova Barrage"));
+        assert_eq!(active(&m, &[]).map(|(_, mv)| mv.name.as_str()), Some("Supernova Barrage"));
         m.fighters[1].state_no = 0;
         m.fighters[0].state_time = SHOW_TICKS + 1;
-        assert!(active(&m).is_none(), "the callout fades out with the move");
+        assert!(active(&m, &[]).is_none(), "the callout fades out with the move");
     }
 
     #[test]
@@ -202,7 +206,22 @@ mod tests {
         m.fighters[0].state_time = 3;
         m.fighters[1].state_no = 3001;
         m.fighters[1].state_time = 3;
-        assert_eq!(active(&m).map(|(_, mv)| mv.name.as_str()), Some("Supernova Barrage"));
+        assert_eq!(active(&m, &[]).map(|(_, mv)| mv.name.as_str()), Some("Supernova Barrage"));
+    }
+
+    #[test]
+    fn a_human_power_keeps_its_callout_over_a_cpu_super() {
+        let mut def = CharDef::empty("akio");
+        def.movelist.push(mv("Nova Cannon", 1000.0, 3000, false));
+        def.movelist.push(mv("Supernova Barrage", 3000.0, 3001, false));
+        let mut m = arena(Arc::new(def));
+        m.fighters[0].state_no = 3000;
+        m.fighters[0].state_time = 4;
+        m.fighters[1].state_no = 3001;
+        m.fighters[1].state_time = 1;
+        let human = [m.fighters[0].id];
+        assert_eq!(active(&m, &human).map(|(_, mv)| mv.name.as_str()), Some("Nova Cannon"));
+        assert_eq!(active(&m, &[]).map(|(_, mv)| mv.name.as_str()), Some("Supernova Barrage"));
     }
 
     #[test]

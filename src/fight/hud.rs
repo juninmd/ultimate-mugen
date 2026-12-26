@@ -488,7 +488,7 @@ impl Hud {
             announce::draw(ui, &p, s, w, a);
         }
         if !self.paused {
-            callout::draw(ui, &p, &outlined, s, gt, m);
+            callout::draw(ui, &p, &outlined, s, gt, m, human);
         }
         // face-off at the start of the first round: speech bubbles (side 0 speaks first, side 1 answers)
         if m.round_state == 1 && m.round_no == 1 && m.intro_ticks > 0 && !m.training && !self.paused {

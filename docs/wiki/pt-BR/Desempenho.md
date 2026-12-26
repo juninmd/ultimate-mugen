@@ -42,7 +42,7 @@ O auxiliar é `ume_formats::par::map`. Na web (`wasm32`) ele roda na própria th
 | Caminhos críticos sem alocação | `commands`, `matchs`, `triggers`, `ai`, `ikemen` | Chaves de comando em `Arc<str>`, verificação ASCII de `HitDefAttr` sem alocação, buffers de rascunho de colisão (`fill_boxes`, `fill_proj_boxes`), array de pilha para projéteis congelados, explods `remove_on_get_hit` pré-filtrados e `RefCell::get_mut` evitam alocações no heap a cada tick |
 | Caminhos críticos sem alocação | `commands`, `matchs`, `triggers`, `ai`, `ikemen` | Chaves de comando em `Arc<str>`, verificação ASCII de `HitDefAttr` sem alocação, índices de alvos em array de pilha, persistência em vetor linear, avaliação de parâmetros `num_opt` em passagem única e `RefCell::get_mut` evitam alocações no heap a cada tick |
 | Caminhos críticos sem alocação | `commands`, `matchs`, `triggers`, `ai`, `ikemen` | Chaves de comando em `Arc<str>`, verificação ASCII de `HitDefAttr` sem alocação, `rel_dirs` sem desvios condicionais, verificação de botões recentes em ciclo único por operação bitwise e `RefCell::get_mut` evitam alocações no heap a cada tick |
-| Limites de resiliência | `ume_formats`, `ume_engine::matchs` | Decodificadores de imagem rejeitam cabeçalhos acima de `MAX_IMAGE_PIXELS` (`1 << 26`) antes de alocar; partidas limitam helpers (60), explods (512), projéteis (256) e textos (128) |
+| Limites de resiliência | `ume_formats`, `ume_engine::matchs` | Decodificadores de imagem rejeitam cabeçalhos acima de `MAX_IMAGE_PIXELS` (`1 << 26`) antes de alocar; partidas limitam helpers (96), explods (256), projéteis (256) e textos (128), reservando uma cota para o lado do jogador em lutas cheias |
 
 ## Memória de GPU
 

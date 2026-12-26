@@ -35,7 +35,7 @@ impl Vfx {
         for _ in 0..quality::count(2) {
             let (x, y) = (f.pos.x + self.rr(-16.0, 16.0), f.pos.y + f.lane - self.rr(0.0, f.height_top()));
             let size = self.rr(26.0, 58.0);
-            self.parts.push(P { k: Kind::Slash, x, y, vx: 0.0, vy: 0.0, g: 0.0, life: 0.2, max: 0.2, size, col: AIR, rot: heading + std::f32::consts::PI, vrot: 0.0 });
+            self.parts.push(P { k: Kind::Slash, x, y, vx: 0.0, vy: 0.0, g: 0.0, life: 0.2, max: 0.2, size, col: AIR, rot: heading + std::f32::consts::PI, vrot: 0.0, priority: self.priority });
         }
     }
 }

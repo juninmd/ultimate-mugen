@@ -5,7 +5,7 @@ use ume_engine::cns::parse_states;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::input::InputSource;
 use ume_engine::loader::load_mugen_char;
-use ume_engine::matchs::Match;
+use ume_engine::matchs::{Match, MAX_EXPLODS, MAX_HELPERS, MAX_PROJECTILES};
 use ume_engine::triggers::Ctx;
 use ume_formats::vfs::{add_zip, find_char_defs, Vfs};
 
@@ -108,9 +108,9 @@ value = 0
 
     for _ in 0..300 {
         m.tick(&[0; 8]);
-        assert!(m.fighters.len() <= 61);
-        assert!(m.explods.len() <= 512);
-        assert!(m.projectiles.len() <= 256);
+        assert!(m.fighters.len() <= 2 + MAX_HELPERS);
+        assert!(m.explods.len() <= MAX_EXPLODS);
+        assert!(m.projectiles.len() <= MAX_PROJECTILES);
         assert!(m.texts.len() <= 128);
     }
 }

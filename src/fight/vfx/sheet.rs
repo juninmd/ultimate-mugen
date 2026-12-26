@@ -24,12 +24,14 @@ struct SheetSprite {
     rot: f32,
     flip: bool,
     t: f32,
+    priority: bool,
 }
 
 #[derive(Default)]
 pub(super) struct SheetFx {
     sprites: Vec<SheetSprite>,
     textures: [OnceCell<Option<Texture2D>>; KINDS],
+    pub priority: bool,
 }
 
 fn load(png: &[u8], pixel_art: bool) -> Option<Texture2D> {
@@ -48,9 +50,13 @@ fn load(png: &[u8], pixel_art: bool) -> Option<Texture2D> {
 impl SheetFx {
     pub(super) fn spawn(&mut self, kind: SheetKind, x: f32, y: f32, size: f32, rot: f32) {
         if self.sprites.len() >= MAX_SPRITES {
-            self.sprites.remove(0);
+            let evict = self.sprites.iter().position(|s| !s.priority).unwrap_or(0);
+            if !self.priority && self.sprites.iter().all(|s| s.priority) {
+                return;
+            }
+            self.sprites.remove(evict);
         }
-        self.sprites.push(SheetSprite { kind, x, y, size, rot, flip: false, t: 0.0 });
+        self.sprites.push(SheetSprite { kind, x, y, size, rot, flip: false, t: 0.0, priority: self.priority });
     }
 
     pub(super) fn spawn_facing(&mut self, kind: SheetKind, x: f32, y: f32, size: f32, facing: f32) {
@@ -121,6 +127,16 @@ impl SheetFx {
             self.spawn(SheetKind::ShockwaveRing, fx, fy, 150.0, 0.0);
             self.spawn(SheetKind::GroundSlam, fx, fy, 110.0, 0.0);
         }
+    }
+
+    #[cfg(test)]
+    pub(super) fn count(&self) -> usize {
+        self.sprites.len()
+    }
+
+    #[cfg(test)]
+    pub(super) fn has_priority_at(&self, x: f32) -> bool {
+        self.sprites.iter().any(|s| s.priority && s.x == x)
     }
 
     pub(super) fn update(&mut self, dt: f32) {

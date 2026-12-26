@@ -27,6 +27,7 @@ impl Vfx {
                 col: [0.85, 0.92, 1.0],
                 rot: behind,
                 vrot: 0.0,
+                priority: self.priority,
             });
         }
         self.dust(

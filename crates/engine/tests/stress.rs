@@ -1,6 +1,7 @@
 use crate::support;
 use std::time::Instant;
 use support::*;
+use ume_engine::matchs::MAX_HELPERS;
 
 const SPAM: &str = r#"
 [Statedef 300]
@@ -50,5 +51,5 @@ fn spawners_stay_bounded() {
     println!("2000 ticks spam: {ms} ms, explods {}, projectiles {}, fighters {}", m.explods.len(), m.projectiles.len(), m.fighters.len());
     assert!(m.explods.len() <= 256, "explods unbounded: {}", m.explods.len());
     assert!(m.projectiles.len() <= 256, "projectiles unbounded: {}", m.projectiles.len());
-    assert!(m.fighters.len() <= 64);
+    assert!(m.fighters.len() <= 2 + MAX_HELPERS);
 }

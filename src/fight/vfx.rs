@@ -23,7 +23,7 @@ mod ko;
 mod rush;
 mod shock;
 mod sheet;
-mod speed_lines; mod spark; mod stage_objects; mod story_juice; mod cinema; mod cutin; mod banner_stack; mod round_reset; mod super_jump; mod team_focus;
+mod speed_lines; mod spark; mod stage_objects; mod story_juice; mod cinema; mod cutin; mod banner_stack; mod round_reset; mod super_jump; mod team_focus; #[cfg(test)] mod priority_tests;
 pub mod quality;
 pub use speed_lines::speed_lines;
 
@@ -50,6 +50,7 @@ struct P {
     col: [f32; 3],
     rot: f32,
     vrot: f32,
+    priority: bool,
 }
 struct Ring {
     x: f32,
@@ -60,6 +61,7 @@ struct Ring {
     dur: f32,
     w: f32,
     col: [f32; 3],
+    priority: bool,
 }
 /// Dynamic stage lighting from impacts (Tekken 8: hit effects "light up the stage like fireworks").
 struct Light {
@@ -69,6 +71,7 @@ struct Light {
     t: f32,
     dur: f32,
     col: [f32; 3],
+    priority: bool,
 }
 #[derive(Clone, Copy, PartialEq, Default)]
 pub enum Weather {
@@ -102,6 +105,7 @@ struct Float {
     text: String,
     size: f32,
     col: [f32; 3],
+    priority: bool,
 }
 pub struct Banner {
     pub text: String,
@@ -177,6 +181,7 @@ pub struct Vfx {
     tick: u32,
     pub cinema: cinema::CinemaDirector,
     pub human: Vec<u32>,
+    priority: bool,
 }
 
 const MAX_FLOATS: usize = 6;
@@ -232,6 +237,7 @@ impl Vfx {
             tick: 0,
             cinema: cinema::CinemaDirector::default(),
             human: vec![],
+            priority: false,
         }
     }
     fn r(&mut self) -> f32 {
@@ -264,6 +270,73 @@ impl Vfx {
             0.25
         } else {
             lerp(1.0, 0.25, t / 0.5)
+        }
+    }
+
+    fn evict_slot<T>(list: &mut Vec<T>, priority: impl Fn(&T) -> bool, fresh: bool) -> bool {
+        if !fresh {
+            return false;
+        }
+        if let Some(pos) = list.iter().position(|item| !priority(item)) {
+            list.remove(pos);
+            return true;
+        }
+        if !list.is_empty() {
+            list.remove(0);
+            return true;
+        }
+        false
+    }
+    fn make_room_rings(&mut self) -> bool {
+        Self::evict_slot(&mut self.rings, |r| r.priority, self.priority)
+    }
+    fn make_room_light(&mut self) -> bool {
+        Self::evict_slot(&mut self.lights, |l| l.priority, self.priority)
+    }
+    fn make_room_floats(&mut self) -> bool {
+        Self::evict_slot(&mut self.floats, |f| f.priority, self.priority)
+    }
+    fn trim_parts(&mut self) {
+        if self.parts.len() <= MAX_PARTS {
+            return;
+        }
+        let mut drop = self.parts.len() - MAX_PARTS;
+        self.parts.retain(|p| {
+            if drop > 0 && !p.priority {
+                drop -= 1;
+                false
+            } else {
+                true
+            }
+        });
+        if self.parts.len() > MAX_PARTS {
+            let extra = self.parts.len() - MAX_PARTS;
+            self.parts.drain(..extra);
+        }
+    }
+    fn set_priority(&mut self, on: bool) {
+        self.priority = on;
+        self.sheets.priority = on;
+    }
+    fn event_priority(ev: &Event, m: &Match, human: &[u32]) -> bool {
+        let hot = |id: u32| {
+            human.contains(&id)
+                || m.fighters.iter().any(|f| (f.id == id || f.root == id) && (f.side == 0 || f.piloted))
+        };
+        match ev {
+            Event::Hit { attacker, defender, .. } => {
+                [*attacker, *defender].into_iter().any(|i| {
+                    m.fighters.get(i).is_some_and(|f| f.side == 0 || f.piloted || human.contains(&f.id) || human.contains(&f.root))
+                })
+            }
+            Event::Super { fighter, .. }
+            | Event::Transform { fighter }
+            | Event::Elixir { fighter }
+            | Event::BossPhase { fighter, .. }
+            | Event::BossStun { fighter }
+            | Event::Rush { fighter, .. }
+            | Event::Cinema { fighter, .. } => hot(*fighter),
+            _ => false,
         }
     }
 
@@ -305,6 +378,7 @@ impl Vfx {
                 col: c,
                 rot: 0.0,
                 vrot: 0.0,
+                priority: self.priority,
             });
         }
     }
@@ -330,6 +404,7 @@ impl Vfx {
                 col,
                 rot: 0.0,
                 vrot: 0.0,
+                priority: self.priority,
             });
         }
     }
@@ -355,6 +430,7 @@ impl Vfx {
                 col,
                 rot: 0.0,
                 vrot: vr,
+                priority: self.priority,
             });
         }
     }
@@ -386,11 +462,12 @@ impl Vfx {
             col,
             rot: 0.0,
             vrot: 0.0,
+            priority: self.priority,
         });
     }
     fn light(&mut self, x: f32, y: f32, r: f32, dur: f32, col: [f32; 3]) {
-        if self.lights.len() >= MAX_LIGHTS {
-            self.lights.remove(0);
+        if self.lights.len() >= MAX_LIGHTS && !self.make_room_light() {
+            return;
         }
         self.lights.push(Light {
             x,
@@ -399,6 +476,7 @@ impl Vfx {
             t: 0.0,
             dur,
             col,
+            priority: self.priority,
         });
     }
     /// Anime "impact frame" (colour inversion for a few ms) — used on super activation and KO.
@@ -446,12 +524,13 @@ impl Vfx {
                 col,
                 rot: a,
                 vrot: 0.0,
+                priority: self.priority,
             });
         }
     }
     fn ring(&mut self, x: f32, y: f32, r1: f32, dur: f32, w: f32, col: [f32; 3]) {
-        if self.rings.len() >= MAX_RINGS {
-            self.rings.remove(0);
+        if self.rings.len() >= MAX_RINGS && !self.make_room_rings() {
+            return;
         }
         self.rings.push(Ring {
             x,
@@ -462,6 +541,7 @@ impl Vfx {
             dur,
             w,
             col,
+            priority: self.priority,
         });
     }
     fn glow(&mut self, x: f32, y: f32, size: f32, life: f32, col: [f32; 3]) {
@@ -478,11 +558,12 @@ impl Vfx {
             col,
             rot: 0.0,
             vrot: 0.0,
+            priority: self.priority,
         });
     }
     fn float(&mut self, x: f32, y: f32, text: String, size: f32, col: [f32; 3]) {
-        if self.floats.len() >= MAX_FLOATS {
-            self.floats.remove(0);
+        if self.floats.len() >= MAX_FLOATS && !self.make_room_floats() {
+            return;
         }
         self.floats.push(Float {
             x,
@@ -491,6 +572,7 @@ impl Vfx {
             text,
             size,
             col,
+            priority: self.priority,
         });
     }
     fn tag(&mut self, x: f32, y: f32, text: &str, col: [f32; 3]) {
@@ -529,6 +611,8 @@ impl Vfx {
 
     /// Feed one simulation event.
     pub fn event(&mut self, ev: &Event, m: &Match) {
+        let priority = Self::event_priority(ev, m, &self.human);
+        self.set_priority(priority);
         match ev {
             Event::Hit {
                 damage,
@@ -590,6 +674,7 @@ impl Vfx {
             Event::RoundStart(_) => self.reset_round_presentation(),
             _ => {}
         }
+        self.set_priority(false);
     }
 
     /// Per simulation tick: landing / run dust, super aura.
@@ -605,6 +690,7 @@ impl Vfx {
             .enumerate()
         {
             let _ = side;
+            self.set_priority(f.side == 0 || f.piloted);
             let now = Snap {
                 grounded: f.state_type != 'A',
                 vy: f.vel.y,
@@ -650,6 +736,7 @@ impl Vfx {
             }
             self.snap[fi] = now;
         }
+        self.set_priority(false);
         self.super_jumps(m);
         // combo pings (rising pitch) and super-meter level-up chime
         for side in 0..2 {
@@ -686,6 +773,7 @@ impl Vfx {
         self.overdrive_embers(m);
         // awakened fighters burn with rising embers and crackling arcs; defeats get their own beat
         for f in m.fighters.iter().filter(|f| !f.is_helper) {
+            self.set_priority(f.side == 0 || f.piloted);
             let anchor = aura_anchor::aura_anchor(f).filter(|_| f.form > 0 || f.def.boss || f.fury);
             if let Some(at) = anchor.filter(|_| self.tick.is_multiple_of(if f.form > 0 { 2 } else { 4 })).filter(|at| !self.awakening_motes(f, *at)) {
                 let col = Self::form_color(f);
@@ -732,9 +820,12 @@ impl Vfx {
                 }
             }
         }
+        self.set_priority(false);
         // super aura: rising energy motes while the super pause runs
         if let Some(p) = &m.pause {
             if p.is_super {
+                let owner_priority = m.fighters.iter().any(|f| f.id == self.super_owner && (f.side == 0 || f.piloted));
+                self.set_priority(owner_priority);
                 if let Some((x, y, _)) = m
                     .fighters
                     .iter()
@@ -773,6 +864,7 @@ impl Vfx {
                             col: c,
                             rot: 0.0,
                             vrot: 0.0,
+                            priority: self.priority,
                         });
                     }
                     if self.tick.is_multiple_of(28) {
@@ -780,6 +872,7 @@ impl Vfx {
                     }
                 }
                 self.lines = self.lines.max(0.3);
+                self.set_priority(false);
             }
         }
     }
@@ -853,7 +946,7 @@ impl Vfx {
             self.ko_t = (self.ko_t - dt * 1.5).max(0.0);
         }
         self.sat_pulse = if self.ko_t > 0.0 { self.ko_t } else { 0.0 };
-        self.parts.truncate(MAX_PARTS);
+        self.trim_parts();
     }
 
     /// Camera: zoom factor and focus in game-view coordinates.

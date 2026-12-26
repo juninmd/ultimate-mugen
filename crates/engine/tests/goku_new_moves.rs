@@ -208,3 +208,29 @@ fn a_genki_dama_stops_growing_when_the_ki_ends() {
     let (poor, rich) = (radius(1100.0), radius(3000.0));
     assert!(poor > 100.0 && rich > poor * 2.0, "{poor} against {rich}");
 }
+
+#[test]
+fn a_full_genki_dama_hunts_the_nearest_foe_and_pays_for_all_the_ki() {
+    let thrown = |foe: f32, hold: usize| {
+        let mut m = fight(140.0, 3000.0);
+        m.enable_power_arena();
+        m.arena_half = HALF;
+        (m.stage.bound_left, m.stage.bound_right) = (-HALF, HALF);
+        (m.fighters[0].pos.x, m.fighters[1].pos.x) = (0.0, foe);
+        play(&mut m, k::Y | k::Z, hold, 0);
+        let mut nearest = f32::MAX;
+        for _ in 0..200 {
+            m.tick(&[0, 0]);
+            if let Some(sphere) = m.fighters.iter().find(|f| f.is_helper && f.state_no == 3120) {
+                nearest = nearest.min((sphere.pos.x - m.fighters[1].pos.x).abs());
+            }
+        }
+        (LIFE - m.fighters[1].life, nearest)
+    };
+    let (half, full) = (thrown(1500.0, 130), thrown(1500.0, 240));
+    assert!(full.0 > half.0 * 3.0, "the last ki is worth the wait: {} against {}", half.0, full.0);
+    for foe in [1500.0, -2000.0] {
+        let (_, gap) = thrown(foe, 240);
+        assert!(gap < 40.0, "it flies to the foe at {foe}, it stopped {gap} away");
+    }
+}

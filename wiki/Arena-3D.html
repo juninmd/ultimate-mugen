@@ -1,0 +1,289 @@
+<!DOCTYPE HTML>
+<html lang="en" class="navy sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>3D Arena - Ultimate MUGEN Wiki</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Guides for players, creators and contributors of Ultimate MUGEN">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "navy";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('navy')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Ultimate MUGEN Wiki</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/juninmd/ultimate-mugen" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="3d-arena"><a class="header" href="#3d-arena">3D Arena</a></h1>
+<p><strong>English</strong> · <a href="pt-BR/Arena-3D.html">Português (BR)</a></p>
+<p><code>3D Arena</code> in the main menu is a normal fight on a round ring seen by a 3D camera. The whole roster can enter: 3D fighters, the original fighters and any imported M.U.G.E.N one, on either side. The match runs on the same engine as the other modes, so commands, cancels, projectiles, helpers, supers and awakenings are the fighter's own.</p>
+<ul>
+<li><strong>Ring:</strong> <em>Eye of the Tide</em>, a disc over the sea with six pillars. Pillars only decorate: one sinks when a fighter comes close.</li>
+<li><strong>3D fighters:</strong> the menu opens on <strong>Alvor</strong> (water) and <strong>Véspera</strong> (fire). Ichigo and every other fighter with a <a href="Model3D.html">3D model</a> also move as models. They are in the normal roster and fight in the 2D modes too.</li>
+<li><strong>Sprite fighters:</strong> drawn as cards that stand on the floor and always face the camera, with their shots and effects at the right depth. A small M.U.G.E.N fighter grows to stand beside a 3D one, up to 2.2 times: sprite, hit boxes, speed and effects grow together, so his moves keep their proportions.</li>
+<li><strong>Circling:</strong> both fighters always face each other. Moving sideways turns the line between them, a projectile keeps the line it was thrown on, and a side dodge gets out of it.</li>
+</ul>
+<h2 id="controls"><a class="header" href="#controls">Controls</a></h2>
+<p>Directions follow the camera.</p>
+<div class="table-wrapper"><table><thead><tr><th>Action</th><th>Keyboard (default)</th><th>Gamepad</th><th>Touch</th></tr></thead><tbody>
+<tr><td>Close in, step back and circle</td><td>Arrows</td><td>Stick</td><td>Stick</td></tr>
+<tr><td>Jump</td><td><code>Z</code></td><td>R2</td><td>PULO / JUMP</td></tr>
+<tr><td>Side dodge</td><td><code>X</code></td><td>R1</td><td>ESQ. / DODGE</td></tr>
+<tr><td>Guard</td><td><code>C</code></td><td>L1</td><td>DEF. / GUARD</td></tr>
+<tr><td>Switch camera</td><td><code>F</code></td><td>L2</td><td>CÂM. / CAM.</td></tr>
+</tbody></table>
+</div>
+<p>Attacks, specials, awakening and the shortcuts on <code>1</code> to <code>4</code> are the same as in every other mode. Keys can be changed in <em>Controls</em>: jump and dodge are the two <em>Walk (Story)</em> actions and the camera is <em>Tag</em>.</p>
+<p><strong>Two cameras</strong>, switched at any moment of the fight:</p>
+<ul>
+<li><em>Behind the fighter</em>: up walks to the rival, left and right circle.</li>
+<li><em>Side</em>: left and right walk along the line, up and down circle. Down and up still count for motions such as <code>↓ ↘ →</code>.</li>
+</ul>
+<h2 id="code"><a class="header" href="#code">Code</a></h2>
+<div class="table-wrapper"><table><thead><tr><th>Path</th><th>Responsibility</th></tr></thead><tbody>
+<tr><td><code>crates/engine/src/ring3d.rs</code></td><td>The ring inside <code>Match</code> (<code>Match::enable_ring3d</code>): the fight axis turns on the disc, sideways steps, dodge, ring edge, CPU footwork, sizes</td></tr>
+<tr><td><code>src/session/ring_input.rs</code></td><td>Turns what the player sees into engine input</td></tr>
+<tr><td><code>src/render/ring.rs</code>, <code>src/render/projector.rs</code></td><td>Sorts and draws sprites, shots and effects on cards</td></tr>
+<tr><td><code>src/ring3d/</code></td><td>Camera choice, model fighters and the bridge to the view crate</td></tr>
+<tr><td><code>crates/arena3d-view</code></td><td>Cameras, model poses to GPU joints, cape cloth, blade trail, pillars</td></tr>
+<tr><td><code>crates/render/src/scene3d</code>, <code>crates/render/src/card.rs</code></td><td>The GPU pass (depth, one shadow map, cel shading, water) and projected cards</td></tr>
+<tr><td><code>src/app/arena3d.rs</code></td><td>Menu entry, session set-up and hint</td></tr>
+<tr><td><code>assets/arena3d/arena.glb</code></td><td>The ring. Embedded on desktop, fetched when the mode opens on the web</td></tr>
+</tbody></table>
+</div>
+<ul>
+<li>The mode sits behind the feature <code>model3d</code>, on by default. Without it the menu entry says the build comes without the arena.</li>
+<li>Web links: <code>?tela=arena3d</code> opens the fighter select, <code>?p1=alvor&amp;p2=kaito&amp;modo=arena3d</code> starts a fight.</li>
+<li>Low graphics (<em>Lite</em>) turns off shadows and edge smoothing here too, and <em>Reduce motion</em> drops the camera shakes and close-ups.</li>
+</ul>
+<h2 id="rebuild-the-models"><a class="header" href="#rebuild-the-models">Rebuild the models</a></h2>
+<p>Unpack both Universal Animation Library packs as <code>a1.glb</code>, <code>a2.glb</code> and the second body as <code>f.glb</code>, then:</p>
+<ol>
+<li><code>python3 tools/arena3d/clips/build_glb.py &lt;packs&gt; &lt;work&gt;</code>, <code>npm i three</code> and <code>node tools/arena3d/fighters.mjs &lt;work&gt; &lt;bodies&gt;</code> write the two bodies.</li>
+<li><code>python3 tools/retarget/library_rig.py &lt;packs&gt; &lt;bare.glb&gt; --bare</code> writes the clip library.</li>
+<li><code>tools/arena3d/roster.sh &lt;bodies&gt; &lt;bare.glb&gt; &lt;kits&gt; &lt;out&gt;</code> writes Alvor and Véspera from their kits. Kits and finished zips live in the fighter repository (<a href="Content-Pack.html">Content Pack</a>).</li>
+<li><code>node tools/arena3d/arena.mjs assets/arena3d</code> writes the ring.</li>
+</ol>
+<h2 id="tests"><a class="header" href="#tests">Tests</a></h2>
+<ul>
+<li><code>cargo test -p ume-engine --test it ring3d</code> for the rules and <code>cargo test -p ume-arena3d-view</code> for the view.</li>
+<li><code>UME_SHOTS_ONLY=arena3d ultimate-mugen --shots &lt;dir&gt; --mute</code> captures the menu, the select screen and a CPU fight, and prints the frame cost. <code>UME_ARENA3D_P1</code>, <code>UME_ARENA3D_P2</code> (end of a registry id, such as <code>ichigo3d</code> or <code>kfm.def</code>), <code>UME_ARENA3D_CAMERA=side</code>, <code>UME_ARENA3D_FRAMES</code> and <code>UME_ARENA3D_EVERY</code> choose what to record.</li>
+<li><code>node scripts/web/arena3d-smoke.js web/dist</code> fights in Chromium with both cameras.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="Game-Modes.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="Easter-Eggs.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="Game-Modes.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="Easter-Eggs.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

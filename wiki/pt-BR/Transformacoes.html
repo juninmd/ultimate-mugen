@@ -1,0 +1,326 @@
+<!DOCTYPE HTML>
+<html lang="en" class="navy sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Transformações - Ultimate MUGEN Wiki</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Guides for players, creators and contributors of Ultimate MUGEN">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon.svg">
+        <link rel="shortcut icon" href="../favicon.png">
+        <link rel="stylesheet" href="../css/variables.css">
+        <link rel="stylesheet" href="../css/general.css">
+        <link rel="stylesheet" href="../css/chrome.css">
+        <link rel="stylesheet" href="../css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="../fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="../highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="../tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="../ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "navy";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('navy')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Ultimate MUGEN Wiki</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/juninmd/ultimate-mugen" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="transformações"><a class="header" href="#transformações">Transformações</a></h1>
+<p>Segure o botão de transformação (<code>T</code>) e escolha uma forma na roda, no chão e com controle. Cada lutador original responde com a própria transformação: o elemento decide a aura, a erupção, as partículas, o som e um pequeno bônus; o símbolo atrás do corpo é só daquele lutador.</p>
+<h2 id="a-roda-de-transformações"><a class="header" href="#a-roda-de-transformações">A roda de transformações</a></h2>
+<p>Segure o botão de transformação (<code>T</code>, <code>0</code> do teclado numérico, <code>SELECT</code> ou <code>L3</code> + <code>R3</code>, <code>DESP.</code> no toque) e uma roda abre ao lado do lutador com todas as formas dele e o ki que cada uma custa. A luta continua enquanto ela está aberta.</p>
+<div class="table-wrapper"><table><thead><tr><th>Faça</th><th>Resultado</th></tr></thead><tbody>
+<tr><td>Segure, aponte com o direcional ou as setas e solte</td><td>Transforma na forma apontada</td></tr>
+<tr><td>Segure e solte sem apontar</td><td>Transforma na forma mais forte que o seu ki paga (ela já começa escolhida)</td></tr>
+<tr><td>Toque rápido</td><td>A roda fica aberta por 4 segundos: aponte e aperte <code>T</code> ou qualquer golpe para confirmar</td></tr>
+<tr><td>Confirme a forma atual</td><td>Fecha a roda e não muda nada</td></tr>
+</tbody></table>
+</div>
+<ul>
+<li>A forma base fica embaixo e as formas seguem no sentido horário: com duas formas, esquerda, cima e direita.</li>
+<li>Pular direto para uma forma mais forte paga todos os degraus do caminho. Voltar para uma forma menor ou para a base é de graça.</li>
+<li>Uma forma que o seu ki não paga fica escura, enche conforme você carrega e mostra quanto falta. Escolhê-la não gasta nada.</li>
+<li>Lutadores com uma ou duas formas, ou nenhuma, também ganham o <a href="Potencial-Liberado.html">Potencial Liberado</a> e a Fúria na roda.</li>
+<li>Não dá para atacar nem andar com a roda aberta, e levar um golpe fecha a roda. Uma escolha feita no ar acontece no pouso.</li>
+<li>Nas lutas em equipe com troca, <code>T</code> continua trocando de parceiro, então a roda não abre ali. A CPU continua se transformando direto.</li>
+</ul>
+<p>Um lutador novo não precisa de nada a mais: a roda lê <code>abilities.forms</code> (<code>name</code>, <code>cost</code>, <code>awakening.color</code>).</p>
+<h3 id="uma-forma-que-é-outro-lutador"><a class="header" href="#uma-forma-que-é-outro-lutador">Uma forma que é outro lutador</a></h3>
+<p><code>character</code> em um item de <code>abilities.forms</code> dá o id de outro lutador, e escolher essa forma transforma o seu nele pelo resto da luta: desenhos, golpes, comandos, sons, scripts e retrato passam a ser os do outro.</p>
+<pre><code class="language-json">"forms": [
+  { "id": "second", "name": "Second Form", "character": "my_second_fighter", "cost": 500, "attack": 1.3, "defense": 1.1 },
+  { "id": "third", "name": "Third Form", "character": "my_third_fighter", "characterForm": 1, "cost": 700, "attack": 1.6, "defense": 1.2 }
+]
+</code></pre>
+<div class="table-wrapper"><table><thead><tr><th>Chave</th><th>O que faz</th></tr></thead><tbody>
+<tr><td><code>character</code></td><td>id de qualquer lutador UMF registrado, do mercado ou importado de um arquivo</td></tr>
+<tr><td><code>characterForm</code></td><td>o número que os scripts daquele lutador leem no gatilho <code>Form</code>, para abrir uma forma dele; sem a chave vale <code>0</code> (a forma base dele)</td></tr>
+<tr><td><code>attack</code>, <code>defense</code></td><td>multiplicam a força do outro lutador; substituem os valores das formas anteriores em vez de somar</td></tr>
+</tbody></table>
+</div>
+<ul>
+<li>Vida, ki, posição e a roda ficam. Variáveis, helpers, explods, paletas e qualquer outro rastro dos scripts antigos saem, então o corpo novo começa como se tivesse acabado de entrar na luta.</li>
+<li>A roda é sempre a do lutador que você escolheu. As formas e ligações do outro lutador não entram nela.</li>
+<li>Uma ligação com um lutador que não está instalado sai da roda, junto com a fala dela em <code>speech.transform</code>, e volta quando ele é instalado.</li>
+<li><code>node scripts/web/linked-form-smoke.js web/dist &lt;id&gt; &lt;pacote dele&gt; &lt;pacote de cada forma...&gt;</code> joga 1, 2 ou 7 ligações no navegador, e <code>WEB_SMOKE_SHOTS=&lt;pasta&gt;</code> guarda as imagens.</li>
+<li>As ligações podem dar a volta. Lutadores ligados ao mesmo lutador dividem uma única cópia dos desenhos dele, carregada com a luta.</li>
+</ul>
+<h2 id="os-elementos"><a class="header" href="#os-elementos">Os elementos</a></h2>
+<div class="table-wrapper"><table><thead><tr><th>Elemento</th><th>Aura</th><th>Bônus por forma</th></tr></thead><tbody>
+<tr><td>Fogo</td><td>línguas de chama e pilar de fogo</td><td>ataque +5%</td></tr>
+<tr><td>Gelo</td><td>cristais crescendo do chão</td><td>dano recebido 6% menor</td></tr>
+<tr><td>Raio</td><td>raios do céu e arcos no chão</td><td>a energia recarrega sozinha</td></tr>
+<tr><td>Água</td><td>espiral subindo e bolhas</td><td>a vida recupera devagar</td></tr>
+<tr><td>Terra</td><td>pilares de rocha e pedras flutuando</td><td>metade do dano extra que um lutador transformado toma sem defender</td></tr>
+<tr><td>Vento</td><td>fitas de redemoinho</td><td>velocidade +5%</td></tr>
+<tr><td>Sombra</td><td>coluna escura e manto rasgado</td><td>4% do dano causado volta como vida</td></tr>
+<tr><td>Luz</td><td>coluna de luz e raios</td><td>ataque e defesa +3%</td></tr>
+</tbody></table>
+</div>
+<p>O bônus soma com o que cada forma já dá, só vale enquanto o lutador está transformado e para de crescer na terceira forma.</p>
+<h2 id="os-lutadores"><a class="header" href="#os-lutadores">Os lutadores</a></h2>
+<div class="table-wrapper"><table><thead><tr><th>Lutador</th><th>Elemento</th><th>Símbolo</th><th>Formas</th></tr></thead><tbody>
+<tr><td>Akio Hoshi</td><td>Fogo</td><td>estrela de cinco pontas</td><td>Luz Estelar, Ascended Starlight</td></tr>
+<tr><td>Black Widow</td><td>Raio</td><td>ampulheta vermelha com pernas de aranha</td><td>Viúva Letal</td></tr>
+<tr><td>Bruno "Bulldozer" Volk</td><td>Terra</td><td>cordas de ringue e placa de campeão</td><td>Fúria do Ringue, Titan Mode</td></tr>
+<tr><td>Captain Marlow Reyes</td><td>Água</td><td>leme de navio</td><td>Capitão Tempestade, Sea Captain</td></tr>
+<tr><td>Daichi Ginrou</td><td>Terra</td><td>cabeça de lobo espiritual</td><td>Instinto Lupino, Silver Beast</td></tr>
+<tr><td>Garan the Ashen Oni</td><td>Sombra</td><td>máscara de oni com chifres</td><td>Oni Desperto, Unsealed Oni</td></tr>
+<tr><td>Goku SSJ4</td><td>Fogo, depois Luz</td><td>chama de ki em gota, depois macaco gigante prateado e lua</td><td>Limit Breaker, depois Super Saiyajin 5 (cabelo e pelo prateados)</td></tr>
+<tr><td>Goku SSJ4 Vision</td><td>Luz</td><td>macaco gigante dourado e lua</td><td>Lua Dourada</td></tr>
+<tr><td>Haruki Sumi</td><td>Sombra</td><td>círculo de selamento com talismãs</td><td>Fúria Contida, Chapter Master</td></tr>
+<tr><td>Ichigo Kurosaki</td><td>Sombra</td><td>luas crescentes e chifres de hollow</td><td>Hollow Total</td></tr>
+<tr><td>Jin Kazaguruma</td><td>Vento</td><td>cata-ventos girando</td><td>Tufão, Gale Sovereign</td></tr>
+<tr><td>Kaito Arashi</td><td>Vento</td><td>ciclone com olho da tempestade</td><td>Olho da Tempestade, Typhoon Eye</td></tr>
+<tr><td>Kaname Fuyutsuki</td><td>Gelo</td><td>lâminas de gelo sob uma lua pálida</td><td>Lâmina Espiritual, Eternal Winter</td></tr>
+<tr><td>Kuchiki Byakuya</td><td>Vento</td><td>leque de lâminas com pétalas</td><td>Bankai: Mil Pétalas da Sombra, Shukei: Hakuteiken (Imperador Branco)</td></tr>
+<tr><td>Lian Feng</td><td>Vento</td><td>dragão enrolado no lutador</td><td>Dragão de Jade, Phoenix Lantern</td></tr>
+<tr><td>Mikazuki Oboro</td><td>Sombra</td><td>sol negro com coroa</td><td>Véu Desperto, Eclipse Absoluto, Eclipse Primordial</td></tr>
+<tr><td>Shion Kurogane</td><td>Sombra</td><td>lua cheia</td><td>Lua Cheia, Black Moon</td></tr>
+<tr><td>Suzume Kagerou</td><td>Sombra</td><td>lótus se abrindo</td><td>Lótus da Noite (Parcial), Sombra Carmesim (Corpo Todo), Lótus Espectral</td></tr>
+<tr><td>Sylene Vashti</td><td>Gelo</td><td>floco de neve gigante e tiara de gelo</td><td>Rainha do Inverno, Frozen Queen</td></tr>
+<tr><td>VX-9 Volta</td><td>Raio</td><td>anéis de reator</td><td>Sobrecarga, Overclocked Core</td></tr>
+<tr><td>Valdric Morn</td><td>Luz</td><td>coroa flutuante e raios de sol</td><td>Dominância Escarlate, Imperial Ascension</td></tr>
+</tbody></table>
+</div>
+<p>Personagens importados do M.U.G.E.N sem esses dados continuam com o <a href="Potencial-Liberado.html">Potencial Liberado</a>.</p>
+<p><img src="https://raw.githubusercontent.com/juninmd/ultimate-mugen/master/docs/evidence/awakenings/all-fighters.jpg" alt="Todas as primeiras formas" /></p>
+<h2 id="para-criadores"><a class="header" href="#para-criadores">Para criadores</a></h2>
+<p>Adicione <code>awakening</code> ao JSON do lutador, ou dentro de um item de <code>abilities.forms</code> para mudar só aquela forma:</p>
+<pre><code class="language-json">"awakening": { "element": "fire", "emblem": "star", "color": "#ff3b1f", "accent": "#ffd84a" }
+</code></pre>
+<div class="table-wrapper"><table><thead><tr><th>Chave</th><th>Padrão</th></tr></thead><tbody>
+<tr><td><code>element</code></td><td><code>profile.element</code>; <code>ki</code> conta como luz e <code>dark</code> como sombra</td></tr>
+<tr><td><code>emblem</code></td><td>nenhum: só a aura do elemento é desenhada</td></tr>
+<tr><td><code>color</code></td><td>a <code>color</code> do lutador</td></tr>
+<tr><td><code>accent</code></td><td>branco</td></tr>
+</tbody></table>
+</div>
+<p>Um lutador sem elemento nenhum mantém as chamas genéricas antigas e não ganha bônus. Os nomes aceitos estão em <code>docs/schema/umf-2.schema.json</code>.</p>
+<p>Código: <code>crates/engine/src/awakening.rs</code> (visual e bônus), <code>crates/native/src/awakening.rs</code> (JSON), <code>src/fight/vfx/awakening/</code> (desenho), <code>src/sound/audio/aura_sfx.rs</code> (sons). Testes: <code>crates/engine/tests/awakening_look.rs</code>. Para capturar todos os lutadores e formas use <code>UME_TOUR=awakening ultimate-mugen --shots &lt;pasta&gt;</code>; <code>UME_CHARS</code> e <code>UME_STAGE</code> restringem.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../pt-BR/Taticas-da-IA.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="../pt-BR/Visual-Effects.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../pt-BR/Taticas-da-IA.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="../pt-BR/Visual-Effects.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr.min.js"></script>
+        <script src="../mark.min.js"></script>
+        <script src="../searcher.js"></script>
+
+        <script src="../clipboard.min.js"></script>
+        <script src="../highlight.js"></script>
+        <script src="../book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,357 @@
+<!DOCTYPE HTML>
+<html lang="en" class="navy sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Awakenings - Ultimate MUGEN Wiki</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Guides for players, creators and contributors of Ultimate MUGEN">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "navy";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('navy')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Ultimate MUGEN Wiki</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/juninmd/ultimate-mugen" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="awakenings"><a class="header" href="#awakenings">Awakenings</a></h1>
+<p>Hold the transform button (<code>T</code>) and choose a form on the wheel, on the ground and with control. Every original fighter answers with its own transformation: the element decides the aura, the eruption, the particles, the sound and a small bonus; the emblem behind the body belongs to one fighter only.</p>
+<h2 id="the-transformation-wheel"><a class="header" href="#the-transformation-wheel">The transformation wheel</a></h2>
+<p>Hold the transform button (<code>T</code>, numpad <code>0</code>, <code>SELECT</code> or <code>L3</code> + <code>R3</code>, <code>AWAKE</code> on touch) and a wheel opens beside your fighter with every form it has and the ki each one costs. The fight goes on while it is open.</p>
+<div class="table-wrapper"><table><thead><tr><th>Do this</th><th>Result</th></tr></thead><tbody>
+<tr><td>Hold, aim with the stick or the arrows, release</td><td>Transforms into the form you aimed at</td></tr>
+<tr><td>Hold and release without aiming</td><td>Transforms into the strongest form your ki pays for (that one starts selected)</td></tr>
+<tr><td>Tap</td><td>The wheel stays open for 4 seconds: aim, then press <code>T</code> or any attack to confirm</td></tr>
+<tr><td>Confirm the current form</td><td>Closes the wheel and changes nothing</td></tr>
+</tbody></table>
+</div>
+<p>How to read it:</p>
+<ul>
+<li>
+<p>Each form is a medallion with the fighter as it looks in that form: same art, palette and tint as in the fight. The one you aim at grows, lights up and fills the centre, with its emblem turning behind the wheel.</p>
+</li>
+<li>
+<p>The plate below shows its name, its cost or what blocks it, and the attack and defense it gives.</p>
+</li>
+<li>
+<p>The blue ring around the centre is your ki; the gold part is what the chosen form will spend.</p>
+</li>
+<li>
+<p>A green dot marks the current form, a padlock a form you cannot use yet, and the gold ring outside counts down the 4 seconds after a tap.</p>
+</li>
+<li>
+<p>Reduce motion shows the wheel still: no opening bounce, no turning.</p>
+</li>
+<li>
+<p>A pack that changes colour with <code>RemapPal</code> when <code>Form</code> changes, in <code>Statedef -4</code> to <code>-1</code>, gets the right colours on the wheel with nothing else to set.</p>
+</li>
+<li>
+<p>The base form sits at the bottom and the forms go around clockwise: with two forms, left, up and right.</p>
+</li>
+<li>
+<p>Jumping straight to a stronger form pays every step in between. Going back to a lower form or to the base is free.</p>
+</li>
+<li>
+<p>A form your ki cannot pay for is a little darker, fills up as you charge and shows how much is missing. Choosing it costs nothing.</p>
+</li>
+<li>
+<p>Fighters with one or two forms, or none, also get <a href="Unleashed-Potential.html">Unleashed Potential</a> and Fury on the wheel.</p>
+</li>
+<li>
+<p>You cannot attack or walk while the wheel is open, and being hit closes it. A choice made in the air happens on landing.</p>
+</li>
+<li>
+<p>In tag fights <code>T</code> still swaps partners, so the wheel does not open there. The CPU keeps transforming directly.</p>
+</li>
+</ul>
+<p>A new fighter needs nothing extra: the wheel reads <code>abilities.forms</code> (<code>name</code>, <code>cost</code>, <code>attack</code>, <code>defense</code>, <code>awakening</code>) and takes the face from the idle frame of each form. A form without its own sprites gets the fighter dyed in the form colour.</p>
+<h3 id="a-form-that-is-another-fighter"><a class="header" href="#a-form-that-is-another-fighter">A form that is another fighter</a></h3>
+<p><code>character</code> in an entry of <code>abilities.forms</code> names another fighter by id, and choosing that form turns yours into it for the rest of the fight: art, moves, commands, sounds, scripts and portrait are the other fighter's.</p>
+<pre><code class="language-json">"forms": [
+  { "id": "second", "name": "Second Form", "character": "my_second_fighter", "cost": 500, "attack": 1.3, "defense": 1.1 },
+  { "id": "third", "name": "Third Form", "character": "my_third_fighter", "characterForm": 1, "cost": 700, "attack": 1.6, "defense": 1.2 }
+]
+</code></pre>
+<div class="table-wrapper"><table><thead><tr><th>Key</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>character</code></td><td>id of any registered UMF fighter, from the marketplace or imported from a file</td></tr>
+<tr><td><code>characterForm</code></td><td>the number the scripts of that fighter read in the <code>Form</code> trigger, to open one of its own forms; <code>0</code> (its base form) when omitted</td></tr>
+<tr><td><code>attack</code>, <code>defense</code></td><td>multiply the strength of the other fighter; they replace the values of the forms before instead of adding up</td></tr>
+</tbody></table>
+</div>
+<ul>
+<li>Life, ki, position and the wheel stay. Variables, helpers, explods, palettes and every other trace of the old scripts go, so the new body starts as if it had just entered the fight.</li>
+<li>The wheel is always the one of the fighter you picked. The forms and links of the other fighter do not join it.</li>
+<li>A link to a fighter that is not installed leaves the wheel, together with its line in <code>speech.transform</code>, and comes back when that fighter is installed.</li>
+<li><code>node scripts/web/linked-form-smoke.js web/dist &lt;id&gt; &lt;its pack&gt; &lt;pack of each form...&gt;</code> plays 1, 2 or 7 links in the browser, and <code>WEB_SMOKE_SHOTS=&lt;dir&gt;</code> keeps the pictures.</li>
+<li>Links can go in circles. Fighters that link to the same one share a single copy of its art, loaded with the fight.</li>
+</ul>
+<h2 id="the-elements"><a class="header" href="#the-elements">The elements</a></h2>
+<div class="table-wrapper"><table><thead><tr><th>Element</th><th>Aura</th><th>Bonus per form</th></tr></thead><tbody>
+<tr><td>Fire</td><td>flame tongues and a fire pillar</td><td>attack +5%</td></tr>
+<tr><td>Ice</td><td>crystals growing from the floor</td><td>damage taken 6% lower</td></tr>
+<tr><td>Lightning</td><td>bolts from the sky and arcs on the ground</td><td>power refills by itself</td></tr>
+<tr><td>Water</td><td>rising spiral and bubbles</td><td>life refills slowly</td></tr>
+<tr><td>Earth</td><td>rock spires and floating stones</td><td>half of the extra damage a transformed fighter takes without guarding</td></tr>
+<tr><td>Wind</td><td>whirlwind ribbons</td><td>speed +5%</td></tr>
+<tr><td>Shadow</td><td>dark column and torn cloak</td><td>4% of the damage dealt returns as life</td></tr>
+<tr><td>Light</td><td>light column and rays</td><td>attack and defense +3%</td></tr>
+</tbody></table>
+</div>
+<p>The bonus adds to what each form already gives, only lasts while transformed, and stops growing at the third form.</p>
+<h2 id="the-fighters"><a class="header" href="#the-fighters">The fighters</a></h2>
+<div class="table-wrapper"><table><thead><tr><th>Fighter</th><th>Element</th><th>Emblem</th><th>Forms</th></tr></thead><tbody>
+<tr><td>Akio Hoshi</td><td>Fire</td><td>five-point star</td><td>Starlight, Ascended Starlight</td></tr>
+<tr><td>Black Widow</td><td>Lightning</td><td>red hourglass with spider legs</td><td>Lethal Widow</td></tr>
+<tr><td>Bruno "Bulldozer" Volk</td><td>Earth</td><td>ring ropes and a champion plate</td><td>Ring Fury, Titan Mode</td></tr>
+<tr><td>Captain Marlow Reyes</td><td>Water</td><td>ship's helm</td><td>Storm Captain, Sea Captain</td></tr>
+<tr><td>Daichi Ginrou</td><td>Earth</td><td>wolf spirit head</td><td>Lupine Instinct, Silver Beast</td></tr>
+<tr><td>Garan the Ashen Oni</td><td>Shadow</td><td>oni mask with horns</td><td>Awakened Oni, Unsealed Oni</td></tr>
+<tr><td>Goku SSJ4</td><td>Fire, then Light</td><td>teardrop ki flame, then silver great ape and moon</td><td>Limit Breaker, then Super Saiyan 5 (silver hair and fur)</td></tr>
+<tr><td>Goku SSJ4 Vision</td><td>Light</td><td>golden great ape and moon</td><td>Golden Moon</td></tr>
+<tr><td>Haruki Sumi</td><td>Shadow</td><td>sealing circle with talismans</td><td>Restrained Fury, Chapter Master</td></tr>
+<tr><td>Ichigo Kurosaki</td><td>Shadow</td><td>twin crescents and hollow horns</td><td>Full Hollow</td></tr>
+<tr><td>Jin Kazaguruma</td><td>Wind</td><td>spinning pinwheels</td><td>Typhoon, Gale Sovereign</td></tr>
+<tr><td>Kaito Arashi</td><td>Wind</td><td>cyclone with a storm eye</td><td>Eye of the Storm, Typhoon Eye</td></tr>
+<tr><td>Kaname Fuyutsuki</td><td>Ice</td><td>floating ice blades under a pale moon</td><td>Spirit Blade, Eternal Winter</td></tr>
+<tr><td>Kuchiki Byakuya</td><td>Wind</td><td>fan of blades with petals</td><td>Bankai: Thousand Shadow Petals, Shukei: Hakuteiken (White Emperor)</td></tr>
+<tr><td>Lian Feng</td><td>Wind</td><td>dragon coiling around the fighter</td><td>Jade Dragon, Phoenix Lantern</td></tr>
+<tr><td>Mikazuki Oboro</td><td>Shadow</td><td>black sun with a corona</td><td>Awakened Veil, Absolute Eclipse, Primordial Eclipse</td></tr>
+<tr><td>Shion Kurogane</td><td>Shadow</td><td>full moon</td><td>Full Moon, Black Moon</td></tr>
+<tr><td>Suzume Kagerou</td><td>Shadow</td><td>opening lotus</td><td>Night Lotus (Partial), Crimson Shadow (Full Body), Spectral Lotus</td></tr>
+<tr><td>Sylene Vashti</td><td>Ice</td><td>giant snowflake and ice tiara</td><td>Winter Queen, Frozen Queen</td></tr>
+<tr><td>VX-9 Volta</td><td>Lightning</td><td>reactor rings</td><td>Overload, Overclocked Core</td></tr>
+<tr><td>Valdric Morn</td><td>Light</td><td>floating crown and sun rays</td><td>Scarlet Dominance, Imperial Ascension</td></tr>
+</tbody></table>
+</div>
+<p>Imported M.U.G.E.N characters without this data keep <a href="Unleashed-Potential.html">Unleashed Potential</a>.</p>
+<p><img src="https://raw.githubusercontent.com/juninmd/ultimate-mugen/master/docs/evidence/awakenings/all-fighters.jpg" alt="Every first form" /></p>
+<h2 id="for-creators"><a class="header" href="#for-creators">For creators</a></h2>
+<p>Add <code>awakening</code> to the fighter JSON, or inside one entry of <code>abilities.forms</code> to change only that form:</p>
+<pre><code class="language-json">"awakening": { "element": "fire", "emblem": "star", "color": "#ff3b1f", "accent": "#ffd84a" }
+</code></pre>
+<div class="table-wrapper"><table><thead><tr><th>Key</th><th>Default</th></tr></thead><tbody>
+<tr><td><code>element</code></td><td><code>profile.element</code>; <code>ki</code> counts as light and <code>dark</code> as shadow</td></tr>
+<tr><td><code>emblem</code></td><td>none: only the elemental aura is drawn</td></tr>
+<tr><td><code>color</code></td><td>the fighter's <code>color</code></td></tr>
+<tr><td><code>accent</code></td><td>white</td></tr>
+</tbody></table>
+</div>
+<p>A fighter with no element at all keeps the older generic flames and gets no bonus. The accepted names are in <code>docs/schema/umf-2.schema.json</code>.</p>
+<p>Code: <code>crates/engine/src/awakening.rs</code> (look and bonus), <code>crates/native/src/awakening.rs</code> (JSON), <code>src/fight/vfx/awakening/</code> (drawing), <code>src/sound/audio/aura_sfx.rs</code> (sounds). Tests: <code>crates/engine/tests/awakening_look.rs</code>. Capture every fighter and form with <code>UME_TOUR=awakening ultimate-mugen --shots &lt;dir&gt;</code>; <code>UME_CHARS</code> and <code>UME_STAGE</code> narrow it.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="Ikemen-Web-Reverse-Engineering.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="Character-Art-Guidelines.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="Ikemen-Web-Reverse-Engineering.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="Character-Art-Guidelines.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

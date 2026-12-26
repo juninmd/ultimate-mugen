@@ -1,0 +1,285 @@
+<!DOCTYPE HTML>
+<html lang="en" class="navy sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Built-in content pack - Ultimate MUGEN Wiki</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Guides for players, creators and contributors of Ultimate MUGEN">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "navy";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('navy')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Ultimate MUGEN Wiki</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/juninmd/ultimate-mugen" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="built-in-content-pack"><a class="header" href="#built-in-content-pack">Built-in content pack</a></h1>
+<p><strong>English</strong> · <a href="pt-BR/Pacote-de-Conteudo.html">Português</a> · Short map in <a href="../../AGENTS.html">AGENTS.md</a>.</p>
+<p>The game has three independent parts: the engine, the stages, and the original Ultimate MUGEN (UME) fighters. The fighters live in a private repository as <code>umf/&lt;Name&gt;_UMF.zip</code>; this one only pins their hashes. The only fighter versioned here is Kung Fu Man, and he is the only one inside the published site and releases: every other fighter is added by the player, from a zip or from a GitHub repository in the <a href="Marketplace.html#private-repositories">marketplace</a>.</p>
+<h2 id="play-with-mugen-characters-only"><a class="header" href="#play-with-mugen-characters-only">Play with M.U.G.E.N characters only</a></h2>
+<div class="table-wrapper"><table><thead><tr><th>You have</th><th>Do this</th></tr></thead><tbody>
+<tr><td>The published site or a release</td><td>Nothing: they ship with Kung Fu Man only</td></tr>
+<tr><td>A build that has the UME fighters</td><td><strong>Settings › Gameplay › M.U.G.E.N fighters only</strong>. Every screen and mode stops showing the UME fighters; turn it off to get them back. The filter row keeps only All, Favorites and Recent, and a squad may repeat a fighter once everyone was picked</td></tr>
+<tr><td>The source code, desktop</td><td><code>cargo build --release --no-default-features --features builtin-stages</code>, or just build without running the fetch script</td></tr>
+<tr><td>The source code, web</td><td><code>UME_FIGHTERS=off scripts/build-web.sh</code></td></tr>
+</tbody></table>
+</div>
+<p>Your characters come from the <code>mugen/</code> folder, a zip or the marketplace, as always. Without any UME fighter, roles that name one (Story rivals and street enemies, Boss Mode, Arcade boss) go to one of your characters, always the same one for the same role. The original fighters can also be added one at a time: import a <code>umf/*_UMF.zip</code> like any other pack.</p>
+<p>The roster is never empty: Kung Fu Man (<code>assets/mugen</code>) ships with every build.</p>
+<h2 id="fetch-the-original-fighters"><a class="header" href="#fetch-the-original-fighters">Fetch the original fighters</a></h2>
+<p><code>node scripts/fetch-fighters.mjs</code> downloads the zips at the commit written in <code>fighters.lock.json</code>, checks each sha256, and unpacks them into <code>assets/chars</code> (ignored by git). It does nothing when they are already there. No workflow calls it: it is for whoever builds the game with those fighters inside or runs the tests that need them.</p>
+<p>The fighter repository is private, so its address is not written here. The script reads both from the environment:</p>
+<div class="table-wrapper"><table><thead><tr><th>Variable</th><th>Value</th></tr></thead><tbody>
+<tr><td><code>UME_FIGHTERS_REPO</code></td><td><code>owner/name</code> of the fighter repository</td></tr>
+<tr><td><code>UME_FIGHTERS_TOKEN</code></td><td>Fine-grained token limited to that repository, permission <strong>Contents: read-only</strong>. Not needed while the repository is public</td></tr>
+</tbody></table>
+</div>
+<p>The token goes only to <code>api.github.com</code>, a redirect is never followed, and an error says what to fix without showing either value. GitHub Actions has no secret for it: CI, the site and the releases build without these fighters.</p>
+<p>No access to the fighters? Everything still builds: <code>scripts/build-web.sh</code> and <code>scripts/install-local.ps1</code> go on with M.U.G.E.N characters only.</p>
+<div class="table-wrapper"><table><thead><tr><th>Command</th><th>Result</th></tr></thead><tbody>
+<tr><td><code>node scripts/fetch-fighters.mjs</code></td><td>Pinned fighters, hashes checked</td></tr>
+<tr><td><code>... --optional</code></td><td>Same, but a missing <code>UME_FIGHTERS_REPO</code> is a notice and not an error</td></tr>
+<tr><td><code>... --from &lt;dir&gt;</code></td><td>Unpacks a local checkout of the fighter repository to try a change, hashes not checked</td></tr>
+<tr><td><code>... --pin &lt;commit&gt;</code></td><td>Moves the pin to another commit of the fighter repository and rewrites the hashes</td></tr>
+<tr><td><code>... --clean</code></td><td>Removes the fighters; the next build has M.U.G.E.N characters only</td></tr>
+</tbody></table>
+</div>
+<p>Behind a proxy, Node needs <code>NODE_USE_ENV_PROXY=1</code>.</p>
+<p><strong>Everything a fighter needs is in its zip</strong>: the JSON with its profile and rivalries, the sprites, the voice (<code>voice.json</code>, <code>voice.ogg</code>) and the 3D model (<code>model*</code>). Engine code never names a fighter; <code>node scripts/native-lockin.mjs</code> fails CI when it does, or when a fighter file is committed here. Only the campaign files listed in that script (story cast, boss rotation, cutscenes, opening pair of the 3D arena) may name them, and each one falls back when the fighter is not in the roster.</p>
+<p>The lock also pins, under <code>scripts</code>, the CNS files of converted fighters that the engine tests play; they land in <code>assets/chars/scripts</code> and are not part of any build.</p>
+<p><strong>Change a fighter.</strong> Edit the zip in the fighter repository, test it here with <code>--from</code>, open the pull request there, then <code>--pin</code> its commit and commit <code>fighters.lock.json</code>. <strong>Roll back</strong> by reverting that lock change.</p>
+<h2 id="what-the-crate-embeds"><a class="header" href="#what-the-crate-embeds">What the crate embeds</a></h2>
+<p><code>crates/content</code> (<code>ume-content</code>) embeds the fighters and stage data into the game. The engine and the game code do not read <code>assets/chars</code> or <code>assets/stages/data</code> directly; they use the tables exported by the crate.</p>
+<div class="table-wrapper"><table><thead><tr><th>Export</th><th>Source folder</th><th>Feature</th><th>Used by</th></tr></thead><tbody>
+<tr><td><code>BUILTIN</code></td><td><code>assets/chars/*.json</code> (3D fighters only with feature <code>model3d</code>)</td><td><code>fighters</code></td><td><code>src/data/registry.rs</code></td></tr>
+<tr><td><code>MODELS</code></td><td><code>assets/chars/sprites/&lt;id&gt;/model*</code> of the 3D fighters</td><td><code>fighters</code> + <code>model3d</code></td><td><code>src/model3d/specs.rs</code></td></tr>
+<tr><td><code>STAGE_DATA</code></td><td><code>assets/stages/data/&lt;id&gt;/</code></td><td><code>stages</code></td><td><code>src/stage/stage_data.rs</code></td></tr>
+<tr><td><code>STAGE_LOOP_*</code></td><td><code>assets/stages/animation/&lt;id&gt;/</code></td><td><code>stages</code></td><td><code>src/stage/stages/looping.rs</code></td></tr>
+<tr><td><code>art::&lt;NAME&gt;</code></td><td><code>assets/stages/*.png</code>, <code>thumbs/*.png</code>, <code>story/*.png</code>, <code>eclipse/*.png</code>, <code>void/*.png</code> (<code>art::THUMBS_DOJO</code>, <code>art::STORY_NEON</code>)</td><td><code>stages</code></td><td><code>src/stage/stages/</code>, <code>src/stage/power_arena*.rs</code>, <code>src/stage/boss_arena/</code>, <code>src/stage/void_arena/</code></td></tr>
+</tbody></table>
+</div>
+<ul>
+<li>The game features are <code>builtin-fighters</code> and <code>builtin-stages</code>; <code>builtin-content</code> turns both on and is the default. <code>cargo build --no-default-features</code> turns both off: the tables are empty and stage illustrations fall back to a flat colour.</li>
+<li>An empty <code>assets/chars</code> builds with a warning and no fighter, 2D or 3D.</li>
+<li><code>UME_CONTENT_ROOT=&lt;dir&gt;</code> points the crate at another folder that holds <code>assets/chars</code> and <code>assets/stages</code>.</li>
+<li>Native sprite packs are embedded only when <code>UME_SPRITE_PACKS</code> is set. Small effect art (<code>assets/props</code>, <code>stagelook.toml</code>, <code>stageprops.toml</code>) belongs to the engine and always stays.</li>
+</ul>
+<p><code>cargo test</code> runs without the fighters. The tests that need one are marked <code>#[cfg(fighters)]</code>, which the build scripts turn on when <code>assets/chars</code> was fetched: run the fetch script first when a change touches a native fighter, because CI does not run those.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="Native-Animation-Audit.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="Agent-Reference.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="Native-Animation-Audit.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="Agent-Reference.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

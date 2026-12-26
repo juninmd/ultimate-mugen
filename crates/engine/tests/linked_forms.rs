@@ -123,3 +123,18 @@ fn a_linked_fighter_has_the_same_size_as_when_it_is_picked() {
     m.fighters[0].revert_form();
     assert_eq!(m.fighters[0].lscl, 1.0);
 }
+
+#[test]
+fn the_defense_of_a_link_replaces_the_one_of_the_forms_before() {
+    let own = FormInfo { defense: 1.5, ..link(None, 0, 1.0) };
+    let mut m = bout(vec![own, link(Some(second_body()), 0, 1.0)]);
+    let before = m.fighters[0].defence_mul;
+    for gain in [1.5, 1.1] {
+        assert!(m.try_transform(0));
+        assert!((m.fighters[0].defence_mul - before * gain).abs() < 1e-3, "{}", m.fighters[0].defence_mul);
+        m.fighters[0].ctrl = true;
+        m.pause = None;
+    }
+    m.fighters[0].revert_form();
+    assert!((m.fighters[0].defence_mul - before).abs() < 1e-3, "{}", m.fighters[0].defence_mul);
+}

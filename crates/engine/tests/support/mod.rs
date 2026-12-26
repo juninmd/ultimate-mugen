@@ -4,6 +4,7 @@ pub mod duel;
 pub mod fighters;
 pub mod gogeta;
 pub mod goku;
+#[cfg(fighters)]
 pub mod goku_ssj4;
 pub mod render;
 use std::collections::HashMap;

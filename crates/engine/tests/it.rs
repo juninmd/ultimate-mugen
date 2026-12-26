@@ -47,6 +47,7 @@ mod pause_background;
 #[cfg(fighters)] mod form_wheel;
 mod freeze_rules;
 mod gethitvar;
+#[cfg(fighters)] mod goku_aimed_attacks;
 #[cfg(fighters)] mod goku_ki_teleport;
 #[cfg(fighters)] mod goku_map_reach;
 #[cfg(fighters)] mod goku_new_moves;

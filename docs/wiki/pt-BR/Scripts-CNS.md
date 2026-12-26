@@ -153,7 +153,7 @@ Quando o pedido termina, a câmera volta à escala normal usando `zoominspeed` /
 
 O motor é 2D, então não há eixo Z: `Pos Z`, `Vel Z` e os outros componentes Z sempre valem 0.
 
-- `Zoom` é ignorado em lutas com muita gente (equipes com mais de um e Arena de Poder), menos quando vem do lutador que você controla ou de um ajudante dele. Ali ele só pode afastar a câmera.
+- `Zoom` é ignorado em lutas com muita gente (equipes com mais de um e Arena de Poder), menos quando vem do lutador que você controla ou de um ajudante dele. Ali ele só pode afastar a câmera. Na Arena de Poder, `pos` leva o foco a partir do lutador ou ajudante que pediu, e um `pos.y` negativo mantém aquela altura visível, para um golpe seguir algo que sai do meio da luta.
 - `Camera` (`pos`, `zoom`, `bound`, `lag`, `time`): move o foco da câmera por `pos` (localcoord do jogador) e, opcionalmente, define a escala da câmera com `zoom`. Usa o mesmo mecanismo do `Zoom` (veja acima): `bound = 1` mantém o deslocamento dentro dos limites do cenário e a escala dentro dos limites de zoom do cenário, `lag` suaviza o zoom, `time` é o número de ticks em que o pedido fica ativo. Sem `zoom`, a escala atual é mantida.
 - `Cinema` (`bars`, `slow`, `invert`, `lines`, `flash`): ativa barras letterbox (`bars` 0..1), câmera lenta determinística (`slow` ticks), flash de impacto invertido (`invert = 1`), linhas de velocidade (`lines` 0..1) e flash colorido (`flash = r, g, b`).
 - `SlowMo` (`time`): ativa câmera lenta determinística por `time` ticks.

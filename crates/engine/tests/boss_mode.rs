@@ -37,7 +37,7 @@ fn boss(m: &Match) -> usize {
 }
 
 #[test]
-fn the_boss_gets_a_hundred_times_the_life_ten_times_the_attack_and_a_full_meter() {
+fn the_boss_gets_fifty_times_the_life_ten_times_the_attack_and_a_full_meter() {
     let plain = {
         let mut m = Match::new(common_def(), None, flat_stage());
         m.add_player(mugen_char("boss", ""), 1, 0, 2);
@@ -46,6 +46,7 @@ fn the_boss_gets_a_hundred_times_the_life_ten_times_the_attack_and_a_full_meter(
     let m = boss_match(3);
     let b = &m.fighters[boss(&m)];
     assert_eq!(b.side, 1);
+    assert_eq!((BOSS_LIFE_FACTOR, BOSS_ATTACK_FACTOR), (50.0, 10.0));
     assert_eq!(b.life_max, plain * BOSS_LIFE_FACTOR);
     assert_eq!(b.life, b.life_max);
     assert_eq!(b.attack_mul, BOSS_ATTACK_FACTOR);
@@ -90,14 +91,14 @@ fn a_lethal_hit_knocks_the_boss_out_and_the_squad_wins() {
 }
 
 #[test]
-fn the_boss_moves_three_times_faster_and_keeps_its_meter_full() {
+fn the_boss_moves_twice_as_fast_and_keeps_its_meter_full() {
     let mut m = boss_match(2);
     let b = boss(&m);
     m.fighters[b].power = 0.0;
     let (hero_t, boss_t) = (m.fighters[0].state_time, m.fighters[b].state_time);
     run(&mut m, 3, 10);
     assert_eq!(m.fighters[0].state_time - hero_t, 10);
-    assert_eq!(m.fighters[b].state_time - boss_t, 30);
+    assert_eq!(m.fighters[b].state_time - boss_t, 20);
     assert_eq!(m.fighters[b].power, m.fighters[b].power_max);
 }
 

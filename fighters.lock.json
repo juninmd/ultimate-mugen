@@ -1,5 +1,5 @@
 {
-  "commit": "341aa02eadcd128605f6bada042ed6b57c79bd00",
+  "commit": "fd1c255b0d54e28cda9064b6da6cd986a2f4768d",
   "fighters": [
     {
       "id": "kaito",
@@ -129,6 +129,10 @@
   ],
   "scripts": [
     {
+      "file": "tools/overlays/goku_ssj4_aimed_kick.cns",
+      "sha256": "ecbed7ce718baa45df359007fb5adc316e719fef3bfba110b7544e9cd88ad776"
+    },
+    {
       "file": "tools/overlays/goku_ssj4_beam_kinds.cns",
       "sha256": "c750ac4b4867228996d83891c9fe4c4b967255e20896685e674108259ec7e250"
     },
@@ -149,28 +153,32 @@
       "sha256": "43242a02f7f993fa138da86da892608af02bad9869f85c4d048c34ac86ef6e57"
     },
     {
+      "file": "tools/overlays/goku_ssj4_energy_blast.cns",
+      "sha256": "2268d9344c7215f750f947052f57de7b7abf80904ef7ebd160a357d809ada069"
+    },
+    {
       "file": "tools/overlays/goku_ssj4_genki_dama.cns",
       "sha256": "623aff96b7773f27f37588b282bde988dcc7366210b353906bca64ae83591903"
     },
     {
       "file": "tools/overlays/goku_ssj4_genki_dama_burst.cns",
-      "sha256": "83277411fb78072808852d33d2adf2f7befd6ea1ba82589a717b00e7573f6767"
+      "sha256": "1eb147dbc3965eda04589cf43032fc843980a609802a421e30a4dcedb0490237"
     },
     {
       "file": "tools/overlays/goku_ssj4_genki_dama_sphere.cns",
-      "sha256": "bca160c8d5c47bf961512d9bf0d548e41b631ea94b9d3995d32706afa9ed7741"
+      "sha256": "c444c83c55b20c5c4a006e14f1b6883ee955a29781cac68d335224b2dd74adcd"
     },
     {
       "file": "tools/overlays/goku_ssj4_ki_barrage.cns",
-      "sha256": "6768b43315fcafb00481b64112c401da70a008a5edcc4feae2067edadeb77a04"
+      "sha256": "8e9906fecc12a481369136d01b215a73d82a2335b217434856de0fbdd49f6ae5"
     },
     {
       "file": "tools/overlays/goku_ssj4_ki_blast.cns",
-      "sha256": "a9d1c28c114b879ba1ee7aeaeea82463ef2d7a926850252e287105cc95b85906"
+      "sha256": "fd4fc3f18851ff02fbb6ad43213946e78dbfd36c38bdd3201889540aa7c4fb39"
     },
     {
       "file": "tools/overlays/goku_ssj4_ki_teleport.cns",
-      "sha256": "607533c7105335ccefb45f7536dd836e3353c42e9d99b43c48cec18ff89ceef6"
+      "sha256": "79df296131f892cbb58d585d49ce06e1cad346a7c88cdc55231ddbb4b569bc3b"
     },
     {
       "file": "tools/overlays/goku_ssj4_meteor_kicks.cns",

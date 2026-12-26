@@ -13,6 +13,7 @@ mod aura_anchor;
 mod final_form;
 mod elixir;
 mod boss_phase;
+mod boss_stun;
 mod crack;
 mod dash;
 #[cfg(test)]
@@ -577,6 +578,7 @@ impl Vfx {
             Event::Transform { fighter } => self.on_transform(*fighter, m),
             Event::Elixir { fighter } => self.on_elixir(*fighter, m),
             Event::BossPhase { fighter, phase } => self.on_boss_phase(*fighter, *phase, m),
+            Event::BossStun { fighter } => self.on_boss_stun(*fighter, m),
             Event::Rush { fighter, guarded, .. } => self.on_rush(*fighter, *guarded, m),
             Event::Cinema { fighter, bars, slow, invert, lines, flash } => self.on_cinema_event(*fighter, *bars, *slow, *invert, *lines, *flash, m),
             Event::Fight => {
@@ -1136,6 +1138,7 @@ impl Vfx {
         let s = g.view_scale;
         let tp = g.world(m, shx, shy);
         for (f, at) in m.fighters.iter().filter(|f| !f.is_helper && f.form > 0).filter_map(|f| aura_anchor::aura_anchor(f).map(|at| (f, at))) { self.draw_awakening(&tp, s, f, at, true); }
+        boss_stun::draw_stars(&tp, s, m);
         self.draw_cracks(&tp, s);
         self.sheets.draw(&tp, s, g.fx_gain, sheet::SheetLayer::Foreground);
         for p in self

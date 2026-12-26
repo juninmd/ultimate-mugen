@@ -153,7 +153,7 @@ When the request ends the camera eases back to its normal scale using the stage 
 
 The engine is 2D, so there is no Z axis: `Pos Z`, `Vel Z` and the other Z components always read 0.
 
-- `Zoom` is ignored in crowded fights (teams of more than one and the Power Arena), except when it comes from the fighter you control or from one of its helpers. There it can only step back.
+- `Zoom` is ignored in crowded fights (teams of more than one and the Power Arena), except when it comes from the fighter you control or from one of its helpers. There it can only step back. In the Power Arena `pos` pans from the fighter or helper that asked, and a negative `pos.y` keeps that height in view, so a move can follow something that leaves the crowd.
 - `Camera` (`pos`, `zoom`, `bound`, `lag`, `time`): moves the camera focus by `pos` (player localcoord) and optionally sets the camera scale with `zoom`. It uses the same machinery as `Zoom` (see above): `bound = 1` keeps the offset inside the stage bounds and the scale inside the stage zoom limits, `lag` eases the zoom, `time` is the number of ticks the request stays active. Without `zoom` the current scale is kept.
 - `Cinema` (`bars`, `slow`, `invert`, `lines`, `flash`): activates widescreen letterbox bars (`bars` 0..1), deterministic slow motion (`slow` ticks), an impact-frame invert flash (`invert = 1`), speed lines (`lines` 0..1), and a flash color (`flash = r, g, b`).
 - `SlowMo` (`time`): enables deterministic slow motion for `time` ticks.

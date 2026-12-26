@@ -13,6 +13,7 @@ pub fn zoom(m: &mut Match, i: usize, sc: &Controller) {
         delay: m.num(i, sc, "zoomindelay", 0.0, 0).max(0.0) as i32,
         time: m.num(i, sc, "time", 1.0, 0) as i32,
         bound: m.num(i, sc, "bound", 1.0, 0) != 0.0,
+        from: m.fighters[i].pos,
     };
     if request.scale > 0.0 && (!m.crowded() || pilots(m, i)) { m.request_zoom(request); }
 }
@@ -33,6 +34,7 @@ pub fn camera(m: &mut Match, i: usize, sc: &Controller) {
         delay: 0,
         time: m.num(i, sc, "time", 1.0, 0) as i32,
         bound: m.num(i, sc, "bound", 1.0, 0) != 0.0,
+        from: m.fighters[i].pos,
     };
     if request.scale > 0.0 && !m.crowded() { m.request_zoom(request); }
 }

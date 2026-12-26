@@ -9,6 +9,7 @@ const CAMERA_HEADROOM: f32 = 134.0;
 const CAMERA_FLOOR_MARGIN: f32 = 34.0;
 const ARENA_KNOCKOUT_SLACK: f32 = 120.0;
 const ARENA_ZOOM_SLACK: f32 = 1.25;
+const FOCUS_EASE: f32 = 0.35;
 pub(super) fn platform_floor(layout: &ArenaLayout, x: f32, previous_y: f32, vertical_speed: f32, half: f32) -> f32 {
     if x.abs() > half {
         return ARENA_EXIT_DEPTH;
@@ -110,6 +111,8 @@ impl Match {
                 let y = if fighter.state_no == ENGINE_STATE_ARENA_EXIT { fighter.pos.y.min(90.0) } else { fighter.pos.y };
                 (high.min(y), low.max(y))
             });
+        let focus = self.requested_focus();
+        let highest = focus.map_or(highest, |point| highest.min(point.y));
         let vertical_zoom = (lowest - highest + CAMERA_HEADROOM + CAMERA_FLOOR_MARGIN) / super::BASE_H;
         let needed = vertical_zoom.max((span + 112.0) / super::BASE_W).min(self.zoom_max * ARENA_ZOOM_SLACK);
         let target = target.max(needed).max(self.requested_width().unwrap_or(1.0)).min(self.zoom_max * ARENA_ZOOM_SLACK);
@@ -117,17 +120,23 @@ impl Match {
         self.apply_zoom();
         let extent = (self.arena_half + 24.0).max(left.abs().max(right.abs()) + 74.0);
         let margin = (extent - self.view_w / 2.0).max(0.0);
-        let center = ((left + right) * 0.5).clamp(-margin, margin);
-        self.camera.x += (center - self.camera.x) * 0.22;
+        let center = focus.map_or((left + right) * 0.5, |point| point.x).clamp(-margin, margin);
+        self.camera.x += (center - self.camera.x) * if focus.is_some() { FOCUS_EASE } else { 0.22 };
         let camera_left = right - self.view_w / 2.0 + 56.0;
         let camera_right = left + self.view_w / 2.0 - 56.0;
-        self.camera.x = self.camera.x.clamp(camera_left, camera_right.max(camera_left));
+        if focus.is_none() {
+            self.camera.x = self.camera.x.clamp(camera_left, camera_right.max(camera_left));
+        }
         let top = (highest - CAMERA_HEADROOM).min(self.arena_layout().roof * overview - 18.0) + self.stage.zoffset;
         let bottom = lowest + self.stage.zoffset - self.view_h + CAMERA_FLOOR_MARGIN;
         let target_y = 0.0_f32.clamp(bottom, top.max(bottom));
         self.camera.y += (target_y - self.camera.y) * 0.22;
         self.camera.y = self.camera.y.clamp(bottom, top.max(bottom));
+        let aimed = self.camera.x;
         self.keep_pilots_framed(true);
+        if focus.is_some() && self.roots().filter(|fighter| fighter.piloted).count() < 2 {
+            self.camera.x = aimed;
+        }
     }
 }
 

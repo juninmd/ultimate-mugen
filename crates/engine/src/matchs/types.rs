@@ -108,6 +108,7 @@ pub enum Event {
     Elixir { fighter: u32 },
     /// the Boss Mode boss entered a new phase (1 = enraged at half life, 2 = final form near the end)
     BossPhase { fighter: u32, phase: u8 },
+    BossStun { fighter: u32 },
     WallShatter { fighter: u32, side: usize, x: f32, y: f32, right_wall: bool, bonus_damage: f32 },
     PerfectGuard { fighter: u32, side: usize, healed: f32, meter: f32 },
     Clash { a: u32, b: u32, x: f32, y: f32 },

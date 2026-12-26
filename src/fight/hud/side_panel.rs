@@ -97,7 +97,7 @@ impl Hud {
         if show_life {
             self.life.draw(p, s, gt, life_bar::Bar { side, x: bx, y: by, w: bw, h: bh, ratio, low, stack });
             boss_bar::draw_count(pen.outlined, stack.as_ref(), bx + 3.5, by + bh - 0.9);
-            boss_bar::draw_phase(pen.outlined, boss_bar::phase_of(m, f), bx + 3.5, by + bh - 0.9);
+            boss_bar::draw_status(pen.outlined, m, f, bx + 3.5, by + bh - 0.9);
             if low && danger::shows(ratio) {
                 danger::draw_badge(p, text, s, gt, at_inner_end(side, bx, bw, danger::BADGE_W, taken), by - 6.6, side);
                 taken += danger::BADGE_W + 3.0;

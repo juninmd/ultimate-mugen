@@ -34,8 +34,8 @@ async function main() {
     await session.tap('Enter');
     await toFighters();
     const { arcade } = await pick(0);
-    assert.deepEqual(arcade.bosses.map(bare), ['oboro', 'garan', 'valdric']);
-    for (const page of [0, 1, 2]) {
+    assert.deepEqual(arcade.bosses.map(bare), ['oboro', 'garan', 'valdric', 'suzume', 'sylene', 'kaname', 'marlow', 'byakuren', 'shion']);
+    for (let page = 0; page < arcade.bosses.length; page++) {
       await pick(page);
       await wait(1500);
       await session.shot(bare(arcade.bosses[page]));

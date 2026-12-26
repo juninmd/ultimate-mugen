@@ -1,6 +1,6 @@
 use super::{get, Lang};
 
-const NAMES: [(&str, &str, &str); 27] = [
+const NAMES: [(&str, &str, &str); 35] = [
     ("Telhado do Dojo — Pôr do Sol", "Dojo Rooftop — Sunset", "Tejado del Dojo — Atardecer"),
     ("Neo-Metrópole 2099", "Neo-Metropolis 2099", "Neo-Metrópolis 2099"),
     ("Bambuzal ao Luar", "Moonlit Bamboo Grove", "Bambú a la Luz de la Luna"),
@@ -28,6 +28,14 @@ const NAMES: [(&str, &str, &str); 27] = [
     ("Salão do Eclipse — Vazio Primordial", "Hall of the Eclipse — Primordial Void", "Salón del Eclipse — Vacío Primordial"),
     ("Portão das Cinzas", "Gate of Ashes", "Portal de las Cenizas"),
     ("Trono da Estrela Rubra", "Throne of the Red Star", "Trono de la Estrella Roja"),
+    ("Templo do Lótus Carmesim", "Temple of the Crimson Lotus", "Templo del Loto Carmesí"),
+    ("Lótus Escarlate — Sombra Carmesim", "Scarlet Lotus — Crimson Shadow", "Loto Escarlata — Sombra Carmesí"),
+    ("Lótus Escarlate — Jardim Espectral", "Scarlet Lotus — Spectral Garden", "Loto Escarlata — Jardín Espectral"),
+    ("Coroa Glacial — Inverno Eterno", "Glacial Crown — Eternal Winter", "Corona Glacial — Invierno Eterno"),
+    ("Santuário da Lâmina de Gelo", "Sanctuary of the Frost Blade", "Santuario de la Hoja de Hielo"),
+    ("Convés da Tempestade Salgada", "Deck of the Salt Storm", "Cubierta de la Tormenta Salada"),
+    ("Santuário das Mil Pétalas", "Sanctuary of a Thousand Petals", "Santuario de los Mil Pétalos"),
+    ("Altar da Lua Negra", "Altar of the Black Moon", "Altar de la Luna Negra"),
 ];
 
 pub fn shown(name: &str) -> &str {

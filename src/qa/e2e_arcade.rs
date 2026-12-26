@@ -9,7 +9,7 @@ pub(super) fn jump(app: &mut App) {
     if !matches!(app.screen, Screen::Cutscene { kind: 0 | BOSS_PICK, .. }) {
         return;
     }
-    let count = |name| param(name).and_then(|value| value.parse::<usize>().ok()).filter(|clears| *clears <= 2);
+    let count = |name| param(name).and_then(|value| value.parse::<usize>().ok()).filter(|clears| *clears <= crate::boss::FINAL_BOSSES.len());
     let (ending, before) = (count("e2e_arcade_clear"), count("e2e_arcade_boss"));
     let Some(clears) = ending.or(before) else { return };
     app.boss_progression.clears = clears;
@@ -19,8 +19,8 @@ pub(super) fn jump(app: &mut App) {
     let Some(boss) = app.boss_idx() else { return };
     app.mode = Mode::Arcade;
     app.sel.1 = boss;
-    let rungs = if ending.is_none() && clears == 0 { 3 } else { 1 };
-    let rung = count("e2e_arcade_rung").unwrap_or(0).min(rungs - 1);
+    let rungs = if ending.is_some() { 1 } else { crate::boss::phases(&app.reg.chars[boss].id) };
+    let rung = if ending.is_some() { 0 } else { count("e2e_arcade_rung").unwrap_or(0).min(rungs - 1) };
     app.arcade = Some(ArcadeRun::at(vec![boss; rungs], rung).facing(Some(boss)));
     app.screen = if ending.is_some() { Screen::Results { winner: 0, cur: 0 } } else { Screen::Cutscene { kind: [1, 3, 4][rung], page: 0, t: 0.0 } };
 }

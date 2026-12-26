@@ -3,7 +3,7 @@ use super::pick_strip::Answer;
 use super::{arcade, plates, stagecraft};
 use crate::app::{App, Screen};
 use crate::gfx::*;
-use crate::i18n::{stage_names, tr3};
+use crate::i18n::tr3;
 use crate::ui::*;
 
 const FLOOR: f32 = 470.0;
@@ -19,11 +19,7 @@ fn lineup(mate: bool) -> Vec<Actor> {
 }
 
 fn battle_line(boss: &str) -> String {
-    let arena = stage_names::shown(crate::boss::final_arena(boss, 1).name);
-    match crate::boss::phases(boss) {
-        1 => format!("{arena} · {}", tr3("1 fase", "1 phase", "1 fase")),
-        many => format!("{arena} · {many} {}", tr3("fases, com transformações", "phases, with transformations", "fases, con transformaciones")),
-    }
+    crate::boss::challenge_line(boss)
 }
 
 impl App {

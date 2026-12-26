@@ -95,6 +95,12 @@ pub fn ending_script(hero_id: &str, hero: &str, hero_quote: &str) -> Vec<Page> {
             "Haruki faz um sinal de vitória para o céu que se abre em tons vibrantes de laranja e dourado.",
             "De volta às ruas movimentadas, o jovem prodígio já procura o próximo adversário — a aventura está só começando!",
         ),
+        "byakuren" => (
+            "Uma lâmina de pétalas... e o meu eclipse se dispersa como flores ao vento?",
+            "A primavera não odeia o inverno, Oboro. Ela simplesmente chega.",
+            "As mil pétalas de Kuchiki Byakuya caem sobre o salão, e o Eclipse Escarlate se dissolve em silêncio.",
+            "De volta ao Portão dos Espíritos, o capitão guarda a espada: o inverno acabou, e a primavera enfim floresceu.",
+        ),
         _ => (
             "Impossível... nem mesmo o meu Eclipse Absoluto pôde deter você...",
             if hero_quote.is_empty() {

@@ -98,6 +98,16 @@ pub(super) fn ending(beat: &Beat, set: &Set) -> Shot {
     }
 }
 
+pub(super) fn rival(beat: &Beat, set: &Set) -> Shot {
+    if beat.page == 0 || beat.page >= beat.pages - 1 {
+        face_off(set.arena[0], IDLE, beat)
+    } else if beat.who == 2 {
+        boss_close(set.arena[0], TAUNT)
+    } else {
+        hero_close(set.arena[0], IDLE)
+    }
+}
+
 pub(super) fn reinforcement(beat: &Beat, set: &Set) -> Shot {
     match beat.page {
         0 => {

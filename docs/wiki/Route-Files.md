@@ -47,7 +47,7 @@ Each `[[step]]` has exactly one of `fight`, `storyboard` or `action`.
 
 Storyboards between fights play before the next fight. A storyboard before the first fight replaces the built-in arcade opening; a final storyboard plays before the ending or the final results screen. Press confirm or tap anywhere to advance a scene, or Back/Start or tap **Skip** to skip the current storyboard. If a storyboard file or its required sprite file cannot be loaded, the engine reports the path and continues the route.
 
-The route is planned when arcade starts, assuming the player wins every fight, which is the only path a run can take. A lost fight ends the run as usual.
+The route is planned when arcade starts, assuming the player wins every fight, which is the only path a run can take. A lost fight ends the run as usual. Without a user route file, every native hero still gets a bundled story route (two rival matches on themed stages) from `src/modes/boss/story.rs`, including a rival dialogue cutscene before each rival fight.
 
 ## Conditions
 

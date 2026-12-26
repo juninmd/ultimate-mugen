@@ -6,7 +6,18 @@ pub const SUN: Arena = Arena { id: "finale/eclipse_sun", name: "Salão do Eclips
 pub const VOID: Arena = Arena { id: "finale/eclipse_void", name: "Salão do Eclipse — Vazio Primordial", music: 3 };
 pub const ASH: Arena = Arena { id: "finale/ash_gate", name: "Portão das Cinzas", music: 2 };
 pub const CROWN: Arena = Arena { id: "finale/crown_hall", name: "Trono da Estrela Rubra", music: 4 };
-pub const ARENAS: [Arena; 5] = [MOON, SUN, VOID, ASH, CROWN];
+pub const LOTUS: Arena = Arena { id: "finale/lotus_temple", name: "Templo do Lótus Carmesim", music: 5 };
+pub const LOTUS_CRIMSON: Arena = Arena { id: "finale/lotus_crimson", name: "Lótus Escarlate — Sombra Carmesim", music: 6 };
+pub const LOTUS_SPECTRAL: Arena = Arena { id: "finale/lotus_spectral", name: "Lótus Escarlate — Jardim Espectral", music: 7 };
+pub const FROZEN_CROWN: Arena = Arena { id: "finale/frozen_crown", name: "Coroa Glacial — Inverno Eterno", music: 5 };
+pub const FROST_SANCTUM: Arena = Arena { id: "finale/frost_sanctum", name: "Santuário da Lâmina de Gelo", music: 6 };
+pub const TEMPEST_DECK: Arena = Arena { id: "finale/tempest_deck", name: "Convés da Tempestade Salgada", music: 8 };
+pub const PETAL_SANCTUM: Arena = Arena { id: "finale/petal_sanctum", name: "Santuário das Mil Pétalas", music: 9 };
+pub const BLACK_MOON_ALTAR: Arena = Arena { id: "finale/black_moon_altar", name: "Altar da Lua Negra", music: 10 };
+pub const ARENAS: [Arena; 13] = [
+    MOON, SUN, VOID, ASH, CROWN, LOTUS, LOTUS_CRIMSON, LOTUS_SPECTRAL, FROZEN_CROWN, FROST_SANCTUM,
+    TEMPEST_DECK, PETAL_SANCTUM, BLACK_MOON_ALTAR,
+];
 
 const REACH: f32 = 300.0;
 const SKY: f32 = -50.0;
@@ -33,12 +44,21 @@ pub(super) fn known(id: &str) -> bool {
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn illustration(id: &str) -> Option<std::sync::Arc<ume_engine::chardef::ImageData>> {
     use ume_content::art;
-    let bytes: &[u8] = match ARENAS.iter().position(|arena| arena.id == id)? {
+    let index = ARENAS.iter().position(|arena| arena.id == id)?;
+    let bytes: &[u8] = match index {
         0 => art::FINALE_ECLIPSE_MOON,
         1 => art::FINALE_ECLIPSE_SUN,
         2 => art::FINALE_ECLIPSE_VOID,
         3 => art::FINALE_ASH_GATE,
-        _ => art::FINALE_CROWN_HALL,
+        4 => art::FINALE_CROWN_HALL,
+        5 => art::FINALE_LOTUS_TEMPLE,
+        6 => art::FINALE_LOTUS_CRIMSON,
+        7 => art::FINALE_LOTUS_SPECTRAL,
+        8 => art::FINALE_FROZEN_CROWN,
+        9 => art::FINALE_FROST_SANCTUM,
+        10 => art::FINALE_TEMPEST_DECK,
+        11 => art::FINALE_PETAL_SANCTUM,
+        _ => art::FINALE_BLACK_MOON_ALTAR,
     };
     super::decode_illustration(bytes).ok()
 }

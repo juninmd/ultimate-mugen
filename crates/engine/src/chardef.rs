@@ -149,7 +149,7 @@ pub struct FormInfo {
     pub cost: f32,
     pub attack: f32,
     pub defense: f32,
-    pub target: Option<std::sync::Arc<CharDef>>, pub look: Option<crate::awakening::AwakeningLook>,
+    pub target: Option<std::sync::Arc<CharDef>>, pub target_form: u8, pub look: Option<crate::awakening::AwakeningLook>,
 }
 
 #[derive(Debug)]

@@ -41,8 +41,8 @@ mod tests {
         let mut def = CharDef::empty("tally");
         def.states.insert(1500, StateDef { id: 1500, ..StateDef::default() });
         def.states.insert(3200, StateDef { id: 3200, ..StateDef::default() });
-        def.movelist.push(MoveInfo { name: "Special".into(), input: "qcf x".into(), command: "special".into(), cost: 0.0, drain: false, forms: u32::MAX, state: 1500 });
-        def.movelist.push(MoveInfo { name: "Super".into(), input: "qcf y".into(), command: "super".into(), cost: 1000.0, drain: false, forms: u32::MAX, state: 3200 });
+        def.movelist.push(MoveInfo { name: "Special".into(), input: "qcf x".into(), command: "special".into(), cost: 0.0, drain: false, forms: u32::MAX, state: 1500, description: String::new() });
+        def.movelist.push(MoveInfo { name: "Super".into(), input: "qcf y".into(), command: "super".into(), cost: 1000.0, drain: false, forms: u32::MAX, state: 3200, description: String::new() });
         let def = Arc::new(def);
         let mut m = Match::new(common_def(), None, flat_stage());
         m.add_player(def.clone(), 0, 0, 1);

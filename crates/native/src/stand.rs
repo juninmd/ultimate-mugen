@@ -49,6 +49,7 @@ pub(super) fn compile(
             drain: drain > 0.0,
             forms: u32::MAX,
             state: -1,
+            description: String::new(),
         });
         let power_gate = if cost > 0.0 {
             format!("triggerall = power >= {cost}\n")
@@ -113,6 +114,7 @@ pub(super) fn compile(
                 drain: false,
                 forms: u32::MAX,
                 state: -1,
+                description: String::new(),
             });
             triggers.push(format!("command = \"{cname}\""));
         }

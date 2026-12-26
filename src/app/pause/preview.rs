@@ -89,6 +89,11 @@ impl App {
         let ui = &self.ui;
         let name = crate::i18n::fighter_lines::shown(&mv.name);
         ui.text(name, card.x + 18.0, card.bottom() - 40.0 * f, 18.0 * f, fade(hex(INK), a), Align::Left, false);
+        let description = crate::i18n::fighter_lines::shown(&mv.description);
+        if !description.is_empty() {
+            let text = super::labels::truncate_to(description, card.w - 36.0, &|s| ui.measure(s, 12.0 * f, false));
+            ui.text(&text, card.x + 18.0, card.bottom() - 56.0 * f, 12.0 * f, fade(hex(MUTED), a), Align::Left, false);
+        }
         let Some(cost) = cost_label(mv).or_else(|| known.then(|| crate::i18n::tr3("SEM CUSTO", "FREE", "GRATIS").to_string())) else { return };
         let tw = ui.measure(&cost, 15.0 * f, true) + 22.0;
         let pr = Rect::new(card.x + 18.0, card.bottom() - 32.0 * f, tw, 24.0 * f);

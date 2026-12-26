@@ -30,7 +30,7 @@ pub(super) fn compile_moves(nc: &NativeChar, anim_no: &HashMap<String, i32>, blo
         let low_motion = ends_low(&cdef);
         let listed = !m.input.trim().is_empty(); if listed { commands.push(cdef); }
         let cost = m.cost.unwrap_or(if super::ultimate::is(&m.id) { super::ultimate::COST } else if m.kind == "super" { 1000.0 } else { 0.0 });
-        if listed { movelist.push(MoveInfo { name: m.name.clone(), input: m.input.clone(), command: cname.clone(), cost, drain: false, forms: forms_mask, state: sid }); }
+        if listed { movelist.push(MoveInfo { name: m.name.clone(), input: m.input.clone(), command: cname.clone(), cost, drain: false, forms: forms_mask, state: sid, description: m.note.clone().unwrap_or_default() }); }
         let mut simple_cmd = String::new();
         if let Some(sp) = &m.simple {
             let sc = format!("simple_{sp}_{}", m.id);

@@ -15,6 +15,7 @@ pub mod probe_def;
 pub mod clamp;
 mod watchdog;
 pub mod cns;
+mod cns_compat;
 pub mod zss;
 pub mod loader;
 pub use ume_formats::perf;

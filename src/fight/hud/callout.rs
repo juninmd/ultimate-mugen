@@ -155,7 +155,7 @@ mod tests {
     use ume_engine::common::{common_def, flat_stage};
 
     fn mv(name: &str, cost: f32, state: i32, drain: bool) -> MoveInfo {
-        MoveInfo { name: name.into(), input: String::new(), command: name.into(), cost, drain, forms: u32::MAX, state }
+        MoveInfo { name: name.into(), input: String::new(), command: name.into(), cost, drain, forms: u32::MAX, state, description: String::new() }
     }
 
     fn arena(def: Arc<CharDef>) -> Match {

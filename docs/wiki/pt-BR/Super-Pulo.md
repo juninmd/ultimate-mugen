@@ -32,6 +32,7 @@ Para mudar o alcance de um lutador, mude `stats.attack` ou `stats.life`, ou `dat
 - Golpes e especiais funcionam no ar como em qualquer pulo. A subida acaba assim que o lutador ataca ou é atingido.
 - O pulo no ar só é aceito quando não vai frear a subida.
 - O personagem que já traz um super pulo próprio no mesmo comando mantém o estado, a animação e os efeitos dele e ganha este alcance.
+- O personagem com um golpe em baixo, cima e um botão não o perde: o toque rápido espera 6 ticks pelo botão antes de virar super pulo.
 - O personagem que proíbe pular (`AssertSpecial NoJump`) não dá super pulo.
 - Projéteis lançados lá do alto não somem pelo limite de altura contado a partir do chão.
 

@@ -32,6 +32,7 @@ To change the reach of one fighter, change its `stats.attack` or `stats.life`, o
 - Attacks and specials work in the air as in any jump. The climb ends as soon as the fighter attacks or gets hit.
 - The air jump is only accepted once it would not brake the climb.
 - A character that already brings a super jump of its own on the same input keeps its state, animation and effects and gains this reach.
+- A character with a move on down, up and a button keeps it: a quick tap waits 6 ticks for the button before it becomes a super jump.
 - A character that forbids jumping (`AssertSpecial NoJump`) does not super jump.
 - Projectiles fired from up there are not removed by the height limit counted from the floor.
 

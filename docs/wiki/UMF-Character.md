@@ -230,7 +230,7 @@ Animations with these names become the reserved M.U.G.E.N actions, so the common
 | `input` | command syntax, below | Command |
 | `simple` | `sp1` `sp2` `sp3` `super` | One-button shortcut (keys 1/2/3, touch) |
 | `kind` | `normal` `special` `super` | Priority and cancels: normal → special → super on hit or guard |
-| `when` | `stand` (default) `crouch` `air` | State the move starts from |
+| `when` | `stand` (default) `crouch` `air` | State the move starts from. A motion that ends on down (`~B, D, DB, z`) also starts from a crouch, so the direction can stay held |
 | `anim` | name in `anims` | Move animation |
 | `hits` | list | One HitDef per item |
 | `moves` | `[{ "at": frame, "vel": [x, y] }]` | `VelSet` on the frame; use `null` to keep an axis |

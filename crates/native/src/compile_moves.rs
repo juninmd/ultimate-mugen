@@ -4,6 +4,11 @@ use std::collections::HashMap;
 use ume_engine::chardef::MoveInfo;
 use ume_engine::commands::{parse_command, CommandDef};
 
+fn ends_low(c: &CommandDef) -> bool {
+    let mut path = c.steps.iter().rev().filter(|s| s.dir != 0);
+    path.next().is_some_and(|s| s.dir & 2 != 0) && path.next().is_some()
+}
+
 pub(super) fn compile_moves(nc: &NativeChar, anim_no: &HashMap<String, i32>, block: i32, commands: &mut Vec<CommandDef>, minus1_out: &mut String, cns_out: &mut String) -> (Vec<MoveInfo>, HashMap<String, i32>) {
     let (mut minus1, mut cns) = (std::mem::take(minus1_out), std::mem::take(cns_out));
     let rank = |m: &NativeMove| (if super::ultimate::is(&m.id) { 400 } else { match m.kind.as_str() { "super" => 300, "special" | "finisher" => 200, _ => 100 } }) + m.input.split(',').count() as i32 * 5 + m.input.contains('+') as i32 * 2;
@@ -22,6 +27,7 @@ pub(super) fn compile_moves(nc: &NativeChar, anim_no: &HashMap<String, i32>, blo
         let simple_btn = m.input.trim().split('+').all(|t| ["a", "b", "c", "x", "y", "z"].contains(&t.trim()));
         let mut cdef = parse_command(&cname, &m.input, if m.kind == "super" { 30 } else if m.kind == "special" || m.kind == "finisher" { 20 } else { 15 }, if simple_btn { 1 } else { 4 });
         cdef.pause_buffer = if m.kind == "super" { 8 } else if m.kind == "special" || m.kind == "finisher" { 6 } else if simple_btn { 0 } else { 4 };
+        let low_motion = ends_low(&cdef);
         let listed = !m.input.trim().is_empty(); if listed { commands.push(cdef); }
         let cost = m.cost.unwrap_or(if super::ultimate::is(&m.id) { super::ultimate::COST } else if m.kind == "super" { 1000.0 } else { 0.0 });
         if listed { movelist.push(MoveInfo { name: m.name.clone(), input: m.input.clone(), command: cname.clone(), cost, drain: false, forms: forms_mask, state: sid }); }
@@ -35,8 +41,8 @@ pub(super) fn compile_moves(nc: &NativeChar, anim_no: &HashMap<String, i32>, blo
         }
         let air_entry = format!("statetype = A{}", plan.air_entry_states(index));
         let fly_entry = format!("stateno = {}", super::abilities::FLY_STATE);
-        let state_cond = match when { "air" => air_entry.as_str(), "fly" => fly_entry.as_str(), "crouch" => "statetype = C || (statetype = S && command = \"holddown\")", _ => "statetype = S || statetype = C && command != \"holddown\"" };
-        let crouch_ok = match when { "crouch" => "\ntriggerall = command = \"holddown\"", "stand" => "\ntriggerall = command != \"holddown\" || statetype = S", _ => "" };
+        let state_cond = match when { "air" => air_entry.as_str(), "fly" => fly_entry.as_str(), "crouch" => "statetype = C || (statetype = S && command = \"holddown\")", _ if low_motion => "statetype = S || statetype = C", _ => "statetype = S || statetype = C && command != \"holddown\"" };
+        let crouch_ok = match when { "crouch" => "\ntriggerall = command = \"holddown\"", "stand" if !low_motion => "\ntriggerall = command != \"holddown\" || statetype = S", _ => "" };
         let cancel = super::rekka::lead(m, &plan, index);
         let form_line = form_cond.as_ref().map(|fc| format!("triggerall = {fc}\n")).unwrap_or_default();
         let cost_line = if cost > 0.0 { format!("triggerall = power >= {cost}\n") } else { String::new() } + &super::requires::trigger_lines(m);

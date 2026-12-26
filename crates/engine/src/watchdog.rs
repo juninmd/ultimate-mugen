@@ -1,9 +1,13 @@
 use crate::fighter::Fighter;
+use crate::matchs::ENGINE_STATE_BOSS_STUN;
 
 const AIRBORNE_HIT_LIMIT: i32 = 360;
 
 impl Fighter {
     pub(crate) fn counts_as_stuck(&self) -> bool {
+        if self.state_no == ENGINE_STATE_BOSS_STUN {
+            return false;
+        }
         let scripted_attack = self.move_type == 'A' && self.anim_total_time > 0 && self.state_time <= self.anim_total_time + 60;
         self.move_type == 'H' || !scripted_attack && (!self.def.rules().script_landing || self.state_time > 200)
     }

@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const { openMatch } = require('./match-driver');
 
+const STUN_STATE = 19904;
 const HIT_STATES = state => state >= 5000 && state < 5200;
 
 async function run() {
@@ -24,7 +25,7 @@ async function run() {
     const boss = foes[0];
     const kinds = new Set(squad.map(f => f.char)).size;
     assert.ok(kinds >= Math.min(squadSize, 15), `CPU allies do not repeat while the roster has someone new, got ${kinds} kinds for ${squadSize}`);
-    assert.ok(boss.max >= 100 * 500, `boss life is multiplied by 100, got ${boss.max}`);
+    assert.ok(boss.max >= 50 * 500, `boss life is multiplied by 50, got ${boss.max}`);
     assert.ok(first.clock.arena_half >= 554 * 5, `boss arena is at least 5 tiles wide, got ${first.clock.arena_half}`);
     assert.ok(squad.every(f => f.x < boss.x), 'the squad starts on the left, the boss on the right');
     const art = await match.page.evaluate(() => performance.getEntriesByType('resource').map(r => r.name).filter(name => name.includes('assets/stages/')));
@@ -47,11 +48,12 @@ async function run() {
     await match.shot('fight');
     const hit = [...states].filter(HIT_STATES);
     assert.deepEqual(hit, [], `the boss never enters hit or knockdown states, saw ${hit}`);
+    if (later.clock.boss_bars < first.clock.boss_bars) assert.ok(states.has(STUN_STATE), `a lost life bar stuns the boss, saw ${[...states]}`);
     const bossLater = later.fighters.find(f => f.side === 1);
     assert.ok(bossLater.life < bossLater.max, 'the squad deals damage to the boss');
     assert.deepEqual(match.problems, []);
     const seconds = (Date.now() - started) / 1000;
-    console.log(`BOSS OK ${squadSize} vs 1, ${kinds} kinds, boss ${bossLater.life.toFixed(0)}/${bossLater.max.toFixed(0)}, tick ${later.clock.tick}, map ${later.clock.arena_half * 2}px, ${((later.raf - raf0) / seconds).toFixed(1)} fps, wasm ${later.wasm_mb} MB`);
+    console.log(`BOSS OK ${squadSize} vs 1, ${kinds} kinds, boss ${bossLater.life.toFixed(0)}/${bossLater.max.toFixed(0)} (${later.clock.boss_bars} bars, stunned ${states.has(STUN_STATE)}), tick ${later.clock.tick}, map ${later.clock.arena_half * 2}px, ${((later.raf - raf0) / seconds).toFixed(1)} fps, wasm ${later.wasm_mb} MB`);
   } finally {
     await match.close();
   }

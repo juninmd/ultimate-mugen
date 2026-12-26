@@ -2,7 +2,7 @@ use crate::gfx::*;
 use crate::i18n::tr3;
 use crate::ui::{hex, Align};
 use ume_engine::fighter::Fighter;
-use ume_engine::matchs::{Match, BOSS_LIFE_FACTOR};
+use ume_engine::matchs::{boss_bars, BossRules, Match, BOSS_LIFE_FACTOR};
 
 const PHASE_LABEL_GAP: f32 = 16.0;
 const LAYER_COLORS: [&str; 4] = ["#ff3d5a", "#ff8a2a", "#c04dff", "#3dc9ff"];
@@ -16,7 +16,7 @@ pub(crate) struct Layers {
 pub(crate) fn layers(life: f32, life_max: f32) -> Layers {
     let layer = (life_max / BOSS_LIFE_FACTOR).max(1.0);
     let life = life.clamp(0.0, life_max);
-    let count = (life / layer).ceil() as u32;
+    let count = boss_bars(life, life_max);
     let fill = if count == 0 { 0.0 } else { ((life - (count - 1) as f32 * layer) / layer).clamp(0.0, 1.0) };
     Layers { count, fill }
 }
@@ -57,36 +57,41 @@ pub(crate) fn phase_label(phase: u8) -> Option<(&'static str, Color)> {
     }
 }
 
-pub(super) fn phase_of(m: &Match, f: &Fighter) -> u8 {
-    m.boss.filter(|rules| rules.id == f.id).map_or(0, |rules| rules.phase)
+fn status_label(rules: &BossRules) -> Option<(&'static str, Color)> {
+    if rules.stunned() {
+        return Some((tr3("ATORDOADO", "STUNNED", "ATURDIDO"), hex("#ffe14d")));
+    }
+    phase_label(rules.phase)
 }
 
-pub(super) fn draw_phase<T: Fn(&str, f32, f32, f32, Color, Align)>(outlined: &T, phase: u8, x: f32, y: f32) {
-    if let Some((label, col)) = phase_label(phase) {
+pub(super) fn draw_status<T: Fn(&str, f32, f32, f32, Color, Align)>(outlined: &T, m: &Match, f: &Fighter, x: f32, y: f32) {
+    let status = m.boss.filter(|rules| rules.id == f.id).and_then(|rules| status_label(&rules));
+    if let Some((label, col)) = status {
         outlined(label, x + PHASE_LABEL_GAP, y, 7.5, col, Align::Left);
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{layers, phase_label};
+    use super::{layers, phase_label, status_label};
+    use ume_engine::matchs::BossRules;
 
     #[test]
     fn the_top_bar_drains_before_the_count_drops() {
-        let hurt = layers(99_500.0, 100_000.0);
-        assert_eq!(hurt.count, 100);
+        let hurt = layers(49_500.0, 50_000.0);
+        assert_eq!(hurt.count, 50);
         assert!((hurt.fill - 0.5).abs() < 1e-4);
-        let last = layers(250.0, 100_000.0);
+        let last = layers(250.0, 50_000.0);
         assert_eq!(last.count, 1);
         assert!((last.fill - 0.25).abs() < 1e-4);
-        assert_eq!(layers(0.0, 100_000.0).count, 0);
+        assert_eq!(layers(0.0, 50_000.0).count, 0);
     }
 
     #[test]
     fn the_last_bar_has_nothing_underneath() {
-        assert!(layers(1_500.0, 100_000.0).under().is_some());
-        assert!(layers(500.0, 100_000.0).under().is_none());
-        assert!(layers(0.0, 100_000.0).under().is_none());
+        assert!(layers(1_500.0, 50_000.0).under().is_some());
+        assert!(layers(500.0, 50_000.0).under().is_none());
+        assert!(layers(0.0, 50_000.0).under().is_none());
     }
 
     #[test]
@@ -95,5 +100,14 @@ mod tests {
         let (rage, _) = phase_label(1).expect("enraged label");
         let (last, _) = phase_label(2).expect("final form label");
         assert_ne!(rage, last);
+    }
+
+    #[test]
+    fn a_stun_shows_over_the_phase_label_and_gives_it_back() {
+        let rules = BossRules { id: 1, speed: 2, phase: 1, bars: 20, stun: 60 };
+        let (stunned, _) = status_label(&rules).expect("stun label");
+        let (rage, _) = status_label(&BossRules { stun: 0, ..rules }).expect("phase label");
+        assert_ne!(stunned, rage);
+        assert_eq!(Some(rage), phase_label(1).map(|(label, _)| label));
     }
 }

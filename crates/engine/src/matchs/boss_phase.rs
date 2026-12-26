@@ -3,7 +3,7 @@ use super::*;
 pub const BOSS_RAGE_LIFE: f32 = 0.5;
 pub const BOSS_FINAL_LIFE: f32 = 0.2;
 pub const BOSS_RAGE_ATTACK: f32 = 1.25;
-pub const BOSS_FINAL_SPEED: u32 = 4;
+pub const BOSS_FINAL_SPEED: u32 = BOSS_SPEED_FACTOR + 1;
 const PHASE_SHAKE_TICKS: i32 = 30;
 const PHASE_SHAKE: f32 = 4.0;
 

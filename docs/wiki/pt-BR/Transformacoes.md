@@ -22,6 +22,29 @@ Segure o botão de transformação (`T`, `0` do teclado numérico, `SELECT` ou `
 
 Um lutador novo não precisa de nada a mais: a roda lê `abilities.forms` (`name`, `cost`, `awakening.color`).
 
+### Uma forma que é outro lutador
+
+`character` em um item de `abilities.forms` dá o id de outro lutador, e escolher essa forma transforma o seu nele pelo resto da luta: desenhos, golpes, comandos, sons, scripts e retrato passam a ser os do outro.
+
+```json
+"forms": [
+  { "id": "second", "name": "Second Form", "character": "my_second_fighter", "cost": 500, "attack": 1.3, "defense": 1.1 },
+  { "id": "third", "name": "Third Form", "character": "my_third_fighter", "characterForm": 1, "cost": 700, "attack": 1.6, "defense": 1.2 }
+]
+```
+
+| Chave | O que faz |
+|---|---|
+| `character` | id de qualquer lutador UMF registrado, do mercado ou importado de um arquivo |
+| `characterForm` | o número que os scripts daquele lutador leem no gatilho `Form`, para abrir uma forma dele; sem a chave vale `0` (a forma base dele) |
+| `attack`, `defense` | multiplicam a força do outro lutador; substituem os valores das formas anteriores em vez de somar |
+
+- Vida, ki, posição e a roda ficam. Variáveis, helpers, explods, paletas e qualquer outro rastro dos scripts antigos saem, então o corpo novo começa como se tivesse acabado de entrar na luta.
+- A roda é sempre a do lutador que você escolheu. As formas e ligações do outro lutador não entram nela.
+- Uma ligação com um lutador que não está instalado sai da roda, junto com a fala dela em `speech.transform`, e volta quando ele é instalado.
+- `node scripts/web/linked-form-smoke.js web/dist <id> <pacote dele> <pacote de cada forma...>` joga 1, 2 ou 7 ligações no navegador, e `WEB_SMOKE_SHOTS=<pasta>` guarda as imagens.
+- As ligações podem dar a volta. Lutadores ligados ao mesmo lutador dividem uma única cópia dos desenhos dele, carregada com a luta.
+
 ## Os elementos
 
 | Elemento | Aura | Bônus por forma |

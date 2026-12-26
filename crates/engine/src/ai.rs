@@ -101,7 +101,7 @@ impl Ai {
             self.last_form = f.form;
             self.attack.clear();
             self.ranged_attack.clear();
-            let mask = 1u32 << (f.form as u32).min(31);
+            let mask = 1u32 << (f.script_form() as u32).min(31);
             for (idx, c) in f.def.commands.iter().enumerate() {
                 if matches!(c.name.as_str(), "fly_toggle" | "speed_toggle" | "teleport_cmd" | "charge_cmd") {
                     continue;

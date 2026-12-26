@@ -31,6 +31,29 @@ How to read it:
 
 A new fighter needs nothing extra: the wheel reads `abilities.forms` (`name`, `cost`, `attack`, `defense`, `awakening`) and takes the face from the idle frame of each form. A form without its own sprites gets the fighter dyed in the form colour.
 
+### A form that is another fighter
+
+`character` in an entry of `abilities.forms` names another fighter by id, and choosing that form turns yours into it for the rest of the fight: art, moves, commands, sounds, scripts and portrait are the other fighter's.
+
+```json
+"forms": [
+  { "id": "second", "name": "Second Form", "character": "my_second_fighter", "cost": 500, "attack": 1.3, "defense": 1.1 },
+  { "id": "third", "name": "Third Form", "character": "my_third_fighter", "characterForm": 1, "cost": 700, "attack": 1.6, "defense": 1.2 }
+]
+```
+
+| Key | Meaning |
+|---|---|
+| `character` | id of any registered UMF fighter, from the marketplace or imported from a file |
+| `characterForm` | the number the scripts of that fighter read in the `Form` trigger, to open one of its own forms; `0` (its base form) when omitted |
+| `attack`, `defense` | multiply the strength of the other fighter; they replace the values of the forms before instead of adding up |
+
+- Life, ki, position and the wheel stay. Variables, helpers, explods, palettes and every other trace of the old scripts go, so the new body starts as if it had just entered the fight.
+- The wheel is always the one of the fighter you picked. The forms and links of the other fighter do not join it.
+- A link to a fighter that is not installed leaves the wheel, together with its line in `speech.transform`, and comes back when that fighter is installed.
+- `node scripts/web/linked-form-smoke.js web/dist <id> <its pack> <pack of each form...>` plays 1, 2 or 7 links in the browser, and `WEB_SMOKE_SHOTS=<dir>` keeps the pictures.
+- Links can go in circles. Fighters that link to the same one share a single copy of its art, loaded with the fight.
+
 ## The elements
 
 | Element | Aura | Bonus per form |

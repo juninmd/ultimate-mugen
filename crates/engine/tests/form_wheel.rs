@@ -9,7 +9,7 @@ use ume_engine::potential::PotentialLevel;
 use ume_native::compile_native;
 
 fn form(name: &str, cost: f32) -> FormInfo {
-    FormInfo { name: name.into(), cost, attack: 1.2, defense: 1.1, target: None, look: None }
+    FormInfo { name: name.into(), cost, attack: 1.2, defense: 1.1, target: None, target_form: 0, look: None }
 }
 
 fn duel(costs: &[f32]) -> Match {

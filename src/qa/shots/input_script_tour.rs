@@ -102,8 +102,9 @@ pub(super) async fn run(app: &mut App, dir: &str) {
         match step {
             Step::Hold(held, ticks) => {
                 let worst = advance(app, held, ticks);
-                let f = &app.session.as_ref().unwrap().m.fighters[0];
-                println!("held {held:>6} for {ticks:>4}: state {} form {} power {:.0} x {:.0} y {:.0}, slowest tick {worst:.2} ms", f.state_no, f.form, f.power, f.pos.x, f.pos.y);
+                let fighters = &app.session.as_ref().unwrap().m.fighters;
+                let (f, foe) = (&fighters[0], fighters.iter().find(|f| f.side == 1 && !f.is_helper).map_or(0.0, |foe| foe.life));
+                println!("held {held:>6} for {ticks:>4}: state {} form {} power {:.0} x {:.0} y {:.0}, foe life {foe:.0}, slowest tick {worst:.2} ms", f.state_no, f.form, f.power, f.pos.x, f.pos.y);
             }
             Step::Shot(name) => {
                 let start = Instant::now();

@@ -22,15 +22,12 @@ impl Match {
     }
 
     fn calm_down_to(&mut self, i: usize, form: u8) -> bool {
-        let f = &mut self.fighters[i];
+        let f = &self.fighters[i];
         if !f.ctrl || f.state_type == 'A' {
             return false;
         }
         let worn = f.def.clone();
-        f.revert_form();
-        if form > 0 {
-            self.wear_form(i, form);
-        }
+        self.wear_form(i, form);
         let own = self.fighters[i].def.clone();
         if !Arc::ptr_eq(&worn, &own) {
             self.change_state(i, 0, own);

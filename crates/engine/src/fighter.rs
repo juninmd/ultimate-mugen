@@ -74,7 +74,7 @@ pub asserts: u64,
 
 impl Fighter {
     pub fn new(id: u32, def: Arc<CharDef>, side: usize, player_no: usize) -> Self {
-        let lscl = 320.0 / if def.local_w > 0.0 { def.local_w } else { 320.0 };
+        let lscl = def.units();
         let life = (def.c("data.life", 1000.0) as f32).max(1.0);
         Fighter {
             id, st_def: def.clone(), anim_def: def.clone(), side, faction: side, player_no, is_helper: false, helper_id: 0, helper_player: false, helper_projectile: false, own_projectile: false, own_clsn_scale: false, size_overrides: vec![], key_ctrl: false,

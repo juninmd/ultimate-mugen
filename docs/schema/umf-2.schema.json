@@ -150,7 +150,7 @@
             "type": "object",
             "properties": {
               "id": { "type": "string" }, "name": { "type": "string" }, "cost": { "type": "number" }, "attack": { "type": "number" }, "defense": { "type": "number" },
-              "palette": { "$ref": "#/$defs/palette" }, "parts": { "type": "array", "items": { "type": "string" } }, "character": { "type": "string" }, "awakening": { "$ref": "#/$defs/awakening" },
+              "palette": { "$ref": "#/$defs/palette" }, "parts": { "type": "array", "items": { "type": "string" } }, "character": { "type": "string" }, "characterForm": { "type": "integer", "minimum": 0 }, "awakening": { "$ref": "#/$defs/awakening" },
               "moves": { "type": "array", "items": { "$ref": "#/$defs/move" } }, "replaceMoves": { "type": "boolean" }, "replace_moves": { "type": "boolean" }
             },
             "required": ["id", "name"],

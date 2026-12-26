@@ -11,6 +11,7 @@ pub struct StoredRules {
     pub knockdown: KnockdownRule,
     pub team_life_share: bool,
     pub game_speed: f32,
+    pub final_boss: bool,
 }
 
 impl Default for StoredRules {
@@ -24,6 +25,7 @@ impl Default for StoredRules {
             knockdown: KnockdownRule::OFF,
             team_life_share: false,
             game_speed: 0.0,
+            final_boss: false,
         }
     }
 }
@@ -68,6 +70,7 @@ impl StoredRules {
             "knockdown_threshold": self.knockdown.threshold_percent,
             "team_life_share": self.team_life_share,
             "game_speed": self.game_speed,
+            "final_boss": self.final_boss,
         })
     }
 
@@ -82,6 +85,7 @@ impl StoredRules {
             knockdown: KnockdownRule { scope, threshold_percent: real(r, "knockdown_threshold", 0.0) },
             team_life_share: flag(r, "team_life_share", true),
             game_speed: real(r, "game_speed", 1.0),
+            final_boss: flag(r, "final_boss", false),
         }
     }
 }
@@ -102,5 +106,12 @@ mod tests {
         let rules = StoredRules { knockdown: KnockdownRule { scope: KnockdownScope::All, threshold_percent: 24.0 }, ..StoredRules::from_json(None) };
         let back = StoredRules::from_json(rules.to_json().as_object());
         assert_eq!(back.knockdown, rules.knockdown);
+    }
+
+    #[test]
+    fn a_final_boss_replay_keeps_the_stronger_second_round_and_old_replays_do_not_gain_it() {
+        let rules = StoredRules { final_boss: true, ..StoredRules::from_json(None) };
+        assert!(StoredRules::from_json(rules.to_json().as_object()).final_boss);
+        assert!(!StoredRules::from_json(json!({ "rounds_to_win": 2 }).as_object()).final_boss);
     }
 }

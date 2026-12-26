@@ -419,6 +419,7 @@ mod tests {
                 knockdown: ume_engine::matchs::KnockdownRule::default(),
                 team_life_share: true,
                 game_speed: 1.0,
+                final_boss: false,
             },
             netplay: Some(NetplayConfig {
                 side: 0,

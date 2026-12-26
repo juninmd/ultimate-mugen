@@ -51,8 +51,8 @@ mod web {
 
     fn fighter_json(f: &ume_engine::fighter::Fighter) -> String {
         format!(
-            "{{\"char\":{:?},\"side\":{},\"x\":{:.1},\"y\":{:.1},\"ground\":{:.1},\"lane\":{:.1},\"facing\":{},\"life\":{:.1},\"max\":{:.1},\"state\":{},\"alive\":{},\"anim\":{},\"anim_elem\":{},\"form\":{}}}",
-            f.def.id, f.side, f.pos.x, f.pos.y, f.ground_level, f.lane, f.facing, f.life, f.life_max, f.state_no, f.alive, f.anim_real, f.elem, f.form
+            "{{\"char\":{:?},\"side\":{},\"x\":{:.1},\"y\":{:.1},\"ground\":{:.1},\"lane\":{:.1},\"facing\":{},\"life\":{:.1},\"max\":{:.1},\"state\":{},\"alive\":{},\"anim\":{},\"anim_elem\":{},\"form\":{},\"fury\":{}}}",
+            f.def.id, f.side, f.pos.x, f.pos.y, f.ground_level, f.lane, f.facing, f.life, f.life_max, f.state_no, f.alive, f.anim_real, f.elem, f.form, f.fury
         )
     }
 
@@ -122,6 +122,7 @@ mod web {
             }
         }
         super::arcade::jump(app);
+        super::arcade::skip_first_round(app);
         let god = god_requested();
         let mut fighters = String::new();
         let mut over = -1i64;
@@ -143,8 +144,8 @@ mod web {
             paused = session.paused;
             let m = &session.m;
             clock = format!(
-                "{{\"tick\":{},\"round\":{},\"round_state\":{},\"round_time\":{},\"zoom\":{:.3},\"winner\":{},\"arena\":{},\"arena_half\":{:.0},\"kills\":{},\"foes_total\":{},\"elixir_y\":{},\"elixir_taken\":{},\"wins\":[{},{}],\"boss\":{},\"boss_bars\":{}}}",
-                m.game_time, m.round_no, m.round_state, m.round_time, m.zoom, m.winner_side, m.power_arena, m.arena_half, m.swarm.as_ref().map_or(0, |s| s.kills), m.swarm.as_ref().map_or(0, |s| s.total), m.elixir.as_ref().map_or(0.0, |e| e.y), m.elixir.as_ref().is_some_and(|e| e.taken()), m.wins[0], m.wins[1], m.boss_index().map_or(-1, |i| i as i64), m.boss.map_or(0, |b| b.bars)
+                "{{\"tick\":{},\"round\":{},\"round_state\":{},\"round_time\":{},\"zoom\":{:.3},\"winner\":{},\"arena\":{},\"arena_half\":{:.0},\"kills\":{},\"foes_total\":{},\"elixir_y\":{},\"elixir_taken\":{},\"wins\":[{},{}],\"rounds_to_win\":{},\"boss\":{},\"boss_bars\":{}}}",
+                m.game_time, m.round_no, m.round_state, m.round_time, m.zoom, m.winner_side, m.power_arena, m.arena_half, m.swarm.as_ref().map_or(0, |s| s.kills), m.swarm.as_ref().map_or(0, |s| s.total), m.elixir.as_ref().map_or(0.0, |e| e.y), m.elixir.as_ref().is_some_and(|e| e.taken()), m.wins[0], m.wins[1], m.rounds_to_win, m.boss_index().map_or(-1, |i| i as i64), m.boss.map_or(0, |b| b.bars)
             );
             let o = &m.objects;
             objects = format!(

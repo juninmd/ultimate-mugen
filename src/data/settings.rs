@@ -155,6 +155,7 @@ pub struct Rules {
     pub knockdown: ume_engine::matchs::KnockdownRule,
     pub team_life_share: bool,
     pub game_speed: f32,
+    pub final_boss: bool,
 }
 
 impl Default for Rules {
@@ -168,6 +169,7 @@ impl Default for Rules {
             knockdown: ume_engine::matchs::KnockdownRule::default(),
             team_life_share: true,
             game_speed: 1.0,
+            final_boss: false,
         }
     }
 }
@@ -204,6 +206,7 @@ impl Settings {
             knockdown: ume_engine::matchs::KNOCKDOWN_PRESETS[self.knockdown.min(ume_engine::matchs::KNOCKDOWN_PRESETS.len() - 1)],
             team_life_share: self.team_life_share,
             game_speed: GAME_SPEEDS[self.game_speed.min(GAME_SPEEDS.len() - 1)],
+            final_boss: false,
         })
     }
     pub fn simple_enabled(&self, slot: usize, touch: bool) -> bool {

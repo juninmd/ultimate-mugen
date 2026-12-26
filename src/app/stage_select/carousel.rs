@@ -85,9 +85,12 @@ impl App {
         self.ui.gradient_v(0.0, 0.0, VW, VH * 0.5, rgb(a), rgb(b));
         self.ui
             .gradient_v(0.0, VH * 0.5, VW, VH * 0.5, rgb(b), rgb(c));
-        if let Some(image) = self.stage_preview_gated(i, requested, true) {
+        let index = i.checked_sub(1);
+        let hero = index.and_then(|idx| self.reg.stage_hero_image(idx));
+        let hero = hero.or_else(|| self.stage_preview_gated(i, requested, true));
+        if let Some(image) = hero {
             let zoom = 1.06 + 0.03 * (self.ui.t * 0.25).sin();
-            self.stage_image(&image, (0.0, 0.0, VW, VH), zoom, WHITE, true);
+            self.stage_image(&image, (0.0, 0.0, VW, VH), zoom, WHITE, false);
         }
         let shade = |a: f32| Color::new(0.0, 0.0, 0.02, a);
         let ui = &self.ui;
@@ -132,6 +135,34 @@ impl App {
             self.ui.rect(58.0, 256.0, 74.0, 22.0, hex("#22e8ff"));
             self.ui
                 .text("MUGEN", 95.0, 273.0, 15.0, BLACK, Align::Center, true);
+        }
+        if let Some(id) = index.and_then(|idx| self.reg.stage_native_id(idx)) {
+            let tagline = crate::stages::meta::tagline(id);
+            if !tagline.is_empty() {
+                let accent = crate::tweaks::accent(1.0);
+                self.ui.rect(54.0 - slide, 318.0, 4.0, 20.0, accent);
+                self.ui.text(
+                    tagline,
+                    68.0 - slide,
+                    334.0,
+                    19.0,
+                    alpha(WHITE, 0.86),
+                    Align::Left,
+                    false,
+                );
+                let element = crate::stages::meta::element(id);
+                if !element.is_empty() {
+                    self.ui.text(
+                        &element.to_uppercase(),
+                        68.0 - slide,
+                        362.0,
+                        13.0,
+                        alpha(accent, 0.88),
+                        Align::Left,
+                        true,
+                    );
+                }
+            }
         }
     }
 

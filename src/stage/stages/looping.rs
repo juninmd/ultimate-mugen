@@ -139,8 +139,11 @@ mod tests {
 
     #[test]
     fn every_builtin_stage_has_a_complete_motion_loop() {
-        assert_eq!(STAGE_LOOP_FRAMES.len(), 21);
+        assert_eq!(STAGE_LOOP_FRAMES.len(), 27);
         assert!(STAGE_LOOP_FRAMES.iter().all(|(_, frames)| frames.len() == KEYFRAME_COUNT * 2));
+        for id in super::super::frontiers::FRONTIER_IDS {
+            assert!(STAGE_LOOP_IDS.contains(&id), "missing loop for {id}");
+        }
         assert!(frames("unknown_stage").is_empty());
     }
 }

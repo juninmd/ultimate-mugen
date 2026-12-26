@@ -4,6 +4,7 @@ impl StageReact {
     pub fn new(kind: StageKind) -> Self {
         StageReact {
             kind,
+            stage_id: "",
             look: look(kind),
             t: 0.0,
             rng: 0x1234_5679,
@@ -30,6 +31,10 @@ impl StageReact {
             #[cfg(target_arch = "wasm32")]
             off: false,
         }
+    }
+    pub fn with_id(mut self, id: &'static str) -> Self {
+        self.stage_id = id;
+        self
     }
     pub fn time(&self) -> f32 {
         self.t

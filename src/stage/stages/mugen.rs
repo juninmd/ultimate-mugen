@@ -37,6 +37,7 @@ pub fn from_mugen(mut st: MugenStage) -> Stage {
         .map(|(k, im)| (*k, ImageData::new(im.w, im.h, std::mem::take(&mut im.rgba))))
         .collect();
     Stage {
+        id: "",
         info,
         art: StageArt::Mugen(Box::new(MugenBg {
             stage: Arc::new(st),

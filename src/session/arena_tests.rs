@@ -17,6 +17,7 @@ fn kfm() -> Arc<CharDef> {
 
 fn flat_stage() -> Stage {
     Stage {
+        id: "",
         info: StageInfo { bound_left: -2000.0, bound_right: 2000.0, p1x: -100.0, p2x: 100.0, ..Default::default() },
         art: StageArt::Procedural { back: vec![], particles: vec![], tint: None },
         music: 0,

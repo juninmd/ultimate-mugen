@@ -23,6 +23,7 @@ pub(super) fn volcano() -> Stage {
         },
     });
     Stage {
+        id: "volcano",
         info: info("Cratera Vulcânica"),
         art: StageArt::Procedural {
             back,

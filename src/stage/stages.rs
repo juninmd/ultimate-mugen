@@ -20,7 +20,10 @@ mod web_decode;
 #[cfg(target_arch = "wasm32")]
 mod web_preview;
 pub use story_strip::*;
-mod wonders; pub mod finale; pub(crate) mod floor_scroll; pub(crate) mod looping; pub(crate) mod story_loop; pub(crate) mod scenery;
+mod wonders;
+pub mod frontiers;
+pub mod meta;
+pub mod finale; pub(crate) mod floor_scroll; pub(crate) mod looping; pub(crate) mod story_loop; pub(crate) mod scenery;
 mod types;
 mod layer;
 mod paint;
@@ -35,6 +38,8 @@ mod volcano;
 mod airport;
 mod illustrations;
 mod catalog;
+#[cfg(test)]
+mod inventory_tests;
 mod mugen;
 mod preview;
 pub use types::*;

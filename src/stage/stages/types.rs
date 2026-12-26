@@ -42,6 +42,12 @@ pub enum StageKind {
     Volcano,
     Arena,
     Airport,
+    GlacierLagoon,
+    SkyArchipelago,
+    AtlantisDepths,
+    SteampunkFoundry,
+    HauntedHollow,
+    OrbitalStation,
     #[default]
     Custom,
 }
@@ -56,6 +62,7 @@ pub enum StageArt {
     Mugen(Box<MugenBg>),
 }
 pub struct Stage {
+    pub id: &'static str,
     pub info: StageInfo,
     pub art: StageArt,
     pub music: u32,

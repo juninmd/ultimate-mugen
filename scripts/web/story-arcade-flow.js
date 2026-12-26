@@ -75,8 +75,8 @@ const server = staticServer(process.argv[2] || 'web/dist', { '.html': 'text/html
     await page.waitForTimeout(4500);
     await shot('04-arcade-prologue');
     await key('Escape');
-    await wait('stages');
-    await shot('05-arcade-stage-select');
+    await wait('select');
+    await shot('05-arcade-back-to-select');
     for (const [count, boss] of ['oboro', 'garan', 'valdric'].entries()) {
       await boot('&e2e_arcade_clear=' + count);
       await key('ArrowDown');

@@ -30,6 +30,7 @@ Cada cartão tem uma barra dourada fina na borda inferior, que mostra a força. 
 
 ## Seleção de cenário
 
+- O Arcade pula a grade por completo e escolhe o primeiro cenário automaticamente com a mesma rotação da escada; Versus, Treino, Sobrevivência, Equipes e os outros modos mantêm a grade.
 - Chips de filtro (Todos, Originais, M.U.G.E.N, Favoritos, Recentes), alternados com `Tab`, e caixa de busca aberta com `/` ou um clique; `Esc` limpa a busca.
 - `F` ou o botão de favorito marca o cenário selecionado como favorito; favoritos ganham uma estrela dourada no tile e ficam salvos em `stage_favorites.txt`. Confirmar uma luta grava o cenário escolhido entre os 16 mais recentes (`stage_recent.txt`); os chips FAVORITOS e RECENTES mostram só esses cenários, os recentes do mais novo ao mais antigo (`src/app/stage_select/marks.rs`).
 - Nomes cortados na largura do tile com reticências; `Home`/`End` vão para as pontas; o rodapé mostra posição e página.

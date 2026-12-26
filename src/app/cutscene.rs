@@ -176,14 +176,22 @@ impl App {
             3 => (ally_name.to_uppercase(), ally.map_or(WHITE, |i| rgb(self.reg.chars[i].color))),
             _ => (tr3("NARRADOR", "NARRATOR", "NARRADOR").to_string(), hex("#a49cc0")),
         };
-        self.scene_panel(&name, col, cur, t, panel::hint(kind == 2 && page + 1 == script.len()));
+        self.scene_panel(&name, col, cur, t, panel::hint(kind, kind == 2 && page + 1 == script.len()));
         if kind == 0 {
             if let Some(txt) = self.sp.as_ref().and_then(|sp| sp.intro_text((t * 60.0) as i64)) {
                 self.ui.text(&txt, VW / 2.0, 96.0, 26.0, hex("#ffcc33"), Align::Center, true);
             }
         }
         let adv = self.c.pressed(nav::OK) || self.tap_any() || is_key_pressed(KeyCode::Space);
-        if self.skip_chip() || self.c.pressed(nav::BACK | nav::START) { self.cutscene_done(kind); return; }
+        if arcade::intro_back_returns_to_select(kind) && self.c.pressed(nav::BACK) {
+            self.screen = self.arcade_cancel_to_select();
+            return;
+        }
+        let skip = if kind == 0 { self.skip_chip_start() } else { self.skip_chip() };
+        if skip || self.c.pressed(nav::START) || (kind != 0 && self.c.pressed(nav::BACK)) {
+            self.cutscene_done(kind);
+            return;
+        }
         if adv {
             if !panel::spoken(cur, t).1 { t = 99.0; } else { page += 1; t = 0.0; self.audio.sfx("select"); }
         }
@@ -193,7 +201,7 @@ impl App {
     pub(crate) fn cutscene_done(&mut self, kind: u8) {
         if kind == 6 { self.route_storyboard_done(); return; }
         if kind == 0 {
-            self.open_stages(1);
+            self.begin_arcade_first_fight();
             return;
         }
         if kind == 1 && self.offers_ally() {

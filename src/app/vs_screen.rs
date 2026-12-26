@@ -2,6 +2,10 @@ use super::*;
 
 impl App {
     pub(super) async fn vs(&mut self, dt: f32) {
+        if arcade::versus_back_cancels_arcade(self.mode) && self.c.pressed(nav::BACK) {
+            self.screen = self.arcade_cancel_to_select();
+            return;
+        }
         let Screen::Vs { t, step } = &mut self.screen else {
             return;
         };

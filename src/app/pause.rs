@@ -154,6 +154,7 @@ impl App {
                 self.session = None;
                 self.team = None;
                 self.team_pick.clear();
+                if self.mode == Mode::Arcade { self.arcade_end_run(); }
                 self.screen = Screen::Select {
                     cur: [self.sel.0, self.sel.1],
                     picking: 0,
@@ -171,6 +172,7 @@ impl App {
                 self.audio.stop_music();
                 self.session = None;
                 self.team = None;
+                if self.mode == Mode::Arcade { self.arcade_end_run(); }
                 self.screen = Screen::Menu { cur: menu_return::slot() };
             }
         }

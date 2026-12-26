@@ -48,7 +48,12 @@ pub fn assemble_mugen_char(src: MugenSources, pal_no: i32, with_images: bool) ->
     d.mugen_version = crate::chardef::parse_mugen_version(src.mugen_version.as_deref());
     d.constants = constants;
     d.refresh_sizes();
-    if let Some(t) = tables {
+    if let Some(mut t) = tables {
+        for (key, density) in &src.densities {
+            if let Some(sprite) = t.sprites.get_mut(key) {
+                sprite.scale = 1.0 / *density as f32;
+            }
+        }
         d.portrait = t.sprites.get(&(9000, 0)).cloned();
         d.sprites = t.sprites;
         d.palettes = t.palettes;

@@ -80,6 +80,7 @@ pub fn read_mugen_sources(vfs: &Vfs, def_path: &str) -> Result<MugenSources, Str
         sounds,
         pal_files,
         packed: HashMap::new(),
+        densities: HashMap::new(),
     })
 }
 

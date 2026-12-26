@@ -203,10 +203,10 @@ fn sprite_var(c: &Ctx, raw: &str) -> Option<f64> {
     Some(match raw {
         "group" => fr.group as f64,
         "image" => fr.index as f64,
-        "width" => sprite.map(|s| s.width as f64).unwrap_or(0.0),
-        "height" => sprite.map(|s| s.height as f64).unwrap_or(0.0),
-        "xoffset" => sprite.map(|s| s.axis_x as f64).unwrap_or(0.0),
-        _ => sprite.map(|s| s.axis_y as f64).unwrap_or(0.0),
+        "width" => sprite.map(|s| (s.width * s.scale) as f64).unwrap_or(0.0),
+        "height" => sprite.map(|s| (s.height * s.scale) as f64).unwrap_or(0.0),
+        "xoffset" => sprite.map(|s| (s.axis_x * s.scale) as f64).unwrap_or(0.0),
+        _ => sprite.map(|s| (s.axis_y * s.scale) as f64).unwrap_or(0.0),
     })
 }
 

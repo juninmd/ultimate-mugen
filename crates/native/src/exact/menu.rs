@@ -26,9 +26,9 @@ fn menu_sources(
             false,
         )
     });
-    let (sff, pal_files, packed) = pack.map_or_else(
-        || (None, vec![None; 12], Default::default()),
-        |pack| (Some(pack.sff), pack.acts, pack.packed),
+    let (sff, pal_files, packed, densities) = pack.map_or_else(
+        || (None, vec![None; 12], Default::default(), Default::default()),
+        |pack| (Some(pack.sff), pack.acts, pack.packed, pack.densities),
     );
     let anims = spec
         .anims
@@ -48,6 +48,7 @@ fn menu_sources(
         anims: import_anims(&anims),
         pal_files,
         packed,
+        densities,
         ..Default::default()
     }
 }

@@ -229,6 +229,14 @@
       ]
     },
     {
+      "name": "super-jump",
+      "shard": "loading",
+      "script": "super-jump-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
       "name": "native-awakening",
       "shard": "loading",
       "script": "awakening-smoke.js",

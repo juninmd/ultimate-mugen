@@ -151,6 +151,7 @@ mod skill_example_validation;
 #[cfg(fighters)] mod slot_macros;
 mod source_characterization;
 mod stage_bgctrl;
+mod super_jump;
 mod stage_camera;
 #[cfg(fighters)] mod stage_combat_smoke;
 mod stage_interactivity;

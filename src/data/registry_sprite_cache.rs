@@ -57,11 +57,7 @@ impl CharEntry {
             )
         } else {
             match &self.src {
-                Src::Native(nc) => (
-                    nc.stats.attack.unwrap_or(100.0),
-                    nc.stats.life.unwrap_or(1000.0),
-                    nc.stats.walk.map(|w| w[0]).unwrap_or(2.4),
-                ),
+                Src::Native(nc) => nc.menu_stats(),
                 Src::Mugen { vfs, def } => {
                     ume_engine::loader::load_mugen_stats(vfs, def)
                         .unwrap_or((100.0, 1000.0, 2.4))

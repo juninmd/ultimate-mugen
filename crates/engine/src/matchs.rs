@@ -21,7 +21,7 @@ pub struct Match {
     pub fx: Option<Arc<CharDef>>,
     pub stage: StageInfo,
     pub camera: V2,
-    pub camera_target_y: f32,
+    pub camera_target_y: f32, pub sky_lift: f32,
     pub zoom_request: Option<crate::camera::ZoomRequest>,
     pub warnings: Vec<String>,
     pub view_w: f32, pub view_h: f32,
@@ -81,7 +81,7 @@ pub struct Match {
 impl Match {
     pub fn new(common: Arc<CharDef>, fx: Option<Arc<CharDef>>, stage: StageInfo) -> Self {
         Match {
-            fighters: vec![], explods: vec![], projectiles: vec![], common, fx, stage, camera: V2::default(), camera_target_y: 0.0, zoom_request: None, warnings: vec![], view_w: BASE_W, view_h: BASE_H, zoom: 1.0, zoom_min: 1.0, zoom_max: 1.0, zoffset0: 0.0, ground_k: 0.5,
+            fighters: vec![], explods: vec![], projectiles: vec![], common, fx, stage, camera: V2::default(), camera_target_y: 0.0, sky_lift: 0.0, zoom_request: None, warnings: vec![], view_w: BASE_W, view_h: BASE_H, zoom: 1.0, zoom_min: 1.0, zoom_max: 1.0, zoffset0: 0.0, ground_k: 0.5,
             power_arena: false, arena_half: ARENA_HALF_WIDTH, swarm: None, elixir: None, boss: None, opening_form: 0, final_boss: false, beam_clash: None, ring_out: false, team_simul: false, team_tag: false, lanes: Default::default(), ring3d: None, objects: Default::default(), classic_pushbox: true, knockdown: KnockdownRule::default(), mutators: Default::default(), tag_cooldown: [0; 2], tag_cooldown_max: crate::tag::DEFAULT_COOLDOWN, tag_cancel_window: crate::tag::DEFAULT_CANCEL_WINDOW, tag_ko_timer: [0; 2], team_turns: false, team_size: [0, 0], team_member: [0, 0], team_lead: [String::new(), String::new()], won_by_ko: false, finish_window: 0, corner_pushes: 0, intro_ticks: 0, intro_skipped: false, game_time: 0, bg_time: 0, round_state: 0, round_no: 1, round_time: 0, session: Session::default(), first_attack: None, timer: 99 * 60, round_ticks: 99 * 60, wins: [0, 0], rounds_to_win: 2, winner_side: -1,
             match_over: false, training: false, global_asserts: 0, pause: None, shake_time: 0, shake_ampl: 0.0, shake_freq: 60.0, shake_phase: 0.0, shake_elapsed: 0, shake_dir: 0, flash: None, all_palfx: None, bg_palfx: None, bg: None, slow_mo: 0,
             events: vec![], tally: BoutTally::default(), texts: vec![], team_maps: Default::default(), console: Default::default(), restart_pending: false, announce: None, rng: DEFAULT_SEED, rand_state: Cell::new(DEFAULT_SEED), next_id: 56, assigns: RefCell::new(vec![]), tick_ids: vec![],
@@ -399,7 +399,7 @@ impl Match {
             let maxj = f.c("movement.airjump.num", 1.0) as i32;
             let h = &f.history;
             let pressed_up = h.at(h.tick) & 1 != 0 && h.at(h.tick - 1) & 1 == 0;
-            if s == 50 && f.air_jumps < maxj && !f.has_assert(asf::NOAIRJUMP) && pressed_up && f.pos.y < -f.c("movement.airjump.height", 35.0) * f.lscl {
+            if s == 50 && f.air_jumps < maxj && !f.outruns_air_jump() && !f.has_assert(asf::NOAIRJUMP) && pressed_up && f.pos.y < -f.c("movement.airjump.height", 35.0) * f.lscl {
                 self.fighters[i].air_jumps += 1;
                 let own = self.fighters[i].def.clone(); self.change_state(i, 45, own);
             }
@@ -422,7 +422,7 @@ impl Match {
         let mut land = false;
         let gravity = self.mutators.gravity;
         {
-            let f = &mut self.fighters[i];
+            let f = &mut self.fighters[i]; f.soar(gravity);
             f.pos.x += f.vel.x * f.facing * f.passive_speed();
             if self.power_arena { f.ground_level = power_arena::platform_floor(arena_layout::of(self.boss.is_some()), f.pos.x, f.pos.y, f.vel.y, self.arena_half); }
             f.pos.y += f.vel.y;
@@ -906,7 +906,7 @@ impl Match {
         let follow = (highest * self.stage.vertical_follow).min(lowest);
         let ty = if bound { (follow + offset.y).clamp(top, self.stage.bound_low.max(top)) } else { follow.clamp(top, self.stage.bound_low.max(top)) + offset.y };
         if (ty - self.camera_target_y).abs() >= cam.vertical_follow_delta { self.camera_target_y = ty; }
-        self.camera.y += (self.camera_target_y - self.camera.y) * cam.y_scroll_speed.clamp(0.0, 1.0);
+        self.camera.y += (self.camera_target_y - self.camera.y) * cam.y_scroll_speed.clamp(0.0, 1.0); self.lift_to_the_sky();
     }
 
     // ---------------------------------------------------------------- hits
@@ -1570,7 +1570,7 @@ impl Match {
             facing: f.facing, hits: num(self, "projhits", 1.0, 0) as i32, miss_time: num(self, "projmisstime", 0.0, 0) as i32, miss_cd: 0,
             priority: num(self, "projpriority", 1.0, 0) as i32, spr_priority: num(self, "projsprpriority", 3.0, 0) as i32,
             edge_bound: num(self, "projedgebound", 40.0, 0) * f.lscl,
-            height_bound: [num(self, "projheightbound", -240.0, 0) * f.lscl, num(self, "projheightbound", 1.0, 1) * f.lscl],
+            height_bound: [self.projectile_ceiling(i, num(self, "projheightbound", -240.0, 0) * f.lscl), num(self, "projheightbound", 1.0, 1) * f.lscl],
             remove_time: num(self, "projremovetime", -1.0, 0) as i32, time: 0, guard_dist: hd.guard_dist * f.lscl, hitdef: hd, dying: false,
             scale: [num(self, "projscale", 1.0, 0), num(self, "projscale", 1.0, 1)], remove: false, lscl: f.lscl,
             remove_on_hit: num(self, "projremove", 1.0, 0) != 0.0, stage_bound: num(self, "projstagebound", 40.0, 0) * f.lscl,

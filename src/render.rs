@@ -17,8 +17,10 @@ mod debug;
 mod flash_guard;
 mod flat_color;
 mod floor_scroll;
+mod high_sky;
 mod layers;
 mod mugen_layers;
+mod off_screen;
 mod placement;
 mod rim; mod projector;
 #[cfg(feature = "model3d")]
@@ -206,6 +208,7 @@ pub struct MatchRenderer {
     pub fx: StageReact,
     sky: sky::SkyCache, pub ring: crate::ring3d::Stage,
     flash_guard: flash_guard::FlashGuard,
+    high_sky: high_sky::HighSky,
 }
 
 impl MatchRenderer {
@@ -228,6 +231,7 @@ impl MatchRenderer {
             fx,
             sky: Default::default(), ring: Default::default(),
             flash_guard: Default::default(),
+            high_sky: Default::default(),
         }
     }
     pub(super) fn sx(m: &Match, x: f32) -> f32 {
@@ -339,7 +343,7 @@ impl MatchRenderer {
         }
         let (tx, ty) = vfx.shake(if shake_reduced { 0.0 } else { gain });
         shx += tx;
-        shy += ty;
+        shy += ty + m.sky_lift;
         // cinematic camera: punch-in on hits, KO / super zoom about the action
         let (s0, ox0, oy0) = (g.view_scale, g.ox, g.oy);
         self.squash = (0..m.fighters.len())
@@ -355,15 +359,23 @@ impl MatchRenderer {
         let (zoom, focus) = vfx.camera(m, camera_gain);
         let (fvx, fvy) = (
             focus.0 - m.camera.x + m.view_w / 2.0,
-            focus.1 - m.camera.y + m.stage.zoffset,
+            focus.1 - m.view_top() + m.stage.zoffset,
         );
+        let fvy = fvy + (m.view_h * 0.5 - fvy) * (m.sky_lift / m.view_h).min(1.0);
         let center = vfx.shot.center(m, zoom, (fvx, fvy), camera_gain);
         let on_screen = |at: (f32, f32)| (ox0 + (m.view_w * 0.5 + (at.0 - center.0) * zoom) * s0, oy0 + (m.view_h * 0.5 + (at.1 - center.1) * zoom) * s0);
         g.view_scale = s0 * zoom;
         (g.ox, g.oy) = on_screen((0.0, 0.0));
         let s = g.view_scale;
         self.fx.begin_frame(m, gain); crate::stagelook::select(stage.kind);
-        if m.power_arena { crate::power_arena::draw(g, m, shx, shy); } else { self.draw_stage(g, m, stage, false, shx, shy); crate::stageprops::draw(g, stage.kind, false, m.camera.x, (m.view_w, m.view_h), m.game_time as f32 / 60.0); crate::story::objects_art::draw(g, m, false, shx, shy); }
+        if m.power_arena {
+            crate::power_arena::draw(g, m, shx, shy);
+        } else {
+            self.draw_stage(g, m, stage, false, shx, shy);
+            self.draw_props(g, m, stage, false);
+            self.high_sky.draw(g, m, stage, shy);
+            crate::story::objects_art::draw(g, m, false, shx, shy);
+        }
         if m.pause.as_ref().is_some_and(|p| p.darken) {
             draw_rectangle(
                 g.ox,
@@ -590,7 +602,7 @@ impl MatchRenderer {
                         m.idx(e.owner).map(|o| m.fighter_pal(o))
                     };
                     if let Some(fr) = e.cur.frame() {
-                        let p = e.world_pos(m.camera);
+                        let p = e.world_pos(ume_engine::fighter::V2 { x: m.camera.x, y: m.view_top() });
                         Self::draw_sprite(
                             g,
                             m,
@@ -618,7 +630,11 @@ impl MatchRenderer {
                 }
             }
         }
-        if !m.power_arena { crate::story::objects_art::draw(g, m, true, shx, shy); self.draw_stage(g, m, stage, true, shx, shy); crate::stageprops::draw(g, stage.kind, true, m.camera.x, (m.view_w, m.view_h), m.game_time as f32 / 60.0); }
+        if !m.power_arena {
+            crate::story::objects_art::draw(g, m, true, shx, shy);
+            self.draw_stage(g, m, stage, true, shx, shy);
+            self.draw_props(g, m, stage, true);
+        }
         self.flash_guard.draw(whole_view, false);
         team_marker::draw_overhead(g, m, &self.human, ui, shx, shy);
         if gain > 0.0 {
@@ -632,6 +648,7 @@ impl MatchRenderer {
         g.ox = ox0;
         g.oy = oy0;
         let s = g.view_scale;
+        off_screen::draw(m, &self.human, ui, s, on_screen);
         let focus_screen = on_screen((fvx, fvy));
         if gain > 0.0 {
             vfx.draw_weather(gain);
@@ -983,9 +1000,10 @@ impl MatchRenderer {
                         m.stage.zoffset + (l.y + l.trim - m.camera.y * l.dy - 205.0) * z + shy;
                     let mut h = (l.h - l.trim) * z;
                     // the sky (first layer) stretches up to the top edge
-                    if std::ptr::eq(l, &back[0]) && y > 0.0 {
-                        h += y;
-                        y = 0.0;
+                    let gap = y - m.sky_lift;
+                    if std::ptr::eq(l, &back[0]) && gap > 0.0 {
+                        h += gap;
+                        y -= gap;
                     }
                     let t = g.texture(&l.image, false);
                     draw_texture_ex(
@@ -1062,6 +1080,13 @@ impl MatchRenderer {
             }
             StageArt::Mugen(bg) => mugen_layers::draw_mugen_stage(g, m, bg, front, shx, shy, &mut self.sky),
         }
+    }
+
+    fn draw_props(&self, g: &mut Gfx, m: &Match, stage: &Stage, front: bool) {
+        let resting = g.oy;
+        g.oy += m.sky_lift * g.view_scale;
+        crate::stageprops::draw(g, stage.kind, front, m.camera.x, (m.view_w, m.view_h), m.game_time as f32 / 60.0);
+        g.oy = resting;
     }
 
     fn draw_debug(&self, g: &Gfx, m: &Match) { self.draw_debug_world(g, m); }

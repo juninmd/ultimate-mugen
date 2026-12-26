@@ -4,6 +4,7 @@ use crate::flags::asf;
 use crate::input::{k, rel_dirs, InputHistory};
 use crate::matchs::Match;
 
+mod rising_moves;
 mod sky_camera;
 
 pub const SHORTEST: f32 = 3.0;
@@ -13,6 +14,7 @@ const STRONGEST: f32 = 200.0;
 pub(crate) const TAP_GAP: i32 = 14;
 pub(crate) const FRESH_PRESS: i32 = 12;
 const ARMED_TICKS: i32 = 30;
+const BUTTON_WAIT: i32 = 6;
 const LAUNCH_TICKS: i32 = 8;
 const LAUNCH_SHARE: f32 = 0.3;
 
@@ -79,6 +81,14 @@ impl Fighter {
 
     fn ducking(&self) -> bool {
         self.state_type == 'C' && self.move_type == 'I' && matches!(self.state_no, 10..=12)
+    }
+
+    fn springs_now(&self) -> bool {
+        if !rising_moves::owned_by(&self.def) {
+            return self.ducking() && self.wants_super_jump();
+        }
+        let idle = self.ducking() || self.state_no == 0 && self.ctrl;
+        idle && self.super_jump.armed <= ARMED_TICKS - BUTTON_WAIT && !self.has_assert(asf::NOJUMP)
     }
 
     fn sideways(&self) -> f32 {
@@ -162,7 +172,7 @@ impl Match {
     pub(crate) fn spring_from_crouch(&mut self, i: usize) {
         let f = &self.fighters[i];
         let held = f.ikemen.dizzy || f.ikemen.guard_break || (self.round_state != 2 && !self.training);
-        if held || f.is_helper || !f.ducking() || !f.wants_super_jump() {
+        if held || f.super_jump.armed == 0 || !f.springs_now() {
             return;
         }
         let own = f.def.clone();

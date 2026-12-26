@@ -106,6 +106,32 @@ fn a_slow_second_press_and_a_held_up_are_plain_jumps() {
 }
 
 #[test]
+fn a_move_on_down_up_and_a_button_still_comes_out_and_the_super_jump_too() {
+    let rising = "
+[Statedef 800]
+type = S
+movetype = A
+physics = S
+ctrl = 0
+
+[Statedef -1]
+
+[State -1, rise]
+type = ChangeState
+value = 800
+triggerall = StateType != A
+trigger1 = Command = \"rise\"
+";
+    let mut def = Arc::try_unwrap(with(rising, &[])).ok().unwrap();
+    def.commands.push(parse_command("rise", "~D, U, x", 20, 1));
+    let def = Arc::new(def);
+    let attack = leap(&def, &[(k::D, 3), (k::U, 3), (0, 2), (k::X, 3)]);
+    assert!(attack.states.contains(&800) && !attack.soared, "{:?}", attack.states);
+    assert!(leap(&def, &[(k::D, 3), (k::U, 3)]).soared);
+    assert!(leap(&def, &[(k::D, 30), (k::U, 10)]).soared);
+}
+
+#[test]
 fn a_super_jump_the_author_wrote_keeps_its_state_and_gains_the_reach() {
     let own = "
 [Statedef 700]

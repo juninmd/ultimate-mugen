@@ -70,7 +70,11 @@ pub(super) fn look_of(f: &Fighter) -> Option<AwakeningLook> {
 }
 
 pub(super) fn color_of(f: &Fighter) -> Option<Rgb> {
-    look_of(f).map(|look| unit(look.color))
+    color_as(f, f.form)
+}
+
+pub(super) fn color_as(f: &Fighter, form: u8) -> Option<Rgb> {
+    f.awakening_look_as(form).filter(|_| form > 0).map(|look| unit(look.color))
 }
 
 pub(crate) fn draw_emblem(center: Vec2, [radius, reach]: [f32; 2], look: &AwakeningLook, form: u8, clock: f32, fade: f32) {

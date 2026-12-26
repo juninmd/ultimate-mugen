@@ -44,6 +44,7 @@ mod explods;
 mod modify_explod;
 mod object_shadows;
 mod pause_background;
+mod form_preview;
 #[cfg(fighters)] mod form_wheel;
 mod freeze_rules;
 mod gethitvar;

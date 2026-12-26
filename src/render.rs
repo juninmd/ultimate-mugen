@@ -868,13 +868,7 @@ impl MatchRenderer {
         if (f.form > 0 || f.def.boss) && f.alive && g.fx_gain > 0.0 {
             let c = crate::vfx::Vfx::form_color(f);
             let amb = if f.form > 0 { 1.0 } else { 0.55 };
-            let k = 0.3 * amb;
-            o.tint = Color::new(
-                1.0 + (c[0] - 1.0) * k,
-                1.0 + (c[1] - 1.0) * k,
-                1.0 + (c[2] - 1.0) * k,
-                1.0,
-            );
+            o.tint = crate::vfx::awakened_tint(c, amb);
             let pulse = (0.38 + 0.14 * (m.game_time as f32 * 0.3).sin()) * amb;
             for (dx, dy) in [(-1.8, 0.0), (1.8, 0.0), (0.0, -1.8), (0.0, 1.8)] {
                 Self::draw_sprite(

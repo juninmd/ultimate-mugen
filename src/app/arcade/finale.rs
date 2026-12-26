@@ -59,6 +59,22 @@ impl App {
         if phase >= 2 {
             session.m.open_every_round_in_form(phase.min(3) as u8);
         }
+        if phase == 0 {
+            return;
+        }
+        let id = self.reg.chars.get(self.sel.1).map_or("", |c| c.id.as_str());
+        let Some(profile) = crate::boss::profile(id) else { return };
+        let Some(step) = profile.phases.get((phase - 1).min(profile.phases.len() - 1)) else { return };
+        if let Some(fighter) = session.m.fighters.iter_mut().find(|f| !f.is_helper && f.side == 1) {
+            fighter.attack_mul *= step.attack_mul;
+            fighter.defence_mul *= step.defence_mul;
+            fighter.life_max *= step.life_mul;
+            fighter.life = fighter.life_max;
+            fighter.power = fighter.power_max;
+        }
+        if let Some(crate::session::Pilot::Cpu(ai)) = session.pilots.get_mut(1) {
+            ai.level = step.ai as i32;
+        }
     }
 }
 

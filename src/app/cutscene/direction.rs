@@ -142,11 +142,14 @@ pub(super) fn ease(t: f32) -> f32 {
 }
 
 pub(super) fn boss_form(boss: &str, kind: u8, page: usize) -> usize {
+    let total = crate::boss::phases(boss).max(1);
     match (kind, page) {
-        _ if matches!(boss, "garan" | "valdric") => 1,
+        (0..=2, _) | (6..=9, _) => 1,
         (3, 0..=2) => 1,
-        (3, _) | (4, 0..=3) => 2,
-        (4, _) | (5, 0..=1) => 3,
+        (3, _) => 2.min(total),
+        (4, 0..=3) => 2.min(total),
+        (4, _) => 3.min(total),
+        (5, 0..=1) => total.min(3),
         _ => 1,
     }
 }
@@ -179,6 +182,7 @@ pub(super) fn direct(beat: &Beat, set: &Set) -> Shot {
         4 => scenes::last_awakening(beat, set),
         5 => scenes::downfall(beat, set),
         7 => scenes::reinforcement(beat, set),
+        10 => scenes::rival(beat, set),
         _ => scenes::ending(beat, set),
     }
 }
@@ -189,7 +193,7 @@ mod tests {
     use super::*;
 
     fn every_shot(check: impl Fn(u8, usize, &Shot)) {
-        for boss in ["oboro", "garan", "valdric"] {
+        for boss in crate::boss::FINAL_BOSSES {
             for (kind, pages) in [(0, 4), (1, 6), (2, 5), (3, 6), (4, 6), (5, 6), (7, 3)] {
                 for page in 0..pages {
                     for (who, turn) in [(0, 0), (1, 0), (2, 0), (2, 1), (3, 0)] {
@@ -222,9 +226,11 @@ mod tests {
     }
 
     #[test]
-    fn oboro_is_drawn_in_the_form_his_line_announces() {
+    fn each_boss_is_drawn_in_the_form_his_line_announces() {
         let forms = |boss| [(1, 1), (3, 0), (3, 3), (4, 3), (4, 4), (5, 0), (5, 5)].map(|(kind, page)| boss_form(boss, kind, page));
         assert_eq!(forms("oboro"), [1, 1, 2, 2, 3, 3, 1]);
-        assert_eq!(forms("garan"), [1; 7]);
+        assert_eq!(forms("garan"), [1, 1, 2, 2, 2, 2, 1]);
+        assert_eq!(forms("suzume"), [1, 1, 2, 2, 3, 3, 1]);
+        assert_eq!(forms("sylene"), [1, 1, 2, 2, 2, 2, 1]);
     }
 }

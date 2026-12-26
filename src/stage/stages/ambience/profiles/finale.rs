@@ -5,7 +5,7 @@ use crate::stages::finale::{ASH, CROWN, MOON, SUN, VOID};
 
 const fn lanterns(sky: Glow, color: u32) -> [Glow; 9] {
     [
-        glow(0.224, 0.318, 0.035, color, 0.42, 0.25, 2.7),
+        glow(0.224, std::f32::consts::FRAC_1_PI, 0.035, color, 0.42, 0.25, 2.7),
         glow(0.320, 0.328, 0.028, color, 0.38, 0.25, 3.1),
         glow(0.372, 0.348, 0.022, color, 0.34, 0.25, 2.9),
         glow(0.405, 0.365, 0.018, color, 0.30, 0.25, 3.4),

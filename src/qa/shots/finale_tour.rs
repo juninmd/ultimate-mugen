@@ -99,7 +99,8 @@ async fn boss_choice(app: &mut App, dir: &str) {
     app.mode = Mode::Arcade;
     app.session = None;
     for (name, mate) in [("choice", None), ("choice-coop", Some(mate))] {
-        for cursor in 0..3 {
+        let pages = app.final_bosses(hero, mate).len();
+        for cursor in 0..pages {
             app.arcade_start(hero, mate);
             app.screen = Screen::Cutscene { kind: BOSS_PICK, page: cursor, t: 3.0 };
             app.trans = 0.0;
@@ -114,19 +115,45 @@ async fn boss_choice(app: &mut App, dir: &str) {
     }
 }
 
+async fn story_rival(app: &mut App, dir: &str) {
+    let hero = find(app, "kaito");
+    let rival = find(app, "akio");
+    app.mode = Mode::Arcade;
+    app.session = None;
+    app.team = None;
+    app.sel = (hero, rival, stage(app, "dojo"));
+    app.ending_shown = false;
+    app.arcade = Some(ArcadeRun::new(vec![rival], None, None).facing(None));
+    app.screen = Screen::Cutscene { kind: 10, page: 1, t: 3.0 };
+    app.trans = 0.0;
+    for _ in 0..40 {
+        app.frame().await;
+        next_frame().await;
+    }
+    app.screen = Screen::Cutscene { kind: 10, page: 1, t: 3.0 };
+    app.trans = 0.0;
+    app.frame().await;
+    export(dir, "story-rival-kaito-akio").await;
+}
+
 pub async fn run(app: &mut App, dir: &str) {
     let only = std::env::var("UME_FINALE").unwrap_or_default();
+    if only == "story" {
+        return story_rival(app, dir).await;
+    }
     if only.is_empty() || only == "choice" {
         boss_choice(app, dir).await;
     }
     let ally = find(app, "suzume");
-    for (boss, rungs, scenes) in [("oboro", 3, &OBORO[..]), ("garan", 1, &OTHERS[..]), ("valdric", 1, &OTHERS[..])] {
+    for boss in crate::boss::FINAL_BOSSES {
         if !only.is_empty() && only != boss {
             continue;
         }
         let index = find(app, boss);
+        let rungs = crate::boss::phases(boss);
+        let scenes: &[Scene] = if rungs >= 3 { &OBORO[..] } else { &OTHERS[..] };
         for s in scenes {
-            place(app, index, s.rung, rungs, (s.kind != 8 && s.kind != 0).then_some(ally));
+            place(app, index, s.rung.min(rungs - 1), rungs, (s.kind != 8 && s.kind != 0).then_some(ally));
             if s.kind == 8 {
                 if let Some(run) = app.arcade.as_mut() {
                     run.ally = Ally::Unasked;

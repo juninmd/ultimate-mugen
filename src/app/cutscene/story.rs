@@ -71,6 +71,10 @@ pub fn opening_script(hero_id: &str, hero: &str) -> Vec<Page> {
             "O vento das ruas trouxe o desafio que todos os lutadores temiam aceitar.",
             "Dizem que o chefe final é invencível? Perfeito, eu precisava de um aquecimento!",
         ),
+        "byakuren" => (
+            "No Santuário dos Espíritos, as mil pétalas de Senbonzakura floresceram sob uma lua que não deveria existir.",
+            "Um nobre não dobra diante de ilusões. Eu cortarei esse eclipse pétala por pétala.",
+        ),
         _ => (
             "Lutadores de todas as eras foram atraídos pelo chamado da lua escarlate.",
             "Não importa quem aguarda no trono final. Eu chegarei até o fim!",
@@ -108,6 +112,7 @@ pub fn preboss_script(hero_id: &str, boss: &str, boss_line: &str) -> Vec<Page> {
         "daichi" => "Você olha de cima, mas esquece que toda torre cai quando a base treme!",
         "valdric" => "Um mortal brincando de deus da noite... vou lhe ensinar o verdadeiro terror.",
         "haruki" => "Você fala bonito, mas quero ver manter a pose depois do primeiro combo!",
+        "byakuren" => "Oboro, suas ilusões são apenas sombras diante das mil lâminas do meu Bankai.",
         _ => "Então hoje você verá a sua primeira derrota com os próprios olhos!",
     };
     vec![
@@ -155,6 +160,7 @@ pub fn awakening_script(hero_id: &str, hero: &str) -> Vec<Page> {
         "daichi" => "O chão está derretendo sob essa pressão... mas eu não vou dar um único passo para trás!",
         "valdric" => "Magnífico! Esse é o poder digno de ser devorado pelo verdadeiro lorde da noite!",
         "haruki" => "Transformação secreta de chefe final?! Agora a luta ficou lendária de verdade!",
+        "byakuren" => "Mil lâminas contra o seu eclipse? Você ainda não viu o meu Bankai completo, Oboro.",
         _ => "Mesmo que você transcenda a própria noite, eu vou derrotá-lo mais uma vez!",
     };
     vec![

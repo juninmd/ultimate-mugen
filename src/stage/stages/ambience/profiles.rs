@@ -1,5 +1,6 @@
 use super::{Beam, Glow, Mist, MoteKind, Motes, Profile};
 
+mod challengers;
 mod classic;
 mod finale;
 mod wonders;
@@ -15,7 +16,7 @@ const DEFAULT: Profile = Profile { mist: &[], motes: &DEFAULT_MOTES, glows: &[],
 
 /// Ambient layers of a built-in illustrated stage; unknown ids get a few drifting dust motes.
 pub fn profile_for(id: &str) -> &'static Profile {
-    classic::profile(id).or_else(|| wonders::profile(id)).or_else(|| finale::profile(id)).unwrap_or(&DEFAULT)
+    classic::profile(id).or_else(|| wonders::profile(id)).or_else(|| finale::profile(id)).or_else(|| challengers::profile(id)).unwrap_or(&DEFAULT)
 }
 
 pub(super) const fn mist(v: f32, height: f32, speed: f32, depth: f32, color: u32, alpha: f32, blobs: u8) -> Mist {

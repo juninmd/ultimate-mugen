@@ -1,0 +1,103 @@
+use super::*;
+use crate::boss::{final_arena, phases, profile, FINAL_BOSSES};
+
+#[test]
+fn every_catalog_boss_is_a_real_native_fighter() {
+    let lock = include_str!("../../../../fighters.lock.json");
+    let lock: serde_json::Value = serde_json::from_str(lock).unwrap();
+    let ids: Vec<&str> = lock["fighters"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|f| f["id"].as_str())
+        .collect();
+    assert_eq!(FINAL_BOSSES.len(), 9);
+    for boss in FINAL_BOSSES {
+        assert!(
+            ids.contains(&boss),
+            "boss {boss} is not in fighters.lock.json"
+        );
+        let profile = profile(boss).expect("profile");
+        assert_eq!(profile.id, boss);
+        assert!(!profile.short_name.is_empty());
+        assert!(profile.epithet.is_complete());
+        assert!(profile.mechanic.is_complete());
+        assert!(
+            profile.phases.len() >= 2,
+            "{boss} must awaken at least once"
+        );
+        assert!(profile.phases.len() <= 3);
+        for phase in profile.phases {
+            assert!(phase.name.is_complete());
+            assert!(phase.life_mul >= 1.0 && phase.attack_mul >= 0.9 && phase.defence_mul >= 0.9);
+            assert!((1..=8).contains(&phase.ai));
+        }
+        assert!(
+            profile.tuning.life > 0.8
+                && profile.tuning.attack > 0.8
+                && profile.tuning.defence > 0.8
+        );
+        for line in [
+            profile.lines.prefight,
+            profile.lines.taunt,
+            profile.lines.awakening,
+            profile.lines.phase2_goad,
+            profile.lines.climax,
+            profile.lines.phase3_goad,
+            profile.lines.defeat,
+            profile.lines.last_words,
+            profile.lines.reply,
+            profile.lines.ending_a,
+            profile.lines.ending_b,
+        ] {
+            assert!(line.is_complete(), "incomplete line in {boss}");
+        }
+    }
+}
+
+#[test]
+fn every_boss_has_a_dedicated_shipped_arena() {
+    for (boss, count) in [
+        ("oboro", 3),
+        ("garan", 2),
+        ("valdric", 2),
+        ("suzume", 3),
+        ("sylene", 2),
+        ("kaname", 2),
+        ("marlow", 2),
+        ("byakuren", 2),
+        ("shion", 2),
+    ] {
+        assert_eq!(phases(boss), count, "{boss}");
+        for phase in 1..=count {
+            let arena = final_arena(boss, phase);
+            assert!(finale::ARENAS.contains(&arena));
+            assert!(arena.id.starts_with("finale/"));
+        }
+    }
+    assert_eq!(
+        [1, 2, 3].map(|p| final_arena("suzume", p).id),
+        [
+            "finale/lotus_temple",
+            "finale/lotus_crimson",
+            "finale/lotus_spectral"
+        ]
+    );
+}
+
+#[test]
+fn oboro_arena_clamps_like_before() {
+    assert_eq!(
+        [
+            final_arena("umf:oboro", 1),
+            final_arena("oboro", 0),
+            final_arena("oboro", 9)
+        ]
+        .map(|a| a.id),
+        [
+            "finale/eclipse_moon",
+            "finale/eclipse_moon",
+            "finale/eclipse_void"
+        ]
+    );
+}

@@ -7,6 +7,7 @@ const RUNS = [
   { name: 'oboro-2', query: 'e2e_arcade_boss=0&e2e_arcade_rung=1', arena: 'finale/eclipse_sun', form: 2, scene: SCENE.sun },
   { name: 'oboro-3', query: 'e2e_arcade_boss=0&e2e_arcade_rung=2', arena: 'finale/eclipse_void', form: 3, scene: SCENE.void },
   { name: 'garan', query: 'e2e_arcade_boss=1', arena: 'finale/ash_gate', form: 0 },
+  { name: 'garan-round-2', query: 'e2e_arcade_boss=1&e2e_round=2', arena: 'finale/ash_gate', form: 1, round: 2 },
   { name: 'valdric', query: 'e2e_arcade_boss=2', arena: 'finale/crown_hall', form: 0 },
 ];
 
@@ -58,12 +59,14 @@ async function play(run) {
         await session.tap('Escape');
       }
     }
-    const fight = await until('fight', s => s.screen === 'fight' && s.clock?.round_state === 2);
+    const fight = await until('fight', s => s.screen === 'fight' && s.clock?.round_state === 2 && s.clock.round === (run.round || 1) && (run.round !== 2 || s.fighters.some(f => f.side === 1 && f.form === run.form)));
     await wait(400);
     await session.shot('fight');
     const heroes = fight.fighters.filter(f => f.side === 0);
     const boss = fight.fighters.find(f => f.side === 1);
     assert.equal(fight.arcade.arena, run.arena);
+    assert.equal(fight.clock.rounds_to_win, 2, 'the final boss always has a second round');
+    assert.equal(boss.fury, run.round === 2, 'the boss gets stronger only from round 2 on');
     assert.equal(heroes.length, run.ally ? 2 : 1, 'the ally fights only when it was picked');
     assert.equal(boss.form, run.form, 'the boss opens the phase in its form');
     if (run.ally) assert.equal(bare(fight.arcade.ally), bare(heroes[1].char));

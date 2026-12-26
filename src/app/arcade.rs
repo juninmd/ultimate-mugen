@@ -10,8 +10,10 @@ mod route;
 pub(super) mod storyboard;
 mod run;
 pub(crate) use ally::ALLY_PICK;
+pub(crate) use boss_choice::BOSS_PICK;
 pub(crate) use run::{Ally, ArcadeRun};
 mod ally;
+mod boss_choice;
 mod finale;
 
 impl App {
@@ -70,10 +72,8 @@ impl App {
         }
     }
 
-    pub(crate) fn arcade_start(&mut self, me: usize, mate: Option<usize>) {
+    pub(crate) fn arcade_climb(&mut self, me: usize, mate: Option<usize>, boss: Option<usize>) {
         let n = self.reg.chars.len();
-        self.arcade = None;
-        let boss = self.boss_idx();
         let mut ladder: Vec<usize> = (0..n)
             .filter(|&i| {
                 i != me
@@ -93,24 +93,13 @@ impl App {
         if ladder.is_empty() {
             ladder.push(me);
         }
-        let is_oboro = boss.is_some_and(|b| {
-            let id = self.reg.chars[b].id.strip_prefix("umf:").unwrap_or(&self.reg.chars[b].id);
-            id == "oboro"
-        });
-        let has_boss = boss
-            .filter(|&b| b != me && Some(b) != mate)
-            .map(|b| {
-                ladder.push(b);
-                if is_oboro {
-                    ladder.push(b);
-                    ladder.push(b);
-                }
-            })
-            .is_some();
+        if let Some(b) = boss {
+            ladder.extend(std::iter::repeat_n(b, crate::boss::phases(&self.reg.chars[b].id)));
+        }
         let routed = self.route_ladder(me, mate, &ladder, boss);
         let mut route_stages = None;
         let mut route_storyboards = None;
-        let has_boss = has_boss && routed.is_none();
+        let has_boss = boss.is_some() && routed.is_none();
         if let Some((route_ladder, stages, storyboards)) = routed {
             ladder = route_ladder;
             route_stages = Some(stages);

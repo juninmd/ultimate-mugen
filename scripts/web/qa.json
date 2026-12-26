@@ -269,6 +269,14 @@
       ]
     },
     {
+      "name": "boss-choice",
+      "shard": "loading",
+      "script": "boss-choice-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
       "name": "final-boss",
       "shard": "loading",
       "script": "final-boss-smoke.js",

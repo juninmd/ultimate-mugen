@@ -1,5 +1,6 @@
 use crate::app::{App, Mode};
 use crate::session::Session;
+use crate::settings::Rules;
 use crate::stages::finale::Arena;
 
 pub(crate) fn boss_rungs(ladder: &[usize], index: usize, boss: Option<usize>) -> usize {
@@ -9,7 +10,21 @@ pub(crate) fn boss_rungs(ladder: &[usize], index: usize, boss: Option<usize>) ->
     }
 }
 
+const BOSS_ROUNDS_TO_WIN: i32 = 2;
+
+fn ladder_rules(rules: Rules, boss: bool) -> Rules {
+    let rounds_to_win = if boss { rules.rounds_to_win.max(BOSS_ROUNDS_TO_WIN) } else { 1 };
+    Rules { rounds_to_win, single_round: !boss, final_boss: boss, ..rules }
+}
+
 impl App {
+    pub(crate) fn arcade_rules(&self, rules: Rules) -> Rules {
+        if self.mode != Mode::Arcade {
+            return rules;
+        }
+        ladder_rules(rules, self.arcade_boss_phase() > 0)
+    }
+
     pub(crate) fn arcade_boss_phase(&self) -> usize {
         match &self.arcade {
             Some(run) if self.mode == Mode::Arcade => boss_rungs(&run.ladder, run.index, self.boss_idx()),
@@ -50,6 +65,16 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn opponents_fall_in_one_round_and_the_boss_always_has_a_second_one() {
+        for (chosen, single_round, boss_rounds) in [(1, false, 2), (2, true, 2), (3, false, 3)] {
+            let rules = Rules { rounds_to_win: chosen, single_round, ..Rules::default() };
+            let (rival, boss) = (ladder_rules(rules, false), ladder_rules(rules, true));
+            assert_eq!((rival.rounds_to_win, rival.final_boss), (1, false));
+            assert_eq!((boss.rounds_to_win, boss.single_round, boss.final_boss), (boss_rounds, false, true));
+        }
+    }
 
     #[test]
     fn phases_count_only_the_boss_rungs_already_reached() {

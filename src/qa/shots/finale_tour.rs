@@ -1,4 +1,4 @@
-use crate::app::arcade::{Ally, ArcadeRun};
+use crate::app::arcade::{Ally, ArcadeRun, BOSS_PICK};
 use crate::app::{App, Mode, Screen};
 use crate::gfx::*;
 use crate::shots::{find, stage};
@@ -70,10 +70,15 @@ fn place(app: &mut App, boss: usize, rung: usize, rungs: usize, ally: Option<usi
     }
 }
 
-async fn fight(app: &mut App, dir: &str, name: &str) {
+async fn fight(app: &mut App, dir: &str, name: &str, round: i32) {
     app.start_fight().await;
     let App { session, c, audio, .. } = app;
     let Some(s) = session.as_mut() else { return };
+    if round > 1 {
+        s.m.wins = [round - 1, 0];
+        s.m.round_no = round;
+        s.m.start_round();
+    }
     for _ in 0..700 {
         if s.m.round_state == 2 && s.m.fighters[1].ctrl {
             break;
@@ -89,8 +94,31 @@ async fn fight(app: &mut App, dir: &str, name: &str) {
     export(dir, name).await;
 }
 
+async fn boss_choice(app: &mut App, dir: &str) {
+    let (hero, mate) = (find(app, "kaito"), find(app, "suzume"));
+    app.mode = Mode::Arcade;
+    app.session = None;
+    for (name, mate) in [("choice", None), ("choice-coop", Some(mate))] {
+        for cursor in 0..3 {
+            app.arcade_start(hero, mate);
+            app.screen = Screen::Cutscene { kind: BOSS_PICK, page: cursor, t: 3.0 };
+            app.trans = 0.0;
+            for _ in 0..40 {
+                app.frame().await;
+                next_frame().await;
+            }
+            app.trans = 0.0;
+            app.frame().await;
+            export(dir, &format!("{name}-{cursor}")).await;
+        }
+    }
+}
+
 pub async fn run(app: &mut App, dir: &str) {
     let only = std::env::var("UME_FINALE").unwrap_or_default();
+    if only.is_empty() || only == "choice" {
+        boss_choice(app, dir).await;
+    }
     let ally = find(app, "suzume");
     for (boss, rungs, scenes) in [("oboro", 3, &OBORO[..]), ("garan", 1, &OTHERS[..]), ("valdric", 1, &OTHERS[..])] {
         if !only.is_empty() && only != boss {
@@ -118,8 +146,10 @@ pub async fn run(app: &mut App, dir: &str) {
         for rung in 0..rungs {
             for ally in [None, Some(ally)] {
                 place(app, index, rung, rungs, ally);
-                fight(app, dir, &format!("{boss}-fight{}{}", rung + 1, if ally.is_some() { "-ally" } else { "" })).await;
+                fight(app, dir, &format!("{boss}-fight{}{}", rung + 1, if ally.is_some() { "-ally" } else { "" }), 1).await;
             }
         }
+        place(app, index, 0, rungs, None);
+        fight(app, dir, &format!("{boss}-round2"), 2).await;
     }
 }

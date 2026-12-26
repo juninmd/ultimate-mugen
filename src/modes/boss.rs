@@ -1,6 +1,15 @@
 pub mod dialogue;
 
 const STORY_REWARD: &str = "byakuren";
+pub const FINAL_BOSSES: [&str; 3] = ["oboro", "garan", "valdric"];
+
+pub fn is_final_boss(id: &str, flagged: bool) -> bool {
+    FINAL_BOSSES.contains(&id) || flagged && !id.starts_with("npc_")
+}
+
+pub fn phases(boss: &str) -> usize {
+    if boss.trim_start_matches("umf:") == "oboro" { 3 } else { 1 }
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct BossToast {
@@ -205,6 +214,19 @@ mod tests {
         prog.on_clear("kaito", "valdric");
         assert_eq!(prog.clears, 3);
         assert_eq!(prog.current_boss_id("kaito"), "oboro");
+    }
+
+    #[test]
+    fn the_player_can_choose_every_villain_but_never_a_street_thug() {
+        assert!(FINAL_BOSSES.iter().all(|id| is_final_boss(id, false)));
+        assert!(is_final_boss("imported_tyrant", true));
+        assert!(!is_final_boss("npc_brute", true));
+        assert!(!is_final_boss("kaito", false));
+    }
+
+    #[test]
+    fn only_oboro_is_fought_in_three_phases() {
+        assert_eq!(["umf:oboro", "oboro", "umf:garan", "valdric"].map(phases), [3, 3, 1, 1]);
     }
 
     #[test]

@@ -1733,7 +1733,7 @@ impl App {
             self.fight_rules = replay
                 .as_ref()
                 .map(|r| r.rules)
-                .unwrap_or_else(|| self.settings.rules());
+                .unwrap_or_else(|| self.arcade_rules(self.settings.rules()));
             sess.apply_rules(self.fight_rules); self.arena_session(&mut sess);
             if self.mode.arena_props() { crate::stages::interactive::populate(&mut sess.m, &sess.stage); } else { sess.r.fx.keep_floor_clean(); }
             self.story_tune(&mut sess);

@@ -71,6 +71,7 @@ const server = staticServer(process.argv[2] || 'web/dist', { '.html': 'text/html
     await wait('select');
     await key('Enter');
     await wait('cutscene');
+    await key('Enter');
     await page.waitForTimeout(4500);
     await shot('04-arcade-prologue');
     await key('Escape');

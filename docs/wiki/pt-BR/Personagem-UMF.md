@@ -207,7 +207,7 @@ Animações com estes nomes viram as ações reservadas do M.U.G.E.N, então os 
 | `input` | sintaxe de comando, abaixo | Comando |
 | `simple` | `sp1` `sp2` `sp3` `super` | Atalho de um botão (teclas 1/2/3, toque) |
 | `kind` | `normal` `special` `super` | Prioridade e cancelamento: normal → especial → super em acerto ou defesa |
-| `when` | `stand` (padrão) `crouch` `air` | Estado de onde o golpe sai |
+| `when` | `stand` (padrão) `crouch` `air` | Estado de onde o golpe sai. Um comando que termina para baixo (`~B, D, DB, z`) também sai agachado, então a direção pode continuar pressionada |
 | `anim` | nome em `anims` | Animação do golpe |
 | `hits` | lista | Um HitDef por item |
 | `moves` | `[{ "at": quadro, "vel": [x, y] }]` | `VelSet` no quadro; use `null` para manter um eixo |

@@ -3,6 +3,7 @@
 #[cfg(fighters)] mod fighter_3d_kits;
 #[cfg(fighters)] mod idle_walk_pacing;
 #[cfg(fighters)] mod move_fx_and_kits;
+mod low_motions;
 mod teleport_and_genkidama;
 
 #[test]

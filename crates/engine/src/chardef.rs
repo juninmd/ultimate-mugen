@@ -261,6 +261,9 @@ impl CharDef {
         self.size_attack_dist = self.c("size.attack.dist", 160.0) as f32;
     }
 
+    pub fn units(&self) -> f32 {
+        if self.local_w > 0.0 { 320.0 / self.local_w } else { 1.0 }
+    }
     pub fn c(&self, k: &str, d: f64) -> f64 {
         *self.constants.get(k).unwrap_or(&d)
     }

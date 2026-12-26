@@ -110,3 +110,16 @@ fn the_wheel_offers_every_link_and_draws_it_with_its_own_colors() {
     assert!(m.colors_of_form(0, 2).is_empty());
     assert_eq!(m.colors_of_form(0, 0), m.fighters[0].remap);
 }
+
+#[test]
+fn a_linked_fighter_has_the_same_size_as_when_it_is_picked() {
+    let mut second = second_body();
+    Arc::get_mut(&mut second).unwrap().local_w = 640.0;
+    let mut m = bout(vec![link(Some(second), 0, 1.0)]);
+    m.fighters[0].size_overrides = vec![("size.xscale".into(), 3.0)];
+    assert!(m.try_transform(0));
+    assert_eq!(m.fighters[0].lscl, 0.5);
+    assert!(m.fighters[0].size_overrides.is_empty());
+    m.fighters[0].revert_form();
+    assert_eq!(m.fighters[0].lscl, 1.0);
+}

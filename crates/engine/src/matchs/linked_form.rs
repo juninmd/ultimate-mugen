@@ -32,6 +32,8 @@ impl Fighter {
         let strength = self.base_attack();
         self.def = body;
         self.attack_mul *= self.base_attack() / strength;
+        self.lscl = self.def.units();
+        self.size_overrides.clear();
         self.anim_def = self.def.clone();
     }
 

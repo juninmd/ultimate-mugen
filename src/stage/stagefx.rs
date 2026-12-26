@@ -30,6 +30,12 @@ mod dojo_lantern;
 mod spirit_charm;
 mod spirit_front;
 mod illustrated;
+mod ground;
+mod ground_paint;
+mod ground_paint2;
+mod frontier;
+mod frontier_front;
+mod atmo;
 mod scene_light;
 #[cfg(test)]
 mod tests;
@@ -156,6 +162,7 @@ struct Look {
 /// Reactive state of one procedural stage (see the module docs).
 pub struct StageReact {
     kind: StageKind,
+    stage_id: &'static str,
     look: Look,
     t: f32,
     rng: u32,

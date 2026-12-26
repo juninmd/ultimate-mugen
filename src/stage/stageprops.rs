@@ -54,6 +54,12 @@ fn name(kind: StageKind) -> &'static str {
         StageKind::Spirit => "spirit",
         StageKind::Volcano => "volcano",
         StageKind::Arena | StageKind::Airport => "arena",
+        StageKind::GlacierLagoon => "glacier_lagoon",
+        StageKind::SkyArchipelago => "sky_archipelago",
+        StageKind::AtlantisDepths => "atlantis_depths",
+        StageKind::SteampunkFoundry => "steampunk_foundry",
+        StageKind::HauntedHollow => "haunted_hollow",
+        StageKind::OrbitalStation => "orbital_station",
         StageKind::Custom => "custom",
     }
 }

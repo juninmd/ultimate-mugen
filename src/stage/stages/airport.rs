@@ -18,6 +18,7 @@ pub(super) fn entry() -> StageEntry {
 
 pub(super) fn stage() -> Stage {
     Stage {
+        id: ID,
         info: info(NAME),
         art: StageArt::Illustrated {
             image: preview(),

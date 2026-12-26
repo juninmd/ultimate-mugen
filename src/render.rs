@@ -217,7 +217,7 @@ impl MatchRenderer {
             StageArt::Procedural { particles, .. } => particles.clone(),
             _ => vec![],
         };
-        let mut fx = StageReact::new(stage.kind);
+        let mut fx = StageReact::new(stage.kind).with_id(stage.id);
         if let StageArt::Illustrated { image, span, .. } = &stage.art {
             if *span <= 0.0 {
                 fx.light_from(image);

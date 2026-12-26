@@ -21,6 +21,7 @@ pub(super) fn neon() -> Stage {
         c: [154, 216, 255],
     });
     Stage {
+        id: "neon",
         info: info("Neo-Metrópole 2099"),
         art: StageArt::Procedural {
             back,

@@ -38,6 +38,12 @@ pub(super) fn draw_parallax(f: &Frame, p: &ParallaxProp) {
                 );
             }
         }
+        ParallaxKind::AuroraCurtain
+        | ParallaxKind::Waterfall
+        | ParallaxKind::CausticBands
+        | ParallaxKind::GearWheel
+        | ParallaxKind::BubbleColumn
+        | ParallaxKind::StarCluster => super::parallax_extra::draw(f, p),
         ParallaxKind::WaterShimmer => {
             set_blend(GfxBlend::Add);
             let w = r.view_w * p.width;

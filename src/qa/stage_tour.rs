@@ -49,6 +49,12 @@ pub async fn run(app: &mut App, dir: &str) {
         ("mausoleum_halicarnassus", "marlow", "kaname"),
         ("colossus_rhodes", "jin", "akio"),
         ("lighthouse_alexandria", "volta", "shion"),
+        ("glacier_lagoon", "shion", "sylene"),
+        ("sky_archipelago", "lian", "haruki"),
+        ("atlantis_depths", "suzume", "akio"),
+        ("steampunk_foundry", "volta", "garan"),
+        ("haunted_hollow", "jin", "bruno"),
+        ("orbital_station", "kaname", "valdric"),
         ("airport3d", "ichigo3d", "kaito"),
     ] {
         if only.as_deref().is_some_and(|o| o != st) {

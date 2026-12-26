@@ -18,6 +18,7 @@ pub(super) fn bamboo() -> Stage {
         c: [217, 255, 122],
     });
     Stage {
+        id: "bamboo",
         info: info("Bambuzal ao Luar"),
         art: StageArt::Procedural {
             back,

@@ -3,6 +3,7 @@
 mod draw;
 mod parallax;
 mod parallax_draw;
+mod parallax_extra;
 mod profiles;
 
 pub use draw::{draw_profile, ImageRect};

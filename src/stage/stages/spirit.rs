@@ -18,6 +18,7 @@ pub(super) fn spirit() -> Stage {
         c: [184, 255, 240],
     });
     Stage {
+        id: "spirit",
         info: info("Portão dos Espíritos"),
         art: StageArt::Procedural {
             back,

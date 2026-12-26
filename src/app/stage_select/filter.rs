@@ -39,6 +39,24 @@ pub(super) fn stage_kind_admits(kind: usize, mugen: bool, favorite: bool, recent
     }
 }
 
+pub(super) fn stage_admitted(
+    stage: &crate::registry::StageEntry,
+    kind: usize,
+    favorite: bool,
+    recent: bool,
+    query: &str,
+) -> bool {
+    if !stage_kind_admits(kind, stage.mugen, favorite, recent) {
+        return false;
+    }
+    query.is_empty()
+        || crate::data::search_text::matches(
+            &[&stage.name, crate::i18n::stage_names::shown(&stage.name)],
+            query,
+            |_| false,
+        )
+}
+
 impl App {
     pub(crate) fn set_stage_filter(&mut self, kind: usize, text: &str) {
         KIND.with(|k| k.set(kind % FILTERS));
@@ -62,16 +80,7 @@ impl App {
         for (i, s) in self.reg.stages.iter().enumerate() {
             let favorite = kind == STAGE_FILTER_FAVORITES && self.is_stage_favorite(i);
             let recent = kind == STAGE_FILTER_RECENT && self.recent_stage_rank(i).is_some();
-            if !stage_kind_admits(kind, s.mugen, favorite, recent) {
-                continue;
-            }
-            if !q.is_empty()
-                && !crate::data::search_text::matches(
-                    &[&s.name, crate::i18n::stage_names::shown(&s.name)],
-                    &q,
-                    |_| false,
-                )
-            {
+            if !stage_admitted(s, kind, favorite, recent, &q) {
                 continue;
             }
             v.push(i + 1);
@@ -206,5 +215,29 @@ mod tests {
         assert!(!stage_kind_admits(STAGE_FILTER_FAVORITES, true, false, true));
         assert!(stage_kind_admits(STAGE_FILTER_RECENT, false, false, true));
         assert!(!stage_kind_admits(STAGE_FILTER_RECENT, false, true, false));
+    }
+
+    #[test]
+    fn stage_select_pool_lists_every_native_stage_including_frontiers_and_example() {
+        let registry = crate::data::registry::Registry::new();
+        let shown: Vec<&str> = registry
+            .stages
+            .iter()
+            .filter(|stage| stage_admitted(stage, 0, false, false, ""))
+            .map(|stage| stage.id.as_str())
+            .collect();
+        for id in crate::stages::frontiers::FRONTIER_IDS {
+            assert!(shown.contains(&format!("native:{id}").as_str()), "stage select missing {id}");
+        }
+        for core in ["dojo", "neon", "bamboo", "plains", "spirit", "volcano", "brazil", "great_wall", "lighthouse_alexandria", "example"] {
+            assert!(shown.contains(&format!("native:{core}").as_str()), "stage select missing {core}");
+        }
+        assert_eq!(shown.len(), registry.stages.len());
+        assert!(registry.stages.iter().all(|stage| stage_admitted(stage, 1, false, false, "")));
+        assert!(registry.stages.iter().any(|stage| stage_admitted(stage, 1, false, false, "glacial")));
+        assert!(registry.stages.iter().any(|stage| stage_admitted(stage, 1, false, false, "foundry")));
+        assert!(registry.stages.iter().any(|stage| stage_admitted(stage, 1, false, false, "atlantis")));
+        assert!(registry.stages.iter().any(|stage| stage_admitted(stage, 1, false, false, "orbital")));
+        assert!(registry.stages.iter().any(|stage| stage_admitted(stage, 1, false, false, "hollow")));
     }
 }

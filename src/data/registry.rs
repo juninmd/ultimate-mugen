@@ -519,6 +519,19 @@ impl Registry {
             None
         }
     }
+    pub fn stage_native_id(&self, i: usize) -> Option<&str> {
+        match self.stages.get(i)?.src {
+            StageSrc::Builtin(b) => Some(&self.builtin_stages[b].id),
+            StageSrc::Mugen { .. } => None,
+        }
+    }
+    pub fn stage_hero_image(&self, i: usize) -> Option<Arc<ume_engine::chardef::ImageData>> {
+        match self.stages.get(i)?.src {
+            StageSrc::Builtin(b) => stages::illustration(&self.builtin_stages[b].id)
+                .or_else(|| self.stage_preview(i)),
+            StageSrc::Mugen { .. } => self.stage_preview(i),
+        }
+    }
     /// Cached 320x180 thumbnail. A MUGEN stage is decoded on a worker thread the
     /// first time a tile needs it, so scrolling the stage grid never decodes a
     /// whole stage SFF (with its art) inside one frame.

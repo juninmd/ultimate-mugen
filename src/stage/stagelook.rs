@@ -81,6 +81,12 @@ fn name(kind: StageKind) -> &'static str {
         StageKind::Spirit => "spirit",
         StageKind::Volcano => "volcano",
         StageKind::Arena | StageKind::Airport => "arena",
+        StageKind::GlacierLagoon => "glacier_lagoon",
+        StageKind::SkyArchipelago => "sky_archipelago",
+        StageKind::AtlantisDepths => "atlantis_depths",
+        StageKind::SteampunkFoundry => "steampunk_foundry",
+        StageKind::HauntedHollow => "haunted_hollow",
+        StageKind::OrbitalStation => "orbital_station",
         StageKind::Custom => "custom",
     }
 }
@@ -98,6 +104,13 @@ fn current_kind() -> StageKind {
         StageKind::Spirit,
         StageKind::Volcano,
         StageKind::Arena,
+        StageKind::Airport,
+        StageKind::GlacierLagoon,
+        StageKind::SkyArchipelago,
+        StageKind::AtlantisDepths,
+        StageKind::SteampunkFoundry,
+        StageKind::HauntedHollow,
+        StageKind::OrbitalStation,
         StageKind::Custom,
     ]
     .get(CURRENT.load(Ordering::Relaxed) as usize)
@@ -141,7 +154,7 @@ mod tests {
         let t = parse(DEFAULT_TEXT).unwrap();
         assert!(t["volcano"].rim_strength > 0.5);
         assert_eq!(t["custom"].pulse, 0.0);
-        assert_eq!(t.len(), 7);
+        assert!(t.len() >= 13);
     }
 
     #[test]

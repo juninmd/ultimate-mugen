@@ -24,6 +24,7 @@ pub(super) fn dojo() -> Stage {
         },
     });
     Stage {
+        id: "dojo",
         info: info("Telhado do Dojo — Pôr do Sol"),
         art: StageArt::Procedural {
             back,

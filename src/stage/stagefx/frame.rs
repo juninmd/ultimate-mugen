@@ -82,6 +82,11 @@ impl StageReact {
             StageKind::Neon => 3.5,
             StageKind::Bamboo => 0.8,
             StageKind::Spirit => 0.5,
+            StageKind::GlacierLagoon => 0.7,
+            StageKind::AtlantisDepths => 1.0,
+            StageKind::SteampunkFoundry => 0.4,
+            StageKind::HauntedHollow => 0.6,
+            StageKind::OrbitalStation => 0.25,
             _ => 0.0,
         };
         if rate > 0.0 && self.r() < dt * rate {

@@ -14,7 +14,11 @@ struct ArenaProp {
 
 fn layout_for(kind: StageKind) -> &'static [ArenaProp] {
     match kind {
-        StageKind::Neon | StageKind::Volcano => &[
+        StageKind::Neon
+        | StageKind::Volcano
+        | StageKind::SteampunkFoundry
+        | StageKind::HauntedHollow
+        | StageKind::OrbitalStation => &[
             ArenaProp {
                 kind: "barrel",
                 x: -340.0,
@@ -40,7 +44,11 @@ fn layout_for(kind: StageKind) -> &'static [ArenaProp] {
                 hazard: false,
             },
         ],
-        StageKind::Dojo | StageKind::Bamboo | StageKind::Spirit => &[
+        StageKind::Dojo
+        | StageKind::Bamboo
+        | StageKind::Spirit
+        | StageKind::GlacierLagoon
+        | StageKind::AtlantisDepths => &[
             ArenaProp {
                 kind: "crate",
                 x: -330.0,
@@ -66,7 +74,7 @@ fn layout_for(kind: StageKind) -> &'static [ArenaProp] {
                 hazard: true,
             },
         ],
-        StageKind::Plains | StageKind::Arena | StageKind::Airport => &[
+        StageKind::Plains | StageKind::Arena | StageKind::Airport | StageKind::SkyArchipelago => &[
             ArenaProp {
                 kind: "crate",
                 x: -350.0,
@@ -180,6 +188,12 @@ mod tests {
             StageKind::Spirit,
             StageKind::Volcano,
             StageKind::Arena,
+            StageKind::GlacierLagoon,
+            StageKind::SkyArchipelago,
+            StageKind::AtlantisDepths,
+            StageKind::SteampunkFoundry,
+            StageKind::HauntedHollow,
+            StageKind::OrbitalStation,
         ] {
             let props = layout_for(kind);
             assert!(props.len() >= 4);

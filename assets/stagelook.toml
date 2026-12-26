@@ -10,21 +10,21 @@ pulse_period = 4.0
 
 [dojo]
 rim = [1.0, 0.62, 0.3]
-rim_strength = 0.55
+rim_strength = 0.62
 rim_side = -1.0
 tint = [1.04, 0.99, 0.94]
-saturation = 0.06
-vignette = 0.05
+saturation = 0.08
+vignette = 0.07
 pulse = 0.03
 pulse_period = 3.2
 
 [neon]
 rim = [0.35, 0.8, 1.0]
-rim_strength = 0.7
+rim_strength = 0.78
 rim_side = 1.0
 tint = [0.98, 0.98, 1.05]
-saturation = 0.1
-vignette = 0.04
+saturation = 0.12
+vignette = 0.06
 pulse = 0.05
 pulse_period = 2.4
 
@@ -60,11 +60,11 @@ pulse_period = 3.6
 
 [volcano]
 rim = [1.0, 0.4, 0.15]
-rim_strength = 0.75
+rim_strength = 0.82
 rim_side = -1.0
 tint = [1.05, 0.97, 0.93]
-saturation = 0.08
-vignette = 0.06
+saturation = 0.1
+vignette = 0.08
 pulse = 0.07
 pulse_period = 2.0
 
@@ -72,3 +72,73 @@ pulse_period = 2.0
 rim = [0.9, 0.95, 1.0]
 rim_strength = 0.3
 rim_side = 1.0
+
+[arena]
+rim = [1.0, 0.9, 0.72]
+rim_strength = 0.46
+rim_side = -1.0
+tint = [1.02, 1.0, 0.97]
+saturation = 0.06
+vignette = 0.06
+pulse = 0.02
+pulse_period = 4.5
+
+[glacier_lagoon]
+rim = [0.55, 1.0, 0.92]
+rim_strength = 0.72
+rim_side = -1.0
+tint = [0.97, 1.02, 1.05]
+saturation = 0.08
+vignette = 0.08
+pulse = 0.04
+pulse_period = 6.0
+
+[sky_archipelago]
+rim = [1.0, 0.92, 0.7]
+rim_strength = 0.5
+rim_side = -1.0
+tint = [1.03, 1.01, 0.97]
+saturation = 0.07
+vignette = 0.04
+pulse = 0.02
+pulse_period = 5.5
+
+[atlantis_depths]
+rim = [0.4, 1.0, 0.95]
+rim_strength = 0.68
+rim_side = 1.0
+tint = [0.96, 1.02, 1.05]
+saturation = 0.08
+vignette = 0.1
+pulse = 0.05
+pulse_period = 4.0
+
+[steampunk_foundry]
+rim = [1.0, 0.72, 0.38]
+rim_strength = 0.72
+rim_side = -1.0
+tint = [1.04, 0.98, 0.94]
+saturation = 0.09
+vignette = 0.09
+pulse = 0.06
+pulse_period = 2.8
+
+[haunted_hollow]
+rim = [0.75, 0.62, 1.0]
+rim_strength = 0.66
+rim_side = 1.0
+tint = [0.99, 0.96, 1.05]
+saturation = 0.07
+vignette = 0.1
+pulse = 0.05
+pulse_period = 5.0
+
+[orbital_station]
+rim = [0.55, 0.9, 1.0]
+rim_strength = 0.72
+rim_side = 1.0
+tint = [0.97, 1.0, 1.05]
+saturation = 0.09
+vignette = 0.08
+pulse = 0.04
+pulse_period = 3.6

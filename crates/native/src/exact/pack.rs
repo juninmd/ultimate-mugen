@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet};
+use super::detail::{densities, sharpest, Detail};
 use super::shared::{self, Pixels};
 use std::sync::Arc;
 use ume_formats::png::decode_png;
@@ -39,6 +40,8 @@ pub struct SpriteMeta {
     pub rgba: bool,
     #[serde(default, rename = "noPalette", skip_serializing_if = "is_false")]
     pub no_palette: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub detail: Option<Detail>,
 }
 
 fn no_palette() -> i32 {
@@ -138,6 +141,7 @@ pub struct DecodedPack {
     pub sounds: HashMap<(i32, i32), Vec<u8>>,
     pub acts: Vec<Option<Vec<u8>>>,
     pub packed: HashMap<(i32, i32), Arc<Vec<u8>>>,
+    pub densities: HashMap<(i32, i32), u32>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -182,8 +186,9 @@ pub fn unpack(meta: &PackMeta, read: &(dyn Fn(&str) -> Option<Arc<Vec<u8>>> + Sy
             Palette { group: *group, index: *index, data: stored.and_then(|b| decode_png(&b).ok()?.rgba).map_or_else(|| blank.clone(), Arc::new) }
         })
         .collect();
+    let pictures: Vec<SpriteMeta> = meta.sff.sprites.iter().map(sharpest).collect();
     let mut cache: BTreeMap<&str, Option<Arc<Vec<u8>>>> = BTreeMap::new();
-    for m in &meta.sff.sprites {
+    for m in &pictures {
         if let Some(f) = &m.file {
             if wanted.is_none_or(|w| w.contains(&(m.g, m.i))) {
                 cache.entry(f.as_str()).or_insert_with(|| read(f));
@@ -191,7 +196,7 @@ pub fn unpack(meta: &PackMeta, read: &(dyn Fn(&str) -> Option<Arc<Vec<u8>>> + Sy
         }
     }
     shared::forget_the_dead();
-    let unpacked = ume_formats::par::map(&meta.sff.sprites, |m| unpack_sprite(m, m.file.as_deref().and_then(|f| cache.get(f)).and_then(Option::as_ref), art));
+    let unpacked = ume_formats::par::map(&pictures, |m| unpack_sprite(m, m.file.as_deref().and_then(|f| cache.get(f)).and_then(Option::as_ref), art));
     let mut packed = HashMap::new();
     let mut sprites = Vec::with_capacity(unpacked.len());
     for (sprite, file) in unpacked {
@@ -207,5 +212,5 @@ pub fn unpack(meta: &PackMeta, read: &(dyn Fn(&str) -> Option<Arc<Vec<u8>>> + Sy
             *slot = read(&act_name(k)).map(|b| b.to_vec());
         }
     }
-    DecodedPack { sff: DecodedSff { version: meta.sff.version, sprites, palettes }, sounds, acts, packed }
+    DecodedPack { sff: DecodedSff { version: meta.sff.version, sprites, palettes }, sounds, acts, packed, densities: densities(&meta.sff.sprites) }
 }

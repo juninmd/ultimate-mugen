@@ -1,5 +1,6 @@
 mod air_var;
 mod anims;
+mod detail;
 mod effects;
 mod ki;
 mod menu;
@@ -44,9 +45,9 @@ pub fn sources(nc: &NativeChar, spec: &MugenSpec, read: Reader, with_images: boo
     let meta = read(META).and_then(|bytes| serde_json::from_slice::<PackMeta>(&bytes).ok());
     let wanted = if with_images { wanted_sprites(spec, only) } else { Some(HashSet::new()) };
     let decoded = meta.map(|meta| unpack(&meta, read, wanted.as_ref(), Art::OnDraw, true));
-    let (sff, sounds, pal_files, packed) = match decoded {
-        Some(p) => (Some(p.sff), p.sounds, p.acts, p.packed),
-        None => (None, HashMap::new(), vec![None; 12], HashMap::new()),
+    let (sff, sounds, pal_files, packed, densities) = match decoded {
+        Some(p) => (Some(p.sff), p.sounds, p.acts, p.packed, p.densities),
+        None => (None, HashMap::new(), vec![None; 12], HashMap::new(), HashMap::new()),
     };
     MugenSources {
         id: format!("umf:{}", nc.id),
@@ -64,6 +65,7 @@ pub fn sources(nc: &NativeChar, spec: &MugenSpec, read: Reader, with_images: boo
         sounds,
         pal_files,
         packed,
+        densities,
     }
 }
 

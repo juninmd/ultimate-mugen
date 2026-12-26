@@ -32,4 +32,5 @@ pub struct MugenSources {
     pub sounds: HashMap<(i32, i32), Vec<u8>>,
     pub pal_files: Vec<Option<Vec<u8>>>,
     pub packed: HashMap<(i32, i32), Arc<Vec<u8>>>,
+    pub densities: HashMap<(i32, i32), u32>,
 }

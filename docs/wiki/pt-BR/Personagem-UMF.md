@@ -396,6 +396,8 @@ Os `moves` nativos funcionam por cima de um lutador exato: cada `anim` (e o `ani
 
 As paletas de SFF v1 seguem o M.U.G.E.N: num SFF de paleta compartilhada (tipo de paleta 1 no cabeçalho), um sprite marcado "mesma paleta" usa a paleta do personagem (o `.act` escolhido), nunca a paleta própria do sprite anterior (em geral o retrato 9000). SFFs de paleta individual continuam herdando do sprite anterior.
 
+**Sprites detalhados (opcional).** Um sprite do `sprites/meta.json` pode apontar para uma imagem mais nítida dele mesmo com `"detail": {"file": "d_s0_0.png", "density": 3}` (de 2 a 4). A engine desenha esse arquivo e o divide pela densidade, então `size` e `axis` continuam com os números do sprite base e nada muda em posição, caixas ou golpes. A imagem precisa ter exatamente `size` vezes `density` e ser indexada com a mesma paleta, para o `RemapPal` e as transformações continuarem funcionando; os tons extras ficam em entradas da paleta que o pacote não usa, em todos os `pal*.act`. O arquivo base continua no pacote: engines sem essa chave desenham ele. Qualquer outra densidade é ignorada.
+
 ## Elemento do lutador
 
 O campo opcional `element` aceita `fire`, `ice`, `lightning`, `water`, `earth`, `wind` ou `neutral`. O HUD exibe o elemento ao lado do retrato do lutador, com texto localizado quando o ícone não estiver disponível. O campo não altera o dano nem as regras da luta.

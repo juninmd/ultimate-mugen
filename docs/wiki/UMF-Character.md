@@ -422,6 +422,8 @@ Native `moves` work on top of an exact fighter: each `anim` (and projectile `ani
 
 SFF v1 palettes follow M.U.G.E.N: in a shared-palette SFF (header palette type 1), a sprite flagged "same palette" uses the character palette (the selected `.act`), never the private palette of the sprite before it (usually the 9000 portrait). Individual-palette SFFs still inherit from the previous sprite.
 
+**Detailed sprites (optional).** A sprite of `sprites/meta.json` may point to a sharper picture of itself with `"detail": {"file": "d_s0_0.png", "density": 3}` (2 to 4). The engine draws that file and divides it by its density, so `size` and `axis` keep the numbers of the base sprite and nothing changes in position, boxes or moves. The picture must be exactly `size` times `density` and indexed with the same palette, so `RemapPal` and transformations keep working; extra shades go in palette entries the pack does not use, in every `pal*.act`. The base file stays in the pack: engines without this key draw it. Any other density is ignored.
+
 ## Fighter element
 
 The optional top-level `element` field accepts `fire`, `ice`, `lightning`, `water`, `earth`, `wind` or `neutral`. The fight HUD shows the assigned element beside the fighter portrait, with a localized text fallback. This metadata has no effect on damage or match rules.

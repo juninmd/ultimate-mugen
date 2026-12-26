@@ -23,6 +23,9 @@ impl Match {
                 f.asserts |= asf::INVISIBLE;
             }
         }
+        if !in_pause {
+            self.arm_super_jump(i);
+        }
         let own = self.fighters[i].def.clone();
         let custom = !Arc::ptr_eq(&self.fighters[i].st_def, &own)
             && !Arc::ptr_eq(&self.fighters[i].st_def, &self.common);
@@ -44,6 +47,7 @@ impl Match {
             self.run_state(i, &own, -1, in_pause);
             let Some(i) = self.idx(id) else { return };
             if !in_pause {
+                self.spring_from_crouch(i);
                 self.builtin_transitions(i);
             }
         }

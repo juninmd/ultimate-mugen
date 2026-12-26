@@ -13,7 +13,7 @@ fn team_fight(m: &Match) -> bool {
     m.roots().count() > 2
 }
 
-fn shown(m: &Match, f: &Fighter) -> bool {
+pub(super) fn shown(m: &Match, f: &Fighter) -> bool {
     f.alive
         && !f.destroyed
         && !f.ikemen.standby
@@ -21,7 +21,7 @@ fn shown(m: &Match, f: &Fighter) -> bool {
         && !(m.lanes.active && f.side == 1)
 }
 
-fn team_color(team: usize, a: f32) -> Color {
+pub(super) fn team_color(team: usize, a: f32) -> Color {
     let [r, g, b] = crate::hud::team_tint(team);
     Color::new(r, g, b, a)
 }
@@ -85,7 +85,7 @@ pub(super) fn draw_overhead(g: &Gfx, m: &Match, human: &[u32], ui: &Ui, shx: f32
             draw_rectangle(cx - w / 2.0, cy, w * ratio, h, team);
         }
         let label = slot.map(|k| if k == 0 { "P1" } else { "P2" });
-        pointer(cx, cy - edge, s, m.game_time, label, team, ui);
+        pointer((cx, cy - edge), s, m.game_time, label, team, ui, Heading::Down);
     }
 }
 
@@ -99,18 +99,27 @@ fn stand_height(f: &Fighter) -> Option<f32> {
     (top > 8.0).then_some(top)
 }
 
-fn pointer(cx: f32, cy: f32, s: f32, time: i64, label: Option<&str>, team: Color, ui: &Ui) {
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) enum Heading {
+    Down,
+    Up,
+}
+
+pub(super) fn pointer((cx, cy): (f32, f32), s: f32, time: i64, label: Option<&str>, team: Color, ui: &Ui, heading: Heading) {
+    let way = if heading == Heading::Down { 1.0 } else { -1.0 };
     let bob = if label.is_some() { (time as f32 * 0.25).sin() * 1.4 * s } else { 0.0 };
     let a = if label.is_some() { 4.2 * s } else { 3.0 * s };
-    let ty = cy - 1.2 * s - a * 0.4 + bob;
+    let ty = cy + (bob - 1.2 * s - a * 0.4) * way;
     let ink = Color::new(0.02, 0.02, 0.06, 0.9);
     let o = (s * 0.7).max(1.0);
-    draw_triangle(vec2(cx - a - o, ty - a - o * 0.6), vec2(cx + a + o, ty - a - o * 0.6), vec2(cx, ty + a * 0.4 + o), ink);
-    draw_triangle(vec2(cx - a, ty - a), vec2(cx + a, ty - a), vec2(cx, ty + a * 0.4), team);
+    let (wide, tip) = (ty - (a + o * 0.6) * way, ty + (a * 0.4 + o) * way);
+    draw_triangle(vec2(cx - a - o, wide), vec2(cx + a + o, wide), vec2(cx, tip), ink);
+    draw_triangle(vec2(cx - a, ty - a * way), vec2(cx + a, ty - a * way), vec2(cx, ty + a * 0.4 * way), team);
     let Some(label) = label else { return };
     let fs = (7.0 * s).max(10.0) as u16;
     let d = measure_text(label, Some(&ui.display), fs, 1.0);
-    let (x, y) = (cx - d.width / 2.0, ty - a - 1.5 * s);
+    let x = cx - d.width / 2.0;
+    let y = if heading == Heading::Down { ty - a - 1.5 * s } else { ty + a + 1.5 * s + d.height };
     for (dx, dy) in [(-o, 0.0), (o, 0.0), (0.0, -o), (0.0, o)] {
         draw_text_ex(label, x + dx, y + dy, TextParams { font: Some(&ui.display), font_size: fs, color: ink, ..Default::default() });
     }

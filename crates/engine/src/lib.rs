@@ -48,7 +48,7 @@ pub mod passives;
 pub mod ring3d;
 pub mod rivals;
 pub mod speech;
-pub mod rush;
+pub mod rush; pub mod super_jump;
 pub mod signature;
 pub mod form_wheel;
 pub mod potential;

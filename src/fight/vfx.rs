@@ -22,7 +22,7 @@ mod ko;
 mod rush;
 mod shock;
 mod sheet;
-mod speed_lines; mod spark; mod stage_objects; mod story_juice; mod cinema; mod cutin; mod banner_stack; mod round_reset; mod team_focus;
+mod speed_lines; mod spark; mod stage_objects; mod story_juice; mod cinema; mod cutin; mod banner_stack; mod round_reset; mod super_jump; mod team_focus;
 pub mod quality;
 pub use speed_lines::speed_lines;
 
@@ -170,7 +170,7 @@ pub struct Vfx {
     first_hit: bool,
     /// seconds since the last large full-screen flash / colour inversion (WCAG: no more than 3 flashes per second)
     flash_clock: f32,
-    snap: Vec<Snap>,
+    snap: Vec<Snap>, launched: Vec<bool>,
     pre_mt: Vec<char>,
     rng: u32,
     tick: u32,
@@ -225,7 +225,7 @@ impl Vfx {
             meter: [0; 2],
             first_hit: false,
             flash_clock: 1.0,
-            snap: vec![],
+            snap: vec![], launched: vec![],
             pre_mt: vec![],
             rng: 0x9e37_79b9,
             tick: 0,
@@ -661,6 +661,7 @@ impl Vfx {
             }
             self.snap[fi] = now;
         }
+        self.super_jumps(m);
         // combo pings (rising pitch) and super-meter level-up chime
         for side in 0..2 {
             let Some(att) = m.roots().find(|f| f.side == side) else {

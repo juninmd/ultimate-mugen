@@ -41,6 +41,7 @@ A guide for players and creators who want to customize the engine: install, conf
 | [Match Mutators](Mutators.md) | Creators | Per-match rule changes; gravity is the first mutator |
 | [Standing Hits](Standing-Hits.md) | Players, Creators | Light hits push back without knocking down; threshold by life % |
 | [Rush Cancel](Rush-Cancel.md) | Players & Creators | Spend meter to cancel a connected move, Overdrive and the presentation |
+| [Super Jump](Super-Jump.md) | Players & Creators | Down then up jumps 3 to 10 times higher and farther, by Strength |
 | [Combo Tiers](Combo-Tiers.md) | Players & Creators | Combo badges, energy notch, air dashes and bounces |
 | [Bleach-inspired kits](Bleach-Inspired-Kits.md) | Players | Abilities inspired by Bleach in three native fighters |
 | [Effect frames](Effects.md) | Creators | Projectile and spark effects |

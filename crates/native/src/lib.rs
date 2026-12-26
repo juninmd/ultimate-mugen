@@ -47,6 +47,7 @@ mod pixel;
 mod air_variant;
 mod air_normals;
 mod low_normals;
+mod menu_stats;
 mod power_normals;
 mod charge;
 mod ultimate;

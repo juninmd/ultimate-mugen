@@ -37,6 +37,7 @@ Guia para jogadores e criadores que querem customizar a engine: instalar, config
 | [Mutadores](Mutadores.md) | Criadores | Mudanças de regra por partida; gravidade é o primeiro mutador |
 | [Golpes em pé](Golpes-em-Pe.md) | Jogadores, Criadores | Golpes leves empurram sem derrubar; limiar por % de vida |
 | [Rush Cancel](Rush-Cancel.md) | Jogadores e Criadores | Gaste energia para cancelar um golpe conectado, Overdrive e a apresentação |
+| [Super Pulo](Super-Pulo.md) | Jogadores e Criadores | Baixo e cima pulam de 3 a 10 vezes mais alto e mais longe, pela Força |
 | [Níveis de Combo](Niveis-de-Combo.md) | Jogadores e Criadores | Selos de combo, marca de energia, air dashes e rebotes |
 | [Kits inspirados em Bleach](Kits-Inspirados-em-Bleach.md) | Jogadores | Ideias de Byakuya, Yoruichi e Zaraki em tres nativos |
 | [Quadros de efeito](Efeitos.md) | Criadores | Efeitos de projétil e faíscas |

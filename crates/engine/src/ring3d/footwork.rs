@@ -1,6 +1,7 @@
 use crate::fighter::Fighter;
 use crate::input::k;
 use crate::matchs::Match;
+use crate::super_jump::{FRESH_PRESS, TAP_GAP};
 
 const STRIDE: f32 = 2.6;
 const LEAP: f32 = 9.5;
@@ -17,6 +18,9 @@ pub struct Footwork {
     rest: i32,
     dodge: bool,
     radial: i32,
+    crouched: i32,
+    spring: i32,
+    jumping: bool,
 }
 
 impl Footwork {
@@ -27,6 +31,23 @@ impl Footwork {
         }
         self.radial = axis(k::R, k::L) * if facing < 0.0 { -1 } else { 1 };
         self.dodge = bits & k::DODGE != 0;
+        self.read_spring(bits);
+    }
+
+    fn read_spring(&mut self, bits: u32) {
+        let low = if bits & k::MOTION != 0 { bits & k::D != 0 } else { self.radial < 0 };
+        let jump = bits & k::JUMP != 0;
+        self.spring = match (jump, self.jumping) {
+            (true, false) if !low && self.crouched > 0 => FRESH_PRESS,
+            (true, _) => (self.spring - 1).max(0),
+            (false, _) => 0,
+        };
+        self.crouched = if low { TAP_GAP } else { (self.crouched - 1).max(0) };
+        self.jumping = jump;
+    }
+
+    pub(crate) fn springs(&self) -> bool {
+        self.spring > 0
     }
 }
 

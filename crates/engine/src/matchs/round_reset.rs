@@ -96,6 +96,7 @@ impl Match {
             f.no_ctrl_ticks = 0;
             f.air_jumps = 0;
             f.air_dashes = 0;
+            f.super_jump = Default::default();
             f.juggle_ledger.clear();
             f.clsn_mods.clear();
             f.not_hit_by = [None, None];

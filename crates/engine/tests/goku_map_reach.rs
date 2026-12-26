@@ -1,23 +1,24 @@
 use crate::support;
 use std::sync::Arc;
+use support::goku::BODY;
 use support::*;
 use ume_engine::chardef::CharDef;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::matchs::Match;
 
 const FIRE: &str = "
-[Statedef 1400]
+[Statedef 1801]
 type = S
 movetype = A
 physics = N
 anim = 0
 ctrl = 0
 
-[State 1400, Beam]
+[State 1801, Beam]
 type = Helper
 trigger1 = Time = 0
-id = 1450
-stateno = 1450
+id = 1850
+stateno = 1850
 pos = 0,0
 postype = p1
 
@@ -79,12 +80,12 @@ const OVERLAYS: [&str; 5] = [
 ];
 
 fn goku() -> Arc<CharDef> {
-    let mut d = mugen_char("goku", &format!("{FIRE}\n{}", OVERLAYS.join("\n")));
+    let mut d = mugen_char("goku", &format!("{FIRE}\n{BODY}\n{}", OVERLAYS.join("\n")));
     let def = Arc::get_mut(&mut d).unwrap();
     for (id, boxes) in [
-        (1480, vec![]),
-        (1482, vec![[0.0, -36.0, 512.0, 56.0]]),
-        (1486, vec![]),
+        (1490, vec![]),
+        (1492, vec![[0.0, -36.0, 512.0, 56.0]]),
+        (1496, vec![]),
         (405, vec![[-5.0, -5.0, 7.0, 5.0]]),
         (1150, vec![[-48.0, -45.0, 49.0, 52.0]]),
     ] {
@@ -137,7 +138,7 @@ fn wounded(m: &Match) -> usize {
 fn kamehameha_crosses_the_whole_arena() {
     let far = HALF * 2.0 - 600.0;
     let mut m = arena(&[(far, 0.0)]);
-    play(&mut m, 1400, 40);
+    play(&mut m, 1801, 40);
     assert_eq!(
         wounded(&m),
         1,
@@ -149,7 +150,7 @@ fn kamehameha_crosses_the_whole_arena() {
 fn kamehameha_hits_a_foe_touching_the_hands() {
     let mut m = duel(goku(), mugen_char("foe", ""));
     face_off(&mut m, 40.0);
-    enter(&mut m, 0, 1400);
+    enter(&mut m, 0, 1801);
     ticks(&mut m, 12);
     assert!(
         m.fighters[1].life < m.fighters[1].life_max,
@@ -161,7 +162,7 @@ fn kamehameha_hits_a_foe_touching_the_hands() {
 fn kamehameha_hits_everyone_lined_up_in_the_same_tick() {
     let line: Vec<(f32, f32)> = (1..=14).map(|k| (k as f32 * 120.0, 0.0)).collect();
     let mut m = arena(&line);
-    play(&mut m, 1400, 40);
+    play(&mut m, 1801, 40);
     assert_eq!(wounded(&m), line.len(), "no foe in the line is skipped");
 }
 

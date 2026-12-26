@@ -68,6 +68,7 @@ pub fn compile_base(loaded: &Loaded, pal_no: i32, with_images: bool) -> Result<C
         let added = std::mem::take(&mut spec.added);
         spec.anims.retain(|id, _| !added.anims.contains(id));
         spec.constants.clear();
+        spec.retired.clear();
         spec.scale = None;
         added
     });

@@ -686,7 +686,7 @@ impl Vfx {
         self.overdrive_embers(m);
         // awakened fighters burn with rising embers and crackling arcs; defeats get their own beat
         for f in m.fighters.iter().filter(|f| !f.is_helper) {
-            let anchor = aura_anchor::aura_anchor(f).filter(|_| f.form > 0 || f.def.boss);
+            let anchor = aura_anchor::aura_anchor(f).filter(|_| f.form > 0 || f.def.boss || f.fury);
             if let Some(at) = anchor.filter(|_| self.tick.is_multiple_of(if f.form > 0 { 2 } else { 4 })).filter(|at| !self.awakening_motes(f, *at)) {
                 let col = Self::form_color(f);
                 let (px, life) = (at.x + self.rr(-14.0, 14.0), self.rr(0.5, 1.0));
@@ -949,11 +949,11 @@ impl Vfx {
         for (f, at) in m
             .fighters
             .iter()
-            .filter(|f| !f.is_helper && (f.form > 0 || f.def.boss || crate::passive_fx::aura(f) > 0.0))
+            .filter(|f| !f.is_helper && (f.form > 0 || f.def.boss || f.fury || crate::passive_fx::aura(f) > 0.0))
             .filter_map(|f| aura_anchor::aura_anchor(f).map(|at| (f, at)))
         {
             if awakening::look_of(f).is_some() { self.draw_awakening(&tp, s, f, at, false); continue; }
-            let col = if f.form > 0 || f.def.boss { Self::form_color(f) } else { crate::passive_fx::color(f) };
+            let col = if f.form > 0 || f.def.boss || f.fury { Self::form_color(f) } else { crate::passive_fx::color(f) };
             let amb = if f.form > 0 { 1.0 } else { 0.55f32.max(crate::passive_fx::aura(f)) };
             let hgt = f.def.c("size.height", 60.0) as f32 * 1.35;
             let t = self.clock;

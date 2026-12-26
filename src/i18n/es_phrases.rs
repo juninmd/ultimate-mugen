@@ -49,7 +49,7 @@ pub(super) const ES_PHRASES: &[(&str, &str)] = &[
     ("Takes effect from the next fight", "Vale desde el próximo combate"),
     ("Rounds to win", "Rondas para ganar"),
     ("Best of", "Al mejor de"),
-    ("Wins needed: 1, 2 or 3 rounds", "Victorias necesarias: 1, 2 o 3 rondas"),
+    ("Wins needed: 1, 2 or 3 (in Arcade, final boss only)", "Victorias necesarias: 1, 2 o 3 (en Arcade, solo el jefe final)"),
     ("Fighter life", "Vida del luchador"),
     ("Scales everyone's life bar", "Escala la barra de vida de todos"),
     ("Single round", "Ronda única"),

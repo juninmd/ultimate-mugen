@@ -1,5 +1,5 @@
 {
-  "commit": "fd1c255b0d54e28cda9064b6da6cd986a2f4768d",
+  "commit": "a0dc401e460ebbf1785b84b81bf0e7d234217e16",
   "fighters": [
     {
       "id": "kaito",
@@ -130,19 +130,19 @@
   "scripts": [
     {
       "file": "tools/overlays/goku_ssj4_aimed_kick.cns",
-      "sha256": "ecbed7ce718baa45df359007fb5adc316e719fef3bfba110b7544e9cd88ad776"
+      "sha256": "8e3a2c9ed9284433705864c120509c8b53b4c2e014764df75b8cfff820ba8bdb"
     },
     {
       "file": "tools/overlays/goku_ssj4_beam_kinds.cns",
-      "sha256": "c750ac4b4867228996d83891c9fe4c4b967255e20896685e674108259ec7e250"
+      "sha256": "17cefd9b289ed26b7f89e07827146cea02992344d0e8efe6d63275df69343cbf"
     },
     {
       "file": "tools/overlays/goku_ssj4_beam_muzzle.cns",
-      "sha256": "6edac5a8c49189d0ac6a108e07c5d23b8221779b7df338cca6d6675298282b09"
+      "sha256": "9cc41b7a063f86037cdd9d801bd5c40aefc46977a9f92ddb9a670b0cc7b2c85a"
     },
     {
       "file": "tools/overlays/goku_ssj4_beam_stream.cns",
-      "sha256": "d973e9568f2ec2d2541d3fbf3067040787f9f9d2e00f36edb84abb4978288d33"
+      "sha256": "4750cead9d36c5f83214d7fa1e47576fd3fe8573e9d1b92494bfafd69b9d68c2"
     },
     {
       "file": "tools/overlays/goku_ssj4_dragon_fist.cns",
@@ -150,15 +150,15 @@
     },
     {
       "file": "tools/overlays/goku_ssj4_dragon_fist_finish.cns",
-      "sha256": "43242a02f7f993fa138da86da892608af02bad9869f85c4d048c34ac86ef6e57"
+      "sha256": "b09df23952aa7e7512e6ad06035830d8bab771e8a0ee75f6460f889ddc845bb2"
     },
     {
-      "file": "tools/overlays/goku_ssj4_energy_blast.cns",
-      "sha256": "2268d9344c7215f750f947052f57de7b7abf80904ef7ebd160a357d809ada069"
+      "file": "tools/overlays/goku_ssj4_flight.cns",
+      "sha256": "a19a37758798af57c6c5c9b580e116a4610f0bef92d5f1c1351fe2f9e739f326"
     },
     {
       "file": "tools/overlays/goku_ssj4_genki_dama.cns",
-      "sha256": "623aff96b7773f27f37588b282bde988dcc7366210b353906bca64ae83591903"
+      "sha256": "2b6448f2e9d51d883d6a151b60f9d9dfff2a94c3d50d87a209d99dd1ab9670f1"
     },
     {
       "file": "tools/overlays/goku_ssj4_genki_dama_burst.cns",
@@ -167,6 +167,14 @@
     {
       "file": "tools/overlays/goku_ssj4_genki_dama_sphere.cns",
       "sha256": "c444c83c55b20c5c4a006e14f1b6883ee955a29781cac68d335224b2dd74adcd"
+    },
+    {
+      "file": "tools/overlays/goku_ssj4_giant_swing.cns",
+      "sha256": "2dbf251d6aab059fa3df7ad3953d2baa713d2acd86cddf4a97fcb3e9286fdc78"
+    },
+    {
+      "file": "tools/overlays/goku_ssj4_instant_kamehameha.cns",
+      "sha256": "35a82d5310fe516176e744ed14946336e5f4d5aa4a08fff3c7769362de458ca9"
     },
     {
       "file": "tools/overlays/goku_ssj4_ki_barrage.cns",
@@ -181,20 +189,20 @@
       "sha256": "79df296131f892cbb58d585d49ce06e1cad346a7c88cdc55231ddbb4b569bc3b"
     },
     {
-      "file": "tools/overlays/goku_ssj4_meteor_kicks.cns",
-      "sha256": "9b37df6afe1e2fbb7a9893c652c99f1795f173c9dfc6d2a2ccf98174cff49fd9"
-    },
-    {
       "file": "tools/overlays/goku_ssj4_meteor_rush.cns",
       "sha256": "ef3c2473373c63d2b536a81cc5ae2417579143258a296760b8d5d62aee6732fc"
     },
     {
-      "file": "tools/overlays/goku_ssj4_ryuken.cns",
-      "sha256": "acad2678822bb8cdf0912223faa730bd5feeb862421401017cdbf39823b42e2f"
+      "file": "tools/overlays/goku_ssj4_silver_guardian.cns",
+      "sha256": "06f344d8458d10d3e50a30e13329e52ac5e4a571034c62e780bec768db5db766"
     },
     {
       "file": "tools/overlays/goku_ssj4_size_and_power.cns",
       "sha256": "26a4d5ecae659bd94f6495f1eec457b9d1d1b3de92766232971f69e502d9f521"
+    },
+    {
+      "file": "tools/overlays/goku_ssj4_super_kamehameha.cns",
+      "sha256": "34d210758ae9254e51da1479832a61cd20ca304b8a4ec7e248ff0b06cad7ba75"
     },
     {
       "file": "tools/overlays/goku_ssj4_taiyoken.cns",

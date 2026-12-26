@@ -28,7 +28,8 @@ pub(super) async fn run(app: &mut App, dir: &str) {
             screen(app, dir, &format!("{code}-settings-{tab}"), AFTER_WIPE).await;
         }
         app.mode = Mode::Arcade;
-        app.arcade_start(find(app, "kaito"), None);
+        app.sel.0 = find(app, "kaito");
+        app.arcade_climb(app.sel.0, None, app.boss_idx());
         if let Some(run) = app.arcade.as_mut() {
             run.index = 2;
             app.sel.1 = run.ladder[2];

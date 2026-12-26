@@ -135,7 +135,7 @@ impl Fighter {
     }
 
     pub fn effective_attack(&self) -> f32 {
-        self.passive_attack() * self.legacy_awakening_attack() * self.rush.attack_gain() * self.awakening_gift().attack
+        self.passive_attack() * self.legacy_awakening_attack() * self.rush.attack_gain() * self.awakening_gift().attack * self.fury_gain()
     }
 
     fn passive_attack(&self) -> f32 {
@@ -149,7 +149,7 @@ impl Fighter {
     }
 
     pub fn effective_defence(&self) -> f32 {
-        let base = self.defence_mul * self.super_defence_mul * self.signature_defence();
+        let base = self.defence_mul * self.super_defence_mul * self.signature_defence() * self.fury_gain();
         match &self.base_def.passives.stacks {
             Some(rule) => {
                 base * (1.0 + rule.defence_gain * self.passive.stacks as f32).min(STACK_DEFENCE_CAP)

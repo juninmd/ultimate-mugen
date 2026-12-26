@@ -292,6 +292,7 @@
         },
         "names": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Command name -> move name shown in the move list." },
         "constants": { "type": "object", "additionalProperties": { "type": "number" }, "description": "Constants of the original .cns replaced by the UMF fighter, by their const() name, for example size.yscale." },
+        "retired": { "type": "array", "items": { "type": "string" }, "description": "Commands of the original .cmd that the UMF fighter no longer answers to, because another input already does the move. The original data keeps them." },
         "scale": { "type": "number", "minimum": 0.25, "maximum": 4, "description": "Size of the fighter on screen, 1 = as drawn. Applied through localcoord, so sprites, hit boxes, velocities, helpers, projectiles and effects grow together." },
         "added": {
           "type": "object",

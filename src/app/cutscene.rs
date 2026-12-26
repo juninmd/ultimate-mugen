@@ -9,6 +9,8 @@ use ume_engine::chardef::CharDef;
 mod ally;
 #[path = "cutscene/ally_pick.rs"]
 mod ally_pick;
+#[path = "cutscene/boss_pick.rs"]
+mod boss_pick;
 #[path = "cutscene/climax.rs"]
 mod climax;
 #[path = "cutscene/direction.rs"]
@@ -19,6 +21,8 @@ mod effects;
 mod endings;
 #[path = "cutscene/panel.rs"]
 mod panel;
+#[path = "cutscene/pick_strip.rs"]
+mod pick_strip;
 #[path = "cutscene/plates.rs"]
 mod plates;
 mod skip;
@@ -112,6 +116,7 @@ impl App {
         let Screen::Cutscene { kind, mut page, mut t } = self.screen else { return; };
         if kind == 6 { self.route_storyboard_screen(); return; }
         if kind == arcade::ALLY_PICK { self.ally_pick_screen(page, t); return; }
+        if kind == arcade::BOSS_PICK { self.boss_pick_screen(page, t); return; }
         let hero = self.sel.0;
         let Some(boss) = (if kind == 0 { self.boss_idx() } else { Some(self.sel.1) }) else { self.cutscene_done(kind); return; };
         let boss_id = self.reg.chars[boss].id.trim_start_matches("umf:").to_string();

@@ -40,8 +40,8 @@ impl App {
                     ROUNDS_TO_WIN[s.rounds.min(ROUNDS_TO_WIN.len() - 1)] * 2 - 1
                 ),
                 tr(
-                    "Vitórias necessárias: 1, 2 ou 3 rounds",
-                    "Wins needed: 1, 2 or 3 rounds",
+                    "Vitórias necessárias: 1, 2 ou 3 (no Arcade, só o chefe final)",
+                    "Wins needed: 1, 2 or 3 (in Arcade, final boss only)",
                 ),
             ),
             row(

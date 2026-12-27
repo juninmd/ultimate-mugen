@@ -18,6 +18,7 @@ const CROUCH_HOLD: u32 = 2;
 const HOLD_TICKS: usize = 3;
 const HELD_STEP_TICKS: usize = 8;
 const WATCH_TICKS: usize = 45;
+const RELEASE_AFTER_TICKS: usize = 60;
 const FIRST_ABILITY: i32 = 200;
 const FIRST_COMMON: i32 = 5000;
 const VICTIM_STATES: std::ops::Range<i32> = 3800..3900;
@@ -61,9 +62,15 @@ fn presses(command: &CommandDef) -> Vec<u32> {
     frames
 }
 
-fn abilities_reached(base: &Match, command: &CommandDef, forms: usize) -> BTreeSet<i32> {
+fn held_to_the_last_tier(taps: &[u32]) -> Vec<u32> {
+    let last = taps.iter().rposition(|bits| *bits != 0).unwrap();
+    let mut frames = taps[..=last].to_vec();
+    frames.extend(std::iter::repeat_n(taps[last], RELEASE_AFTER_TICKS));
+    frames
+}
+
+fn abilities_reached(base: &Match, command: &CommandDef, frames: &[u32], forms: usize) -> BTreeSet<i32> {
     let mut reached = BTreeSet::new();
-    let frames = presses(command);
     for gap in GAPS {
         for (stance, form) in STANCES.iter().flat_map(|stance| (0..=forms).map(move |form| (*stance, form))) {
             let mut m = base.clone();
@@ -95,10 +102,13 @@ fn every_command_of_every_fighter_performs_its_move_from_real_inputs() {
     let (mut dead_commands, mut unreachable_moves) = (Vec::new(), Vec::new());
     for (nc, def) in roster() {
         let base = arena(&def);
+        let hold_buttons: BTreeSet<&String> = nc.moves.iter().filter_map(|m| m.hold_release.as_ref()).map(|h| &h.button).collect();
         let mut from_inputs = BTreeSet::new();
         let mut tested = 0;
         for command in def.commands.iter().filter(|c| c.steps.iter().any(|s| s.btns != 0)) {
-            let reached = abilities_reached(&base, command, def.forms.len());
+            let taps = presses(command);
+            let mut reached = abilities_reached(&base, command, &taps, def.forms.len());
+            if hold_buttons.iter().any(|button| command.raw.ends_with(button.as_str())) { reached.extend(abilities_reached(&base, command, &held_to_the_last_tier(&taps), def.forms.len())); }
             tested += 1;
             if reached.is_empty() { dead_commands.push(format!("{} command {} ({}) triggered no ability state", nc.id, command.name, command.raw)); }
             from_inputs.extend(reached);

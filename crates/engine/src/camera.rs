@@ -11,12 +11,59 @@ pub struct ZoomRequest {
     pub time: i32,
     pub bound: bool,
     pub from: V2,
+    pub fit: bool,
 }
 
 const FREE_SCALE_MIN: f32 = 0.25;
 const FREE_SCALE_MAX: f32 = 4.0;
+const FIT_ZOOM_RATE: f32 = 0.18;
+const FIT_PAN_RATE: f32 = 0.22;
+const FIT_MARGIN: f32 = 24.0;
+const FIT_VIEW_MARGIN: f32 = 8.0;
+
+pub(crate) struct FitCamera {
+    pub zoom: f32,
+    pub center_x: f32,
+}
 
 impl Match {
+    pub(crate) fn fit_camera_target(&self) -> Option<FitCamera> {
+        let request = self.zoom_request.as_ref().filter(|request| request.time > 0 && request.fit)?;
+        let focus = self.requested_focus().unwrap_or(request.from);
+        let half = super::matchs::BASE_W * self.zoom_min.max(1.0) * 0.5;
+        let half_y = super::matchs::BASE_H * self.zoom_min.max(1.0) * 0.5;
+        let inside_x = (focus.x - request.from.x).abs() <= (half - FIT_VIEW_MARGIN).max(1.0);
+        let inside_y = (focus.y - request.from.y).abs() <= (half_y - FIT_VIEW_MARGIN).max(1.0);
+        if inside_x && inside_y {
+            return None;
+        }
+        let span = (self.stage.bound_right - self.stage.bound_left).max(super::matchs::BASE_W);
+        let zoom = ((span + FIT_MARGIN) / super::matchs::BASE_W).max(self.zoom_min).max(1.0);
+        Some(FitCamera {
+            zoom,
+            center_x: (self.stage.bound_left + self.stage.bound_right) * 0.5,
+        })
+    }
+
+    pub(crate) fn consume_zoom_tick(&mut self) {
+        let Some(request) = self.zoom_request.as_mut() else { return };
+        if request.time > 0 {
+            request.time -= 1;
+        }
+        if request.time <= 0 {
+            self.zoom_request = None;
+        }
+    }
+
+    pub(crate) fn step_fit_camera(&mut self, fit: &FitCamera) {
+        self.zoom += (fit.zoom - self.zoom) * FIT_ZOOM_RATE;
+        if (fit.zoom - self.zoom).abs() < 0.001 {
+            self.zoom = fit.zoom;
+        }
+        self.apply_zoom();
+        self.camera.x += (fit.center_x - self.camera.x) * FIT_PAN_RATE;
+    }
+
     pub fn effective_bound_high(&self) -> f32 {
         let cam = &self.stage.camera;
         if cam.dynamic_bound_high {
@@ -78,20 +125,26 @@ impl Match {
                 self.zoom_request = None;
             } else {
                 r.time -= 1;
-                let wants_in = r.scale > 1.0;
-                if wants_in && r.delay > 0 {
-                    r.delay -= 1;
+                if r.fit {
+                    if r.time <= 0 {
+                        self.zoom_request = None;
+                    }
                 } else {
-                    let (lo, hi) = if r.bound {
-                        (nearest, farthest)
+                    let wants_in = r.scale > 1.0;
+                    if wants_in && r.delay > 0 {
+                        r.delay -= 1;
                     } else {
-                        (1.0 / FREE_SCALE_MAX, 1.0 / FREE_SCALE_MIN)
-                    };
-                    target = (1.0 / r.scale.max(f32::EPSILON)).clamp(lo, hi);
-                    speed = Some((1.0 - r.lag).clamp(0.0, 1.0));
-                    r.scale += r.delta;
+                        let (lo, hi) = if r.bound {
+                            (nearest, farthest)
+                        } else {
+                            (1.0 / FREE_SCALE_MAX, 1.0 / FREE_SCALE_MIN)
+                        };
+                        target = (1.0 / r.scale.max(f32::EPSILON)).clamp(lo, hi);
+                        speed = Some((1.0 - r.lag).clamp(0.0, 1.0));
+                        r.scale += r.delta;
+                    }
+                    offset = r.pos;
                 }
-                offset = r.pos;
             }
         }
         let rate = speed

@@ -1,5 +1,6 @@
 //! CNS/CMD text → state definitions, constants and commands.
 use crate::chardef::{next_uid, safe_expr, Controller, Param, StateDef};
+use crate::cns_compat::upgrade_state;
 use crate::commands::{parse_command, CommandDef};
 use std::collections::{HashMap, HashSet};
 use ume_formats::ini::{parse_ini_no_lines, unquote_str, Section};
@@ -29,6 +30,7 @@ pub fn parse_states(text: &str, into: &mut HashMap<i32, StateDef>, override_exis
     let mut cur: Option<i32> = None;
     let mut skip = false;
     let mut seen = HashSet::new();
+    let mut touched: Vec<i32> = Vec::new();
     for s in parse_ini_no_lines(text) {
         let ln = s.lname.trim();
         if let Some(rest) = ln.strip_prefix("statedef") {
@@ -41,6 +43,7 @@ pub fn parse_states(text: &str, into: &mut HashMap<i32, StateDef>, override_exis
             }
             let sd = into.get_mut(&id).unwrap();
             for (k, v) in &s.entries { sd.params.push((k.clone(), Param::new(v))); }
+            if !touched.contains(&id) { touched.push(id); }
             cur = Some(id);
             continue;
         }
@@ -51,6 +54,7 @@ pub fn parse_states(text: &str, into: &mut HashMap<i32, StateDef>, override_exis
         }
         cur = None; skip = false;
     }
+    for id in touched { if let Some(sd) = into.get_mut(&id) { upgrade_state(sd); } }
 }
 
 pub fn parse_constants(text: &str, into: &mut HashMap<String, f64>, provided: &mut HashSet<String>) {

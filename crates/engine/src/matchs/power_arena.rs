@@ -100,6 +100,12 @@ impl Match {
     }
 
     pub(super) fn track_power_arena(&mut self, left: f32, right: f32) {
+        if let Some(fit) = self.fit_camera_target() {
+            self.consume_zoom_tick();
+            self.step_fit_camera(&fit);
+            self.camera.y += (0.0 - self.camera.y) * 0.22;
+            return;
+        }
         let (left, right) = self.swarm_focus().unwrap_or((left, right));
         let followed = |m: &Match, side: usize| m.swarm.is_none() || side == 0;
         let span = (right - left).max(0.0);

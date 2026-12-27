@@ -915,13 +915,20 @@ impl Match {
             let need = if !live { self.zoom_min } else { (hi - lo + 150.0) / BASE_W };
             crate::clamp::ordered(need, self.zoom_min, self.zoom_max)
         } else { self.zoom_min };
-        let (offset, bound) = self.step_zoom(natural);
+        let fit = self.fit_camera_target();
+        if let Some(fit) = &fit {
+            self.consume_zoom_tick();
+            self.step_fit_camera(fit);
+        }
+        let (offset, bound) = if fit.is_some() { (V2::default(), true) } else { self.step_zoom(natural) };
         let half = self.view_w / 2.0; let t = self.stage.tension.clamp(0.0, half);
         let (lo, hi) = ((maxx - half + t).max(self.stage.bound_left), (minx + half - t).min(self.stage.bound_right));
         let held = if lo <= hi { self.camera.x.clamp(lo, hi) } else { self.camera.x };
         let target = if bound { crate::clamp::ordered(held + offset.x, self.stage.bound_left, self.stage.bound_right) } else { crate::clamp::ordered(held, self.stage.bound_left, self.stage.bound_right) + offset.x };
-        self.camera.x += (target - self.camera.x) * 0.5;
-        self.keep_pilots_framed(false);
+        if fit.is_none() {
+            self.camera.x += (target - self.camera.x) * 0.5;
+            self.keep_pilots_framed(false);
+        }
         let cam = &self.stage.camera;
         let top = self.effective_bound_high();
         let lowest = if cam.lowest_cap { self.stage.start_y.min(0.0) } else { 0.0 };

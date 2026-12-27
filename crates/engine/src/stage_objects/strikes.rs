@@ -134,6 +134,7 @@ impl Match {
         let (blast_radius, blast_damage, blast_launch) =
             (b.blast_radius, b.blast_damage, b.blast_launch);
         let broke = b.life <= 0.0;
+        let defused = b.defusable && b.fuse > 0;
         if broke {
             b.life = 0.0;
             b.broken = true;
@@ -155,7 +156,9 @@ impl Match {
             self.fighters[root].score += score as f64;
             self.fighters[root].score_total += score as f64;
         }
-        if blast_radius > 0.0 {
+        if defused {
+            self.objects.emit(ObjectEvent::Defused { x, lane });
+        } else if blast_radius > 0.0 {
             self.trigger_blast(x, lane, blast_radius, blast_damage, blast_launch, attacker);
         }
         let Some(spec) = drop else { return };

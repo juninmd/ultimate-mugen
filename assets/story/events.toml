@@ -1,0 +1,98 @@
+[things.car]
+sprite = "car"
+frames = 4
+size = [184.0, 78.0]
+half_width = 78.0
+height = 60.0
+speed = 7.0
+harm = 0.12
+
+[things.truck]
+sprite = "truck"
+size = [208.0, 88.0]
+half_width = 88.0
+height = 70.0
+speed = 8.0
+harm = 0.13
+
+[things.log]
+sprite = "log"
+size = [52.0, 52.0]
+half_width = 20.0
+height = 44.0
+speed = 5.2
+harm = 0.1
+spins = true
+
+[things.boulder]
+sprite = "boulder"
+size = [64.0, 64.0]
+half_width = 25.0
+height = 54.0
+speed = 4.8
+harm = 0.14
+spins = true
+
+[things.wheel]
+sprite = "wheel"
+size = [54.0, 54.0]
+half_width = 21.0
+height = 46.0
+speed = 6.0
+harm = 0.11
+spins = true
+
+[things.rocket]
+sprite = "rocket"
+size = [24.0, 52.0]
+half_width = 22.0
+height = 46.0
+harm = 0.09
+
+[things.sign]
+sprite = "sign"
+size = [54.0, 50.0]
+half_width = 26.0
+height = 44.0
+harm = 0.1
+
+[things.spear]
+sprite = "spear"
+size = [20.0, 80.0]
+half_width = 18.0
+height = 60.0
+harm = 0.09
+
+[things.ember]
+sprite = "ember"
+size = [44.0, 64.0]
+half_width = 22.0
+height = 46.0
+harm = 0.11
+
+[things.lantern]
+sprite = "lantern"
+size = [40.0, 56.0]
+half_width = 22.0
+height = 46.0
+harm = 0.1
+
+[arenas.brazil]
+rolling = "car"
+falling = "rocket"
+
+[arenas.neon]
+rolling = "truck"
+falling = "sign"
+
+[arenas.bamboo]
+rolling = "log"
+falling = "spear"
+
+[arenas.volcano]
+rolling = "boulder"
+falling = "ember"
+
+[arenas.dojo]
+rolling = "wheel"
+falling = "lantern"

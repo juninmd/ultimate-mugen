@@ -41,6 +41,7 @@ pub struct StoryRun {
     pub prefight: usize,
     pub helper_cursor: usize,
     pub tally: Option<StageTally>,
+    pub seed: u32,
 }
 
 impl Default for StoryRun {
@@ -60,6 +61,7 @@ impl Default for StoryRun {
             prefight: 0,
             helper_cursor: 0,
             tally: None,
+            seed: 0,
         }
     }
 }

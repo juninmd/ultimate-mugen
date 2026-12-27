@@ -5,7 +5,7 @@ use crate::hud::Hud;
 use crate::render::{Gfx, MatchRenderer};
 #[path = "session/awakening.rs"] mod awakening;
 #[path = "session/tension.rs"] mod tension;
-mod shortcut; mod ring_input; mod street_input; mod replay_cursor; mod intro_skip; mod training_refill; #[cfg(test)] mod arena_tests; pub mod debug_ctrl; pub mod dummy; pub mod dummy_tape; pub mod dummy_learn;
+mod shortcut; mod street_events; mod ring_input; mod street_input; mod replay_cursor; mod intro_skip; mod training_refill; #[cfg(test)] mod arena_tests; pub mod debug_ctrl; pub mod dummy; pub mod dummy_tape; pub mod dummy_learn;
 use crate::stages::Stage;
 use crate::ui::Ui;
 use crate::vfx::Vfx;
@@ -37,7 +37,7 @@ pub struct Session {
     pub hud: Hud,
     pub vfx: Vfx,
     pub pilots: Vec<Pilot>,
-    pub duo: bool,
+    pub duo: bool, pub events: Option<Box<crate::story::events::StreetEvents>>,
     pub paused: bool,
     acc: f32,
     pub over: Option<usize>,
@@ -163,7 +163,7 @@ impl Session {
             hud: Hud::new(),
             vfx,
             pilots,
-            duo,
+            duo, events: None,
             paused: false,
             acc: 0.0,
             over: None,
@@ -311,7 +311,7 @@ impl Session {
             training_refill::refill(&mut self.m);
         }
         self.vfx.human = self.human_ids();
-        self.vfx.tick(&self.m); self.vfx.stage_objects(&mut self.m);
+        self.vfx.tick(&self.m); self.step_street_events(); self.vfx.stage_objects(&mut self.m);
         crate::match_stats::observe(&self.m);
         self.drain_events(c, audio);
     }

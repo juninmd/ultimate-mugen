@@ -2,6 +2,8 @@ use serde::Deserialize;
 use std::collections::BTreeMap;
 use ume_engine::stage_objects::{Breakable, PickupSpec};
 
+const BLAST_LAUNCH: [f32; 2] = [3.6, -6.0];
+
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(default)]
 pub struct Kind {
@@ -16,6 +18,10 @@ pub struct Kind {
     pub solid: bool,
     pub debris: [f32; 3],
     pub sound: String,
+    pub blast: f32,
+    pub harm: f32,
+    pub fuse: i32,
+    pub defusable: bool,
 }
 
 impl Default for Kind {
@@ -32,6 +38,10 @@ impl Default for Kind {
             solid: false,
             debris: [0.8, 0.8, 0.8],
             sound: "wood".into(),
+            blast: 0.0,
+            harm: 0.0,
+            fuse: 0,
+            defusable: false,
         }
     }
 }
@@ -129,6 +139,11 @@ impl Catalog {
         b.depth = kind.depth;
         b.score = kind.score;
         b.solid = kind.solid;
+        b.blast_radius = kind.blast;
+        b.blast_damage = kind.harm;
+        b.blast_launch = BLAST_LAUNCH;
+        b.fuse = kind.fuse;
+        b.defusable = kind.defusable;
         b.drop = place
             .drop
             .as_deref()

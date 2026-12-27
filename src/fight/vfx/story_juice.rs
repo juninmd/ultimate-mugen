@@ -77,7 +77,7 @@ impl Vfx {
     }
 
     fn foe_defeats(&mut self, m: &Match, state: &mut JuiceState) {
-        for f in m.roots().filter(|f| f.side != 0 && !f.alive) {
+        for f in m.roots().filter(|f| f.side != 0 && !f.alive && !f.destroyed) {
             if state.celebrated.contains(&f.id) {
                 continue;
             }

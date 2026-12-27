@@ -33,7 +33,7 @@ Story stages carry arcade-style objects that live inside the simulation: crates 
 - `solid` objects (the car) push grounded fighters out of their body; jumping above the roof is free.
 - Pickups are collected only by root fighters of `collector_side` (the hero side), alive, within 18 units, within twice the strike lane reach and near the floor. Healing never exceeds `life_max`.
 - `start_break_all_goal(ticks)` turns the round into a bonus round: the round clock mirrors the goal clock and the round ends for side 0 when every object is broken (`Goal::Cleared`) or the clock runs out (`Goal::TimedOut`).
-- Presentation reads `objects.events` (`Struck`, `Broken`, `Dropped`, `Collected`, `GoalCleared`, `GoalTimedOut`) once per tick and clears it.
+- Presentation reads `objects.events` (`Struck`, `Broken`, `Dropped`, `Collected`, `GoalCleared`, `GoalTimedOut`, `Defused`, `DangerArrived`, `DangerHit`) once per tick and clears it.
 
 ## Data (`assets/story/objects.toml`)
 
@@ -52,6 +52,10 @@ score = 100.0
 solid = false
 debris = [0.78, 0.55, 0.3]  # particle colour
 sound = "wood"              # "wood" or "metal"
+blast = 0.0                 # radius of the explosion when it breaks (0 = none)
+harm = 0.0                  # life points the explosion takes
+fuse = 0                    # ticks until it explodes by itself
+defusable = false           # breaking it before the fuse ends stops the explosion
 
 [pickups.pizza]
 sprite = "pizza"            # 6 frames, a shine sweeps across

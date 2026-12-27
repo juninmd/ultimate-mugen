@@ -20,6 +20,8 @@ mod hud;
 mod stage_card;
 #[path = "story/street_hint.rs"]
 mod street_hint;
+#[path = "story/street_events.rs"]
+mod street_events;
 #[path = "story/clear_preview.rs"]
 mod clear_preview;
 #[path = "story/decision_snapshot.rs"]
@@ -174,7 +176,7 @@ impl App {
         sess.m.lanes = ume_engine::lane::LaneRules { active: true, far: lane_far, near: lane_near, show_foe_hud: run.is_boss_fight(), target_x: 0.0, bound_span: 0.0, gate: false };
         sess.team = None;
         story_scroll(sess, def, run.fight_index());
-        crate::story::objects::spawn_stage(&mut sess.m, def, run.fight_index());
+        crate::story::objects::spawn_stage(&mut sess.m, def, run.fight_index()); sess.set_street_events(Some(self.story_events(run, false)));
         for (slot, fighter) in sess.m.fighters.iter_mut().filter(|f| !f.is_helper && f.side == 1).enumerate() {
             fighter.lane = FOE_START_LANES[slot % FOE_START_LANES.len()].clamp(lane_far, lane_near);
         }

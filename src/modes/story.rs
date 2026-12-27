@@ -10,6 +10,7 @@ pub mod rank;
 pub mod tips;
 pub mod epilogue_music;
 pub mod epilogue_pose;
+pub mod events;
 pub mod objects;
 pub mod objects_art;
 pub mod objects_textures;

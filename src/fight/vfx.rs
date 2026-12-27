@@ -23,7 +23,7 @@ mod ko;
 mod rush;
 mod shock;
 mod sheet;
-mod speed_lines; mod spark; mod stage_objects; mod story_juice; mod cinema; mod cutin; mod banner_stack; mod round_reset; mod super_jump; mod team_focus; #[cfg(test)] mod priority_tests;
+mod speed_lines; mod spark; mod stage_objects; mod story_juice; mod street_danger; mod cinema; mod cutin; mod banner_stack; mod round_reset; mod super_jump; mod team_focus; #[cfg(test)] mod priority_tests;
 pub mod quality;
 pub use speed_lines::speed_lines;
 

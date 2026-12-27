@@ -1,5 +1,4 @@
 use super::{ObjectEvent, SHAKE_TICKS};
-use crate::fighter::GetHitVars;
 use crate::matchs::Match;
 
 const SLAM_SPEED_X: f32 = 2.6;
@@ -91,25 +90,13 @@ impl Match {
             }
             let dir = if dx >= 0.0 { 1.0 } else { -1.0 };
             let falloff = (1.0 - (dx.abs() / radius.max(1.0)) * 0.45).clamp(0.45, 1.0);
+            let floor = self.hazard_floor(fi);
             let f = &mut self.fighters[fi];
             if damage > 0.0 {
-                f.life = (f.life - damage * falloff).max(1.0);
+                f.life = (f.life - damage * falloff).max(floor);
             }
             if launch[0] != 0.0 || launch[1] != 0.0 {
-                f.vel.x = dir * launch[0].abs() * falloff;
-                f.vel.y = launch[1] * falloff;
-                f.hit_shake = f.hit_shake.max(6);
-                if launch[1] < -0.5 {
-                    let def = f.def.clone();
-                    f.ghv = GetHitVars::default();
-                    f.ghv.fall = true;
-                    f.ghv.yaccel = f.c("movement.yaccel", 0.44);
-                    f.ghv.xvel = f.vel.x;
-                    f.ghv.yvel = f.vel.y;
-                    f.ctrl = false;
-                    f.move_type = 'H';
-                    self.change_state(fi, 5030, def);
-                }
+                self.launch_fighter(fi, dir * launch[0].abs() * falloff, launch[1] * falloff);
             }
         }
         let reach = radius * 1.15;

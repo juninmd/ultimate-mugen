@@ -56,6 +56,7 @@ impl App {
             return false;
         }
         run.bonus = true;
+        sess.set_street_events(None);
         let m = &mut sess.m;
         sess.over = None;
         sess.over_timer = 0.0;

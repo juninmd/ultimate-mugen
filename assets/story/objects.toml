@@ -37,6 +37,51 @@ solid = true
 debris = [0.95, 0.58, 0.22]
 sound = "metal"
 
+[kinds.cage]
+sprite = "cage"
+frames = 3
+size = [64.0, 88.0]
+half_width = 26.0
+height = 80.0
+depth = 10.0
+life = 260.0
+score = 500.0
+solid = false
+debris = [0.62, 0.66, 0.74]
+sound = "metal"
+
+[kinds.bomb]
+sprite = "bomb"
+frames = 3
+size = [48.0, 56.0]
+half_width = 18.0
+height = 48.0
+depth = 10.0
+life = 300.0
+score = 1000.0
+solid = false
+debris = [0.3, 0.3, 0.4]
+sound = "metal"
+blast = 150.0
+harm = 260.0
+fuse = 720
+defusable = true
+
+[kinds.powder]
+sprite = "powder"
+frames = 3
+size = [40.0, 56.0]
+half_width = 16.0
+height = 50.0
+depth = 10.0
+life = 60.0
+score = 200.0
+solid = false
+debris = [0.86, 0.3, 0.24]
+sound = "metal"
+blast = 76.0
+harm = 90.0
+
 [pickups.apple]
 sprite = "apple"
 heal = 0.12

@@ -10,7 +10,7 @@ const HOLD: usize = 4000;
 const UP: u32 = k::MOTION | k::LANE_UP;
 const DOWN: u32 = k::MOTION | k::LANE_DOWN;
 
-async fn cap(app: &mut App, dir: &str, name: &str) {
+pub(super) async fn cap(app: &mut App, dir: &str, name: &str) {
     if let Some(s) = app.session.as_mut() {
         s.pilots[0] = Pilot::Human(0);
     }
@@ -25,7 +25,7 @@ async fn cap(app: &mut App, dir: &str, name: &str) {
     }
 }
 
-fn play(app: &mut App, keys: &[(u32, usize)]) {
+pub(super) fn play(app: &mut App, keys: &[(u32, usize)]) {
     let App {
         session, c, audio, ..
     } = app;
@@ -62,13 +62,13 @@ async fn film(app: &mut App, dir: &str, name: &str, keys: &[(u32, usize)]) {
     }
 }
 
-fn hero(s: &mut Session) -> Option<&mut Fighter> {
+pub(super) fn hero(s: &mut Session) -> Option<&mut Fighter> {
     s.m.fighters
         .iter_mut()
         .find(|f| !f.is_helper && f.side == 0)
 }
 
-async fn open(app: &mut App, stage: usize) {
+pub(super) async fn open(app: &mut App, stage: usize) {
     if let Some(run) = app.story.as_mut() {
         run.stage = stage;
         run.wave = 0;

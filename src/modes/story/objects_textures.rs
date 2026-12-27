@@ -3,34 +3,17 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use ume_formats::png::decode_png;
 
-const BUNDLED: [(&str, &[u8]); 8] = [
-    (
-        "crate",
-        include_bytes!("../../../assets/props/story/crate.png"),
-    ),
-    (
-        "barrel",
-        include_bytes!("../../../assets/props/story/barrel.png"),
-    ),
-    ("car", include_bytes!("../../../assets/props/story/car.png")),
-    (
-        "apple",
-        include_bytes!("../../../assets/props/story/apple.png"),
-    ),
-    (
-        "pizza",
-        include_bytes!("../../../assets/props/story/pizza.png"),
-    ),
-    (
-        "roast",
-        include_bytes!("../../../assets/props/story/roast.png"),
-    ),
-    ("gem", include_bytes!("../../../assets/props/story/gem.png")),
-    (
-        "battery",
-        include_bytes!("../../../assets/props/story/battery.png"),
-    ),
+macro_rules! bundled {
+    ($($name:literal),* $(,)?) => {
+        &[$(($name, include_bytes!(concat!("../../../assets/props/story/", $name, ".png")))),*]
+    };
+}
+
+const BUNDLED: &[(&str, &[u8])] = bundled![
+    "crate", "barrel", "car", "apple", "pizza", "roast", "gem", "battery", "truck", "log",
+    "boulder", "wheel", "rocket", "sign", "spear", "ember", "lantern", "cage", "bomb", "powder",
 ];
+
 pub fn is_bundled(sprite: &str) -> bool {
     BUNDLED.iter().any(|(name, _)| *name == sprite)
 }

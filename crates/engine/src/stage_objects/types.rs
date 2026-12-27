@@ -27,6 +27,7 @@ pub struct Breakable {
     pub blast_launch: [f32; 2],
     pub fuse: i32,
     pub fuse_by: usize,
+    pub defusable: bool,
     pub rehit: i32,
     pub shake: i32,
     pub broken: bool,
@@ -52,6 +53,7 @@ impl Breakable {
             blast_launch: [0.0, 0.0],
             fuse: 0,
             fuse_by: 0,
+            defusable: false,
             rehit: 0,
             shake: 0,
             broken: false,
@@ -119,6 +121,21 @@ pub enum ObjectEvent {
         ticks_left: i32,
     },
     GoalTimedOut,
+    Defused {
+        x: f32,
+        lane: f32,
+    },
+    DangerArrived {
+        kind: u16,
+        x: f32,
+        lane: f32,
+        falls: bool,
+    },
+    DangerHit {
+        fighter: u32,
+        x: f32,
+        lane: f32,
+    },
     ZoneTriggered {
         index: usize,
         fighter: u32,

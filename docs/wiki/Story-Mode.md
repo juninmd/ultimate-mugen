@@ -14,6 +14,33 @@ Remaining health carries over between fights and recovers a little after each wa
 
 Crates and barrels along each strip break when struck and can drop food, a gem or a battery; stages 1 and 3 end with a bonus round (wreck the car, break the stash). See [Stage objects](Stage-Objects.md).
 
+## Street happenings
+
+A stage is not only a row of thugs: each wave brings one happening, announced by a comic caption that says what to do.
+
+| Key | Happening | What it asks for |
+|---|---|---|
+| `traffic` | something rolls along the hero's lane after a warning on the floor | change lanes, or lure the thugs into it |
+| `barrage` | things fall on marked spots | leave the mark |
+| `ambush` | two more thugs drop from the roof around the hero | watch both sides |
+| `blackout` | only a circle around the hero is lit; the lights flicker back now and then | fight close |
+| `bomb` | a bomb with a 12 s fuse bar in the middle of the street | hit it until it is defused (it drops a gem) |
+| `reinforce` | two more thugs walk in when one is left, or after 7 s | finish the first ones fast |
+| `drums` | three powder drums | blow them up beside the thugs |
+| `captive` | a caged fighter | break the cage and the fighter helps for that wave |
+| `rival` | a fighter drops in to settle a score and runs below 45 % life | win and take the food left behind |
+
+- **Draw.** `StoryRun::seed` is new for each campaign and kept in the checkpoint. `deal` in `src/modes/story/events/deck.rs` shuffles the happenings per stage: no key repeats inside a stage, and the five stages open differently.
+- **Forks.** From the second wave on, two signs at the exit name the happening of each road. The half of the street where the hero stands when leaving chooses it. Restarting a wave with a credit takes the first road.
+- **Guest.** The caged ally and the rival are the alternate boss of the stage. When the player uses one of the two bosses, or the sprites of the guest are not downloaded yet in the browser, those cards are left out.
+- **Ally rules.** The ally leaves when the wave ends, and the fight is lost if the hero falls even with the ally standing.
+- **Boss.** Below half life of the stage boss, the falling things of the arena join the fight at a slower pace.
+- **Fairness.** A danger takes 9 % to 14 % of the hero's life and never the last point; a thug loses five times that share and can be knocked out by it.
+
+What rolls and falls in each arena is data in `assets/story/events.toml` (`story-events.toml` beside the executable, or in browser storage, replaces it). Code: rules of a rolling or falling danger in `crates/engine/src/stage_objects/dangers.rs`, the director in `src/modes/story/events.rs` with `events/threats.rs` (dangers and objects), `events/cast.rs` (fighters that come and go), `events/words.rs` and `events/scene.rs` (drawing), captions and signs in `src/app/story/street_events.rs`. The art comes from `python3 tools/story_events_art.py`.
+
+`UME_EVENT=<key>` (or `?e2e=1&e2e_event=<key>` in the browser) forces one happening. Capture with `UME_TOUR=events ultimate-mugen --shots <dir> --res 1280x720 --mute`; `UME_EVENTS_PLAY=1` makes the CPU play every wave of the campaign instead. Browser check: `STREET_EVENT=<key> node scripts/web/events-smoke.js web/dist`.
+
 ## Comic pages
 
 Every screen between two story fights is a page of a living comic book: ink borders, halftone, focus lines, balloons and hand-lettered sounds. The pictures inside the panels are the sprites and the stage art the game already ships; no art is added.

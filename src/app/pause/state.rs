@@ -51,6 +51,9 @@ pub struct PauseState {
     pub tab: Tab,
     pub cur: usize,
     pub move_cur: usize,
+    pub ai_open: bool,
+    pub ai_focus: bool,
+    pub ai_open_t: f32,
     pub scroll: f32,
     pub open: f32,
     pub flash: [f32; 4],
@@ -62,6 +65,7 @@ pub struct PauseState {
     pub confirm_yes: bool,
 }
 
+#[cfg(test)]
 pub fn follow_target(scroll: f32, cur: usize, lay: &Layout) -> f32 {
     let top = cur as f32 * lay.pitch;
     let bottom = top + lay.row_h;
@@ -80,6 +84,9 @@ impl PauseState {
             tab: Tab::Game,
             cur: 0,
             move_cur: 0,
+            ai_open: false,
+            ai_focus: false,
+            ai_open_t: 0.0,
             scroll: 0.0,
             open: 0.0,
             flash: [0.0; 4],
@@ -116,6 +123,11 @@ impl PauseState {
 
     pub fn tick(&mut self, dt: f32) {
         self.open = (self.open + dt * 6.0).min(1.0);
+        let target = if self.ai_open { 1.0 } else { 0.0 };
+        self.ai_open_t += (target - self.ai_open_t) * (dt * 10.0).clamp(0.0, 1.0);
+        if (target - self.ai_open_t).abs() < 0.002 {
+            self.ai_open_t = target;
+        }
         self.preview.1 += dt;
         for f in &mut self.flash {
             *f = (*f - dt * 2.2).max(0.0);
@@ -128,6 +140,7 @@ impl PauseState {
         }
     }
 
+    #[cfg(test)]
     pub fn settle_scroll(&mut self, lay: &Layout, total: usize) {
         if self.follow {
             let target = follow_target(self.scroll, self.move_cur, lay);

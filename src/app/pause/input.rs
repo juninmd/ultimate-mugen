@@ -1,9 +1,9 @@
-use super::binding::{fresh_slot, held_slots, ok_slot, toggle, Bound};
+use super::binding::{fresh_slot, held_slots};
 use super::confirm::{confirm_step, needs_confirm, ConfirmLayout, ConfirmStep};
 use super::layout::Layout;
+use super::rows::MenuRows;
 use super::state::{Action, Tab};
 use crate::app::*;
-use ume_engine::chardef::MoveInfo;
 
 pub(super) enum Outcome {
     None,
@@ -12,7 +12,7 @@ pub(super) enum Outcome {
 }
 
 impl App {
-    pub(super) fn pause_input(&mut self, lay: &Layout, name: &str, moves: &[MoveInfo], accept_nav: bool) -> Outcome {
+    pub(super) fn pause_input(&mut self, lay: &Layout, name: &str, menu: &MenuRows, accept_nav: bool) -> Outcome {
         if self.pause.confirm.is_some() {
             return self.pause_confirm_input(accept_nav);
         }
@@ -43,10 +43,10 @@ impl App {
         }
         let touch_ok = accept_nav && self.c.touch.enabled && self.c.pressed(nav::OK);
         if slot.is_none() && touch_ok && self.pause.tab == Tab::Moves {
-            slot = moves.get(self.pause.move_cur).map(|m| ok_slot(&self.c.shortcuts, name, &m.command));
+            slot = self.slot_for_selected(name, menu);
         }
         if self.pause.tab == Tab::Moves {
-            self.pause_moves_input(lay, name, moves, slot);
+            self.pause_moves_input(lay, name, menu, slot, accept_nav);
         } else if let Some(out) = self.pause_actions_input(lay, accept_nav) {
             return out;
         }
@@ -142,78 +142,5 @@ impl App {
                 Outcome::Run(act)
             }
         })
-    }
-
-    fn pause_moves_input(&mut self, lay: &Layout, name: &str, moves: &[MoveInfo], slot: Option<usize>) {
-        let total = moves.len();
-        if total == 0 {
-            return;
-        }
-        let before = self.pause.move_cur;
-        if self.c.pressed(nav::DOWN) {
-            self.pause.move_cur = (self.pause.move_cur + 1) % total;
-        }
-        if self.c.pressed(nav::UP) {
-            self.pause.move_cur = (self.pause.move_cur + total - 1) % total;
-        }
-        for i in 0..total {
-            let r = lay.move_row(i, self.pause.scroll);
-            if lay.list.contains(r.x + 4.0, r.y + r.h / 2.0) && self.clicked_rect(r.x, r.y, r.w, r.h) {
-                self.pause.move_cur = i;
-            }
-        }
-        self.pause.move_cur = self.pause.move_cur.min(total - 1);
-        let wheel = mouse_wheel().1;
-        if wheel != 0.0 {
-            self.pause.scroll -= wheel.signum() * lay.pitch * 1.5;
-            self.pause.follow = false;
-        }
-        self.pause_drag(lay);
-        if self.pause.move_cur != before {
-            self.pause.follow = true;
-        }
-        self.pause.settle_scroll(lay, total);
-        if let Some(slot) = slot {
-            let mv = &moves[self.pause.move_cur];
-            let bound = toggle(&mut self.c.shortcuts, name, slot, &mv.command);
-            self.c.shortcuts.save();
-            self.audio.sfx("select");
-            let (index, text) = match bound {
-                Bound::Set(i) => (i, format!("{} -> {}", crate::i18n::fighter_lines::shown(&mv.name), i + 1)),
-                Bound::Cleared(i) => (i, format!("{} x {}", crate::i18n::fighter_lines::shown(&mv.name), i + 1)),
-            };
-            self.pause.flash[index] = 1.0;
-            self.pause.toast = Some((text, 2.2));
-        }
-    }
-
-    fn pause_drag(&mut self, lay: &Layout) {
-        let Some(pos) = self.drag_pointer() else {
-            self.pause.drag = None;
-            return;
-        };
-        match self.pause.drag {
-            Some(last) => {
-                self.pause.scroll -= pos.y - last;
-                if (pos.y - last).abs() > 0.5 {
-                    self.pause.follow = false;
-                }
-                self.pause.drag = Some(pos.y);
-            }
-            None if lay.list.contains(pos.x, pos.y) => self.pause.drag = Some(pos.y),
-            None => {}
-        }
-    }
-
-    fn drag_pointer(&self) -> Option<Vec2> {
-        let dpi = dpi_scale().max(0.01);
-        let finger = touches()
-            .into_iter()
-            .find(|t| !matches!(t.phase, TouchPhase::Ended | TouchPhase::Cancelled));
-        match finger {
-            Some(t) => Some(self.ui.to_virtual(t.position / dpi)),
-            None if is_mouse_button_down(MouseButton::Left) => Some(self.ui.to_virtual(mouse_position().into())),
-            None => None,
-        }
     }
 }

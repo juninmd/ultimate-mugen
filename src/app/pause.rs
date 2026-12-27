@@ -15,7 +15,13 @@ mod input_fit;
 pub(super) mod labels;
 mod preview;
 mod layout;
+mod move_heading;
+mod move_input;
+mod move_list;
+mod move_row;
 mod match_card;
+mod rows;
+mod rows_geom;
 mod skin;
 mod state;
 
@@ -34,11 +40,15 @@ impl App {
         let author = def.author.clone();
         let base = Layout::new(self.ui.s);
         let base = if self.pause.tab == Tab::Moves { base.with_preview() } else { base };
-        let outcome = self.pause_input(&base, &name, moves, accept_nav);
+        let input_sections = ume_engine::move_order::organize(&def, moves);
+        let input_menu = rows::MenuRows::new(&def, &base, &input_sections, self.pause.ai_open);
+        let outcome = self.pause_input(&base, &name, &input_menu, accept_nav);
         let lay = base.shifted((1.0 - ease) * 22.0);
+        let sections = ume_engine::move_order::organize(&def, moves);
+        let menu = rows::MenuRows::new(&def, &lay, &sections, self.pause.ai_open);
         draw_rectangle(0.0, 0.0, screen_width(), screen_height(), Color::new(0.02, 0.01, 0.06, 0.55 * ease));
         self.pause_chrome(&lay, self.pause.tab, &name, &author, ease);
-        let selected = moves.get(self.pause.move_cur);
+        let selected = menu.selected(&self.pause).map(|entry| entry.mv);
         let cards: [SlotCard; 4] = std::array::from_fn(|i| {
             let command = self.c.shortcuts.command(&name, i);
             let mv = command.and_then(|c| moves.iter().find(|m| m.command == c));
@@ -56,8 +66,8 @@ impl App {
         }
         if self.pause.tab == Tab::Moves {
             let slot_of = |command: &str| self.c.shortcuts.slot_of(&name, command);
-            self.pause_moves_list(&lay, moves, &slot_of, ease);
-            self.pause_move_preview(&lay, &def, moves.get(self.pause.move_cur), ease);
+            self.pause_moves_list(&lay, &menu, &slot_of, ease);
+            self.pause_move_preview(&lay, &def, selected, ease);
         } else {
             self.pause_actions_list(&lay, self.pause.tab.actions(self.mode == Mode::Training), ease);
         }
@@ -72,6 +82,12 @@ impl App {
         }
     }
 
+    pub(crate) fn pause_set_ai(&mut self, focus: bool, open: bool) {
+        self.pause.ai_focus = focus;
+        self.pause.ai_open = open;
+        self.pause.follow = true;
+    }
+
     pub(crate) fn pause_preview(&mut self, tab: usize, cur: usize, binds: &[(usize, usize)]) {
         self.pause.clear_confirm();
         let def = self.session.as_ref().unwrap().m.fighters[0].def.clone();
@@ -82,7 +98,24 @@ impl App {
         }
         self.pause.switch_tab(Tab::ALL[tab % 3]);
         self.pause.cur = cur;
-        self.pause.move_cur = cur;
+        let sections = ume_engine::move_order::organize(&def, &def.movelist);
+        let raw = def.movelist.get(cur);
+        self.pause.ai_focus = false;
+        self.pause.ai_open = false;
+        if let Some(raw) = raw {
+            if let Some(pos) = sections.physical.iter().position(|m| std::ptr::eq(*m, raw)) {
+                self.pause.move_cur = pos;
+            } else if let Some(pos) = sections.energy.iter().position(|m| std::ptr::eq(*m, raw)) {
+                self.pause.move_cur = sections.physical.len() + pos;
+            } else if let Some(pos) = sections.ai.iter().position(|m| std::ptr::eq(*m, raw)) {
+                self.pause.ai_open = true;
+                self.pause.move_cur = sections.physical.len() + sections.energy.len() + pos;
+            } else {
+                self.pause.move_cur = cur;
+            }
+        } else {
+            self.pause.move_cur = cur;
+        }
     }
 
     pub(crate) fn pause_preview_confirm(&mut self, tab: usize, cur: usize, yes: bool) {

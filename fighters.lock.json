@@ -1,5 +1,5 @@
 {
-  "commit": "a60d246589244d45c1f23e59da4724a5ce399198",
+  "commit": "922922e7f5a2b7f7f19b2bee648a94e737ef5bf3",
   "fighters": [
     {
       "id": "kaito",
@@ -79,7 +79,7 @@
     {
       "id": "byakuren",
       "file": "umf/Byakuren_UMF.zip",
-      "sha256": "cc90ba607d3d7086bf421826d7d46a329a965ad49469b923ba294cb3c6443cb5"
+      "sha256": "0742e932aa9894aae8baec014bc2d8b5e03a2a503fc90c830feedd2d4efb5fd9"
     },
     {
       "id": "npc_brute",
@@ -109,7 +109,7 @@
     {
       "id": "oboro",
       "file": "umf/Oboro_UMF.zip",
-      "sha256": "15f9f96bc99a86ee55afd6ad7682fa7d80694e8313feb299dea368a961334b33"
+      "sha256": "944d9a6e42e982d846832c0ecdb9c786ea9380363803c3469e423f0ecfeced38"
     },
     {
       "id": "ichigo3d",

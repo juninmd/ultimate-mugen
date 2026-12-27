@@ -101,10 +101,6 @@ impl Layout {
         }
     }
 
-    pub fn move_row(&self, i: usize, scroll: f32) -> Rect {
-        Rect::new(self.list.x, self.list.y + i as f32 * self.pitch - scroll, self.list.w - SCROLLBAR_W - 6.0, self.row_h)
-    }
-
     pub fn action_row(&self, i: usize, count: usize) -> Rect {
         let rows = count.max(3) as f32;
         let h = (self.row_h + 14.0 * self.font).min((self.list.h - 4.0) / rows - 10.0);
@@ -114,10 +110,12 @@ impl Layout {
         Rect::new(self.list.x + (self.list.w - w) / 2.0, top + i as f32 * (h + 10.0), w, h)
     }
 
+    #[cfg(test)]
     pub fn visible_rows(&self) -> usize {
         ((self.list.h / self.pitch).floor() as usize).max(1)
     }
 
+    #[cfg(test)]
     pub fn max_scroll(&self, total: usize) -> f32 {
         (total as f32 * self.pitch - self.list.h).max(0.0)
     }

@@ -16,7 +16,7 @@ pub(super) fn movelist(commands: &[CommandDef], states: &HashMap<i32, StateDef>)
         if is_hold_or_recovery(&c.name) || movelist.iter().any(|m| m.command == c.name) {
             continue;
         }
-        movelist.push(MoveInfo { name: c.name.replace('_', " "), input: c.raw.clone(), command: c.name.clone(), cost: crate::move_cost::cost_of(states, &c.name), drain: false, forms: u32::MAX, state: -1 });
+        movelist.push(MoveInfo { name: c.name.replace('_', " "), input: c.raw.clone(), command: c.name.clone(), cost: crate::move_cost::cost_of(states, &c.name), drain: false, forms: u32::MAX, state: -1, description: String::new() });
     }
     movelist
 }

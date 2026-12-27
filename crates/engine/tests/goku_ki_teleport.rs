@@ -135,7 +135,7 @@ fn the_landing_spot_stops_and_turns_back_with_the_direction() {
 }
 
 #[test]
-fn the_landing_spot_never_leaves_the_screen_while_he_aims() {
+fn the_landing_spot_targets_the_full_arena_and_the_camera_zooms_out() {
     for direction in [k::R, k::L, k::U, k::R | k::U] {
         let mut m = arena(0.0, 0.0);
         for tick in 0..110 {
@@ -144,10 +144,11 @@ fn the_landing_spot_never_leaves_the_screen_while_he_aims() {
                 continue;
             }
             let (x, y) = ghost(&m);
-            let (from_middle, from_top) = ((x - m.camera.x).abs(), y - m.camera.y + m.ground_y());
-            assert!(from_middle < m.view_w / 2.0, "tick {tick}: {x} with the camera at {} and {} wide", m.camera.x, m.view_w);
-            assert!(from_top > 0.0 && from_top <= m.view_h, "tick {tick}: height {from_top}");
+            let world_x = m.fighters[0].pos.x + x * m.fighters[0].facing;
+            assert!(world_x >= -HALF && world_x <= HALF, "tick {tick}: x {world_x} outside the arena");
+            assert!(y >= -HALF && y <= HALF, "tick {tick}: y {y} outside the arena");
         }
+        assert!(m.view_w >= m.stage.bound_right - m.stage.bound_left, "the aimed camera shows the whole arena: {} wide", m.view_w);
     }
 }
 

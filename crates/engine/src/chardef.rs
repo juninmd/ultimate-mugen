@@ -133,7 +133,7 @@ pub enum Source {
     Native,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct MoveInfo {
     pub name: String,
     pub input: String,
@@ -141,6 +141,7 @@ pub struct MoveInfo {
     pub cost: f32,
     pub drain: bool,
     pub forms: u32, pub state: i32,
+    pub description: String,
 }
 
 #[derive(Debug)]

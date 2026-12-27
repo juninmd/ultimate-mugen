@@ -213,6 +213,7 @@ impl<'a> Host for Ctx<'a> {
             "sysfvar" => { let k = a0(); if k >= 0.0 && k.is_finite() { f.sysfvars.get(k as usize).copied().unwrap_or(0.0) } else { 0.0 } },
             "vel" => self.to_local(match comp { Some('y') => f.vel.y, Some('z') => 0.0, _ => f.vel.x }),
             "pos" => self.to_local(match comp { Some('y') => f.air_height(), Some('z') => 0.0, _ => f.pos.x - m.camera.x }),
+            "worldpos" => (if comp == Some('y') { f.pos.y } else { f.pos.x }) as f64 / l,
             "screenpos" => self.to_local(match comp { Some('y') => f.pos.y - m.camera.y + m.ground_y(), _ => f.pos.x - m.camera.x + m.view_w / 2.0 }),
             "camerapos" => (if comp == Some('y') { m.camera.y } else { m.camera.x }) as f64,
             "camerazoom" => m.camera_scale() as f64,

@@ -62,6 +62,7 @@ pub(super) fn script_commands(
                 drain: false,
                 forms: u32::MAX,
                 state: c.state.unwrap_or(-1),
+                description: String::new(),
             });
         }
     }

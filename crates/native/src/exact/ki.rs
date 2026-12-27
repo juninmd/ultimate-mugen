@@ -60,7 +60,7 @@ fn start_button(cmd: &str) -> StartButton {
 
 fn unlock(state: i32, input: &str, d: &mut CharDef) {
     d.commands.push(parse_command(CHARGE_COMMAND, input, 1, 1));
-    d.movelist.push(MoveInfo { name: "Charge Energy".into(), input: if input == "/s" { "hold Start" } else { input }.into(), command: CHARGE_COMMAND.into(), cost: 0.0, drain: false, forms: u32::MAX, state });
+    d.movelist.push(MoveInfo { name: "Charge Energy".into(), input: if input == "/s" { "hold Start" } else { input }.into(), command: CHARGE_COMMAND.into(), cost: 0.0, drain: false, forms: u32::MAX, state, description: String::new() });
     let ramp = MAX_GAIN - START_GAIN;
     let cns = format!(
         "[Statedef -1]\n\n[State -1, charge]\ntype = ChangeState\nvalue = {state}\ntriggerall = !IsHelper && command = \"{CHARGE_COMMAND}\"\ntriggerall = power < powermax\ntrigger1 = ctrl\n\n\

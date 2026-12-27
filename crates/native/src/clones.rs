@@ -104,6 +104,7 @@ pub(super) fn compile(
         drain: false,
         forms: u32::MAX,
         state: CLONE_SUMMON_STATE,
+        description: String::new(),
     });
     let paid = if cost > 0.0 {
         format!("triggerall = power >= {cost}\n")

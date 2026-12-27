@@ -8,7 +8,7 @@ use crate::commands::parse_command;
 use std::sync::Arc;
 
 fn listed(name: &str, cost: f32) -> MoveInfo {
-    MoveInfo { name: name.into(), input: String::new(), command: name.into(), cost, drain: false, forms: 0, state: 0 }
+    MoveInfo { name: name.into(), input: String::new(), command: name.into(), cost, drain: false, forms: 0, state: 0, description: String::new() }
 }
 
 fn arena() -> Match {

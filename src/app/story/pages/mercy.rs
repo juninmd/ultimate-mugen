@@ -15,7 +15,7 @@ const DAWN: Color = Color::new(0.56, 0.89, 0.66, 1.0);
 const WRATH: Color = Color::new(0.93, 0.2, 0.15, 1.0);
 const WARM: Color = Color::new(0.86, 1.0, 0.88, 1.0);
 const FALLEN: i32 = 5150;
-const STRIKE: i32 = 200;
+const STRIKE: i32 = 1000;
 
 impl App {
     pub(crate) fn story_mercy_page(&mut self, run: &StoryRun, accent: Color, t: f32) -> Option<bool> {

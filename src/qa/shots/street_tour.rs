@@ -93,7 +93,7 @@ async fn open(app: &mut App, stage: usize) {
 }
 
 pub async fn run(app: &mut App, dir: &str) {
-    let hero_name = std::env::var("UME_HERO").unwrap_or_else(|_| "kaito".into());
+    let hero_name = std::env::var("UME_HERO").unwrap_or_else(|_| "kfm".into());
     let index = find(app, &hero_name);
     app.mode = Mode::Story;
     app.sel.0 = index;

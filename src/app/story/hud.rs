@@ -29,7 +29,7 @@ impl App {
             ),
         };
         self.ui
-            .adapted_glass(VW / 2.0 - 200.0, HUD_TOP, 400.0, 36.0, hex("#ffcc33"), 1.0);
+            .adapted_glass(VW / 2.0 - 145.0, HUD_TOP, 290.0, 36.0, hex("#ffcc33"), 1.0);
         self.ui.text(
             &line,
             VW / 2.0,

@@ -1,11 +1,11 @@
 use super::direction::{Effect, Role, Shot, View};
+use super::impact::HIT_AT;
 use crate::app::App;
 use crate::gfx::*;
 use crate::poly;
 use crate::ui::{VH, VW};
 use std::f32::consts::TAU;
 
-const HIT_AT: f32 = 0.55;
 const GOLD: Color = Color::new(1.0, 0.85, 0.35, 1.0);
 const CYAN: Color = Color::new(0.1, 0.92, 1.0, 1.0);
 
@@ -69,7 +69,9 @@ pub(super) fn in_front(app: &App, shot: &Shot, view: &View, t: f32) {
         (Effect::Shards, _, Some(b)) => shards(app, b.0, b.1, t),
         _ => {}
     }
-    app.ui.motes(if shot.effect == Effect::Awaken { 60 } else { 34 }, 0.8);
+    if shot.effect == Effect::Awaken {
+        app.ui.motes(60, 0.8);
+    }
 }
 
 fn rush_lines(app: &App, t: f32, color: Color) {

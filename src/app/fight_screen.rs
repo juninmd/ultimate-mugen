@@ -81,7 +81,7 @@ impl App {
         }
         s.vfx.banner_top = if crate::hud::crowds_center(&s.m) { 178.0 } else if self.c.touch.enabled { 170.0 } else if s.m.training { 214.0 } else { 124.0 };
         s.update(dt, &mut self.c, &mut self.audio);
-        self.trials_step(dt); self.tutorial_step(dt);
+        self.trials_step(dt); self.tutorial_step(dt); self.journey_watch();
         let s = self.session.as_mut().unwrap();
         if !s.paused {
             crate::easter::tick(&s.m, &s.stage.info.name, &mut self.audio);

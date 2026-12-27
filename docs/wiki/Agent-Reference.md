@@ -69,7 +69,7 @@ Verified by grep; line numbers drift, search the symbol.
 | Menu | `title_screen`, `menu_screen`, `menu_view`, `menu_focus`, `menu_fighters`, `menu_icons`, `menu_bgm`, `update_banner` |
 | Select | `select_*` (chips, search, grid, marks, palette, profile, roster, stats, tags, view), `stage_select` |
 | Fight glue | `fight_screen`, `fighter_draw`, `load_plan`, `loading`, `holo_loading`, `vs_*`, `versus*`, `pause` and `pause/`, `trials_hud`, `netplay_session`, `photo_mode`, `photo_overlay`, `results_screen`, `results_stats` |
-| Story / arcade | `story`, `story_screen`, `story/` (advance, bonus, epilogue, hud), `arcade`, `arcade/`, `cutscene` and `cutscene/` (story, climax, endings, battle, skip), `survival`, `tower`, `tower_screen` |
+| Story / arcade | `story`, `story_screen`, `story/` (advance, bonus, epilogue, hud, comic `pages/`), `comic_cast` (actors inside a panel), `journey` (knockouts of the run), `arcade`, `arcade/`, `cutscene` and `cutscene/` (story, climax, endings, battle, skip, transition, weather, lights, impact, eyes, memories), `survival`, `tower`, `tower_screen` |
 | Settings | `settings_screen` and `settings_screen/`, `controls_screen`, `keyedit`, `keyedit_note`, `char_tuning_screen` |
 | Market / import | `market`, `market_text` (`mt()`), `market_holo`, `market_links`, `empty_art`, `web_import`, `mugen_catalog` and `mugen_catalog/tabs.rs`, `mugen_gallery` |
 | Player card / replays | `player_card_screen`, `player_card_card`, `player_card_daily`, `player_card_progress`, `player_card_edit`, `player_card_lists`, `replay_browser` |
@@ -85,7 +85,7 @@ Verified by grep; line numbers drift, search the symbol.
 | Fight runtime | `session.rs` (60 Hz sim, inputs, events), `render.rs` (`Gfx`, `MatchRenderer`), `hud/`, `vfx/`, `voice.rs`, `match_stats.rs`, `passive_fx.rs`, `postfx.rs`, `photo.rs` |
 | Stages | `stages.rs` (`Stage`, MUGEN adapter), `stage_data.rs`, `stagefx.rs`, `stagelook.rs`, `stageprops.rs`, `texgen.rs`, `power_arena.rs` |
 | Modes | `story.rs`, `tower.rs`, `trials.rs`, `route/mod.rs` (arcade route), `boss.rs`, `netlink.rs` (ggrs link) |
-| UI toolkit | `ui.rs` (1280x720 layout, `Ui`), `ui_adapted.rs` and `ui_adapted_panels.rs` (Adaptado widgets), `ui_progress.rs`, `ui_tokens.rs`, `spring.rs`, `glow.rs`, `poly.rs`, `title_crt.rs`, `menu_art.rs`, `screen_art.rs` |
+| UI toolkit | `ui.rs` (1280x720 layout, `Ui`), `ui_adapted.rs` and `ui_adapted_panels.rs` (Adaptado widgets), `ui_progress.rs`, `ui_tokens.rs`, `spring.rs`, `glow.rs`, `poly.rs`, `title_crt.rs`, `menu_art.rs`, `screen_art.rs`, `comic/` (panels, halftone, lettering, balloons) |
 | Input | `controls.rs`, `gamepad.rs`, `keybinds.rs`, `web_input.rs`, `import_button.rs` |
 | Data and persistence | `registry.rs` (chars and stages), `registry_sprite_cache.rs`, `settings.rs`, `settings_labels.rs`, `storage.rs` (file or localStorage), `player_card.rs`, `profile.rs`, `char_tuning.rs`, `tweaks.rs`, `update.rs` |
 | Web | `web_sprites.rs`, `webimport.rs`, `panic_report.rs`, `e2e.rs`, `screen_art_fetch.rs` |

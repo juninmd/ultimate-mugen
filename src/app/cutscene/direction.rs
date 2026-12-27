@@ -46,6 +46,7 @@ pub(super) struct Actor {
     pub shadow: bool,
 }
 
+#[derive(Clone)]
 pub(super) struct Shot {
     pub plate: &'static str,
     pub becomes: Option<&'static str>,
@@ -56,6 +57,7 @@ pub(super) struct Shot {
     pub titled: bool,
 }
 
+#[derive(Clone)]
 pub(super) struct Beat {
     pub kind: u8,
     pub page: usize,

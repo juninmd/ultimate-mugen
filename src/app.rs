@@ -64,7 +64,7 @@ mod fight_screen;
 mod vs_screen; mod vs_profile; mod vs_bond; mod win_line; mod mugen_sheet_story;
 mod boss_load; mod load_plan; mod load_queue; mod warm_order;
 mod stage_select;
-mod fighter_draw;
+mod fighter_draw; mod comic_cast; mod journey;
 mod menu_screen;
 mod story_studio_screen;
 mod epilogue_studio_screen;
@@ -149,7 +149,7 @@ pub struct App {
     pub team: Option<Team>,
     /// Survival run in progress (round, score, carried life)
     survival: Option<survival::Survival>,
-    story: Option<crate::story::StoryRun>,
+    pub(crate) story: Option<crate::story::StoryRun>,
     tower: Option<crate::tower::TowerRun>,
     tournament: Option<crate::tournament::Bracket>,
     /// Arcade/Survival with a second human on the same side (couch co-op)
@@ -174,7 +174,7 @@ pub struct App {
     sel_filter: u8,
     pub ending_shown: bool,
     /// colour multiplier for `draw_char` (cutscenes dim the character who is not speaking)
-    char_tint: Color,
+    char_tint: Color, journey: journey::Journey, scene_clip: Vec<Vec2>,
     sel_row: usize,
     sel_last: [usize; 2],
     sel_dwell: f32,
@@ -362,7 +362,7 @@ impl App {
             team_pick: vec![], arena: Default::default(), boss: Default::default(), last_reward: None, ring_side_view: false,
             sel_filter: 0,
             ending_shown: false,
-            char_tint: WHITE,
+            char_tint: WHITE, journey: Default::default(), scene_clip: vec![],
             sel_row: 0,
             sel_last: [usize::MAX; 2],
             sel_dwell: 0.0,

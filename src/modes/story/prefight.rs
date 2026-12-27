@@ -53,13 +53,6 @@ pub fn line(page: usize) -> (Speaker, &'static str) {
     }
 }
 
-pub fn speaker_name<'a>(speaker: Speaker, hero: &'a str, boss: &'a str) -> &'a str {
-    match speaker {
-        Speaker::Boss => boss,
-        Speaker::Hero => hero,
-    }
-}
-
 pub fn fill(text: &str, hero: &str, boss: &str) -> String {
     text.replace("{hero}", hero).replace("{boss}", boss)
 }

@@ -54,7 +54,7 @@ impl App {
 
     fn draw_ally_lineup(&mut self, picked: Option<usize>, t: f32) {
         let (hero, boss) = (self.sel.0, self.sel.1);
-        let cast = super::stagecraft::Cast {
+        let cast = super::actors::Cast {
             hero: self.scene_fighter(hero, self.side_pal(0), true),
             boss: self.scene_fighter(boss, self.side_pal(1), true),
             ally: picked.and_then(|i| self.scene_fighter(i, 1, true)),

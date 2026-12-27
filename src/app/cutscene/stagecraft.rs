@@ -1,30 +1,23 @@
-use super::direction::{ease, Actor, Beat, Role, Shot, Spot, View, SLASH, STRIKE};
-use super::{effects, plates};
+use super::actors::{Cast, Paint, Placed};
+use super::direction::{ease, Beat, Shot, View};
+use super::transition::{self, Cut, Frame};
+use super::weather;
+use super::{effects, eyes, impact, plates};
 use crate::app::App;
 use crate::gfx::*;
 use crate::ui::{VH, VW};
-use std::sync::Arc;
-use ume_engine::chardef::CharDef;
 
 pub(super) const LETTERBOX: f32 = 54.0;
 const FADE_IN: f32 = 0.35;
 const MORPH_START: f32 = 0.7;
 const MORPH_SECS: f32 = 2.2;
-const DIMMED: Color = Color::new(0.52, 0.5, 0.58, 1.0);
-const SILHOUETTE: Color = Color::new(0.03, 0.01, 0.05, 1.0);
-
-pub(super) struct Cast {
-    pub hero: Option<Arc<CharDef>>,
-    pub boss: Option<Arc<CharDef>>,
-    pub ally: Option<Arc<CharDef>>,
-}
 
 pub(super) fn light(c: Color) -> Color {
     let lift = |v: f32| v + (1.0 - v) * 0.4;
     Color::new(lift(c.r), lift(c.g), lift(c.b), 1.0)
 }
 
-fn mix(a: f32, b: f32, k: f32) -> f32 {
+pub(super) fn mix(a: f32, b: f32, k: f32) -> f32 {
     a + (b - a) * k
 }
 
@@ -34,32 +27,95 @@ pub(super) fn framing([from, to]: [View; 2], k: f32) -> View {
     View { x: mix(from.x, to.x, k).clamp(half_w, VW - half_w), y: mix(from.y, to.y, k).clamp(half_h, VH - half_h + LETTERBOX / zoom), zoom }
 }
 
-pub(super) fn position(actor: &Actor, t: f32) -> (i32, Spot, f32) {
-    match actor.travel {
-        Some((pose, start, secs)) if t < secs => {
-            let k = t / secs;
-            let at = Spot { x: mix(start.x, actor.at.x, k), y: mix(start.y, actor.at.y, k), h: mix(start.h, actor.at.h, k) };
-            (pose, at, t)
-        }
-        Some((_, _, secs)) => (actor.pose, actor.at, t - secs),
-        None => (actor.pose, actor.at, t),
+fn shown_view(shot: &Shot, t: f32) -> View {
+    if crate::tweaks::current().reduce_motion {
+        return framing(shot.view, 1.0);
     }
-}
-
-fn one_shot_clock(fighter: &CharDef, pose: i32, t: f32) -> f32 {
-    let total = fighter.anims.get(&pose).map_or(1, |anim| anim.total_time.max(1));
-    t.min((total - 1) as f32 / 60.0)
+    let view = framing(shot.view, ease(t / shot.secs));
+    let (dx, dy) = effects::tremor(shot.effect, t);
+    framing([View { x: view.x + dx, y: view.y + dy, zoom: view.zoom.max(1.03) }; 2], 1.0)
 }
 
 impl App {
     pub(super) fn play_shot(&mut self, shot: &Shot, beat: &Beat, cast: &Cast, t: f32) {
-        let calm = crate::tweaks::current().reduce_motion;
-        let mut view = framing(shot.view, if calm { 1.0 } else { ease(t / shot.secs) });
-        if !calm {
-            let (dx, dy) = effects::tremor(shot.effect, t);
-            view = framing([View { x: view.x + dx, y: view.y + dy, zoom: view.zoom.max(1.03) }; 2], 1.0);
-        }
+        let before = transition::record(shot, beat, t);
         self.ui.rect(0.0, 0.0, VW, VH, BLACK);
+        if crate::tweaks::current().reduce_motion {
+            self.paint_shot(shot, beat, cast, t);
+            return;
+        }
+        match (transition::cut(shot, before.is_some(), t), &before) {
+            (Cut::Slash(k), Some(old)) => {
+                self.paint_shot(&old.shot, &old.beat, cast, old.t);
+                let shape = transition::slash(&self.ui, k, beat.page % 2 == 1);
+                self.clipped(&shape, |app| app.paint_shot(shot, beat, cast, t));
+                transition::slash_edge(&self.ui, &shape, weather::of(shot.plate).rim);
+            }
+            (Cut::Shatter(k), Some(old)) => {
+                self.paint_shot(shot, beat, cast, t);
+                self.shatter(old, cast, k);
+            }
+            (Cut::Fade, _) => {
+                self.paint_shot(shot, beat, cast, t);
+                let veil = 1.0 - (t / FADE_IN).min(1.0);
+                self.ui.rect(0.0, 0.0, VW, VH, Color::new(0.0, 0.0, 0.0, veil));
+            }
+            _ => self.paint_shot(shot, beat, cast, t),
+        }
+        if eyes::stares(beat, shot) {
+            self.stare_down(beat, cast, t);
+        }
+    }
+
+    fn clipped(&mut self, shape: &[Vec2], paint: impl FnOnce(&mut App)) {
+        self.scene_clip = shape.to_vec();
+        set_clip(Some(shape));
+        paint(self);
+        set_clip(None);
+        self.scene_clip.clear();
+    }
+
+    fn shatter(&mut self, old: &Frame, cast: &Cast, k: f32) {
+        let (home, s) = ((self.ui.ox, self.ui.oy), self.ui.s);
+        let (shot, view) = (&old.shot, shown_view(&old.shot, old.t));
+        let rim = weather::of(shot.plate).rim;
+        let figures: Vec<Placed> = shot.cast.iter().filter_map(|actor| self.place_actor(actor, &old.beat, cast, &view, old.t)).collect();
+        let shards = transition::shards(k);
+        let shape = |ui: &crate::ui::Ui, corners: [(f32, f32); 3]| corners.map(|(x, y)| vec2(ui.x(x), ui.y(y)));
+        for figures in [None, Some(&figures)] {
+            for shard in &shards {
+                (self.ui.ox, self.ui.oy) = (home.0 + shard.shift.0 * s, home.1 + shard.shift.1 * s);
+                let edge = shape(&self.ui, shard.corners);
+                set_clip(Some(&edge));
+                let Some(figures) = figures else {
+                    self.draw_plate(shot.becomes.unwrap_or(shot.plate), &view, 1.0);
+                    continue;
+                };
+                for figure in figures {
+                    let mut sprite = figure.sprite.clone();
+                    sprite.at = sprite.at + vec2(shard.shift.0 * s, shard.shift.1 * s);
+                    sprite.silhouette(0.0, -2.0 * s, Color::new(rim.r, rim.g, rim.b, 0.6));
+                    sprite.draw(figure.tint);
+                }
+                set_clip(None);
+                crate::poly::outline(&edge, 2.0 * s, Color::new(1.0, 1.0, 1.0, 0.75));
+            }
+        }
+        (self.ui.ox, self.ui.oy) = home;
+    }
+
+    fn paint_shot(&mut self, shot: &Shot, beat: &Beat, cast: &Cast, t: f32) {
+        let calm = crate::tweaks::current().reduce_motion;
+        let view = shown_view(shot, t);
+        let climate = weather::of(shot.becomes.filter(|_| t > MORPH_START + MORPH_SECS * 0.5).unwrap_or(shot.plate));
+        let blow = impact::at(shot.effect, t).filter(|_| !crate::tweaks::current().flash_reduced());
+        if let Some(blow) = blow {
+            blow.backdrop(&self.ui, impact::center(shot, |x, y| effects::project(&view, x, y)));
+            for actor in &shot.cast {
+                self.draw_actor(actor, beat, cast, &view, t, &Paint::Flat(blow.figures));
+            }
+            return;
+        }
         let morph = if calm { 1.0 } else { ease((t - MORPH_START) / MORPH_SECS) };
         let shown = self.draw_plate(shot.plate, &view, 1.0);
         if !shown {
@@ -68,16 +124,13 @@ impl App {
         if let Some(next) = shot.becomes {
             self.draw_plate(next, &view, morph);
         }
+        weather::behind(&self.ui, &climate, &view);
         effects::behind(self, shot, &view, t);
         for actor in &shot.cast {
-            self.draw_actor(actor, beat, cast, &view, t);
+            self.draw_actor(actor, beat, cast, &view, t, &Paint::Lit(climate));
         }
-        self.char_tint = WHITE;
         effects::in_front(self, shot, &view, t);
-        let veil = 1.0 - (t / FADE_IN).min(1.0);
-        if veil > 0.0 && !calm {
-            self.ui.rect(0.0, 0.0, VW, VH, Color::new(0.0, 0.0, 0.0, veil));
-        }
+        weather::in_front(&self.ui, &climate, &view);
     }
 
     fn draw_plate(&self, file: &'static str, view: &View, opacity: f32) -> bool {
@@ -91,38 +144,6 @@ impl App {
         draw_texture_ex(&plate, self.ui.x(0.0), self.ui.y(0.0), Color::new(1.0, 1.0, 1.0, opacity), params);
         true
     }
-
-    fn draw_actor(&mut self, actor: &Actor, beat: &Beat, cast: &Cast, view: &View, t: f32) {
-        let (fighter, speaker) = match actor.role {
-            Role::Hero => (&cast.hero, 1),
-            Role::Boss => (&cast.boss, 2),
-            Role::Ally => (&cast.ally, 3),
-        };
-        let Some(fighter) = fighter else { return };
-        let (pose, at, clock) = position(actor, t);
-        let clock = if actor.hold { one_shot_clock(fighter, pose, clock) } else { clock };
-        let slash = pose == STRIKE && (beat.form == 2 && actor.role == Role::Boss || !fighter.anims.contains_key(&STRIKE));
-        let pose = if slash { SLASH } else { pose };
-        let pose = match (actor.role, beat.form) {
-            (Role::Boss, form @ 2..) => -1000 * (form as i32 - 1) - pose,
-            _ => pose,
-        };
-        self.char_tint = if actor.shadow {
-            SILHOUETTE
-        } else if beat.who == 0 || beat.who == speaker || shot_is_solo(beat) {
-            WHITE
-        } else {
-            DIMMED
-        };
-        let (x, y) = effects::project(view, at.x, at.y);
-        let [top, bottom, ..] = self.char_extent(fighter);
-        let size = at.h * view.zoom / (bottom - top).max(1.0);
-        self.draw_char_k(fighter, pose, clock, x, y - bottom * size, size, actor.flip);
-    }
-}
-
-fn shot_is_solo(beat: &Beat) -> bool {
-    beat.kind == 7 && beat.page == 0
 }
 
 #[cfg(test)]
@@ -138,16 +159,5 @@ mod tests {
                 assert!(v.y - VH / 2.0 / zoom >= -0.01 && v.y + VH / 2.0 / zoom <= VH + LETTERBOX / zoom + 0.01);
             }
         }
-    }
-
-    #[test]
-    fn a_walking_actor_arrives_and_then_takes_the_final_pose() {
-        let far = Spot { x: 0.0, y: 600.0, h: 100.0 };
-        let near = Spot { x: 200.0, y: 640.0, h: 300.0 };
-        let actor = Actor { role: Role::Hero, pose: 0, travel: Some((20, far, 2.0)), at: near, flip: false, hold: false, shadow: false };
-        let (pose, at, _) = position(&actor, 1.0);
-        assert_eq!((pose, at.x, at.h), (20, 100.0, 200.0));
-        let (pose, at, clock) = position(&actor, 2.5);
-        assert_eq!((pose, at.x, at.h, clock), (0, 200.0, 300.0, 0.5));
     }
 }

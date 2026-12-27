@@ -5,6 +5,7 @@ use direction::Beat;
 use std::sync::Arc;
 use ume_engine::chardef::CharDef;
 
+mod actors;
 #[path = "cutscene/ally.rs"]
 mod ally;
 #[path = "cutscene/ally_pick.rs"]
@@ -19,6 +20,12 @@ mod direction;
 mod effects;
 #[path = "cutscene/endings.rs"]
 mod endings;
+mod eyes;
+mod impact;
+mod lights;
+mod memories;
+mod transition;
+mod weather;
 #[path = "cutscene/panel.rs"]
 mod panel;
 #[path = "cutscene/pick_strip.rs"]
@@ -107,9 +114,9 @@ impl App {
         if preview { entry.load_preview(pal).ok() } else { entry.load(pal).ok() }
     }
 
-    fn scene_cast(&self, kind: u8, hero: usize, boss: usize) -> stagecraft::Cast {
+    fn scene_cast(&self, kind: u8, hero: usize, boss: usize) -> actors::Cast {
         let opening = kind == 0;
-        stagecraft::Cast {
+        actors::Cast {
             hero: self.scene_fighter(hero, self.side_pal(0), opening),
             boss: self.scene_fighter(boss, self.side_pal(1), opening),
             ally: self.arcade_ally().and_then(|ally| self.scene_fighter(ally, 1, false)),
@@ -159,6 +166,7 @@ impl App {
         t += get_frame_time();
         let cast = self.scene_cast(kind, hero, boss);
         self.play_shot(&shot, &beat, &cast, t);
+        self.scene_journey(&beat, t);
         let (hero_name, boss_name) = (self.reg.chars[hero].name.clone(), self.reg.chars[boss].name.clone());
         let ally = self.arcade_ally();
         let ally_name = ally.map(|i| self.reg.chars[i].name.clone()).unwrap_or_default();

@@ -21,7 +21,7 @@ mod high_sky;
 mod layers;
 mod mugen_layers;
 mod off_screen;
-mod placement;
+pub(crate) mod placed; mod placement; pub(crate) mod still; pub use placed::PlacedSprite;
 mod rim; mod projector;
 #[cfg(feature = "model3d")]
 mod ring;
@@ -149,7 +149,7 @@ impl Gfx {
     }
 }
 
-pub enum SpriteTex {
+#[derive(Clone)] pub enum SpriteTex {
     Rgba(Texture2D),
     Indexed(IndexedTexture, Palette),
 }

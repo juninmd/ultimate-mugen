@@ -31,7 +31,8 @@ impl Gfx {
 }
 
 pub(super) fn shown_frame(m: &Match, f: &Fighter) -> Option<AnimFrame> {
-    if m.ring3d.is_some() && f.state_no == STANDING && f.strafe() != 0.0 {
+    let sidestep = if m.ring3d.is_some() { f.strafe() != 0.0 } else { f.stride.walking() };
+    if sidestep && f.state_no == STANDING {
         if let Some(step) = stroll(f, m.game_time) {
             return Some(f.own_sprite(step).into_owned());
         }

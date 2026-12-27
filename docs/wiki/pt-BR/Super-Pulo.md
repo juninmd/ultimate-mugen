@@ -8,6 +8,7 @@ Aperte baixo e depois cima e qualquer lutador dá o super pulo. Vale igual para 
 | --- | --- |
 | Reto para cima | baixo, cima |
 | Para frente ou para trás | baixo, depois cima com a direção segurada |
+| Modo história | baixo, depois o botão de pulo |
 | Arena 3D, câmera de lado | baixo, depois o botão de pulo |
 | Arena 3D, câmera atrás do lutador | um passo para trás, depois o botão de pulo |
 

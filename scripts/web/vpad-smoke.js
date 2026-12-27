@@ -159,6 +159,12 @@ const checks = [];
   await tapSel(btn('BACK'));
   await until('resumed', async () => (await state()).paused === false, 5000);
   ok('II pauses and BACK resumes', true);
+  await tapSel(btn('II'));
+  await until('paused again', async () => (await state()).paused === true, 5000);
+  await wait(400);
+  await tapSel(btn('OK'));
+  await wait(600);
+  ok('OK on Continue resumes and stays resumed', (await state()).paused === false);
 
   ok('no page errors', problems.length === 0, problems.join(' | '));
   console.log(checks.join('\n'));

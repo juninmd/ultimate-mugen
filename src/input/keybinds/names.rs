@@ -26,16 +26,8 @@ pub fn action_label(index: usize) -> &'static str {
             "Charge ki (Start)",
             "Cargar ki (Start)",
         ),
-        16 => tr3(
-            "Andar p/ o fundo (Story)",
-            "Step back in (Story)",
-            "Ir al fondo (Story)",
-        ),
-        17 => tr3(
-            "Andar p/ a frente (Story)",
-            "Step forward out (Story)",
-            "Ir al frente (Story)",
-        ),
+        16 => tr3("Pular (Story e Arena)", "Jump (Story and Arena)", "Saltar (Story y Arena)"),
+        17 => tr3("Esquivar (Story e Arena)", "Dodge (Story and Arena)", "Esquivar (Story y Arena)"),
         _ => tr3("Defender (Story e Arena)", "Guard (Story and Arena)", "Defender (Story y Arena)"),
     }
 }

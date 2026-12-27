@@ -120,7 +120,10 @@ impl Match {
     }
 
     pub(crate) fn object_in_reach(&self, fighter: usize, lane: f32, depth: f32) -> bool {
-        !self.lanes.active
-            || (self.lane_of(fighter) - lane).abs() <= crate::lane::LANE_REACH + depth
+        self.lanes_touch(self.lane_of(fighter), lane, depth)
+    }
+
+    pub(crate) fn lanes_touch(&self, a: f32, b: f32, depth: f32) -> bool {
+        !self.lanes.active || (a - b).abs() <= crate::lane::LANE_REACH + depth
     }
 }

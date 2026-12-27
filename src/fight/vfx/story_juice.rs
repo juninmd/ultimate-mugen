@@ -57,7 +57,8 @@ impl Vfx {
             return;
         }
         for f in m.roots().filter(|f| f.alive && f.pos.y >= -0.5) {
-            if f.vel.x.abs() < STEP_MIN_SPEED || f.state_type != 'S' {
+            let still = f.vel.x.abs() < STEP_MIN_SPEED && !f.stride.walking();
+            if still || f.state_type != 'S' {
                 continue;
             }
             self.dust(f.pos.x - f.facing * 6.0, f.lane, 2, 0.9, 0.4, STEP_DUST);

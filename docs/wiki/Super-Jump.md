@@ -8,6 +8,7 @@ Press down, then up, and any fighter super jumps. It works the same for the orig
 | --- | --- |
 | Straight up | down, up |
 | Forward or back | down, then up with the direction held |
+| Story mode | down, then the jump button |
 | 3D arena, side camera | down, then the jump button |
 | 3D arena, camera behind the fighter | step back, then the jump button |
 

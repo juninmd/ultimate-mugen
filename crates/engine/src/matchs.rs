@@ -668,7 +668,7 @@ impl Match {
             }
             if inputs.get(k).is_some_and(|b| b & crate::input::k::PILOT != 0) { bits = f.sense_form_wheel(bits, self.round_state == 2 && paused_by.is_none()); }
             if (bits & crate::input::k::T != 0 || f.wheel.wish.is_some()) && awaken_len < awaken.len() { awaken[awaken_len] = fi; awaken_len += 1; }
-            f.piloted = inputs.get(k).is_some_and(|b| b & crate::input::k::PILOT != 0); k += 1; bits = f.rush.sense(bits); if self.lanes.active { f.lane_step(&mut bits, &self.lanes, &self.stage); } let ring_buttons = if self.ring3d.is_some() { bits & crate::input::k::RING_MASK } else { 0 }; if self.ring3d.is_some() { f.footwork.read(bits, f.facing); } f.guard_button = (self.lanes.active || self.swarm.is_some() || self.ring3d.is_some()) && bits & crate::input::k::GUARD != 0; bits &= !(crate::input::k::BRAWLER_MASK | crate::input::k::RING_MASK);
+            f.piloted = inputs.get(k).is_some_and(|b| b & crate::input::k::PILOT != 0); k += 1; bits = f.rush.sense(bits); if self.lanes.active { f.lane_step(&mut bits, &self.lanes, &self.stage); } let steers = self.ring3d.is_some() || self.lanes.active; let ring_buttons = if steers { bits & crate::input::k::RING_MASK } else { 0 }; if steers { f.footwork.read(bits, f.facing); } f.guard_button = (self.lanes.active || self.swarm.is_some() || self.ring3d.is_some()) && bits & crate::input::k::GUARD != 0; bits &= !(crate::input::k::BRAWLER_MASK | crate::input::k::RING_MASK);
             if f.assert_input.1 > 0 { bits |= f.assert_input.0; f.assert_input.1 -= 1; }
             if f.input_shift > 0 { let (b, fa) = (bits, f.facing as i32); for _ in 0..f.input_shift { f.history.push(b, fa); } }
             else if f.input_shift < 0 { f.history.rewind(f.input_shift); }
@@ -748,7 +748,7 @@ impl Match {
         self.beam_clash_step(inputs, paused);
         self.update_projectiles(paused);
         self.update_explods(paused);
-        if !self.lane_scroll_step() && self.global_asserts & gsf::CAMERAFREEZE == 0 { self.update_camera(); }
+        self.settle_lanes(); if !self.lane_scroll_step() && self.global_asserts & gsf::CAMERAFREEZE == 0 { self.update_camera(); }
         if !paused || self.pause.as_ref().is_some_and(|p| !p.pause_bg) { self.bg_time += 1; if let Some(bg) = self.bg.as_mut() { bg.step(); } }
         self.visual_timers();
         self.skip_asserted_announcements();
@@ -1685,7 +1685,7 @@ impl Match {
                 if p.dying || p.remove || p.miss_cd > 0 || self.beam_clash.is_some_and(|c| c.holds(p)) { break; }
                 let Some(oi) = self.idx(p.owner).or_else(|| self.idx(p.root)) else { break };
                 if self.fighters[d].root == p.root { continue; }
-                if !self.can_be_hit(d, &p.hitdef, p.faction, self.juggle_source(oi)) || self.ring_shot_misses(p, d) { continue; }
+                if !self.can_be_hit(d, &p.hitdef, p.faction, self.juggle_source(oi)) || self.ring_shot_misses(p, d) || self.lane_shot_misses(p, d) { continue; }
                 let c1 = Self::proj_boxes(p, 1);
                 if c1.is_empty() { break; }
                 let Some(at) = Self::overlap(&c1, &self.fighters[d].boxes(2)) else { continue };

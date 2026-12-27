@@ -1,3 +1,4 @@
+use super::street_input;
 use crate::controls::Controls;
 use crate::ring3d::Stage;
 use ume_engine::input::k;
@@ -40,13 +41,16 @@ pub(super) fn read(m: &Match, stage: &mut Stage, c: &mut Controls, pilot: (usize
     let (slot, fighter) = pilot;
     let script = c.touch.macro_q[slot.min(1)].front().copied();
     let raw = c.player_bits(slot, duo);
-    if m.ring3d.is_none() {
+    if m.ring3d.is_none() && !m.lanes.active {
         return raw;
     }
     if let Some(script) = script {
         return script | k::MOTION;
     }
     let raw = shoulders(raw, c.pad_info.get(slot).map_or(0, |pad| pad.bits));
+    if m.lanes.active {
+        return street_input::steer(raw);
+    }
     if stage.camera_pressed(raw & k::TAG != 0, slot) {
         stage.swap_camera();
     }

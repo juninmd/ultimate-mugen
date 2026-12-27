@@ -20,7 +20,7 @@ function botKeys(s, mash) {
   const foe = foes.reduce((a, f) => (Math.abs(f.x - me.x) < Math.abs(a.x - me.x) ? f : a));
   const dx = foe.x - me.x;
   if (Math.abs(dx) > 55) want.add(dx > 0 ? 'ArrowRight' : 'ArrowLeft');
-  if (foe.lane - me.lane > 5) want.add('x'); else if (me.lane - foe.lane > 5) want.add('z');
+  if (foe.lane - me.lane > 5) want.add('ArrowDown'); else if (me.lane - foe.lane > 5) want.add('ArrowUp');
   if (Math.abs(dx) < 90) want.add(attackKeys[(mash >> 1) % attackKeys.length]);
   return want;
 }

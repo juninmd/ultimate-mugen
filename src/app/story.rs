@@ -18,6 +18,8 @@ mod helper;
 mod hud;
 #[path = "story/stage_card.rs"]
 mod stage_card;
+#[path = "story/street_hint.rs"]
+mod street_hint;
 #[path = "story/clear_preview.rs"]
 mod clear_preview;
 #[path = "story/decision_snapshot.rs"]
@@ -29,7 +31,7 @@ use crate::story::{text, Next, Phase, StoryRun};
 
 pub(super) const BOSS_LIFE_FACTOR: f32 = 1.5;
 pub(super) const BOSS_ATTACK_FACTOR: f32 = 1.1;
-pub(super) const FOE_START_LANES: [f32; 4] = [-10.0, 6.0, -3.0, 8.0];
+pub(super) const FOE_START_LANES: [f32; 4] = [-14.0, 12.0, -2.0, 18.0];
 
 fn story_scroll(sess: &mut Session, def: &crate::story::StageDef, fight: usize) {
     let Some(strip) = crate::stages::story_strip(def.arena) else { return };

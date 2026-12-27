@@ -39,7 +39,7 @@ pub(super) fn charge_code(spec: Option<&ChargeSpec>, anim_no: &HashMap<String, i
     }).unwrap_or_default();
     let mut code = AbilityCode::default();
     code.commands.push(parse_command(CHARGE_COMMAND, input, 1, 1));
-    code.movelist.push(MoveInfo { name: "Charge Energy".into(), input: display.into(), command: CHARGE_COMMAND.into(), cost: 0.0, drain: false, forms: u32::MAX, state: -1, description: String::new() });
+    code.movelist.push(MoveInfo { name: "Charge Energy".into(), input: display.into(), command: CHARGE_COMMAND.into(), cost: 0.0, drain: false, forms: u32::MAX, state: charge_state, description: String::new() });
     code.minus1 += &format!("[State -1, charge]\ntype = ChangeState\nvalue = {charge_state}\ntriggerall = !IsHelper && command = \"{CHARGE_COMMAND}\"\ntriggerall = power < powermax\ntrigger1 = ctrl && statetype = S\n\n");
     code.states += &format!(
         "[Statedef {charge_state}]\ntype = S\nmovetype = I\nphysics = S\nanim = {}\nctrl = 0\nvelset = 0, 0\nsprpriority = 1\n\n\

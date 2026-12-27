@@ -2,6 +2,10 @@ use crate::controls::Glyphs;
 use crate::gamepad::PadKind;
 use ume_engine::chardef::MoveInfo;
 
+pub fn cost_badge(mv: &MoveInfo) -> String {
+    cost_label(mv).unwrap_or_else(|| "0 PWR".to_string())
+}
+
 pub fn cost_label(mv: &MoveInfo) -> Option<String> {
     cost_text(mv, crate::i18n::tr3("BARRA", "BAR", "BARRA"), crate::i18n::tr3("BARRAS", "BARS", "BARRAS"))
 }
@@ -72,6 +76,8 @@ mod tests {
         assert_eq!(text(250.0, false).as_deref(), Some("250 PWR"));
         assert_eq!(text(40.0, true).as_deref(), Some("40/s PWR"));
         assert!(is_bar_cost(&mv(2000.0, false)) && !is_bar_cost(&mv(2000.0, true)) && !is_bar_cost(&mv(250.0, false)));
+        assert_eq!(cost_badge(&mv(0.0, false)), "0 PWR");
+        assert_eq!(cost_badge(&mv(1000.0, false)), "1 BAR");
     }
 
     #[test]

@@ -1,10 +1,11 @@
 use super::draw_chrome::{INK, MUTED};
-use super::labels::cost_label;
+use super::labels::{cost_badge, is_bar_cost};
 use super::layout::{Layout, Rect};
 use super::skin::{clip, fade, glass, pill, unclip};
 use crate::app::*;
 use crate::ui::hex;
 use ume_engine::chardef::{AnimFrame, Animation, CharDef, MoveInfo};
+use ume_engine::move_class::{category, MoveCategory};
 use ume_engine::move_preview::{frame_at, preview_anim};
 
 fn extent(def: &CharDef, fr: &AnimFrame) -> Option<[f32; 4]> {
@@ -30,6 +31,13 @@ fn frame_line(anim: &Animation) -> String {
     }
 }
 
+fn category_label(category: MoveCategory) -> &'static str {
+    match category {
+        MoveCategory::Physical => crate::i18n::tr3("FÍSICO", "PHYSICAL", "FÍSICO"),
+        MoveCategory::Energy => crate::i18n::tr3("ENERGIA", "ENERGY", "ENERGÍA"),
+    }
+}
+
 impl App {
     pub(super) fn pause_move_preview(&mut self, lay: &Layout, def: &CharDef, mv: Option<&MoveInfo>, a: f32) {
         let card = lay.preview;
@@ -40,7 +48,7 @@ impl App {
         ui.text(crate::i18n::tr3("PRÉVIA", "PREVIEW", "VISTA PREVIA"), card.x + 18.0, card.y + 26.0 * f, 14.0 * f, heading, Align::Left, true);
         let Some(mv) = mv else { return };
         let anim = preview_anim(def, mv);
-        if let Some(anim) = anim {
+        if let Some(anim) = &anim {
             ui.text(
                 &frame_line(anim),
                 card.right() - 18.0,
@@ -59,10 +67,10 @@ impl App {
         pill(ui, stage, 10.0, fade(Color::new(0.0, 0.0, 0.0, 0.34), a), fade(Color::new(0.0, 0.0, 0.0, 0.18), a), Some(fade(Color::new(1.0, 1.0, 1.0, 0.14), a)));
         if crate::model3d::is_3d(&def.id) {
             self.draw_move_3d(def, mv, stage);
-            self.pause_move_footer(card, f, mv, a, true);
+            self.pause_move_footer(card, f, mv, a, category(def, mv));
             return;
         }
-        match anim {
+        match &anim {
             Some(anim) => {
                 let ticks = (self.pause.preview.1 * 60.0) as u32;
                 let fr = &anim.frames[frame_at(anim, ticks)];
@@ -72,7 +80,7 @@ impl App {
                 ui.text(crate::i18n::tr3("Sem previa", "No preview", "Sin vista previa"), stage.x + stage.w / 2.0, stage.y + stage.h / 2.0, 16.0 * f, heading, Align::Center, false);
             }
         }
-        self.pause_move_footer(card, f, mv, a, anim.is_some());
+        self.pause_move_footer(card, f, mv, a, category(def, mv));
     }
 
     fn draw_move_3d(&mut self, def: &CharDef, mv: &MoveInfo, stage: Rect) {
@@ -85,7 +93,7 @@ impl App {
         unclip();
     }
 
-    fn pause_move_footer(&self, card: Rect, f: f32, mv: &MoveInfo, a: f32, known: bool) {
+    fn pause_move_footer(&self, card: Rect, f: f32, mv: &MoveInfo, a: f32, category: MoveCategory) {
         let ui = &self.ui;
         let name = crate::i18n::fighter_lines::shown(&mv.name);
         ui.text(name, card.x + 18.0, card.bottom() - 40.0 * f, 18.0 * f, fade(hex(INK), a), Align::Left, false);
@@ -94,17 +102,30 @@ impl App {
             let text = super::labels::truncate_to(description, card.w - 36.0, &|s| ui.measure(s, 12.0 * f, false));
             ui.text(&text, card.x + 18.0, card.bottom() - 56.0 * f, 12.0 * f, fade(hex(MUTED), a), Align::Left, false);
         }
-        let Some(cost) = cost_label(mv).or_else(|| known.then(|| crate::i18n::tr3("SEM CUSTO", "FREE", "GRATIS").to_string())) else { return };
+        let cost = cost_badge(mv);
         let tw = ui.measure(&cost, 15.0 * f, true) + 22.0;
         let pr = Rect::new(card.x + 18.0, card.bottom() - 32.0 * f, tw, 24.0 * f);
-        let (ink, wash) = super::glide::cost_colors(super::labels::is_bar_cost(mv));
+        let (ink, wash) = if mv.cost <= 0.0 {
+            (hex(MUTED), Color::new(1.0, 1.0, 1.0, 0.06))
+        } else {
+            super::glide::cost_colors(is_bar_cost(mv))
+        };
         pill(ui, pr, 12.0, fade(wash, a), fade(Color::new(0.0, 0.0, 0.0, 0.35), a), Some(fade(ink, 0.8 * a)));
         ui.text(&cost, pr.x + tw / 2.0, pr.y + 17.0 * f, 15.0 * f, fade(ink, a), Align::Center, true);
+        let label = category_label(category);
+        let cw = ui.measure(label, 13.0 * f, true) + 20.0;
+        let cr = Rect::new(card.right() - 18.0 - cw, card.bottom() - 32.0 * f, cw, 24.0 * f);
+        let col = match category {
+            MoveCategory::Physical => "#5ee8ff",
+            MoveCategory::Energy => "#ffcc33",
+        };
+        pill(ui, cr, 12.0, fade(Color::new(0.0, 0.0, 0.0, 0.25), a), fade(Color::new(0.0, 0.0, 0.0, 0.15), a), Some(fade(hex(col), 0.7 * a)));
+        ui.text(label, cr.x + cw / 2.0, cr.y + 16.0 * f, 13.0 * f, fade(hex(col), a), Align::Center, true);
     }
 
     pub(in crate::app) fn draw_move_loop(&mut self, def: &CharDef, mv: &MoveInfo, ticks: u32, area: (f32, f32, f32, f32)) -> bool {
         let Some(anim) = preview_anim(def, mv) else { return false };
-        let fr = &anim.frames[frame_at(anim, ticks)];
+        let fr = &anim.frames[frame_at(&anim, ticks)];
         self.draw_preview_frame(def, &anim.frames, fr, Rect::new(area.0, area.1, area.2, area.3), 1.0);
         true
     }

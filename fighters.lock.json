@@ -1,5 +1,5 @@
 {
-  "commit": "a60d246589244d45c1f23e59da4724a5ce399198",
+  "commit": "706c6725bba59daa014673216d1ca87a0e49ac2e",
   "fighters": [
     {
       "id": "kaito",
@@ -109,7 +109,7 @@
     {
       "id": "oboro",
       "file": "umf/Oboro_UMF.zip",
-      "sha256": "15f9f96bc99a86ee55afd6ad7682fa7d80694e8313feb299dea368a961334b33"
+      "sha256": "944d9a6e42e982d846832c0ecdb9c786ea9380363803c3469e423f0ecfeced38"
     },
     {
       "id": "ichigo3d",

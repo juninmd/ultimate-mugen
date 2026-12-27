@@ -76,7 +76,7 @@ impl Fighter {
     }
 
     fn wants_super_jump(&self) -> bool {
-        !self.has_assert(asf::NOJUMP) && (commanded(&self.history) || self.footwork.springs())
+        !self.has_assert(asf::NOJUMP) && (!self.stride.steering && commanded(&self.history) || self.footwork.springs())
     }
 
     fn ducking(&self) -> bool {

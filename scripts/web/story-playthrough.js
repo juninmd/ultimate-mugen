@@ -79,7 +79,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
         const dx = t.x - me.x, want = new Set();
         const dirKey = dx > 0 ? 'ArrowRight' : 'ArrowLeft';
         if (Math.abs(dx) > 55) want.add(dirKey);
-        if (t.lane - me.lane > 5) want.add('x'); else if (me.lane - t.lane > 5) want.add('z');
+        if (t.lane - me.lane > 5) want.add('ArrowDown'); else if (me.lane - t.lane > 5) want.add('ArrowUp');
         mash++;
         if (Math.abs(dx) < 90) want.add(['q', 'w', 'a', 's', 'e', 'd'][(mash >> 1) % 6]);
         await setKeys(want);

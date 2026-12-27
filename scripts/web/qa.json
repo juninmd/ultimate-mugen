@@ -69,6 +69,25 @@
       ]
     },
     {
+      "name": "street",
+      "shard": "ui",
+      "script": "street-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
+      "name": "street-touch",
+      "shard": "mobile",
+      "script": "street-smoke.js",
+      "args": [
+        "{dist}"
+      ],
+      "env": {
+        "STREET_DEVICE": "Pixel 7 landscape"
+      }
+    },
+    {
       "name": "story-checkpoint",
       "shard": "ui",
       "script": "story-checkpoint-smoke.js",

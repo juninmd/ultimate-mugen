@@ -4,6 +4,7 @@ use crate::story::text;
 use crate::ui::*;
 use ume_engine::stage_objects::StageObjects;
 
+const HUD_TOP: f32 = 82.0;
 const TARGET_BAR: (f32, f32, f32, f32) = (700.0, 34.0, 540.0, 20.0);
 
 impl App {
@@ -28,12 +29,12 @@ impl App {
             ),
         };
         self.ui
-            .adapted_glass(VW / 2.0 - 230.0, 652.0, 460.0, 44.0, hex("#ffcc33"), 1.0);
+            .adapted_glass(VW / 2.0 - 200.0, HUD_TOP, 400.0, 36.0, hex("#ffcc33"), 1.0);
         self.ui.text(
             &line,
             VW / 2.0,
-            674.0,
-            17.0,
+            HUD_TOP + 17.0,
+            15.0,
             hex("#ffcc33"),
             Align::Center,
             true,
@@ -41,8 +42,8 @@ impl App {
         self.ui.text(
             &text::credits_line(run.credits),
             VW / 2.0,
-            690.0,
-            12.0,
+            HUD_TOP + 31.0,
+            11.0,
             hex("#a49cc0"),
             Align::Center,
             false,

@@ -18,6 +18,7 @@
     [t3('SOCO', 'PUNCH', 'GOLPE'), K.X], [t3('FORTE', 'HEAVY', 'FUERTE'), K.Y], [t3('ESQ.', 'DODGE', 'ESQ.'), K.LANE_DOWN], [t3('ESP.', 'SPEC.', 'ESP.'), K.D2],
     [t3('PULO', 'JUMP', 'SALTO'), K.LANE_UP], [t3('CHUTE', 'KICK', 'PATADA'), K.A], [t3('DEF.', 'GUARD', 'DEF.'), K.GUARD], [t3('CÂM.', 'CAM.', 'CÁM.'), K.TAG],
   ];
+  const STREET = [[4, ARENA_3D[6], ' vp-sys'], [8, ARENA_3D[2], ''], [12, ARENA_3D[4], '']];
   const CSS = `
 #vpad{position:fixed;inset:0;z-index:6;pointer-events:none;display:none;--u:clamp(40px,10.5vmin,68px);--s:clamp(112px,30vmin,184px);--g:calc(var(--u)*.2);font:800 calc(var(--u)*.34)/1 system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
 #vpad.on{display:block}
@@ -35,6 +36,10 @@
 #vpad.vp-menu #vp-right{grid-template-columns:repeat(2,var(--u))}
 #vpad.vp-menu #vp-right .vp-hit:not(.vp-back):not(.vp-ok){display:none}
 #vpad.vp-arena #vp-right .vp-hit:not(.vp-sys){font-size:calc(var(--u)*.23)}
+#vpad:not(.vp-street) #vp-right .vp-extra{display:none}
+#vpad.vp-street #vp-right{grid-template-columns:repeat(5,var(--u))}
+@media (max-width:384px){#vpad.vp-street{--u:calc((100vw - 146px)/5.8)}}
+#vpad #vp-right .vp-move{background:rgba(61,220,151,.5);font-size:calc(var(--u)*.23)}
 #vp-debug{position:fixed;left:4px;top:4px;z-index:20;margin:0;padding:4px 6px;font:11px monospace;color:#9fe;background:rgba(0,0,0,.75);pointer-events:none;white-space:pre}`;
 
   const owners = new Map();
@@ -77,6 +82,8 @@
     right.id = 'vp-right';
     for (const [label, bits, nav, kind] of SYSTEM) right.appendChild(button(label, bits, nav, kind, ' vp-sys'));
     for (const [label, bits, kind] of ATTACKS) right.appendChild(button(label, bits, 0, kind, ''));
+    const plain = [...right.children];
+    for (const [slot, [label, bits], look] of STREET) right.insertBefore(button(label, bits, 0, 'move', ` vp-extra${look}`), plain[slot] || null);
     root.append(stick, right);
     root.addEventListener('pointerdown', down);
     for (const type of ['touchstart', 'touchmove', 'touchend', 'contextmenu', 'selectstart', 'dblclick']) {
@@ -89,14 +96,15 @@
 
   function dress() {
     if (!root) return;
-    const arena = fight === 2 || fight === 4, playing = fight === 1 || fight === 2;
+    const arena = fight === 2 || fight === 4, playing = fight === 1 || fight === 2 || fight === 5;
     root.classList.toggle('vp-menu', !fight);
     root.classList.toggle('vp-arena', arena);
+    root.classList.toggle('vp-street', fight === 5 || fight === 7);
     const ok = root.querySelector('.vp-ok');
     ok.textContent = playing ? 'KI' : 'OK';
     ok.dataset.bits = String(playing ? K.S : 0);
     const labels = arena ? ARENA_3D : ATTACKS;
-    root.querySelectorAll('#vp-right .vp-hit:not(.vp-sys)').forEach((el, i) => {
+    root.querySelectorAll('#vp-right .vp-hit:not(.vp-sys):not(.vp-extra)').forEach((el, i) => {
       el.textContent = labels[i][0];
       el.dataset.bits = String(labels[i][1]);
     });
@@ -173,8 +181,9 @@
     debug();
   }
 
-  function releaseAll() {
-    for (const id of [...owners.keys()]) up({ pointerId: id, type: 'pointerup' });
+  function releaseAll(keepStick) {
+    for (const [id, o] of [...owners]) if (keepStick !== true || o.el !== stick) up({ pointerId: id, type: 'pointerup' });
+    latched.clear();
   }
 
   function buzz() {
@@ -231,7 +240,7 @@
 
   window.ume_vpad_on = () => (on ? 1 : 0);
   window.ume_vpad_fight = (f) => {
-    if (fight) releaseAll();
+    releaseAll(!fight);
     fight = +f;
     dress();
   };

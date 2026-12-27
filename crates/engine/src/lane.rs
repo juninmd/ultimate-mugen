@@ -1,12 +1,18 @@
-use crate::fighter::{Fighter, V2};
-use crate::input::k;
+use crate::fighter::V2;
 use crate::matchs::{Event, Match, StageInfo};
+
+mod depth;
+mod stride;
+mod tactics;
+
+pub use stride::{Stride, STEP};
+pub use tactics::ai_lane_bits;
 
 pub const LANE_REACH: f32 = 14.0;
 pub const LANE_ALIGN: f32 = 6.0;
 pub const SCROLL_SPEED: f32 = 12.0;
 pub const EXIT_REACH: f32 = 4.0;
-const LANE_SPEED: f32 = 1.1;
+const CENTRING: f32 = 1.4;
 
 #[derive(Clone, Debug)]
 pub struct LaneRules {
@@ -31,36 +37,16 @@ impl LaneRules {
     }
 }
 
-impl Fighter {
-    pub(crate) fn lane_step(&mut self, bits: &mut u32, rules: &LaneRules, stage: &StageInfo) {
-        if rules.is_scrolling(stage) {
-            if self.side == 0 {
-                *bits = k::R;
-                self.facing = 1.0;
-            } else {
-                *bits = 0;
-                self.ctrl = false;
-            }
-            return;
-        }
-        if !self.ctrl || self.state_type == 'A' || self.hit_pause > 0 {
-            return;
-        }
-        let toward_viewer = (*bits & k::LANE_DOWN != 0) as i32 - (*bits & k::LANE_UP != 0) as i32;
-        self.lane = crate::clamp::ordered(self.lane + toward_viewer as f32 * LANE_SPEED, rules.far, rules.near);
-    }
-}
-
 impl Match {
     pub fn lane_of(&self, i: usize) -> f32 {
         let f = &self.fighters[i];
-        if !f.is_helper {
+        if !f.is_helper || f.drift.loose {
             return f.lane;
         }
         self.idx(f.root).map(|r| self.fighters[r].lane).unwrap_or(f.lane)
     }
 
-    pub(crate) fn same_lane(&self, a: usize, b: usize) -> bool {
+    pub fn same_lane(&self, a: usize, b: usize) -> bool {
         !self.lanes.active || (self.lane_of(a) - self.lane_of(b)).abs() <= LANE_REACH
     }
 
@@ -129,7 +115,7 @@ impl Match {
                 f.vel.y = 0.0;
                 f.facing = 1.0;
                 let dl = center_lane - f.lane;
-                f.lane = if dl.abs() <= LANE_SPEED { center_lane } else { f.lane + dl.signum() * LANE_SPEED };
+                f.lane = if dl.abs() <= CENTRING { center_lane } else { f.lane + dl.signum() * CENTRING };
                 if f.pos.x < hero_target_x - 0.5 {
                     hero_arrived = false;
                 }
@@ -165,19 +151,3 @@ impl Match {
         true
     }
 }
-
-pub fn ai_lane_bits(m: &Match, me: usize) -> u32 {
-    if !m.lanes.active {
-        return 0;
-    }
-    let Some(target) = m.enemy(me, 0) else { return 0 };
-    let gap = m.lane_of(target) - m.lane_of(me);
-    if gap.abs() <= LANE_ALIGN {
-        0
-    } else if gap > 0.0 {
-        k::LANE_DOWN
-    } else {
-        k::LANE_UP
-    }
-}
-

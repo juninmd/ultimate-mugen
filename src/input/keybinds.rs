@@ -28,8 +28,8 @@ pub const ACTIONS: [(&str, u32); 19] = [
     ("Despertar", k::T),
     ("Troca (Tag)", k::TAG),
     ("Carregar ki (Start)", k::S),
-    ("Andar p/ o fundo (Story)", k::LANE_UP),
-    ("Andar p/ a frente (Story)", k::LANE_DOWN),
+    ("Pular (Story e Arena)", k::LANE_UP),
+    ("Esquivar (Story e Arena)", k::LANE_DOWN),
     ("Defender (Story e Arena)", k::GUARD),
 ];
 const START: usize = 15;

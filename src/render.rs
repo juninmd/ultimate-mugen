@@ -27,7 +27,7 @@ mod rim; mod projector;
 mod ring;
 mod sky;
 mod story_loop;
-mod team_marker;
+mod team_marker; mod street_marker;
 mod warm;
 mod wide_image;
 use layers::draw_object_shadows;
@@ -504,7 +504,7 @@ impl MatchRenderer {
                 self.draw_reflection(g, m, f, shx, shy);
             }
         }
-        team_marker::draw_rings(g, m, &self.human, shx, shy);
+        team_marker::draw_rings(g, m, &self.human, shx, shy); street_marker::draw(g, m, &self.human, shx, shy);
         self.flash_guard.begin(m.game_time, if flash_reduced { 0.0 } else { gain });
         self.flash_guard.offer_env_color(m);
         if let Some((t, c)) = m.flash.filter(|(_, c)| c[3] > 0.0 && gain > 0.2 && !flash_reduced && !flash_guard::is_guarded_env_color(*c)) {
@@ -548,7 +548,7 @@ impl MatchRenderer {
         }
         for (i, p) in m.projectiles.iter().enumerate() {
             if self.flash_guard.takes_projectile(m, p) { continue; }
-            items.push((p.spr_priority, ord, It::P(i)));
+            items.push((p.spr_priority + (m.depth_of(&p.drift) / 6.0) as i32, ord, It::P(i)));
             ord += 1;
         }
         for (i, e) in m.explods.iter().enumerate() {
@@ -557,7 +557,7 @@ impl MatchRenderer {
                     if e.on_top {
                         1000 + e.spr_priority
                     } else {
-                        e.spr_priority
+                        e.spr_priority + (m.depth_of(&e.drift) / 6.0) as i32
                     },
                     ord,
                     It::E(i),
@@ -580,7 +580,7 @@ impl MatchRenderer {
                             &p.cur.def,
                             fr,
                             p.pos.x,
-                            p.pos.y,
+                            p.pos.y + m.depth_of(&p.drift),
                             p.facing,
                             p.lscl,
                             p.scale,
@@ -609,7 +609,7 @@ impl MatchRenderer {
                             &e.cur.def,
                             fr,
                             p.x,
-                            p.y,
+                            p.y + m.depth_of(&e.drift),
                             e.facing,
                             e.lscl,
                             e.scale,

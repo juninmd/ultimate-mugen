@@ -5,9 +5,9 @@ use ume_engine::common::{common_def, flat_stage};
 use ume_engine::input::k;
 use ume_engine::matchs::Match;
 
-const JAB_STATE: i32 = 201;
+pub const JAB_STATE: i32 = 201;
 
-fn arena(lanes: bool) -> Match {
+pub fn arena(lanes: bool) -> Match {
     let def = compiled("kaito");
     let mut m = Match::new(common_def(), None, flat_stage());
     m.add_player(def.clone(), 0, 0, 1);

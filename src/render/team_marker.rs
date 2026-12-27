@@ -45,7 +45,7 @@ pub(super) fn draw_rings(g: &Gfx, m: &Match, human: &[u32], shx: f32, shy: f32) 
     }
 }
 
-fn ring(cx: f32, cy: f32, r: f32, c: Color) -> Mesh {
+pub(super) fn ring(cx: f32, cy: f32, r: f32, c: Color) -> Mesh {
     let mut vertices = Vec::with_capacity(RING_PROFILE.len() * RING_SEGMENTS);
     for (k, a) in RING_PROFILE {
         let col = Color::new(c.r, c.g, c.b, c.a * a);

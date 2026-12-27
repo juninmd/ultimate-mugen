@@ -79,6 +79,7 @@ impl App {
         let paused = if self.session.as_ref().is_some_and(|s| s.paused) { 2 } else { 0 };
         match (&self.screen, &self.session) {
             (Screen::Fight, Some(s)) if s.m.ring3d.is_some() => 2 + paused,
+            (Screen::Fight, Some(s)) if s.m.lanes.active => 5 + paused,
             (Screen::Fight, _) => 1 + paused,
             _ => 0,
         }

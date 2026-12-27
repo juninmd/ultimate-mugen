@@ -88,9 +88,10 @@ impl Match {
                 continue;
             };
             let damage = damage * self.fighters[shooter].attack_mul;
+            let shot_lane = self.shot_lane(&self.projectiles[pi]);
             for bi in 0..self.objects.breakables.len() {
                 let b = &self.objects.breakables[bi];
-                if b.broken || b.rehit > 0 || !self.object_in_reach(shooter, b.lane, b.depth) {
+                if b.broken || b.rehit > 0 || !self.lanes_touch(shot_lane, b.lane, b.depth) {
                     continue;
                 }
                 let Some(at) = touching(reach, b.hurt_box()) else {

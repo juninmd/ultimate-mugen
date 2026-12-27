@@ -2,8 +2,7 @@ use crate::i18n::tr3;
 
 pub const BEATS_PER_STAGE: usize = 4;
 const ALLY_BEAT: usize = 3;
-pub const BEAT_SECONDS: f32 = 2.4;
-pub const BEAT_FADE: f32 = 0.35;
+pub const BEAT_SECONDS: f32 = 1.4;
 
 pub fn stage_beat(stage: usize, beat: usize) -> &'static str {
     let scripted = super::script::active().stage_beat(stage, beat, crate::i18n::get());
@@ -123,15 +122,6 @@ pub fn ally_line(stage: usize) -> &'static str {
     }
 }
 
-pub fn beat_index(t: f32) -> usize {
-    ((t / BEAT_SECONDS) as usize).min(BEATS_PER_STAGE - 1)
-}
-
-pub fn beat_alpha(t: f32) -> f32 {
-    let local = t - beat_index(t) as f32 * BEAT_SECONDS;
-    (local / BEAT_FADE).clamp(0.0, 1.0)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -146,12 +136,5 @@ mod tests {
             assert_ne!(lines[2], lines[3]);
             assert!(lines[ALLY_BEAT].starts_with("Lobo:") || lines[ALLY_BEAT].starts_with("Wolf:"));
         }
-    }
-
-    #[test]
-    fn beats_advance_with_time_and_stop_at_the_last() {
-        assert_eq!(beat_index(0.0), 0);
-        assert_eq!(beat_index(BEAT_SECONDS), 1);
-        assert_eq!(beat_index(BEAT_SECONDS * 10.0), BEATS_PER_STAGE - 1);
     }
 }

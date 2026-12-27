@@ -1,5 +1,5 @@
 use crate::atlas::Rect;
-use crate::card::{stand, Card};
+use crate::{card::{stand, Card}, clip::Clip};
 use bytemuck::{Pod, Zeroable};
 
 #[repr(C)]
@@ -70,12 +70,12 @@ impl Quad {
 pub struct DrawCall { pub blend: Blend, pub first_index: u32, pub index_count: u32, pub scissor: Option<[u32; 4]>, pub bind: u32, pub world: bool }
 
 #[derive(Default)]
-pub struct Batch { pub vertices: Vec<Vertex>, pub indices: Vec<u32>, pub calls: Vec<DrawCall>, pub scissor: Option<[u32; 4]>, pub overlay_from: Option<usize>, pub max_index: u32, pub bind: u32, pub card: Option<Card> }
+pub struct Batch { pub vertices: Vec<Vertex>, pub indices: Vec<u32>, pub calls: Vec<DrawCall>, pub scissor: Option<[u32; 4]>, pub overlay_from: Option<usize>, pub max_index: u32, pub bind: u32, pub card: Option<Card>, pub clip: Option<Clip> }
 
 impl Batch {
     pub fn new() -> Self { Batch::default() }
 
-    pub fn clear(&mut self) { self.vertices.clear(); self.indices.clear(); self.calls.clear(); self.scissor = None; self.overlay_from = None; self.max_index = 0; self.bind = 0; self.card = None; }
+    pub fn clear(&mut self) { self.vertices.clear(); self.indices.clear(); self.calls.clear(); self.scissor = None; self.overlay_from = None; self.max_index = 0; self.bind = 0; self.card = None; self.clip = None; }
 
     pub fn fits_u16(&self) -> bool { self.max_index <= u16::MAX as u32 }
 
@@ -102,6 +102,7 @@ impl Batch {
 
     #[inline]
     pub fn push_quad_verts(&mut self, verts: &[Vertex; 4], blend: Blend) {
+        if self.clip.is_some() { return self.push_cut(std::iter::once(&verts[..]), blend); }
         let base = self.vertices.len() as u32;
         stand(self.card.as_ref(), verts, &mut self.vertices);
         self.indices.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
@@ -110,6 +111,7 @@ impl Batch {
     }
 
     pub fn push_tris(&mut self, verts: &[Vertex], indices: &[u32], blend: Blend) {
+        if self.clip.is_some() { return self.push_cut(indices.as_chunks::<3>().0.iter().map(|t| t.map(|i| verts[i as usize])), blend); }
         let base = self.vertices.len() as u32;
         stand(self.card.as_ref(), verts, &mut self.vertices);
         self.indices.extend(indices.iter().map(|i| base + i));
@@ -118,7 +120,7 @@ impl Batch {
         self.extend_call(blend, indices.len() as u32);
     }
 
-    fn extend_call(&mut self, blend: Blend, count: u32) {
+    pub(crate) fn extend_call(&mut self, blend: Blend, count: u32) {
         let first = self.indices.len() as u32 - count;
         let world = self.card.as_ref().is_some_and(|card| card.world);
         let at_overlay = self.overlay_from == Some(self.calls.len());

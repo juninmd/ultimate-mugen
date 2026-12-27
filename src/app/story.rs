@@ -10,6 +10,8 @@ mod epilogue_draw;
 mod epilogue_text;
 #[path = "story/boss_profile.rs"]
 mod boss_profile;
+#[path = "story/pages.rs"]
+mod pages;
 #[path = "story/helper.rs"]
 mod helper;
 #[path = "story/hud.rs"]

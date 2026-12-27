@@ -1,4 +1,5 @@
 use super::*;
+use crate::render::PlacedSprite;
 
 impl App {
     pub fn draw_char(
@@ -25,6 +26,21 @@ impl App {
         kv: f32,
         mirror: bool,
     ) {
+        if let Some(sprite) = self.place_char_k(d, anim, t, x, y, kv, mirror) {
+            sprite.draw(self.char_tint);
+        }
+    }
+
+    pub(super) fn place_char_k(
+        &mut self,
+        d: &Arc<CharDef>,
+        anim: i32,
+        t: f32,
+        x: f32,
+        y: f32,
+        kv: f32,
+        mirror: bool,
+    ) -> Option<PlacedSprite> {
         let (form_g, anim) = if anim <= -2000 {
             (4, -anim - 2000)
         } else if anim <= -1000 {
@@ -32,11 +48,9 @@ impl App {
         } else {
             (1, anim)
         };
-        let Some(a) = d.anims.get(&anim).or(d.anims.get(&0)) else {
-            return;
-        };
+        let a = d.anims.get(&anim).or(d.anims.get(&0))?;
         if a.frames.is_empty() {
-            return;
+            return None;
         }
         let tot = a.total_time.max(1);
         let tm = ((t * 60.0) as i32) % tot;
@@ -57,8 +71,8 @@ impl App {
         } else {
             (fr.group, fr.index)
         };
-        let Some(spr) = d.sprites.get(&key) else { return };
-        let Some(tex) = self.g.sprite_tex(d, key, &[]) else { return };
+        let spr = d.sprites.get(&key)?;
+        let tex = self.g.sprite_tex(d, key, &[])?;
         let l = 320.0 / d.local_w;
         let k = kv * self.ui.s;
         let ks = k * spr.scale * l;
@@ -68,7 +82,7 @@ impl App {
         let px = self.ui.x(x) + fr.x * l * k * if mirror { -1.0 } else { 1.0 };
         let py = self.ui.y(y) + fr.y * l * k;
         let left = if flip { px - (spr.width - spr.axis_x) * ks } else { px - spr.axis_x * ks };
-        tex.draw(left, py - spr.axis_y * ks, self.char_tint, DrawTextureParams { dest_size: Some(vec2(w, h)), flip_x: flip, ..Default::default() });
+        Some(PlacedSprite { tex, at: vec2(left, py - spr.axis_y * ks), size: vec2(w, h), flip })
     }
 
     pub(super) fn char_extent(&mut self, d: &Arc<CharDef>) -> [f32; 4] {
@@ -113,17 +127,14 @@ impl App {
         if crate::model3d::draw_fit(&d.id, anim, (t * 60.0) as i32, self.ui.x(cx), self.ui.y(bottom), fh * self.ui.s, mirror) {
             return;
         }
+        let (x, y, k) = self.fit_char(d, cx, bottom, (fw, fh), mirror);
+        self.draw_char_k(d, anim, t, x, y, k, mirror);
+    }
+
+    pub(super) fn fit_char(&mut self, d: &Arc<CharDef>, cx: f32, bottom: f32, (fw, fh): (f32, f32), mirror: bool) -> (f32, f32, f32) {
         let e = self.char_extent(d);
         let k = (fh / (e[1] - e[0])).min(fw / (e[3] - e[2])).min(6.0);
         let sgn = if mirror { -1.0 } else { 1.0 };
-        self.draw_char_k(
-            d,
-            anim,
-            t,
-            cx - sgn * (e[2] + e[3]) * 0.5 * k,
-            bottom - e[1] * k,
-            k,
-            mirror,
-        );
+        (cx - sgn * (e[2] + e[3]) * 0.5 * k, bottom - e[1] * k, k)
     }
 }

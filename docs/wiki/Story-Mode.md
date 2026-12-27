@@ -14,6 +14,23 @@ Remaining health carries over between fights and recovers a little after each wa
 
 Crates and barrels along each strip break when struck and can drop food, a gem or a battery; stages 1 and 3 end with a bonus round (wreck the car, break the stash). See [Stage objects](Stage-Objects.md).
 
+## Comic pages
+
+Every screen between two story fights is a page of a living comic book: ink borders, halftone, focus lines, balloons and hand-lettered sounds. The pictures inside the panels are the sprites and the stage art the game already ships; no art is added.
+
+| Page | What it shows |
+|---|---|
+| Stage opening | the stage as a wide establishing panel, the hero, and the boss still in silhouette |
+| Final boss talk | the two rivals face to face, their lines in balloons; words in capitals or ending in `!` shake |
+| Spare or finish | the two outcomes side by side, the chosen one in colour |
+| Stage clear | the knockout of that very fight, redrawn from the last frame of the match, plus the score and the next stage |
+| Defeat | the hero on the ground on a cold page, with the way back |
+| Story complete | a cover made of the knockouts of the whole run |
+
+The knockout pictures come from the **journey** (`src/app/journey.rs`): when a foe falls, the pose, place, palette and stage of both sides are copied (`src/render/still.rs`), never a screen capture, so a picture costs a few bytes and no texture memory. At most 10 are kept and they start over with a new run. A foe standing far away or hidden behind the winner is moved so that both can be seen.
+
+*Reduce motion* shows each page already settled. Code: the drawing kit in `src/toolkit/comic/` (`panel`, `tone`, `lettering`, `balloon`), the actors in `src/app/comic_cast.rs`, one file per page in `src/app/story/pages/`. Panels are cut by a convex clip on the CPU (`crates/render/src/clip.rs`), so a slanted panel adds no draw call. Capture with `UME_TOUR=comic ultimate-mugen --shots <dir> --res 1280x720 --mute`; `UME_COMIC=intro,talk,defeat,cover` picks pages and `UME_HERO=<name>` the fighter.
+
 ## Final boss and epilogues
 
 Before the final fight, after the spare-or-finish choice, the player may call a **helper**: left and right cycle the native roster (or `GO SOLO`), confirm accepts. The helper fights beside the hero as a CPU teammate in that fight only (`src/modes/story/helper.rs`, `src/app/story/helper.rs`); if the hero falls, control passes to the helper. Web hook: `?e2e=1&e2e_helper=1` jumps to this screen, smoke script `scripts/web/helper-smoke.js`.

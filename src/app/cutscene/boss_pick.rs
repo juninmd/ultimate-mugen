@@ -64,7 +64,7 @@ impl App {
     }
 
     fn draw_boss_lineup(&mut self, boss: usize, mate: Option<usize>, t: f32) {
-        let cast = stagecraft::Cast {
+        let cast = super::actors::Cast {
             hero: self.scene_fighter(self.sel.0, self.side_pal(0), true),
             boss: self.scene_fighter(boss, self.side_pal(1), true),
             ally: mate.and_then(|i| self.scene_fighter(i, self.side_pal(1), true)),

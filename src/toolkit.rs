@@ -1,3 +1,4 @@
+pub mod comic;
 pub mod glow;
 pub mod holo;
 pub mod hud_card;

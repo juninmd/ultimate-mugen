@@ -2,6 +2,7 @@ use super::direction::ease;
 use super::stagecraft::{light, LETTERBOX};
 use super::Page;
 use crate::app::App;
+use crate::comic::lettering::{spoken_line, spoken_width};
 use crate::gfx::*;
 use crate::i18n::tr3;
 use crate::poly;
@@ -52,21 +53,13 @@ impl App {
         poly::outline(&body, 2.0 * s, alpha(col, 0.9));
         poly::grad_h(&shape(x, y - 30.0, 400.0, 30.0), alpha(col, 0.95), alpha(col, 0.35));
         self.ui.text(name, x + 22.0, y - 8.0, self.fit_size(name, 20.0, 12.0, 360.0), WHITE, Align::Left, true);
-        let (shown, done) = spoken(page, t);
-        let text: String = page.text.chars().take(shown).collect();
-        let (mut line, mut row) = (String::new(), y + 33.0);
-        for word in text.split(' ') {
-            if self.ui.measure(&format!("{line} {word}"), TEXT_SIZE, false) > 1040.0 {
-                self.ui.text(&line, x + 26.0, row, TEXT_SIZE, WHITE, Align::Left, false);
-                row += 28.0;
-                line.clear();
-            }
-            if !line.is_empty() {
-                line.push(' ');
-            }
-            line.push_str(word);
+        let (mut left, done) = spoken(page, t);
+        let shake = if crate::tweaks::current().reduce_motion || done { 0.0 } else { t };
+        for (row, line) in crate::profile::wrap(&page.text, 1040.0, |line| spoken_width(&self.ui, line, TEXT_SIZE)).iter().enumerate() {
+            let written: String = line.chars().take(left).collect();
+            left = left.saturating_sub(line.chars().count() + 1);
+            spoken_line(&self.ui, &written, (x + 26.0, y + 33.0 + row as f32 * 28.0), TEXT_SIZE, (WHITE, light(col)), shake);
         }
-        self.ui.text(&line, x + 26.0, row, TEXT_SIZE, WHITE, Align::Left, false);
         if done {
             let c = vec2(self.ui.x(1160.0), self.ui.y(y + h - 18.0));
             let blink = Color::new(1.0, 1.0, 1.0, 0.5 + 0.5 * (self.ui.t * 5.0).sin().abs());

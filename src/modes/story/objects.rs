@@ -54,3 +54,28 @@ pub fn spawn_bonus(m: &mut Match, def: &super::StageDef, center: f32) -> bool {
     m.objects.start_break_all_goal(bonus.seconds * 60);
     true
 }
+
+pub fn add(m: &mut Match, kind: &str, x: f32, lane: f32, drop: Option<&str>) -> Option<usize> {
+    let place = Placement {
+        kind: kind.into(),
+        drop: drop.map(str::to_string),
+        x,
+        lane,
+        ..Placement::default()
+    };
+    let breakable = catalog().breakable(&place, 0.0, (m.lanes.far, m.lanes.near))?;
+    Some(m.objects.add(breakable))
+}
+
+pub fn drop_food(m: &mut Match, food: &str, x: f32, lane: f32) {
+    let Some(spec) = catalog().pickup_spec(food) else {
+        return;
+    };
+    m.objects.pickups.push(ume_engine::stage_objects::Pickup {
+        spec,
+        pos: ume_engine::fighter::V2 { x, y: -30.0 },
+        vel: ume_engine::fighter::V2 { x: 0.0, y: -3.4 },
+        lane,
+        age: 0,
+    });
+}

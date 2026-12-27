@@ -52,6 +52,7 @@ impl App {
             self.story_bonus_target_bar(o);
         }
         self.story_go_cue();
+        self.story_street_hud();
     }
 
     fn story_go_cue(&self) {

@@ -33,7 +33,7 @@ As fases do modo História têm objetos no estilo fliperama que vivem dentro da 
 - Objetos `solid` (o carro) empurram lutadores no chão para fora do seu corpo; pular por cima do teto é livre.
 - Itens só são coletados por lutadores principais do `collector_side` (o lado do herói), vivos, a até 18 unidades, a até duas vezes o alcance de faixa de um golpe e perto do chão. A cura nunca passa de `life_max`.
 - `start_break_all_goal(ticks)` transforma o round em fase bônus: o relógio do round espelha o relógio do objetivo e o round termina para o lado 0 quando tudo está quebrado (`Goal::Cleared`) ou o tempo acaba (`Goal::TimedOut`).
-- A apresentação lê `objects.events` (`Struck`, `Broken`, `Dropped`, `Collected`, `GoalCleared`, `GoalTimedOut`) uma vez por tick e limpa a lista.
+- A apresentação lê `objects.events` (`Struck`, `Broken`, `Dropped`, `Collected`, `GoalCleared`, `GoalTimedOut`, `Defused`, `DangerArrived`, `DangerHit`) uma vez por tick e limpa a lista.
 
 ## Dados (`assets/story/objects.toml`)
 
@@ -52,6 +52,10 @@ score = 100.0
 solid = false
 debris = [0.78, 0.55, 0.3]  # cor das partículas
 sound = "wood"              # "wood" ou "metal"
+blast = 0.0                 # raio da explosão ao quebrar (0 = nenhuma)
+harm = 0.0                  # pontos de vida que a explosão tira
+fuse = 0                    # ticks até explodir sozinho
+defusable = false           # quebrar antes do pavio acabar evita a explosão
 
 [pickups.pizza]
 sprite = "pizza"            # 6 quadros, um brilho atravessa o item

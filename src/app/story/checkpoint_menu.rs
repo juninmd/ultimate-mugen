@@ -8,7 +8,14 @@ use crate::ui::*;
 
 impl App {
     pub(crate) fn story_begin(&mut self, me: usize) {
-        self.enter_story(me, StoryRun::default());
+        let seed = crate::app::fight_seed::fresh_seed();
+        self.enter_story(
+            me,
+            StoryRun {
+                seed,
+                ..StoryRun::default()
+            },
+        );
     }
 
     fn enter_story(&mut self, me: usize, run: StoryRun) {

@@ -34,7 +34,7 @@ fn advance(hint: usize, dt: f32) -> Option<f32> {
 }
 
 impl App {
-    pub(super) fn first_fight_hint(&mut self, dt: f32) {
+    pub(super) fn first_fight_hint(&mut self, dt: f32) -> bool {
         let hint = match self.mode {
             Mode::PowerArena => ARENA,
             Mode::Arena3d => RING,
@@ -42,16 +42,17 @@ impl App {
             _ => 0,
         };
         if self.replaying.is_some() || self.session.is_none() || self.mode == Mode::Watch || (self.c.touch.enabled && hint == 0) {
-            return;
+            return false;
         }
-        let Some(t) = advance(hint, dt) else { return };
+        let Some(t) = advance(hint, dt) else { return false };
         if hint != 0 {
             let line = match hint {
                 RING => self.arena3d_hint(),
                 STREET => self.street_hint(),
                 _ => self.arena_guard_line(),
             };
-            return self.hint_card(&line, alpha_at(t));
+            self.hint_card(&line, alpha_at(t));
+            return true;
         }
         let a = alpha_at(t);
         let k = &self.c.keys.slots[0];
@@ -68,6 +69,7 @@ impl App {
             format!("Mover {moves}  ·  Puños {punches}  ·  Patadas {kicks}  ·  P pausa, pestaña GOLPES = lista de golpes"),
         );
         self.hint_card(tr3(&pt, &en, &es), a);
+        true
     }
 
     pub(super) fn hint_card(&self, line: &str, a: f32) {

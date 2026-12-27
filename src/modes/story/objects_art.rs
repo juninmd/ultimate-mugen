@@ -1,3 +1,4 @@
+use super::events;
 use super::objects::catalog;
 use super::objects_textures::with_texture;
 use crate::gfx::*;
@@ -12,7 +13,7 @@ const REMAINS_FADE_TICKS: i32 = 60;
 const EXPIRY_BLINK_TICKS: i32 = 150;
 const NEIGHBOUR_RANGE: f32 = 150.0;
 
-fn in_front_of_fighters(m: &Match, x: f32, lane: f32) -> bool {
+pub(super) fn in_front_of_fighters(m: &Match, x: f32, lane: f32) -> bool {
     m.fighters
         .iter()
         .filter(|f| !f.is_helper && !f.destroyed && (f.pos.x - x).abs() < NEIGHBOUR_RANGE)
@@ -20,14 +21,14 @@ fn in_front_of_fighters(m: &Match, x: f32, lane: f32) -> bool {
         .is_some_and(|f| lane > f.lane)
 }
 
-struct View<'a> {
-    g: &'a Gfx,
-    m: &'a Match,
+pub(crate) struct View<'a> {
+    pub g: &'a Gfx,
+    pub m: &'a Match,
     shake: (f32, f32),
 }
 
 impl View<'_> {
-    fn point(&self, x: f32, y: f32) -> Vec2 {
+    pub fn point(&self, x: f32, y: f32) -> Vec2 {
         let s = self.g.view_scale;
         vec2(
             self.g.ox + (x - self.m.camera.x + self.m.view_w / 2.0 + self.shake.0) * s,
@@ -35,11 +36,11 @@ impl View<'_> {
         )
     }
 
-    fn on_screen(&self, x: f32, half_width: f32) -> bool {
+    pub fn on_screen(&self, x: f32, half_width: f32) -> bool {
         (x - self.m.camera.x).abs() < self.m.view_w / 2.0 + half_width + 8.0
     }
 
-    fn shadow(&self, x: f32, lane: f32, half_width: f32, alpha: f32) {
+    pub fn shadow(&self, x: f32, lane: f32, half_width: f32, alpha: f32) {
         let p = self.point(x, lane);
         let s = self.g.view_scale;
         draw_ellipse(
@@ -179,7 +180,7 @@ impl View<'_> {
 }
 
 pub fn draw(g: &Gfx, m: &Match, front: bool, shx: f32, shy: f32) {
-    if m.objects.breakables.is_empty() && m.objects.pickups.is_empty() {
+    if m.objects.is_idle() && m.objects.dark == 0.0 {
         return;
     }
     let view = View {
@@ -187,6 +188,9 @@ pub fn draw(g: &Gfx, m: &Match, front: bool, shx: f32, shy: f32) {
         m,
         shake: (shx, shy),
     };
+    if !front {
+        events::draw_marks(&view);
+    }
     for b in m
         .objects
         .breakables
@@ -194,6 +198,7 @@ pub fn draw(g: &Gfx, m: &Match, front: bool, shx: f32, shy: f32) {
         .filter(|b| in_front_of_fighters(m, b.x, b.lane) == front)
     {
         view.breakable(b);
+        events::draw_fuse(&view, b);
     }
     for p in m
         .objects
@@ -202,5 +207,9 @@ pub fn draw(g: &Gfx, m: &Match, front: bool, shx: f32, shy: f32) {
         .filter(|p| in_front_of_fighters(m, p.pos.x, p.lane) == front)
     {
         view.pickup(p);
+    }
+    events::draw_dangers(&view, front);
+    if front {
+        events::darken(&view);
     }
 }

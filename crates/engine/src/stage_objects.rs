@@ -1,3 +1,4 @@
+mod dangers;
 mod goal;
 mod hazards;
 mod pickups;
@@ -6,6 +7,7 @@ mod types;
 mod zones;
 
 use crate::matchs::Match;
+pub use dangers::{Course, Danger, MAX_DANGERS};
 pub use types::{Breakable, Goal, ObjectEvent, Pickup, PickupSpec};
 pub use zones::{StageZone, StageZoneKind};
 
@@ -23,6 +25,8 @@ pub struct StageObjects {
     pub breakables: Vec<Breakable>,
     pub pickups: Vec<Pickup>,
     pub zones: Vec<StageZone>,
+    pub dangers: Vec<Danger>,
+    pub dark: f32,
     pub events: Vec<ObjectEvent>,
     pub goal: Goal,
     pub collector_side: usize,
@@ -35,6 +39,8 @@ impl Default for StageObjects {
             breakables: Vec::new(),
             pickups: Vec::new(),
             zones: Vec::new(),
+            dangers: Vec::new(),
+            dark: 0.0,
             events: Vec::with_capacity(MAX_EVENTS),
             goal: Goal::None,
             collector_side: 0,
@@ -48,6 +54,7 @@ impl StageObjects {
         self.breakables.is_empty()
             && self.pickups.is_empty()
             && self.zones.is_empty()
+            && self.dangers.is_empty()
             && self.goal == Goal::None
     }
 
@@ -55,6 +62,8 @@ impl StageObjects {
         self.breakables.clear();
         self.pickups.clear();
         self.zones.clear();
+        self.dangers.clear();
+        self.dark = 0.0;
         self.events.clear();
         self.goal = Goal::None;
         self.any_collector = false;
@@ -71,6 +80,12 @@ impl StageObjects {
     pub fn add_zone(&mut self, zone: StageZone) -> usize {
         self.zones.push(zone);
         self.zones.len() - 1
+    }
+
+    pub fn threaten(&mut self, danger: Danger) {
+        if self.dangers.len() < MAX_DANGERS {
+            self.dangers.push(danger);
+        }
     }
 
     pub fn start_break_all_goal(&mut self, ticks: i32) {
@@ -116,6 +131,7 @@ impl Match {
         self.block_on_solid_breakables();
         self.step_pickups();
         self.step_zones();
+        self.step_dangers();
         self.step_object_goal();
     }
 

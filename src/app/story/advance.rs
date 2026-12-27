@@ -1,5 +1,5 @@
 use super::{BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, FOE_START_LANES};
-use crate::app::{App, Screen, Team};
+use crate::app::{App, Team};
 use crate::session::Pilot;
 use crate::story::text;
 use ume_engine::ai::Ai;
@@ -75,10 +75,11 @@ impl App {
         self.sel.1 = first;
         self.team = Some(Team::new(vec![hero_idx], foes, true));
         let life_k = (self.fight_rules.life_percent as f32 / 100.0).max(0.1);
-        let lvl = run.ai_level(self.ai_level);
+        let (lvl, events) = (run.ai_level(self.ai_level), self.story_events(&run, true));
         let Some(sess) = self.session.as_mut() else {
             return false;
         };
+        sess.set_street_events(Some(events));
         let def = run.stage_def();
         let fight = run.fight_index();
         let center = crate::story::fight_center(def, fight);
@@ -212,7 +213,6 @@ impl App {
                 accent,
             );
         }
-        let _ = Screen::Fight;
         true
     }
 

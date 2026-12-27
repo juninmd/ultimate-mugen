@@ -55,6 +55,7 @@ fn landing_after_a_scroll_locks_the_screen_with_a_shake() {
 #[test]
 fn a_grabbed_foe_is_announced_once_per_grab() {
     let mut m = arena(true);
+    m.fighters[1].move_type = 'H';
     m.fighters[1].state_no = 3800;
     let mut vfx = Vfx::new();
     vfx.story_juice(&m);
@@ -66,6 +67,16 @@ fn a_grabbed_foe_is_announced_once_per_grab() {
     m.fighters[1].state_no = 3800;
     vfx.story_juice(&m);
     assert_eq!(vfx.floats.len(), 2);
+}
+
+#[test]
+fn a_foe_that_vanishes_by_its_own_move_is_not_a_grab() {
+    let mut m = arena(true);
+    m.fighters[1].move_type = 'I';
+    m.fighters[1].state_no = 3848;
+    let mut vfx = Vfx::new();
+    vfx.story_juice(&m);
+    assert!(vfx.floats.is_empty());
 }
 
 #[test]

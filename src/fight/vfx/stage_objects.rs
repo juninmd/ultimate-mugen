@@ -160,6 +160,7 @@ impl Vfx {
                     self.banner(crate::story::text::bonus_timeout(), "", [1.0, 0.5, 0.4]);
                     self.sfx.push("back");
                 }
+                ev @ (ObjectEvent::Defused { .. } | ObjectEvent::DangerArrived { .. } | ObjectEvent::DangerHit { .. }) => self.street_danger(ev),
                 ObjectEvent::ZoneTriggered { index, x, lane, .. } => {
                     let color = m
                         .objects

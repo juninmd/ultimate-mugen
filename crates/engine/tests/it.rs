@@ -79,7 +79,7 @@ mod introspection;
 mod inverted_bounds;
 mod juggle_ledger;
 #[cfg(fighters)] mod kaito_storm;
-#[cfg(fighters)] mod lane_depth; #[cfg(fighters)] mod lane_street;
+#[cfg(fighters)] mod lane_depth; #[cfg(fighters)] mod lane_street; #[cfg(fighters)] mod stage_dangers;
 #[cfg(fighters)] mod ring3d;
 mod life_systems;
 mod lint;

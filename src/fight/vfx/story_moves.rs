@@ -17,7 +17,7 @@ pub(super) struct MoveState {
 impl Vfx {
     pub(super) fn grab_cue(&mut self, m: &Match, state: &mut MoveState) {
         for f in m.roots() {
-            let held = f.alive && is_victim_state(f.state_no);
+            let held = f.alive && f.move_type == 'H' && is_victim_state(f.state_no);
             let known = state.held.contains(&f.id);
             if held && !known {
                 state.held.push(f.id);

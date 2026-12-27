@@ -15,6 +15,8 @@ pub(crate) struct Checkpoint {
     score: i64,
     life: f32,
     credits: u8,
+    #[serde(default)]
+    seed: u32,
 }
 
 impl Checkpoint {
@@ -29,6 +31,7 @@ impl Checkpoint {
             score: run.score,
             life: run.life,
             credits: run.credits,
+            seed: run.seed,
         };
         if let Ok(json) = serde_json::to_string(&checkpoint) {
             crate::storage::write(FILE, &json);
@@ -47,6 +50,7 @@ impl Checkpoint {
             score: self.score,
             life: self.life,
             credits: self.credits,
+            seed: self.seed,
             ..StoryRun::default()
         };
         (self.version == VERSION

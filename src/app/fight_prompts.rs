@@ -8,7 +8,7 @@ use ume_engine::input::k;
 const FLAG: &str = "first-fight-prompts";
 const HOLD_SECONDS: f32 = 0.4;
 const STEP_TIMEOUT: f32 = 12.0;
-const BASIC_HINT_SECONDS: f32 = 8.6;
+const GAP_AFTER_HINT: f32 = 0.6;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum Step {
@@ -179,7 +179,7 @@ impl App {
         let facing = fighter.facing;
         let mut state = STATE.with(Cell::get).unwrap_or_else(Prompts::new);
         state.waited += dt;
-        if !self.c.touch.enabled && state.waited < BASIC_HINT_SECONDS {
+        if state.waited < GAP_AFTER_HINT {
             STATE.with(|s| s.set(Some(state)));
             return;
         }

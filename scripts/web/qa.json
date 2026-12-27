@@ -88,6 +88,28 @@
       }
     },
     {
+      "name": "street-traffic",
+      "shard": "ui",
+      "script": "events-smoke.js",
+      "args": [
+        "{dist}"
+      ],
+      "env": {
+        "STREET_EVENT": "traffic"
+      }
+    },
+    {
+      "name": "street-rival",
+      "shard": "ui",
+      "script": "events-smoke.js",
+      "args": [
+        "{dist}"
+      ],
+      "env": {
+        "STREET_EVENT": "rival"
+      }
+    },
+    {
       "name": "story-checkpoint",
       "shard": "ui",
       "script": "story-checkpoint-smoke.js",

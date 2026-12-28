@@ -140,14 +140,13 @@ impl App {
             let card = &titles.card;
             self.scene_card((&card.0, &card.1), boss_col, t);
         }
-        let (name, col) = match cur.who {
-            1 => (hero_name.to_uppercase(), hero_col),
-            2 => (titles::speaker(beat.form, &boss_id, &boss_name), boss_col),
+        let (name, col, speaker) = match cur.who {
+            1 => (hero_name.to_uppercase(), hero_col, Some(hero)),
+            2 => (titles::speaker(beat.form, &boss_id, &boss_name), boss_col, Some(boss)),
             3..=5 => self.scene_guest(kind, cur.who),
-            _ => (tr3("NARRADOR", "NARRATOR", "NARRADOR").to_string(), hex("#a49cc0")),
+            _ => (tr3("NARRADOR", "NARRATOR", "NARRADOR").to_string(), hex("#a49cc0"), None),
         };
-        let speaker = (cur.who != 0).then(|| stagecraft::speaker(&shot, cur.who, t));
-        self.scene_panel(&name, col, cur, t, speaker);
+        self.scene_panel(&name, col, cur, t, speaker.map(|index| (index, actors::veil(&shot, cur.who))));
         self.ui.text(panel::hint(kind, kind == 2 && page + 1 == script.len()), 1240.0, 702.0, 14.0, Color::new(1.0, 1.0, 1.0, 0.45), Align::Right, false);
         if kind == 0 {
             if let Some(txt) = self.sp.as_ref().and_then(|sp| sp.intro_text((t * 60.0) as i64)) {

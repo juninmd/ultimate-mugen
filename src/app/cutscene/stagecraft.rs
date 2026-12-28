@@ -1,5 +1,5 @@
-use super::actors::{position, speaks_as, Cast, Paint, Placed};
-use super::direction::{ease, Beat, Role, Shot, Spot, View};
+use super::actors::{Cast, Paint, Placed};
+use super::direction::{ease, Beat, Shot, View};
 use super::transition::{self, Cut, Frame};
 use super::weather;
 use super::{effects, eyes, impact, plates};
@@ -8,7 +8,6 @@ use crate::gfx::*;
 use crate::ui::{VH, VW};
 
 pub(super) const LETTERBOX: f32 = 54.0;
-const SHOULDER: f32 = 0.34;
 const FADE_IN: f32 = 0.35;
 const MORPH_START: f32 = 0.7;
 const MORPH_SECS: f32 = 2.2;
@@ -35,23 +34,6 @@ fn shown_view(shot: &Shot, t: f32) -> View {
     let view = framing(shot.view, ease(t / shot.secs));
     let (dx, dy) = effects::tremor(shot.effect, t);
     framing([View { x: view.x + dx, y: view.y + dy, zoom: view.zoom.max(1.03) }; 2], 1.0)
-}
-
-pub(super) struct Speaker {
-    pub mouth: (f32, f32),
-    pub home: (f32, f32),
-    pub alone: Option<f32>,
-}
-
-pub(super) fn speaker(shot: &Shot, who: u8, t: f32) -> Speaker {
-    let Some(actor) = shot.cast.iter().find(|actor| speaks_as(actor.role) == who) else {
-        let edge = (if [Role::Boss, Role::Rival].map(speaks_as).contains(&who) { VW } else { 0.0 }, VH * 0.5);
-        return Speaker { mouth: edge, home: edge, alone: None };
-    };
-    let head = |view: &View, at: Spot| effects::project(view, at.x, at.y - at.h * 0.8);
-    let (rest, (_, now, _)) = (framing(shot.view, 1.0), position(actor, t));
-    let alone = (shot.cast.len() == 1).then_some(actor.at.h * rest.zoom * SHOULDER);
-    Speaker { mouth: head(&shown_view(shot, t), now), home: head(&rest, actor.at), alone }
 }
 
 impl App {

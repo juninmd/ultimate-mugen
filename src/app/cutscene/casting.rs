@@ -84,7 +84,7 @@ impl App {
         Titles { chapter: titles::chapter_title(kind, hero_name, boss_id, boss_name), card: titles::card(kind, hero_name, boss_id, boss_name, self.name(self.arcade_ally())) }
     }
 
-    pub(super) fn scene_guest(&self, kind: u8, who: u8) -> (String, Color) {
+    pub(super) fn scene_guest(&self, kind: u8, who: u8) -> (String, Color, Option<usize>) {
         let [rival, shade] = self.scene_guests(kind);
         let (guest, color) = match who {
             interlude::RIVAL => (rival, None),
@@ -92,6 +92,6 @@ impl App {
             _ => (self.arcade_ally(), None),
         };
         let color = color.or(guest.map(|i| rgb(self.reg.chars[i].color))).unwrap_or(WHITE);
-        (self.name(guest).to_uppercase(), color)
+        (self.name(guest).to_uppercase(), color, guest)
     }
 }

@@ -9,6 +9,8 @@ const BUST_HEIGHT: f32 = 0.46;
 const HEAD_WIDTH: f32 = 0.22;
 const HEADROOM: f32 = 0.05;
 const THIN_ROW: f32 = 0.09;
+const CUT_BAND: usize = 10;
+const CUT_WIDTH: f32 = 0.66;
 const SOLID: u8 = 8;
 
 thread_local! {
@@ -37,6 +39,10 @@ fn find_bust(w: usize, h: usize, rgba: &[u8]) -> Option<Bust> {
         return None;
     }
     let tall = (last + 1 - first) as f32;
+    let base = rows[last - (last - first) / CUT_BAND..=last].iter().max()?;
+    if *base as f32 >= tall * CUT_WIDTH {
+        return None;
+    }
     let head = (first..=last).find(|&y| rows[y] as f32 >= tall * THIN_ROW)?;
     let top = (head as f32 - tall * HEADROOM).max(first as f32);
     let height = tall * BUST_HEIGHT;
@@ -153,6 +159,14 @@ mod tests {
         let small = vec![0, 0, 0, 255].repeat(25 * 25);
         assert_eq!(find_bust(25, 25, &small), None);
         assert_eq!(find_bust(W, H, &[]), None);
+    }
+
+    #[test]
+    fn a_portrait_cut_at_the_chest_is_already_a_bust() {
+        let mut rgba = vec![0; W * H * 4];
+        paint(&mut rgba, 60..120, 10..110);
+        paint(&mut rgba, 15..165, 110..205);
+        assert_eq!(find_bust(W, H, &rgba), None);
     }
 
     #[test]

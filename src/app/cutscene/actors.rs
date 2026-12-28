@@ -1,9 +1,9 @@
-use super::direction::{Actor, Beat, Role, Spot, View, SLASH, STRIKE};
+use super::direction::{Actor, Beat, Role, Shot, Spot, View, SLASH, STRIKE};
 use super::interlude::{RIVAL, SHADE};
 use super::stagecraft::mix;
 use super::weather::Climate;
 use super::{effects, lights};
-use crate::app::App;
+use crate::app::{alpha, App};
 use crate::gfx::*;
 use crate::render::PlacedSprite;
 use std::sync::Arc;
@@ -11,6 +11,7 @@ use ume_engine::chardef::CharDef;
 
 const DIMMED: Color = Color::new(0.52, 0.5, 0.58, 1.0);
 const STOLEN: Color = Color::new(0.66, 0.5, 0.95, 1.0);
+const POSSESSED_VEIL: Color = Color::new(0.22, 0.05, 0.5, 0.5);
 const SILHOUETTE: Color = Color::new(0.03, 0.01, 0.05, 1.0);
 
 pub(super) struct Cast {
@@ -39,6 +40,15 @@ pub(super) fn speaks_as(role: Role) -> u8 {
         Role::Ally => 3,
         Role::Rival => RIVAL,
         Role::Shade => SHADE,
+    }
+}
+
+pub(super) fn veil(shot: &Shot, who: u8) -> Color {
+    let hidden = shot.cast.iter().any(|actor| actor.shadow && speaks_as(actor.role) == who);
+    match who {
+        _ if hidden => alpha(SILHOUETTE, 0.8),
+        SHADE => POSSESSED_VEIL,
+        _ => alpha(WHITE, 0.0),
     }
 }
 
@@ -114,7 +124,38 @@ fn shot_is_solo(beat: &Beat) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use super::super::{direction, interlude, plates, possession};
     use super::*;
+
+    fn every_line(check: impl Fn(u8, usize, u8, &Shot)) {
+        let interludes = interlude::Names { hero: "A", boss: "B", rival: "C" };
+        let stolen = possession::Names { hero_id: "kfm", hero: "A", boss: "B", puppet: "C" };
+        for boss in crate::boss::FINAL_BOSSES {
+            let scenes = (interlude::WATCH..=interlude::AFTER).map(|kind| (kind, interlude::script(kind, &interludes, boss, "")));
+            let arc = [possession::POSSESSION, possession::CHALLENGER, possession::TOGETHER, possession::FREED].map(|kind| (kind, possession::script(kind, &stolen)));
+            for (kind, pages) in scenes.chain(arc) {
+                for (page, said) in pages.iter().enumerate().filter(|(_, said)| said.who != 0) {
+                    let beat = Beat { kind, page, pages: pages.len(), who: said.who, turn: 0, ally: false, form: 1 };
+                    check(kind, page, said.who, &direction::direct(&beat, plates::set(boss)));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn whoever_speaks_in_an_interlude_or_in_the_possession_is_in_the_picture() {
+        every_line(|kind, page, who, shot| {
+            assert!(shot.cast.iter().any(|actor| speaks_as(actor.role) == who), "scene {kind} page {page}");
+        });
+    }
+
+    #[test]
+    fn a_portrait_never_shows_a_face_the_scene_still_hides() {
+        every_line(|kind, page, who, shot| {
+            let hidden = shot.cast.iter().any(|actor| actor.shadow && speaks_as(actor.role) == who);
+            assert_eq!(veil(shot, who).a > 0.7, hidden, "scene {kind} page {page}");
+        });
+    }
 
     #[test]
     fn a_walking_actor_arrives_and_then_takes_the_final_pose() {

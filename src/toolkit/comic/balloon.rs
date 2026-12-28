@@ -57,54 +57,17 @@ fn tail(ui: &Ui, at: (f32, f32), tip: (f32, f32), half: f32, k: f32, color: Colo
     poly::solid(&points.map(|(x, y)| vec2(ui.x(x), ui.y(y))), color);
 }
 
-struct Sheet {
-    lines: Vec<String>,
-    widest: f32,
-    tall: f32,
-}
-
-impl Sheet {
-    fn new(text: &str, wide: f32, size: f32, measure: impl Fn(&str) -> f32) -> Sheet {
-        let lines = crate::profile::wrap(text, wide, &measure);
-        let widest = lines.iter().map(|line| measure(line)).fold(0.0, f32::max);
-        Sheet { widest, tall: lines.len() as f32 * size * LINE, lines }
-    }
-}
-
-fn written(lines: &[String], letters: usize) -> impl Iterator<Item = &str> {
-    lines.iter().scan(letters, |left, line| {
-        let end = line.char_indices().nth(*left).map_or(line.len(), |(at, _)| at);
-        *left = left.saturating_sub(line.chars().count() + 1);
-        Some(&line[..end])
-    })
-}
-
 impl Balloon<'_> {
-    fn sheet(&self, ui: &Ui) -> Sheet {
-        Sheet::new(self.text, self.wide, self.size, |line| spoken_width(ui, line, self.size))
-    }
-
-    fn radii(&self, sheet: &Sheet) -> (f32, f32) {
-        (sheet.widest * 0.5 + self.size * 1.35, sheet.tall * 0.5 + self.size * 0.95)
-    }
-
-    pub fn area(&self, ui: &Ui) -> Rect {
-        let (rx, ry) = self.radii(&self.sheet(ui));
-        Rect::new(self.x - rx, self.y - ry, rx * 2.0, ry * 2.0)
-    }
-
     pub fn draw(&self, ui: &Ui, t: f32) {
-        self.write(ui, t, usize::MAX);
-    }
-
-    pub fn write(&self, ui: &Ui, t: f32, letters: usize) {
         let k = spring_in(t / 0.24);
         if t <= 0.0 || self.text.is_empty() {
             return;
         }
         let tone = tone_of(self.text);
-        let sheet = self.sheet(ui);
-        let radii = self.radii(&sheet);
+        let lines = crate::profile::wrap(self.text, self.wide, |line| spoken_width(ui, line, self.size));
+        let widest = lines.iter().map(|line| spoken_width(ui, line, self.size)).fold(0.0, f32::max);
+        let tall = lines.len() as f32 * self.size * LINE;
+        let radii = (widest * 0.5 + self.size * 1.35, tall * 0.5 + self.size * 0.95);
         let at = (self.x, self.y);
         let reach = ((self.tail.0 - at.0).powi(2) + (self.tail.1 - at.1).powi(2)).sqrt().max(1.0);
         let tip = (self.tail.0 + (self.tail.0 - at.0) / reach * EDGE * 3.0, self.tail.1 + (self.tail.1 - at.1) / reach * EDGE * 3.0);
@@ -116,10 +79,10 @@ impl Balloon<'_> {
         if k < 0.7 {
             return;
         }
-        let first = self.y - sheet.tall * 0.5 + self.size * 0.92;
-        for (row, (line, shown)) in sheet.lines.iter().zip(written(&sheet.lines, letters)).enumerate() {
+        let first = self.y - tall * 0.5 + self.size * 0.92;
+        for (row, line) in lines.iter().enumerate() {
             let x = self.x - spoken_width(ui, line, self.size) / 2.0;
-            spoken_line(ui, shown, (x, first + row as f32 * self.size * LINE), self.size, (INK, self.accent), t);
+            spoken_line(ui, line, (x, first + row as f32 * self.size * LINE), self.size, (INK, self.accent), t);
         }
     }
 }
@@ -133,36 +96,25 @@ pub struct Caption<'a> {
 }
 
 impl Caption<'_> {
-    fn sheet(&self, ui: &Ui) -> Sheet {
-        Sheet::new(self.text, self.wide, self.size, |line| ui.measure(line, self.size, false))
-    }
-
-    pub fn tall(&self, ui: &Ui) -> f32 {
-        self.sheet(ui).tall + self.size * 0.7
-    }
-
     pub fn draw(&self, ui: &Ui, t: f32) -> f32 {
-        self.write(ui, t, usize::MAX).h
-    }
-
-    pub fn write(&self, ui: &Ui, t: f32, letters: usize) -> Rect {
         if t <= 0.0 || self.text.is_empty() {
-            return Rect::new(self.x, self.y, 0.0, 0.0);
+            return 0.0;
         }
         let k = super::ease_out(t / 0.25);
-        let sheet = self.sheet(ui);
-        let (w, h) = (sheet.widest + self.size * 1.3, sheet.tall + self.size * 0.7);
+        let lines = crate::profile::wrap(self.text, self.wide, |line| ui.measure(line, self.size, false));
+        let widest = lines.iter().map(|line| ui.measure(line, self.size, false)).fold(0.0, f32::max);
+        let (w, h) = (widest + self.size * 1.3, lines.len() as f32 * self.size * LINE + self.size * 0.7);
         let shift = (1.0 - k) * -40.0;
         let shape = |x: f32, y: f32| [(x + 5.0, y), (x + w, y + 2.0), (x + w - 5.0, y + h), (x, y + h - 2.0)].map(|(x, y)| vec2(ui.x(x + shift), ui.y(y)));
         poly::solid(&shape(self.x + 5.0, self.y + 6.0), Color::new(INK.r, INK.g, INK.b, 0.4 * k));
         let paper = shape(self.x, self.y);
         poly::solid(&paper, Color::new(CREAM.r, CREAM.g, CREAM.b, k));
         poly::outline(&paper, 2.5 * ui.s, Color::new(INK.r, INK.g, INK.b, k));
-        for (row, line) in written(&sheet.lines, letters).enumerate() {
+        for (row, line) in lines.iter().enumerate() {
             let y = self.y + self.size * 1.18 + row as f32 * self.size * LINE;
             ui.text(line, self.x + self.size * 0.65 + shift, y, self.size, Color::new(INK.r, INK.g, INK.b, k), Align::Left, false);
         }
-        Rect::new(self.x, self.y, w, h)
+        h
     }
 }
 
@@ -185,15 +137,5 @@ mod tests {
                 assert!(i.0.hypot(i.1) > p.0.hypot(p.1));
             }
         }
-    }
-
-    #[test]
-    fn a_line_being_written_never_cuts_a_letter_in_half() {
-        let lines = ["Não há".to_string(), "saída!".to_string()];
-        let shown = |letters| written(&lines, letters).collect::<Vec<_>>().join("|");
-        assert_eq!(shown(2), "Nã|");
-        assert_eq!(shown(6), "Não há|");
-        assert_eq!(shown(9), "Não há|sa");
-        assert_eq!(shown(usize::MAX), "Não há|saída!");
     }
 }

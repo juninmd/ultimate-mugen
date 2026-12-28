@@ -26,7 +26,7 @@ Arcade, Story, Power Arena and Boss Mode carry the comic look of the [story page
 | New form | the same panel, with the name of the form lettered large and the fighter in the caption; it takes the place of the banner |
 | Combo | the number is lettered over a small star, with damage and scaling in a cream strip |
 | Lines and announcements | balloons that point at the fighter who speaks, cream strips for banners, the kill feed, the street score of Story and the first-fight tips |
-| Cutscenes | the place is lettered in the corner, the narrator writes in a cream caption, and a fighter speaks in a balloon with a name tag: beside the head when alone in the shot, at the bottom with a tail toward the speaker when there are two or more |
+| Cutscenes | the place is lettered in the corner; lines are written in a window at the bottom, with the portrait of the speaker in its left corner. The narrator has no portrait |
 | Knockout in a crowded fight | a small panel in the corner with the pose of that knockout |
 | Results | a page with the winner, the deciding knockout and the winning line in a balloon |
 | Power Arena and Boss Mode setup | the rules in a cream note |

@@ -1,4 +1,5 @@
 use super::*;
+use crate::comic::{panel::Panel, INK};
 use crate::i18n::tr3;
 use ume_engine::matchs::{arena_tiles, ARENA_HALF_WIDTH};
 
@@ -99,7 +100,7 @@ impl App {
     }
 
     pub(super) fn arena_notes(&self) {
-        crate::menu_art::glass(&self.ui, 120.0, NOTES_Y, VW - 240.0, NOTES_H, 1.0);
+        Panel::note(&self.ui, Rect::new(120.0, NOTES_Y, VW - 240.0, NOTES_H), hex("#7d3cff"));
         let lines = [
             (field_line(&self.arena), self.arena.heavy()),
             if self.arena.teams > 2 {
@@ -119,9 +120,9 @@ impl App {
         for (n, (text, warns)) in lines.iter().enumerate() {
             let shown = self.fit_line(text, 18.0, VW - 280.0);
             let ink = if *warns {
-                hex("#ffcc33")
+                hex("#a3160f")
             } else {
-                hex("#c9c2e2")
+                INK
             };
             self.ui.text(
                 &shown,

@@ -37,6 +37,43 @@ impl App {
     }
 }
 
+impl App {
+    pub(super) fn results_hall(&mut self, winner: usize, w: usize, title: &str, accent: Color) {
+        draw_rectangle(
+            0.0,
+            0.0,
+            screen_width(),
+            screen_height(),
+            Color::new(0.02, 0.01, 0.06, 0.6),
+        );
+        crate::screen_art::ScreenArt::Results.draw(&self.ui, 1.0);
+        self.ui.motes(70, 1.6);
+        let e = &self.reg.chars[w];
+        self.results_epic_backdrop(accent);
+        self.results_panel(accent);
+        let pal = if winner == 1 && self.sel.0 == self.sel.1 {
+            2
+        } else {
+            1
+        };
+        if let Some(d) = e.peek(pal) {
+            let t = self.preview_t;
+            self.draw_char_fit(
+                &d,
+                if d.anims.contains_key(&181) { 181 } else { 0 },
+                t,
+                310.0,
+                585.0,
+                300.0,
+                430.0,
+                false,
+            );
+        }
+        self.results_epic_banner(title, accent);
+        self.draw_win_line(w, accent);
+    }
+}
+
 const TITLE_ROOM: f32 = 534.0;
 
 fn banner_title_size(width_at_42: f32) -> f32 {

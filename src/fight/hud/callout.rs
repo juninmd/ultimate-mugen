@@ -77,7 +77,7 @@ fn fit_size(ui: &Ui, text: &str, size: f32, max_px: f32, s: f32) -> f32 {
     }
 }
 
-pub(super) fn draw<P, O>(ui: &Ui, p: &P, outlined: &O, s: f32, gt: f32, m: &Match, human: &[u32])
+pub(super) fn draw<P, O>(ui: &Ui, p: &P, outlined: &O, s: f32, gt: f32, m: &Match, human: &[u32], comic: bool)
 where
     P: Fn(f32, f32) -> Vec2,
     O: Fn(&str, f32, f32, f32, Color, Align),
@@ -98,6 +98,10 @@ where
     let slide = (1.0 - fade_in).powi(2) * 9.0;
     let cx = BASE_W / 2.0;
     let cy = BASE_H * CALL_BOTTOM + slide;
+    if comic {
+        let at = ui.to_virtual(p(cx, cy));
+        return super::comic::callout(ui, &super::comic::Call { fighter: f, name: &mv.name, tier: tier(mv), at: (at.x, at.y), shown: a }, t);
+    }
     let (half_w, half_h) = (BOX_W / 2.0, BOX_H / 2.0);
     let accent = super::palette::side_color(f.side.min(1));
     let lean = 7.0;

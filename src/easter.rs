@@ -1,4 +1,5 @@
 use crate::audio::Audio;
+use crate::hud::Heads;
 use crate::ui::Ui;
 use std::cell::RefCell;
 use ume_engine::matchs::Match;
@@ -36,10 +37,10 @@ pub fn tick(m: &Match, stage_name: &str, audio: &mut Audio) {
     });
 }
 
-pub fn draw(ui: &Ui, dt: f32, ribbon_top: f32) {
+pub fn draw(ui: &Ui, dt: f32, ribbon_top: f32, heads: Option<Heads>) {
     TRACKER.with(|cell| {
         let mut tracker = cell.borrow_mut();
         tracker.advance(dt);
-        draw::render_all(ui, &tracker.active, ribbon_top);
+        draw::render_all(ui, &tracker.active, ribbon_top, heads);
     });
 }

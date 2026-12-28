@@ -1,4 +1,4 @@
-use super::{ease_out, spring_in, INK};
+use super::{ease_out, spring_in, tone, CREAM, FELT, INK};
 use crate::gfx::*;
 use crate::poly;
 use crate::ui::{Ui, VH, VW};
@@ -77,6 +77,26 @@ impl Panel {
 
     pub fn drop_shadow(&self, ui: &Ui) {
         poly::solid(&self.moved(7.0, 9.0, 1.0).screen(ui), Color::new(INK.r, INK.g, INK.b, 0.35));
+    }
+
+    pub fn strip(ui: &Ui, (cx, top): (f32, f32), (half, h): (f32, f32), color: Color) {
+        let see = |c: Color, a: f32| Color { a: a * color.a, ..c };
+        let sheet = Panel::new([(cx - half + 7.0, top), (cx + half, top - 3.0), (cx + half - 7.0, top + h), (cx - half, top + h + 3.0)]);
+        poly::solid(&sheet.moved(5.0, 6.0, 1.0).screen(ui), see(INK, 0.4));
+        sheet.fill(ui, see(FELT, 0.94), see(poly::lerp_c(CREAM, color, 0.35), 0.94));
+        sheet.border(ui, 3.0, see(INK, 1.0));
+    }
+
+    pub fn note(ui: &Ui, area: Rect, accent: Color) {
+        let Rect { x, y, w, h } = area;
+        let sheet = Panel::new([(x + 10.0, y), (x + w, y - 5.0), (x + w - 10.0, y + h), (x, y + h + 5.0)]);
+        sheet.drop_shadow(ui);
+        sheet.fill(ui, FELT, CREAM);
+        set_clip(Some(&sheet.screen(ui)));
+        let dots = Color { a: 0.3, ..poly::lerp_c(CREAM, accent, 0.6) };
+        tone::halftone(ui, Rect::new(x, y + h * 0.4, w, h * 0.6 + 6.0), tone::Dense::Bottom, dots);
+        set_clip(None);
+        sheet.border(ui, 4.0, INK);
     }
 
     fn lens(&self, focus: Focus) -> (f32, f32, f32) {

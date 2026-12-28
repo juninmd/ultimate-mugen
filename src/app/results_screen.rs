@@ -6,7 +6,9 @@ impl App {
         let Screen::Results { winner, mut cur } = self.screen else {
             return;
         };
-        if let Some(s) = self.session.as_mut() {
+        let advances = arcade_auto_advance(self.mode, winner, self.replaying.is_some());
+        let page = self.mode.told_as_a_comic() && !advances;
+        if let Some(s) = self.session.as_mut().filter(|_| !page) {
             s.draw(&mut self.g, &self.ui);
         }
         if self.mode == Mode::Survival && self.replaying.take().is_some() {
@@ -23,7 +25,7 @@ impl App {
             return;
         }
         // arcade progression
-        if arcade_auto_advance(self.mode, winner, self.replaying.is_some()) {
+        if advances {
             let boss = self.boss_idx();
             let mut next_action = None;
             if let Some(run) = self.arcade.as_mut() {
@@ -87,43 +89,18 @@ impl App {
                 }
             }
         }
-        draw_rectangle(
-            0.0,
-            0.0,
-            screen_width(),
-            screen_height(),
-            Color::new(0.02, 0.01, 0.06, 0.6),
-        );
-        crate::screen_art::ScreenArt::Results.draw(&self.ui, 1.0);
-        self.ui.motes(70, 1.6);
         let w = if winner == 0 { self.sel.0 } else { self.sel.1 };
         let e = &self.reg.chars[w];
         let accent = alpha(rgb(e.color), 1.0);
-        self.results_epic_backdrop(accent);
-        self.results_panel(accent);
         let done =
             self.mode == Mode::Arcade && self.arcade.as_ref().is_some_and(|run| run.index >= run.ladder.len());
         let title = self.results_title(winner, w, done);
-        let pal = if winner == 1 && self.sel.0 == self.sel.1 {
-            2
+        if page {
+            self.results_page(winner, w, &title, accent);
         } else {
-            1
-        };
-        if let Some(d) = e.peek(pal) {
-            let t = self.preview_t;
-            self.draw_char_fit(
-                &d,
-                if d.anims.contains_key(&181) { 181 } else { 0 },
-                t,
-                310.0,
-                585.0,
-                300.0,
-                430.0,
-                false,
-            );
+            self.results_hall(winner, w, &title, accent);
         }
-        self.results_epic_banner(&title, accent);
-        self.draw_results_stats(); self.draw_bout_reward(); self.draw_win_line(w, accent);
+        self.draw_results_stats(); self.draw_bout_reward();
         let can_replay = self.last_fight.is_some();
         let items: Vec<&str> = if can_replay {
             vec![

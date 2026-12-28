@@ -1,9 +1,10 @@
 use super::comic_cast::{Figure, Look};
 use super::*;
 use crate::comic::balloon::Caption;
+use crate::comic::burst::star;
 use crate::comic::lettering::{sfx, Sfx};
 use crate::comic::panel::{Focus, Panel};
-use crate::comic::{hash, spring_in, tone, INK};
+use crate::comic::{spring_in, tone, INK};
 use crate::poly;
 use crate::render::still::Still;
 
@@ -19,6 +20,7 @@ const GOLD: Color = Color::new(1.0, 0.82, 0.25, 1.0);
 pub struct Journey {
     taken: bool,
     moments: Vec<Moment>,
+    last: Option<(usize, Still)>,
 }
 
 struct Moment {
@@ -70,17 +72,19 @@ impl App {
 
     pub(crate) fn journey_watch(&mut self) {
         let Some(session) = self.session.as_ref() else { return };
-        let knockout = session.m.round_state == 3 && session.m.won_by_ko && session.m.winner_side == 0;
-        if !knockout {
+        if session.m.round_state != 3 || !session.m.won_by_ko {
             self.journey.taken &= session.m.round_state >= 3;
+            self.journey.last = self.journey.last.take().filter(|_| session.m.round_state >= 3);
             return;
         }
-        if std::mem::replace(&mut self.journey.taken, true) {
+        if std::mem::replace(&mut self.journey.taken, true) || !self.mode.told_as_a_comic() {
             return;
         }
-        let Some((feat, accent)) = self.feat_underway() else { return };
+        let Ok(side) = usize::try_from(session.m.winner_side) else { return };
+        let Some(still) = Still::of_knockout(&mut self.g, &session.m, side) else { return };
+        self.journey.last = Some((side, still.clone()));
+        let Some((feat, accent)) = self.feat_underway().filter(|_| side == 0) else { return };
         let Some(session) = self.session.as_ref() else { return };
-        let Some(still) = Still::of_knockout(&mut self.g, &session.m) else { return };
         let foe = self.reg.chars.get(self.sel.1).map_or(String::new(), |entry| entry.name.to_uppercase());
         let moments = &mut self.journey.moments;
         moments.retain(|moment| moment.feat.outlives(&feat));
@@ -88,6 +92,10 @@ impl App {
             moments.remove(0);
         }
         moments.push(Moment { feat, scene: session.stage.id.to_string(), accent, foe, still });
+    }
+
+    pub(super) fn journey_last(&self, side: usize) -> Option<&Still> {
+        self.journey.last.as_ref().filter(|(winner, _)| *winner == side).map(|(_, still)| still)
     }
 
     fn journey_moments(&self) -> Vec<usize> {
@@ -113,13 +121,8 @@ impl App {
             tone::sunburst(&self.ui, middle, 16, if calm { 0.0 } else { self.ui.t * 0.05 }, alpha(INK, 0.25));
         }
         self.journey.moments[at].scene = scene;
-        let (ui, moment, area) = (&self.ui, &self.journey.moments[at], panel.bounds());
-        let room = Rect::new(area.x + area.w * 0.1, area.y + area.h * 0.1, area.w * 0.74, area.h * 0.86);
-        let hit = moment.still.impact(room);
-        tone::focus_lines(ui, hit, area.h * 0.34, 44, 0.0, alpha(INK, 0.5));
-        tone::halftone(ui, Rect::new(area.x, area.y + area.h * 0.4, area.w, area.h * 0.6), tone::Dense::Bottom, alpha(INK, 0.45));
-        star(ui, hit, area.h * 0.44, alpha(moment.accent, 0.6));
-        moment.still.draw(ui, room, ink);
+        let moment = &self.journey.moments[at];
+        moment.still.scene(&self.ui, panel.bounds(), moment.accent, ink);
         set_clip(None);
     }
 
@@ -204,24 +207,6 @@ impl App {
             ui.text_bold(word, x, y - 14.0 + row as f32 * 38.0, size * k, WHITE, INK, Align::Center);
         }
     }
-}
-
-fn star(ui: &Ui, (x, y): (f32, f32), reach: f32, color: Color) {
-    let points = |grow: f32| -> Vec<Vec2> {
-        (0..24)
-            .map(|i| {
-                let angle = i as f32 * std::f32::consts::TAU / 24.0;
-                let long = if i % 2 == 0 { reach * (0.82 + 0.3 * hash(i as f32)) } else { reach * 0.56 };
-                vec2(ui.x(x + angle.cos() * (long + grow)), ui.y(y + angle.sin() * (long + grow)))
-            })
-            .collect()
-    };
-    if color.a >= 1.0 {
-        poly::solid(&points(3.5), INK);
-    }
-    poly::solid(&points(0.0), color);
-    let core: Vec<Vec2> = points(0.0).iter().map(|p| vec2(ui.x(x), ui.y(y)) + (*p - vec2(ui.x(x), ui.y(y))) * 0.62).collect();
-    poly::solid(&core, alpha(poly::lerp_c(color, WHITE, 0.7), color.a));
 }
 
 #[cfg(test)]

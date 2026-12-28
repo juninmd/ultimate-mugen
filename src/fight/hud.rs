@@ -8,7 +8,7 @@ use ume_engine::fighter::Fighter;
 use ume_engine::flags::{asf, gsf}; mod form_wheel;
 use ume_engine::matchs::{Match, BASE_H, BASE_W};
 
-mod alert_plate; mod elements; mod face; mod face_off; mod form_label; mod round_pips; mod side_panel; mod slant; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod callout; mod combo_tier; mod danger; mod team_info; pub(crate) use team_info::crowds_center; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod beam_clash; mod boss_bar; mod kill_feed; mod portrait_thumb; mod timer_ring; mod training_panel; mod training_stats; mod training_stats_panel; pub(crate) mod training_data; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use palette::{side_tint, team_tint}; use palette::{poly_pt, side_color};
+mod alert_plate; mod elements; mod face; mod face_off; mod form_label; mod round_pips; mod side_panel; mod slant; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod callout; mod combo_tier; mod comic; mod danger; mod team_info; pub(crate) use team_info::crowds_center; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod beam_clash; mod boss_bar; mod kill_feed; mod portrait_thumb; mod timer_ring; mod training_panel; mod training_stats; mod training_stats_panel; pub(crate) mod training_data; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use comic::{speech, Heads}; pub(crate) use palette::{side_tint, team_tint}; use palette::{poly_pt, side_color};
 
 pub struct Hud {
     pub replay: bool,
@@ -26,6 +26,8 @@ pub struct Hud {
     training: training_data::MoveTracker,
     training_stats: training_stats::TrainingStats,
     feed: kill_feed::KillFeed,
+    pub comic: Option<comic::Heads>,
+    picture: comic::Picture,
 }
 
 impl Hud {
@@ -46,6 +48,8 @@ impl Hud {
             training: Default::default(),
             training_stats: Default::default(),
             feed: Default::default(),
+            comic: None,
+            picture: Default::default(),
         }
     }
 
@@ -485,13 +489,20 @@ impl Hud {
             }
         }
         if let Some(a) = m.announce.as_ref().filter(|_| !self.paused) {
-            announce::draw(ui, &p, s, w, a);
+            if self.comic.is_some() { comic::announce(ui, &p, w, a) } else { announce::draw(ui, &p, s, w, a) }
         }
         if !self.paused {
-            callout::draw(ui, &p, &outlined, s, gt, m, human);
+            callout::draw(ui, &p, &outlined, s, gt, m, human, self.comic.is_some());
         }
         // face-off at the start of the first round: speech bubbles (side 0 speaks first, side 1 answers)
-        if m.round_state == 1 && m.round_no == 1 && m.intro_ticks > 0 && !m.training && !self.paused {
+        let facing_off = m.round_state == 1 && m.round_no == 1 && m.intro_ticks > 0 && !m.training && !self.paused;
+        if self.comic.is_some() && !self.paused {
+            self.picture.observe(g, m, human);
+            self.picture.draw(ui, m);
+        }
+        if let Some(heads) = self.comic.filter(|_| facing_off) {
+            comic::face_off(ui, m, &heads);
+        } else if facing_off {
             let rt = m.round_time as f32;
             let lead: Vec<&Fighter> = (0..2)
                 .filter_map(|sd| m.roots().find(|f| f.side == sd))

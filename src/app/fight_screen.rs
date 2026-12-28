@@ -92,7 +92,7 @@ impl App {
             let gap = if self.c.touch.enabled { 24.0 } else { 8.0 };
             let below_trial = s.m.training && !self.c.touch.enabled;
             let top = if below_trial { s.vfx.below_banners(super::trials_hud::TOP) + super::trials_hud::HEIGHT + gap } else { s.vfx.below_banners(s.vfx.banner_top - gap) };
-            crate::easter::draw(&self.ui, dt, top);
+            crate::easter::draw(&self.ui, dt, top, s.hud.comic);
         }
         if let Some(saved) = framing {
             ume_engine::replay_camera::unframe(&mut s.m, saved);

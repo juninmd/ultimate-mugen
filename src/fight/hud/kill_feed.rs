@@ -113,16 +113,19 @@ fn color(c: [f32; 3], a: f32) -> Color {
     Color::new(c[0], c[1], c[2], a)
 }
 
-fn draw_entry(ui: &Ui, e: &Entry, y: f32, a: f32) {
+fn draw_entry(ui: &Ui, e: &Entry, y: f32, a: f32, comic: bool) {
     let verb = verb(e);
+    let color = |c: [f32; 3], a: f32| if comic { crate::poly::with_a(crate::poly::shade(color(c, 1.0), 0.55), a) } else { color(c, a) };
+    let plain = if comic { crate::comic::INK } else { WHITE };
+    let paper = if comic { alpha(crate::comic::CREAM, 0.88 * a) } else { Color::new(0.02, 0.03, 0.08, 0.72 * a) };
     let mut parts: Vec<(&str, Color)> = Vec::with_capacity(3);
     if let Some((name, c)) = &e.killer {
         parts.push((name, color(*c, a)));
-        parts.push((verb, alpha(WHITE, 0.85 * a)));
+        parts.push((verb, alpha(plain, 0.85 * a)));
         parts.push((&e.victim, color(e.victim_color, a)));
     } else {
         parts.push((&e.victim, color(e.victim_color, a)));
-        parts.push((verb, alpha(WHITE, 0.85 * a)));
+        parts.push((verb, alpha(plain, 0.85 * a)));
     }
     let gap = ui.measure(" ", SIZE, false).max(4.0);
     let width: f32 = parts
@@ -136,9 +139,12 @@ fn draw_entry(ui: &Ui, e: &Entry, y: f32, a: f32) {
         y,
         width + PAD * 2.0,
         ROW - 4.0,
-        Color::new(0.02, 0.03, 0.08, 0.72 * a),
+        paper,
     );
     ui.rect(left, y, 4.0, ROW - 4.0, parts[0].1);
+    if comic {
+        ui.rect_lines(left, y, width + PAD * 2.0, ROW - 4.0, 2.0, alpha(crate::comic::INK, a));
+    }
     let mut x = left + PAD;
     for (text, c) in parts {
         ui.text(text, x, y + ROW - 12.0, SIZE, c, Align::Left, false);
@@ -157,7 +163,7 @@ impl super::Hud {
         for (row, e) in self.feed.entries().iter().enumerate() {
             let left = SHOW_TICKS - (now - e.at);
             let a = (left as f32 / FADE_TICKS as f32).clamp(0.0, 1.0);
-            draw_entry(ui, e, TOP + row as f32 * ROW, a);
+            draw_entry(ui, e, TOP + row as f32 * ROW, a, self.comic.is_some());
         }
     }
 }

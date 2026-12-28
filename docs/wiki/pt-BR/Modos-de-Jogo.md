@@ -23,12 +23,15 @@ Arcade, História, Arena do Poder e Modo Chefe levam para a luta o visual das p�
 | Golpe forte, quebra de guarda, choque de golpes, parede quebrada, chefe atordoado, transformação | um som desenhado à mão sobre uma estrela pequena e translúcida; golpes leves ficam limpos e dois sons nunca dividem o mesmo instante |
 | Golpe decisivo e chefe atordoado | dois quadros de nanquim (silhuetas, linhas de foco, duas cores chapadas) por 0,17 s, no lugar do clarão branco |
 | Super | o corte vira um painel inclinado com retícula e linhas de foco |
-| Falas e avisos | balões que apontam para quem fala, faixas creme para os avisos e para a lista de nocautes |
+| Nova forma | o mesmo painel, com o nome da forma em letras grandes e o lutador na legenda; ele toma o lugar do aviso |
+| Sequência de golpes | o número é desenhado à mão sobre uma estrela pequena, com o dano e a redução em uma faixa creme |
+| Falas e avisos | balões que apontam para quem fala, faixas creme para os avisos, a lista de nocautes, o placar da rua na História e as dicas da primeira luta |
+| Cutscenes | o lugar aparece desenhado à mão no canto, o narrador escreve em uma legenda creme e o lutador fala em um balão com o nome: ao lado da cabeça quando está sozinho em cena, embaixo com a ponta virada para quem fala quando há dois ou mais |
 | Nocaute em luta cheia | um painel pequeno no canto com a pose daquele nocaute |
 | Resultado | uma página com o vencedor, o nocaute decisivo e a fala da vitória em um balão |
 | Preparação da Arena do Poder e do Modo Chefe | as regras em um bilhete creme |
 
-As opções de reduzir clarões e *Reduzir movimento* pulam os quadros de nanquim, e *Reduzir movimento* também mostra sons e painéis já montados. Nenhuma arte foi adicionada e as formas passam pelo mesmo lote do HUD. Código: desenho em `src/toolkit/comic/`, efeitos da luta em `src/fight/vfx/comic/`, quadro de nanquim em `src/render/inked.rs`, HUD em `src/fight/hud/comic/`, resultado em `src/app/results_comic.rs`. Captura com `UME_TOUR=comicfight ultimate-mugen --shots <dir> --res 1280x720 --mute`; `UME_COMIC=arcade,story,arena,boss` escolhe os modos, `UME_HERO` e `UME_FOE` os lutadores.
+As opções de reduzir clarões e *Reduzir movimento* pulam os quadros de nanquim, e *Reduzir movimento* também mostra sons e painéis já montados. Nenhuma arte foi adicionada e as formas passam pelo mesmo lote do HUD. Código: desenho em `src/toolkit/comic/`, efeitos da luta em `src/fight/vfx/comic/`, quadro de nanquim em `src/render/inked.rs`, HUD em `src/fight/hud/comic/`, resultado em `src/app/results_comic.rs`, falas das cutscenes em `src/app/cutscene/panel.rs`. Captura com `UME_TOUR=comicfight ultimate-mugen --shots <dir> --res 1280x720 --mute`; `UME_COMIC=arcade,story,arena,boss` escolhe os modos, `UME_HERO` e `UME_FOE` os lutadores.
 
 ## Arcade / Modo História
 

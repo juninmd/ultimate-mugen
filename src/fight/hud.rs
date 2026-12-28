@@ -427,6 +427,14 @@ impl Hud {
                 self.pop[side] = (self.pop[side] - 0.06).max(0.0);
                 let a = (c.2 as f32 / 20.0).min(1.0);
                 let x = if side == 1 { w - 18.0 } else if m.training && training_data::history_visible(self.show_inputs, self.inputs.len()) { training_panel::BESIDE_INPUTS } else { 18.0 };
+                if self.comic.is_some() {
+                    let native = att.def.source == ume_engine::chardef::Source::Native;
+                    let worth = native.then(|| (ume_engine::matchs::combo_scale(c.0) * 100.0).round() as i32);
+                    let combo = comic::combo::Combo { hits: c.0, damage: c.1, worth, countered: att.move_countered > 0, pop: self.pop[side], seen: a };
+                    let at = ui.to_virtual(p(x, cy0 + 60.0));
+                    comic::combo::draw(ui, (at.x, at.y), side, &combo);
+                    continue;
+                }
                 let al = if side == 0 { Align::Left } else { Align::Right };
                 let heat = (c.0 as f32 / 12.0).min(1.0);
                 let col = Color::new(1.0, 0.75 - 0.5 * heat, 0.25 - 0.1 * heat, a);

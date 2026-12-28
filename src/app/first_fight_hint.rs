@@ -1,4 +1,5 @@
 use super::*;
+use crate::comic::{panel::Panel, CREAM, INK};
 use crate::i18n::tr3;
 use crate::keybinds::label;
 use std::cell::Cell;
@@ -77,6 +78,11 @@ impl App {
         let x = (VW - w) / 2.0;
         let crowded = self.session.as_ref().is_some_and(|s| s.m.team_simul);
         let y = if self.survival.is_some() || crowded { 592.0 } else { VH - 78.0 };
+        if self.mode.told_as_a_comic() {
+            Panel::strip(&self.ui, (VW / 2.0, y), (w / 2.0, 38.0), alpha(CREAM, a));
+            self.ui.text(line, VW / 2.0, y + 26.0, 20.0, alpha(INK, a), Align::Center, false);
+            return;
+        }
         self.ui.hud_card((x, y, w, 40.0), Color::new(0.96, 0.7, 0.16, 1.0), a);
         self.ui.text(line, VW / 2.0, y + 27.0, 20.0, Color::new(0.95, 0.94, 1.0, a), Align::Center, false);
     }

@@ -36,6 +36,7 @@ struct View {
 
 pub struct Comic {
     pub on: bool,
+    pub form: String,
     words: Vec<Word>,
     quiet: f32,
     since_blow: f32,
@@ -45,7 +46,7 @@ pub struct Comic {
 
 impl Default for Comic {
     fn default() -> Self {
-        Comic { on: false, words: Vec::with_capacity(MOST_WORDS), quiet: LONG_AGO, since_blow: LONG_AGO, spoken: 0, view: None }
+        Comic { on: false, form: String::new(), words: Vec::with_capacity(MOST_WORDS), quiet: LONG_AGO, since_blow: LONG_AGO, spoken: 0, view: None }
     }
 }
 

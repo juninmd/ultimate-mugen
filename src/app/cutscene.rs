@@ -184,7 +184,9 @@ impl App {
             3 => (ally_name.to_uppercase(), ally.map_or(WHITE, |i| rgb(self.reg.chars[i].color))),
             _ => (tr3("NARRADOR", "NARRATOR", "NARRADOR").to_string(), hex("#a49cc0")),
         };
-        self.scene_panel(&name, col, cur, t, panel::hint(kind, kind == 2 && page + 1 == script.len()));
+        let speaker = (cur.who != 0).then(|| stagecraft::speaker(&shot, cur.who, t));
+        self.scene_panel(&name, col, cur, t, speaker);
+        self.ui.text(panel::hint(kind, kind == 2 && page + 1 == script.len()), 1240.0, 702.0, 14.0, Color::new(1.0, 1.0, 1.0, 0.45), Align::Right, false);
         if kind == 0 {
             if let Some(txt) = self.sp.as_ref().and_then(|sp| sp.intro_text((t * 60.0) as i64)) {
                 self.ui.text(&txt, VW / 2.0, 96.0, 26.0, hex("#ffcc33"), Align::Center, true);

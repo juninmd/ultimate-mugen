@@ -1,4 +1,5 @@
 use crate::app::App;
+use crate::comic::{panel::Panel, INK};
 use crate::gfx::*;
 use crate::story::text;
 use crate::ui::*;
@@ -28,14 +29,13 @@ impl App {
                 run.score,
             ),
         };
-        self.ui
-            .adapted_glass(VW / 2.0 - 145.0, HUD_TOP, 290.0, 36.0, hex("#ffcc33"), 1.0);
+        Panel::strip(&self.ui, (VW / 2.0, HUD_TOP), (150.0, 36.0), hex("#ffcc33"));
         self.ui.text(
             &line,
             VW / 2.0,
             HUD_TOP + 17.0,
             15.0,
-            hex("#ffcc33"),
+            INK,
             Align::Center,
             true,
         );
@@ -44,7 +44,7 @@ impl App {
             VW / 2.0,
             HUD_TOP + 31.0,
             11.0,
-            hex("#a49cc0"),
+            alpha(INK, 0.72),
             Align::Center,
             false,
         );
@@ -62,7 +62,7 @@ impl App {
         let pulse = 0.55 + 0.45 * (self.ui.t * 7.0).sin().abs();
         let slide = (self.ui.t * 3.0).fract() * 18.0;
         crate::comic::burst::splash(&self.ui, (VW - 98.0, 320.0), (104.0, 52.0), Color::new(1.0, 0.62, 0.12, 0.42 * pulse));
-        let ink = |a: f32| alpha(crate::comic::INK, a);
+        let ink = |a: f32| alpha(INK, a);
         self.ui.text_bold(text::go(), VW - 120.0, 330.0, 32.0, Color::new(1.0, 0.86, 0.3, pulse), ink(pulse), Align::Center);
         for k in 0..3 {
             let fade = pulse * (1.0 - k as f32 * 0.28);

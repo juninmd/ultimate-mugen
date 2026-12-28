@@ -140,6 +140,24 @@ async fn play(app: &mut App, dir: &str, name: &str) -> usize {
     winner.max(0) as usize
 }
 
+async fn new_form(app: &mut App, dir: &str, name: &str) {
+    app.start_fight().await;
+    step(app, OPENING * 3);
+    for form in 1..=2 {
+        for _ in 0..OPENING * 4 {
+            let Some(s) = app.session.as_mut() else { return };
+            let foe = s.m.fighters.iter().position(|f| f.side == 1 && !f.is_helper).unwrap_or(0);
+            s.m.fighters[foe].power = s.m.fighters[foe].power_max;
+            if s.m.fighters[foe].form >= form || s.m.try_transform(foe) {
+                break;
+            }
+            step(app, 1);
+        }
+        step(app, AFTER_SUPER);
+    }
+    picture(app, dir, name).await;
+}
+
 async fn results(app: &mut App, dir: &str, name: &str, winner: usize) {
     app.screen = Screen::Results { winner, cur: 0 };
     screen(app, dir, name, 60).await;
@@ -158,6 +176,7 @@ pub async fn run(app: &mut App, dir: &str) {
         app.arcade = Some(ArcadeRun::at(vec![foe; 3], 0));
         let winner = play(app, dir, "arcade").await;
         results(app, dir, "arcade-4-results", winner).await;
+        new_form(app, dir, "arcade-5-new-form").await;
         app.arcade = None;
     }
     if wants("story") {

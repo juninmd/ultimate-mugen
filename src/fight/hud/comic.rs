@@ -8,6 +8,7 @@ use crate::ui::{Align, Ui, VW};
 use ume_engine::fighter::Fighter;
 use ume_engine::matchs::{Announce, AnnounceKind, Match, BASE_H};
 
+pub(super) mod combo;
 mod picture;
 pub(super) use picture::Picture;
 

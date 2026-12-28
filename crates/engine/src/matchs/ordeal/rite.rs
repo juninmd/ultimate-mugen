@@ -45,6 +45,13 @@ const ICICLE: Nature = Nature {
     half: 38.0,
     sweep: 0.0,
 };
+const CLAW: Nature = Nature {
+    warn: 52,
+    ticks: 40,
+    bite: 12,
+    half: 42.0,
+    sweep: 0.0,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Nature {
@@ -62,6 +69,7 @@ pub enum Rite {
     Deck,
     Throne,
     Whiteout,
+    Moonless,
 }
 
 impl Rite {
@@ -90,6 +98,7 @@ impl Rite {
             (Rite::Deck, PerilKind::Bolt) => KRAKEN,
             (Rite::Throne, PerilKind::Bolt) => LASER,
             (Rite::Whiteout, PerilKind::Bolt) => ICICLE,
+            (Rite::Moonless, PerilKind::Bolt) => CLAW,
         }
     }
 
@@ -105,17 +114,21 @@ impl Ordeal {
     pub(super) fn feels(&self, physical: bool) -> bool {
         match self.rite {
             Rite::Tempest => physical,
+            Rite::Moonless => self.crack > 0 || self.moon.bared,
             _ => self.crack > 0,
         }
     }
 
     pub(super) fn count_blow(&mut self) {
         self.unpaid += 1;
-        if self.rite == Rite::Tempest {
-            self.taken += 1;
-            if self.taken == STORM_HITS {
-                self.recoil = globe::RECOIL_TICKS;
-            }
+        let share = match self.rite {
+            Rite::Tempest => STORM_HITS,
+            Rite::Moonless if self.crack == 0 => MOON_HITS,
+            _ => return,
+        };
+        self.taken += 1;
+        if self.taken == share {
+            self.recoil = globe::RECOIL_TICKS;
         }
     }
 }

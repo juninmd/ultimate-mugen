@@ -65,6 +65,21 @@ fn words(rite: Rite) -> Words {
             edge: "#d8f4ff",
             hot: ("#fff0c0", "#ff7a24"),
         },
+        Rite::Moonless => Words {
+            shut: tr3(
+                "SOMBRA: SÓ O LUAR A REVELA",
+                "SHADOW: ONLY MOONLIGHT REVEALS IT",
+                "SOMBRA: SOLO LA LUNA LA REVELA",
+            ),
+            open: tr3(
+                "SOMBRA PRESA, ATAQUE!",
+                "SHADOW PINNED, STRIKE!",
+                "¡SOMBRA ATRAPADA, ATACA!",
+            ),
+            cold: ("#4a3a86", "#180f36"),
+            edge: "#dcd0ff",
+            hot: ("#ffffff", "#9a7bff"),
+        },
         _ => Words {
             shut: tr3(
                 "ARMADURA DE MAGMA: SÓ O GÊISER RACHA",

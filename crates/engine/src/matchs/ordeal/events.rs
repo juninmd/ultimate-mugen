@@ -46,6 +46,10 @@ pub enum OrdealEvent {
         fighter: u32,
         x: f32,
     },
+    Bared {
+        fighter: u32,
+        x: f32,
+    },
     Struck {
         kind: PerilKind,
         fighter: u32,

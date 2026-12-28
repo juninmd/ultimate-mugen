@@ -154,15 +154,16 @@ pub(super) const PROFILES: [BossProfile; 6] = [
         short_name: "SHION",
         epithet: lt("Exilado da Lua Negra", "Exile of the Black Moon", "Exiliado de la Luna Negra"),
         mechanic: lt(
-            "Duas fases: lua cheia e lua negra, com espada de meteorito, cortes pesados e pressão silenciosa.",
-            "Two phases: full moon and black moon, with a meteorite blade, heavy cuts and silent pressure.",
-            "Dos fases: luna llena y luna negra, con espada de meteorito, cortes pesados y presión silenciosa.",
+            "Três fases: lua cheia, lua negra e a sombra da lua negra, que só pode ser ferida sob o luar.",
+            "Three phases: full moon, black moon and the shadow of the black moon, who can only be hurt under moonlight.",
+            "Tres fases: luna llena, luna negra y la sombra de la luna negra, que solo puede ser herida bajo la luz de la luna.",
         ),
         stage_theme: "mausoleum_halicarnassus",
         tuning: BossTuning { life: 0.96, attack: 1.03, defence: 0.98, speed: 1.02, meter_regen: 0.7, life_regen: 0.03 },
         phases: &[
             ph(lt("Lua Cheia", "Full Moon", "Luna Llena"), 1.0, 1.0, 1.0, 7),
             ph(lt("Lua Negra", "Black Moon", "Luna Negra"), 1.05, 1.04, 1.02, 8),
+            ph(lt("Sombra da Lua Negra", "Shadow of the Black Moon", "Sombra de la Luna Negra"), 1.0, 1.0, 1.0, 8),
         ],
         lines: BossLines {
             prefight: lt("A lua observa. Faça valer a noite... se conseguir.", "The moon watches. Make this night worth it... if you can.", "La luna observa. Haz que valga la noche... si puedes."),

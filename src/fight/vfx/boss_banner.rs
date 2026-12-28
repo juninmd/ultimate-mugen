@@ -9,6 +9,7 @@ const CROWN: [f32; 3] = [1.0, 0.70, 0.26];
 const ABYSS: [f32; 3] = [0.24, 0.94, 0.72];
 const MAGMA: [f32; 3] = [1.0, 0.45, 0.12];
 const FROST: [f32; 3] = [0.55, 0.90, 1.0];
+const LUNAR: [f32; 3] = [0.72, 0.60, 1.0];
 
 pub(super) fn title(form: u8) -> (&'static str, [f32; 3]) {
     if form >= CLIMAX_FORM {
@@ -66,6 +67,15 @@ fn trial(rite: Rite) -> (&'static str, String, [f32; 3]) {
                 "CALIÉNTATE EN LA HOGUERA Y GOLPEA EN LLAMAS · QUIETO TE CONGELAS",
             ),
             FROST,
+        ),
+        Rite::Moonless => (
+            tr3("SANTUÁRIO SEM LUA", "MOONLESS SHRINE", "SANTUARIO SIN LUNA"),
+            tr3(
+                "ATAQUE QUANDO O LUAR O REVELAR · GOLPEIE O ESPELHO ILUMINADO",
+                "STRIKE WHEN MOONLIGHT REVEALS HIM · HIT A LIT MIRROR",
+                "ATACA CUANDO LA LUNA LO REVELE · GOLPEA EL ESPEJO ILUMINADO",
+            ),
+            LUNAR,
         ),
     };
     (place, rule.into(), color)

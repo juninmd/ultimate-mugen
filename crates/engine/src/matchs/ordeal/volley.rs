@@ -10,12 +10,14 @@ const VENT_RESTS: [i32; 3] = [330, 300, 270];
 const SEA_RESTS: [i32; 3] = [380, 330, 280];
 const CROWN_RESTS: [i32; 3] = [360, 310, 260];
 const WINTER_RESTS: [i32; 3] = [400, 340, 280];
+const NIGHT_RESTS: [i32; 3] = [420, 360, 300];
 const WAVE_GAP: i32 = 66;
 const BOLT_GAP: i32 = 20;
 const VENT_GAP: i32 = 110;
 const ARM_GAP: i32 = 42;
 const LASER_GAP: i32 = 96;
 const ICICLE_GAP: i32 = 34;
+const CLAW_GAP: i32 = 38;
 const LASER_START: f32 = 130.0;
 const WAVE_START: f32 = 250.0;
 const KINDS: [PerilKind; 3] = [PerilKind::Ray, PerilKind::Blade, PerilKind::Bolt];
@@ -50,12 +52,12 @@ impl Ordeal {
         delay + WAVE_GAP * i32::from(waves > 0)
     }
 
-    fn queue_boarding(&mut self, rage: usize) {
-        self.rest = SEA_RESTS[rage];
+    fn queue_hail(&mut self, rage: usize, rests: [i32; 3], gap: i32) {
+        self.rest = rests[rage];
         let mut delay = self.queue_waves(rage.max(1));
         for _ in 0..2 + rage {
             self.queue(PerilKind::Bolt, delay);
-            delay += ARM_GAP;
+            delay += gap;
         }
     }
 
@@ -66,15 +68,6 @@ impl Ordeal {
         for _ in 0..=rage.div_ceil(2) {
             self.queue(PerilKind::Bolt, delay);
             delay += LASER_GAP;
-        }
-    }
-
-    fn queue_winter(&mut self, rage: usize) {
-        self.rest = WINTER_RESTS[rage];
-        let mut delay = self.queue_waves(rage.max(1));
-        for _ in 0..2 + rage {
-            self.queue(PerilKind::Bolt, delay);
-            delay += ICICLE_GAP;
         }
     }
 
@@ -104,9 +97,10 @@ impl Match {
         ordeal.volleys += 1;
         match ordeal.rite {
             Rite::Caldera => return ordeal.queue_eruption(rage),
-            Rite::Deck => return ordeal.queue_boarding(rage),
+            Rite::Deck => return ordeal.queue_hail(rage, SEA_RESTS, ARM_GAP),
             Rite::Throne => return ordeal.queue_judgement(rage),
-            Rite::Whiteout => return ordeal.queue_winter(rage),
+            Rite::Whiteout => return ordeal.queue_hail(rage, WINTER_RESTS, ICICLE_GAP),
+            Rite::Moonless => return ordeal.queue_hail(rage, NIGHT_RESTS, CLAW_GAP),
             Rite::Tempest => {}
         }
         let first = if ordeal.volleys <= KINDS.len() as u32 {

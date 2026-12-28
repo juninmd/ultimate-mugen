@@ -14,6 +14,22 @@ The main menu offers single fights (Arcade, Versus CPU, 2 Players, Training, CPU
 
 With more than two fighters on screen every fighter carries its side color (the `[hud]` `p1_tint` / `p2_tint`, or blue/orange with `colorblind`): a ring on the floor under its feet that stays on the ground during jumps, a ▼ and a small life bar over its head, and a `P1` / `P2` tag over the fighter each player controls.
 
+## Fights told as a comic
+
+Arcade, Story, Power Arena and Boss Mode carry the comic look of the [story pages](Story-Mode.md#comic-pages) into the fight. The other modes keep the classic look. `Mode::told_as_a_comic` (`src/app/mode.rs`) is the only switch.
+
+| Moment | What it shows |
+|---|---|
+| Heavy hit, guard break, clash, wall shatter, boss stun, transformation | a hand-lettered sound over a small translucent star; light hits stay clean and two sounds never share the same instant |
+| Deciding blow and boss stun | two ink frames (silhouettes, focus lines, two flat colours) for 0.17 s, in place of the white flash |
+| Super | the cut-in is a slanted panel with halftone and focus lines |
+| Lines and announcements | balloons that point at the fighter who speaks, cream strips for banners and the kill feed |
+| Knockout in a crowded fight | a small panel in the corner with the pose of that knockout |
+| Results | a page with the winner, the deciding knockout and the winning line in a balloon |
+| Power Arena and Boss Mode setup | the rules in a cream note |
+
+The reduce-flash and *Reduce motion* options skip the ink frames, and *Reduce motion* also shows sounds and panels already settled. No art is added and the shapes go through the same batch as the HUD. Code: drawing kit in `src/toolkit/comic/`, fight effects in `src/fight/vfx/comic/`, ink frame in `src/render/inked.rs`, HUD in `src/fight/hud/comic/`, results in `src/app/results_comic.rs`. Capture with `UME_TOUR=comicfight ultimate-mugen --shots <dir> --res 1280x720 --mute`; `UME_COMIC=arcade,story,arena,boss` picks modes, `UME_HERO` and `UME_FOE` the fighters.
+
 ## Arcade / Story Mode
 
 `Arcade` in the main menu runs the Scarlet Eclipse Tournament story campaign with full cutscenes, dynamic villain progression, and secret fighter unlocks:

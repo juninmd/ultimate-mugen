@@ -14,6 +14,22 @@ O menu principal oferece lutas individuais (Arcade, Versus CPU, 2 Jogadores, Tre
 
 Com mais de dois lutadores na tela, cada um leva a cor do seu lado (`p1_tint` / `p2_tint` em `[hud]`, ou azul/laranja com `colorblind`): um anel no chão sob os pés, que fica no chão durante o pulo, um ▼ e uma barrinha de vida sobre a cabeça, e a etiqueta `P1` / `P2` sobre o lutador que cada jogador controla.
 
+## Lutas contadas em quadrinhos
+
+Arcade, História, Arena do Poder e Modo Chefe levam para a luta o visual das páginas de quadrinhos da História. Os outros modos mantêm o visual clássico. `Mode::told_as_a_comic` (`src/app/mode.rs`) é a única chave.
+
+| Momento | O que aparece |
+|---|---|
+| Golpe forte, quebra de guarda, choque de golpes, parede quebrada, chefe atordoado, transformação | um som desenhado à mão sobre uma estrela pequena e translúcida; golpes leves ficam limpos e dois sons nunca dividem o mesmo instante |
+| Golpe decisivo e chefe atordoado | dois quadros de nanquim (silhuetas, linhas de foco, duas cores chapadas) por 0,17 s, no lugar do clarão branco |
+| Super | o corte vira um painel inclinado com retícula e linhas de foco |
+| Falas e avisos | balões que apontam para quem fala, faixas creme para os avisos e para a lista de nocautes |
+| Nocaute em luta cheia | um painel pequeno no canto com a pose daquele nocaute |
+| Resultado | uma página com o vencedor, o nocaute decisivo e a fala da vitória em um balão |
+| Preparação da Arena do Poder e do Modo Chefe | as regras em um bilhete creme |
+
+As opções de reduzir clarões e *Reduzir movimento* pulam os quadros de nanquim, e *Reduzir movimento* também mostra sons e painéis já montados. Nenhuma arte foi adicionada e as formas passam pelo mesmo lote do HUD. Código: desenho em `src/toolkit/comic/`, efeitos da luta em `src/fight/vfx/comic/`, quadro de nanquim em `src/render/inked.rs`, HUD em `src/fight/hud/comic/`, resultado em `src/app/results_comic.rs`. Captura com `UME_TOUR=comicfight ultimate-mugen --shots <dir> --res 1280x720 --mute`; `UME_COMIC=arcade,story,arena,boss` escolhe os modos, `UME_HERO` e `UME_FOE` os lutadores.
+
 ## Arcade / Modo História
 
 `Arcade` no menu principal executa a campanha narrativa do Torneio do Eclipse Escarlate com cutscenes completas, progressão dinâmica de vilões e desbloqueio de lutador secreto:

@@ -1,13 +1,21 @@
+use super::interlude::{AFTER, WATCH};
 use super::plates::Set;
+use super::possession::{FREED, POSSESSION, TOGETHER};
 
 #[path = "scenes.rs"]
 mod scenes;
+#[path = "interlude_scenes.rs"]
+mod interlude_scenes;
+#[path = "possession_scenes.rs"]
+mod possession_scenes;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Role {
     Hero,
     Boss,
     Ally,
+    Rival,
+    Shade,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -92,7 +100,7 @@ const fn spot(x: f32, y: f32, h: f32) -> Spot {
 }
 
 fn actor(role: Role, pose: i32, at: Spot) -> Actor {
-    Actor { role, pose, travel: None, at, flip: role == Role::Boss, hold: false, shadow: false }
+    Actor { role, pose, travel: None, at, flip: matches!(role, Role::Boss | Role::Shade), hold: false, shadow: false }
 }
 
 impl Actor {
@@ -146,7 +154,8 @@ pub(super) fn ease(t: f32) -> f32 {
 pub(super) fn boss_form(boss: &str, kind: u8, page: usize) -> usize {
     let total = crate::boss::phases(boss).max(1);
     match (kind, page) {
-        (0..=2, _) | (6..=9, _) => 1,
+        (0..=2, _) | (6..=9, _) | (TOGETHER, 0) => 1,
+        (TOGETHER | FREED, _) => 2.min(total),
         (3, 0..=2) => 1,
         (3, _) => 2.min(total),
         (4, 0..=3) => 2.min(total),
@@ -186,6 +195,8 @@ pub(super) fn direct(beat: &Beat, set: &Set) -> Shot {
         5 => scenes::downfall(beat, set),
         7 => scenes::reinforcement(beat, set),
         10 => scenes::rival(beat, set),
+        WATCH..=AFTER => interlude_scenes::interlude(beat, set),
+        POSSESSION..=FREED => possession_scenes::possession(beat, set),
         21 => scenes::storm(beat, set),
         _ => scenes::ending(beat, set),
     }
@@ -198,7 +209,7 @@ mod tests {
 
     fn every_shot(check: impl Fn(u8, usize, &Shot)) {
         for boss in crate::boss::FINAL_BOSSES {
-            for (kind, pages) in [(0, 4), (1, 6), (2, 5), (3, 6), (4, 6), (5, 6), (7, 3), (21, 7)] {
+            for (kind, pages) in [(0, 4), (1, 6), (2, 5), (3, 6), (4, 6), (5, 6), (7, 3), (11, 4), (12, 5), (13, 5), (14, 4), (15, 3), (16, 5), (18, 3), (19, 5), (20, 3), (21, 7)] {
                 for page in 0..pages {
                     for (who, turn) in [(0, 0), (1, 0), (2, 0), (2, 1), (3, 0)] {
                         for ally in [false, true] {
@@ -221,9 +232,7 @@ mod tests {
 
     #[test]
     fn the_ally_only_acts_when_one_was_picked() {
-        every_shot(|_, _, shot| {
-            assert!(shot.cast.iter().filter(|a| a.role == Role::Ally).count() <= 1);
-        });
+        every_shot(|_, _, shot| assert!(shot.cast.iter().filter(|a| a.role == Role::Ally).count() <= 1));
         let beat = |ally| Beat { kind: 1, page: 5, pages: 6, who: 2, turn: 2, ally, form: 1 };
         let seen = |ally| direct(&beat(ally), plates::set("oboro")).cast.iter().any(|a| a.role == Role::Ally);
         assert!(!seen(false) && seen(true));

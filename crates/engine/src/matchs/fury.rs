@@ -12,7 +12,7 @@ impl Fighter {
 impl Match {
     pub(super) fn wake_final_boss_fury(&mut self) {
         let furious = self.final_boss && self.round_no >= FURY_ROUND;
-        for f in self.fighters.iter_mut().filter(|f| !f.is_helper && f.side == 1) {
+        for f in self.fighters.iter_mut().filter(|f| !f.is_helper && f.side == 1 && !f.possessed) {
             f.fury = furious;
             if furious {
                 f.power = f.power_max;

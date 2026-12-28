@@ -14,6 +14,7 @@ pub(crate) fn stage_select_for_mode(mode: Mode) -> bool {
 
 impl App {
     pub(crate) fn arcade_end_run(&mut self) {
+        self.leave_the_puppet();
         self.arcade = None;
         self.ending_shown = false;
         self.pending = Pending::default();
@@ -47,7 +48,7 @@ mod tests {
     #[test]
     fn arcade_intro_back_returns_to_select_instead_of_skipping_into_a_match() {
         assert!(intro_back_returns_to_select(0));
-        for kind in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] {
+        for kind in 1..=20 {
             assert!(!intro_back_returns_to_select(kind));
         }
     }

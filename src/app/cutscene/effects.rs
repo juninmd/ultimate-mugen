@@ -64,7 +64,7 @@ pub(super) fn behind(app: &App, shot: &Shot, view: &View, t: f32) {
 
 pub(super) fn in_front(app: &App, shot: &Shot, view: &View, t: f32) {
     let middle = |role: Role| shot.cast.iter().find(|a| a.role == role).map(|a| project(view, a.at.x, a.at.y - a.at.h * 0.5));
-    match (shot.effect, middle(Role::Hero), middle(Role::Boss)) {
+    match (shot.effect, middle(Role::Hero), middle(Role::Boss).or(middle(Role::Shade))) {
         (Effect::Clash, Some(a), Some(b)) => spark(app, (a.0 + b.0) / 2.0, (a.1 + b.1) / 2.0, t, hue(shot)),
         (Effect::Strike, Some(a), Some(b)) if t >= HIT_AT => burst(app, (a.0 + b.0) / 2.0, (a.1 + b.1) / 2.0, t - HIT_AT),
         (Effect::Shards, _, Some(b)) => shards(app, b.0, b.1, t),

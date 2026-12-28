@@ -25,7 +25,10 @@ impl App {
     /// One unit of fight preparation (runs behind the VS screen, one per frame, so the bar animates and the UI never freezes).
     /// Palette for a planned fighter: explicit team/player choice, with the classic duplicate-fighter fallback.
     pub(super) fn pal_for(&self, plan: &[(usize, usize, usize)], st: usize) -> i32 {
-        let (side, k, _) = plan[st];
+        let (side, k, r) = plan[st];
+        if side == 1 && self.puppet() == Some(r) {
+            return self.side_pal(0);
+        }
         if let Some(p) = self
             .team_pal
             .get(k)

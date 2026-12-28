@@ -58,6 +58,8 @@ impl App {
             hero: self.scene_fighter(hero, self.side_pal(0), true),
             boss: self.scene_fighter(boss, self.side_pal(1), true),
             ally: picked.and_then(|i| self.scene_fighter(i, 1, true)),
+            rival: None,
+            shade: None,
         };
         let shot = Shot {
             plate: plates::set(&self.reg.chars[boss].id).arena[0],

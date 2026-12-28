@@ -68,6 +68,8 @@ impl App {
             hero: self.scene_fighter(self.sel.0, self.side_pal(0), true),
             boss: self.scene_fighter(boss, self.side_pal(1), true),
             ally: mate.and_then(|i| self.scene_fighter(i, self.side_pal(1), true)),
+            rival: None,
+            shade: None,
         };
         let entry = &self.reg.chars[boss];
         let (name, line, color) = (entry.name.to_uppercase(), battle_line(&entry.id), rgb(entry.color));

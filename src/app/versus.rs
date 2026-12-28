@@ -268,6 +268,8 @@ impl App {
             tr("ARCADE · CLÍMAX SUPREMO: ECLIPSE PRIMORDIAL", "ARCADE · SUPREME CLIMAX: PRIMORDIAL ECLIPSE").to_string()
         } else if phase == 2 {
             tr("ARCADE · DESAFIO FINAL: ECLIPSE ABSOLUTO", "ARCADE · FINAL CHALLENGE: ABSOLUTE ECLIPSE").to_string()
+        } else if self.puppet().is_some() {
+            crate::i18n::tr3("ARCADE · O SEU LUTADOR, POSSUÍDO", "ARCADE · YOUR FIGHTER, POSSESSED", "ARCADE · TU LUCHADOR, POSEÍDO").to_string()
         } else if let Some(tm) = &self.team {
             if tm.simul {
                 format!(

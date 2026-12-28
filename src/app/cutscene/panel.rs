@@ -38,7 +38,7 @@ impl App {
         Caption { text: sub, x: 98.0, y: 178.0, wide: 600.0, size: 19.0 }.draw(&self.ui, since - 0.5);
     }
 
-    pub(super) fn scene_panel(&mut self, name: &str, col: Color, page: &Page, t: f32, speaker: Option<usize>) {
+    pub(super) fn scene_panel(&mut self, name: &str, col: Color, page: &Page, t: f32, speaker: Option<(usize, Color)>) {
         let (x, y, w, h) = BOX;
         let s = self.ui.s;
         let body = slant(&self.ui, BOX);
@@ -47,8 +47,8 @@ impl App {
         let start = speaker.map_or(x, |_| x + FACE);
         poly::grad_h(&slant(&self.ui, (start, y - 30.0, 400.0, 30.0)), alpha(col, 0.95), alpha(col, 0.35));
         self.ui.text(name, start + 22.0, y - 8.0, self.fit_size(name, 20.0, 12.0, 360.0), WHITE, Align::Left, true);
-        if let Some(index) = speaker {
-            self.speaker_face(index, col);
+        if let Some((index, veil)) = speaker {
+            self.speaker_face(index, col, veil);
         }
         let (mut left, done) = spoken(page, t);
         let shake = if crate::tweaks::current().reduce_motion || done { 0.0 } else { t };
@@ -65,13 +65,14 @@ impl App {
         }
     }
 
-    fn speaker_face(&mut self, index: usize, col: Color) {
+    fn speaker_face(&mut self, index: usize, col: Color, veil: Color) {
         let (x, y, _, h) = BOX;
         let top = y + h - FACE;
         let frame = slant(&self.ui, (x, top, FACE, FACE));
         set_clip(Some(&frame));
         self.face_tile(index, x, top, FACE, 1.0);
         set_clip(None);
+        poly::solid(&frame, veil);
         poly::outline(&frame, 3.0 * self.ui.s, light(col));
     }
 }

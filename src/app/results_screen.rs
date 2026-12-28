@@ -160,6 +160,7 @@ impl App {
                         run.index = run.index.min(run.ladder.len().saturating_sub(1));
                     }
                     self.reset_team();
+                    if self.rises_again(winner) { return; }
                     self.start_fight().await;
                 }
                 1 => {

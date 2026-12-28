@@ -19,6 +19,8 @@ pub(crate) use run::{Ally, ArcadeRun, Hunt};
 mod ally;
 mod boss_choice;
 mod finale;
+mod interlude;
+pub(crate) mod possession;
 
 impl App {
     pub(crate) fn player_char_id(&self) -> String {
@@ -161,7 +163,10 @@ impl App {
     }
 
     pub(crate) fn continue_arcade_fight(&mut self, index: usize, is_boss: bool, boss_count: usize) {
-        if self.nemesis_steps_in(is_boss) {
+        if is_boss && self.possession_turn(boss_count) || self.nemesis_steps_in(is_boss) {
+            return;
+        }
+        if !is_boss && self.tells_an_interlude(index) {
             return;
         }
         if !is_boss && self.story_rival_cue(index) {

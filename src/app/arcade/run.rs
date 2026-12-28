@@ -1,3 +1,4 @@
+use super::possession::Possession;
 use ume_engine::matchs::GrudgeRule;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -21,6 +22,9 @@ pub(crate) struct ArcadeRun {
     pub(crate) index: usize,
     pub(crate) boss: Option<usize>,
     pub(crate) ally: Ally,
+    pub(crate) possession: Possession,
+    pub(crate) rose: bool,
+    pub(crate) told: u8,
     pub(crate) hunt: Option<Hunt>,
     pub(crate) throne: Option<GrudgeRule>,
     route_stages: Option<Vec<Option<usize>>>,
@@ -41,6 +45,9 @@ impl ArcadeRun {
             index: 0,
             boss: None,
             ally: Ally::Unasked,
+            possession: Possession::Unseen,
+            rose: false,
+            told: 0,
             hunt: None,
             throne: None,
             route_stages,
@@ -64,6 +71,17 @@ impl ArcadeRun {
         Self { boss, ..self }
     }
 
+    pub(crate) fn routed(&self) -> bool {
+        self.route_storyboards.is_some()
+    }
+
+    pub(crate) fn insert_rung(&mut self, opponent: usize) {
+        self.ladder.insert(self.index, opponent);
+        if let Some(stages) = self.route_stages.as_mut().filter(|stages| self.index <= stages.len()) {
+            stages.insert(self.index, None);
+        }
+    }
+
     pub(crate) fn stage_override(&self, fight: usize) -> Option<usize> {
         self.route_stages
             .as_ref()
@@ -76,9 +94,12 @@ impl ArcadeRun {
         self.hunt.is_some_and(|hunt| !hunt.waiting && self.index == hunt.at && self.ladder.get(self.index) == Some(&hunt.foe))
     }
 
+    fn throned(&self) -> bool {
+        self.boss.is_some() && self.ladder.get(self.index) == self.boss.as_ref()
+    }
+
     pub(crate) fn grudge(&self) -> Option<GrudgeRule> {
-        let throned = self.boss.is_some() && self.ladder.get(self.index) == self.boss.as_ref();
-        if throned { self.throne } else { self.hunt.filter(|_| self.hunted()).map(|hunt| hunt.rule) }
+        if self.throned() { self.throne } else { self.hunt.filter(|_| self.hunted()).map(|hunt| hunt.rule) }
     }
 
     pub(crate) fn settled(&self) -> bool {
@@ -86,6 +107,9 @@ impl ArcadeRun {
     }
 
     pub(crate) fn encounter(&self) -> usize {
+        if self.throned() {
+            return self.ladder.iter().position(|&rung| Some(rung) == self.boss).unwrap_or(self.index);
+        }
         let same = |rung: &usize| self.ladder.get(*rung) == self.ladder.get(self.index);
         (0..=self.index).rev().take_while(same).last().unwrap_or(self.index)
     }
@@ -128,6 +152,16 @@ impl ArcadeRun {
 #[cfg(test)]
 mod tests {
     use super::{ArcadeRun, GrudgeRule, Hunt};
+
+    #[test]
+    fn a_rung_added_in_the_middle_of_the_climb_keeps_the_stages_of_the_others() {
+        let mut run = ArcadeRun::new(vec![1, 2, 9, 9], Some(vec![Some(4), None, None, Some(2)]), None);
+        run.index = 2;
+        run.insert_rung(7);
+        assert_eq!(run.ladder, [1, 2, 7, 9, 9]);
+        assert_eq!((0..5).map(|fight| run.stage_override(fight)).collect::<Vec<_>>(), [Some(4), None, None, None, Some(2)]);
+        assert!(!run.routed());
+    }
 
     #[test]
     fn stage_overrides_follow_their_planned_fight() {
@@ -198,5 +232,8 @@ mod tests {
         run.index = 3;
         assert!(run.settled());
         assert_eq!(run.encounter(), 2, "every phase of the boss is the same encounter");
+        run.insert_rung(1);
+        run.index = 4;
+        assert_eq!((run.ladder.clone(), run.encounter()), (vec![1, 7, 9, 1, 9], 2), "a rung between two phases does not start another encounter");
     }
 }

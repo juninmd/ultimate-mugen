@@ -102,7 +102,7 @@ impl App {
         self.select_hero_info(side, i, locked, label);
     }
 
-    fn select_hero_info(&self, side: usize, i: usize, locked: bool, label: &str) {
+    fn select_hero_info(&mut self, side: usize, i: usize, locked: bool, label: &str) {
         let ui = &self.ui;
         let e = &self.reg.chars[i];
         let col = rgb(e.color);
@@ -155,7 +155,8 @@ impl App {
         } else if e.mugen {
             tag("MUGEN", hex("#22e8ff"));
         }
-        self.draw_stat_gauges(INFO_RIGHT - 380.0, NAME_Y + 74.0, 380.0, i);
+        self.rating_strip(INFO_RIGHT - 420.0, NAME_Y + 50.0, 420.0, i);
         self.select_author(&e.author, INFO_RIGHT - 190.0, NAME_Y + 104.0);
+        self.compare_chip();
     }
 }

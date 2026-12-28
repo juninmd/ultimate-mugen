@@ -82,11 +82,11 @@ fn entry_stats_does_not_load_preview_or_decode_sprites() {
     reg.add_bundled_mugen();
     let native_idx = reg.chars.iter().position(|c| !c.mugen).unwrap();
     let mugen_idx = reg.chars.iter().position(|c| c.mugen).unwrap();
-    let (nat_atk, nat_life, nat_spd) = reg.chars[native_idx].stats();
-    assert!(nat_atk > 0.0 && nat_life > 0.0 && nat_spd > 0.0);
+    let native = reg.chars[native_idx].stats();
+    assert!(native.attack > 0.0 && native.life > 0.0 && native.walk > 0.0 && native.power > 0.0);
     assert!(reg.chars[native_idx].peek(1).is_none(), "native preview must not be forced");
 
-    let (mugen_atk, mugen_life, mugen_spd) = reg.chars[mugen_idx].stats();
-    assert!(mugen_atk > 0.0 && mugen_life > 0.0 && mugen_spd > 0.0);
+    let mugen = reg.chars[mugen_idx].stats();
+    assert!(mugen.attack > 0.0 && mugen.life > 0.0 && mugen.walk > 0.0 && mugen.power > 0.0);
     assert!(reg.chars[mugen_idx].peek(1).is_none(), "mugen preview/definition must not be loaded");
 }

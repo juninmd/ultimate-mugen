@@ -85,6 +85,7 @@ Um lutador não precisa ser escrito do zero. Três recursos eliminam o copiar e 
 Regras da mescla, aplicadas por `crates/native/src/kit.rs` antes do parser UMF normal:
 
 - Objetos (`stats`, `art`, `abilities`, `passives`) mesclam chave a chave: `"stats": { "life": 1080 }` muda um número só. Uma animação em `anims` substitui a herdada por inteiro. O valor `null` remove a chave herdada.
+- `stats.superDamage` (opcional) é o dano do super mais forte quando ele está num script, onde os menus não conseguem somar. Só alimenta a nota POD da [seleção de personagens](Character-Select.md); a luta não lê esse campo.
 - `moves` casam por `id`. Uma entrada com parte dos campos mantém o resto (`{ "id": "gale", "name": "Crimson Gale" }`), um texto simples (`"launcher"`) lista um golpe herdado sem mudanças e `{ "id": "slide", "remove": true }` remove um. Os golpes listados vêm primeiro, na sua ordem; os herdados não citados vêm depois.
 - Identidade é pessoal: `name`, `author`, `description`, `profile`, `boss` e `npc` nunca são herdados de um lutador.
 - `spriteSet` reaproveita o pacote de pixel art do pai. Recolora com `palettes` e deixe `art.style.colors` herdado: são as cores de referência do pacote.

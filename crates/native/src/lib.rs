@@ -70,7 +70,7 @@ mod preview;
 mod sprite_set;
 pub use compile::{compile_native, compile_native_with, STANDARD_ANIMS}; pub use compile::extras::{anim_numbers, AWAKENING_SOUND};
 pub use preview::{compile_native_preview, menu_sprite_files, MENU_ANIMS};
-pub use types::*;
+pub use types::*; pub use menu_stats::MenuStats;
 pub use ability_spec::*;
 pub use passive_spec::*;
 pub use profile::{CharProfile, LocalText};

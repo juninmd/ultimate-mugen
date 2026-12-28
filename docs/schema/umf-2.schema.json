@@ -114,7 +114,7 @@
         "jump": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 },
         "gravity": { "type": "number" }, "airJumps": { "type": "number", "minimum": 0 }, "airDashes": { "type": "number", "minimum": 0 },
         "height": { "type": "number", "exclusiveMinimum": 0 }, "width": { "$ref": "#/$defs/vec2" },
-        "guardMax": { "type": "number" }, "dizzyMax": { "type": "number" }, "weight": { "type": "number" }, "chipDefense": { "type": "number" }
+        "guardMax": { "type": "number" }, "dizzyMax": { "type": "number" }, "weight": { "type": "number" }, "chipDefense": { "type": "number" }, "superDamage": { "type": "number", "minimum": 0 }
       },
       "additionalProperties": false
     },

@@ -29,9 +29,10 @@ impl Fighter {
         if Arc::ptr_eq(&self.def, &body) {
             return;
         }
-        let strength = self.base_attack();
+        let strength = self.base_attack() * self.script_attack;
         self.def = body;
-        self.attack_mul *= self.base_attack() / strength;
+        self.attack_mul = if strength == 0.0 { self.base_attack() * self.linked_attack() } else { self.attack_mul * self.base_attack() / strength };
+        self.script_attack = 1.0;
         self.lscl = self.def.units();
         self.size_overrides.clear();
         self.anim_def = self.def.clone();

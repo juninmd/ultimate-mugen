@@ -1,42 +1,36 @@
+use super::rating::Rating;
 use super::*;
+use crate::char_tuning::Tuning;
+use crate::registry::{CharEntry, Src};
 use std::cell::RefCell;
 use std::collections::HashMap;
 
 pub(crate) const SORT_MODES: usize = 5;
 
-#[derive(Clone, Copy, Default)]
-pub(crate) struct CharStats {
-    pub force: f32,
-    pub life: f32,
-    pub speed: f32,
+type Seen = (usize, Tuning);
+
+fn seen(entry: &CharEntry) -> Seen {
+    let data = match &entry.src {
+        Src::Native(character) => Arc::as_ptr(character) as usize,
+        Src::Mugen { vfs, .. } => Arc::as_ptr(vfs) as usize,
+    };
+    (data, crate::char_tuning::get(&entry.key))
 }
 
 thread_local! {
-    static CACHE: RefCell<HashMap<String, CharStats>> = RefCell::new(HashMap::new());
-}
-
-pub(crate) fn stats_from(attack: f64, life: f64, speed: f64) -> CharStats {
-    CharStats {
-        force: (attack * life / 1000.0) as f32,
-        life: life as f32,
-        speed: speed as f32,
-    }
-}
-
-pub(crate) fn fraction(v: f32, full: f32) -> f32 {
-    (v / full).clamp(0.0, 1.0)
+    static CACHE: RefCell<HashMap<String, (Seen, Rating)>> = RefCell::new(HashMap::new());
 }
 
 impl App {
-    pub(crate) fn char_stats(&self, i: usize) -> CharStats {
-        let key = &self.reg.chars[i].key;
-        if let Some(s) = CACHE.with(|c| c.borrow().get(key.as_str()).copied()) {
-            return s;
+    pub(crate) fn rating(&self, i: usize) -> Rating {
+        let entry = &self.reg.chars[i];
+        let now = seen(entry);
+        if let Some((_, known)) = CACHE.with(|cache| cache.borrow().get(entry.key.as_str()).copied()).filter(|(then, _)| *then == now) {
+            return known;
         }
-        let (attack, life, speed) = self.reg.chars[i].stats();
-        let stats = stats_from(attack, life, speed);
-        CACHE.with(|c| c.borrow_mut().insert(key.clone(), stats));
-        stats
+        let rating = Rating::of(entry.stats());
+        CACHE.with(|cache| cache.borrow_mut().insert(entry.key.clone(), (now, rating)));
+        rating
     }
 
     pub(crate) fn sort_view(&self, view: &mut [usize]) {
@@ -48,16 +42,12 @@ impl App {
             view.sort_by_cached_key(|&a| self.reg.chars[a].name.to_uppercase());
             return;
         }
-        let key = |s: CharStats| match mode {
-            1 => s.force,
+        let key = |s: Rating| match mode {
+            1 => s.overall(),
             2 => s.life,
             _ => s.speed,
         };
-        view.sort_by(|&a, &b| {
-            key(self.char_stats(b))
-                .partial_cmp(&key(self.char_stats(a)))
-                .unwrap_or(std::cmp::Ordering::Equal)
-        });
+        view.sort_by_cached_key(|&i| std::cmp::Reverse((key(self.rating(i)) * 100.0) as i32));
     }
 
     pub(crate) fn sort_label(&self) -> &'static str {
@@ -86,26 +76,8 @@ impl App {
     }
 
     pub(crate) fn draw_tile_force(&self, cx: f32, cy: f32, cw: f32, ch: f32, i: usize) {
-        let s = self.char_stats(i);
-        let f = fraction(s.force, 200.0);
+        let f = ((self.rating(i).overall() - 40.0) / 59.0).clamp(0.0, 1.0);
         self.ui.rect(cx, cy + ch - 3.0, cw, 3.0, Color::new(0.0, 0.0, 0.0, 0.5));
         self.ui.rect(cx, cy + ch - 3.0, cw * f, 3.0, hex("#ffcc33"));
-    }
-
-    pub(crate) fn draw_stat_gauges(&self, px: f32, y: f32, pw: f32, i: usize) {
-        let s = self.char_stats(i);
-        let rows = [
-            (crate::i18n::t("select.stat_force"), fraction(s.force, 200.0), hex("#ffcc33")),
-            (crate::i18n::t("select.stat_life"), fraction(s.life, 2000.0), hex("#3fd17a")),
-            (crate::i18n::t("select.stat_speed"), fraction(s.speed, 6.0), hex("#3fa9ff")),
-        ];
-        let third = pw / 3.0;
-        self.ui.rect(px + 8.0, y + 1.0, pw - 16.0, 1.0, Color::new(1.0, 1.0, 1.0, 0.12));
-        for (k, (label, f, col)) in rows.iter().enumerate() {
-            let x = px + k as f32 * third + 6.0;
-            self.ui.text(label, x, y - 1.0, 13.5, WHITE, Align::Left, true);
-            self.ui.rect(x + 40.0, y - 10.0, third - 52.0, 8.0, Color::new(0.0, 0.0, 0.0, 0.6));
-            self.ui.rect(x + 40.0, y - 10.0, (third - 52.0) * f, 8.0, *col);
-        }
     }
 }

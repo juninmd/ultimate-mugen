@@ -13,8 +13,8 @@ impl App {
         }
         let reg = &self.reg;
         let power = |i: usize| {
-            let (attack, life, _) = reg.chars[i].stats();
-            (attack * life / 100.0) as f32
+            let stats = reg.chars[i].stats();
+            (stats.attack * stats.life / 100.0) as f32
         };
         let seed = (get_time() * 1000.0) as u64;
         self.tournament = Some(Bracket::new(me, &pool, self.reg.stages.len(), self.ai_level, seed, power));

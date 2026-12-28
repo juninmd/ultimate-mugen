@@ -131,6 +131,7 @@ impl Fighter {
     }
 
     pub(crate) fn set_attack_mul(&mut self, value: f32) {
+        self.script_attack = value;
         self.attack_mul = value * self.base_attack() * self.linked_attack();
     }
 

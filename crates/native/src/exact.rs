@@ -24,7 +24,7 @@ use super::types::NativeChar;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::Arc;
-use ume_engine::chardef::{CharDef, Source};
+use ume_engine::chardef::{CharDef, Source, FORCE};
 use ume_engine::cns::parse_states;
 use ume_engine::loader::{assemble_mugen_char, MugenSources, MugenText};
 
@@ -114,6 +114,7 @@ fn apply_constants(spec: &MugenSpec, d: &mut CharDef) {
 pub fn compile_original(nc: &NativeChar, spec: &MugenSpec, read: Reader, pal_no: i32, with_images: bool, only: Option<&[i32]>) -> CharDef {
     let mut d = assemble_mugen_char(sources(nc, spec, read, with_images, only), pal_no, with_images);
     apply_constants(spec, &mut d);
+    d.constants.extend(nc.stats.attack.map(|level| (FORCE.to_string(), level)));
     let effects = effect_numbers(nc);
     effects::add_effects(nc, &effects, with_images, only, &mut d);
     let anim_no: HashMap<String, i32> = spec.anims.keys().map(|id| (id.to_string(), *id)).chain(effects).collect();

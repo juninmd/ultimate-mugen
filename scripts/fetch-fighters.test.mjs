@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { deflateRawSync } from 'node:zlib';
 import { fighterFiles, run, sha256 } from './fetch-fighters.mjs';
+import { migrate } from './umf2-migrate.mjs';
 import { zipEntries } from './zip-entries.mjs';
 
 const COMMIT = 'a'.repeat(40);
@@ -56,11 +57,11 @@ test('a zip can only write its own fighter', () => {
   assert.throws(() => fighterFiles('../ryo', zipOf(RYO)), /invalid fighter id/);
 });
 
-test('a fighter lands without layout whitespace, and with every value as it was written', () => {
-  const compact = '{"id":"ryo","name":"Olá  \\" mundo \\\\","scale":1.0,"boxes":[[1,-2],[]]}';
-  const pretty = '{\r\n\t"id": "ryo",\n  "name": "Olá  \\" mundo \\\\",\n  "scale": 1.0,\n  "boxes": [\n    [\n      1,\n      -2\n    ],\n    []\n  ]\n}\n';
-  const [[, data]] = fighterFiles('ryo', zipOf([['Ryo_UMF/ryo.json', pretty]]));
-  assert.equal(data.toString(), compact, 'the web binary embeds this file, so its indentation is memory in every fight');
+test('a fighter lands in the canonical layout whatever the layout of its zip', () => {
+  const ryo = { id: 'ryo', name: 'Olá "mundo"  \\', format: 'umf/2', anims: { idle: { frames: ['01_idle*4'], loop: 0 } }, boxes: Array.from({ length: 90 }, (_, i) => [i, -1 - i]) };
+  const [[, data]] = fighterFiles('ryo', zipOf([['Ryo_UMF/ryo.json', JSON.stringify(ryo, null, 2)]]));
+  assert.equal(data.toString(), migrate(JSON.stringify(ryo)), 'the web binary embeds this file, so a loose layout is weight for every player');
+  assert.deepEqual(JSON.parse(data), ryo);
 });
 
 test('a download that does not match the lock leaves the installed fighters alone', async t => {

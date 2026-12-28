@@ -4,11 +4,10 @@ const DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/assets/chars");
 
 fn packaged(id: &str, probe: &str) -> Vfs {
     let json = std::fs::read_to_string(format!("{DIR}/{id}.json")).unwrap();
-    let mut renamed: serde_json::Value = serde_json::from_str(&json).unwrap();
-    assert_eq!(renamed["id"], id);
-    renamed["id"] = probe.into();
+    let renamed = json.replacen(&format!("\"id\": \"{id}\""), &format!("\"id\": \"{probe}\""), 1);
+    assert_ne!(json, renamed);
     let mut vfs = Vfs::new();
-    vfs.insert(ume_formats::vfs::norm_path(&format!("{probe}/{id}.json")), renamed.to_string().into_bytes());
+    vfs.insert(ume_formats::vfs::norm_path(&format!("{probe}/{id}.json")), renamed.into_bytes());
     for file in std::fs::read_dir(format!("{DIR}/sprites/{id}")).unwrap().flatten() {
         let name = file.file_name().to_string_lossy().into_owned();
         vfs.insert(ume_formats::vfs::norm_path(&format!("{probe}/sprites/{name}")), std::fs::read(file.path()).unwrap());

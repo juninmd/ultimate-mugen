@@ -22,12 +22,14 @@ const ID = /^[a-z0-9_]+$/, SCRIPT = /^[a-z0-9_]+\.cns$/, COMMIT = /^[0-9a-f]{40}
 
 export const sha256 = data => createHash('sha256').update(data).digest('hex');
 
+const compactJson = data => Buffer.from(data.toString('latin1').replace(/("(?:[^"\\]|\\.)*")|[ \t\r\n]+/g, '$1'), 'latin1');
+
 export function fighterFiles(id, zip) {
   if (!ID.test(id)) throw new Error(`invalid fighter id ${id}`);
   const files = [];
   for (const [path, data] of zipEntries(zip)) {
     const parts = path.split('/');
-    if (parts.length === 2 && parts[1] === `${id}.json`) files.push([`${id}.json`, data]);
+    if (parts.length === 2 && parts[1] === `${id}.json`) files.push([`${id}.json`, compactJson(data)]);
     else if (parts.length === 3 && parts[1] === 'sprites' && SPRITE.test(parts[2])) files.push([`sprites/${id}/${parts[2]}`, data]);
     else if (parts.length !== 2 || !/\.(txt|md)$/.test(parts[1])) throw new Error(`unexpected file ${path}`);
   }

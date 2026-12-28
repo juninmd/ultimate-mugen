@@ -56,6 +56,13 @@ test('a zip can only write its own fighter', () => {
   assert.throws(() => fighterFiles('../ryo', zipOf(RYO)), /invalid fighter id/);
 });
 
+test('a fighter lands without layout whitespace, and with every value as it was written', () => {
+  const compact = '{"id":"ryo","name":"Olá  \\" mundo \\\\","scale":1.0,"boxes":[[1,-2],[]]}';
+  const pretty = '{\r\n\t"id": "ryo",\n  "name": "Olá  \\" mundo \\\\",\n  "scale": 1.0,\n  "boxes": [\n    [\n      1,\n      -2\n    ],\n    []\n  ]\n}\n';
+  const [[, data]] = fighterFiles('ryo', zipOf([['Ryo_UMF/ryo.json', pretty]]));
+  assert.equal(data.toString(), compact, 'the web binary embeds this file, so its indentation is memory in every fight');
+});
+
 test('a download that does not match the lock leaves the installed fighters alone', async t => {
   const { root, assets } = project('tampered', zipOf(RYO), 'b'.repeat(64));
   writeFileSync(join(assets, 'old.json'), 'old');

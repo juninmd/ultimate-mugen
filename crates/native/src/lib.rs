@@ -32,6 +32,7 @@ pub mod scripts;
 pub mod exact;
 pub mod stand;
 pub mod forms;
+pub mod extra_forms;
 mod linked;
 #[cfg(test)] mod linked_tests;
 pub mod lookup;

@@ -1,11 +1,18 @@
 use super::*;
+use crate::boss::ascents::missing_forms;
 use crate::boss::BossProfile;
 use crate::registry::{LoadJob, Src};
+use ume_native::extra_forms::{add_forms, own_forms};
 use ume_native::NativeChar;
 
 const BOSS_LIFE: (f64, f64) = (1800.0, 2000.0);
 const BOSS_ATTACK: (f64, f64) = (115.0, 125.0);
 const SPEED_KEYS: [&str; 4] = ["velocity.walk.fwd.x", "velocity.walk.back.x", "velocity.run.fwd.x", "velocity.run.back.x"];
+
+struct FinalBoss {
+    fighter: Arc<NativeChar>,
+    last_phase: bool,
+}
 
 fn raise(def: &mut CharDef, stat: &str, (enough, raised): (f64, f64)) {
     if def.c(stat, 0.0) < enough {
@@ -26,8 +33,19 @@ fn tune_passives(fighter: &mut NativeChar, profile: &BossProfile) {
     passives.life_regen = Some(life);
 }
 
-fn boss_def(fighter: &NativeChar, pal: i32, profile: Option<&BossProfile>) -> CharDef {
-    let mut tuned = NativeChar { boss: true, ..fighter.clone() };
+fn with_every_form(fighter: &NativeChar) -> NativeChar {
+    let mut full = fighter.clone();
+    add_forms(&mut full, &missing_forms(&fighter.id, own_forms(fighter)));
+    full
+}
+
+fn boss_def(boss: &FinalBoss, pal: i32) -> CharDef {
+    let mut tuned = with_every_form(&boss.fighter);
+    if !boss.last_phase {
+        return ume_native::compile_native(&tuned, pal, true);
+    }
+    let profile = crate::boss::profile(&tuned.id);
+    tuned.boss = true;
     if let Some(profile) = profile {
         tune_passives(&mut tuned, profile);
     }
@@ -47,24 +65,23 @@ fn boss_def(fighter: &NativeChar, pal: i32, profile: Option<&BossProfile>) -> Ch
 }
 
 impl App {
-    fn final_boss(&self, (side, _, r): (usize, usize, usize)) -> Option<NativeChar> {
+    fn final_boss(&self, (side, _, r): (usize, usize, usize)) -> Option<FinalBoss> {
         let run = self.arcade.as_ref().filter(|_| self.mode == Mode::Arcade && side == 1)?;
-        if run.index + 1 != run.ladder.len() || run.ladder.last() != Some(&r) {
+        if self.arcade_boss_phase() == 0 || run.ladder.get(run.index) != Some(&r) {
             return None;
         }
         match &self.reg.chars[r].src {
-            Src::Native(fighter) => Some(NativeChar { boss: true, ..(**fighter).clone() }),
+            Src::Native(fighter) => Some(FinalBoss { fighter: fighter.clone(), last_phase: run.index + 1 == run.ladder.len() }),
             Src::Mugen { .. } => None,
         }
     }
 
     pub(super) fn spawn_boss(&self, slot: (usize, usize, usize), pal: i32) -> Option<LoadJob> {
         let boss = self.final_boss(slot)?;
-        let profile = crate::boss::profile(&boss.id);
         if cfg!(target_arch = "wasm32") {
             return Some(None);
         }
-        let job = std::thread::Builder::new().name("boss-load".into()).spawn(move || Ok(boss_def(&boss, pal, profile)));
+        let job = std::thread::Builder::new().name("boss-load".into()).spawn(move || Ok(boss_def(&boss, pal)));
         Some(job.ok())
     }
 
@@ -73,11 +90,11 @@ impl App {
         let Some(boss) = self.final_boss(plan[st]) else {
             return self.reg.chars[plan[st].2].finish_load(pal, job);
         };
-        let profile = crate::boss::profile(&boss.id);
-        match job {
-            Some(job) => job.join().unwrap_or_else(|_| Err("loader thread panicked".into())).map(Arc::new),
-            None => Ok(Arc::new(boss_def(&boss, pal, profile))),
-        }
+        let def = match job {
+            Some(job) => job.join().unwrap_or_else(|_| Err("loader thread panicked".into())),
+            None => Ok(boss_def(&boss, pal)),
+        };
+        if boss.last_phase { def } else { self.reg.chars[plan[st].2].tuned(def) }.map(Arc::new)
     }
 }
 
@@ -103,5 +120,28 @@ mod tests {
         def.constants.insert("data.defence".into(), 100.0);
         scale(&mut def, "data.defence", 1.06);
         assert!((def.c("data.defence", 0.0) - 106.0).abs() < 0.01);
+    }
+
+    #[cfg(fighters)]
+    fn shipped(id: &str) -> FinalBoss {
+        let path = format!("{}/assets/chars/{id}.json", env!("CARGO_MANIFEST_DIR"));
+        FinalBoss { fighter: Arc::new(serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()), last_phase: false }
+    }
+
+    #[cfg(fighters)]
+    #[test]
+    fn every_final_boss_gets_four_forms_with_their_own_look_and_keeps_its_stats() {
+        use crate::boss::ascents::BOSS_FORMS;
+        for id in crate::boss::FINAL_BOSSES {
+            let boss = shipped(id);
+            let own = own_forms(&boss.fighter);
+            let plain = ume_native::compile_native(&boss.fighter, 0, false);
+            let def = ume_native::compile_native(&with_every_form(&boss.fighter), 0, false);
+            assert!(def.forms.len() >= BOSS_FORMS, "{id}: {}", def.forms.len());
+            assert!(plain.forms.iter().zip(&def.forms).all(|(a, b)| a.name == b.name && a.attack == b.attack), "{id} keeps its own forms");
+            assert!(def.forms[own..].iter().all(|form| form.look.is_some() && !form.name.is_empty()), "{id}");
+            assert_eq!(plain.c("data.life", 0.0), def.c("data.life", 0.0), "{id}");
+            assert_eq!(plain.movelist.len(), def.movelist.len(), "{id} keeps its move list");
+        }
     }
 }

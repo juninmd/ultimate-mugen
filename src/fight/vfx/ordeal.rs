@@ -2,10 +2,11 @@ use super::quality;
 use super::Vfx;
 use crate::i18n::tr3;
 use std::f32::consts::PI;
-use tones::{aura, color, CROWN, EMBER, ICE, STAR, STONE, WIND};
+use tones::{aura, color, CROWN, EMBER, ICE, STAR, STONE, VIOLET, WIND};
 use ume_engine::matchs::{Match, OrdealEvent, PerilKind, Rite, GLOBE_REACH, PILLAR_STEP, SHOT_HIGH};
 
 mod frost;
+mod moonrise;
 mod tones;
 
 const SHOT_AT: f32 = -SHOT_HIGH;
@@ -40,6 +41,8 @@ impl Vfx {
             OrdealEvent::Kindled { x, .. } => self.fists_kindle(x),
             OrdealEvent::Frozen { x, .. } => self.cold_takes(x),
             OrdealEvent::Chipped { x, .. } if rite == Rite::Whiteout => self.mantle_chips(x),
+            OrdealEvent::Bared { x, .. } => self.shadow_bared(x),
+            OrdealEvent::Fired { x, dir } if rite == Rite::Moonless => self.mirror_flashes(x, dir),
             OrdealEvent::Fired { x, dir } => self.gun_fires(x, dir),
             OrdealEvent::Chipped { x, left } => self.pillar_cracks(x, left),
             OrdealEvent::Raised => self.pillars_rise(),
@@ -52,6 +55,7 @@ impl Vfx {
             Rite::Caldera => STONE,
             Rite::Throne => CROWN,
             Rite::Whiteout => ICE,
+            Rite::Moonless => VIOLET,
             _ => WIND,
         };
         self.ring(x, y, 46.0, 0.28, 2.2, tone);
@@ -88,6 +92,7 @@ impl Vfx {
             Rite::Deck => (tr3("EM CHEIO!", "DIRECT HIT!", "¡DE LLENO!"), [0.36, 0.24, 0.15]),
             Rite::Throne => (tr3("ESCUDO CAIU!", "SHIELD DOWN!", "¡ESCUDO CAÍDO!"), [0.62, 0.45, 0.30]),
             Rite::Whiteout => (tr3("DERRETEU!", "MELTED!", "¡DERRETIDO!"), [0.62, 0.86, 1.0]),
+            Rite::Moonless => (tr3("SOMBRA PRESA!", "SHADOW PINNED!", "¡SOMBRA ATRAPADA!"), [0.42, 0.28, 0.80]),
             _ => (tr3("RACHOU!", "CRACKED!", "¡SE AGRIETÓ!"), [0.20, 0.13, 0.15]),
         };
         self.ring(x, y, 150.0, 0.5, 5.0, EMBER);

@@ -3,7 +3,7 @@ use super::super::Profile;
 use super::*;
 use crate::stages::finale::{
     BLACK_MOON_ALTAR, CALDERA, CROWN_FALL, FROST_SANCTUM, FROZEN_CROWN, GHOST_DECK, LOTUS, LOTUS_CRIMSON, LOTUS_SPECTRAL,
-    PETAL_SANCTUM, WHITE_COURT, STORM_EYE, TEMPEST_DECK,
+    PETAL_SANCTUM, WHITE_COURT, MOONLESS_SHRINE, STORM_EYE, TEMPEST_DECK,
 };
 
 static LOTUS_TEMPLE: Profile = Profile {
@@ -152,6 +152,17 @@ static WHITE_NIGHT: Profile = Profile {
     glows: &[glow(0.5, 0.36, 0.14, 0x8ae6ff, 0.10, 0.30, 4.0)],
     beams: &[],
 };
+static MOONLESS_NIGHT: Profile = Profile {
+    floor: 0.80,
+    parallax: &[],
+    mist: &[mist(0.72, 0.18, -3.0, 0.3, 0x5a3078, 0.14, 5)],
+    motes: &[
+        motes(Dust, 34, 2.0, -4.0, 1.6, [0.1, 0.95], 0xd8ccff, 0.5),
+        motes(Petal, 14, -5.0, 6.0, 2.6, [0.0, 0.96], 0xd02040, 0.7),
+    ],
+    glows: &[glow(0.5, 0.30, 0.20, 0x8a5cff, 0.16, 0.30, 5.2)],
+    beams: &[beam(0.28, 0.10, 0.10, 0xd8dcff, 0.12, 9.0), beam(0.74, 0.08, -0.08, 0xd8dcff, 0.10, 12.0)],
+};
 
 pub(super) fn profile(id: &str) -> Option<&'static Profile> {
     [
@@ -168,6 +179,7 @@ pub(super) fn profile(id: &str) -> Option<&'static Profile> {
         (GHOST_DECK, &KRAKEN_SEA),
         (CROWN_FALL, &FREEFALL),
         (WHITE_COURT, &WHITE_NIGHT),
+        (MOONLESS_SHRINE, &MOONLESS_NIGHT),
     ]
     .into_iter()
     .find(|(arena, _)| arena.id == id)

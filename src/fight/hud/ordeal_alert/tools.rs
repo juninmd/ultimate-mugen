@@ -1,6 +1,6 @@
 use crate::gfx::Color;
 use crate::i18n::tr3;
-use crate::{ghost_deck, skyfall, whiteout};
+use crate::{ghost_deck, moonless, skyfall, whiteout};
 use ume_engine::matchs::{Match, Ordeal, PerilKind, Rite, KINDLED, NUMB};
 
 const NEAR: f32 = 66.0;
@@ -12,6 +12,9 @@ pub(super) fn idle_call(m: &Match, ordeal: &Ordeal, slot: usize) -> Option<Call>
     let x = m.fighters[slot].pos.x;
     if ordeal.rite == Rite::Whiteout {
         return cold_call(ordeal, slot, x);
+    }
+    if ordeal.rite == Rite::Moonless {
+        return moon_call(ordeal, x);
     }
     let near = |at: f32| ordeal.crack == 0 && (at - x).abs() < NEAR;
     let guns = ordeal.battery.guns();
@@ -28,6 +31,26 @@ pub(super) fn idle_call(m: &Match, ordeal: &Ordeal, slot: usize) -> Option<Call>
 
 fn strike() -> &'static str {
     tr3("ATAQUE!", "STRIKE!", "¡ATACA!")
+}
+
+fn moon_call(ordeal: &Ordeal, x: f32) -> Option<Call> {
+    let moon = &ordeal.moon;
+    let mut mirrors = moon.mirrors().iter();
+    let mirror = mirrors.find(|mirror| mirror.dull == 0 && (mirror.x - x).abs() < NEAR);
+    if ordeal.crack > 0 || moon.glint.is_some() {
+        return None;
+    }
+    match mirror {
+        Some(mirror) if moon.lights(mirror.x) => Some((strike(), moonless::MOON, PerilKind::Bolt)),
+        Some(_) => {
+            let call = tr3("ESPERE O LUAR!", "WAIT FOR LIGHT!", "¡ESPERA LA LUZ!");
+            Some((call, moonless::VIOLET, PerilKind::Bolt))
+        }
+        None => moon.bared.then(|| {
+            let call = tr3("ELE APARECEU!", "HE IS VISIBLE!", "¡APARECIÓ!");
+            (call, moonless::BLOOD, PerilKind::Bolt)
+        }),
+    }
 }
 
 fn cold_call(ordeal: &Ordeal, slot: usize, x: f32) -> Option<Call> {

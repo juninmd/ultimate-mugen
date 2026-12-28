@@ -66,7 +66,7 @@ fn every_boss_has_a_dedicated_shipped_arena() {
         ("kaname", 2),
         ("marlow", 3),
         ("byakuren", 2),
-        ("shion", 2),
+        ("shion", 3),
     ] {
         assert_eq!(phases(boss), count, "{boss}");
         for phase in 1..=count {
@@ -106,7 +106,7 @@ fn the_eclipse_boss_climbs_one_arena_per_phase_and_ends_in_the_storm() {
 
 #[test]
 fn a_trial_waits_for_the_last_phase_of_the_boss_it_belongs_to() {
-    for (boss, trial) in [("oboro", Rite::Tempest), ("umf:garan", Rite::Caldera), ("marlow", Rite::Deck), ("valdric", Rite::Throne), ("sylene", Rite::Whiteout)] {
+    for (boss, trial) in [("oboro", Rite::Tempest), ("umf:garan", Rite::Caldera), ("marlow", Rite::Deck), ("valdric", Rite::Throne), ("sylene", Rite::Whiteout), ("shion", Rite::Moonless)] {
         let last = phases(boss);
         assert_eq!(rite(boss, last), Some(trial), "{boss}");
         assert!((0..last).all(|phase| rite(boss, phase).is_none()), "{boss}");

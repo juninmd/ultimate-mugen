@@ -5,6 +5,7 @@ mod crack;
 mod events;
 mod globe;
 mod hearth;
+mod moon;
 mod perils;
 mod rite;
 mod shrine;
@@ -16,6 +17,9 @@ pub use events::OrdealEvent;
 pub use globe::{Globe, GLOBE_REACH, GLOBE_TICKS};
 pub use hearth::{
     Fire, Hearth, FIRE_STEP, FROZEN_TICKS, HEAT_FULL, KINDLED, MANTLE, NUMB, SNUFFED_TICKS,
+};
+pub use moon::{
+    Beam, Glint, Mirror, Moon, BEAM_HALF, DULL_TICKS, MAX_BEAMS, MIRROR_STEP, MOON_HITS,
 };
 pub use perils::{Peril, PerilKind, BLADE_ROOF, RAY_HEIGHT};
 pub use rite::{Nature, Rite};
@@ -37,6 +41,7 @@ pub struct Ordeal {
     pub battery: Battery,
     pub shrine: Shrine,
     pub hearth: Hearth,
+    pub moon: Moon,
     recoil: i32,
     unpaid: u8,
     life: f32,
@@ -57,6 +62,7 @@ impl Ordeal {
             battery: Battery::of(rite),
             shrine: Shrine::of(rite),
             hearth: Hearth::of(rite),
+            moon: Moon::of(rite),
             recoil: 0,
             unpaid: 0,
             life,
@@ -167,6 +173,7 @@ impl Match {
                 self.step_battery(&mut ordeal, i);
                 self.step_shrine(&mut ordeal, i);
                 self.step_hearth(&mut ordeal, i);
+                self.step_moon(&mut ordeal, i);
             }
         }
         self.ordeal = Some(ordeal);

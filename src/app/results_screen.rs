@@ -104,7 +104,7 @@ impl App {
         } else {
             self.results_hall(winner, w, &title, accent);
         }
-        self.draw_results_stats(); self.draw_bout_reward();
+        self.results_record_settle(winner); self.draw_results_stats(); self.results_record_draw(); self.draw_bout_reward();
         let can_replay = self.last_fight.is_some();
         let items: Vec<&str> = if can_replay {
             vec![

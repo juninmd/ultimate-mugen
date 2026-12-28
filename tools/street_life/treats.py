@@ -3,7 +3,7 @@ import math
 import bpy
 
 from animals import CARAMEL
-from rig import bring, colour, paint, reset, shape, sheet, shoot, source, stage, stand
+from rig import bring, colour, reset, shape, sheet, shoot, source, stage, stand
 
 SPIN = 6
 CELL = 48
@@ -104,22 +104,23 @@ def monkey():
 
 
 def drone():
-    reset()
-    craft = bring(source("drone/d.blend"))
-    shades = {"hull": (214, 220, 236), "eye": (60, 220, 255), "other light": (255, 90, 160)}
-    for material in bpy.data.materials:
-        if material.name in shades:
-            paint(material, shades[material.name], 0 if material.name == "hull" else 1.6)
-    root = stand(craft, tall=0.42, turn=0)
-    root.location.z += 0.34
-    box = [shape("box", (0, 0, 0.2), (0.34, 0.34, 0.24), colour(CARAMEL)), shape("box", (0, 0, 0.2), (0.35, 0.08, 0.25), colour((250, 236, 206)))]
-    stage(110, 104)
     cells = []
     for step in range(4):
+        reset()
         lift = 0.02 * math.sin(math.tau * step / 4)
-        root.location.z += lift
-        for part in box:
-            part.location.z += lift
+        shell, dark, blade = colour((92, 104, 140)), colour((44, 46, 64)), colour((200, 214, 236))
+        eye, lamp = colour((60, 220, 255), 1.6), colour((255, 70, 90), 1.6)
+        shape("box", (0, 0, 0.2 + lift), (0.34, 0.34, 0.24), colour(CARAMEL))
+        shape("box", (0, 0, 0.2 + lift), (0.35, 0.08, 0.25), colour((250, 236, 206)))
+        shape("ball", (0, 0, 0.5 + lift), (0.34, 0.4, 0.2), shell)
+        shape("box", (0, 0, 0.44 + lift), (0.2, 0.26, 0.1), dark)
+        shape("ball", (-0.13, -0.1, 0.49 + lift), (0.12, 0.14, 0.12), eye)
+        shape("ball", (-0.1, 0.17, 0.54 + lift), (0.07, 0.07, 0.07), lamp)
+        for x, y in ((-0.16, -0.32), (-0.16, 0.32), (0.2, -0.28), (0.2, 0.28)):
+            shape("box", (x / 2, y / 2, 0.53 + lift), (0.05, abs(y), 0.04), dark)
+            shape("rod", (x, y, 0.57 + lift), (0.07, 0.07, 0.12), dark)
+            shape("box", (x, y, 0.64 + lift), (0.05, 0.3 if step % 2 else 0.2, 0.02), blade, (0, 0, 20))
+        stage(110, 104)
         cells.append(shoot())
     return sheet(cells, 20)
 

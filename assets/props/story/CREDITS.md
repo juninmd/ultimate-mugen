@@ -10,8 +10,7 @@ The people, animals and vehicles that cross the story streets are pixel sprites 
 | `patrol` | https://opengameart.org/content/free-low-poly-vehicles-pack | Rgsdev | CC0 |
 | motorcycle of `biker` and `wheelie` | https://opengameart.org/content/fancy-motorcycle | Teh_Bucket | CC0 |
 | `monkey` | https://opengameart.org/content/monkey-3d-model-rigged-fbx | tomk | CC0 |
-| `drone` | https://opengameart.org/content/futuristic-drone-in-3d | NetSysFire | CC0 |
-| `rat`, `dropping`, `popcorn_bucket`, `coconut`, `coffee`, `loot`, carts, horns, helmets and the seat of `neighbour` | modelled in `tools/street_life/` | this repository | repository license |
+| `rat`, `drone`, `dropping`, `popcorn_bucket`, `coconut`, `coffee`, `loot`, carts, horns, helmets and the seat of `neighbour` | modelled in `tools/street_life/` | this repository | repository license |
 
 License fields checked on the OpenGameArt pages on 2026-12-28. The colours were changed, props were added and the frames were reduced to a small palette with a 1 px outline.
 
@@ -21,4 +20,4 @@ To render again, unpack the downloads into one folder and run, with a Python tha
 STREET_LIFE_SOURCES=<folder> python tools/street_life/build.py [sprite ...]
 ```
 
-The scripts look for the file names inside the packs, plus `bike/bike.blend`, `drone/d.blend` and `monkey/` for the three single models.
+The scripts look for the file names inside the packs, plus `bike/bike.blend` and `monkey/` for the two single models.

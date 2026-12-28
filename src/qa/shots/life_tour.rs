@@ -1,10 +1,14 @@
 use super::events_tour::step;
 use super::street_tour::{cap, open};
 use crate::app::{App, Mode};
+use crate::session::Pilot;
 use crate::shots::find;
 use crate::story::events::life::{StreetLife, Trouble};
+use ume_engine::ai::Ai;
 
 const BEGIN: usize = 40;
+const FILM: std::ops::Range<usize> = 0..380;
+const FILM_STEP: usize = 5;
 const SCENES: [(Trouble, usize, &[usize]); 24] = [
     (Trouble::Vendor, 0, &[130, 250, 330]),
     (Trouble::Bikers, 0, &[60, 100, 118, 136]),
@@ -39,6 +43,7 @@ pub async fn run(app: &mut App, dir: &str) {
     app.sel.0 = index;
     app.story_begin(index);
     let only = std::env::var("UME_LIFE").unwrap_or_default();
+    let film = std::env::var("UME_LIFE_FILM").is_ok();
     for (trouble, stage, ticks) in SCENES {
         if !only.is_empty() && only != trouble.key() {
             continue;
@@ -51,6 +56,10 @@ pub async fn run(app: &mut App, dir: &str) {
         if let Some(s) = app.session.as_mut() {
             s.set_street_events(Some(events));
         }
+        if film {
+            roll(app, dir, &format!("film-{}-{}", trouble.key(), stage + 1)).await;
+            continue;
+        }
         let mut now = 0;
         for &tick in ticks {
             step(app, tick + BEGIN - now);
@@ -62,5 +71,17 @@ pub async fn run(app: &mut App, dir: &str) {
             )
             .await;
         }
+    }
+}
+
+async fn roll(app: &mut App, dir: &str, name: &str) {
+    for tick in FILM.step_by(FILM_STEP) {
+        if let Some(s) = app.session.as_mut() {
+            for pilot in s.pilots.iter_mut() {
+                *pilot = Pilot::Cpu(Ai::new(8, 9));
+            }
+        }
+        step(app, FILM_STEP);
+        cap(app, dir, &format!("{name}-{tick:03}")).await;
     }
 }

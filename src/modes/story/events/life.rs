@@ -19,9 +19,9 @@ use speech::Speech;
 use ume_engine::matchs::Match;
 use ume_engine::stage_objects::PickupSpec;
 
-const FIRST_TICKS: i32 = 420;
+const FIRST_TICKS: i32 = 200;
 const FORCED_TICKS: i32 = 40;
-const NEXT_TICKS: i32 = 560;
+const NEXT_TICKS: i32 = 480;
 const RETRY_TICKS: i32 = 90;
 const FORECAST_TICKS: i32 = 150;
 

@@ -43,7 +43,7 @@ What rolls and falls in each arena is data in `assets/story/events.toml` (`story
 
 ### Street life
 
-On top of the happening of the wave, the street itself is alive: about every nine seconds something from that place crosses the fight. Each arena has its own set, and two waves in a row never deal the same ones.
+On top of the happening of the wave, the street itself is alive: three seconds into a wave, and every eight after that, something from that place crosses the fight. Each arena has its own set, and two waves in a row never deal the same ones.
 
 | Arena | What happens there |
 |---|---|
@@ -74,9 +74,9 @@ On top of the happening of the wave, the street itself is alive: about every nin
 - **Fairness.** Whatever charges shows its lane on the floor first; a wave whose happening already uses the road gets no second convoy; a boss fight only gets weather or a quake.
 - **Animals.** Only the ones that charge or steal (boar, monkey) react to a blow.
 
-The cast, sizes, speeds, prizes and arenas are data in `assets/story/events.toml` (`[things.*]`, `[life.*]`, `[arenas.*]`). Code: passers-by, blows on them and the quake in `crates/engine/src/stage_objects/passersby.rs`; the director in `src/modes/story/events/life.rs` with `life/` (`trouble`, `acts`, `turns`, `witness`, `neighbour`, `sky`, `speech`, `words`, `scene`); balloons and lettered cries in `src/app/story/street_talk.rs`; rain, haze, exhaust and siren light in `src/fight/vfx/street_sky.rs`; sounds in `src/sound/audio/street_sfx.rs`. The sprites come from CC0 models, see `assets/props/story/CREDITS.md`.
+The cast, sizes, speeds, prizes and arenas are data in `assets/story/events.toml` (`[things.*]`, `[life.*]`, `[arenas.*]`). Code: passers-by, blows on them and the quake in `crates/engine/src/stage_objects/passersby.rs`; the director in `src/modes/story/events/life.rs` with `life/` (`trouble`, `acts`, `turns`, `witness`, `neighbour`, `sky`, `speech`, `words`, `scene`); balloons and lettered cries in `src/app/story/street_talk.rs`; haze, exhaust and siren light in `src/fight/vfx/street_sky.rs`; rain and leaves in `street_storm.rs`; sounds in `src/sound/audio/street_sfx.rs`. The sprites come from CC0 models, see `assets/props/story/CREDITS.md`.
 
-`UME_LIFE=<key>` (or `?e2e=1&e2e_life=<key>` in the browser) forces one trouble. Capture with `UME_TOUR=life ultimate-mugen --shots <dir> --res 1280x720 --mute`. Browser check: `STREET_LIFE=<key> node scripts/web/life-smoke.js web/dist`.
+`UME_LIFE=<key>` (or `?e2e=1&e2e_life=<key>` in the browser) forces one trouble. Capture with `UME_TOUR=life ultimate-mugen --shots <dir> --res 1280x720 --mute`; add `UME_LIFE_FILM=1` to film each scene with computer pilots. Browser check: `STREET_LIFE=<key> node scripts/web/life-smoke.js web/dist`.
 
 ## Comic pages
 

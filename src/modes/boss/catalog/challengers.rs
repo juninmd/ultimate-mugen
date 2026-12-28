@@ -6,9 +6,9 @@ pub(super) const PROFILES: [BossProfile; 6] = [
         short_name: "SUZUME",
         epithet: lt("Kunoichi Fantasma do Lótus Carmesim", "Phantom Kunoichi of the Crimson Lotus", "Kunoichi Fantasma del Loto Carmesí"),
         mechanic: lt(
-            "Três fases: lótus da noite, sombra carmesim e lótus espectral, com velocidade, clones e golpes surpresa.",
-            "Three phases: night lotus, crimson shadow and spectral lotus, with speed, clones and ambush strikes.",
-            "Tres fases: loto de la noche, sombra carmesí y loto espectral, con velocidad, clones y golpes sorpresa.",
+            "Quatro fases: lótus da noite, sombra carmesim, lótus espectral e a dama dos mil espelhos, que se esconde entre três imagens.",
+            "Four phases: night lotus, crimson shadow, spectral lotus and the lady of a thousand mirrors, who hides among three images.",
+            "Cuatro fases: loto de la noche, sombra carmesí, loto espectral y la dama de los mil espejos, que se esconde entre tres imágenes.",
         ),
         stage_theme: "bamboo",
         tuning: BossTuning { life: 0.94, attack: 1.0, defence: 0.97, speed: 1.08, meter_regen: 0.9, life_regen: 0.01 },
@@ -16,6 +16,7 @@ pub(super) const PROFILES: [BossProfile; 6] = [
             ph(lt("Lótus da Noite", "Night Lotus", "Loto de la Noche"), 1.0, 0.98, 0.98, 7),
             ph(lt("Sombra Carmesim", "Crimson Shadow", "Sombra Carmesí"), 1.05, 1.02, 1.02, 8),
             ph(lt("Lótus Espectral", "Spectral Lotus", "Loto Espectral"), 1.10, 1.06, 1.05, 8),
+            ph(lt("Dama dos Mil Espelhos", "Lady of a Thousand Mirrors", "Dama de los Mil Espejos"), 1.0, 1.0, 1.0, 8),
         ],
         lines: BossLines {
             prefight: lt("Nem percebeu que já estava cercado? O Lótus Carmesim floresce na sua sombra.", "Didn't notice you were already surrounded? The Crimson Lotus blooms in your shadow.", "¿No notaste que ya estabas rodeado? El Loto Carmesí florece en tu sombra."),

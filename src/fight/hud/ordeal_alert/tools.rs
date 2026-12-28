@@ -1,6 +1,6 @@
 use crate::gfx::Color;
 use crate::i18n::tr3;
-use crate::{ghost_deck, moonless, skyfall, whiteout};
+use crate::{ghost_deck, mirage, moonless, skyfall, whiteout};
 use ume_engine::matchs::{Match, Ordeal, PerilKind, Rite, KINDLED, NUMB};
 
 const NEAR: f32 = 66.0;
@@ -12,6 +12,9 @@ pub(super) fn idle_call(m: &Match, ordeal: &Ordeal, slot: usize) -> Option<Call>
     let x = m.fighters[slot].pos.x;
     if ordeal.rite == Rite::Whiteout {
         return cold_call(ordeal, slot, x);
+    }
+    if ordeal.rite == Rite::Mirage {
+        return glass_call(ordeal, x);
     }
     if ordeal.rite == Rite::Moonless {
         return moon_call(ordeal, x);
@@ -31,6 +34,25 @@ pub(super) fn idle_call(m: &Match, ordeal: &Ordeal, slot: usize) -> Option<Call>
 
 fn strike() -> &'static str {
     tr3("ATAQUE!", "STRIKE!", "¡ATACA!")
+}
+
+fn glass_call(ordeal: &Ordeal, x: f32) -> Option<Call> {
+    if ordeal.crack > 0 {
+        return None;
+    }
+    let mirage = &ordeal.mirage;
+    if mirage.clarity > 0 {
+        let call = tr3("ACERTE ELA!", "HIT HER!", "¡GOLPÉALA!");
+        return Some((call, mirage::LAMP, PerilKind::Bolt));
+    }
+    let mut lamps = mirage.lamps().iter();
+    let ready = lamps.any(|lamp| lamp.rest == 0 && (lamp.x - x).abs() < NEAR);
+    let call = if ready {
+        strike()
+    } else {
+        tr3("OLHE A ÁGUA!", "WATCH THE WATER!", "¡MIRA EL AGUA!")
+    };
+    Some((call, if ready { mirage::LAMP } else { mirage::AQUA }, PerilKind::Bolt))
 }
 
 fn moon_call(ordeal: &Ordeal, x: f32) -> Option<Call> {

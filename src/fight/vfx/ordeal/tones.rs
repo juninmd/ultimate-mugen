@@ -20,6 +20,10 @@ const GLACIER: [f32; 3] = [0.24, 0.50, 1.0];
 pub(super) const MOON: [f32; 3] = [0.84, 0.88, 1.0];
 pub(super) const VIOLET: [f32; 3] = [0.56, 0.34, 1.0];
 pub(super) const BLOOD: [f32; 3] = [1.0, 0.20, 0.30];
+pub(super) const ROSE: [f32; 3] = [1.0, 0.42, 0.62];
+pub(super) const BLUSH: [f32; 3] = [1.0, 0.84, 0.88];
+pub(super) const AQUA: [f32; 3] = [0.42, 0.94, 0.96];
+pub(super) const LAMP: [f32; 3] = [1.0, 0.68, 0.34];
 
 pub(super) fn color(rite: Rite, kind: PerilKind) -> [f32; 3] {
     match (rite, kind) {
@@ -41,6 +45,9 @@ pub(super) fn color(rite: Rite, kind: PerilKind) -> [f32; 3] {
         (Rite::Moonless, PerilKind::Ray) => VIOLET,
         (Rite::Moonless, PerilKind::Blade) => BLOOD,
         (Rite::Moonless, PerilKind::Bolt) => VIOLET,
+        (Rite::Mirage, PerilKind::Ray) => AQUA,
+        (Rite::Mirage, PerilKind::Blade) => BLUSH,
+        (Rite::Mirage, PerilKind::Bolt) => ROSE,
     }
 }
 
@@ -52,5 +59,6 @@ pub(super) fn aura(rite: Rite) -> [f32; 3] {
         Rite::Throne => STAR,
         Rite::Whiteout => GLACIER,
         Rite::Moonless => VIOLET,
+        Rite::Mirage => ROSE,
     }
 }

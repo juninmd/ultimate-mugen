@@ -237,7 +237,7 @@ mod tests {
                 "shion"
             ]
             .map(super::super::phases),
-            [4, 4, 3, 3, 3, 3, 3]
+            [4, 4, 3, 3, 4, 3, 3]
         );
     }
 }

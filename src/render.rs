@@ -18,7 +18,7 @@ mod flash_guard;
 mod flat_color;
 mod floor_scroll;
 mod high_sky;
-mod layers;
+mod layers; mod mirages;
 mod mugen_layers;
 mod off_screen;
 pub(crate) mod placed; mod inked; mod placement; pub(crate) mod still; pub use placed::PlacedSprite;
@@ -578,7 +578,7 @@ impl MatchRenderer {
         self.flash_guard.draw(whole_view, true);
         for (_, _, it) in items {
             match it {
-                It::F(i) => if !crate::model3d::draw(g, m, &m.fighters[i], shx, shy) { self.draw_fighter(g, m, &m.fighters[i], i, shx, shy) },
+                It::F(i) => if !crate::model3d::draw(g, m, &m.fighters[i], shx, shy) { self.draw_with_images(g, m, i, shx, shy) },
                 It::P(i) => {
                     let p = &m.projectiles[i];
                     if let Some(fr) = p.cur.frame() {
@@ -704,7 +704,7 @@ impl MatchRenderer {
     fn draw_reflection(&self, g: &mut Gfx, m: &Match, f: &Fighter, shx: f32, shy: f32) {
         let Some(fr) = f.sprite_frame() else { return };
         let fr = &*fr;
-        let (gloss, wobble) = self.fx.gloss();
+        let (gloss, wobble) = crate::mirage::gloss(m).unwrap_or_else(|| self.fx.gloss());
         let hgt = (-f.pos.y).max(0.0);
         let a0 = gloss.max(0.12) * (1.0 - hgt / 170.0).max(0.0);
         if a0 <= 0.01 {

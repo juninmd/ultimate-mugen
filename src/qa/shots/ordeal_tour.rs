@@ -11,7 +11,7 @@ const WATCH_TICKS: usize = 7000;
 const HERO_LEVEL: i32 = 8;
 const OPEN_EARLY: i32 = 349;
 const OPEN_LATE: i32 = 300;
-const TRIALS: [(&str, usize); 6] = [("storm", 0), ("caldera", 1), ("deck", 6), ("throne", 2), ("whiteout", 4), ("moonless", 8)];
+const TRIALS: [(&str, usize); 7] = [("storm", 0), ("caldera", 1), ("deck", 6), ("throne", 2), ("whiteout", 4), ("moonless", 8), ("mirage", 3)];
 
 pub fn boss_of(only: &str) -> Option<usize> {
     TRIALS.iter().find(|(name, _)| *name == only).map(|&(_, boss)| boss)

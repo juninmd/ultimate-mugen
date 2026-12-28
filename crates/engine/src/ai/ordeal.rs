@@ -5,6 +5,7 @@ use crate::matchs::{Gun, Match, Ordeal, Peril, PerilKind, Rite};
 
 mod caldera;
 mod deck;
+mod mirage;
 mod moonless;
 mod throne;
 mod whiteout;
@@ -38,6 +39,7 @@ impl Ai {
             Rite::Throne if ordeal.crack == 0 => self.breaks_the_pillars(m, me, ordeal),
             Rite::Whiteout if ordeal.crack == 0 => self.carries_the_fire(m, me, ordeal),
             Rite::Moonless if ordeal.crack == 0 => self.turns_the_mirrors(m, me, ordeal),
+            Rite::Mirage if ordeal.crack == 0 => self.seeks_the_true_one(m, me, ordeal),
             _ => dodge(ordeal, f, |_| true).or_else(|| self.brawls(m, me, ordeal.id)),
         }
     }

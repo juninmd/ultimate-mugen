@@ -10,6 +10,7 @@ const ABYSS: [f32; 3] = [0.24, 0.94, 0.72];
 const MAGMA: [f32; 3] = [1.0, 0.45, 0.12];
 const FROST: [f32; 3] = [0.55, 0.90, 1.0];
 const LUNAR: [f32; 3] = [0.72, 0.60, 1.0];
+const DAWN: [f32; 3] = [1.0, 0.62, 0.74];
 
 pub(super) fn title(form: u8) -> (&'static str, [f32; 3]) {
     if form >= CLIMAX_FORM {
@@ -76,6 +77,15 @@ fn trial(rite: Rite) -> (&'static str, String, [f32; 3]) {
                 "ATACA CUANDO LA LUNA LO REVELE · GOLPEA EL ESPEJO ILUMINADO",
             ),
             LUNAR,
+        ),
+        Rite::Mirage => (
+            tr3("JARDIM DOS ESPELHOS", "GARDEN OF MIRRORS", "JARDÍN DE LOS ESPEJOS"),
+            tr3(
+                "SÓ A VERDADEIRA TEM REFLEXO NA ÁGUA · A LANTERNA REVELA",
+                "ONLY THE TRUE ONE IS REFLECTED IN THE WATER · A LANTERN REVEALS HER",
+                "SOLO LA VERDADERA SE REFLEJA EN EL AGUA · LA LINTERNA LA REVELA",
+            ),
+            DAWN,
         ),
     };
     (place, rule.into(), color)

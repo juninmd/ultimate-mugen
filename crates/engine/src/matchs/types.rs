@@ -113,7 +113,7 @@ pub enum Event {
     /// the Boss Mode boss entered a new phase (1 = enraged at half life, 2 = final form near the end)
     BossPhase { fighter: u32, phase: u8 },
     BossStun { fighter: u32 },
-    Storm(crate::matchs::StormEvent),
+    Ordeal(crate::matchs::OrdealEvent),
     /// the player's nemesis is about to use, used or lost the technique it learned (`matchs/grudge.rs`)
     Grudge { fighter: u32, technique: Technique, moment: GrudgeMoment },
     WallShatter { fighter: u32, side: usize, x: f32, y: f32, right_wall: bool, bonus_damage: f32 },

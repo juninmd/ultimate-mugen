@@ -94,15 +94,16 @@ pub(super) const PROFILES: [BossProfile; 6] = [
         short_name: "MARLOW",
         epithet: lt("Capitão dos Mares e Céus", "Captain of the Seas and Skies", "Capitán de los Mares y Cielos"),
         mechanic: lt(
-            "Duas fases: capitão tempestade e senhor dos mares, com investidas de sabre, maré e energia rápida.",
-            "Two phases: storm captain and sea captain, with sabre lunges, tides and fast meter gain.",
-            "Dos fases: capitán tormenta y señor de los mares, con embestidas de sable, marea y energía rápida.",
+            "Três fases: capitão tempestade, senhor dos mares e capitão do abismo, que só os canhões do próprio navio ferem.",
+            "Three phases: storm captain, sea captain and captain of the abyss, whom only the cannons of his own ship can hurt.",
+            "Tres fases: capitán tormenta, señor de los mares y capitán del abismo, a quien solo hieren los cañones de su propio barco.",
         ),
         stage_theme: "lighthouse_alexandria",
         tuning: BossTuning { life: 1.0, attack: 1.03, defence: 1.0, speed: 1.02, meter_regen: 0.8, life_regen: 0.02 },
         phases: &[
             ph(lt("Capitão Tempestade", "Storm Captain", "Capitán Tormenta"), 1.0, 1.0, 1.0, 6),
             ph(lt("Senhor dos Mares", "Sea Captain", "Señor de los Mares"), 1.05, 1.03, 1.02, 7),
+            ph(lt("Capitão do Abismo", "Captain of the Abyss", "Capitán del Abismo"), 1.0, 1.0, 1.0, 8),
         ],
         lines: BossLines {
             prefight: lt("Ahoy! Que tal apostar seu mapa do tesouro contra o meu sabre?", "Ahoy! How about betting your treasure map against my sabre?", "¡Ahoy! ¿Qué tal apostar tu mapa del tesoro contra mi sable?"),

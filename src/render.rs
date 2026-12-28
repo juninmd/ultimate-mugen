@@ -644,7 +644,7 @@ impl MatchRenderer {
             self.draw_props(g, m, stage, true);
         }
         self.flash_guard.draw(whole_view, false);
-        team_marker::draw_overhead(g, m, &self.human, ui, shx, shy); crate::storm_eye::front(g, m, shx, shy);
+        team_marker::draw_overhead(g, m, &self.human, ui, shx, shy); crate::ordeal_stage::front(g, m, shx, shy);
         if gain > 0.0 {
             vfx.draw_world(g, m, shx, shy, ui);
         }

@@ -5,9 +5,9 @@ mod arena;
 mod arena_wait;
 mod charge;
 mod guard_budget;
+mod ordeal;
 mod reading;
 mod stance;
-mod storm;
 mod tactics;
 mod beam_mash;
 
@@ -121,7 +121,7 @@ impl Ai {
                 }
             }
         }
-        if let Some(bits) = self.arena_wait(m, me).or_else(|| self.storm_stance(m, me)).or_else(|| self.arena_opening(m, me)) {
+        if let Some(bits) = self.arena_wait(m, me).or_else(|| self.ordeal_stance(m, me)).or_else(|| self.arena_opening(m, me)) {
             return bits;
         }
         if let Some(b) = self.queue.pop_front() {

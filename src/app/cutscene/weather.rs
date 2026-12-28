@@ -35,7 +35,7 @@ pub(super) fn of(plate: &str) -> Climate {
     let is = |part: &str| name.contains(part);
     if is("dawn") {
         climate(Sky::Pollen, (1.0, 0.87, 0.5), (1.0, 0.82, 0.5), false)
-    } else if is("ash") {
+    } else if is("ash") || is("caldera") {
         climate(Sky::Embers, (1.0, 0.5, 0.16), (1.0, 0.42, 0.14), false)
     } else if is("petal") || is("lotus") {
         climate(Sky::Petals, (1.0, 0.62, 0.74), (1.0, 0.55, 0.7), is("lotus"))
@@ -43,7 +43,7 @@ pub(super) fn of(plate: &str) -> Climate {
         climate(Sky::Snow, (0.9, 0.96, 1.0), (0.6, 0.88, 1.0), true)
     } else if is("storm") {
         climate(Sky::Rain, (0.72, 0.94, 0.92), (0.4, 0.95, 0.88), true)
-    } else if is("tempest") {
+    } else if is("tempest") || is("ghost_deck") {
         climate(Sky::Rain, (0.7, 0.84, 1.0), (0.55, 0.78, 1.0), true)
     } else if is("black_moon") {
         climate(Sky::Feathers, (0.1, 0.07, 0.16), (0.72, 0.6, 1.0), false)

@@ -1,8 +1,8 @@
 pub(crate) mod art;
-mod globe;
+pub(crate) mod globe;
 pub(crate) mod perils;
 mod scenery;
-mod strokes;
+pub(crate) mod strokes;
 
 use crate::boss_arena::view::View;
 use crate::boss_arena::{dress, floor, glow, sky};
@@ -37,17 +37,13 @@ pub(crate) fn draw(g: &Gfx, m: &Match, shx: f32, shy: f32) {
 }
 
 pub(crate) fn front(g: &Gfx, m: &Match, shx: f32, shy: f32) {
-    if m.storm.is_none() {
-        return;
-    }
     let view = View::new(g, m, shx, shy);
     perils::loose(&view, m);
-    globe::draw(&view, m);
+    globe::draw(&view, m, WIND);
 }
 
 pub(crate) fn take_over(sess: &mut Session) {
     let name = crate::stages::finale::STORM_EYE.name;
     dress(sess, name, StageKind::Spirit);
     sess.vfx.weather = Weather::Wind;
-    sess.m.objects = Default::default();
 }

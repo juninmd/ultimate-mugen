@@ -4,7 +4,7 @@ use crate::boss_arena::glow::{additive, faded, still};
 use crate::boss_arena::view::View;
 use crate::gfx::*;
 use crate::toolkit::glow::glow;
-use ume_engine::matchs::{Match, Peril, PerilKind, BLADE_ROOF, BOLT_HALF, RAY_HEIGHT};
+use ume_engine::matchs::{Match, Peril, PerilKind, BLADE_ROOF, RAY_HEIGHT};
 
 const RAY: Color = Color::new(1.0, 0.86, 0.36, 1.0);
 const BOLT: Color = Color::new(0.74, 0.80, 1.0, 1.0);
@@ -34,19 +34,18 @@ fn seed(m: &Match, peril: &Peril) -> u32 {
 }
 
 pub(super) fn warnings(view: &View, m: &Match) {
-    let Some(storm) = m.storm.as_ref() else {
+    let Some(ordeal) = m.ordeal.as_ref() else {
         return;
     };
-    for peril in storm.live_perils().filter(|peril| !peril.loose()) {
+    for peril in ordeal.live_perils().filter(|peril| !peril.loose()) {
         match peril.kind {
             PerilKind::Bolt => landing_spot(view, peril),
-            _ => lane_ahead(view, m, peril),
+            kind => lane_ahead(view, m, peril, tone(kind)),
         }
     }
 }
 
-fn lane_ahead(view: &View, m: &Match, peril: &Peril) {
-    let color = tone(peril.kind);
+pub(crate) fn lane_ahead(view: &View, m: &Match, peril: &Peril, color: Color) {
     let (top, foot) = lane(peril.kind);
     let grown = (peril.warning() * 1.6).min(1.0);
     let (from, to) = (
@@ -88,7 +87,7 @@ fn lane_ahead(view: &View, m: &Match, peril: &Peril) {
 
 fn landing_spot(view: &View, peril: &Peril) {
     let (x, near) = (view.x(peril.x), peril.warning());
-    let wide = BOLT_HALF * view.scale;
+    let wide = peril.nature.half * view.scale;
     let (left, right) = (x - wide, x + wide);
     let shaft = [
         vec2(left, view.top),
@@ -120,13 +119,13 @@ fn landing_spot(view: &View, peril: &Peril) {
 }
 
 pub(super) fn loose(view: &View, m: &Match) {
-    let Some(storm) = m.storm.as_ref() else {
+    let Some(ordeal) = m.ordeal.as_ref() else {
         return;
     };
-    for peril in storm.live_perils().filter(|peril| peril.loose()) {
+    for peril in ordeal.live_perils().filter(|peril| peril.loose()) {
         match peril.kind {
             PerilKind::Ray => ray(view, m, peril),
-            PerilKind::Blade => blade(view, peril),
+            PerilKind::Blade => blade(view, peril, WIND),
             PerilKind::Bolt => bolt(view, m, peril),
         }
     }
@@ -161,14 +160,14 @@ fn ray(view: &View, m: &Match, peril: &Peril) {
     });
 }
 
-fn blade(view: &View, peril: &Peril) {
+pub(crate) fn blade(view: &View, peril: &Peril, tint: Color) {
     let s = view.scale;
     let (half, middle) = (
         (BLADE_ROOF - BLADE_FOOT) / 2.0 * s,
         view.y(-(BLADE_ROOF + BLADE_FOOT) / 2.0),
     );
     let x = view.x(peril.x);
-    additive(|| glow(x, middle, 70.0 * s, faded(WIND, 0.45)));
+    additive(|| glow(x, middle, 70.0 * s, faded(tint, 0.45)));
     for echo in (0..4).rev() {
         let back = x - peril.dir * (14.0 + 20.0 * echo as f32) * s;
         let fade = 0.85 - 0.22 * echo as f32;
@@ -177,7 +176,7 @@ fn blade(view: &View, peril: &Peril) {
             half * (1.0 - 0.07 * echo as f32),
             30.0 * s,
             peril.dir,
-            faded(WIND, fade),
+            faded(tint, fade),
         );
     }
     for k in 0..5 {

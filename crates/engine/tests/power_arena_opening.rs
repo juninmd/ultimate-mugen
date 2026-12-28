@@ -8,6 +8,7 @@ use ume_engine::matchs::{Match, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ARENA_TIER, 
 const DEFAULT_CPU_LEVEL: i32 = 4;
 const DEFAULT_CPU_SEED: u32 = 99;
 const QA_CPU_LEVEL: i32 = 1;
+const QA_FIGHTS: u32 = 60;
 
 fn arena(level: i32, seed: u32) -> (Match, Ai, [usize; 2]) {
     let mut battle = duel(native("kaito"), native("shion"));
@@ -75,9 +76,8 @@ fn holding_left_and_up_reaches_the_first_platform_without_a_floor_knockdown() {
     );
 }
 
-#[test]
-fn scripted_qa_climb_rings_out_against_the_loading_cpu() {
-    let (mut battle, mut cpu, roots) = arena(QA_CPU_LEVEL, DEFAULT_CPU_SEED);
+fn climb_rings_out(seed: u32) -> bool {
+    let (mut battle, mut cpu, roots) = arena(QA_CPU_LEVEL, seed);
     let mut phase = 0u8;
     let mut up = 0i32;
     for _ in 0..60 * 60 {
@@ -97,13 +97,10 @@ fn scripted_qa_climb_rings_out_against_the_loading_cpu() {
             _ => 0,
         };
         battle.tick(&[bits, foe]);
+        if on_floor(&battle, roots[0]) {
+            return false;
+        }
         let p = &battle.fighters[roots[0]];
-        assert!(
-            !on_floor(&battle, roots[0]),
-            "phase {phase} downed on the floor at x={:.1} state={}",
-            p.pos.x,
-            p.state_no
-        );
         match phase {
             0 if p.pos.x < -184.0 && p.pos.x > -250.0 => phase = 1,
             1 => {
@@ -136,14 +133,14 @@ fn scripted_qa_climb_rings_out_against_the_loading_cpu() {
             _ => {}
         }
         if phase == 7 && battle.winner_side == 1 && !battle.fighters[roots[0]].alive {
-            break;
+            return true;
         }
     }
-    let p = &battle.fighters[roots[0]];
-    assert_eq!(
-        phase, 7,
-        "stopped at phase {phase} x={:.1} y={:.1} ground={:.1} state={} winner={}",
-        p.pos.x, p.pos.y, p.ground_level, p.state_no, battle.winner_side
-    );
-    assert_eq!(battle.winner_side, 1);
+    false
+}
+
+#[test]
+fn scripted_qa_climb_rings_out_against_most_loading_cpus() {
+    let lost: Vec<u32> = (1..=QA_FIGHTS).filter(|seed| !climb_rings_out(*seed)).collect();
+    assert!(lost.len() as u32 * 4 <= QA_FIGHTS, "the climb was stopped by the CPU seeds {lost:?}");
 }

@@ -1,4 +1,5 @@
 use crate::stages::finale::{self, Arena};
+use ume_engine::matchs::Rite;
 
 pub use super::text::LocalText;
 
@@ -75,7 +76,7 @@ pub const FINAL_BOSSES: [&str; 9] = [
     "oboro", "garan", "valdric", "suzume", "sylene", "kaname", "marlow", "byakuren", "shion",
 ];
 
-const STORM_PHASE: usize = 4;
+const RITES: [(&str, Rite); 4] = [("oboro", Rite::Tempest), ("garan", Rite::Caldera), ("marlow", Rite::Deck), ("valdric", Rite::Throne)];
 
 pub fn clean_id(id: &str) -> &str {
     id.strip_prefix("umf:").unwrap_or(id)
@@ -138,13 +139,19 @@ pub fn challenge_line(boss: &str) -> String {
     )
 }
 
-pub fn storm_rises(boss: &str, phase: usize) -> bool {
-    phase >= STORM_PHASE && clean_id(boss) == "oboro"
+pub fn rite(boss: &str, phase: usize) -> Option<Rite> {
+    let id = clean_id(boss);
+    let own = RITES.iter().find(|(owner, _)| *owner == id);
+    own.filter(|_| phase >= phases(id)).map(|&(_, rite)| rite)
 }
 
 pub fn final_arena(boss: &str, phase: usize) -> Arena {
-    if storm_rises(boss, phase) {
-        return finale::STORM_EYE;
+    match rite(boss, phase) {
+        Some(Rite::Tempest) => return finale::STORM_EYE,
+        Some(Rite::Caldera) => return finale::CALDERA,
+        Some(Rite::Deck) => return finale::GHOST_DECK,
+        Some(Rite::Throne) => return finale::CROWN_FALL,
+        None => {}
     }
     let phase_index = phase.clamp(1, 3) - 1;
     match clean_id(boss) {

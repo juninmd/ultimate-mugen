@@ -1,4 +1,5 @@
 use super::LocalText;
+use ume_engine::matchs::Rite;
 use ume_native::extra_forms::ExtraForm;
 
 pub const BOSS_FORMS: usize = 4;
@@ -54,13 +55,21 @@ const OWN: [(&str, &[Ascent]); 9] = [
 ];
 
 const STORM: Ascent = up("Soberano da Tormenta", "Storm Sovereign", "Soberano de la Tormenta", "#4fe3d2", "#fff0b0");
+const MAGMA: Ascent = up("Titã de Magma", "Magma Titan", "Titán de Magma", "#ff5a1c", "#ffe08a");
+const ABYSS: Ascent = up("Capitão do Abismo", "Captain of the Abyss", "Capitán del Abismo", "#1fe0a8", "#eafff4");
+const DOWNFALL: Ascent = up("Imperador da Queda", "Emperor of the Fall", "Emperador de la Caída", "#ffae2e", "#fff2cc");
 
 fn granted(form: &Ascent) -> ExtraForm {
     ExtraForm { name: form.name.shown(), color: form.color, accent: form.accent }
 }
 
-pub fn storm_form() -> ExtraForm {
-    granted(&STORM)
+pub fn trial_form(rite: Rite) -> (ExtraForm, &'static str) {
+    match rite {
+        Rite::Tempest => (granted(&STORM), "storm"),
+        Rite::Caldera => (granted(&MAGMA), "fire"),
+        Rite::Deck => (granted(&ABYSS), "water"),
+        Rite::Throne => (granted(&DOWNFALL), "light"),
+    }
 }
 
 pub fn missing_forms(id: &str, owned: usize) -> Vec<ExtraForm> {
@@ -97,7 +106,7 @@ mod tests {
 
     #[test]
     fn every_name_is_translated_and_every_color_parses() {
-        for form in COMMON.iter().chain(OWN.iter().flat_map(|(_, forms)| forms.iter())).chain([&STORM]) {
+        for form in COMMON.iter().chain(OWN.iter().flat_map(|(_, forms)| forms.iter())).chain([&STORM, &MAGMA, &ABYSS, &DOWNFALL]) {
             assert!(form.name.is_complete());
             for color in [form.color, form.accent] {
                 assert!(color.len() == 7 && u32::from_str_radix(&color[1..], 16).is_ok(), "{color}");

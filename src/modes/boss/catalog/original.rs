@@ -37,15 +37,16 @@ pub(super) const PROFILES: [BossProfile; 3] = [
         short_name: "GARAN",
         epithet: lt("O Oni das Cinzas", "The Ashen Oni", "El Oni de las Cenizas"),
         mechanic: lt(
-            "Duas fases: oni desperto e oni liberto, com chamas frias, regeneração e fúria crescente.",
-            "Two phases: awakened oni and unsealed oni, with cold flames, regeneration and rising rage.",
-            "Dos fases: oni despierto y oni desatado, con llamas frías, regeneración y furia creciente.",
+            "Três fases: oni desperto, oni liberto e titã de magma, cuja armadura só um gêiser do vulcão racha.",
+            "Three phases: awakened oni, unsealed oni and magma titan, whose armor only a geyser of the volcano can crack.",
+            "Tres fases: oni despierto, oni desatado y titán de magma, cuya armadura solo un géiser del volcán puede agrietar.",
         ),
         stage_theme: "volcano",
         tuning: BossTuning { life: 1.04, attack: 1.02, defence: 1.0, speed: 1.0, meter_regen: 0.5, life_regen: 0.03 },
         phases: &[
             ph(lt("Oni Desperto", "Awakened Oni", "Oni Despierto"), 1.0, 1.0, 1.0, 6),
             ph(lt("Oni Liberto", "Unsealed Oni", "Oni Desatado"), 1.05, 1.03, 1.02, 8),
+            ph(lt("Titã de Magma", "Magma Titan", "Titán de Magma"), 1.0, 1.0, 1.0, 8),
         ],
         lines: BossLines {
             prefight: lt("Seu medo tem um gosto... delicioso.", "Your fear has a taste... delicious.", "Tu miedo tiene un sabor... delicioso."),
@@ -66,15 +67,16 @@ pub(super) const PROFILES: [BossProfile; 3] = [
         short_name: "VALDRIC",
         epithet: lt("Príncipe Herdeiro do Império Extinto", "Crown Prince of the Fallen Empire", "Príncipe Heredero del Imperio Extinto"),
         mechanic: lt(
-            "Duas fases: dominância escarlate e ascensão imperial, com canhões de ki e defesa soberana.",
-            "Two phases: scarlet dominance and imperial ascension, with ki lances and sovereign defense.",
-            "Dos fases: dominación escarlata y ascensión imperial, con lanzas de ki y defensa soberana.",
+            "Três fases: dominância escarlate, ascensão imperial e imperador da queda, cujo escudo só cai com os três pilares.",
+            "Three phases: scarlet dominance, imperial ascension and emperor of the fall, whose shield drops only with the three pillars.",
+            "Tres fases: dominación escarlata, ascensión imperial y emperador de la caída, cuyo escudo solo cae con los tres pilares.",
         ),
         stage_theme: "neon",
         tuning: BossTuning { life: 1.02, attack: 1.03, defence: 1.02, speed: 1.0, meter_regen: 0.55, life_regen: 0.04 },
         phases: &[
             ph(lt("Dominância Escarlate", "Scarlet Dominance", "Dominación Escarlata"), 1.0, 1.0, 1.0, 6),
             ph(lt("Ascensão Imperial", "Imperial Ascension", "Ascensión Imperial"), 1.05, 1.04, 1.03, 8),
+            ph(lt("Imperador da Queda", "Emperor of the Fall", "Emperador de la Caída"), 1.0, 1.0, 1.0, 8),
         ],
         lines: BossLines {
             prefight: lt("Um príncipe não luta com plebeus. Hoje abro exceção.", "A prince does not fight commoners. Today I make an exception.", "Un príncipe no lucha contra plebeyos. Hoy hago una excepción."),

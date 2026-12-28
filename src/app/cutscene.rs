@@ -38,13 +38,16 @@ mod plates;
 pub(crate) mod possession;
 mod rival;
 mod storm;
+mod caldera;
+mod ghost_deck;
+mod skyfall;
 mod skip;
 #[path = "cutscene/stagecraft.rs"]
 mod stagecraft;
 #[path = "cutscene/story.rs"]
 mod story;
 #[path = "cutscene/titles.rs"]
-mod titles;
+pub(crate) mod titles;
 
 pub struct Page {
     pub who: u8,
@@ -94,6 +97,9 @@ pub fn script_for_boss(kind: u8, hero_id: &str, hero: &str, hero_quote: &str, bo
                 endings::ending_script(hero_id, hero, hero_quote)
             }
         }
+        21 if id == "garan" => caldera::script(hero_id, boss_name),
+        21 if id == "marlow" => ghost_deck::script(hero_id, boss_name),
+        21 if id == "valdric" => skyfall::script(hero_id, boss_name),
         21 => storm::script(hero_id, boss_name),
         10 => rival::script(hero_id, hero, id, boss_name),
         _ => endings::ending_script(hero_id, hero, hero_quote),
@@ -135,7 +141,7 @@ impl App {
         self.scene_journey(&beat, t);
         let (hero_name, boss_name) = (self.reg.chars[hero].name.clone(), self.reg.chars[boss].name.clone());
         let hero_col = rgb(self.reg.chars[hero].color);
-        let boss_col = match beat.form { 4 => hex("#4fe3d2"), 3 => hex("#00f0ff"), 2 => hex("#ffbe3d"), _ => rgb(self.reg.chars[boss].color) };
+        let boss_col = titles::tone(&boss_id, beat.form).unwrap_or_else(|| rgb(self.reg.chars[boss].color));
         let titles = self.scene_titles(kind, hero, boss);
         let chapter = &titles.chapter;
         self.scene_bars((&chapter.0, &chapter.1), boss_col, page, script.len());

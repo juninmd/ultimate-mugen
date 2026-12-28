@@ -1,8 +1,9 @@
 use super::*;
-use crate::boss::ascents::{missing_forms, storm_form};
+use crate::boss::ascents::{missing_forms, trial_form};
 use crate::boss::BossProfile;
 use crate::registry::{LoadJob, Src};
 use ume_native::extra_forms::{add_forms, own_forms};
+use ume_engine::matchs::Rite;
 use ume_native::NativeChar;
 
 const BOSS_LIFE: (f64, f64) = (1800.0, 2000.0);
@@ -12,7 +13,7 @@ const SPEED_KEYS: [&str; 4] = ["velocity.walk.fwd.x", "velocity.walk.back.x", "v
 struct FinalBoss {
     fighter: Arc<NativeChar>,
     last_phase: bool,
-    storm: bool,
+    rite: Option<Rite>,
 }
 
 fn raise(def: &mut CharDef, stat: &str, (enough, raised): (f64, f64)) {
@@ -40,18 +41,19 @@ fn with_every_form(fighter: &NativeChar) -> NativeChar {
     full
 }
 
-fn raise_the_storm(fighter: &mut NativeChar) {
-    add_forms(fighter, &[storm_form()]);
+fn raise_the_trial(fighter: &mut NativeChar, rite: Rite) {
+    let (form, element) = trial_form(rite);
+    add_forms(fighter, &[form]);
     let forms = fighter.abilities.as_mut().map(|abilities| &mut abilities.forms);
     if let Some(look) = forms.and_then(|forms| forms.last_mut()).and_then(|form| form.awakening.as_mut()) {
-        look.element = Some("storm".into());
+        look.element = Some(element.into());
     }
 }
 
 fn boss_def(boss: &FinalBoss, pal: i32) -> CharDef {
     let mut tuned = with_every_form(&boss.fighter);
-    if boss.storm {
-        raise_the_storm(&mut tuned);
+    if let Some(rite) = boss.rite {
+        raise_the_trial(&mut tuned, rite);
     }
     if !boss.last_phase {
         return ume_native::compile_native(&tuned, pal, true);
@@ -84,9 +86,9 @@ impl App {
         }
         match &self.reg.chars[r].src {
             Src::Native(fighter) => {
-                let storm = self.storm_rises();
-                let last_phase = storm || run.index + 1 + self.storm_rungs(r) >= run.ladder.len();
-                Some(FinalBoss { fighter: fighter.clone(), last_phase, storm })
+                let rite = self.boss_rite();
+                let last_phase = rite.is_some() || run.index + 1 + self.rite_rungs(r) >= run.ladder.len();
+                Some(FinalBoss { fighter: fighter.clone(), last_phase, rite })
             }
             Src::Mugen { .. } => None,
         }
@@ -141,7 +143,7 @@ mod tests {
     #[cfg(fighters)]
     fn shipped(id: &str) -> FinalBoss {
         let path = format!("{}/assets/chars/{id}.json", env!("CARGO_MANIFEST_DIR"));
-        FinalBoss { fighter: Arc::new(serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()), last_phase: false, storm: false }
+        FinalBoss { fighter: Arc::new(serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()), last_phase: false, rite: None }
     }
 
     #[cfg(fighters)]
@@ -163,13 +165,16 @@ mod tests {
 
     #[cfg(fighters)]
     #[test]
-    fn the_storm_is_one_more_form_and_only_the_last_rung_brings_it() {
+    fn a_trial_is_one_more_form_and_only_the_last_rung_brings_it() {
         use ume_engine::awakening::Aura;
-        let calm = boss_def(&FinalBoss { last_phase: true, ..shipped("oboro") }, 0);
-        let storm = boss_def(&FinalBoss { last_phase: true, storm: true, ..shipped("oboro") }, 0);
-        assert_eq!(storm.forms.len(), calm.forms.len() + 1);
-        assert_eq!(storm.forms.last().unwrap().look.map(|look| look.aura), Some(Aura::Wind));
-        assert!(calm.forms.iter().all(|form| form.look.is_none_or(|look| look.aura != Aura::Wind)));
-        assert_eq!(calm.c("data.life", 0.0), storm.c("data.life", 0.0));
+        for (id, rite, aura) in [("oboro", Rite::Tempest, Aura::Wind), ("garan", Rite::Caldera, Aura::Fire), ("marlow", Rite::Deck, Aura::Water), ("valdric", Rite::Throne, Aura::Light)] {
+            let calm = boss_def(&FinalBoss { last_phase: true, ..shipped(id) }, 0);
+            let trial = boss_def(&FinalBoss { last_phase: true, rite: Some(rite), ..shipped(id) }, 0);
+            assert_eq!(trial.forms.len(), calm.forms.len() + 1, "{id}");
+            let last = trial.forms.last().unwrap();
+            assert_eq!(last.look.map(|look| look.aura), Some(aura), "{id}");
+            assert!(calm.forms.iter().all(|form| form.name != last.name), "{id}");
+            assert_eq!(calm.c("data.life", 0.0), trial.c("data.life", 0.0), "{id}");
+        }
     }
 }

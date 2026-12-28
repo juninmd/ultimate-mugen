@@ -1,3 +1,4 @@
+pub mod ascents;
 pub mod catalog;
 pub mod dialogue;
 pub mod progression;

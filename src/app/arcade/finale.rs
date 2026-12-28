@@ -60,8 +60,21 @@ impl App {
             session.m.open_every_round_in_form(phase.min(3) as u8);
         }
         if phase == 0 {
+            if self.meets_flagged_boss() {
+                session.m.grant_arcade_boss_life();
+            }
             return;
         }
+        self.tune_phase(session, phase);
+        session.m.grant_arcade_boss_life();
+    }
+
+    fn meets_flagged_boss(&self) -> bool {
+        let rival = self.reg.chars.get(self.sel.1);
+        self.mode == Mode::Arcade && rival.is_some_and(|c| c.boss && crate::boss::is_final_boss(&c.id, true))
+    }
+
+    fn tune_phase(&self, session: &mut Session, phase: usize) {
         let id = self.reg.chars.get(self.sel.1).map_or("", |c| c.id.as_str());
         let Some(profile) = crate::boss::profile(id) else { return };
         let Some(step) = profile.phases.get((phase - 1).min(profile.phases.len() - 1)) else { return };

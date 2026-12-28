@@ -133,7 +133,9 @@ impl Ai {
         let e = &m.fighters[ei];
         let foe_wins = m.wins[e.side.min(1)];
         let max_form = f.base_def.forms.len().max(1) as u8;
-        let want_form = if f.def.boss && foe_wins >= 1 {
+        let want_form = if f.climbs_by_bars(m.final_boss) {
+            0
+        } else if f.def.boss && foe_wins >= 1 {
             max_form
         } else if f.def.boss && max_form >= 2 && f.life < f.life_max * 0.35 {
             2

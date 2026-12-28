@@ -1,0 +1,97 @@
+use super::LocalText;
+use ume_native::extra_forms::ExtraForm;
+
+pub const BOSS_FORMS: usize = 4;
+
+struct Ascent {
+    name: LocalText,
+    color: &'static str,
+    accent: &'static str,
+}
+
+const fn up(pt: &'static str, en: &'static str, es: &'static str, color: &'static str, accent: &'static str) -> Ascent {
+    Ascent { name: LocalText::new(pt, en, es), color, accent }
+}
+
+const COMMON: [Ascent; BOSS_FORMS] = [
+    up("Poder Desperto", "Awakened Power", "Poder Despierto", "#ffb43a", "#fff2c0"),
+    up("Limite Rompido", "Broken Limit", "Límite Roto", "#ff5a3c", "#ffe0a0"),
+    up("Além do Limite", "Beyond the Limit", "Más Allá del Límite", "#b06bff", "#f0e0ff"),
+    up("Poder Supremo", "Supreme Power", "Poder Supremo", "#dff8ff", "#ffd84a"),
+];
+
+const OWN: [(&str, &[Ascent]); 9] = [
+    ("oboro", &[up("Eclipse Infinito", "Infinite Eclipse", "Eclipse Infinito", "#eafcff", "#ff2a6a")]),
+    ("suzume", &[up("Lótus do Fim", "Lotus of the End", "Loto del Fin", "#ff4fa0", "#fff2c8")]),
+    ("garan", &[
+        up("Rei das Cinzas", "King of Ashes", "Rey de las Cenizas", "#ff7a1f", "#ffe08a"),
+        up("Calamidade Rubra", "Crimson Calamity", "Calamidad Carmesí", "#ff2438", "#fff0d0"),
+    ]),
+    ("valdric", &[
+        up("Coroa de Sangue", "Blood Crown", "Corona de Sangre", "#ff3157", "#ffd36b"),
+        up("Imperador Eterno", "Eternal Emperor", "Emperador Eterno", "#ffd24a", "#ffffff"),
+    ]),
+    ("sylene", &[
+        up("Zero Absoluto", "Absolute Zero", "Cero Absoluto", "#9fe8ff", "#ffffff"),
+        up("Imperatriz da Aurora", "Aurora Empress", "Emperatriz de la Aurora", "#7dffcf", "#c9a6ff"),
+    ]),
+    ("kaname", &[
+        up("Lâmina do Vazio", "Blade of the Void", "Hoja del Vacío", "#a58bff", "#e8f4ff"),
+        up("Alma Desembainhada", "Unsheathed Soul", "Alma Desenvainada", "#f2f6ff", "#7cc4ff"),
+    ]),
+    ("marlow", &[
+        up("Senhor das Marés", "Lord of the Tides", "Señor de las Mareas", "#2fd6c3", "#eafff9"),
+        up("Fúria do Leviatã", "Leviathan's Fury", "Furia del Leviatán", "#3b7bff", "#ffe27a"),
+    ]),
+    ("byakuren", &[
+        up("Jardim Sem Fim", "Endless Garden", "Jardín Sin Fin", "#ff8fc7", "#ffffff"),
+        up("Lótus do Juízo", "Lotus of Judgment", "Loto del Juicio", "#ffe9a8", "#ff6fae"),
+    ]),
+    ("shion", &[
+        up("Lua de Sangue", "Blood Moon", "Luna de Sangre", "#ff3b4e", "#ffd0c2"),
+        up("Eclipse da Alma", "Soul Eclipse", "Eclipse del Alma", "#8a5cff", "#f6f0ff"),
+    ]),
+];
+
+pub fn missing_forms(id: &str, owned: usize) -> Vec<ExtraForm> {
+    let missing = BOSS_FORMS.saturating_sub(owned);
+    let own = OWN.iter().find(|(boss, _)| *boss == super::clean_id(id)).map_or(&[][..], |(_, forms)| *forms);
+    let own = &own[own.len().saturating_sub(missing)..];
+    let common = &COMMON[owned.min(BOSS_FORMS)..BOSS_FORMS - own.len()];
+    common.iter().chain(own).map(|form| ExtraForm { name: form.name.shown(), color: form.color, accent: form.accent }).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::boss::FINAL_BOSSES;
+
+    #[test]
+    fn whoever_the_boss_is_the_ladder_reaches_four_forms() {
+        for id in FINAL_BOSSES.into_iter().chain(["umf:garan", "someone_new"]) {
+            for owned in 0..=8 {
+                let added = missing_forms(id, owned);
+                assert_eq!(owned + added.len(), owned.max(BOSS_FORMS), "{id} with {owned}");
+                let mut names: Vec<_> = added.iter().map(|form| form.name).collect();
+                names.dedup();
+                assert_eq!(names.len(), added.len(), "{id} repeats a form");
+            }
+        }
+    }
+
+    #[test]
+    fn a_boss_ends_in_its_own_form_and_a_stranger_in_a_common_one() {
+        assert_eq!(missing_forms("umf:garan", 2), missing_forms("garan", 2));
+        assert_ne!(missing_forms("garan", 2).last(), missing_forms("someone_new", 2).last());
+    }
+
+    #[test]
+    fn every_name_is_translated_and_every_color_parses() {
+        for form in COMMON.iter().chain(OWN.iter().flat_map(|(_, forms)| forms.iter())) {
+            assert!(form.name.is_complete());
+            for color in [form.color, form.accent] {
+                assert!(color.len() == 7 && u32::from_str_radix(&color[1..], 16).is_ok(), "{color}");
+            }
+        }
+    }
+}

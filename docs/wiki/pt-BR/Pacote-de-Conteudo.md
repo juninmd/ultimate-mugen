@@ -19,7 +19,7 @@ O elenco nunca fica vazio: o Kung Fu Man (`assets/mugen`) vem em todo build.
 
 ## Baixar os lutadores originais
 
-`node scripts/fetch-fighters.mjs` baixa os zips no commit escrito em `fighters.lock.json`, confere cada sha256 e descompacta em `assets/chars` (ignorada pelo git). Não faz nada quando já estão lá. Nenhum workflow chama o script: ele é para quem compila o jogo com esses lutadores dentro ou roda os testes que precisam deles.
+`node scripts/fetch-fighters.mjs` baixa os zips no commit escrito em `fighters.lock.json`, confere cada sha256 e descompacta em `assets/chars` (ignorada pelo git). O JSON do lutador é gravado no formato canônico de `scripts/umf2-migrate.mjs`, seja qual for o do zip, porque o binário da web o embute como está. O script não faz nada quando já estão lá. Nenhum workflow chama o script: ele é para quem compila o jogo com esses lutadores dentro ou roda os testes que precisam deles.
 
 O repositório dos lutadores é privado, então o endereço dele não está escrito aqui. O script lê os dois valores do ambiente:
 

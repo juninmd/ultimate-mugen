@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { download, sourceOf } from './fighter-source.mjs';
+import { migrate } from './umf2-migrate.mjs';
 import { zipEntries } from './zip-entries.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -27,7 +28,7 @@ export function fighterFiles(id, zip) {
   const files = [];
   for (const [path, data] of zipEntries(zip)) {
     const parts = path.split('/');
-    if (parts.length === 2 && parts[1] === `${id}.json`) files.push([`${id}.json`, data]);
+    if (parts.length === 2 && parts[1] === `${id}.json`) files.push([`${id}.json`, Buffer.from(migrate(data.toString()))]);
     else if (parts.length === 3 && parts[1] === 'sprites' && SPRITE.test(parts[2])) files.push([`sprites/${id}/${parts[2]}`, data]);
     else if (parts.length !== 2 || !/\.(txt|md)$/.test(parts[1])) throw new Error(`unexpected file ${path}`);
   }

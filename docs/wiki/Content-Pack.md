@@ -19,7 +19,7 @@ The roster is never empty: Kung Fu Man (`assets/mugen`) ships with every build.
 
 ## Fetch the original fighters
 
-`node scripts/fetch-fighters.mjs` downloads the zips at the commit written in `fighters.lock.json`, checks each sha256, and unpacks them into `assets/chars` (ignored by git). It does nothing when they are already there. No workflow calls it: it is for whoever builds the game with those fighters inside or runs the tests that need them.
+`node scripts/fetch-fighters.mjs` downloads the zips at the commit written in `fighters.lock.json`, checks each sha256, and unpacks them into `assets/chars` (ignored by git). The fighter JSON is written in the canonical layout of `scripts/umf2-migrate.mjs`, whatever the layout in the zip, since the web binary embeds it as it is. The script does nothing when they are already there. No workflow calls it: it is for whoever builds the game with those fighters inside or runs the tests that need them.
 
 The fighter repository is private, so its address is not written here. The script reads both from the environment:
 

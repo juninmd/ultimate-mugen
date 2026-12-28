@@ -110,6 +110,21 @@ fn words(rite: Rite) -> Words {
             edge: "#ffe0a8",
             hot: ("#ffffff", "#ffb347"),
         },
+        Rite::Bloom => Words {
+            shut: tr3(
+                "PÉTALAS: LUTE DENTRO DO OLHO",
+                "PETALS: FIGHT INSIDE THE EYE",
+                "PÉTALOS: LUCHA DENTRO DEL OJO",
+            ),
+            open: tr3(
+                "SEM PÉTALAS, ATAQUE!",
+                "NO PETALS LEFT, STRIKE!",
+                "¡SIN PÉTALOS, ATACA!",
+            ),
+            cold: ("#8a3f74", "#2c2050"),
+            edge: "#ffd0e8",
+            hot: ("#ffffff", "#ff8fc7"),
+        },
         _ => Words {
             shut: tr3(
                 "ARMADURA DE MAGMA: SÓ O GÊISER RACHA",
@@ -200,7 +215,7 @@ where
     } else {
         let whole = slant::quad(p, 1, left, y, GAUGE.0, GAUGE.1);
         poly::grad_v(&whole, hex(words.cold.0), hex(words.cold.1));
-        let broken = GAUGE.0 * ordeal.shrine.broken().max(ordeal.hearth.melted()).max(ordeal.mirage.shattered());
+        let broken = GAUGE.0 * ordeal.shrine.broken().max(ordeal.hearth.melted()).max(ordeal.mirage.shattered()).max(ordeal.bloom.stripped());
         if broken > 0.0 {
             let part = slant::quad(p, 1, right - broken, y, broken, GAUGE.1);
             poly::grad_v(&part, hex(words.hot.0), hex(words.hot.1));

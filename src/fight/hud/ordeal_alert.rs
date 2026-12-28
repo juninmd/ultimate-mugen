@@ -1,7 +1,7 @@
 use crate::gfx::*;
 use crate::i18n::tr3;
 use crate::poly;
-use crate::{toll, mirage, moonless, whiteout, caldera, ghost_deck, skyfall, storm_eye};
+use crate::{bloom, toll, mirage, moonless, whiteout, caldera, ghost_deck, skyfall, storm_eye};
 use crate::ui::Align;
 use ume_engine::matchs::{Match, Ordeal, Peril, PerilKind, Rite, BASE_H, BASE_W};
 
@@ -25,6 +25,7 @@ fn tone(rite: Rite, kind: PerilKind) -> Color {
         Rite::Moonless => moonless::perils::tone(kind),
         Rite::Mirage => mirage::perils::tone(kind),
         Rite::Toll => toll::perils::tone(kind),
+        Rite::Bloom => bloom::perils::tone(kind),
     }
 }
 
@@ -32,7 +33,7 @@ fn word(rite: Rite, peril: &Peril, x: f32) -> &'static str {
     match (peril.kind, rite) {
         (PerilKind::Ray, _) => tr3("PULE!", "JUMP!", "¡SALTA!"),
         (PerilKind::Blade, _) => tr3("ABAIXE!", "DUCK!", "¡AGÁCHATE!"),
-        (PerilKind::Bolt, Rite::Tempest | Rite::Deck | Rite::Throne | Rite::Whiteout | Rite::Moonless | Rite::Mirage | Rite::Toll) => tr3("CORRA!", "RUN!", "¡CORRE!"),
+        (PerilKind::Bolt, Rite::Tempest | Rite::Deck | Rite::Throne | Rite::Whiteout | Rite::Moonless | Rite::Mirage | Rite::Toll | Rite::Bloom) => tr3("CORRA!", "RUN!", "¡CORRE!"),
         (PerilKind::Bolt, Rite::Caldera) if (peril.x - x).abs() < peril.nature.half && peril.warning() > LEAVE => {
             tr3("SAIA DAÍ!", "GET OUT!", "¡SAL DE AHÍ!")
         }
@@ -105,7 +106,7 @@ where
     };
     match ordeal.rite {
         Rite::Tempest => gauge::hits(p, outlined, s, ordeal),
-        Rite::Caldera | Rite::Deck | Rite::Throne | Rite::Whiteout | Rite::Moonless | Rite::Mirage | Rite::Toll => gauge::armor(p, outlined, s, gt, ordeal),
+        Rite::Caldera | Rite::Deck | Rite::Throne | Rite::Whiteout | Rite::Moonless | Rite::Mirage | Rite::Toll | Rite::Bloom => gauge::armor(p, outlined, s, gt, ordeal),
     }
     let hero = m
         .roots()

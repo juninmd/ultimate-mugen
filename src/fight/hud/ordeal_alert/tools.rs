@@ -1,6 +1,6 @@
 use crate::gfx::Color;
 use crate::i18n::tr3;
-use crate::{ghost_deck, mirage, moonless, toll, skyfall, whiteout};
+use crate::{bloom, ghost_deck, mirage, moonless, toll, skyfall, whiteout};
 use ume_engine::matchs::{Match, Ordeal, PerilKind, Rite, KINDLED, NUMB, PARRY_TICKS};
 
 const NEAR: f32 = 66.0;
@@ -12,6 +12,9 @@ pub(super) fn idle_call(m: &Match, ordeal: &Ordeal, slot: usize) -> Option<Call>
     let x = m.fighters[slot].pos.x;
     if ordeal.rite == Rite::Whiteout {
         return cold_call(ordeal, slot, x);
+    }
+    if ordeal.rite == Rite::Bloom {
+        return eye_call(m, ordeal, x);
     }
     if ordeal.rite == Rite::Toll {
         return bell_call(ordeal, slot, x);
@@ -37,6 +40,25 @@ pub(super) fn idle_call(m: &Match, ordeal: &Ordeal, slot: usize) -> Option<Call>
 
 fn strike() -> &'static str {
     tr3("ATAQUE!", "STRIKE!", "¡ATACA!")
+}
+
+fn eye_call(m: &Match, ordeal: &Ordeal, x: f32) -> Option<Call> {
+    if ordeal.crack > 0 {
+        return None;
+    }
+    let villain = m.fighters.get(m.idx(ordeal.id)?)?;
+    let mut trees = ordeal.bloom.trees().iter();
+    let tree = trees.any(|tree| tree.rest == 0 && (tree.x - x).abs() < NEAR);
+    let caught = ordeal.bloom.calm_at(villain.pos.x);
+    let inside = ordeal.bloom.calm_at(x);
+    let (call, ink) = if caught && inside || tree && !caught {
+        (strike(), bloom::PEARL)
+    } else if !inside {
+        (tr3("PARA O OLHO!", "TO THE EYE!", "¡AL OJO!"), bloom::SAKURA)
+    } else {
+        (tr3("ATRAIA-O!", "LURE HIM!", "¡ATRÁELO!"), bloom::PEARL)
+    };
+    Some((call, ink, PerilKind::Bolt))
 }
 
 fn bell_call(ordeal: &Ordeal, slot: usize, x: f32) -> Option<Call> {

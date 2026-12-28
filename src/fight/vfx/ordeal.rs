@@ -2,9 +2,10 @@ use super::quality;
 use super::Vfx;
 use crate::i18n::tr3;
 use std::f32::consts::PI;
-use tones::{aura, color, GOLD, CROWN, EMBER, ICE, ROSE, STAR, STONE, VIOLET, WIND};
+use tones::{aura, color, SAKURA, GOLD, CROWN, EMBER, ICE, ROSE, STAR, STONE, VIOLET, WIND};
 use ume_engine::matchs::{Match, OrdealEvent, PerilKind, Rite, GLOBE_REACH, PILLAR_STEP, SHOT_HIGH};
 
+mod blossom;
 mod bronze;
 mod frost;
 mod glasswork;
@@ -37,6 +38,8 @@ impl Vfx {
                 _ => "meter",
             }),
             OrdealEvent::Loosed { kind, x } => self.peril_loosed(rite, kind, x),
+            OrdealEvent::Shaken { x } => self.tree_calls(x),
+            OrdealEvent::Flayed { x, .. } => self.storm_flays(x),
             OrdealEvent::Rung { x } => self.bell_tolls(x),
             OrdealEvent::Cut { .. } => self.whole_field_cut(),
             OrdealEvent::Parried { x, .. } => self.cut_turned(x),
@@ -50,6 +53,8 @@ impl Vfx {
             OrdealEvent::Kindled { x, .. } => self.fists_kindle(x),
             OrdealEvent::Frozen { x, .. } => self.cold_takes(x),
             OrdealEvent::Chipped { x, .. } if rite == Rite::Whiteout => self.mantle_chips(x),
+            OrdealEvent::Chipped { x, .. } if rite == Rite::Bloom => self.petals_thin(x),
+            OrdealEvent::Bared { x, .. } if rite == Rite::Bloom => self.eye_catches(x),
             OrdealEvent::Bared { x, .. } => self.shadow_bared(x),
             OrdealEvent::Fired { x, dir } if rite == Rite::Moonless => self.mirror_flashes(x, dir),
             OrdealEvent::Fired { x, dir } => self.gun_fires(x, dir),
@@ -67,6 +72,7 @@ impl Vfx {
             Rite::Moonless => VIOLET,
             Rite::Mirage => ROSE,
             Rite::Toll => GOLD,
+            Rite::Bloom => SAKURA,
             _ => WIND,
         };
         self.ring(x, y, 46.0, 0.28, 2.2, tone);
@@ -106,6 +112,7 @@ impl Vfx {
             Rite::Moonless => (tr3("SOMBRA PRESA!", "SHADOW PINNED!", "¡SOMBRA ATRAPADA!"), [0.42, 0.28, 0.80]),
             Rite::Mirage => (tr3("É ELA!", "THAT IS HER!", "¡ES ELLA!"), [1.0, 0.72, 0.82]),
             Rite::Toll => (tr3("ABRIU A GUARDA!", "GUARD BROKEN!", "¡GUARDIA ABIERTA!"), [1.0, 0.86, 0.56]),
+            Rite::Bloom => (tr3("SEM PÉTALAS!", "NO PETALS!", "¡SIN PÉTALOS!"), [1.0, 0.80, 0.90]),
             _ => (tr3("RACHOU!", "CRACKED!", "¡SE AGRIETÓ!"), [0.20, 0.13, 0.15]),
         };
         self.ring(x, y, 150.0, 0.5, 5.0, EMBER);

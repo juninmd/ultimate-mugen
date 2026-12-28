@@ -3,6 +3,7 @@ use crate::fighter::Fighter;
 use crate::input::k;
 use crate::matchs::{Gun, Match, Ordeal, Peril, PerilKind, Rite};
 
+mod bloom;
 mod caldera;
 mod deck;
 mod mirage;
@@ -42,6 +43,7 @@ impl Ai {
             Rite::Moonless if ordeal.crack == 0 => self.turns_the_mirrors(m, me, ordeal),
             Rite::Mirage if ordeal.crack == 0 => self.seeks_the_true_one(m, me, ordeal),
             Rite::Toll if ordeal.crack == 0 => self.answers_the_bell(m, me, ordeal),
+            Rite::Bloom if ordeal.crack == 0 => self.follows_the_eye(m, me, ordeal),
             _ => dodge(ordeal, f, |_| true).or_else(|| self.brawls(m, me, ordeal.id)),
         }
     }

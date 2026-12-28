@@ -19,6 +19,7 @@ const RUNS = [
   { name: 'suzume-1', query: 'e2e_arcade_boss=3', arena: 'finale/lotus_temple', form: 0 },
   { name: 'suzume-2', query: 'e2e_arcade_boss=3&e2e_arcade_rung=1', arena: 'finale/lotus_crimson', form: 2, scene: SCENE.sun },
   { name: 'suzume-3', query: 'e2e_arcade_boss=3&e2e_arcade_rung=2', arena: 'finale/lotus_spectral', form: 3, scene: SCENE.void },
+  { name: 'byakuren-3', query: 'e2e_arcade_boss=7&e2e_arcade_rung=2', arena: 'finale/petal_eye', form: 5, scene: SCENE.trial, ordeal: 'Bloom' },
   { name: 'kaname-3', query: 'e2e_arcade_boss=5&e2e_arcade_rung=2', arena: 'finale/bell_field', form: 5, scene: SCENE.trial, ordeal: 'Toll' },
   { name: 'suzume-4', query: 'e2e_arcade_boss=3&e2e_arcade_rung=3', arena: 'finale/mirror_garden', form: 5, scene: SCENE.trial, ordeal: 'Mirage' },
   { name: 'shion-3', query: 'e2e_arcade_boss=8&e2e_arcade_rung=2', arena: 'finale/moonless_shrine', form: 5, scene: SCENE.trial, ordeal: 'Moonless' },

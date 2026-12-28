@@ -1,6 +1,6 @@
 use crate::render::Gfx;
 use crate::session::Session;
-use crate::{caldera, ghost_deck, skyfall, whiteout, moonless, mirage, toll, storm_eye};
+use crate::{caldera, ghost_deck, skyfall, whiteout, moonless, mirage, toll, bloom, storm_eye};
 use ume_engine::matchs::{Match, Rite};
 
 pub(crate) fn prefetch(rite: Rite) {
@@ -13,6 +13,7 @@ pub(crate) fn prefetch(rite: Rite) {
         Rite::Moonless => moonless::art::prefetch(),
         Rite::Mirage => mirage::art::prefetch(),
         Rite::Toll => toll::art::prefetch(),
+        Rite::Bloom => bloom::art::prefetch(),
     }
 }
 
@@ -26,6 +27,7 @@ pub(crate) fn take_over(sess: &mut Session, rite: Rite) {
         Rite::Moonless => moonless::take_over(sess),
         Rite::Mirage => mirage::take_over(sess),
         Rite::Toll => toll::take_over(sess),
+        Rite::Bloom => bloom::take_over(sess),
     }
     sess.m.objects = Default::default();
 }
@@ -40,6 +42,7 @@ pub(crate) fn draw(g: &Gfx, m: &Match, rite: Rite, shx: f32, shy: f32) {
         Rite::Moonless => moonless::draw(g, m, shx, shy),
         Rite::Mirage => mirage::draw(g, m, shx, shy),
         Rite::Toll => toll::draw(g, m, shx, shy),
+        Rite::Bloom => bloom::draw(g, m, shx, shy),
     }
 }
 
@@ -53,6 +56,7 @@ pub(crate) fn front(g: &Gfx, m: &Match, shx: f32, shy: f32) {
         Some(Rite::Moonless) => moonless::front(g, m, shx, shy),
         Some(Rite::Mirage) => mirage::front(g, m, shx, shy),
         Some(Rite::Toll) => toll::front(g, m, shx, shy),
+        Some(Rite::Bloom) => bloom::front(g, m, shx, shy),
         None => {}
     }
 }

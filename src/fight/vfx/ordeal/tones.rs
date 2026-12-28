@@ -26,6 +26,9 @@ pub(super) const AQUA: [f32; 3] = [0.42, 0.94, 0.96];
 pub(super) const LAMP: [f32; 3] = [1.0, 0.68, 0.34];
 pub(super) const GOLD: [f32; 3] = [1.0, 0.80, 0.40];
 pub(super) const RUST: [f32; 3] = [1.0, 0.42, 0.18];
+pub(super) const SAKURA: [f32; 3] = [1.0, 0.56, 0.78];
+pub(super) const PEARL: [f32; 3] = [1.0, 0.90, 0.95];
+pub(super) const INDIGO: [f32; 3] = [0.46, 0.52, 1.0];
 
 pub(super) fn color(rite: Rite, kind: PerilKind) -> [f32; 3] {
     match (rite, kind) {
@@ -53,6 +56,9 @@ pub(super) fn color(rite: Rite, kind: PerilKind) -> [f32; 3] {
         (Rite::Toll, PerilKind::Ray) => RUST,
         (Rite::Toll, PerilKind::Blade) => GOLD,
         (Rite::Toll, PerilKind::Bolt) => FROST,
+        (Rite::Bloom, PerilKind::Ray) => INDIGO,
+        (Rite::Bloom, PerilKind::Blade) => SAKURA,
+        (Rite::Bloom, PerilKind::Bolt) => PEARL,
     }
 }
 
@@ -66,5 +72,6 @@ pub(super) fn aura(rite: Rite) -> [f32; 3] {
         Rite::Moonless => VIOLET,
         Rite::Mirage => ROSE,
         Rite::Toll => GOLD,
+        Rite::Bloom => SAKURA,
     }
 }

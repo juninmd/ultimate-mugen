@@ -189,6 +189,7 @@ pub fn draw(g: &Gfx, m: &Match, front: bool, shx: f32, shy: f32) {
         shake: (shx, shy),
     };
     if !front {
+        events::draw_puddles(&view);
         events::draw_marks(&view);
     }
     for b in m

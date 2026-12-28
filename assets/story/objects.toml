@@ -106,6 +106,27 @@ sprite = "battery"
 power = 0.34
 score = 150.0
 
+[pickups.popcorn]
+sprite = "popcorn_bucket"
+heal = 0.1
+score = 200.0
+
+[pickups.coconut]
+sprite = "coconut"
+heal = 0.12
+power = 0.25
+score = 200.0
+
+[pickups.coffee]
+sprite = "coffee"
+heal = 0.22
+power = 0.1
+score = 100.0
+
+[pickups.loot]
+sprite = "loot"
+score = 1000.0
+
 [stages.brazil]
 objects = [
   { fight = 0, kind = "crate", x = -78.0, lane = -22.0, drop = "apple" },

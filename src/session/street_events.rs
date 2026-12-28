@@ -10,6 +10,7 @@ impl Session {
             events.saw(event);
         }
         events.step(&mut self.m, &mut self.pilots, &mut self.vfx.sfx);
+        self.vfx.street_sky(&self.m, &events.life.sky);
     }
 
     pub(crate) fn set_street_events(&mut self, events: Option<StreetEvents>) {

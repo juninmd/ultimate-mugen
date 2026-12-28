@@ -9,6 +9,7 @@ const FALL_HEIGHT: f32 = 300.0;
 const REST_TICKS: i32 = 26;
 const HEAD_ROOM: f32 = 0.6;
 const LANE_SLACK: f32 = 4.0;
+const DOWNED_DRAG: f32 = 0.93;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Course {
@@ -30,6 +31,13 @@ pub struct Danger {
     pub warned: i32,
     pub age: i32,
     pub launch: [f32; 2],
+    pub gentle: bool,
+    pub quiet: bool,
+    pub grit: i32,
+    pub altitude: f32,
+    pub hold: i32,
+    pub downed: i32,
+    pub sore: i32,
     struck: [u32; MAX_STRUCK],
     hits: usize,
 }
@@ -50,6 +58,13 @@ impl Danger {
             warned: warn,
             age: 0,
             launch: [3.4, -5.6],
+            gentle: false,
+            quiet: false,
+            grit: 0,
+            altitude: 0.0,
+            hold: 0,
+            downed: 0,
+            sore: 0,
             struck: [0; MAX_STRUCK],
             hits: 0,
         }
@@ -61,8 +76,16 @@ impl Danger {
 
     pub fn lift(&self) -> f32 {
         match self.course {
-            Course::Falls => -FALL_HEIGHT * (self.warn.min(FALL_TICKS) as f32 / FALL_TICKS as f32),
-            Course::Rolls { .. } => 0.0,
+            Course::Falls => -self.drop_height() * (self.warn.min(FALL_TICKS) as f32 / FALL_TICKS as f32),
+            Course::Rolls { .. } => -self.altitude,
+        }
+    }
+
+    fn drop_height(&self) -> f32 {
+        if self.altitude > 0.0 {
+            self.altitude
+        } else {
+            FALL_HEIGHT
         }
     }
 
@@ -76,6 +99,9 @@ impl Danger {
     }
 
     fn over(&self) -> bool {
+        if self.downed == 1 {
+            return true;
+        }
         match self.course {
             Course::Falls => self.age > REST_TICKS,
             Course::Rolls { speed, until } => (self.x - until) * speed.signum() >= 0.0,
@@ -83,7 +109,22 @@ impl Danger {
     }
 
     fn biting(&self) -> bool {
-        self.warn == 0 && (self.course != Course::Falls || self.age <= 2)
+        !self.gentle && self.downed == 0 && self.warn == 0 && (self.course != Course::Falls || self.age <= 2)
+    }
+
+    fn advance(&mut self) {
+        self.age += 1;
+        self.sore = (self.sore - 1).max(0);
+        self.hold = (self.hold - 1).max(0);
+        if self.downed > 1 {
+            self.downed -= 1;
+        }
+        if let (0, Course::Rolls { speed, .. }) = (self.hold, &mut self.course) {
+            if self.downed > 0 {
+                *speed *= DOWNED_DRAG;
+            }
+            self.x += *speed;
+        }
     }
 
     fn strikes_once(&mut self, id: u32) -> bool {
@@ -103,12 +144,9 @@ impl Match {
                 let d = &mut self.objects.dangers[di];
                 if d.warn > 0 {
                     d.warn -= 1;
-                    d.warn == 0
+                    d.warn == 0 && !d.gentle
                 } else {
-                    d.age += 1;
-                    if let Course::Rolls { speed, .. } = d.course {
-                        d.x += speed;
-                    }
+                    d.advance();
                     false
                 }
             };
@@ -148,8 +186,8 @@ impl Match {
             if beside || above || aside {
                 continue;
             }
-            let (id, x, lane, harm, launch, course) =
-                (f.id, d.x, d.lane, d.harm, d.launch, d.course);
+            let (kind, id, x, lane) = (d.kind, f.id, d.x, d.lane);
+            let (harm, launch, course) = (d.harm, d.launch, d.course);
             if !self.objects.dangers[di].strikes_once(id) {
                 continue;
             }
@@ -171,9 +209,12 @@ impl Match {
             };
             let f = &mut self.fighters[fi];
             f.life = (f.life - f.life_max * share).max(floor);
-            self.launch_fighter(fi, push * launch[0], launch[1]);
-            self.shake_with_dir(8, 7.0, 3.6, 0.0, 0);
+            if launch != [0.0, 0.0] {
+                self.launch_fighter(fi, push * launch[0], launch[1]);
+                self.shake_with_dir(8, 7.0, 3.6, 0.0, 0);
+            }
             self.objects.emit(ObjectEvent::DangerHit {
+                kind,
                 fighter: id,
                 x,
                 lane,

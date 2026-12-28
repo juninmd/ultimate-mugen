@@ -27,7 +27,7 @@ const SCENES: [(Kind, usize, &[usize]); 17] = [
     (Kind::Rival, 3, &[60, 125, 260, 300]),
 ];
 
-fn step(app: &mut App, ticks: usize) {
+pub(super) fn step(app: &mut App, ticks: usize) {
     let App {
         session, c, audio, ..
     } = app;

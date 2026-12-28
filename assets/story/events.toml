@@ -77,22 +77,373 @@ half_width = 22.0
 height = 46.0
 harm = 0.1
 
+[things.popcorn_cart]
+sprite = "popcorn_cart"
+frames = 6
+fps = 8.0
+size = [130.0, 106.0]
+half_width = 40.0
+height = 90.0
+speed = 1.3
+harm = 0.0
+gentle = true
+quiet = true
+grit = 2
+drops = ["popcorn", "popcorn", "popcorn"]
+
+[things.noodle_cart]
+sprite = "noodle_cart"
+frames = 6
+fps = 8.0
+size = [130.0, 106.0]
+half_width = 40.0
+height = 90.0
+speed = 1.3
+harm = 0.0
+gentle = true
+quiet = true
+grit = 2
+drops = ["pizza", "apple", "coffee"]
+
+[things.biker]
+sprite = "biker"
+frames = 4
+fps = 14.0
+size = [150.0, 107.0]
+half_width = 42.0
+height = 62.0
+speed = 6.0
+harm = 0.09
+grit = 1
+drops = ["pizza"]
+sound = "moto"
+every = 22
+smoke = true
+
+[things.wheelie]
+sprite = "wheelie"
+frames = 4
+fps = 14.0
+size = [150.0, 134.0]
+half_width = 42.0
+height = 70.0
+speed = 6.0
+harm = 0.09
+grit = 1
+drops = ["gem"]
+sound = "moto"
+every = 26
+smoke = true
+
+[things.thief]
+sprite = "thief"
+frames = 6
+fps = 15.0
+size = [95.0, 107.0]
+half_width = 18.0
+height = 86.0
+speed = 3.6
+harm = 0.0
+gentle = true
+quiet = true
+grit = 1
+drops = ["loot", "loot"]
+
+[things.patrol]
+sprite = "patrol"
+frames = 4
+fps = 9.0
+size = [210.0, 110.0]
+half_width = 86.0
+height = 74.0
+speed = 6.2
+harm = 0.12
+sound = "siren"
+every = 54
+smoke = true
+
+[things.dog]
+sprite = "dog"
+frames = 6
+fps = 16.0
+size = [75.0, 54.0]
+half_width = 18.0
+height = 40.0
+speed = 3.8
+harm = 0.02
+launch = [1.4, -3.2]
+sound = "bark"
+every = 50
+
+[things.cat]
+sprite = "cat"
+frames = 6
+fps = 16.0
+size = [66.0, 50.0]
+half_width = 16.0
+height = 34.0
+speed = 3.8
+harm = 0.02
+launch = [1.4, -3.2]
+sound = "meow"
+every = 90
+
+[things.monkey]
+sprite = "monkey"
+frames = 6
+fps = 10.0
+size = [85.0, 70.0]
+half_width = 16.0
+height = 56.0
+speed = 3.0
+harm = 0.0
+gentle = true
+quiet = true
+grit = 1
+drops = ["apple"]
+sound = "monkey"
+every = 80
+
+[things.cow]
+sprite = "cow"
+frames = 6
+fps = 7.0
+size = [145.0, 95.0]
+half_width = 56.0
+height = 78.0
+speed = 1.8
+harm = 0.02
+launch = [2.4, -3.0]
+sound = "moo"
+every = 150
+
+[things.ox]
+sprite = "ox"
+frames = 6
+fps = 7.0
+size = [150.0, 103.0]
+half_width = 58.0
+height = 84.0
+speed = 1.8
+harm = 0.03
+launch = [2.6, -3.0]
+sound = "moo"
+every = 170
+
+[things.bull]
+sprite = "bull"
+frames = 6
+fps = 15.0
+size = [160.0, 103.0]
+half_width = 58.0
+height = 74.0
+speed = 6.6
+harm = 0.14
+launch = [4.6, -7.4]
+sound = "moo"
+every = 70
+smoke = true
+
+[things.boar]
+sprite = "boar"
+frames = 6
+fps = 17.0
+size = [105.0, 65.0]
+half_width = 38.0
+height = 48.0
+speed = 6.0
+harm = 0.1
+grit = 2
+drops = ["roast"]
+smoke = true
+
+[things.rat]
+sprite = "rat"
+frames = 4
+fps = 16.0
+size = [48.0, 26.0]
+half_width = 14.0
+height = 18.0
+speed = 4.4
+harm = 0.015
+launch = [0.8, -3.0]
+quiet = true
+sound = "squeak"
+every = 34
+
+[things.pigeon]
+sprite = "pigeon"
+frames = 6
+fps = 14.0
+size = [44.0, 54.0]
+half_width = 10.0
+height = 20.0
+speed = 2.8
+harm = 0.0
+gentle = true
+quiet = true
+altitude = 118.0
+sound = "coo"
+every = 64
+
+[things.crow]
+sprite = "crow"
+frames = 6
+fps = 11.0
+size = [52.0, 62.0]
+half_width = 10.0
+height = 20.0
+speed = 3.0
+harm = 0.0
+gentle = true
+quiet = true
+altitude = 120.0
+sound = "caw"
+every = 70
+
+[things.vulture]
+sprite = "vulture"
+frames = 6
+fps = 8.0
+size = [62.0, 75.0]
+half_width = 12.0
+height = 20.0
+speed = 2.4
+harm = 0.0
+gentle = true
+quiet = true
+altitude = 124.0
+sound = "caw"
+every = 90
+
+[things.dropping]
+sprite = "dropping"
+frames = 2
+size = [24.0, 16.0]
+half_width = 9.0
+height = 90.0
+depth = 6.0
+harm = 0.0
+launch = [0.0, 0.0]
+altitude = 112.0
+
+[things.drone]
+sprite = "drone"
+frames = 4
+fps = 8.0
+size = [55.0, 52.0]
+half_width = 20.0
+height = 46.0
+speed = 2.2
+harm = 0.0
+gentle = true
+quiet = true
+grit = 1
+altitude = 34.0
+drops = ["pizza", "battery"]
+sound = "drone"
+every = 44
+
+[things.neighbour]
+sprite = "neighbour"
+frames = 4
+fps = 3.0
+size = [135.0, 111.0]
+half_width = 50.0
+height = 90.0
+speed = 0.0
+harm = 0.0
+gentle = true
+quiet = true
+
 [arenas.brazil]
 rolling = "car"
 falling = "rocket"
+bird = "pigeon"
+vendor = "popcorn_cart"
+treat = "popcorn"
+neighbour = true
+life = ["vendor", "bikers", "chase", "dog", "birds", "cattle", "rats", "rain", "heat"]
 
 [arenas.neon]
 rolling = "truck"
 falling = "sign"
+bird = "pigeon"
+vendor = "noodle_cart"
+treat = "coffee"
+neighbour = true
+life = ["bikers", "chase", "rats", "drone", "vendor", "cat", "birds", "rain"]
 
 [arenas.bamboo]
 rolling = "log"
 falling = "spear"
+bird = "crow"
+life = ["monkey", "boar", "cattle", "birds", "rain", "wind"]
 
 [arenas.volcano]
 rolling = "boulder"
 falling = "ember"
+bird = "vulture"
+life = ["quake", "heat", "rats", "birds", "bikers", "dog"]
 
 [arenas.dojo]
 rolling = "wheel"
 falling = "lantern"
+bird = "crow"
+vendor = "noodle_cart"
+treat = "coffee"
+life = ["wind", "cat", "birds", "vendor", "rats", "rain"]
+
+[life.vendor]
+cast = [{ thing = "vendor", lane = -14.0 }]
+
+[life.bikers]
+cast = [
+  { thing = "wheelie" },
+  { thing = "biker", after = 26, lane = 9.0 },
+  { thing = "biker", after = 40, lane = -9.0 },
+  { thing = "wheelie", after = 66 },
+]
+
+[life.chase]
+cast = [{ thing = "thief" }, { thing = "patrol", after = 72 }]
+
+[life.dog]
+cast = [{ thing = "dog" }]
+
+[life.cat]
+cast = [{ thing = "cat" }]
+
+[life.monkey]
+cast = [{ thing = "monkey" }]
+
+[life.birds]
+cast = [
+  { thing = "bird" },
+  { thing = "bird", after = 14, lane = 10.0 },
+  { thing = "bird", after = 22, lane = -10.0 },
+  { thing = "bird", after = 40, lane = 4.0 },
+]
+
+[life.cattle]
+cast = [
+  { thing = "cow", lane = 8.0 },
+  { thing = "ox", after = 84, lane = -10.0 },
+  { thing = "bull", after = 250 },
+]
+
+[life.boar]
+cast = [{ thing = "boar" }, { thing = "boar", after = 90, lane = 8.0 }]
+
+[life.rats]
+cast = [
+  { thing = "rat" },
+  { thing = "rat", after = 9, lane = 5.0, gentle = true },
+  { thing = "rat", after = 15, lane = -4.0, gentle = true },
+  { thing = "rat", after = 24, lane = 2.0, gentle = true },
+  { thing = "rat", after = 40, lane = -14.0 },
+  { thing = "rat", after = 48, lane = -10.0, gentle = true },
+]
+
+[life.drone]
+cast = [{ thing = "drone" }]

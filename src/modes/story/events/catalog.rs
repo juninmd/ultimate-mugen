@@ -17,6 +17,16 @@ pub struct Thing {
     pub speed: f32,
     pub harm: f32,
     pub spins: bool,
+    pub fps: f32,
+    pub launch: [f32; 2],
+    pub gentle: bool,
+    pub quiet: bool,
+    pub grit: i32,
+    pub altitude: f32,
+    pub drops: Vec<String>,
+    pub sound: String,
+    pub every: i32,
+    pub smoke: bool,
 }
 
 impl Default for Thing {
@@ -31,6 +41,16 @@ impl Default for Thing {
             speed: 6.0,
             harm: 0.1,
             spins: false,
+            fps: 0.0,
+            launch: [3.4, -5.6],
+            gentle: false,
+            quiet: false,
+            grit: 0,
+            altitude: 0.0,
+            drops: Vec::new(),
+            sound: String::new(),
+            every: 0,
+            smoke: false,
         }
     }
 }
@@ -40,6 +60,26 @@ impl Default for Thing {
 pub struct Arena {
     pub rolling: String,
     pub falling: String,
+    pub bird: String,
+    pub vendor: String,
+    pub treat: String,
+    pub neighbour: bool,
+    pub life: Vec<String>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Walker {
+    pub thing: String,
+    pub after: i32,
+    pub lane: f32,
+    pub gentle: bool,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Parade {
+    pub cast: Vec<Walker>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
@@ -47,6 +87,7 @@ pub struct Arena {
 pub struct Catalog {
     pub things: BTreeMap<String, Thing>,
     pub arenas: BTreeMap<String, Arena>,
+    pub life: BTreeMap<String, Parade>,
 }
 
 impl Catalog {
@@ -62,24 +103,23 @@ impl Catalog {
         self.things.keys().position(|k| k == name).map(|i| i as u16)
     }
 
+    pub fn arena(&self, arena: &str) -> Option<&Arena> {
+        self.arenas.get(arena).or(self.arenas.values().next())
+    }
+
+    pub fn name(&self, index: u16) -> &str {
+        self.things
+            .keys()
+            .nth(index as usize)
+            .map_or("", String::as_str)
+    }
+
     pub fn rolling(&self, arena: &str) -> Option<u16> {
-        self.index(
-            &self
-                .arenas
-                .get(arena)
-                .or(self.arenas.values().next())?
-                .rolling,
-        )
+        self.index(&self.arena(arena)?.rolling)
     }
 
     pub fn falling(&self, arena: &str) -> Option<u16> {
-        self.index(
-            &self
-                .arenas
-                .get(arena)
-                .or(self.arenas.values().next())?
-                .falling,
-        )
+        self.index(&self.arena(arena)?.falling)
     }
 }
 

@@ -100,7 +100,7 @@ mod tests {
 
     #[test]
     fn a_new_form_is_announced_by_its_own_name() {
-        assert_eq!(headline("OBORO", "ECLIPSE"), ("ECLIPSE", "OBORO"));
-        assert_eq!(headline("OBORO", "").0, "OBORO");
+        assert_eq!(headline("KUNG FU MAN", "AWAKENED"), ("AWAKENED", "KUNG FU MAN"));
+        assert_eq!(headline("KUNG FU MAN", "").0, "KUNG FU MAN");
     }
 }

@@ -10,6 +10,7 @@ const AIR_STATE_OFFSET: i32 = 20000;
 const GAPS: [f32; 8] = [24.0, 44.0, 64.0, 90.0, 120.0, 160.0, 220.0, 300.0];
 const HEIGHTS: [f32; 4] = [-6.0, -20.0, -45.0, -70.0];
 const WATCH_TICKS: usize = 260;
+const LIFE_THAT_OUTLASTS_ANY_MOVE: f32 = 100_000.0;
 
 fn arena(def: &Arc<CharDef>) -> Match {
     let mut m = Match::new(common_def(), None, flat_stage());
@@ -30,14 +31,15 @@ fn perform(base: &Match, state: i32) -> Outcome {
             face_off(&mut m, gap);
             m.fighters[0].power = 3000.0;
             m.fighters[0].pos.y = height;
-            let life = m.fighters[1].life;
+            m.fighters[1].life_max = LIFE_THAT_OUTLASTS_ANY_MOVE;
+            m.fighters[1].life = LIFE_THAT_OUTLASTS_ANY_MOVE;
             enter(&mut m, 0, state);
             for _ in 0..WATCH_TICKS {
                 m.tick(&[0, 0]);
                 let f = &m.fighters[0];
                 outcome.finite &= f.pos.x.is_finite() && f.pos.y.is_finite() && f.vel.x.is_finite() && f.vel.y.is_finite();
             }
-            outcome.connected |= m.fighters[1].life < life;
+            outcome.connected |= m.fighters[1].life < LIFE_THAT_OUTLASTS_ANY_MOVE;
             let f = &m.fighters[0];
             outcome.landed_in_control &= f.pos.y >= -0.5 && (f.ctrl || f.move_type == 'H');
         }

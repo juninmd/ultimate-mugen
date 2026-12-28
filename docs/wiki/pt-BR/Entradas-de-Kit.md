@@ -9,6 +9,12 @@ Os lutadores nativos não compartilham mais o mesmo conjunto de entradas. Cada a
 
 Golpes com variante aérea mantêm entradas que podem ser feitas no ar.
 
+## Qual entrada vence
+
+Quando várias entradas batem no mesmo quadro, começa a mais específica: supers, depois especiais, depois os botões de `abilities` (voo, teletransporte, supervelocidade) e por fim os normais. Assim sai o especial que termina nos mesmos botões de uma habilidade, como `~D, DF, F, a+b` em quem voa com `a+b`; sem barra para ele, começa a habilidade.
+
+O toque duplo (`F, F`, `B, B` ou `U, U` com `"kind": "movement"`) exige que o direcional volte ao neutro entre os toques, sem outra direção ou botão no meio, então rolar dois quartos de lua nunca vira uma arrancada. Código: `crates/native/src/compile_moves.rs`, `crates/native/src/double_tap.rs`. Verificação do elenco inteiro: `cargo test -p ume-engine --release --test it native_rolled_motions:: -- --ignored`.
+
 ## Mobilidade aérea
 
 `stats.airDashes` define quantos air dashes o lutador tem antes de pousar (padrão 1). Rushdown e aéreos ganham mais, grapplers menos: Suzume, Jin, Akio, Lian e Kaito têm 2, Bruno tem 0 e os demais têm 1.

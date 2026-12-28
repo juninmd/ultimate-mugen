@@ -21,10 +21,15 @@ fn kfm() -> Arc<CharDef> {
     .clone()
 }
 
-pub(crate) fn storm_match() -> Match {
+fn duel() -> Match {
     let mut m = Match::new(common_def(), None, flat_stage());
     m.add_player(kfm(), 0, 0, 1);
     m.add_player(kfm(), 1, 0, 2);
+    m
+}
+
+pub(crate) fn storm_match() -> Match {
+    let mut m = duel();
     m.final_boss = true;
     m.start_round();
     assert!(m.enable_storm());
@@ -229,11 +234,19 @@ fn the_same_inputs_bring_the_same_storm() {
 
 #[test]
 fn a_nemesis_leaves_his_learned_techniques_outside_the_storm() {
-    let mut m = Match::new(common_def(), None, flat_stage());
-    m.add_player(kfm(), 0, 0, 1);
-    m.add_player(kfm(), 1, 0, 2);
+    let mut m = duel();
     m.bear_grudge(VILLAIN, GrudgeRule::new(0, 5));
     m.start_round();
     assert!(m.enable_storm() && m.grudge.is_none());
     assert_eq!(m.fighters[VILLAIN].life, m.fighters[VILLAIN].life_max);
+}
+
+#[test]
+fn a_final_boss_in_the_power_arena_stays_mortal_to_skills_without_the_storm() {
+    let mut m = duel();
+    m.final_boss = true;
+    m.start_round();
+    m.enable_power_arena();
+    assert!(run(&mut m, 900).is_empty() && m.storm.is_none());
+    assert!(strike(&mut m, "SA", false) > 0.0);
 }

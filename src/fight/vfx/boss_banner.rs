@@ -8,6 +8,7 @@ const STORM: [f32; 3] = [0.31, 0.89, 0.82];
 const CROWN: [f32; 3] = [1.0, 0.70, 0.26];
 const ABYSS: [f32; 3] = [0.24, 0.94, 0.72];
 const MAGMA: [f32; 3] = [1.0, 0.45, 0.12];
+const FROST: [f32; 3] = [0.55, 0.90, 1.0];
 
 pub(super) fn title(form: u8) -> (&'static str, [f32; 3]) {
     if form >= CLIMAX_FORM {
@@ -56,6 +57,15 @@ fn trial(rite: Rite) -> (&'static str, String, [f32; 3]) {
                 "EL ESCUDO CAE CON LOS TRES PILARES · ATACA JUNTO A ELLOS",
             ),
             CROWN,
+        ),
+        Rite::Whiteout => (
+            tr3("NEVASCA ETERNA", "ENDLESS WHITEOUT", "VENTISCA ETERNA"),
+            tr3(
+                "AQUEÇA-SE NA FOGUEIRA E GOLPEIE EM CHAMAS · PARADO VOCÊ CONGELA",
+                "WARM UP AT A BONFIRE AND STRIKE ABLAZE · STAND STILL AND YOU FREEZE",
+                "CALIÉNTATE EN LA HOGUERA Y GOLPEA EN LLAMAS · QUIETO TE CONGELAS",
+            ),
+            FROST,
         ),
     };
     (place, rule.into(), color)

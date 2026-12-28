@@ -58,6 +58,7 @@ const STORM: Ascent = up("Soberano da Tormenta", "Storm Sovereign", "Soberano de
 const MAGMA: Ascent = up("Titã de Magma", "Magma Titan", "Titán de Magma", "#ff5a1c", "#ffe08a");
 const ABYSS: Ascent = up("Capitão do Abismo", "Captain of the Abyss", "Capitán del Abismo", "#1fe0a8", "#eafff4");
 const DOWNFALL: Ascent = up("Imperador da Queda", "Emperor of the Fall", "Emperador de la Caída", "#ffae2e", "#fff2cc");
+const WHITEOUT: Ascent = up("Imperatriz da Nevasca", "Empress of the Whiteout", "Emperatriz de la Ventisca", "#8fe6ff", "#ffffff");
 
 fn granted(form: &Ascent) -> ExtraForm {
     ExtraForm { name: form.name.shown(), color: form.color, accent: form.accent }
@@ -68,6 +69,7 @@ pub fn trial_form(rite: Rite) -> (ExtraForm, &'static str) {
         Rite::Tempest => (granted(&STORM), "storm"),
         Rite::Caldera => (granted(&MAGMA), "fire"),
         Rite::Deck => (granted(&ABYSS), "water"),
+        Rite::Whiteout => (granted(&WHITEOUT), "ice"),
         Rite::Throne => (granted(&DOWNFALL), "light"),
     }
 }
@@ -106,7 +108,7 @@ mod tests {
 
     #[test]
     fn every_name_is_translated_and_every_color_parses() {
-        for form in COMMON.iter().chain(OWN.iter().flat_map(|(_, forms)| forms.iter())).chain([&STORM, &MAGMA, &ABYSS, &DOWNFALL]) {
+        for form in COMMON.iter().chain(OWN.iter().flat_map(|(_, forms)| forms.iter())).chain([&STORM, &MAGMA, &ABYSS, &DOWNFALL, &WHITEOUT]) {
             assert!(form.name.is_complete());
             for color in [form.color, form.accent] {
                 assert!(color.len() == 7 && u32::from_str_radix(&color[1..], 16).is_ok(), "{color}");

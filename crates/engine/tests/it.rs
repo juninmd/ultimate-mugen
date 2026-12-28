@@ -176,6 +176,7 @@ mod stage_zones;
 mod caldera_form;
 mod deck_form;
 mod throne_form;
+mod whiteout_form;
 mod storm_ai;
 mod storm_form;
 mod storm_scope;

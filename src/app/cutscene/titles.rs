@@ -85,6 +85,7 @@ pub fn tone(boss: &str, form: usize) -> Option<Color> {
         (Some(Rite::Caldera), _) => "#ff8a2b",
         (Some(Rite::Deck), _) => "#3df0b8",
         (Some(Rite::Throne), _) => "#ffb640",
+        (Some(Rite::Whiteout), _) => "#9fe8ff",
         (_, 4) => "#4fe3d2",
         (_, 3) => "#00f0ff",
         (_, 2) => "#ffbe3d",

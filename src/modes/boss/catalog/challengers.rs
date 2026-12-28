@@ -36,15 +36,16 @@ pub(super) const PROFILES: [BossProfile; 6] = [
         short_name: "SYLENE",
         epithet: lt("Soberana Exilada do Gelo Eterno", "Exiled Sovereign of Eternal Frost", "Soberana Exiliada del Hielo Eterno"),
         mechanic: lt(
-            "Duas fases: rainha do inverno e rainha gélida, com defesa de cristal, regeneração e lanças de gelo.",
-            "Two phases: winter queen and frozen queen, with crystal defense, regeneration and ice lances.",
-            "Dos fases: reina del invierno y reina congelada, con defensa de cristal, regeneración y lanzas de hielo.",
+            "Três fases: rainha do inverno, rainha gélida e imperatriz da nevasca, cujo manto só derrete com golpes em chamas.",
+            "Three phases: winter queen, frozen queen and empress of the whiteout, whose mantle melts only under burning blows.",
+            "Tres fases: reina del invierno, reina congelada y emperatriz de la ventisca, cuyo manto solo se derrite con golpes en llamas.",
         ),
         stage_theme: "plains",
         tuning: BossTuning { life: 1.03, attack: 0.97, defence: 1.06, speed: 0.98, meter_regen: 0.6, life_regen: 0.06 },
         phases: &[
             ph(lt("Rainha do Inverno", "Winter Queen", "Reina del Invierno"), 1.0, 0.97, 1.03, 6),
             ph(lt("Rainha Gélida", "Frozen Queen", "Reina Congelada"), 1.05, 1.02, 1.05, 8),
+            ph(lt("Imperatriz da Nevasca", "Empress of the Whiteout", "Emperatriz de la Ventisca"), 1.0, 1.0, 1.0, 8),
         ],
         lines: BossLines {
             prefight: lt("Mostre-me quanto tempo você dura no gelo. A coroa não espera por ninguém.", "Show me how long you last in the frost. The crown waits for no one.", "Muéstrame cuánto duras en el hielo. La corona no espera a nadie."),

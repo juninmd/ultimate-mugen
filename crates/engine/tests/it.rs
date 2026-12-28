@@ -64,6 +64,7 @@ mod gethitvar;
 #[cfg(fighters)] mod guard_requires_input;
 #[cfg(fighters)] mod guard_threat;
 #[cfg(fighters)] mod guard_timing;
+mod helper_body_doubles;
 mod helper_identity_regressions;
 mod hitbox_clash;
 mod helper_parity;

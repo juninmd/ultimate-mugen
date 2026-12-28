@@ -12,6 +12,8 @@ mod ally;
 mod ally_pick;
 #[path = "cutscene/boss_pick.rs"]
 mod boss_pick;
+mod casting;
+mod champion_pick;
 #[path = "cutscene/climax.rs"]
 mod climax;
 #[path = "cutscene/direction.rs"]
@@ -22,6 +24,7 @@ mod effects;
 mod endings;
 mod eyes;
 mod impact;
+pub(crate) mod interlude;
 mod lights;
 mod memories;
 mod transition;
@@ -32,6 +35,7 @@ mod panel;
 mod pick_strip;
 #[path = "cutscene/plates.rs"]
 mod plates;
+pub(crate) mod possession;
 mod rival;
 mod skip;
 #[path = "cutscene/stagecraft.rs"]
@@ -95,58 +99,17 @@ pub fn script_for_boss(kind: u8, hero_id: &str, hero: &str, hero_quote: &str, bo
 }
 
 impl App {
-    fn native_quote(&self, i: usize, boss_line: bool) -> String {
-        match &self.reg.chars[i].src {
-            crate::registry::Src::Native(nc) => {
-                crate::i18n::fighter_lines::shown(if boss_line { nc.intro.as_deref() } else { nc.win_quote.as_deref() }.unwrap_or_default()).to_string()
-            }
-            _ => String::new(),
-        }
-    }
-
-    fn scene_fighter(&self, index: usize, pal: i32, preview: bool) -> Option<Arc<CharDef>> {
-        let entry = &self.reg.chars[index];
-        if entry.mugen {
-            return entry.stream_full(pal);
-        }
-        #[cfg(target_arch = "wasm32")]
-        let preview = preview || !matches!(crate::web_sprites::ready(entry), Ok(true));
-        if preview { entry.load_preview(pal).ok() } else { entry.load(pal).ok() }
-    }
-
-    fn scene_cast(&self, kind: u8, hero: usize, boss: usize) -> actors::Cast {
-        let opening = kind == 0;
-        actors::Cast {
-            hero: self.scene_fighter(hero, self.side_pal(0), opening),
-            boss: self.scene_fighter(boss, self.side_pal(1), opening),
-            ally: self.arcade_ally().and_then(|ally| self.scene_fighter(ally, 1, false)),
-        }
-    }
-
-    fn scene_script(&self, kind: u8, hero: usize, boss: usize) -> Vec<Page> {
-        let (hero_id, hero_name) = (&self.reg.chars[hero].id, &self.reg.chars[hero].name);
-        let ally = self.arcade_ally().map(|i| &self.reg.chars[i]);
-        if let (7, Some(ally)) = (kind, ally) {
-            return ally::arrival_script(&ally.id, hero_name);
-        }
-        let boss_id = self.reg.chars[boss].id.clone();
-        let mut script = script_for_boss(kind, hero_id, hero_name, &self.native_quote(hero, false), &boss_id, &self.reg.chars[boss].name, &self.native_quote(boss, true));
-        if let (2, Some(ally)) = (kind, ally) {
-            script.insert(script.len() - 1, ally::farewell_page(hero_name, &ally.name));
-        }
-        script
-    }
-
     pub(super) fn cutscene(&mut self) {
         let Screen::Cutscene { kind, mut page, mut t } = self.screen else { return; };
         if kind == 6 { self.route_storyboard_screen(); return; }
         if kind == arcade::ALLY_PICK { self.ally_pick_screen(page, t); return; }
         if kind == arcade::BOSS_PICK { self.boss_pick_screen(page, t); return; }
+        if kind == possession::CHAMPION_PICK { self.champion_pick_screen(page, t); return; }
         let hero = self.sel.0;
-        let Some(boss) = (if kind == 0 { self.boss_idx() } else { Some(self.sel.1) }) else { self.cutscene_done(kind); return; };
+        let Some(boss) = self.scene_boss(kind) else { self.cutscene_done(kind); return; };
         let boss_id = self.reg.chars[boss].id.trim_start_matches("umf:").to_string();
         let script = self.scene_script(kind, hero, boss);
-        if page >= script.len() { self.cutscene_done(kind); return; }
+        if page >= script.len() { self.cutscene_played(kind); return; }
         let set = plates::set(&boss_id);
         plates::warm(set);
         let cur = &script[page];
@@ -168,20 +131,19 @@ impl App {
         self.play_shot(&shot, &beat, &cast, t);
         self.scene_journey(&beat, t);
         let (hero_name, boss_name) = (self.reg.chars[hero].name.clone(), self.reg.chars[boss].name.clone());
-        let ally = self.arcade_ally();
-        let ally_name = ally.map(|i| self.reg.chars[i].name.clone()).unwrap_or_default();
         let hero_col = rgb(self.reg.chars[hero].color);
         let boss_col = match beat.form { 3 => hex("#00f0ff"), 2 => hex("#ffbe3d"), _ => rgb(self.reg.chars[boss].color) };
-        let chapter = titles::chapter_title(kind, &hero_name, &boss_id, &boss_name);
+        let titles = self.scene_titles(kind, hero, boss);
+        let chapter = &titles.chapter;
         self.scene_bars((&chapter.0, &chapter.1), boss_col, page, script.len());
         if shot.titled {
-            let card = titles::card(kind, &hero_name, &boss_id, &boss_name, &ally_name);
+            let card = &titles.card;
             self.scene_card((&card.0, &card.1), boss_col, t);
         }
         let (name, col) = match cur.who {
             1 => (hero_name.to_uppercase(), hero_col),
             2 => (titles::speaker(beat.form, &boss_id, &boss_name), boss_col),
-            3 => (ally_name.to_uppercase(), ally.map_or(WHITE, |i| rgb(self.reg.chars[i].color))),
+            3..=5 => self.scene_guest(kind, cur.who),
             _ => (tr3("NARRADOR", "NARRATOR", "NARRADOR").to_string(), hex("#a49cc0")),
         };
         let speaker = (cur.who != 0).then(|| stagecraft::speaker(&shot, cur.who, t));
@@ -208,6 +170,14 @@ impl App {
         if let Screen::Cutscene { .. } = self.screen { self.screen = Screen::Cutscene { kind, page, t }; }
     }
 
+    fn cutscene_played(&mut self, kind: u8) {
+        if kind == 2 && self.next_boss().is_some() {
+            self.screen = Screen::Cutscene { kind: interlude::AFTER, page: 0, t: 0.0 };
+            return;
+        }
+        self.cutscene_done(kind);
+    }
+
     pub(crate) fn cutscene_done(&mut self, kind: u8) {
         if kind == 6 { self.route_storyboard_done(); return; }
         if kind == 0 {
@@ -218,9 +188,13 @@ impl App {
             self.screen = Screen::Cutscene { kind: arcade::ALLY_PICK, page: 0, t: 0.0 };
             return;
         }
-        if kind != 5 { plates::release(); }
+        if kind == possession::POSSESSION { self.choose_champion(); return; }
+        if ![5, possession::FREED].contains(&kind) { plates::release(); }
         self.screen = match kind {
+            interlude::WATCH | interlude::NIGHTMARE | interlude::EVE if self.rival_waits() => Screen::Cutscene { kind: 10, page: 0, t: 0.0 },
             1 | 3 | 4 | 7 | 10 | arcade::ALLY_PICK => Screen::Vs { t: 0.0, step: 0 },
+            interlude::WATCH..=interlude::RISE | possession::CHALLENGER | possession::TOGETHER => Screen::Vs { t: 0.0, step: 0 },
+            possession::FREED => Screen::Cutscene { kind: 4, page: 0, t: 0.0 },
             5 => Screen::Cutscene { kind: 2, page: 0, t: 0.0 },
             _ => {
                 self.replaying = None;

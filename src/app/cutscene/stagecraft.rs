@@ -1,4 +1,4 @@
-use super::actors::{position, Cast, Paint, Placed};
+use super::actors::{position, speaks_as, Cast, Paint, Placed};
 use super::direction::{ease, Beat, Role, Shot, Spot, View};
 use super::transition::{self, Cut, Frame};
 use super::weather;
@@ -44,13 +44,8 @@ pub(super) struct Speaker {
 }
 
 pub(super) fn speaker(shot: &Shot, who: u8, t: f32) -> Speaker {
-    let role = match who {
-        2 => Role::Boss,
-        3 => Role::Ally,
-        _ => Role::Hero,
-    };
-    let Some(actor) = shot.cast.iter().find(|actor| actor.role == role) else {
-        let edge = (if role == Role::Boss { VW } else { 0.0 }, VH * 0.5);
+    let Some(actor) = shot.cast.iter().find(|actor| speaks_as(actor.role) == who) else {
+        let edge = (if [Role::Boss, Role::Rival].map(speaks_as).contains(&who) { VW } else { 0.0 }, VH * 0.5);
         return Speaker { mouth: edge, home: edge, alone: None };
     };
     let head = |view: &View, at: Spot| effects::project(view, at.x, at.y - at.h * 0.8);

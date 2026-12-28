@@ -19,6 +19,8 @@ pub(crate) use run::{Ally, ArcadeRun};
 mod ally;
 mod boss_choice;
 mod finale;
+mod interlude;
+pub(crate) mod possession;
 
 impl App {
     pub(crate) fn player_char_id(&self) -> String {
@@ -160,6 +162,13 @@ impl App {
     }
 
     pub(crate) fn continue_arcade_fight(&mut self, index: usize, is_boss: bool, boss_count: usize) {
+        if is_boss && self.possession_turn(boss_count) {
+            return;
+        }
+        if let Some(kind) = self.arcade_interlude(index).filter(|_| !is_boss) {
+            self.screen = Screen::Cutscene { kind, page: 0, t: 0.0 };
+            return;
+        }
         if !is_boss && self.story_rival_cue(index) {
             self.screen = Screen::Cutscene { kind: 10, page: 0, t: 0.0 };
             return;

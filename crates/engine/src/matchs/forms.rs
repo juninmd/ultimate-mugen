@@ -67,7 +67,7 @@ impl Fighter {
     }
 
     fn is_villain(&self, final_boss: bool) -> bool {
-        self.def.boss || final_boss && self.side == 1
+        !self.possessed && (self.def.boss || final_boss && self.side == 1)
     }
 
     pub fn revert_form(&mut self) {

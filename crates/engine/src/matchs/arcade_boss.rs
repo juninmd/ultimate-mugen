@@ -22,7 +22,7 @@ impl Fighter {
 
 impl Match {
     pub fn grant_arcade_boss_life(&mut self) {
-        for f in self.fighters.iter_mut().filter(|f| !f.is_helper && f.side == 1) {
+        for f in self.fighters.iter_mut().filter(|f| !f.is_helper && f.side == 1 && !f.possessed) {
             f.life_max *= ARCADE_BOSS_BARS as f32;
             f.life = f.life_max;
             f.ikemen.red_life = f.life_max;

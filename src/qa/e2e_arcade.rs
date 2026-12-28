@@ -22,7 +22,8 @@ pub(super) fn jump(app: &mut App) {
     let rungs = if ending.is_some() { 1 } else { crate::boss::phases(&app.reg.chars[boss].id) };
     let rung = if ending.is_some() { 0 } else { count("e2e_arcade_rung").unwrap_or(0).min(rungs - 1) };
     app.arcade = Some(ArcadeRun::at(vec![boss; rungs], rung).facing(Some(boss)));
-    app.screen = if ending.is_some() { Screen::Results { winner: 0, cur: 0 } } else { Screen::Cutscene { kind: [1, 3, 4][rung], page: 0, t: 0.0 } };
+    let won = ending.is_some() || param("e2e_arcade_won").is_some();
+    app.screen = if won { Screen::Results { winner: 0, cur: 0 } } else { Screen::Cutscene { kind: [1, 3, 4][rung], page: 0, t: 0.0 } };
 }
 
 pub(super) fn skip_first_round(app: &mut App) {
@@ -33,6 +34,14 @@ pub(super) fn skip_first_round(app: &mut App) {
         m.wins = [1, 0];
         m.round_no = 2;
         m.start_round();
+    }
+}
+
+pub(super) fn drop_rivals(app: &mut App) {
+    let Some(after) = param("e2e_fall").and_then(|ticks| ticks.parse::<i32>().ok()) else { return };
+    let Some(m) = app.session.as_mut().map(|session| &mut session.m).filter(|m| m.round_state == 2 && m.round_time > after) else { return };
+    for f in m.fighters.iter_mut().filter(|f| f.side == 1) {
+        f.life = 0.0;
     }
 }
 
@@ -68,6 +77,8 @@ pub(super) fn state(app: &App) -> String {
         Screen::Cutscene { kind, page, .. } => (*kind as i64, *page as i64),
         _ => (-1, -1),
     };
+    let hero = quoted(&app.reg.chars[app.sel.0].id);
+    let puppet = app.puppet().map_or("null".into(), |index| quoted(&app.reg.chars[index].id));
     let scene = if kind == 6 { page.to_string() } else { "null".into() };
-    format!("{{\"fight\":{},\"stage\":{stage},\"arena\":{arena},\"ally\":{ally},\"boss\":{boss},\"kind\":{kind},\"page\":{page},\"storyboard\":{},\"scene\":{scene}}}", run.index + 1, kind == 6)
+    format!("{{\"fight\":{},\"stage\":{stage},\"arena\":{arena},\"ally\":{ally},\"boss\":{boss},\"hero\":{hero},\"puppet\":{puppet},\"kind\":{kind},\"page\":{page},\"storyboard\":{},\"scene\":{scene}}}", run.index + 1, kind == 6)
 }

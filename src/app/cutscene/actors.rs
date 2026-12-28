@@ -1,4 +1,5 @@
 use super::direction::{Actor, Beat, Role, Spot, View, SLASH, STRIKE};
+use super::interlude::{RIVAL, SHADE};
 use super::stagecraft::mix;
 use super::weather::Climate;
 use super::{effects, lights};
@@ -9,12 +10,15 @@ use std::sync::Arc;
 use ume_engine::chardef::CharDef;
 
 const DIMMED: Color = Color::new(0.52, 0.5, 0.58, 1.0);
+const STOLEN: Color = Color::new(0.66, 0.5, 0.95, 1.0);
 const SILHOUETTE: Color = Color::new(0.03, 0.01, 0.05, 1.0);
 
 pub(super) struct Cast {
     pub hero: Option<Arc<CharDef>>,
     pub boss: Option<Arc<CharDef>>,
     pub ally: Option<Arc<CharDef>>,
+    pub rival: Option<Arc<CharDef>>,
+    pub shade: Option<Arc<CharDef>>,
 }
 
 pub(super) struct Placed {
@@ -26,6 +30,16 @@ pub(super) struct Placed {
 pub(super) enum Paint {
     Lit(Climate),
     Flat(Color),
+}
+
+pub(super) fn speaks_as(role: Role) -> u8 {
+    match role {
+        Role::Hero => 1,
+        Role::Boss => 2,
+        Role::Ally => 3,
+        Role::Rival => RIVAL,
+        Role::Shade => SHADE,
+    }
 }
 
 pub(super) fn position(actor: &Actor, t: f32) -> (i32, Spot, f32) {
@@ -47,10 +61,13 @@ fn one_shot_clock(fighter: &CharDef, pose: i32, t: f32) -> f32 {
 
 impl App {
     pub(super) fn place_actor(&mut self, actor: &Actor, beat: &Beat, cast: &Cast, view: &View, t: f32) -> Option<Placed> {
-        let (fighter, speaker) = match actor.role {
-            Role::Hero => (&cast.hero, 1),
-            Role::Boss => (&cast.boss, 2),
-            Role::Ally => (&cast.ally, 3),
+        let speaker = speaks_as(actor.role);
+        let fighter = match actor.role {
+            Role::Hero => &cast.hero,
+            Role::Boss => &cast.boss,
+            Role::Ally => &cast.ally,
+            Role::Rival => &cast.rival,
+            Role::Shade => &cast.shade,
         };
         let fighter = fighter.as_ref()?;
         let (pose, at, clock) = position(actor, t);
@@ -68,6 +85,7 @@ impl App {
         } else {
             DIMMED
         };
+        let tint = if actor.role == Role::Shade && !actor.shadow { Color::new(tint.r * STOLEN.r, tint.g * STOLEN.g, tint.b * STOLEN.b, 1.0) } else { tint };
         let feet = effects::project(view, at.x, at.y);
         let [top, bottom, ..] = self.char_extent(fighter);
         let size = at.h * view.zoom / (bottom - top).max(1.0);

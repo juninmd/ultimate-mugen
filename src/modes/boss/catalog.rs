@@ -95,6 +95,10 @@ pub fn is_final_boss(id: &str, flagged: bool) -> bool {
     FINAL_BOSSES.contains(&id) || flagged && !id.starts_with("npc_")
 }
 
+pub fn steals_bodies(id: &str) -> bool {
+    clean_id(id) == FINAL_BOSSES[0]
+}
+
 pub fn phases(boss: &str) -> usize {
     profile(boss).map_or(1, |p| p.phases.len())
 }

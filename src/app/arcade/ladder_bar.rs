@@ -7,6 +7,7 @@ const RAIL_W: f32 = 1200.0;
 const RAIL_Y: f32 = 684.0;
 const RUNG_H: f32 = 26.0;
 const RUNG_GAP: f32 = 6.0;
+const MAX_RUNGS: usize = 12;
 
 pub(crate) struct ArcadeProgress {
     pub match_num: usize,
@@ -41,7 +42,7 @@ impl App {
         };
         let reveal = (t * 2.5).clamp(0.0, 1.0);
         let accent = if prog.is_boss { hex("#ff4d6d") } else { hex("#ffcc33") };
-        let count = run.ladder.len().min(11);
+        let count = run.ladder.len().min(MAX_RUNGS);
         let step_w = (RAIL_W - RUNG_GAP * (count.saturating_sub(1) as f32)) / count.max(1) as f32;
         let ny = RAIL_Y + (1.0 - reveal) * 60.0;
         for (i, &char_idx) in run.ladder.iter().take(count).enumerate() {

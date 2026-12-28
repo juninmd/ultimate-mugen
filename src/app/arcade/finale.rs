@@ -33,12 +33,12 @@ impl App {
     }
 
     pub(crate) fn final_arena(&self) -> Option<Arena> {
-        let phase = self.arcade_boss_phase();
+        let phase = if self.faces_the_puppet_alone() { 1 } else { self.arcade_boss_phase() };
         let run = self.arcade.as_ref()?;
         if !cfg!(feature = "builtin-stages") || phase == 0 || run.stage_override(run.index).is_some() {
             return None;
         }
-        Some(crate::boss::final_arena(&self.reg.chars[run.ladder[run.index]].id, phase))
+        Some(crate::boss::final_arena(&self.reg.chars[self.boss_idx()?].id, phase))
     }
 
     pub(crate) fn fight_stage_name(&self) -> &str {
@@ -56,6 +56,7 @@ impl App {
     }
 
     pub(crate) fn finale_tune(&self, session: &mut Session, phase: usize) {
+        self.possession_tune(session);
         if phase >= 2 {
             session.m.open_every_round_in_form(phase.min(3) as u8);
         }
@@ -71,7 +72,7 @@ impl App {
 
     fn meets_flagged_boss(&self) -> bool {
         let rival = self.reg.chars.get(self.sel.1);
-        self.mode == Mode::Arcade && rival.is_some_and(|c| c.boss && crate::boss::is_final_boss(&c.id, true))
+        self.mode == Mode::Arcade && self.puppet().is_none() && rival.is_some_and(|c| c.boss && crate::boss::is_final_boss(&c.id, true))
     }
 
     fn tune_phase(&self, session: &mut Session, phase: usize) {

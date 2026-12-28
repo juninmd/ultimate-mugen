@@ -9,23 +9,28 @@ fn ends_low(c: &CommandDef) -> bool {
     path.next().is_some_and(|s| s.dir & 2 != 0) && path.next().is_some()
 }
 
-pub(super) fn compile_moves(nc: &NativeChar, anim_no: &HashMap<String, i32>, block: i32, commands: &mut Vec<CommandDef>, minus1_out: &mut String, cns_out: &mut String) -> (Vec<MoveInfo>, HashMap<String, i32>) {
+const LOWEST_SPECIAL_RANK: i32 = 200;
+
+pub(super) fn compile_moves(nc: &NativeChar, anim_no: &HashMap<String, i32>, block: i32, abilities: &str, commands: &mut Vec<CommandDef>, minus1_out: &mut String, cns_out: &mut String) -> (Vec<MoveInfo>, HashMap<String, i32>) {
     let (mut minus1, mut cns) = (std::mem::take(minus1_out), std::mem::take(cns_out));
-    let rank = |m: &NativeMove| (if super::ultimate::is(&m.id) { 400 } else { match m.kind.as_str() { "super" => 300, "special" | "finisher" => 200, _ => 100 } }) + m.input.split(',').count() as i32 * 5 + m.input.contains('+') as i32 * 2;
+    let rank = |m: &NativeMove| (if super::ultimate::is(&m.id) { 400 } else { match m.kind.as_str() { "super" => 300, "special" | "finisher" => LOWEST_SPECIAL_RANK, _ => 100 } }) + m.input.split(',').count() as i32 * 5 + m.input.contains('+') as i32 * 2;
     let mut order = super::forms::collect_form_moves(nc);
     order.sort_by_key(|(m, _, _)| -rank(m));
     let plan = super::chain::ChainPlan::at(order.iter().map(|(m, _, _)| *m), block);
+    let move_count = order.len();
     let mut movelist = vec![];
     let mut move_states = HashMap::new();
     let mut throw_defs = String::new();
+    let after_specials = order.iter().position(|(m, _, _)| rank(m) < LOWEST_SPECIAL_RANK).unwrap_or(order.len());
     for (index, (m, form_cond, forms_mask)) in order.into_iter().enumerate() {
+        if index == after_specials { minus1 += abilities; }
         let when = m.when.as_deref().unwrap_or("stand");
         let sid = plan.sid(index);
         move_states.entry(m.id.clone()).or_insert(sid);
         let (cns_start, minus1_start) = (cns.len(), minus1.len());
         let cname = format!("{}_{}", if m.kind == "finisher" { "fin" } else { "m" }, m.id);
         let simple_btn = m.input.trim().split('+').all(|t| ["a", "b", "c", "x", "y", "z"].contains(&t.trim()));
-        let mut cdef = parse_command(&cname, &m.input, if m.kind == "super" { 30 } else if m.kind == "special" || m.kind == "finisher" { 20 } else { 15 }, if simple_btn { 1 } else { 4 });
+        let mut cdef = parse_command(&cname, &super::double_tap::command_of(m), if m.kind == "super" { 30 } else if m.kind == "special" || m.kind == "finisher" { 20 } else { 15 }, if simple_btn { 1 } else { 4 });
         cdef.pause_buffer = if m.kind == "super" { 8 } else if m.kind == "special" || m.kind == "finisher" { 6 } else if simple_btn { 0 } else { 4 };
         let low_motion = ends_low(&cdef);
         let listed = !m.input.trim().is_empty(); if listed { commands.push(cdef); }
@@ -92,7 +97,40 @@ pub(super) fn compile_moves(nc: &NativeChar, anim_no: &HashMap<String, i32>, blo
             minus1 += &entry; cns += &body;
         }
     }
+    if after_specials == move_count { minus1 += abilities; }
     cns += &throw_defs;
     (*minus1_out, *cns_out) = (minus1, cns);
     (movelist, move_states)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    const ABILITY: &str = "[State -1, fly]\n\n";
+
+    fn entries(moves: serde_json::Value) -> String {
+        let fighter: NativeChar = serde_json::from_value(json!({"format": "umf/2", "art": {"type": "sprites"}, "anims": {}, "id": "t", "name": "T", "series": "t", "author": "t", "color": "#808080", "moves": moves})).unwrap();
+        let mut minus1 = String::new();
+        compile_moves(&fighter, &HashMap::new(), 0, ABILITY, &mut vec![], &mut minus1, &mut String::new());
+        minus1
+    }
+
+    #[test]
+    fn a_motion_that_ends_in_the_ability_buttons_comes_first_and_a_plain_button_after() {
+        let text = entries(json!([
+            {"id": "jab", "name": "Jab", "input": "a", "kind": "normal", "anim": "a"},
+            {"id": "dance", "name": "Dance", "input": "~D, DF, F, a+b", "kind": "special", "anim": "a"}
+        ]));
+        let at = |name: &str| text.find(name).unwrap_or_else(|| panic!("no {name} in {text}"));
+        assert!(at("[State -1, Dance]") < at("[State -1, fly]") && at("[State -1, fly]") < at("[State -1, Jab]"));
+        assert_eq!(text.matches(ABILITY).count(), 1);
+    }
+
+    #[test]
+    fn a_fighter_with_no_normal_keeps_its_abilities() {
+        let text = entries(json!([{"id": "dance", "name": "Dance", "input": "~D, DF, F, x", "kind": "special", "anim": "a"}]));
+        assert_eq!(text.matches(ABILITY).count(), 1);
+    }
 }

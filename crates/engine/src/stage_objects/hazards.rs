@@ -1,4 +1,5 @@
 use super::{ObjectEvent, SHAKE_TICKS};
+use crate::fighter::GetHitVars;
 use crate::matchs::Match;
 
 const SLAM_SPEED_X: f32 = 2.6;
@@ -130,6 +131,24 @@ impl Match {
             } else if self.objects.breakables[bi].rehit == 0 {
                 self.damage_breakable(bi, splash, (bx, -26.0), attacker);
             }
+        }
+    }
+
+    pub(crate) fn launch_fighter(&mut self, fi: usize, vx: f32, vy: f32) {
+        let f = &mut self.fighters[fi];
+        f.vel.x = vx;
+        f.vel.y = vy;
+        f.hit_shake = f.hit_shake.max(6);
+        if vy < -0.5 {
+            let def = f.def.clone();
+            f.ghv = GetHitVars::default();
+            f.ghv.fall = true;
+            f.ghv.yaccel = f.c("movement.yaccel", 0.44);
+            f.ghv.xvel = vx;
+            f.ghv.yvel = vy;
+            f.ctrl = false;
+            f.move_type = 'H';
+            self.change_state(fi, 5030, def);
         }
     }
 }

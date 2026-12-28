@@ -22,7 +22,7 @@ impl App {
         if self.mode != Mode::Arcade {
             return rules;
         }
-        ladder_rules(rules, self.arcade_boss_phase() > 0)
+        Rules { grudge: self.arcade_grudge(), ..ladder_rules(rules, self.arcade_boss_phase() > 0) }
     }
 
     pub(crate) fn arcade_boss_phase(&self) -> usize {
@@ -56,6 +56,7 @@ impl App {
     }
 
     pub(crate) fn finale_tune(&self, session: &mut Session, phase: usize) {
+        self.nemesis_sharpens(session);
         if phase >= 2 {
             session.m.open_every_round_in_form(phase.min(3) as u8);
         }

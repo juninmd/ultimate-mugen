@@ -41,7 +41,7 @@ impl App {
         };
         let reveal = (t * 2.5).clamp(0.0, 1.0);
         let accent = if prog.is_boss { hex("#ff4d6d") } else { hex("#ffcc33") };
-        let count = run.ladder.len().min(11);
+        let count = run.ladder.len().min(12);
         let step_w = (RAIL_W - RUNG_GAP * (count.saturating_sub(1) as f32)) / count.max(1) as f32;
         let ny = RAIL_Y + (1.0 - reveal) * 60.0;
         for (i, &char_idx) in run.ladder.iter().take(count).enumerate() {

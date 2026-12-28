@@ -49,6 +49,7 @@ pub async fn run(app: &mut App, dir: &str) {
         ("mausoleum_halicarnassus", "marlow", "kaname"),
         ("colossus_rhodes", "jin", "akio"),
         ("lighthouse_alexandria", "volta", "shion"),
+        ("paris", "kfm", "kfm"),
         ("glacier_lagoon", "shion", "sylene"),
         ("sky_archipelago", "lian", "haruki"),
         ("atlantis_depths", "suzume", "akio"),

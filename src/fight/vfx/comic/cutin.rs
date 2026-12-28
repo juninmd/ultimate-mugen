@@ -40,6 +40,10 @@ fn close_up(ui: &Ui, g: &mut Gfx, f: &Fighter, x: f32, flip: bool) -> Option<Pla
     Some(PlacedSprite { tex, at, size: vec2(sprite.width * k * ui.s, sprite.height * k * ui.s), flip })
 }
 
+fn headline<'a>(owner: &'a str, form: &'a str) -> (&'a str, &'a str) {
+    if form.is_empty() { (owner, tr3("ARTE SUPREMA", "SUPER ART", "ARTE SUPREMA")) } else { (form, owner) }
+}
+
 impl Vfx {
     pub(crate) fn draw_comic_cutin(&self, ui: &Ui, g: &mut Gfx, m: &Match) {
         let left = self.cinema.cutin_t;
@@ -69,14 +73,15 @@ impl Vfx {
         set_clip(None);
         panel.border(ui, 9.0, FELT);
         panel.border(ui, 4.5, INK);
-        let name = f.def.display_name.to_uppercase();
+        let owner = f.def.display_name.to_uppercase();
+        let (name, note) = headline(&owner, &self.comic.form);
         let (x, y, room) = NAME;
-        let size = (46.0 * room / ui.measure(&name, 46.0, true).max(1.0)).clamp(20.0, 46.0);
-        let wide = ui.measure(&name, size, true) * 0.98;
+        let size = (46.0 * room / ui.measure(name, 46.0, true).max(1.0)).clamp(20.0, 46.0);
+        let wide = ui.measure(name, size, true) * 0.98;
         let x = if right { VW - x - wide } else { x } + shift;
-        sfx(ui, &Sfx { text: &name, x, y, size, slope: -0.03, fill: FELT, edge: INK }, since * 2.2 - 0.1);
-        let art = tr3("ARTE SUPREMA", "SUPER ART", "ARTE SUPREMA");
-        Caption { text: art, x: if right { x + wide - 128.0 } else { x }, y: y + 14.0, wide: 300.0, size: 14.0 }.draw(ui, since - 0.18);
+        sfx(ui, &Sfx { text: name, x, y, size, slope: -0.03, fill: FELT, edge: INK }, since * 2.2 - 0.1);
+        let wide_note = ui.measure(note, 14.0, false) + 18.0;
+        Caption { text: note, x: if right { x + wide - wide_note } else { x }, y: y + 14.0, wide: 300.0, size: 14.0 }.draw(ui, since - 0.18);
     }
 }
 
@@ -91,5 +96,11 @@ mod tests {
         assert!((one.x + two.x + two.w - VW).abs() < 0.01);
         let [a, b, ..] = mirrored(LEFT).corners;
         assert!(a.0 < b.0, "the corners keep their order");
+    }
+
+    #[test]
+    fn a_new_form_is_announced_by_its_own_name() {
+        assert_eq!(headline("OBORO", "ECLIPSE"), ("ECLIPSE", "OBORO"));
+        assert_eq!(headline("OBORO", "").0, "OBORO");
     }
 }

@@ -35,7 +35,7 @@ impl Vfx {
                 self.cracks(f.pos.x, feet, -1.0, 54.0);
             }
             self.sfx.push("super");
-            if spotlight { self.cinema.trigger_cutin(fighter, f.side, gold, 0.92); }
+            if spotlight { self.comic.form.clear(); self.cinema.trigger_cutin(fighter, f.side, gold, 0.92); }
             let nm = f.def.display_name.to_uppercase();
             if !(spotlight && self.comic.on) { self.tag(x, y - 46.0, &format!("SUPER · {nm}"), gold); }
         }
@@ -82,18 +82,18 @@ impl Vfx {
                 self.final_burst(f, col);
             }
             let nm = crate::i18n::fighter_lines::shown(f.active_form_name()).to_uppercase();
-            self.tag(
-                x,
-                y - 46.0,
-                if nm.is_empty() { crate::i18n::tr3("DESPERTAR", "AWAKEN", "DESPERTAR") } else { &nm },
-                col,
-            );
-            if f.def.boss || f.form >= 2 {
+            let panel = f.def.boss || f.form >= 2;
+            if panel {
                 self.cinema.trigger_cutin(fighter, f.side, col, 0.96);
+                self.comic.form.clone_from(&nm);
             }
-            if f.def.boss && f.form >= 2 && !nm.is_empty() {
+            if !(panel && self.comic.on) {
+                self.tag(x, y - 46.0, if nm.is_empty() { crate::i18n::tr3("DESPERTAR", "AWAKEN", "DESPERTAR") } else { &nm }, col);
+            }
+            let named = panel && self.comic.on && !nm.is_empty();
+            if !named && f.def.boss && f.form >= 2 && !nm.is_empty() {
                 self.banner(&nm, &super::boss_banner::form_line(f), col);
-            } else {
+            } else if !named {
                 let risk = (f.exposed_damage_multiplier() - 1.0) * 100.0;
                 let exposed = crate::i18n::tr3("DANO SEM GUARDA", "UNGUARDED DAMAGE", "DAÑO SIN GUARDIA");
                 let cost = format!("+{risk:.0}% {exposed}");

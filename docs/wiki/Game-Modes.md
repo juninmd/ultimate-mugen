@@ -23,12 +23,15 @@ Arcade, Story, Power Arena and Boss Mode carry the comic look of the [story page
 | Heavy hit, guard break, clash, wall shatter, boss stun, transformation | a hand-lettered sound over a small translucent star; light hits stay clean and two sounds never share the same instant |
 | Deciding blow and boss stun | two ink frames (silhouettes, focus lines, two flat colours) for 0.17 s, in place of the white flash |
 | Super | the cut-in is a slanted panel with halftone and focus lines |
-| Lines and announcements | balloons that point at the fighter who speaks, cream strips for banners and the kill feed |
+| New form | the same panel, with the name of the form lettered large and the fighter in the caption; it takes the place of the banner |
+| Combo | the number is lettered over a small star, with damage and scaling in a cream strip |
+| Lines and announcements | balloons that point at the fighter who speaks, cream strips for banners, the kill feed, the street score of Story and the first-fight tips |
+| Cutscenes | the place is lettered in the corner, the narrator writes in a cream caption, and a fighter speaks in a balloon with a name tag: beside the head when alone in the shot, at the bottom with a tail toward the speaker when there are two or more |
 | Knockout in a crowded fight | a small panel in the corner with the pose of that knockout |
 | Results | a page with the winner, the deciding knockout and the winning line in a balloon |
 | Power Arena and Boss Mode setup | the rules in a cream note |
 
-The reduce-flash and *Reduce motion* options skip the ink frames, and *Reduce motion* also shows sounds and panels already settled. No art is added and the shapes go through the same batch as the HUD. Code: drawing kit in `src/toolkit/comic/`, fight effects in `src/fight/vfx/comic/`, ink frame in `src/render/inked.rs`, HUD in `src/fight/hud/comic/`, results in `src/app/results_comic.rs`. Capture with `UME_TOUR=comicfight ultimate-mugen --shots <dir> --res 1280x720 --mute`; `UME_COMIC=arcade,story,arena,boss` picks modes, `UME_HERO` and `UME_FOE` the fighters.
+The reduce-flash and *Reduce motion* options skip the ink frames, and *Reduce motion* also shows sounds and panels already settled. No art is added and the shapes go through the same batch as the HUD. Code: drawing kit in `src/toolkit/comic/`, fight effects in `src/fight/vfx/comic/`, ink frame in `src/render/inked.rs`, HUD in `src/fight/hud/comic/`, results in `src/app/results_comic.rs`, cutscene lines in `src/app/cutscene/panel.rs`. Capture with `UME_TOUR=comicfight ultimate-mugen --shots <dir> --res 1280x720 --mute`; `UME_COMIC=arcade,story,arena,boss` picks modes, `UME_HERO` and `UME_FOE` the fighters.
 
 ## Arcade / Story Mode
 

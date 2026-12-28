@@ -65,7 +65,7 @@ As opções de reduzir clarões e *Reduzir movimento* pulam os quadros de nanqui
   1. A `16` mostra a possessão e a `17` pergunta quem vai libertar o seu lutador. A escolha é obrigatória, e a lista nunca traz o lutador possuído, o vilão nem quem já está na sua equipe.
   2. Você enfrenta o seu próprio lutador, na paleta que escolheu e no tom violeta do eclipse. É um degrau a mais na escada: um único round na arena da lua vermelha.
   3. A `19` traz os dois de volta: a fase 2 é contra **o vilão e o seu lutador ao mesmo tempo**, e o round só acaba quando os dois caem. O possuído volta com 60% da vida e nível da CPU limitado a 5, e nunca conta como chefe: uma barra de vida, sem forma na abertura, sem fúria.
-  4. A `20` liberta o seu lutador, que volta para as suas mãos na fase 3 e no final. O ajudante da CPU ou o parceiro do cooperativo continua ao seu lado o tempo todo.
+  4. A `20` liberta o seu lutador, que volta para as suas mãos na fase 3, na tormenta e no final. O ajudante da CPU ou o parceiro do cooperativo continua ao seu lado o tempo todo.
 
   Perder uma dessas lutas e escolher a revanche repete a mesma luta. O arco não acontece com um [arquivo de rota](Arquivos-de-Rota.md) nem quando não há outro lutador para escolher; aí a fase 2 abre com a cena `3`. Código: `src/app/arcade/possession.rs`, `src/app/cutscene/possession.rs`, `Match::possess` na engine. Teste no navegador: `node scripts/web/possession-smoke.js web/dist`. Capturas do arco inteiro: `UME_TOUR=possession ultimate-mugen --shots <pasta>`.
 - **Interlúdios (`Cutscene kind: 11` a `15`).** Cinco cenas curtas preenchem a subida, e cada chefe tem falas próprias (`src/modes/boss/voices.rs`):

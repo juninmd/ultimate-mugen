@@ -6,7 +6,9 @@ use std::cell::Cell;
 use ume_engine::matchs::Match;
 
 pub(crate) fn draw(g: &Gfx, battle: &Match, shx: f32, shy: f32) {
-    if battle.boss.is_some() {
+    if battle.storm.is_some() {
+        crate::storm_eye::draw(g, battle, shx, shy);
+    } else if battle.boss.is_some() {
         crate::boss_arena::draw(g, battle, shx, shy);
     } else {
         crate::void_arena::draw(g, battle, shx, shy);
@@ -31,7 +33,7 @@ pub(crate) fn dock_above_touch_pad(on: bool) {
 }
 
 pub(crate) fn minimap(ui: &Ui, battle: &Match, human: &[u32]) {
-    if battle.swarm.is_none() {
+    if battle.swarm.is_none() && battle.storm.is_none() {
         return;
     }
     let span = battle.arena_half * 2.0;

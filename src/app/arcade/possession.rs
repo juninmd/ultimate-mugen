@@ -133,12 +133,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_body_is_taken_after_the_first_phase_and_given_back_before_the_last_one() {
+    fn the_body_is_taken_after_the_first_phase_and_given_back_before_the_third() {
         assert_eq!(turn(Possession::Unseen, 1, true), None);
         assert_eq!(turn(Possession::Unseen, 2, true), Some(Turn::Take));
         assert_eq!(turn(Possession::Held(4), 2, true), Some(Turn::Join(4)));
         assert_eq!(turn(Possession::Held(4), 3, true), Some(Turn::Free(4)));
         assert_eq!(turn(Possession::Freed(7), 3, true), None);
+        assert_eq!(turn(Possession::Freed(7), 4, true), None);
     }
 
     #[test]

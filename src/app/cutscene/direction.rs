@@ -160,7 +160,8 @@ pub(super) fn boss_form(boss: &str, kind: u8, page: usize) -> usize {
         (3, _) => 2.min(total),
         (4, 0..=3) => 2.min(total),
         (4, _) => 3.min(total),
-        (5, 0..=1) => total.min(3),
+        (21, 0..=2) => 3.min(total),
+        (5, 0..=1) | (21, _) => total,
         _ => 1,
     }
 }
@@ -196,6 +197,7 @@ pub(super) fn direct(beat: &Beat, set: &Set) -> Shot {
         10 => scenes::rival(beat, set),
         WATCH..=AFTER => interlude_scenes::interlude(beat, set),
         POSSESSION..=FREED => possession_scenes::possession(beat, set),
+        21 => scenes::storm(beat, set),
         _ => scenes::ending(beat, set),
     }
 }
@@ -207,7 +209,7 @@ mod tests {
 
     fn every_shot(check: impl Fn(u8, usize, &Shot)) {
         for boss in crate::boss::FINAL_BOSSES {
-            for (kind, pages) in [(0, 4), (1, 6), (2, 5), (3, 6), (4, 6), (5, 6), (7, 3), (11, 4), (12, 5), (13, 5), (14, 4), (15, 3), (16, 5), (18, 3), (19, 5), (20, 3)] {
+            for (kind, pages) in [(0, 4), (1, 6), (2, 5), (3, 6), (4, 6), (5, 6), (7, 3), (11, 4), (12, 5), (13, 5), (14, 4), (15, 3), (16, 5), (18, 3), (19, 5), (20, 3), (21, 7)] {
                 for page in 0..pages {
                     for (who, turn) in [(0, 0), (1, 0), (2, 0), (2, 1), (3, 0)] {
                         for ally in [false, true] {
@@ -230,9 +232,7 @@ mod tests {
 
     #[test]
     fn the_ally_only_acts_when_one_was_picked() {
-        every_shot(|_, _, shot| {
-            assert!(shot.cast.iter().filter(|a| a.role == Role::Ally).count() <= 1);
-        });
+        every_shot(|_, _, shot| assert!(shot.cast.iter().filter(|a| a.role == Role::Ally).count() <= 1));
         let beat = |ally| Beat { kind: 1, page: 5, pages: 6, who: 2, turn: 2, ally, form: 1 };
         let seen = |ally| direct(&beat(ally), plates::set("oboro")).cast.iter().any(|a| a.role == Role::Ally);
         assert!(!seen(false) && seen(true));
@@ -240,10 +240,10 @@ mod tests {
 
     #[test]
     fn each_boss_is_drawn_in_the_form_his_line_announces() {
-        let forms = |boss| [(1, 1), (3, 0), (3, 3), (4, 3), (4, 4), (5, 0), (5, 5)].map(|(kind, page)| boss_form(boss, kind, page));
-        assert_eq!(forms("oboro"), [1, 1, 2, 2, 3, 3, 1]);
-        assert_eq!(forms("garan"), [1, 1, 2, 2, 2, 2, 1]);
-        assert_eq!(forms("suzume"), [1, 1, 2, 2, 3, 3, 1]);
-        assert_eq!(forms("sylene"), [1, 1, 2, 2, 2, 2, 1]);
+        let forms = |boss| [(1, 1), (3, 0), (3, 3), (4, 3), (4, 4), (5, 0), (5, 5), (21, 2), (21, 3)].map(|(kind, page)| boss_form(boss, kind, page));
+        assert_eq!(forms("oboro"), [1, 1, 2, 2, 3, 4, 1, 3, 4]);
+        assert_eq!(forms("garan"), [1, 1, 2, 2, 2, 2, 1, 2, 2]);
+        assert_eq!(forms("suzume"), [1, 1, 2, 2, 3, 3, 1, 3, 3]);
+        assert_eq!(forms("sylene"), [1, 1, 2, 2, 2, 2, 1, 2, 2]);
     }
 }

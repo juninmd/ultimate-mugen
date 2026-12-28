@@ -51,7 +51,7 @@ pub(super) fn script(kind: u8, names: &Names) -> Vec<Page> {
         _ => vec![
             names.say(0, tr3("As correntes do eclipse se partem. {hero} respira de novo.", "The chains of the eclipse snap. {hero} breathes again.", "Las cadenas del eclipse se rompen. {hero} vuelve a respirar.")),
             names.say(RIVAL, tr3("Que bom ter você de volta. Mas ainda não acabou.", "Good to have you back. But it is not over yet.", "Qué bueno tenerte de vuelta. Pero esto aún no termina.")),
-            names.say(1, tr3("Você já fez a sua parte. Esta última luta é minha.", "You have done your part. This last fight is mine.", "Ya hiciste tu parte. Esta última pelea es mía.")),
+            names.say(1, tr3("Você já fez a sua parte. O resto desta luta é meu.", "You have done your part. The rest of this fight is mine.", "Ya hiciste tu parte. El resto de esta pelea es mío.")),
         ],
     }
 }

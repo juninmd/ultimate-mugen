@@ -32,9 +32,13 @@ pub fn chapter_title(kind: u8, hero: &str, boss: &str, boss_name: &str) -> (Stri
             tr3("CLÍMAX CÓSMICO · DUELO DAS ERAS", "COSMIC CLIMAX · DUEL OF AGES", "CLÍMAX CÓSMICO · DUELO DE LAS ERAS").to_string(),
             format!("{}: {}", tr3("DESPERTAR", "AWAKENING", "DESPERTAR"), phase_upper(id, 3)),
         ),
+        21 => (
+            tr3("ATO DERRADEIRO · OLHO DA TORMENTA", "THE LAST ACT · EYE OF THE STORM", "ÚLTIMO ACTO · OJO DE LA TORMENTA").to_string(),
+            format!("{}: {}", tr3("DESPERTAR", "AWAKENING", "DESPERTAR"), phase_upper(id, 4)),
+        ),
         5 if id == "oboro" => (
             tr3("O GOLPE DECISIVO · A QUEDA DO ECLIPSE", "THE DECISIVE BLOW · FALL OF THE ECLIPSE", "EL GOLPE DECISIVO · LA CAÍDA DEL ECLIPSE").to_string(),
-            tr3("A DERROTA DO SOBERANO DO VAZIO", "THE DEFEAT OF THE VOID SOVEREIGN", "LA DERROTA DEL SOBERANO DEL VACÍO").to_string(),
+            tr3("A DERROTA DO SOBERANO DA TORMENTA", "THE DEFEAT OF THE STORM SOVEREIGN", "LA DERROTA DEL SOBERANO DE LA TORMENTA").to_string(),
         ),
         5 => (
             tr3("O GOLPE DECISIVO", "THE DECISIVE BLOW", "EL GOLPE DECISIVO").to_string(),
@@ -72,6 +76,7 @@ pub fn card(kind: u8, hero: &str, boss: &str, boss_name: &str, ally: &str) -> (S
         0 => (tr3("TORNEIO DO ECLIPSE ESCARLATE", "SCARLET ECLIPSE TOURNAMENT", "TORNEO DEL ECLIPSE ESCARLATA").to_string(), hero.to_uppercase()),
         3 => (phase_upper(id, 2), boss_name),
         4 => (phase_upper(id, 3), boss_name),
+        21 => (phase_upper(id, 4), boss_name),
         7 => (ally.to_uppercase(), tr3("ENTRA NA LUTA", "JOINS THE FIGHT", "ENTRA EN LA LUCHA").to_string()),
         2 => (tr3("A ALVORADA CHEGOU", "DAWN HAS COME", "LLEGÓ EL ALBA").to_string(), hero.to_uppercase()),
         _ => (stage_names::shown(final_arena(id, 1).name).to_uppercase(), boss_name),

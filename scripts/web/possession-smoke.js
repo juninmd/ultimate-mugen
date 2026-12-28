@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { openMatch, wait } = require('./match-driver');
 
-const SCENE = { taken: 16, pick: 17, rescue: 18, together: 19, freed: 20, climax: 4 };
+const SCENE = { taken: 16, pick: 17, rescue: 18, together: 19, freed: 20, climax: 4, storm: 21 };
 
 async function main() {
   const session = await openMatch({ dir: process.argv[2] || 'web/dist', query: 'e2e=god&e2e_arcade_boss=0&e2e_arcade_won=1&e2e_fall=260', settings: { mute: 1 }, shotDir: process.env.WEB_SMOKE_SHOTS, label: 'possession' });
@@ -66,8 +66,14 @@ async function main() {
     assert.equal(back.hero, hero, 'the player gets the first fighter back');
     assert.equal(back.puppet, null);
     await scene('climax');
-    const last = await fight('the last phase', 1);
-    await session.shot('last');
+    const third = await fight('the third phase', 1);
+    await session.shot('third');
+    assert.deepEqual(third.fighters.map(f => f.char), [hero, boss]);
+    assert.equal(third.arcade.storm, null);
+    await scene('storm');
+    const last = await fight('the storm', 1);
+    await session.shot('storm-fight');
+    assert.notEqual(last.arcade.storm, null, 'the freed fighter faces the storm');
     assert.deepEqual(last.fighters.map(f => f.char), [hero, boss]);
     assert.ok(last.fighters.every(f => !f.possessed));
     assert.deepEqual(session.problems, []);

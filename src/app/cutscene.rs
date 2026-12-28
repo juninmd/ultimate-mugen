@@ -37,6 +37,7 @@ mod pick_strip;
 mod plates;
 pub(crate) mod possession;
 mod rival;
+mod storm;
 mod skip;
 #[path = "cutscene/stagecraft.rs"]
 mod stagecraft;
@@ -93,6 +94,7 @@ pub fn script_for_boss(kind: u8, hero_id: &str, hero: &str, hero_quote: &str, bo
                 endings::ending_script(hero_id, hero, hero_quote)
             }
         }
+        21 => storm::script(hero_id, boss_name),
         10 => rival::script(hero_id, hero, id, boss_name),
         _ => endings::ending_script(hero_id, hero, hero_quote),
     }
@@ -111,7 +113,7 @@ impl App {
         let boss_id = self.reg.chars[boss].id.trim_start_matches("umf:").to_string();
         let script = self.scene_script(kind, hero, boss);
         if page >= script.len() { self.cutscene_played(kind); return; }
-        let set = plates::set(&boss_id);
+        let set = plates::for_scene(&boss_id, kind);
         plates::warm(set);
         let cur = &script[page];
         let beat = Beat {
@@ -133,7 +135,7 @@ impl App {
         self.scene_journey(&beat, t);
         let (hero_name, boss_name) = (self.reg.chars[hero].name.clone(), self.reg.chars[boss].name.clone());
         let hero_col = rgb(self.reg.chars[hero].color);
-        let boss_col = match beat.form { 3 => hex("#00f0ff"), 2 => hex("#ffbe3d"), _ => rgb(self.reg.chars[boss].color) };
+        let boss_col = match beat.form { 4 => hex("#4fe3d2"), 3 => hex("#00f0ff"), 2 => hex("#ffbe3d"), _ => rgb(self.reg.chars[boss].color) };
         let titles = self.scene_titles(kind, hero, boss);
         let chapter = &titles.chapter;
         self.scene_bars((&chapter.0, &chapter.1), boss_col, page, script.len());
@@ -192,7 +194,7 @@ impl App {
         if ![5, possession::FREED].contains(&kind) { plates::release(); }
         self.screen = match kind {
             interlude::WATCH | interlude::NIGHTMARE | interlude::EVE if self.rival_waits() => Screen::Cutscene { kind: 10, page: 0, t: 0.0 },
-            1 | 3 | 4 | 7 | 10 | arcade::ALLY_PICK => Screen::Vs { t: 0.0, step: 0 },
+            1 | 3 | 4 | 7 | 10 | 21 | arcade::ALLY_PICK => Screen::Vs { t: 0.0, step: 0 },
             interlude::WATCH..=interlude::RISE | possession::CHALLENGER | possession::TOGETHER => Screen::Vs { t: 0.0, step: 0 },
             possession::FREED => Screen::Cutscene { kind: 4, page: 0, t: 0.0 },
             5 => Screen::Cutscene { kind: 2, page: 0, t: 0.0 },

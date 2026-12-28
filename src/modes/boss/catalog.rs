@@ -75,6 +75,8 @@ pub const FINAL_BOSSES: [&str; 9] = [
     "oboro", "garan", "valdric", "suzume", "sylene", "kaname", "marlow", "byakuren", "shion",
 ];
 
+const STORM_PHASE: usize = 4;
+
 pub fn clean_id(id: &str) -> &str {
     id.strip_prefix("umf:").unwrap_or(id)
 }
@@ -136,7 +138,14 @@ pub fn challenge_line(boss: &str) -> String {
     )
 }
 
+pub fn storm_rises(boss: &str, phase: usize) -> bool {
+    phase >= STORM_PHASE && clean_id(boss) == "oboro"
+}
+
 pub fn final_arena(boss: &str, phase: usize) -> Arena {
+    if storm_rises(boss, phase) {
+        return finale::STORM_EYE;
+    }
     let phase_index = phase.clamp(1, 3) - 1;
     match clean_id(boss) {
         "garan" => finale::ASH,

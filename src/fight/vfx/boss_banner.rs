@@ -1,8 +1,10 @@
 use crate::i18n::{fighter_lines, tr3};
 use ume_engine::fighter::Fighter;
+use ume_engine::matchs::Match;
 
 const FIRST_CHALLENGE_FORM: u8 = 2;
 const CLIMAX_FORM: u8 = 3;
+const STORM: [f32; 3] = [0.31, 0.89, 0.82];
 
 pub(super) fn title(form: u8) -> (&'static str, [f32; 3]) {
     if form >= CLIMAX_FORM {
@@ -12,6 +14,19 @@ pub(super) fn title(form: u8) -> (&'static str, [f32; 3]) {
         return (tr3("DESAFIO FINAL", "FINAL CHALLENGE", "DESAFÍO FINAL"), [1.0, 0.78, 0.22]);
     }
     (tr3("CHEFE FINAL", "FINAL BOSS", "JEFE FINAL"), [1.0, 0.15, 0.3])
+}
+
+pub(super) fn opening(m: &Match, boss: &Fighter) -> (&'static str, String, [f32; 3]) {
+    if m.storm.is_some() {
+        let rule = tr3(
+            "IMUNE A MAGIA E HABILIDADES · SÓ GOLPES FÍSICOS FEREM",
+            "IMMUNE TO MAGIC AND SKILLS · ONLY PHYSICAL BLOWS HURT",
+            "INMUNE A MAGIA Y HABILIDADES · SOLO HIEREN LOS GOLPES FÍSICOS",
+        );
+        return (tr3("OLHO DA TORMENTA", "EYE OF THE STORM", "OJO DE LA TORMENTA"), rule.into(), STORM);
+    }
+    let (title, color) = title(boss.form);
+    (title, name_line(boss), color)
 }
 
 pub(super) fn name_line(boss: &Fighter) -> String {

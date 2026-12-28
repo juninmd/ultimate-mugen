@@ -7,8 +7,8 @@ pub mod text;
 pub mod voices;
 
 pub use catalog::{
-    challenge_line, clean_id, final_arena, is_final_boss, phase_name, phases, profile, steals_bodies, BossProfile,
-    FINAL_BOSSES,
+    challenge_line, clean_id, final_arena, is_final_boss, phase_name, phases, profile, steals_bodies, storm_rises,
+    BossProfile, FINAL_BOSSES,
 };
 pub use progression::BossProgression;
 pub use text::LocalText;

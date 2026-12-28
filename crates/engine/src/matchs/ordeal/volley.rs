@@ -13,6 +13,7 @@ const WINTER_RESTS: [i32; 3] = [400, 340, 280];
 const NIGHT_RESTS: [i32; 3] = [420, 360, 300];
 const DAWN_RESTS: [i32; 3] = [440, 380, 320];
 const DUSK_RESTS: [i32; 3] = [420, 360, 300];
+const SPRING_RESTS: [i32; 3] = [430, 370, 310];
 const WAVE_GAP: i32 = 66;
 const BOLT_GAP: i32 = 20;
 const VENT_GAP: i32 = 110;
@@ -22,6 +23,7 @@ const ICICLE_GAP: i32 = 34;
 const CLAW_GAP: i32 = 38;
 const LOTUS_GAP: i32 = 40;
 const CUT_GAP: i32 = 32;
+const SWORD_GAP: i32 = 36;
 const LASER_START: f32 = 130.0;
 const WAVE_START: f32 = 250.0;
 const KINDS: [PerilKind; 3] = [PerilKind::Ray, PerilKind::Blade, PerilKind::Bolt];
@@ -108,6 +110,7 @@ impl Match {
             Rite::Moonless => return ordeal.queue_hail(rage, NIGHT_RESTS, CLAW_GAP),
             Rite::Mirage => return ordeal.queue_hail(rage, DAWN_RESTS, LOTUS_GAP),
             Rite::Toll => return ordeal.queue_hail(rage, DUSK_RESTS, CUT_GAP),
+            Rite::Bloom => return ordeal.queue_hail(rage, SPRING_RESTS, SWORD_GAP),
             Rite::Tempest => {}
         }
         let first = if ordeal.volleys <= KINDS.len() as u32 {

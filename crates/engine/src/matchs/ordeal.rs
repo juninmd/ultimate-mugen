@@ -2,6 +2,7 @@ use super::*;
 
 mod battery;
 mod crack;
+mod bloom;
 mod events;
 mod globe;
 mod hearth;
@@ -15,6 +16,7 @@ mod volley;
 
 pub use battery::{Battery, Gun, Shot, FUSE_TICKS, GUN_STEP, RELOAD_TICKS, SHOT_HIGH};
 pub use crack::CRACK_TICKS;
+pub use bloom::{Bloom, Eye, Tree, EYE_HALF, FLAYED, MAX_TREES, TREE_REST, TREE_STEP, VEIL};
 pub use events::OrdealEvent;
 pub use globe::{Globe, GLOBE_REACH, GLOBE_TICKS};
 pub use hearth::{
@@ -52,6 +54,7 @@ pub struct Ordeal {
     pub moon: Moon,
     pub mirage: Mirage,
     pub toll: Toll,
+    pub bloom: Bloom,
     recoil: i32,
     unpaid: u8,
     life: f32,
@@ -75,6 +78,7 @@ impl Ordeal {
             moon: Moon::of(rite),
             mirage: Mirage::of(rite),
             toll: Toll::of(rite),
+            bloom: Bloom::of(rite),
             recoil: 0,
             unpaid: 0,
             life,
@@ -151,7 +155,7 @@ impl Match {
             }
             return false;
         }
-        let earned = !felt && proj.is_none() && (self.burn_mantle(a, d) || self.unmask(a, d));
+        let earned = !felt && proj.is_none() && (self.burn_mantle(a, d) || self.unmask(a, d) || self.strip_petals(a, d));
         let now = self.game_time;
         let f = &mut self.fighters[a];
         if let Some((pid, _)) = proj {
@@ -188,6 +192,7 @@ impl Match {
                 self.step_moon(&mut ordeal, i);
                 self.step_mirage(&mut ordeal, i);
                 self.step_toll(&mut ordeal, i);
+                self.step_bloom(&mut ordeal, i);
             }
         }
         self.ordeal = Some(ordeal);

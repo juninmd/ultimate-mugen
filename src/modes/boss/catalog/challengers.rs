@@ -127,15 +127,16 @@ pub(super) const PROFILES: [BossProfile; 6] = [
         short_name: "BYAKUREN",
         epithet: lt("Senhor das Mil Pétalas", "Lord of a Thousand Blossoms", "Señor de los Mil Pétalos"),
         mechanic: lt(
-            "Duas fases: Bankai de mil pétalas e Hakuteiken, com clones Utsusemi, Shunpo e cortes à distância.",
-            "Two phases: thousand-petal Bankai and Hakuteiken, with Utsusemi clones, Shunpo and ranged slashes.",
-            "Dos fases: Bankai de mil pétalos y Hakuteiken, con clones Utsusemi, Shunpo y cortes a distancia.",
+            "Três fases: Bankai de mil pétalas, Hakuteiken e o imperador da primavera, que só pode ser vencido no olho da própria tempestade.",
+            "Three phases: thousand-petal Bankai, Hakuteiken and the emperor of spring, who can only be beaten in the eye of his own storm.",
+            "Tres fases: Bankai de mil pétalos, Hakuteiken y el emperador de la primavera, que solo puede ser vencido en el ojo de su propia tormenta.",
         ),
         stage_theme: "hanging_gardens",
         tuning: BossTuning { life: 0.99, attack: 1.02, defence: 1.02, speed: 1.05, meter_regen: 0.7, life_regen: 0.03 },
         phases: &[
             ph(lt("Bankai: Mil Pétalas da Sombra", "Bankai: Thousand Shadow Petals", "Bankai: Mil Pétalos de Sombra"), 1.0, 1.0, 1.0, 7),
             ph(lt("Shukei: Hakuteiken", "Shukei: White Emperor", "Shukei: Emperador Blanco"), 1.05, 1.04, 1.03, 8),
+            ph(lt("Primavera Eterna", "Endless Spring", "Primavera Eterna"), 1.0, 1.0, 1.0, 8),
         ],
         lines: BossLines {
             prefight: lt("Sinta-se honrado. Poucos sobrevivem para ver minha lâmina se dispersar.", "Feel honored. Few survive to see my blade scatter.", "Siéntete honrado. Pocos sobreviven para ver mi hoja dispersarse."),

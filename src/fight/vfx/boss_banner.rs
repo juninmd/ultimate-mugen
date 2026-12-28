@@ -12,6 +12,7 @@ const FROST: [f32; 3] = [0.55, 0.90, 1.0];
 const LUNAR: [f32; 3] = [0.72, 0.60, 1.0];
 const DAWN: [f32; 3] = [1.0, 0.62, 0.74];
 const DUSK: [f32; 3] = [1.0, 0.72, 0.30];
+const SPRING: [f32; 3] = [1.0, 0.62, 0.82];
 
 pub(super) fn title(form: u8) -> (&'static str, [f32; 3]) {
     if form >= CLIMAX_FORM {
@@ -96,6 +97,15 @@ fn trial(rite: Rite) -> (&'static str, String, [f32; 3]) {
                 "GOLPEA LA CAMPANA · DEFIENDE SOLO CUANDO SE CIERRE EL CÍRCULO",
             ),
             DUSK,
+        ),
+        Rite::Bloom => (
+            tr3("O OLHO DAS MIL PÉTALAS", "THE EYE OF A THOUSAND PETALS", "EL OJO DE LOS MIL PÉTALOS"),
+            tr3(
+                "GOLPEIE AS CEREJEIRAS PARA TRAZER O OLHO · LUTE DENTRO DELE",
+                "STRIKE THE CHERRY TREES TO BRING THE EYE · FIGHT INSIDE IT",
+                "GOLPEA LOS CEREZOS PARA TRAER EL OJO · LUCHA DENTRO DE ÉL",
+            ),
+            SPRING,
         ),
     };
     (place, rule.into(), color)

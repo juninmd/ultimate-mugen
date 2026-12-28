@@ -71,6 +71,13 @@ pub enum OrdealEvent {
         x: f32,
         braced: bool,
     },
+    Shaken {
+        x: f32,
+    },
+    Flayed {
+        fighter: u32,
+        x: f32,
+    },
     Struck {
         kind: PerilKind,
         fighter: u32,

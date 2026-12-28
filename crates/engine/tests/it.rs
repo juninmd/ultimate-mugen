@@ -179,6 +179,7 @@ mod throne_form;
 mod whiteout_form;
 mod mirage_form;
 mod toll_form;
+mod bloom_form;
 mod moonless_form;
 mod storm_ai;
 mod storm_form;

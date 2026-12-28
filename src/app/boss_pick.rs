@@ -129,6 +129,7 @@ impl App {
     }
 
     pub(crate) fn arena_session(&self, sess: &mut Session) {
+        sess.vfx.comic.on = self.mode.told_as_a_comic();
         match self.mode {
             Mode::PowerArena => {
                 sess.m.enable_power_arena();

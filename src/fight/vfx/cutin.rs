@@ -25,6 +25,9 @@ impl Vfx {
         if t <= 0.01 {
             return;
         }
+        if self.comic.on {
+            return self.draw_comic_cutin(ui, g, m);
+        }
         let Some(f) = m
             .fighters
             .iter()

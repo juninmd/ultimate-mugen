@@ -26,7 +26,7 @@ pub fn sfx(ui: &Ui, sound: &Sfx, t: f32) {
             let y = sound.y + (x - sound.x) * sound.slope + (hash(i as f32 + 4.0) - 0.5) * size * 0.16;
             let grown = size * (2.0 - spring_in(k));
             let color = Color::new(sound.fill.r, sound.fill.g, sound.fill.b, sound.fill.a * k.min(1.0));
-            let edge = Color::new(sound.edge.r, sound.edge.g, sound.edge.b, k.min(1.0));
+            let edge = Color::new(sound.edge.r, sound.edge.g, sound.edge.b, sound.edge.a * k.min(1.0));
             ui.text_bold(&glyph, x + wide / 2.0, y, grown, color, edge, Align::Center);
         }
         x += wide * 0.94;

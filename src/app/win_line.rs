@@ -8,7 +8,7 @@ const LINE_W: f32 = 430.0;
 const LINE_ROWS: usize = 4;
 
 impl App {
-    fn win_line(&self, i: usize) -> Option<String> {
+    pub(super) fn win_line(&self, i: usize) -> Option<String> {
         let Src::Native(nc) = &self.reg.chars[i].src else { return None };
         let pick = self.session.as_ref().map_or(0, |s| s.m.game_time as usize);
         let spoken = nc.speech.say(Moment::Win, crate::profile::lang(), pick).map(str::to_string);

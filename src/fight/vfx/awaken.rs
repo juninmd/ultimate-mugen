@@ -37,7 +37,7 @@ impl Vfx {
             self.sfx.push("super");
             if spotlight { self.cinema.trigger_cutin(fighter, f.side, gold, 0.92); }
             let nm = f.def.display_name.to_uppercase();
-            self.tag(x, y - 46.0, &format!("SUPER · {nm}"), gold);
+            if !(spotlight && self.comic.on) { self.tag(x, y - 46.0, &format!("SUPER · {nm}"), gold); }
         }
         if !spotlight {
             return;

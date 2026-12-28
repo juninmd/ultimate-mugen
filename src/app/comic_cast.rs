@@ -28,7 +28,18 @@ fn drawable(def: &CharDef, pose: i32) -> i32 {
     if ready { pose } else { STANDING }
 }
 
+fn reach(def: &CharDef, pose: i32) -> f32 {
+    let frames = def.anims.get(&pose).map_or(&[][..], |anim| &anim.frames);
+    frames.iter().filter_map(|frame| def.sprites.get(&(frame.group, frame.index))).map(|sprite| sprite.axis_y * sprite.scale).fold(0.0, f32::max)
+}
+
 impl App {
+    pub(super) fn comic_growth(&self, who: usize, pose: i32) -> f32 {
+        let Some(def) = self.comic_fighter(who, pose) else { return 1.0 };
+        let standing = reach(&def, STANDING).max(1.0);
+        (reach(&def, drawable(&def, pose)) / standing).max(1.0)
+    }
+
     fn comic_fighter(&self, who: usize, pose: i32) -> Option<Arc<CharDef>> {
         let entry = &self.reg.chars[who];
         let pal = if who == self.sel.0 { self.side_pal(0) } else { 1 };

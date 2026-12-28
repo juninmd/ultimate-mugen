@@ -66,6 +66,10 @@ impl Fighter {
         self.effective_defence() * self.awakening_gift().defence / self.form_exposure()
     }
 
+    fn is_villain(&self, final_boss: bool) -> bool {
+        self.def.boss || final_boss && self.side == 1
+    }
+
     pub fn revert_form(&mut self) {
         if self.form == 0 { return; }
         self.attack_mul /= stored_form_attack(&self.base_def, self.form);
@@ -120,7 +124,7 @@ impl Match {
         let (buf, len) = self.root_index_buf();
         for &i in &buf[..len] {
             let f = &self.fighters[i];
-            if f.def.boss && f.alive && f.ctrl && f.state_type != 'A' && f.form == 0 && self.wins[1 - f.side.min(1)] >= 1 && f.form_count() > 0 {
+            if f.is_villain(self.final_boss) && f.alive && f.ctrl && f.state_type != 'A' && f.form == 0 && self.wins[1 - f.side.min(1)] >= 1 && f.form_count() > 0 {
                 self.fighters[i].power = self.fighters[i].power_max;
                 self.try_transform(i);
             }
@@ -133,7 +137,8 @@ impl Match {
     }
 
     pub fn awaken_boss_phase(&mut self, phase: u8) {
-        for f in self.fighters.iter_mut().filter(|f| !f.is_helper && f.def.boss) {
+        let final_boss = self.final_boss;
+        for f in self.fighters.iter_mut().filter(|f| !f.is_helper && f.is_villain(final_boss)) {
             let max_form = f.base_def.forms.len().max(1) as u8;
             let target_form = phase.clamp(1, max_form);
             let old_a = stored_form_attack(&f.base_def, f.form);

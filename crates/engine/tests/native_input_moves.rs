@@ -46,6 +46,10 @@ fn arena(def: &Arc<CharDef>) -> Match {
     m
 }
 
+fn starts_a_move(def: &CharDef, command: &CommandDef) -> bool {
+    command.steps.iter().any(|step| step.btns != 0) || def.movelist.iter().any(|info| info.command == command.name && is_ability_state(info.state))
+}
+
 fn presses(command: &CommandDef) -> Vec<u32> {
     let mut frames = Vec::new();
     for step in &command.steps {
@@ -105,7 +109,7 @@ fn every_command_of_every_fighter_performs_its_move_from_real_inputs() {
         let hold_buttons: BTreeSet<&String> = nc.moves.iter().filter_map(|m| m.hold_release.as_ref()).map(|h| &h.button).collect();
         let mut from_inputs = BTreeSet::new();
         let mut tested = 0;
-        for command in def.commands.iter().filter(|c| c.steps.iter().any(|s| s.btns != 0)) {
+        for command in def.commands.iter().filter(|c| starts_a_move(&def, c)) {
             let taps = presses(command);
             let mut reached = abilities_reached(&base, command, &taps, def.forms.len());
             if hold_buttons.iter().any(|button| command.raw.ends_with(button.as_str())) { reached.extend(abilities_reached(&base, command, &held_to_the_last_tier(&taps), def.forms.len())); }
@@ -116,7 +120,7 @@ fn every_command_of_every_fighter_performs_its_move_from_real_inputs() {
         let follow_ups = follow_up_states(&nc, &def);
         let declared: BTreeSet<i32> = def.states.keys().copied().filter(|n| is_ability_state(*n) && !follow_ups.contains(n)).collect();
         let missed: Vec<i32> = declared.difference(&from_inputs).copied().collect();
-        println!("{:8} {tested:2} button commands, {:2}/{:2} ability states reached from inputs, not reached {missed:?}", nc.id, declared.len() - missed.len(), declared.len());
+        println!("{:8} {tested:2} commands, {:2}/{:2} ability states reached from inputs, not reached {missed:?}", nc.id, declared.len() - missed.len(), declared.len());
         if !missed.is_empty() { unreachable_moves.push(format!("{} states {missed:?} cannot be started from any command", nc.id)); }
     }
     assert!(dead_commands.is_empty() && unreachable_moves.is_empty(), "dead commands:\n{}\nunreachable moves:\n{}", dead_commands.join("\n"), unreachable_moves.join("\n"));

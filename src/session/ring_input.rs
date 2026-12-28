@@ -39,6 +39,7 @@ fn steer(raw: u32, sight: Sight, facing: f32) -> u32 {
 
 pub(super) fn read(m: &Match, stage: &mut Stage, c: &mut Controls, pilot: (usize, usize), duo: bool) -> u32 {
     let (slot, fighter) = pilot;
+    super::driver::follow(c, slot, m.fighters[fighter].id);
     let script = c.touch.macro_q[slot.min(1)].front().copied();
     let raw = c.player_bits(slot, duo);
     if m.ring3d.is_none() && !m.lanes.active {

@@ -4,7 +4,7 @@ use ume_engine::common::{common_def, flat_stage};
 use ume_engine::fighter::HitDefData;
 use ume_engine::input::k;
 use ume_engine::loader::load_mugen_char;
-use ume_engine::matchs::{Event, GrudgeRule, Match, PerilKind, StormEvent, ARENA_HALF_WIDTH, ARENA_MAP_SCALE, STORM_HITS};
+use ume_engine::matchs::{Event, Match, PerilKind, StormEvent, ARENA_HALF_WIDTH, ARENA_MAP_SCALE, STORM_HITS};
 use ume_formats::vfs::{add_zip, find_char_defs, Vfs};
 
 pub(crate) const HERO: usize = 0;
@@ -21,7 +21,7 @@ fn kfm() -> Arc<CharDef> {
     .clone()
 }
 
-fn duel() -> Match {
+pub(crate) fn duel() -> Match {
     let mut m = Match::new(common_def(), None, flat_stage());
     m.add_player(kfm(), 0, 0, 1);
     m.add_player(kfm(), 1, 0, 2);
@@ -39,7 +39,7 @@ pub(crate) fn storm_match() -> Match {
     m
 }
 
-fn run(m: &mut Match, ticks: i32) -> Vec<StormEvent> {
+pub(crate) fn run(m: &mut Match, ticks: i32) -> Vec<StormEvent> {
     let mut seen = vec![];
     for _ in 0..ticks {
         m.tick(&[0, 0]);
@@ -52,7 +52,7 @@ pub(crate) fn storm_events(m: &mut Match) -> Vec<StormEvent> {
     m.events.drain(..).filter_map(|e| if let Event::Storm(e) = e { Some(e) } else { None }).collect()
 }
 
-fn strike(m: &mut Match, attr: &str, shot: bool) -> f32 {
+pub(crate) fn strike(m: &mut Match, attr: &str, shot: bool) -> f32 {
     let hit = HitDefData {
         damage: 100.0,
         hitflag: "MAFD".into(),
@@ -230,23 +230,4 @@ fn the_same_inputs_bring_the_same_storm() {
         (m.checksum(), trace)
     };
     assert_eq!(play(), play());
-}
-
-#[test]
-fn a_nemesis_leaves_his_learned_techniques_outside_the_storm() {
-    let mut m = duel();
-    m.bear_grudge(VILLAIN, GrudgeRule::new(0, 5));
-    m.start_round();
-    assert!(m.enable_storm() && m.grudge.is_none());
-    assert_eq!(m.fighters[VILLAIN].life, m.fighters[VILLAIN].life_max);
-}
-
-#[test]
-fn a_final_boss_in_the_power_arena_stays_mortal_to_skills_without_the_storm() {
-    let mut m = duel();
-    m.final_boss = true;
-    m.start_round();
-    m.enable_power_arena();
-    assert!(run(&mut m, 900).is_empty() && m.storm.is_none());
-    assert!(strike(&mut m, "SA", false) > 0.0);
 }

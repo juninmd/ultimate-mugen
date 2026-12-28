@@ -173,6 +173,7 @@ mod stage_player_sctrls;
 mod stage_zones;
 mod storm_ai;
 mod storm_form;
+mod storm_scope;
 mod standing_hits;
 #[cfg(fighters)] mod story_npcs;
 mod stress;

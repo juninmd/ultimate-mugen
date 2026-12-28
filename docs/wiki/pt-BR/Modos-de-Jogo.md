@@ -26,7 +26,7 @@ Arcade, História, Arena do Poder e Modo Chefe levam para a luta o visual das p�
 | Nova forma | o mesmo painel, com o nome da forma em letras grandes e o lutador na legenda; ele toma o lugar do aviso |
 | Sequência de golpes | o número é desenhado à mão sobre uma estrela pequena, com o dano e a redução em uma faixa creme |
 | Falas e avisos | balões que apontam para quem fala, faixas creme para os avisos, a lista de nocautes, o placar da rua na História e as dicas da primeira luta |
-| Cutscenes | o lugar aparece desenhado à mão no canto, o narrador escreve em uma legenda creme e o lutador fala em um balão com o nome: ao lado da cabeça quando está sozinho em cena, embaixo com a ponta virada para quem fala quando há dois ou mais |
+| Cutscenes | o lugar aparece desenhado à mão no canto; as falas são escritas em uma janela embaixo, com o retrato de quem fala no canto esquerdo. O narrador não tem retrato |
 | Nocaute em luta cheia | um painel pequeno no canto com a pose daquele nocaute |
 | Resultado | uma página com o vencedor, o nocaute decisivo e a fala da vitória em um balão |
 | Preparação da Arena do Poder e do Modo Chefe | as regras em um bilhete creme |

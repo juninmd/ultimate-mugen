@@ -185,7 +185,7 @@ impl App {
             3 => (ally_name.to_uppercase(), ally.map_or(WHITE, |i| rgb(self.reg.chars[i].color))),
             _ => (tr3("NARRADOR", "NARRATOR", "NARRADOR").to_string(), hex("#a49cc0")),
         };
-        let speaker = (cur.who != 0).then(|| stagecraft::speaker(&shot, cur.who, t));
+        let speaker = match cur.who { 1 => Some(hero), 2 => Some(boss), 3 => ally, _ => None };
         self.scene_panel(&name, col, cur, t, speaker);
         self.ui.text(panel::hint(kind, kind == 2 && page + 1 == script.len()), 1240.0, 702.0, 14.0, Color::new(1.0, 1.0, 1.0, 0.45), Align::Right, false);
         if kind == 0 {

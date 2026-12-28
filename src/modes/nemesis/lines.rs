@@ -44,18 +44,18 @@ pub fn boast(nemesis: &Nemesis, rise: Rise) -> String {
 
 pub fn ambush(nemesis: &Nemesis, hero: &str, hero_id: &str) -> String {
     let template = if nemesis.memory.hero_id != hero_id {
-        tr3("{then} caiu em {place}. Mandaram você no lugar?", "{then} fell at {place}. So they sent you instead?", "{then} cayó en {place}. ¿Te mandaron en su lugar?")
+        tr3("{place}. Foi lá que {then} caiu. Mandaram você no lugar?", "{then} fell at {place}. So they sent you instead?", "{place}. Ahí cayó {then}. ¿Te mandaron en su lugar?")
     } else if nemesis.falls > 0 {
         tr3("{wins} a {falls}, {hero}. Você me derrubou e eu levantei.", "{wins} to {falls}, {hero}. You put me down and I got up.", "{wins} a {falls}, {hero}. Me derribaste y me levanté.")
     } else if nemesis.wins >= 3 {
         tr3("{wins} a zero, {hero}. Quer mesmo continuar contando?", "{wins} to zero, {hero}. Do you really want to keep counting?", "{wins} a cero, {hero}. ¿De verdad quieres seguir contando?")
     } else {
         match nemesis.memory.how {
-            How::Clock => tr3("O relógio decidiu em {place}. Hoje quem decide sou eu!", "The clock decided at {place}. Today I decide!", "El reloj decidió en {place}. ¡Hoy decido yo!"),
-            How::Swift => tr3("{seconds} segundos. Foi o que você durou em {place}.", "{seconds} seconds. That is how long you lasted at {place}.", "{seconds} segundos. Eso duraste en {place}."),
-            How::Untouched => tr3("Nem suei em {place}, {hero}. Treinou desta vez?", "I did not even sweat at {place}, {hero}. Did you train this time?", "Ni sudé en {place}, {hero}. ¿Entrenaste esta vez?"),
-            How::Hair => tr3("Em {place} faltou pouco, {hero}. Pouco não enterra ninguém.", "It was close at {place}, {hero}. Close buries nobody.", "En {place} faltó poco, {hero}. Poco no entierra a nadie."),
-            How::Fair => tr3("Lembra de {place}, {hero}? A cicatriz lembra.", "Remember {place}, {hero}? The scar does.", "¿Recuerdas {place}, {hero}? La cicatriz sí."),
+            How::Clock => tr3("{place}, lembra? O relógio decidiu. Hoje quem decide sou eu!", "The clock decided at {place}. Today I decide!", "{place}, ¿recuerdas? El reloj decidió. ¡Hoy decido yo!"),
+            How::Swift => tr3("{place}. {seconds} segundos, foi o que você durou.", "{seconds} seconds. That is how long you lasted at {place}.", "{place}. {seconds} segundos, eso duraste."),
+            How::Untouched => tr3("{place}, {hero}. Eu nem suei. Treinou desta vez?", "I did not even sweat at {place}, {hero}. Did you train this time?", "{place}, {hero}. Ni sudé. ¿Entrenaste esta vez?"),
+            How::Hair => tr3("{place}. Faltou pouco, {hero}. Pouco não enterra ninguém.", "It was close at {place}, {hero}. Close buries nobody.", "{place}. Faltó poco, {hero}. Poco no entierra a nadie."),
+            How::Fair => tr3("{place}. Lembra, {hero}? A cicatriz lembra.", "Remember {place}, {hero}? The scar does.", "{place}. ¿Recuerdas, {hero}? La cicatriz sí."),
         }
     };
     told(template, nemesis, hero)

@@ -35,7 +35,7 @@ impl App {
     pub(super) async fn pause_menu(&mut self, accept_nav: bool) {
         self.pause.tick(get_frame_time());
         let ease = self.pause.ease();
-        let def = self.session.as_ref().unwrap().m.fighters[0].def.clone();
+        let def = self.session.as_ref().unwrap().commanded().def.clone();
         let (name, moves) = (def.display_name.clone(), &def.movelist[..]);
         let author = def.author.clone();
         let base = Layout::new(self.ui.s);
@@ -90,7 +90,7 @@ impl App {
 
     pub(crate) fn pause_preview(&mut self, tab: usize, cur: usize, binds: &[(usize, usize)]) {
         self.pause.clear_confirm();
-        let def = self.session.as_ref().unwrap().m.fighters[0].def.clone();
+        let def = self.session.as_ref().unwrap().commanded().def.clone();
         for (slot, mv) in binds {
             if let Some(m) = def.movelist.get(*mv) {
                 binding::toggle(&mut self.c.shortcuts, &def.display_name, *slot, &m.command);

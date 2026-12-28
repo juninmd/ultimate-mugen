@@ -5,8 +5,7 @@ pub const ENGINE_STATE_BOSS_STUN: i32 = 19904;
 const DIZZY_ANIM: i32 = 5300;
 
 pub fn boss_bars(life: f32, life_max: f32) -> u32 {
-    let bar = (life_max / BOSS_LIFE_FACTOR).max(1.0);
-    (life.clamp(0.0, life_max.max(0.0)) / bar).ceil() as u32
+    bars_left(life, life_max, BOSS_LIFE_FACTOR as u32)
 }
 
 impl BossRules {

@@ -8,6 +8,7 @@ const RUNS = [
   { name: 'oboro-3', query: 'e2e_arcade_boss=0&e2e_arcade_rung=2', arena: 'finale/eclipse_void', form: 3, scene: SCENE.void },
   { name: 'garan', query: 'e2e_arcade_boss=1', arena: 'finale/ash_gate', form: 0 },
   { name: 'garan-round-2', query: 'e2e_arcade_boss=1&e2e_round=2', arena: 'finale/ash_gate', form: 1, round: 2 },
+  { name: 'garan-last-bar', query: 'e2e_arcade_boss=1&e2e_boss_bars=4', arena: 'finale/ash_gate', form: 4, climbs: true },
   { name: 'valdric', query: 'e2e_arcade_boss=2', arena: 'finale/crown_hall', form: 0 },
   { name: 'suzume-1', query: 'e2e_arcade_boss=3', arena: 'finale/lotus_temple', form: 0 },
   { name: 'suzume-2', query: 'e2e_arcade_boss=3&e2e_arcade_rung=1', arena: 'finale/lotus_crimson', form: 2, scene: SCENE.sun },
@@ -67,7 +68,7 @@ async function play(run) {
         await session.tap('Escape');
       }
     }
-    const fight = await until('fight', s => s.screen === 'fight' && s.clock?.round_state === 2 && s.clock.round === (run.round || 1) && (run.round !== 2 || s.fighters.some(f => f.side === 1 && f.form === run.form)));
+    const fight = await until('fight', s => s.screen === 'fight' && s.clock?.round_state === 2 && s.clock.round === (run.round || 1) && (!run.climbs && run.round !== 2 || s.fighters.some(f => f.side === 1 && f.form === run.form)));
     await wait(400);
     await session.shot('fight');
     const heroes = fight.fighters.filter(f => f.side === 0);
@@ -77,6 +78,8 @@ async function play(run) {
     assert.equal(boss.fury, run.round === 2, 'the boss gets stronger only from round 2 on');
     assert.equal(heroes.length, run.ally ? 2 : 1, 'the ally fights only when it was picked');
     assert.equal(boss.form, run.form, 'the boss opens the phase in its form');
+    assert.equal(boss.bars, 5, 'an arcade boss has five life bars');
+    assert.ok(boss.forms >= 4, `the final boss has at least four transformations, not ${boss.forms}`);
     if (run.ally) assert.equal(bare(fight.arcade.ally), bare(heroes[1].char));
     assert.deepEqual(session.problems, []);
     console.log(`FINAL BOSS OK ${run.name}: ${heroes.map(f => f.char).join(' + ')} vs ${boss.char} form ${boss.form} in ${run.arena}, wasm ${fight.wasm_mb} MB`);

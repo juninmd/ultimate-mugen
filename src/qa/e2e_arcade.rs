@@ -36,6 +36,15 @@ pub(super) fn skip_first_round(app: &mut App) {
     }
 }
 
+pub(super) fn break_boss_bars(app: &mut App) {
+    let Some(lost) = param("e2e_boss_bars").and_then(|value| value.parse::<f32>().ok()) else { return };
+    let Some(m) = app.session.as_mut().map(|session| &mut session.m).filter(|m| m.final_boss && m.round_state == 2) else { return };
+    for f in m.fighters.iter_mut().filter(|f| f.side == 1 && !f.is_helper && f.life_bars > 1) {
+        let left = (1.0 - lost / f.life_bars as f32).max(0.0) * f.life_max;
+        f.life = f.life.min((left - 1.0).max(1.0));
+    }
+}
+
 pub(super) fn state(app: &App) -> String {
     let quoted = |text: &str| format!("\"{}\"", text.replace('"', ""));
     let Some(run) = app.arcade.as_ref() else {

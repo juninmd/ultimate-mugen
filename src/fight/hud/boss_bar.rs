@@ -2,7 +2,7 @@ use crate::gfx::*;
 use crate::i18n::tr3;
 use crate::ui::{hex, Align};
 use ume_engine::fighter::Fighter;
-use ume_engine::matchs::{boss_bars, BossRules, Match, BOSS_LIFE_FACTOR};
+use ume_engine::matchs::{bars_left, BossRules, Match, BOSS_LIFE_FACTOR};
 
 const PHASE_LABEL_GAP: f32 = 16.0;
 const LAYER_COLORS: [&str; 4] = ["#ff3d5a", "#ff8a2a", "#c04dff", "#3dc9ff"];
@@ -13,10 +13,10 @@ pub(crate) struct Layers {
     pub fill: f32,
 }
 
-pub(crate) fn layers(life: f32, life_max: f32) -> Layers {
-    let layer = (life_max / BOSS_LIFE_FACTOR).max(1.0);
+pub(crate) fn layers(life: f32, life_max: f32, bars: u32) -> Layers {
+    let layer = (life_max / bars.max(1) as f32).max(1.0);
     let life = life.clamp(0.0, life_max);
-    let count = boss_bars(life, life_max);
+    let count = bars_left(life, life_max, bars);
     let fill = if count == 0 { 0.0 } else { ((life - (count - 1) as f32 * layer) / layer).clamp(0.0, 1.0) };
     Layers { count, fill }
 }
@@ -36,7 +36,8 @@ fn color(layer: u32) -> Color {
 }
 
 pub(super) fn stack(m: &Match, f: &Fighter) -> Option<Layers> {
-    m.boss.filter(|rules| rules.id == f.id).map(|_| layers(f.life, f.life_max))
+    let bars = if m.boss.is_some_and(|rules| rules.id == f.id) { BOSS_LIFE_FACTOR as u32 } else { f.life_bars };
+    (bars > 1).then(|| layers(f.life, f.life_max, bars))
 }
 
 pub(super) fn shown_ratio(f: &Fighter, stack: Option<&Layers>) -> f32 {
@@ -78,20 +79,20 @@ mod tests {
 
     #[test]
     fn the_top_bar_drains_before_the_count_drops() {
-        let hurt = layers(49_500.0, 50_000.0);
+        let hurt = layers(49_500.0, 50_000.0, 50);
         assert_eq!(hurt.count, 50);
         assert!((hurt.fill - 0.5).abs() < 1e-4);
-        let last = layers(250.0, 50_000.0);
+        let last = layers(250.0, 50_000.0, 50);
         assert_eq!(last.count, 1);
         assert!((last.fill - 0.25).abs() < 1e-4);
-        assert_eq!(layers(0.0, 50_000.0).count, 0);
+        assert_eq!(layers(0.0, 50_000.0, 50).count, 0);
     }
 
     #[test]
     fn the_last_bar_has_nothing_underneath() {
-        assert!(layers(1_500.0, 50_000.0).under().is_some());
-        assert!(layers(500.0, 50_000.0).under().is_none());
-        assert!(layers(0.0, 50_000.0).under().is_none());
+        assert!(layers(1_500.0, 50_000.0, 50).under().is_some());
+        assert!(layers(500.0, 50_000.0, 50).under().is_none());
+        assert!(layers(0.0, 50_000.0, 50).under().is_none());
     }
 
     #[test]

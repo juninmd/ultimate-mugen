@@ -51,8 +51,8 @@ mod web {
 
     fn fighter_json(f: &ume_engine::fighter::Fighter) -> String {
         format!(
-            "{{\"char\":{:?},\"side\":{},\"x\":{:.1},\"y\":{:.1},\"ground\":{:.1},\"lane\":{:.1},\"facing\":{},\"life\":{:.1},\"max\":{:.1},\"state\":{},\"alive\":{},\"anim\":{},\"anim_elem\":{},\"form\":{},\"fury\":{}}}",
-            f.def.id, f.side, f.pos.x, f.pos.y, f.ground_level, f.lane, f.facing, f.life, f.life_max, f.state_no, f.alive, f.anim_real, f.elem, f.form, f.fury
+            "{{\"char\":{:?},\"side\":{},\"x\":{:.1},\"y\":{:.1},\"ground\":{:.1},\"lane\":{:.1},\"facing\":{},\"life\":{:.1},\"max\":{:.1},\"state\":{},\"alive\":{},\"anim\":{},\"anim_elem\":{},\"form\":{},\"forms\":{},\"bars\":{},\"fury\":{}}}",
+            f.def.id, f.side, f.pos.x, f.pos.y, f.ground_level, f.lane, f.facing, f.life, f.life_max, f.state_no, f.alive, f.anim_real, f.elem, f.form, f.form_count(), f.life_bars, f.fury
         )
     }
 
@@ -123,6 +123,7 @@ mod web {
         }
         super::arcade::jump(app);
         super::arcade::skip_first_round(app);
+        super::arcade::break_boss_bars(app);
         let god = god_requested();
         let mut fighters = String::new();
         let mut over = -1i64;

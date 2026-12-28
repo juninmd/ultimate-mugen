@@ -76,8 +76,9 @@ pub(super) fn collect_form_moves<'a>(nc: &'a NativeChar) -> Vec<(&'a NativeMove,
         } else {
             Some(format!("form >= {form_no}"))
         };
+        let mask = if form.replace_moves { 1 << form_no } else { u32::MAX << form_no };
         for m in &form.moves {
-            out.push((m, cond.clone(), 1 << form_no));
+            out.push((m, cond.clone(), mask));
         }
     }
     out

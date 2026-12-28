@@ -59,6 +59,7 @@ fn draw_title_backdrop(ui: &Ui) -> bool {
             return false;
         };
         draw_rectangle(0.0, 0.0, screen_width(), screen_height(), hex("#100a19"));
+        crate::wide_art::extend(ui, texture, Rect::new(0.0, 0.0, texture.width(), texture.height()), WHITE);
         draw_texture_ex(
             texture,
             ui.x(0.0),

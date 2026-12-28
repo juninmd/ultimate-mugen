@@ -133,25 +133,7 @@ impl Ui {
         draw_rectangle_lines(self.x(x), self.y(y), w * self.s, h * self.s, th * self.s, c);
     }
     pub fn gradient_v(&self, x: f32, y: f32, w: f32, h: f32, top: Color, bot: Color) {
-        let steps = 24;
-        for i in 0..steps {
-            let t = i as f32 / steps as f32;
-            let c = Color::new(
-                top.r + (bot.r - top.r) * t,
-                top.g + (bot.g - top.g) * t,
-                top.b + (bot.b - top.b) * t,
-                top.a + (bot.a - top.a) * t,
-            );
-            self.rect(x, y + h * t, w, h / steps as f32 + 0.6, c);
-        }
-    }
-    /// Font size snapped to ~4% steps: the glyph atlas stays small (4K!) and animated sizes do not re-rasterize every frame.
-    fn quant(fs: f32) -> (u16, f32) {
-        let fs = fs.max(4.0);
-        let q = (2f32.powf((fs.log2() * 12.0).round() / 12.0))
-            .round()
-            .max(4.0);
-        (q as u16, fs / q)
+        draw_gradient_rect(vec2(self.x(x), self.y(y)), vec2(w, h) * self.s, top, bot);
     }
     pub fn text(
         &self,
@@ -164,7 +146,7 @@ impl Ui {
         display: bool,
     ) -> f32 {
         let font = if display { &self.display } else { &self.body };
-        let (fq, sc) = Self::quant(size * self.s);
+        let (fq, sc) = crate::type_size::raster(size * self.s);
         let dim = measure_text(s, Some(font), fq, sc);
         let px = match align {
             Align::Left => self.x(x),
@@ -423,7 +405,7 @@ impl Ui {
     }
     pub fn measure(&self, s: &str, size: f32, display: bool) -> f32 {
         let font = if display { &self.display } else { &self.body };
-        let (fq, sc) = Self::quant(size * self.s);
+        let (fq, sc) = crate::type_size::raster(size * self.s);
         measure_text(s, Some(font), fq, sc).width / self.s
     }
     pub fn quad(&self, p: [Vec2; 4], c: Color) {

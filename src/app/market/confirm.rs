@@ -5,7 +5,7 @@ impl App {
         let Some(count) = self.market_ui.confirm.as_ref().map(Vec::len) else { return };
         let (w, h) = (560.0, 210.0);
         let (x, y) = ((VW - w) / 2.0, (VH - h) / 2.0);
-        self.ui.rect(0.0, 0.0, VW, VH, Color::new(0.0, 0.0, 0.0, 0.7));
+        crate::wide_art::veil(Color::new(0.0, 0.0, 0.0, 0.7));
         crate::menu_art::glass(&self.ui, x, y, w, h, 1.0);
         self.ui.text(mt("Remover do aparelho?"), x + w / 2.0, y + 52.0, 28.0, WHITE, Align::Center, true);
         let line = crate::i18n::fill(crate::i18n::tr3("{n} item(ns) instalado(s) serão removidos deste aparelho.", "{n} installed item(s) will be removed from this device.", "Se quitarán {n} elemento(s) instalado(s) de este dispositivo."), &[("n", &count.to_string())]);

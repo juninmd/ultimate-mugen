@@ -7,7 +7,11 @@ struct Glyph { rect: Option<Rect>, left: f32, top: f32, advance: f32 }
 
 pub struct Font { font: fontdue::Font, glyphs: HashMap<(char, u16), Glyph>, full: bool }
 
-fn quantize(px: f32) -> u16 { px.round().clamp(1.0, 512.0) as u16 }
+const LARGEST: u16 = 512;
+
+fn on_pixel(at: f32, scale: f32) -> f32 {
+    if scale == 1.0 { at.round() } else { at }
+}
 
 impl Font {
     pub fn from_bytes(bytes: &[u8]) -> Result<Font, String> {
@@ -15,16 +19,16 @@ impl Font {
         Ok(Font { font, glyphs: HashMap::new(), full: false })
     }
 
-    pub fn ascent(&self, px: f32) -> f32 {
-        let px = quantize(px) as f32;
-        self.font.horizontal_line_metrics(px).map(|m| m.ascent).unwrap_or(px * 0.8)
+    pub fn ascent(&self, size: u16, scale: f32) -> f32 {
+        let px = size.clamp(1, LARGEST) as f32;
+        self.font.horizontal_line_metrics(px).map(|m| m.ascent).unwrap_or(px * 0.8) * scale
     }
 
-    pub fn measure(&self, text: &str, px: f32) -> [f32; 2] {
-        let size = quantize(px) as f32;
-        let width = text.chars().map(|c| self.font.metrics(c, size).advance_width).sum();
-        let height = self.font.horizontal_line_metrics(size).map(|m| m.new_line_size).unwrap_or(size);
-        [width, height]
+    pub fn measure(&self, text: &str, size: u16, scale: f32) -> [f32; 2] {
+        let px = size.clamp(1, LARGEST) as f32;
+        let width: f32 = text.chars().map(|c| self.font.metrics(c, px).advance_width).sum();
+        let height = self.font.horizontal_line_metrics(px).map(|m| m.new_line_size).unwrap_or(px);
+        [width * scale, height * scale]
     }
 
     fn glyph(&mut self, gpu: &mut Gpu, c: char, px: u16) -> Glyph {
@@ -41,14 +45,13 @@ impl Font {
         g
     }
 
-    pub fn draw(&mut self, gpu: &mut Gpu, canvas: &mut Canvas, text: &str, x: f32, baseline: f32, px: f32, color: Color) -> f32 {
-        let q = quantize(px);
-        let scale = px / q as f32;
+    pub fn draw(&mut self, gpu: &mut Gpu, canvas: &mut Canvas, text: &str, x: f32, baseline: f32, (size, scale): (u16, f32), color: Color) -> f32 {
+        let q = size.clamp(1, LARGEST);
         let mut pen = x;
         for c in text.chars() {
             let g = self.glyph(gpu, c, q);
             if let Some(r) = g.rect {
-                let dst = [pen + g.left * scale, baseline + g.top * scale, r.w as f32 * scale, r.h as f32 * scale];
+                let dst = [on_pixel(pen + g.left * scale, scale), on_pixel(baseline + g.top * scale, scale), r.w as f32 * scale, r.h as f32 * scale];
                 let mut quad = Quad::new(dst, r, gpu.renderer.atlas_size, ume_render::RGBA_SPRITE);
                 quad.mul = color.0;
                 canvas.sprite(quad);
@@ -72,11 +75,26 @@ mod tests {
     #[test]
     fn measures_without_rasterizing() {
         let f = Font::from_bytes(include_bytes!("../../../assets/fonts/Rajdhani.ttf")).unwrap();
-        let [w1, h] = f.measure("A", 32.0);
-        let [w3, _] = f.measure("AAA", 32.0);
+        let [w1, h] = f.measure("A", 32, 1.0);
+        let [w3, _] = f.measure("AAA", 32, 1.0);
         assert!(w1 > 0.0 && h > 0.0);
         assert!((w3 - 3.0 * w1).abs() < 0.01);
-        assert!(f.ascent(32.0) > 0.0);
+        assert!(f.ascent(32, 1.0) > 0.0);
         assert_eq!(f.cached_glyphs(), 0);
+    }
+    #[test]
+    fn a_scaled_text_measures_as_wide_as_it_is_drawn() {
+        let f = Font::from_bytes(include_bytes!("../../../assets/fonts/Rajdhani.ttf")).unwrap();
+        let [plain, _] = f.measure("ULTIMATE", 64, 1.0);
+        let [scaled, _] = f.measure("ULTIMATE", 64, 1.03);
+        assert!((scaled - plain * 1.03).abs() < 0.01);
+    }
+
+    #[test]
+    fn an_unscaled_letter_starts_on_a_whole_pixel_so_its_edge_row_is_kept() {
+        for at in [10.0, 10.25, 10.5, 10.75, -3.5] {
+            assert_eq!(on_pixel(at, 1.0).fract(), 0.0, "{at}");
+        }
+        assert_eq!(on_pixel(10.5, 1.03), 10.5);
     }
 }

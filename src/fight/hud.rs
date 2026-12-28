@@ -675,12 +675,15 @@ impl Hud {
                 );
             }
             self.advantage.update(m);
+            self.training.observe_data(training_data::from_fighter(roots[0]));
+        }
+        if m.training && !self.paused {
             training_panel::draw(&p, &text, s, w, dummy.unwrap_or_default(), training_infinite);
             training_stats_panel::draw(&self.training_stats, &p, &text, s, w);
             if let Some(ref res) = self.advantage.result {
                 opacity::scope(opacity::ADVANTAGE, || advantage_draw::draw(res, &p, &text, s, w));
             }
-            training_data::draw(&mut self.training, roots[0], self.advantage.result.map(|r| r.frames), &p, &text, s, w);
+            training_data::draw(&self.training, self.advantage.result.map(|r| r.frames), &p, &text, s, w);
             // input history (newest at the bottom): direction arrow, buttons, frames held
             if training_data::history_visible(self.show_inputs, self.inputs.len()) {
                 let n = self.inputs.len();

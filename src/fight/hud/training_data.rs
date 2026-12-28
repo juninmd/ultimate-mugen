@@ -144,16 +144,14 @@ impl MoveTracker {
 }
 
 pub(super) fn draw<P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Color, Align, bool)>(
-    tracker: &mut MoveTracker,
-    fighter: &Fighter,
+    tracker: &MoveTracker,
     advantage: Option<i32>,
     p: &P,
     text: &T,
     s: f32,
     w: f32,
 ) {
-    tracker.observe_data(from_fighter(fighter));
-    let (x, y, card_w, card_h) = (w - 164.0, 76.0, 152.0, 48.0);
+    let (x, y, card_w, card_h) = (w - 152.0 - super::training_panel::EDGE, 76.0, 152.0, 48.0);
     crate::hud_card::draw(
         &crate::hud_card::Card {
             at: p(x, y),

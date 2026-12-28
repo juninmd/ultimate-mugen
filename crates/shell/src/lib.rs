@@ -1,7 +1,7 @@
 pub mod sprites;
 pub mod audio;
 pub mod alpha_scale; pub mod quad; pub mod waves;
-pub mod platform;
+pub mod platform; pub mod monitor;
 mod screenshot;
 use screenshot::Save;
 pub mod text;
@@ -19,7 +19,6 @@ use ume_render::{Atlas, Canvas, PaletteRows, PostFx, Renderer, Target};
 pub use ume_render::{scene3d, Grade, PostParams};
 use scene3d::{Backdrop, BackdropTarget};
 use winit::application::ApplicationHandler;
-use winit::dpi::PhysicalSize;
 use winit::event::{ElementState, MouseButton, MouseScrollDelta, TouchPhase, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::keyboard::{KeyCode, PhysicalKey};
@@ -28,10 +27,10 @@ use winit::window::{Fullscreen, Window, WindowId};
 pub use winit::keyboard::KeyCode as Key;
 
 #[derive(Clone, Debug)]
-pub struct Config { pub title: String, pub width: u32, pub height: u32, pub fullscreen: bool, pub max_frames: Option<u64> }
+pub struct Config { pub title: String, pub width: u32, pub height: u32, pub fullscreen: bool, pub exact_size: bool, pub max_frames: Option<u64> }
 
 impl Default for Config {
-    fn default() -> Self { Config { title: "Ultimate MUGEN".into(), width: 1280, height: 720, fullscreen: false, max_frames: None } }
+    fn default() -> Self { Config { title: "Ultimate MUGEN".into(), width: 1280, height: 720, fullscreen: false, exact_size: false, max_frames: None } }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -182,7 +181,7 @@ pub const ATLAS_SIZE: u32 = 4096;
 fn create_window(event_loop: &ActiveEventLoop, cfg: &Config) -> Result<Arc<Window>, String> {
     let mut attrs = Window::default_attributes().with_title(cfg.title.clone());
     #[cfg(not(target_arch = "wasm32"))]
-    { attrs = attrs.with_inner_size(PhysicalSize::new(cfg.width, cfg.height)); }
+    { attrs = attrs.with_inner_size(monitor::opening(event_loop, cfg)); }
     #[cfg(target_arch = "wasm32")]
     {
         use wasm_bindgen::JsCast;
@@ -283,7 +282,7 @@ impl<G: Game> Shell<G> {
         let size = logical_size(surface, self.stretch);
         live.gpu.renderer.set_linear(self.linear);
         live.gpu.renderer.set_scissor_scale([surface[0] / size[0], surface[1] / size[1]]);
-        if let Some([w, h]) = resize { let _ = live.window.request_inner_size(PhysicalSize::new(w, h)); }
+        if let Some([w, h]) = resize { let _ = live.window.request_inner_size(monitor::fitted(live.window.current_monitor(), [w, h])); }
         if let Some(fs) = fullscreen { platform::set_window_fullscreen(&live.window, fs); }
         let view = frame.texture.create_view(&wgpu::TextureViewDescriptor::default());
         #[cfg(feature = "egui")]

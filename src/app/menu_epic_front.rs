@@ -55,8 +55,8 @@ impl App {
         let Some(index) = self.menu_fighter_index(now) else { return };
         let fade = self.menu_art_fade().clamp(0.0, 1.0);
         let ui = &self.ui;
-        let (x, baseline) = (PANEL_W + 40.0, 72.0);
-        let name = self.fit_label(&self.reg.chars[index].name.to_uppercase(), 30.0, 320.0);
+        let (x, baseline) = (PANEL_W + 40.0, 58.0);
+        let name = self.fit_label(&self.reg.chars[index].name.to_uppercase(), 30.0, 260.0);
         ui.rect(x, baseline - 30.0, 5.0, 38.0, alpha(accent, fade));
         ui.text_bold(&name, x + 18.0, baseline, 30.0, Color::new(1.0, 1.0, 1.0, fade), Color::new(0.05, 0.02, 0.1, fade), Align::Left);
     }

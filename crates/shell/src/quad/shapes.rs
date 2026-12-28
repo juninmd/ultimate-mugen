@@ -11,6 +11,12 @@ pub fn draw_convex(points: &[Vec2], c: Color) {
     with(|f| f.canvas.convex(&flat[..n], c.render()));
 }
 
+pub fn draw_gradient_rect(at: Vec2, size: Vec2, top: Color, bottom: Color) {
+    let (x0, y0, x1, y1) = (at.x, at.y, at.x + size.x, at.y + size.y);
+    let (top, bottom) = (top.render(), bottom.render());
+    with(|f| f.canvas.mesh(&[[x0, y0], [x1, y0], [x1, y1], [x0, y1]], &[top, top, bottom, bottom], &[0, 1, 2, 0, 2, 3]));
+}
+
 pub fn draw_ellipse_segments(x: f32, y: f32, rx: f32, ry: f32, rotation_radians: f32, segments: u32, c: Color) {
     with(|f| f.canvas.ellipse([x, y], [rx, ry], rotation_radians, segments, c.render()));
 }

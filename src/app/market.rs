@@ -6,6 +6,7 @@ use ume_market::Kind;
 mod actions;
 mod badges;
 mod confirm;
+mod download_bar;
 mod entry;
 mod entry_copy;
 mod grid;
@@ -47,6 +48,7 @@ pub(super) enum Act {
 }
 
 const REPO_ROWS: usize = 7;
+const NOTICE_DROP: f32 = 12.0;
 const FILTERS: [(Option<Kind>, &str); 5] = [
     (None, "Tudo"),
     (Some(Kind::Character), "Personagens"),
@@ -354,46 +356,12 @@ impl App {
         self.market_holo_overlay(rx, ry, rw);
         let (px, py) = (rx, ry + 492.0);
         if self.market.busy() {
-            let p = &self.market.progress;
-            let frac = if p.total_bytes > 0 {
-                p.done_bytes as f32 / p.total_bytes as f32
-            } else if p.total_files > 0 {
-                p.done_files as f32 / p.total_files as f32
-            } else {
-                0.0
-            };
-            self.ui.adapted_meter(px, py, rw, frac);
-            let q = self.market.queue.len();
-            self.ui.text(
-                &crate::i18n::fill(
-                    crate::i18n::tr3("Baixando {name} · {done}/{total} arquivos · {bytes}{queue}", "Downloading {name} · {done}/{total} files · {bytes}{queue}", "Descargando {name} · {done}/{total} archivos · {bytes}{queue}"),
-                    &[("name", &self.market.current_name().unwrap_or_default()), ("done", &p.done_files.to_string()), ("total", &p.total_files.to_string()), ("bytes", &fmt_bytes(p.done_bytes)), ("queue", &if q > 0 { format!(" · {q} {}", crate::i18n::tr3("na fila", "queued", "en cola")) } else { String::new() })],
-                ),
-                px,
-                py + 32.0,
-                16.0,
-                WHITE,
-                Align::Left,
-                false,
-            );
-            if self.clicked_rect(px + rw - 110.0, py + 12.0, 110.0, 26.0) {
-                acts.push(Act::StopDownloads);
-            }
-            self.ui.adapted_plate(px + rw - 110.0, py + 12.0, 110.0, 26.0, Some(alpha(hex("#ff4d6d"), 0.8)));
-            self.ui.text(
-                mt("Cancelar"),
-                px + rw - 55.0,
-                py + 31.0,
-                15.0,
-                WHITE,
-                Align::Center,
-                true,
-            );
+            self.market_download_bar(px, py, rw, &mut acts);
         } else if !self.market.notice.is_empty() {
             self.ui.text(
                 &short(&self.market.notice, 110),
                 px,
-                py + 20.0,
+                py + NOTICE_DROP,
                 17.0,
                 if self.market.notice_error {
                     hex("#ff9e6d")
@@ -404,7 +372,7 @@ impl App {
                 false,
             );
         } else if let Some(line) = self.market_contents_line(&rows) {
-            self.ui.text(&short(&line, 110), px, py + 20.0, 16.0, hex("#c9c3dd"), Align::Left, false);
+            self.ui.text(&short(&line, 110), px, py + NOTICE_DROP, 16.0, hex("#c9c3dd"), Align::Left, false);
         } else {
             self.ui.text(
                 &crate::i18n::fill(
@@ -412,7 +380,7 @@ impl App {
                     &[("marked", &self.market_ui.marked.len().to_string()), ("installed", &self.market.state.installed.len().to_string()), ("disk", &fmt_bytes(self.market.state.total_bytes())), ("tracks", &self.market.active_tracks().to_string())],
                 ),
                 px,
-                py + 20.0,
+                py + NOTICE_DROP,
                 16.0,
                 hex("#a49cc0"),
                 Align::Left,
@@ -423,7 +391,7 @@ impl App {
         self.market_action_bar(&rows, rx, rw, modal, &mut acts);
         self.market_links(&mut acts, rows.get(self.market_ui.cur).map(|r| (r.repo_key.clone(), r.id.clone())), modal);
         for (k, line) in [mt("U adicionar · T/H tokens · Tab abas · F tipo"), mt("J formato · P desatualizados · K não instalados"), mt("V lista/grade · Espaço marca · Enter aplica")].into_iter().enumerate() {
-            self.ui.text(line, 40.0, 606.0 + k as f32 * 16.0, 13.0, hex("#a79fc4"), Align::Left, false);
+            self.ui.text(line, lx + 16.0, 612.0 + k as f32 * 16.0, 13.0, hex("#a79fc4"), Align::Left, false);
         }
 
         self.market_entry_modal();

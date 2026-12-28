@@ -25,7 +25,7 @@ pub(super) fn draw<P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Color, Al
     s: f32,
     w: f32,
 ) {
-    let (x, y) = (w - WIDTH, 128.0);
+    let (x, y) = (w - WIDTH - super::training_panel::EDGE, 128.0);
     crate::hud_card::draw(
         &crate::hud_card::Card {
             at: p(x, y),

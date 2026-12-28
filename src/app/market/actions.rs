@@ -1,7 +1,7 @@
 use super::rows::Row;
 use super::*;
 
-const ROW_A: f32 = 624.0;
+pub(super) const ROW_A: f32 = 624.0;
 const ROW_B: f32 = 668.0;
 const BUTTON_H: f32 = 38.0;
 const KEY_BADGE: f32 = 24.0;

@@ -4,7 +4,7 @@ use super::*;
 const X0: f32 = 430.0;
 const W: f32 = 98.0;
 const GAP: f32 = 4.0;
-const H: f32 = 26.0;
+pub(super) const H: f32 = 26.0;
 const FILTER_Y: f32 = 12.0;
 const SORT_Y: f32 = 44.0;
 const SLANT: f32 = 6.0;

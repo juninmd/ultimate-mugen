@@ -21,7 +21,7 @@ impl App {
         } else {
             tr3("60 consultas por hora (H aumenta o limite)", "60 requests per hour (H raises the limit)", "60 consultas por hora (H aumenta el límite)")
         };
-        self.ui.text(line, x + 16.0, y + 480.0, 13.0, hex("#a49cc0"), Align::Left, false);
+        self.ui.text(line, x + 16.0, y + 482.0, 13.0, hex("#a49cc0"), Align::Left, false);
         if self.clicked_rect(x + 8.0, y + 470.0, 314.0, 14.0) && !modal {
             acts.push(Act::GeneralToken);
         }

@@ -243,6 +243,7 @@ mod tests {
         let forms = |boss| [(1, 1), (3, 0), (3, 3), (4, 3), (4, 4), (5, 0), (5, 5), (21, 2), (21, 3)].map(|(kind, page)| boss_form(boss, kind, page));
         assert_eq!(forms("oboro"), [1, 1, 2, 2, 3, 4, 1, 3, 4]);
         assert_eq!(forms("garan"), [1, 1, 2, 2, 3, 3, 1, 2, 3]);
+        assert_eq!(forms("marlow"), [1, 1, 2, 2, 3, 3, 1, 2, 3]);
         assert_eq!(forms("suzume"), [1, 1, 2, 2, 3, 3, 1, 2, 3]);
         assert_eq!(forms("sylene"), [1, 1, 2, 2, 2, 2, 1, 1, 2]);
     }

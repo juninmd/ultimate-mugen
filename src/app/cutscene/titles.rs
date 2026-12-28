@@ -83,6 +83,7 @@ pub fn speaker(form: usize, boss: &str, boss_name: &str) -> String {
 pub fn tone(boss: &str, form: usize) -> Option<Color> {
     let ink = match (crate::boss::rite(boss, form), form) {
         (Some(Rite::Caldera), _) => "#ff8a2b",
+        (Some(Rite::Deck), _) => "#3df0b8",
         (_, 4) => "#4fe3d2",
         (_, 3) => "#00f0ff",
         (_, 2) => "#ffbe3d",

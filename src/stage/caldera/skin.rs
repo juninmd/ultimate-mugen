@@ -1,4 +1,3 @@
-use super::{EMBER, LAVA};
 use crate::boss_arena::glow::{additive, faded, wave};
 use crate::boss_arena::view::View;
 use crate::gfx::*;
@@ -16,7 +15,7 @@ const FISSURES: [(f32, f32); 6] = [
     (-14.0, -8.0),
 ];
 
-pub(super) fn draw(view: &View, m: &Match) {
+pub(crate) fn draw(view: &View, m: &Match, halo: Color, core: Color) {
     let Some(ordeal) = m.ordeal.as_ref().filter(|ordeal| ordeal.crack > 0) else {
         return;
     };
@@ -35,9 +34,9 @@ pub(super) fn draw(view: &View, m: &Match) {
             x,
             y,
             (58.0 + 14.0 * beat) * s,
-            faded(LAVA, 0.30 + 0.35 * left),
+            faded(halo, 0.30 + 0.35 * left),
         );
-        glow(x, y, 22.0 * s, faded(EMBER, 0.55 * left));
+        glow(x, y, 22.0 * s, faded(core, 0.55 * left));
         for (k, (dx, dy)) in FISSURES.into_iter().enumerate() {
             let tip = vec2(x + dx * s, view.y(villain.pos.y + dy));
             arc(
@@ -46,7 +45,7 @@ pub(super) fn draw(view: &View, m: &Match) {
                 k as u32 * 53 + 7,
                 0.34,
                 1.2 * s,
-                faded(EMBER, (0.45 + 0.4 * beat) * left.sqrt()),
+                faded(core, (0.45 + 0.4 * beat) * left.sqrt()),
             );
         }
     });

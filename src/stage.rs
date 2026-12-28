@@ -10,4 +10,5 @@ pub mod texgen;
 pub mod void_arena;
 pub mod storm_eye;
 pub mod caldera;
+pub mod ghost_deck;
 pub mod ordeal_stage;

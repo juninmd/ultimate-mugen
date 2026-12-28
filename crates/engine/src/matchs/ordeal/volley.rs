@@ -7,9 +7,11 @@ pub(super) const FIRST_REST: i32 = 240;
 pub(super) const REST_AFTER_GLOBE: i32 = 45;
 const RESTS: [i32; 3] = [540, 440, 360];
 const VENT_RESTS: [i32; 3] = [330, 300, 270];
+const SEA_RESTS: [i32; 3] = [380, 330, 280];
 const WAVE_GAP: i32 = 66;
 const BOLT_GAP: i32 = 20;
 const VENT_GAP: i32 = 110;
+const ARM_GAP: i32 = 42;
 const WAVE_START: f32 = 250.0;
 const KINDS: [PerilKind; 3] = [PerilKind::Ray, PerilKind::Blade, PerilKind::Bolt];
 
@@ -33,15 +35,29 @@ impl Ordeal {
         }
     }
 
-    fn queue_eruption(&mut self, rage: usize) {
-        self.rest = VENT_RESTS[rage];
+    fn queue_waves(&mut self, waves: usize) -> i32 {
         let mut delay = 1;
-        for turn in 0..rage.max(usize::from(self.volleys > 1)) {
+        for turn in 0..waves {
             let wave = KINDS[(self.volleys as usize + turn) % 2];
             self.queue(wave, delay);
             delay += WAVE_GAP;
         }
-        delay += WAVE_GAP * i32::from(delay > 1);
+        delay + WAVE_GAP * i32::from(waves > 0)
+    }
+
+    fn queue_boarding(&mut self, rage: usize) {
+        self.rest = SEA_RESTS[rage];
+        let mut delay = self.queue_waves(rage.max(1));
+        for _ in 0..2 + rage {
+            self.queue(PerilKind::Bolt, delay);
+            delay += ARM_GAP;
+        }
+    }
+
+    fn queue_eruption(&mut self, rage: usize) {
+        self.rest = VENT_RESTS[rage];
+        let waves = rage.max(usize::from(self.volleys > 1));
+        let mut delay = self.queue_waves(waves);
         for _ in 0..=rage / 2 {
             self.queue(PerilKind::Bolt, delay);
             delay += VENT_GAP;
@@ -62,9 +78,10 @@ impl Match {
         let hurt = rage(self.fighters[villain].life, self.fighters[villain].life_max);
         let rage = (hurt + self.round_no.max(1) as usize - 1).min(RESTS.len() - 1);
         ordeal.volleys += 1;
-        if ordeal.rite == Rite::Caldera {
-            ordeal.queue_eruption(rage);
-            return;
+        match ordeal.rite {
+            Rite::Caldera => return ordeal.queue_eruption(rage),
+            Rite::Deck => return ordeal.queue_boarding(rage),
+            Rite::Tempest => {}
         }
         let first = if ordeal.volleys <= KINDS.len() as u32 {
             ordeal.volleys as usize - 1

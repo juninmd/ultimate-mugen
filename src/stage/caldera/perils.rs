@@ -17,6 +17,18 @@ const JETS: usize = 5;
 const VEIL_TICKS: f32 = 18.0;
 const RIM_STEPS: u32 = 28;
 
+pub(crate) struct Brew {
+    pub crest: Color,
+    pub body: Color,
+    pub deep: Color,
+}
+
+const MOLTEN: Brew = Brew {
+    crest: CORE,
+    body: LAVA,
+    deep: TIDE,
+};
+
 pub(crate) fn tone(kind: PerilKind) -> Color {
     match kind {
         PerilKind::Ray => TIDE,
@@ -89,14 +101,14 @@ pub(super) fn loose(view: &View, m: &Match) {
     };
     for peril in ordeal.live_perils().filter(|peril| peril.loose()) {
         match peril.kind {
-            PerilKind::Ray => tide(view, peril),
+            PerilKind::Ray => tide(view, peril, &MOLTEN),
             PerilKind::Blade => blade(view, peril, EMBER),
             PerilKind::Bolt => geyser(view, peril),
         }
     }
 }
 
-fn tide(view: &View, peril: &Peril) {
+pub(crate) fn tide(view: &View, peril: &Peril, brew: &Brew) {
     let s = view.scale;
     let front = view.x(peril.x);
     let clock = if still() { 0.0 } else { peril.age as f32 * 0.3 };
@@ -115,16 +127,16 @@ fn tide(view: &View, peril: &Peril) {
     );
     let toe = vec2(front + peril.dir * 20.0 * s, foot);
     let mut last = crest(0);
-    poly::grad_v(&[last, lip, toe, vec2(last.x, foot)], EMBER, LAVA);
-    draw_line(last.x, last.y, lip.x, lip.y, 3.4 * s, CORE);
+    poly::grad_v(&[last, lip, toe, vec2(last.x, foot)], brew.body, brew.body);
+    draw_line(last.x, last.y, lip.x, lip.y, 3.4 * s, brew.crest);
     for step in 1..=SWELL_STEPS {
         let next = crest(step);
         poly::grad_v(
             &[last, next, vec2(next.x, foot), vec2(last.x, foot)],
-            LAVA,
-            faded(TIDE, 0.94),
+            brew.body,
+            faded(brew.deep, 0.94),
         );
-        draw_line(last.x, last.y, next.x, next.y, 3.0 * s, CORE);
+        draw_line(last.x, last.y, next.x, next.y, 3.0 * s, brew.crest);
         last = next;
     }
     for k in 0..DROPS {
@@ -132,9 +144,9 @@ fn tide(view: &View, peril: &Peril) {
         let x = front + peril.dir * (44.0 - 150.0 * scatter(k, 32)) * s;
         let y =
             view.ground - (RAY_HEIGHT * 0.6 + 58.0 * hop * (1.0 - hop) * 4.0 * scatter(k, 33)) * s;
-        draw_circle(x, y, (3.6 - 2.0 * hop) * s, faded(EMBER, 1.0 - hop));
+        draw_circle(x, y, (3.6 - 2.0 * hop) * s, faded(brew.body, 1.0 - hop));
     }
-    additive(|| glow(front, view.y(-14.0), 60.0 * s, faded(LAVA, 0.55)));
+    additive(|| glow(front, view.y(-14.0), 60.0 * s, faded(brew.body, 0.55)));
 }
 
 fn tongue(foot: Vec2, half: f32, tall: f32, lean: f32, crown: Color, root: Color) {

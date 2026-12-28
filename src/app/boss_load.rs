@@ -167,7 +167,7 @@ mod tests {
     #[test]
     fn a_trial_is_one_more_form_and_only_the_last_rung_brings_it() {
         use ume_engine::awakening::Aura;
-        for (id, rite, aura) in [("oboro", Rite::Tempest, Aura::Wind), ("garan", Rite::Caldera, Aura::Fire)] {
+        for (id, rite, aura) in [("oboro", Rite::Tempest, Aura::Wind), ("garan", Rite::Caldera, Aura::Fire), ("marlow", Rite::Deck, Aura::Water)] {
             let calm = boss_def(&FinalBoss { last_phase: true, ..shipped(id) }, 0);
             let trial = boss_def(&FinalBoss { last_phase: true, rite: Some(rite), ..shipped(id) }, 0);
             assert_eq!(trial.forms.len(), calm.forms.len() + 1, "{id}");

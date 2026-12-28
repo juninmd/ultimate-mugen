@@ -98,11 +98,17 @@ const CALDERA: Set = Set {
     ..ASH
 };
 
+const GHOST_DECK: Set = Set {
+    arena: ["finale/tempest_deck.png", "finale/tempest_deck.png", "finale/ghost_deck.png"],
+    ..TEMPEST
+};
+
 pub(super) fn for_scene(boss: &str, kind: u8) -> &'static Set {
     let rite = crate::boss::rite(boss, crate::boss::phases(boss)).filter(|_| matches!(kind, 5 | 21));
     match rite {
         Some(Rite::Tempest) => &STORM,
         Some(Rite::Caldera) => &CALDERA,
+        Some(Rite::Deck) => &GHOST_DECK,
         None => set(boss),
     }
 }
@@ -146,6 +152,7 @@ fn bytes(file: &str) -> &'static [u8] {
         "finale/black_moon_altar.png" => art::FINALE_BLACK_MOON_ALTAR,
         "finale/storm_eye.png" => art::FINALE_STORM_EYE,
         "finale/caldera.png" => art::FINALE_CALDERA,
+        "finale/ghost_deck.png" => art::FINALE_GHOST_DECK,
         _ => &[],
     }
 }

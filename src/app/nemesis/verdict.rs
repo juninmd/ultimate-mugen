@@ -35,10 +35,10 @@ impl App {
     }
 
     pub(super) fn nemesis_rises(&mut self, who: usize, at: usize, place: u64) -> bool {
-        if self.nemesis.grown == Some((who, place)) {
+        if self.nemesis.grown.contains(&(who, place)) {
             return false;
         }
-        self.nemesis.grown = Some((who, place));
+        self.nemesis.grown.push((who, place));
         let Some(memory) = self.nemesis_memory(at) else { return false };
         let (id, name) = (self.nemesis_id(who).to_string(), self.reg.chars[who].name.clone());
         let rise = self.nemesis.kept.beaten_by(&id, &name, memory);
@@ -82,7 +82,7 @@ impl App {
             return true;
         }
         let Some(at) = at else { return false };
-        let rung = self.arcade.as_ref().map_or(0, |run| run.index as u64);
+        let rung = self.arcade.as_ref().map_or(0, |run| run.encounter() as u64);
         if !self.nemesis_rises(who, at, rung) {
             return false;
         }

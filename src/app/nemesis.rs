@@ -13,6 +13,7 @@ mod verdict;
 const RISE: u8 = 40;
 const AMBUSH: u8 = 41;
 const REVENGE: u8 = 42;
+const RIVAL_SCENE: u8 = 10;
 pub(crate) const RISE_PAGE: Screen = Screen::Cutscene { kind: RISE, page: 0, t: 0.0 };
 const AMBUSH_PAGE: Screen = Screen::Cutscene { kind: AMBUSH, page: 0, t: 0.0 };
 const REVENGE_PAGE: Screen = Screen::Cutscene { kind: REVENGE, page: 0, t: 0.0 };
@@ -26,7 +27,7 @@ pub struct Memoir {
     pub kept: Rivalries,
     told: Option<Told>,
     settled: Option<u32>,
-    grown: Option<(usize, u64)>,
+    grown: Vec<(usize, u64)>,
     corner: Option<street::Corner>,
     heads: std::collections::HashMap<String, Option<Head>>,
 }
@@ -70,6 +71,7 @@ impl App {
         self.screen = match kind {
             RISE if street => Screen::Story { t: 0.0 },
             RISE => Screen::Results { winner: 1, cur: 0 },
+            AMBUSH if self.arcade.as_ref().is_some_and(|run| self.story_rival_cue(run.index)) => Screen::Cutscene { kind: RIVAL_SCENE, page: 0, t: 0.0 },
             AMBUSH => Screen::Vs { t: 0.0, step: 0 },
             _ if street => {
                 self.screen = Screen::Fight;

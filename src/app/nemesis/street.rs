@@ -91,7 +91,12 @@ impl App {
         let who = self.nemesis.corner.filter(|_| hunted).map(|corner| corner.who);
         let Some(who) = who.or_else(|| self.nemesis_entry(session, at)) else { return false };
         let place = self.story.as_ref().map_or(0, |run| u64::from(run.seed) << SEED | (run.stage << STAGE | run.wave) as u64);
-        self.nemesis_rises(who, at, place)
+        let risen = self.nemesis_rises(who, at, place);
+        let grown = self.nemesis.kept.of(self.nemesis_id(who)).map(Nemesis::rule).filter(|_| risen && !hunted);
+        if let (Some(rule), Some(corner)) = (grown, self.nemesis.corner.as_mut().filter(|corner| corner.who == who)) {
+            corner.rule = rule;
+        }
+        risen
     }
 
     pub(crate) fn nemesis_falls_in_the_street(&mut self) -> bool {

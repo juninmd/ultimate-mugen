@@ -24,7 +24,7 @@ impl App {
     }
 
     pub(crate) fn nemesis_plans_an_ambush(&mut self) {
-        self.nemesis.grown = None;
+        self.nemesis.grown.clear();
         let (me, boss, end) = (self.sel.0, self.boss_idx(), self.ladder_end());
         let mates = self.team.as_ref().map(|team| team.members[0].clone()).unwrap_or_default();
         let alone = self.arcade.as_ref().is_some_and(|run| run.ladder.contains(&me));
@@ -35,14 +35,18 @@ impl App {
         let dice = self.dice();
         let Some(run) = self.arcade.as_mut() else { return };
         run.throne = throne;
-        run.hunt = hunter.map(|(foe, rule)| Hunt { foe, at: run.meeting_point(foe, first_rung(dice, end), end), rule, waiting: true });
+        run.hunt = hunter.filter(|_| end > 0).map(|(foe, rule)| Hunt { foe, at: run.meeting_point(foe, first_rung(dice, end), end), rule, waiting: true });
     }
 
     pub(super) fn nemesis_marks_the_ladder(&mut self, who: usize) {
         let (end, dice, boss) = (self.ladder_end(), self.dice(), self.boss_idx());
         let Some(rule) = self.nemesis.kept.of(self.nemesis_id(who)).map(Nemesis::rule) else { return };
-        let Some(run) = self.arcade.as_mut().filter(|run| run.hunt.is_none()) else { return };
-        if Some(who) != boss {
+        let Some(run) = self.arcade.as_mut() else { return };
+        if let Some(hunt) = run.hunt.as_mut() {
+            if hunt.waiting && hunt.foe == who {
+                hunt.rule = rule;
+            }
+        } else if Some(who) != boss && run.index < end {
             run.hunt = Some(Hunt { foe: who, at: run.meeting_point(who, rung_after(run.index, dice, end), end), rule, waiting: true });
         }
     }
@@ -65,10 +69,6 @@ impl App {
     pub(crate) fn arcade_grudge(&self) -> Option<GrudgeRule> {
         let arcade = self.mode == Mode::Arcade && self.replaying.is_none();
         self.arcade.as_ref().filter(|_| arcade).and_then(crate::app::arcade::ArcadeRun::grudge)
-    }
-
-    pub(crate) fn nemesis_ambushes(&self) -> bool {
-        self.mode == Mode::Arcade && self.arcade.as_ref().is_some_and(crate::app::arcade::ArcadeRun::hunted)
     }
 
     pub(crate) fn nemesis_sharpens(&self, session: &mut Session) {

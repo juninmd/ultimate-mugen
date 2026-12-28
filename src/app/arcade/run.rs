@@ -85,6 +85,11 @@ impl ArcadeRun {
         self.hunted() || self.ladder.get(self.index + 1) != self.ladder.get(self.index)
     }
 
+    pub(crate) fn encounter(&self) -> usize {
+        let same = |rung: &usize| self.ladder.get(*rung) == self.ladder.get(self.index);
+        (0..=self.index).rev().take_while(same).last().unwrap_or(self.index)
+    }
+
     pub(crate) fn meeting_point(&self, foe: usize, wanted: usize, end: usize) -> usize {
         let next = self.index + 1;
         let own = (next..wanted.min(self.ladder.len())).find(|&rung| self.ladder[rung] == foe);
@@ -94,7 +99,7 @@ impl ArcadeRun {
 
     pub(crate) fn cut_in(&mut self, at: usize, foe: usize) {
         let at = at.min(self.ladder.len());
-        let own = (at..self.ladder.len()).find(|&rung| self.ladder[rung] == foe && self.route_storyboards.is_none());
+        let own = (at..self.ladder.len()).find(|&rung| self.ladder[rung] == foe);
         if let Some(rung) = own {
             self.ladder.remove(rung);
         }
@@ -104,8 +109,10 @@ impl ArcadeRun {
             stages.insert(at.min(stages.len()), stage);
         }
         if let (Some(slots), Some(cursors)) = (self.route_storyboards.as_mut(), self.storyboard_cursors.as_mut()) {
-            slots.insert(at.min(slots.len()), Vec::new());
-            cursors.insert(at.min(cursors.len()), 0);
+            let moved = own.filter(|&rung| rung < slots.len() && rung < cursors.len()).map(|rung| (slots.remove(rung), cursors.remove(rung)));
+            let (scenes, cursor) = moved.unwrap_or_default();
+            slots.insert(at.min(slots.len()), scenes);
+            cursors.insert(at.min(cursors.len()), cursor);
         }
     }
 
@@ -163,6 +170,11 @@ mod tests {
         staged.cut_in(1, 7);
         assert_eq!(staged.ladder, [1, 7, 2, 3, 9]);
         assert_eq!([0, 1, 2, 3, 4].map(|fight| staged.stage_override(fight)), [Some(1), Some(7), Some(2), Some(3), None]);
+        let mut routed = ArcadeRun::new(vec![1, 2, 7, 9], None, Some(vec![vec![], vec![], vec!["seven.def".into()], vec![], vec!["ending.def".into()]]));
+        routed.cut_in(1, 7);
+        assert_eq!(routed.ladder, [1, 7, 2, 9]);
+        assert_eq!(routed.take_storyboard(1).as_deref(), Some("seven.def"));
+        assert_eq!(routed.take_storyboard(4).as_deref(), Some("ending.def"));
         assert_eq!(ArcadeRun::at(vec![1, 7, 3, 4, 9], 0).meeting_point(7, 3, 4), 1);
         assert_eq!(ArcadeRun::at(vec![7, 2, 3, 4, 9], 0).meeting_point(7, 1, 4), 2);
         assert_eq!(ArcadeRun::at(vec![1, 2, 7, 4, 9], 2).meeting_point(7, 4, 4), 4);
@@ -185,5 +197,6 @@ mod tests {
         assert_eq!(run.grudge(), run.throne);
         run.index = 3;
         assert!(run.settled());
+        assert_eq!(run.encounter(), 2, "every phase of the boss is the same encounter");
     }
 }

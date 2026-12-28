@@ -19,7 +19,7 @@ Como venceu (nocaute rápido, quase sem apanhar, por um golpe, no relógio ou em
 
 ## O que ele aprende
 
-Uma técnica por nível, até quatro; no nível 5 ele usa cada uma mais vezes. Cada nível soma 5% de ataque e 8% de vida. Toda técnica tem 48 ticks de preparação com o nome em cima do lutador, e **qualquer golpe durante a preparação interrompe**. Uma técnica nunca nocauteia: sobra no mínimo 1 de vida.
+Uma técnica por nível, até quatro; no nível 5 ele usa cada uma mais vezes. No nível 1 ele bate 10% mais forte e tem 18% a mais de vida, e cada nível depois soma 5% de ataque e 8% de vida. No Arcade ele também joga de um a três níveis de CPU acima. Toda técnica tem 48 ticks de preparação com o nome em cima do lutador, e **qualquer golpe durante a preparação interrompe**. Uma técnica nunca nocauteia: sobra no mínimo 1 de vida.
 
 | Técnica | O que faz | Resposta |
 |---|---|---|
@@ -28,7 +28,7 @@ Uma técnica por nível, até quatro; no nível 5 ele usa cada uma mais vezes. C
 | Chuva de Lâminas | lâminas caem onde você está, marcadas antes no chão | andar |
 | Último Fôlego | uma vez por luta, com 30% de vida ou menos, recupera 20% e empurra todos | bater antes que termine, e ele perde a chance |
 
-Medido com dois jogadores do computador do mesmo nível, 64 lutas por linha: o rival vence 56% sem rancor e no nível 1, 67% no nível 3 e 72% no nível 5.
+Medido nas condições do Arcade entre jogadores do computador que partem do mesmo nível de CPU, 256 lutas por linha: o rival vence 54% como lutador comum, 70% no nível 1, 75% no nível 3 e 84% no nível 5.
 
 ## Dados e código
 

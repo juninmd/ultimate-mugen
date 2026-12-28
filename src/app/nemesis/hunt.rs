@@ -73,7 +73,7 @@ impl App {
 
     pub(crate) fn nemesis_sharpens(&self, session: &mut Session) {
         if let Some(rule) = self.arcade_grudge() {
-            session.sharpen(RIVAL_PILOT, i32::from(rule.level).div_euclid(2));
+            session.sharpen(RIVAL_PILOT, (i32::from(rule.level) + 1) / 2);
         }
     }
 }

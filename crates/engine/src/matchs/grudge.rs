@@ -45,11 +45,11 @@ impl GrudgeRule {
     }
 
     pub fn attack(&self) -> f32 {
-        1.0 + 0.05 * self.level as f32
+        1.05 + 0.05 * self.level as f32
     }
 
     pub fn life(&self) -> f32 {
-        1.0 + 0.08 * self.level as f32
+        1.1 + 0.08 * self.level as f32
     }
 
     fn wait(&self) -> i32 {

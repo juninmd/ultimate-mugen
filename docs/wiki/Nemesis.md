@@ -19,7 +19,7 @@ How it won (a fast knockout, almost untouched, by one hit, on the clock or a fai
 
 ## What it learns
 
-One technique per level, up to four; at level 5 it uses them more often. Each level adds 5% attack and 8% life. Every technique has a 48-tick wind-up with its name over the fighter, and **any hit during the wind-up breaks it**. A technique never knocks anyone out: it leaves at least 1 life.
+One technique per level, up to four; at level 5 it uses them more often. A level 1 nemesis hits 10% harder with 18% more life, and each level after that adds 5% attack and 8% life. In Arcade it also plays one to three CPU levels sharper. Every technique has a 48-tick wind-up with its name over the fighter, and **any hit during the wind-up breaks it**. A technique never knocks anyone out: it leaves at least 1 life.
 
 | Technique | What it does | Answer |
 |---|---|---|
@@ -28,7 +28,7 @@ One technique per level, up to four; at level 5 it uses them more often. Each le
 | Blade Rain | blades fall where you stand, marked on the floor first | walk away |
 | Last Breath | once per fight, at 30% life or less, gets 20% back and pushes everyone away | hit it before it ends and the chance is gone |
 
-Measured with two computer players of the same level over 64 fights per row: the rival wins 56% without a grudge and at level 1, 67% at level 3 and 72% at level 5.
+Measured in Arcade conditions between computer players that start at the same CPU level, 256 fights per row: the rival wins 54% as an ordinary fighter, 70% at level 1, 75% at level 3 and 84% at level 5.
 
 ## Data and code
 

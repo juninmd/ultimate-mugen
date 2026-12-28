@@ -118,6 +118,11 @@ const MOONLESS_SHRINE: Set = Set {
     ..BLACK_MOON
 };
 
+const MIRROR_GARDEN: Set = Set {
+    arena: ["finale/lotus_spectral.png", "finale/lotus_spectral.png", "finale/mirror_garden.png"],
+    ..LOTUS
+};
+
 pub(super) fn for_scene(boss: &str, kind: u8) -> &'static Set {
     let rite = crate::boss::rite(boss, crate::boss::phases(boss)).filter(|_| matches!(kind, 5 | 21));
     match rite {
@@ -127,6 +132,7 @@ pub(super) fn for_scene(boss: &str, kind: u8) -> &'static Set {
         Some(Rite::Throne) => &CROWN_FALL,
         Some(Rite::Whiteout) => &WHITE_COURT,
         Some(Rite::Moonless) => &MOONLESS_SHRINE,
+        Some(Rite::Mirage) => &MIRROR_GARDEN,
         None => set(boss),
     }
 }
@@ -173,6 +179,7 @@ fn bytes(file: &str) -> &'static [u8] {
         "finale/ghost_deck.png" => art::FINALE_GHOST_DECK,
         "finale/white_court.png" => art::FINALE_WHITE_COURT,
         "finale/moonless_shrine.png" => art::FINALE_MOONLESS_SHRINE,
+        "finale/mirror_garden.png" => art::FINALE_MIRROR_GARDEN,
         "finale/crown_fall.png" => art::FINALE_CROWN_FALL,
         _ => &[],
     }

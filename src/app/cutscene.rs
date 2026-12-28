@@ -43,6 +43,7 @@ mod ghost_deck;
 mod skyfall;
 mod whiteout;
 mod moonless;
+mod mirage;
 mod skip;
 #[path = "cutscene/stagecraft.rs"]
 mod stagecraft;
@@ -104,6 +105,7 @@ pub fn script_for_boss(kind: u8, hero_id: &str, hero: &str, hero_quote: &str, bo
         21 if id == "valdric" => skyfall::script(hero_id, boss_name),
         21 if id == "sylene" => whiteout::script(hero_id, boss_name),
         21 if id == "shion" => moonless::script(hero_id, boss_name),
+        21 if id == "suzume" => mirage::script(hero_id, boss_name),
         21 => storm::script(hero_id, boss_name),
         10 => rival::script(hero_id, hero, id, boss_name),
         _ => endings::ending_script(hero_id, hero, hero_quote),

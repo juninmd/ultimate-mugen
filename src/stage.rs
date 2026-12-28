@@ -14,4 +14,5 @@ pub mod ghost_deck;
 pub mod skyfall;
 pub mod whiteout;
 pub mod moonless;
+pub mod mirage;
 pub mod ordeal_stage;

@@ -52,6 +52,13 @@ const CLAW: Nature = Nature {
     half: 42.0,
     sweep: 0.0,
 };
+const LOTUS: Nature = Nature {
+    warn: 54,
+    ticks: 42,
+    bite: 12,
+    half: 46.0,
+    sweep: 0.0,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Nature {
@@ -70,6 +77,7 @@ pub enum Rite {
     Throne,
     Whiteout,
     Moonless,
+    Mirage,
 }
 
 impl Rite {
@@ -99,6 +107,7 @@ impl Rite {
             (Rite::Throne, PerilKind::Bolt) => LASER,
             (Rite::Whiteout, PerilKind::Bolt) => ICICLE,
             (Rite::Moonless, PerilKind::Bolt) => CLAW,
+            (Rite::Mirage, PerilKind::Bolt) => LOTUS,
         }
     }
 

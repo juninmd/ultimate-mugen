@@ -2,10 +2,11 @@ use super::quality;
 use super::Vfx;
 use crate::i18n::tr3;
 use std::f32::consts::PI;
-use tones::{aura, color, CROWN, EMBER, ICE, STAR, STONE, VIOLET, WIND};
+use tones::{aura, color, CROWN, EMBER, ICE, ROSE, STAR, STONE, VIOLET, WIND};
 use ume_engine::matchs::{Match, OrdealEvent, PerilKind, Rite, GLOBE_REACH, PILLAR_STEP, SHOT_HIGH};
 
 mod frost;
+mod glasswork;
 mod moonrise;
 mod tones;
 
@@ -35,6 +36,9 @@ impl Vfx {
                 _ => "meter",
             }),
             OrdealEvent::Loosed { kind, x } => self.peril_loosed(rite, kind, x),
+            OrdealEvent::Dealt { x } => self.images_dealt(x, m),
+            OrdealEvent::Popped { x } => self.image_pops(x),
+            OrdealEvent::Lit { x } if rite == Rite::Mirage => self.lantern_flares(x),
             OrdealEvent::Lit { x } if rite == Rite::Whiteout => self.fire_starts(x),
             OrdealEvent::Lit { x } => self.fuse_burns(x),
             OrdealEvent::Doused { x } => self.fire_dies(x),
@@ -56,6 +60,7 @@ impl Vfx {
             Rite::Throne => CROWN,
             Rite::Whiteout => ICE,
             Rite::Moonless => VIOLET,
+            Rite::Mirage => ROSE,
             _ => WIND,
         };
         self.ring(x, y, 46.0, 0.28, 2.2, tone);
@@ -93,6 +98,7 @@ impl Vfx {
             Rite::Throne => (tr3("ESCUDO CAIU!", "SHIELD DOWN!", "¡ESCUDO CAÍDO!"), [0.62, 0.45, 0.30]),
             Rite::Whiteout => (tr3("DERRETEU!", "MELTED!", "¡DERRETIDO!"), [0.62, 0.86, 1.0]),
             Rite::Moonless => (tr3("SOMBRA PRESA!", "SHADOW PINNED!", "¡SOMBRA ATRAPADA!"), [0.42, 0.28, 0.80]),
+            Rite::Mirage => (tr3("É ELA!", "THAT IS HER!", "¡ES ELLA!"), [1.0, 0.72, 0.82]),
             _ => (tr3("RACHOU!", "CRACKED!", "¡SE AGRIETÓ!"), [0.20, 0.13, 0.15]),
         };
         self.ring(x, y, 150.0, 0.5, 5.0, EMBER);

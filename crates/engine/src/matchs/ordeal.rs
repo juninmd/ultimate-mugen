@@ -5,6 +5,7 @@ mod crack;
 mod events;
 mod globe;
 mod hearth;
+mod mirage;
 mod moon;
 mod perils;
 mod rite;
@@ -17,6 +18,9 @@ pub use events::OrdealEvent;
 pub use globe::{Globe, GLOBE_REACH, GLOBE_TICKS};
 pub use hearth::{
     Fire, Hearth, FIRE_STEP, FROZEN_TICKS, HEAT_FULL, KINDLED, MANTLE, NUMB, SNUFFED_TICKS,
+};
+pub use mirage::{
+    Lamp, Mirage, CLARITY_TICKS, IMAGE_STEP, LAMP_REST, LAMP_STEP, MAX_IMAGES,
 };
 pub use moon::{
     Beam, Glint, Mirror, Moon, BEAM_HALF, DULL_TICKS, MAX_BEAMS, MIRROR_STEP, MOON_HITS,
@@ -42,6 +46,7 @@ pub struct Ordeal {
     pub shrine: Shrine,
     pub hearth: Hearth,
     pub moon: Moon,
+    pub mirage: Mirage,
     recoil: i32,
     unpaid: u8,
     life: f32,
@@ -63,6 +68,7 @@ impl Ordeal {
             shrine: Shrine::of(rite),
             hearth: Hearth::of(rite),
             moon: Moon::of(rite),
+            mirage: Mirage::of(rite),
             recoil: 0,
             unpaid: 0,
             life,
@@ -139,7 +145,7 @@ impl Match {
             }
             return false;
         }
-        let burnt = !felt && proj.is_none() && self.burn_mantle(a, d);
+        let earned = !felt && proj.is_none() && (self.burn_mantle(a, d) || self.unmask(a, d));
         let now = self.game_time;
         let f = &mut self.fighters[a];
         if let Some((pid, _)) = proj {
@@ -149,7 +155,7 @@ impl Match {
             f.move_guarded = 1;
             f.hit_pause = hd.guard_pause_p1;
         }
-        if !felt && !burnt {
+        if !felt && !earned {
             self.events.push(Event::Ordeal(OrdealEvent::Immune {
                 fighter: id,
                 x: at.0,
@@ -174,6 +180,7 @@ impl Match {
                 self.step_shrine(&mut ordeal, i);
                 self.step_hearth(&mut ordeal, i);
                 self.step_moon(&mut ordeal, i);
+                self.step_mirage(&mut ordeal, i);
             }
         }
         self.ordeal = Some(ordeal);

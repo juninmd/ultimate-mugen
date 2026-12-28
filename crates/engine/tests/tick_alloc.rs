@@ -123,7 +123,7 @@ fn a_hundred_arena_foes_tick_without_allocating() {
 
 #[test]
 fn the_ordeals_tick_without_allocating() {
-    for rite in [Rite::Tempest, Rite::Caldera, Rite::Deck, Rite::Throne, Rite::Whiteout, Rite::Moonless] { ordeal_ticks_without_allocating(rite); }
+    for rite in [Rite::Tempest, Rite::Caldera, Rite::Deck, Rite::Throne, Rite::Whiteout, Rite::Moonless, Rite::Mirage] { ordeal_ticks_without_allocating(rite); }
 }
 
 fn ordeal_ticks_without_allocating(rite: Rite) {

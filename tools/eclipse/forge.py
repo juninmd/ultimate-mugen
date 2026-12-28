@@ -197,6 +197,15 @@ def group(items, location=(0, 0, 0), turn=(0, 0, 0), scale=1.0):
     return pivot
 
 
+def follow_objects():
+    for material in bpy.data.materials:
+        tree = material.node_tree
+        for node in [n for n in tree.nodes if n.type == "NEW_GEOMETRY"] if tree else []:
+            local = tree.nodes.new("ShaderNodeTexCoord").outputs["Object"]
+            for link in list(node.outputs["Position"].links):
+                tree.links.new(local, link.to_socket)
+
+
 def repeat(period, copies=1):
     scene = bpy.context.scene
     source = [o for o in scene.objects if o.type in ("MESH", "CURVE", "EMPTY")]

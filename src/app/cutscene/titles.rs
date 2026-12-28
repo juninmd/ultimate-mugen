@@ -1,8 +1,19 @@
-use crate::boss::{clean_id, final_arena, phase_name};
+use crate::boss::{clean_id, final_arena, phase_name, phases};
+use crate::gfx::Color;
 use crate::i18n::{stage_names, tr3};
+use crate::ui::hex;
+use ume_engine::matchs::Rite;
 
 fn arena_upper(boss: &str) -> String {
     stage_names::shown(final_arena(boss, 1).name).to_uppercase()
+}
+
+fn last_arena_upper(boss: &str) -> String {
+    stage_names::shown(final_arena(boss, phases(boss)).name).to_uppercase()
+}
+
+pub fn last_act(boss: &str) -> String {
+    format!("{}: {}", tr3("ARCADE · ÚLTIMO ATO", "ARCADE · LAST ACT", "ARCADE · ÚLTIMO ACTO"), phase_upper(boss, phases(boss)))
 }
 
 fn phase_upper(boss: &str, phase: usize) -> String {
@@ -33,8 +44,8 @@ pub fn chapter_title(kind: u8, hero: &str, boss: &str, boss_name: &str) -> (Stri
             format!("{}: {}", tr3("DESPERTAR", "AWAKENING", "DESPERTAR"), phase_upper(id, 3)),
         ),
         21 => (
-            tr3("ATO DERRADEIRO · OLHO DA TORMENTA", "THE LAST ACT · EYE OF THE STORM", "ÚLTIMO ACTO · OJO DE LA TORMENTA").to_string(),
-            format!("{}: {}", tr3("DESPERTAR", "AWAKENING", "DESPERTAR"), phase_upper(id, 4)),
+            format!("{} · {}", tr3("ATO DERRADEIRO", "THE LAST ACT", "ÚLTIMO ACTO"), last_arena_upper(id)),
+            format!("{}: {}", tr3("DESPERTAR", "AWAKENING", "DESPERTAR"), phase_upper(id, phases(id))),
         ),
         5 if id == "oboro" => (
             tr3("O GOLPE DECISIVO · A QUEDA DO ECLIPSE", "THE DECISIVE BLOW · FALL OF THE ECLIPSE", "EL GOLPE DECISIVO · LA CAÍDA DEL ECLIPSE").to_string(),
@@ -69,6 +80,17 @@ pub fn speaker(form: usize, boss: &str, boss_name: &str) -> String {
     name
 }
 
+pub fn tone(boss: &str, form: usize) -> Option<Color> {
+    let ink = match (crate::boss::rite(boss, form), form) {
+        (Some(Rite::Caldera), _) => "#ff8a2b",
+        (_, 4) => "#4fe3d2",
+        (_, 3) => "#00f0ff",
+        (_, 2) => "#ffbe3d",
+        _ => return None,
+    };
+    Some(hex(ink))
+}
+
 pub fn card(kind: u8, hero: &str, boss: &str, boss_name: &str, ally: &str) -> (String, String) {
     let boss_name = boss_name.to_uppercase();
     let id = clean_id(boss);
@@ -76,7 +98,7 @@ pub fn card(kind: u8, hero: &str, boss: &str, boss_name: &str, ally: &str) -> (S
         0 => (tr3("TORNEIO DO ECLIPSE ESCARLATE", "SCARLET ECLIPSE TOURNAMENT", "TORNEO DEL ECLIPSE ESCARLATA").to_string(), hero.to_uppercase()),
         3 => (phase_upper(id, 2), boss_name),
         4 => (phase_upper(id, 3), boss_name),
-        21 => (phase_upper(id, 4), boss_name),
+        21 => (phase_upper(id, phases(id)), boss_name),
         7 => (ally.to_uppercase(), tr3("ENTRA NA LUTA", "JOINS THE FIGHT", "ENTRA EN LA LUCHA").to_string()),
         2 => (tr3("A ALVORADA CHEGOU", "DAWN HAS COME", "LLEGÓ EL ALBA").to_string(), hero.to_uppercase()),
         _ => (stage_names::shown(final_arena(id, 1).name).to_uppercase(), boss_name),

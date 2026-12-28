@@ -2,6 +2,9 @@ use crate::app::{App, Mode};
 use crate::session::Session;
 use crate::settings::Rules;
 use crate::stages::finale::Arena;
+use ume_engine::matchs::Rite;
+
+const LAST_TRIAL: u8 = 21;
 
 pub(crate) fn boss_rungs(ladder: &[usize], index: usize, boss: Option<usize>) -> usize {
     match ladder.get(index) {
@@ -59,21 +62,33 @@ impl App {
         }
     }
 
-    pub(crate) fn storm_rungs(&self, boss: usize) -> usize {
+    pub(crate) fn rite_rungs(&self, boss: usize) -> usize {
         let id = &self.reg.chars[boss].id;
-        usize::from(crate::boss::storm_rises(id, crate::boss::phases(id)))
+        usize::from(crate::boss::rite(id, crate::boss::phases(id)).is_some())
     }
 
-    pub(crate) fn storm_rises(&self) -> bool {
+    pub(crate) fn phase_scene(&self, phase: usize) -> u8 {
+        if let Some(rite) = self.boss_rite() {
+            crate::ordeal_stage::prefetch(rite);
+            return LAST_TRIAL;
+        }
+        match phase {
+            3.. => 4,
+            2 => 3,
+            _ => 1,
+        }
+    }
+
+    pub(crate) fn boss_rite(&self) -> Option<Rite> {
         let boss = self.arcade.as_ref().and_then(|run| run.ladder.get(run.index));
-        boss.is_some_and(|&boss| crate::boss::storm_rises(&self.reg.chars[boss].id, self.arcade_boss_phase()))
+        boss.and_then(|&boss| crate::boss::rite(&self.reg.chars[boss].id, self.arcade_boss_phase()))
     }
 
     pub(crate) fn finale_tune(&self, session: &mut Session, phase: usize) {
         self.possession_tune(session);
         self.nemesis_sharpens(session);
-        let storm = self.storm_rises();
-        if storm {
+        let rite = self.boss_rite();
+        if rite.is_some() {
             session.m.open_every_round_in_form(u8::MAX);
         } else if phase >= 2 {
             session.m.open_every_round_in_form(phase.min(3) as u8);
@@ -86,8 +101,8 @@ impl App {
         }
         self.tune_phase(session, phase);
         session.m.grant_arcade_boss_life();
-        if storm && session.m.enable_storm() {
-            crate::storm_eye::take_over(session);
+        if let Some(rite) = rite.filter(|&rite| session.m.enable_ordeal(rite)) {
+            crate::ordeal_stage::take_over(session, rite);
         }
     }
 
@@ -101,7 +116,7 @@ impl App {
         let Some(profile) = crate::boss::profile(id) else { return };
         let Some(step) = profile.phases.get((phase - 1).min(profile.phases.len() - 1)) else { return };
         if let Some(fighter) = session.m.fighters.iter_mut().find(|f| !f.is_helper && f.side == 1) {
-            let strength = if self.storm_rises() { 1.0 } else { fighter.attack_mul };
+            let strength = if self.boss_rite().is_some() { 1.0 } else { fighter.attack_mul };
             fighter.attack_mul = strength * step.attack_mul;
             fighter.defence_mul *= step.defence_mul;
             fighter.life_max *= step.life_mul;

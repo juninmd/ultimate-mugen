@@ -14,25 +14,25 @@ pub struct Globe {
 }
 
 impl Match {
-    pub(super) fn step_globe(&mut self, storm: &mut Storm, i: usize) {
-        storm.globe = storm
+    pub(super) fn step_globe(&mut self, ordeal: &mut Ordeal, i: usize) {
+        ordeal.globe = ordeal
             .globe
             .map(|globe| Globe {
                 age: globe.age + 1,
                 ..globe
             })
             .filter(|globe| globe.age < GLOBE_TICKS);
-        if storm.recoil == 0 || !self.fighters[i].alive {
+        if ordeal.recoil == 0 || !self.fighters[i].alive {
             return;
         }
-        storm.recoil -= 1;
+        ordeal.recoil -= 1;
         self.fighters[i].unhittable = self.fighters[i].unhittable.max(2);
-        if storm.recoil == 0 {
-            self.release_globe(storm, i);
+        if ordeal.recoil == 0 {
+            self.release_globe(ordeal, i);
         }
     }
 
-    fn release_globe(&mut self, storm: &mut Storm, i: usize) {
+    fn release_globe(&mut self, ordeal: &mut Ordeal, i: usize) {
         self.regain_control(i);
         let (id, faction, x, y) = {
             let f = &self.fighters[i];
@@ -56,12 +56,14 @@ impl Match {
             f.facing = -side;
             self.launch_fighter(foe, -SHOVE[0], SHOVE[1]);
         }
-        storm.taken = 0;
-        storm.globe = Some(Globe { x, y, age: 0 });
-        storm.rest = storm.rest.min(volley::REST_AFTER_GLOBE);
+        ordeal.taken = 0;
+        ordeal.crack = 0;
+        ordeal.floor = 0.0;
+        ordeal.globe = Some(Globe { x, y, age: 0 });
+        ordeal.rest = ordeal.rest.min(volley::REST_AFTER_GLOBE);
         self.shake_with_dir(16, 9.0, 3.0, 0.0, 0);
         self.events
-            .push(Event::Storm(StormEvent::Globe { fighter: id, x }));
+            .push(Event::Ordeal(OrdealEvent::Globe { fighter: id, x }));
     }
 
     fn regain_control(&mut self, i: usize) {

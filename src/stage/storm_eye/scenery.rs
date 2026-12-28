@@ -74,9 +74,9 @@ pub(super) fn far_lightning(view: &View, m: &Match) {
 }
 
 fn charge(m: &Match, x: f32) -> f32 {
-    let storm = m.storm.as_ref();
-    storm.map_or(0.0, |storm| {
-        storm
+    let ordeal = m.ordeal.as_ref();
+    ordeal.map_or(0.0, |ordeal| {
+        ordeal
             .live_perils()
             .filter(|peril| peril.kind != PerilKind::Bolt && !peril.loose())
             .filter(|peril| (peril.x - x).abs() < 1.0)

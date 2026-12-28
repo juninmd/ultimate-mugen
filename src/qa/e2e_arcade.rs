@@ -23,7 +23,7 @@ pub(super) fn jump(app: &mut App) {
     let rung = if ending.is_some() { 0 } else { count("e2e_arcade_rung").unwrap_or(0).min(rungs - 1) };
     app.arcade = Some(ArcadeRun::at(vec![boss; rungs], rung).facing(Some(boss)));
     let won = ending.is_some() || param("e2e_arcade_won").is_some();
-    app.screen = if won { Screen::Results { winner: 0, cur: 0 } } else { Screen::Cutscene { kind: [1, 3, 4, 21][rung], page: 0, t: 0.0 } };
+    app.screen = if won { Screen::Results { winner: 0, cur: 0 } } else { Screen::Cutscene { kind: app.phase_scene(rung + 1), page: 0, t: 0.0 } };
 }
 
 pub(super) fn skip_first_round(app: &mut App) {
@@ -80,6 +80,6 @@ pub(super) fn state(app: &App) -> String {
     let hero = quoted(&app.reg.chars[app.sel.0].id);
     let puppet = app.puppet().map_or("null".into(), |index| quoted(&app.reg.chars[index].id));
     let scene = if kind == 6 { page.to_string() } else { "null".into() };
-    let storm = app.session.as_ref().and_then(|session| session.m.storm.as_ref()).map_or("null".into(), |storm| storm.taken.to_string());
-    format!("{{\"storm\":{storm},\"fight\":{},\"stage\":{stage},\"arena\":{arena},\"ally\":{ally},\"boss\":{boss},\"hero\":{hero},\"puppet\":{puppet},\"kind\":{kind},\"page\":{page},\"storyboard\":{},\"scene\":{scene}}}", run.index + 1, kind == 6)
+    let ordeal = app.session.as_ref().and_then(|session| session.m.ordeal.as_ref()).map_or("null".into(), |ordeal| format!("\"{:?}\"", ordeal.rite));
+    format!("{{\"ordeal\":{ordeal},\"fight\":{},\"stage\":{stage},\"arena\":{arena},\"ally\":{ally},\"boss\":{boss},\"hero\":{hero},\"puppet\":{puppet},\"kind\":{kind},\"page\":{page},\"storyboard\":{},\"scene\":{scene}}}", run.index + 1, kind == 6)
 }

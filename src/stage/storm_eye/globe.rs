@@ -1,12 +1,11 @@
-use super::WIND;
 use crate::boss_arena::glow::{additive, faded, still};
 use crate::boss_arena::view::View;
 use crate::gfx::*;
 use crate::toolkit::glow::glow;
 use ume_engine::matchs::{Match, GLOBE_REACH, GLOBE_TICKS};
 
-pub(super) fn draw(view: &View, m: &Match) {
-    let Some(globe) = m.storm.as_ref().and_then(|storm| storm.globe) else {
+pub(crate) fn draw(view: &View, m: &Match, tone: Color) {
+    let Some(globe) = m.ordeal.as_ref().and_then(|ordeal| ordeal.globe) else {
         return;
     };
     let life = (globe.age as f32 / GLOBE_TICKS as f32).clamp(0.0, 1.0);
@@ -15,11 +14,11 @@ pub(super) fn draw(view: &View, m: &Match) {
     let (x, y, s) = (view.x(globe.x), view.y(globe.y - 50.0), view.scale);
     let radius = GLOBE_REACH * grown * s;
     additive(|| {
-        glow(x, y, radius, faded(WIND, 0.30 * fade));
+        glow(x, y, radius, faded(tone, 0.30 * fade));
         glow(x, y, radius * 0.35, faded(WHITE, 0.55 * fade));
     });
     for (share, width, alpha) in [(1.0, 5.0, 0.9), (0.86, 2.4, 0.6), (0.66, 1.6, 0.4)] {
-        draw_circle_lines(x, y, radius * share, width * s * fade, faded(WIND, alpha * fade));
+        draw_circle_lines(x, y, radius * share, width * s * fade, faded(tone, alpha * fade));
     }
     let turn = if still() { 0.0 } else { life * 5.0 };
     for k in 0..7 {

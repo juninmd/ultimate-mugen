@@ -7,7 +7,7 @@ fn noise(seed: u32) -> f32 {
     crate::boss_arena::glow::scatter(seed, 77) - 0.5
 }
 
-pub(super) fn arc(from: Vec2, to: Vec2, seed: u32, wild: f32, width: f32, tone: Color) {
+pub(crate) fn arc(from: Vec2, to: Vec2, seed: u32, wild: f32, width: f32, tone: Color) {
     let along = to - from;
     let side = vec2(-along.y, along.x);
     let mut last = from;
@@ -39,7 +39,7 @@ pub(super) fn arc(from: Vec2, to: Vec2, seed: u32, wild: f32, width: f32, tone: 
     }
 }
 
-pub(super) fn band(left: f32, top: f32, right: f32, bottom: f32, start: Color, end: Color) {
+pub(crate) fn band(left: f32, top: f32, right: f32, bottom: f32, start: Color, end: Color) {
     let (near, far) = (left.min(right), left.max(right));
     let (a, b) = if left <= right {
         (start, end)
@@ -58,7 +58,7 @@ pub(super) fn band(left: f32, top: f32, right: f32, bottom: f32, start: Color, e
     );
 }
 
-pub(super) fn crescent(center: Vec2, half_tall: f32, deep: f32, dir: f32, tone: Color) {
+pub(crate) fn crescent(center: Vec2, half_tall: f32, deep: f32, dir: f32, tone: Color) {
     const SLICES: usize = 12;
     let rim = |k: usize, bulge: f32| {
         let t = k as f32 / SLICES as f32 * 2.0 - 1.0;

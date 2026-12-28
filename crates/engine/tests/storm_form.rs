@@ -4,7 +4,7 @@ use ume_engine::common::{common_def, flat_stage};
 use ume_engine::fighter::HitDefData;
 use ume_engine::input::k;
 use ume_engine::loader::load_mugen_char;
-use ume_engine::matchs::{Event, Match, PerilKind, StormEvent, ARENA_HALF_WIDTH, ARENA_MAP_SCALE, STORM_HITS};
+use ume_engine::matchs::{Event, Match, OrdealEvent, PerilKind, Rite, ARENA_HALF_WIDTH, ARENA_MAP_SCALE, STORM_HITS};
 use ume_formats::vfs::{add_zip, find_char_defs, Vfs};
 
 pub(crate) const HERO: usize = 0;
@@ -29,17 +29,21 @@ pub(crate) fn duel() -> Match {
 }
 
 pub(crate) fn storm_match() -> Match {
+    ordeal_match(Rite::Tempest)
+}
+
+pub(crate) fn ordeal_match(rite: Rite) -> Match {
     let mut m = duel();
     m.final_boss = true;
     m.start_round();
-    assert!(m.enable_storm());
+    assert!(m.enable_ordeal(rite));
     while m.round_state != 2 {
         m.tick(&[0, 0]);
     }
     m
 }
 
-pub(crate) fn run(m: &mut Match, ticks: i32) -> Vec<StormEvent> {
+pub(crate) fn run(m: &mut Match, ticks: i32) -> Vec<OrdealEvent> {
     let mut seen = vec![];
     for _ in 0..ticks {
         m.tick(&[0, 0]);
@@ -48,8 +52,8 @@ pub(crate) fn run(m: &mut Match, ticks: i32) -> Vec<StormEvent> {
     seen
 }
 
-pub(crate) fn storm_events(m: &mut Match) -> Vec<StormEvent> {
-    m.events.drain(..).filter_map(|e| if let Event::Storm(e) = e { Some(e) } else { None }).collect()
+pub(crate) fn storm_events(m: &mut Match) -> Vec<OrdealEvent> {
+    m.events.drain(..).filter_map(|e| if let Event::Ordeal(e) = e { Some(e) } else { None }).collect()
 }
 
 pub(crate) fn strike(m: &mut Match, attr: &str, shot: bool) -> f32 {
@@ -61,6 +65,7 @@ pub(crate) fn strike(m: &mut Match, attr: &str, shot: bool) -> f32 {
         ground_hit_time: 12,
         p1stateno: -1,
         p2stateno: -1,
+        kill: true,
         ..Default::default()
     };
     let before = m.fighters[VILLAIN].life;
@@ -78,14 +83,14 @@ fn only_plain_strikes_and_throws_hurt_the_storm_form() {
         let mut m = storm_match();
         assert_eq!(strike(&mut m, attr, shot), 0.0, "{attr}, projectile: {shot}");
         assert_ne!(m.fighters[VILLAIN].move_type, 'H', "{attr} must not even stagger");
-        assert_eq!(m.storm.as_ref().unwrap().taken, 0);
-        assert!(storm_events(&mut m).iter().any(|e| matches!(e, StormEvent::Immune { .. })));
+        assert_eq!(m.ordeal.as_ref().unwrap().taken, 0);
+        assert!(storm_events(&mut m).iter().any(|e| matches!(e, OrdealEvent::Immune { .. })));
     }
     for attr in ["NA", "NT"] {
         let mut m = storm_match();
         assert!(strike(&mut m, attr, false) > 0.0, "{attr}");
         assert_eq!(m.fighters[VILLAIN].move_type, 'H');
-        assert_eq!(m.storm.as_ref().unwrap().taken, 1);
+        assert_eq!(m.ordeal.as_ref().unwrap().taken, 1);
     }
 }
 
@@ -127,10 +132,10 @@ fn the_fifth_strike_ends_the_opening_with_a_globe_that_throws_everyone_away() {
     }
     assert_eq!(strike(&mut m, "NA", false), 0.0, "a sixth strike never lands");
     let events = run(&mut m, 14);
-    assert!(events.iter().any(|e| matches!(e, StormEvent::Globe { .. })));
+    assert!(events.iter().any(|e| matches!(e, OrdealEvent::Globe { .. })));
     let villain = &m.fighters[VILLAIN];
     assert!(villain.ctrl && villain.move_type != 'H' && villain.unhittable > 0);
-    assert_eq!(m.storm.as_ref().unwrap().taken, 0, "the next opening starts from zero");
+    assert_eq!(m.ordeal.as_ref().unwrap().taken, 0, "the next opening starts from zero");
     assert_eq!(m.fighters[HERO].move_type, 'H');
     run(&mut m, 40);
     assert!(gap(&m) > 200.0, "the hero is only {} px away", gap(&m));
@@ -142,7 +147,7 @@ fn four_strikes_do_not_wake_the_globe() {
     for _ in 1..STORM_HITS {
         strike(&mut m, "NA", false);
     }
-    assert!(!run(&mut m, 60).iter().any(|e| matches!(e, StormEvent::Globe { .. })));
+    assert!(!run(&mut m, 60).iter().any(|e| matches!(e, OrdealEvent::Globe { .. })));
 }
 
 #[test]
@@ -150,7 +155,7 @@ fn a_new_round_forgets_the_strikes_of_the_last_one() {
     let mut m = storm_match();
     strike(&mut m, "NA", false);
     m.start_round();
-    assert_eq!(m.storm.as_ref().unwrap().taken, 0);
+    assert_eq!(m.ordeal.as_ref().unwrap().taken, 0);
     m.tick(&[0, 0]);
     assert_eq!(m.fighters[VILLAIN].life, m.fighters[VILLAIN].life_max);
 }
@@ -159,15 +164,15 @@ fn meet(kind: PerilKind, act: impl Fn(&Match) -> u32) -> bool {
     let mut m = storm_match();
     let mut struck = false;
     for _ in 0..3000 {
-        let mine = m.storm.as_ref().unwrap().live_perils().any(|p| p.kind == kind);
+        let mine = m.ordeal.as_ref().unwrap().live_perils().any(|p| p.kind == kind);
         if !mine {
             m.fighters[HERO].life = m.fighters[HERO].life_max;
         }
         let bits = if mine { act(&m) } else { 0 };
         m.tick(&[bits, 0]);
         for e in storm_events(&mut m) {
-            struck |= matches!(e, StormEvent::Struck { kind: hit, .. } if hit == kind);
-            if matches!(e, StormEvent::Warned { kind: next, .. } if next != kind) && struck {
+            struck |= matches!(e, OrdealEvent::Struck { kind: hit, .. } if hit == kind);
+            if matches!(e, OrdealEvent::Warned { kind: next, .. } if next != kind) && struck {
                 return true;
             }
         }
@@ -177,7 +182,7 @@ fn meet(kind: PerilKind, act: impl Fn(&Match) -> u32) -> bool {
 
 fn incoming(m: &Match, reach: f32) -> bool {
     let x = m.fighters[HERO].pos.x;
-    m.storm.as_ref().unwrap().live_perils().any(|p| p.loose() && (0.0..reach).contains(&p.ahead_of(x)))
+    m.ordeal.as_ref().unwrap().live_perils().any(|p| p.loose() && (0.0..reach).contains(&p.ahead_of(x)))
 }
 
 #[test]
@@ -201,7 +206,7 @@ fn perils_hurt_but_never_finish_the_hero_and_leave_the_villain_alone() {
     let mut m = storm_match();
     let full = m.fighters[VILLAIN].life;
     let events = run(&mut m, 12_000);
-    assert!(events.iter().filter(|e| matches!(e, StormEvent::Struck { .. })).count() > 12);
+    assert!(events.iter().filter(|e| matches!(e, OrdealEvent::Struck { .. })).count() > 12);
     assert!(m.fighters[HERO].alive && m.fighters[HERO].life >= 1.0);
     assert_eq!(m.fighters[VILLAIN].life, full);
 }

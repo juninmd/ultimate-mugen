@@ -1,4 +1,5 @@
 use crate::gfx::Texture2D;
+use ume_engine::matchs::Rite;
 
 pub(super) struct Set {
     pub wide: &'static str,
@@ -92,8 +93,18 @@ const STORM: Set = Set {
     ..ECLIPSE
 };
 
+const CALDERA: Set = Set {
+    arena: ["finale/ash_gate.png", "finale/ash_gate.png", "finale/caldera.png"],
+    ..ASH
+};
+
 pub(super) fn for_scene(boss: &str, kind: u8) -> &'static Set {
-    if matches!(kind, 5 | 21) && crate::boss::storm_rises(boss, crate::boss::phases(boss)) { &STORM } else { set(boss) }
+    let rite = crate::boss::rite(boss, crate::boss::phases(boss)).filter(|_| matches!(kind, 5 | 21));
+    match rite {
+        Some(Rite::Tempest) => &STORM,
+        Some(Rite::Caldera) => &CALDERA,
+        None => set(boss),
+    }
 }
 
 impl Set {
@@ -134,6 +145,7 @@ fn bytes(file: &str) -> &'static [u8] {
         "finale/petal_sanctum.png" => art::FINALE_PETAL_SANCTUM,
         "finale/black_moon_altar.png" => art::FINALE_BLACK_MOON_ALTAR,
         "finale/storm_eye.png" => art::FINALE_STORM_EYE,
+        "finale/caldera.png" => art::FINALE_CALDERA,
         _ => &[],
     }
 }

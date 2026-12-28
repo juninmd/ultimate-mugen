@@ -160,7 +160,7 @@ pub(super) fn boss_form(boss: &str, kind: u8, page: usize) -> usize {
         (3, _) => 2.min(total),
         (4, 0..=3) => 2.min(total),
         (4, _) => 3.min(total),
-        (21, 0..=2) => 3.min(total),
+        (21, 0..=2) => (total - 1).max(1),
         (5, 0..=1) | (21, _) => total,
         _ => 1,
     }
@@ -197,7 +197,7 @@ pub(super) fn direct(beat: &Beat, set: &Set) -> Shot {
         10 => scenes::rival(beat, set),
         WATCH..=AFTER => interlude_scenes::interlude(beat, set),
         POSSESSION..=FREED => possession_scenes::possession(beat, set),
-        21 => scenes::storm(beat, set),
+        21 => scenes::last_trial(beat, set),
         _ => scenes::ending(beat, set),
     }
 }
@@ -242,8 +242,8 @@ mod tests {
     fn each_boss_is_drawn_in_the_form_his_line_announces() {
         let forms = |boss| [(1, 1), (3, 0), (3, 3), (4, 3), (4, 4), (5, 0), (5, 5), (21, 2), (21, 3)].map(|(kind, page)| boss_form(boss, kind, page));
         assert_eq!(forms("oboro"), [1, 1, 2, 2, 3, 4, 1, 3, 4]);
-        assert_eq!(forms("garan"), [1, 1, 2, 2, 2, 2, 1, 2, 2]);
-        assert_eq!(forms("suzume"), [1, 1, 2, 2, 3, 3, 1, 3, 3]);
-        assert_eq!(forms("sylene"), [1, 1, 2, 2, 2, 2, 1, 2, 2]);
+        assert_eq!(forms("garan"), [1, 1, 2, 2, 3, 3, 1, 2, 3]);
+        assert_eq!(forms("suzume"), [1, 1, 2, 2, 3, 3, 1, 2, 3]);
+        assert_eq!(forms("sylene"), [1, 1, 2, 2, 2, 2, 1, 1, 2]);
     }
 }

@@ -5,7 +5,7 @@ use crate::matchs::{ArenaLayout, Match};
 
 impl Ai {
     pub(super) fn arena_opening(&mut self, m: &Match, me: usize) -> Option<u32> {
-        if !m.power_arena || m.storm.is_some() {
+        if !m.power_arena || m.ordeal.is_some() {
             return None;
         }
         if m.round_state != 2 {

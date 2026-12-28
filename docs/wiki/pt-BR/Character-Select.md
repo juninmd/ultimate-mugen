@@ -36,6 +36,10 @@ Onde as notas aparecem:
 
 A tecla `O` alterna a ordem: elenco, geral, vida, velocidade e nome. Os números vêm dos dados do personagem, sem carregar a prévia, e são calculados uma vez. Detalhes em [Character-Select](../Character-Select.md).
 
+### Comandos antes da luta
+
+Aperte `L` ou clique no chip COMANDOS ao lado de COMPARAR CARTAS para abrir a carta de comandos em estilo quadrinho do lutador sob o cursor, sem começar uma luta. Ela lista os golpes físicos e de energia em duas seções, com os glifos atuais de teclado, controle ou toque do jogador (`ui.input_icons`), o selo de custo de barra e a linha de quadros de início/ativo/recuperação/total. Cima e baixo, a roda do mouse ou um clique/toque escolhem o golpe; o lado direito anima a prévia do golpe destacado e usa o retrato em cache enquanto a prévia carrega. `L`, `Esc` ou o chip X fecham a carta; `Enter` leva o cursor da seleção até o lutador mostrado. Lutadores sem lista de golpes mostram a linha localizada "Nenhuma lista de golpes disponível" e mantêm o chip utilizável. A tela fica em `src/app/select_commands.rs`, `src/app/select_commands/card.rs` e `src/app/select_commands/preview.rs`; nenhuma simulação, replay, configuração ou formato de save muda.
+
 ## Elencos grandes (1000+ lutadores e cenários)
 
 - A lista visível (filtro, busca e ordenação) é calculada uma vez e reaproveitada até mudar o filtro, a ordenação, o texto da busca ou o conjunto jogável (`src/app/select_view.rs`). Com 1017 lutadores, ordenar por nome custa cerca de 0,9 ms ao recalcular e 0,08 ms ao reaproveitar.

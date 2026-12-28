@@ -22,7 +22,7 @@ fn union(def: &CharDef, frames: &[AnimFrame]) -> Option<[f32; 4]> {
     frames.iter().filter_map(|f| extent(def, f)).reduce(|a, b| [a[0].min(b[0]), a[1].min(b[1]), a[2].max(b[2]), a[3].max(b[3])])
 }
 
-fn frame_line(anim: &Animation) -> String {
+pub(crate) fn frame_line(anim: &Animation) -> String {
     let fd = crate::hud::training_data::anim_frame_data(anim);
     if fd.active > 0 {
         format!("S {} · A {} · R {} · T {}", fd.startup, fd.active, fd.recovery, fd.total)

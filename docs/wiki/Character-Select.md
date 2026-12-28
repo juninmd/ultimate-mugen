@@ -67,6 +67,10 @@ Where the grades show:
 
 Press `O` on the select screen to cycle the order: roster, overall, life, speed, name. The choice is saved as `sort=` in the config. The numbers come from the data of the character, without loading its preview, and are computed once.
 
+### Commands before the fight
+
+Press `L` or click the COMMANDS chip beside COMPARE CARDS to open the comic-styled command card for the fighter under the cursor, without starting a fight. It lists the physical and energy moves in two sections, drawn with the player's current keyboard, gamepad or touch glyphs (`ui.input_icons`), meter cost badges and the startup/active/recovery/total frame line. Up and down, the wheel or a click/tap choose a move; the right side plays an animated preview of the highlighted move and falls back to the cached portrait while the preview streams in. `L`, `Esc` or the X chip closes the card; `Enter` moves the select cursor to the shown fighter. Fighters with an empty move list show the localized "No move list available" line and keep the chip usable. The screen lives in `src/app/select_commands.rs`, `src/app/select_commands/card.rs` and `src/app/select_commands/preview.rs`; no simulation, replay, config or save format changes.
+
 ## Large rosters (1000+ fighters and stages)
 
 - The visible list (filter, search and sort) is computed once and reused until the filter, sort, search text or the playable set changes (`src/app/select_view.rs`). With 1017 fighters a name sort costs about 0.9 ms when rebuilt and 0.08 ms when reused.

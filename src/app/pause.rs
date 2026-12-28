@@ -13,6 +13,8 @@ mod glide;
 mod input;
 mod input_fit;
 pub(super) mod labels;
+pub(super) use move_list::accent;
+pub(super) use preview::frame_line;
 mod preview;
 mod layout;
 mod move_heading;

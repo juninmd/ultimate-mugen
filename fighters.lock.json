@@ -1,80 +1,80 @@
 {
-  "commit": "336cb55dd3c9957ec37a04135309ed8cfef92ec9",
+  "commit": "f8eb0d60c19c5caa0493004b9f022b44156ee463",
   "fighters": [
     {
       "id": "kaito",
       "file": "umf/Kaito_UMF.zip",
-      "sha256": "fdd269da2d6deaf1146a49cb0c33291ad27fb9d50aad7147661a7e21742c1e8b"
+      "sha256": "cbcd3400d04429496e189c01dc91bc1e8c9f3a80d3798a2013678bd1821d06ae"
     },
     {
       "id": "shion",
       "file": "umf/Shion_UMF.zip",
-      "sha256": "6b0e8468a7014b0f82cfd3917fefc85063937a6ba595fc0ee4f5853258460cbe"
+      "sha256": "53c29059e8cd42fd780d6058740ba3d2f9b780f6a179a60bd114dbc5e6430156"
     },
     {
       "id": "akio",
       "file": "umf/Akio_UMF.zip",
-      "sha256": "2a835a90accc05a8dc02de0cbc628ac4c799509f8ab349999e0003210506ea2a"
+      "sha256": "d7c3ad8af852a41613a7e8a329bef6770ca86d830fd051cff02589bbf49db366"
     },
     {
       "id": "suzume",
       "file": "umf/Suzume_UMF.zip",
-      "sha256": "182a954a693364c59f08e478484a9b1cd42474beb08cfde0ef6f729f576d9131"
+      "sha256": "d008b812b1f20915d1ac306b4296ac26acc8b0dc692a35b481e8fe836aacde8e"
     },
     {
       "id": "bruno",
       "file": "umf/Bruno_UMF.zip",
-      "sha256": "527aec06c82be88fa2fc484cf44c774090b72dcf59cd81530f85bdf6fe586e14"
+      "sha256": "110b1b0173dcff8e048f1f492231b9187479e60d8efb9093bad9390bfa45331f"
     },
     {
       "id": "sylene",
       "file": "umf/Sylene_UMF.zip",
-      "sha256": "93f6bc1dfa679d98f04e5aa055522ae583923942bf3e42a4d2718904eb06e024"
+      "sha256": "d1f52197465c77645b363fc1c3892967c47dc7f7c211ed716befdf649e82c5b9"
     },
     {
       "id": "volta",
       "file": "umf/Volta_UMF.zip",
-      "sha256": "cbd4cdce8437b5de2bfd14abf76afa6c8579e2b7a5721324b77b9669a94d93b1"
+      "sha256": "fedf0bc711797b1e81a3436bbdfe391c215f00ce27b6c5242b09b68cf12d2740"
     },
     {
       "id": "lian",
       "file": "umf/Lian_UMF.zip",
-      "sha256": "3fde6960d15918a9d323338fed55659f752c42c50c289acc6ec0cd6e480d5835"
+      "sha256": "6059ed88c4977c14479c708c1fbe8d1ec89565d758728ccb0b46dc0b0f9cd6dd"
     },
     {
       "id": "garan",
       "file": "umf/Garan_UMF.zip",
-      "sha256": "03106687fa2f370b70a09ab784485800dd678b74f500316d17b8a1ce7cf1aa48"
+      "sha256": "d11077a15f300790a8c1eb9dd7f169d12325b9cc9e506e7e98cae35c5731be21"
     },
     {
       "id": "marlow",
       "file": "umf/Marlow_UMF.zip",
-      "sha256": "3df959058c6254f64b6fa81d53a7949730cf74351628fab990069da42012fdeb"
+      "sha256": "a790c2f3588cb205d45b66fc0d7ff44c180fccd338aa829e2c4ca1fa2eca9aa9"
     },
     {
       "id": "kaname",
       "file": "umf/Kaname_UMF.zip",
-      "sha256": "09db5744633672e25aa61a46c20e2c4a62a858f536ca28e5457ba680a5a94e70"
+      "sha256": "4a4012246f2bfa670e604bedcf1fd263019f237356e8cf2c3c43ae3ed4f26449"
     },
     {
       "id": "jin",
       "file": "umf/Jin_UMF.zip",
-      "sha256": "e307d07429f0d6ca5166bd300d77e6f5d1a6702cc1872ed76391cb1e7efac048"
+      "sha256": "2ba39a4c8c99b92106a0fb1441e936153570dcba034ed03cff25394f5035f390"
     },
     {
       "id": "daichi",
       "file": "umf/Daichi_UMF.zip",
-      "sha256": "8c5406bfe1310a708a0b07e906282e66c8156563e2bfcc69e9747519cedc26d1"
+      "sha256": "e5d372b08a0cc630c4ff3bea6446e99f176ba83638cab41a80936d4d05af86ca"
     },
     {
       "id": "valdric",
       "file": "umf/Valdric_UMF.zip",
-      "sha256": "075ec1fc87dcedc56f1e31707773e5b1023ffef3487358cca47a71b2ccbfa7e0"
+      "sha256": "1e6d8cdf33717f735b7e1229837934626fe38fb3633cab77fc80c8dd5c5319fa"
     },
     {
       "id": "haruki",
       "file": "umf/Haruki_UMF.zip",
-      "sha256": "4e77b12aa0bd575a7c58dc10961356cb42a4b8c6412809aa1f571199a22a2cf5"
+      "sha256": "2330fa5a8878e9572f67afdfbb96cdaef90e98c606fc0dcbba347abec1d4e281"
     },
     {
       "id": "byakuren",
@@ -109,7 +109,7 @@
     {
       "id": "oboro",
       "file": "umf/Oboro_UMF.zip",
-      "sha256": "c1ce65f57831b74798255d0e4dedbf90cc81e7559c2dc91a4f418f541776cc07"
+      "sha256": "e05046bfec08358ca2c6c7cb9a192a6d02a78b686b6abae42be05ac6c4cbf693"
     },
     {
       "id": "ichigo3d",

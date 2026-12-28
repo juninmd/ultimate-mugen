@@ -210,8 +210,8 @@ Animations with these names become the reserved M.U.G.E.N actions, so the common
 | `run` / `hop` | 100 / 105 | `hitLight` / `hitMedium` / `hitHeavy` | 5000–5002 |
 | `guardStart` / `crouchGuardStart` / `airGuardStart` | 120–122 | `hitLowLight` / `hitLowMedium` / `hitLowHeavy` | 5010–5012 |
 | `guard` / `crouchGuard` / `airGuard` | 130–132 | `hitCrouch` / `hitAir` | 5020 / 5030 |
-| `guardEnd` | 140 | `airRecover` / `fall` / `trip` | 5040 / 5050 / 5070 |
-| | | `bounce` / `bounceAir` / `lieDown` / `getUp` / `dead` | 5100 / 5101 / 5110 / 5120 / 5150 |
+| `guardEnd` / `crouchGuardEnd` / `airGuardEnd` | 140–142 | `airRecover` / `fall` / `trip` | 5040 / 5050 / 5070 |
+| `dizzy` | 5300 | `bounce` / `bounceAir` / `lieDown` / `getUp` / `dead` | 5100 / 5101 / 5110 / 5120 / 5150 |
 
 `taunt`, `powerUp` and `defeat*` have default versions if you do not define them. Other names get free numbers in file order.
 

@@ -16,7 +16,7 @@ Up has to come within 14 ticks (about a quarter of a second) of letting go of do
 
 ## Reach
 
-Height and distance grow together, from 3 to 10 times the fighter's own jump, with the *Strength* shown on the select screen (attack × life ÷ 1000).
+Height and distance grow together, from 3 to 10 times the fighter's own jump, with the strength of the fighter: its level (`stats.attack`) × life ÷ 1000.
 
 | Strength | Reach |
 | --- | --- |
@@ -26,7 +26,7 @@ Height and distance grow together, from 3 to 10 times the fighter's own jump, wi
 | 150 | 7.7× |
 | 200 or more | 10× |
 
-To change the reach of one fighter, change its `stats.attack` or `stats.life`, or `data.attack` and `data.life` in the constants of an imported one. Gravity stays the same, so a jump 5 times higher lasts a little over twice as long.
+To change the reach of one fighter, change its `stats.attack` or `stats.life`, or `data.attack` and `data.life` of an imported M.U.G.E.N one. Gravity stays the same, so a jump 5 times higher lasts a little over twice as long.
 
 ## Rules
 

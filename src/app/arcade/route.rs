@@ -156,7 +156,7 @@ mod tests {
             .filter(|stage| !stage.mugen)
             .map(|stage| (stage.id.as_str(), stage.name.as_str()))
             .collect();
-        assert!(stages.len() >= 28, "27 native stages plus the example stage");
+        assert!(stages.len() >= 29, "28 native stages plus the example stage");
         for id in crate::stages::frontiers::FRONTIER_IDS {
             let native = format!("native:{id}");
             assert!(super::stage_selection(&native, 0, stages.iter().copied()).is_some(), "arcade route cannot resolve {native}");

@@ -55,6 +55,7 @@ fn spec_for(id: &str, kind: StageKind) -> GroundSpec {
         "mausoleum_halicarnassus" => s(Pattern::Marble, 0xffe8c8, 0xffd0a0, 0.55, 0xffffff),
         "colossus_rhodes" => s(Pattern::WetMetal, 0x88d8f0, 0x50a8d8, 0.85, 0xffc070),
         "lighthouse_alexandria" => s(Pattern::WetMetal, 0x88b8e8, 0xffd070, 0.85, 0xffe8a0),
+        "paris" => s(Pattern::Cobble, 0xffb868, 0xff8a90, 0.65, 0xffe0a8),
         "airport3d" => s(Pattern::Metal, 0xffb060, 0xff8060, 0.65, 0xffd890),
         "glacier_lagoon" => s(Pattern::Ice, 0x70f0e0, 0x8a6cff, 0.80, 0xc8fff8),
         "sky_archipelago" => s(Pattern::Plaza, 0xfff0c8, 0x8fd0ff, 0.55, 0xffb8d0),

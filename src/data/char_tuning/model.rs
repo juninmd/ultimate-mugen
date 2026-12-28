@@ -1,4 +1,5 @@
 use ume_engine::chardef::CharDef;
+use ume_native::MenuStats;
 
 pub const LIFE: usize = 0;
 pub const ATTACK: usize = 1;
@@ -47,9 +48,14 @@ impl Tuning {
         *self == Tuning::default()
     }
 
+    pub fn shown(&self, stats: MenuStats) -> MenuStats {
+        let by = |param: usize| f64::from(self.0[param]) / f64::from(NEUTRAL);
+        MenuStats { attack: stats.attack * by(ATTACK), life: stats.life * by(LIFE), walk: stats.walk * by(WALK), power: stats.power * by(ATTACK) }
+    }
+
     pub fn apply(&self, d: &mut CharDef) {
         scale(d, &["data.life"], self.0[LIFE]);
-        scale(d, &["data.attack"], self.0[ATTACK]);
+        scale(d, &["data.attack", "data.force"], self.0[ATTACK]);
         d.constants.insert("tuning.defence".into(), self.0[DEFENCE] as f64);
         scale(d, &["velocity.walk.fwd.x", "velocity.walk.back.x"], self.0[WALK]);
         scale(d, &["velocity.run.fwd.x", "velocity.run.back.x"], self.0[RUN]);

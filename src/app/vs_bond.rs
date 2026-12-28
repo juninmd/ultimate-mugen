@@ -3,7 +3,7 @@ use crate::i18n::tr3;
 use crate::registry::Src;
 use ume_engine::rivals::Bond;
 
-const BADGE_Y: f32 = 446.0;
+const BADGE_Y: f32 = 681.0;
 const BADGE_H: f32 = 32.0;
 
 pub(super) fn label(bond: Bond) -> (&'static str, &'static str) {

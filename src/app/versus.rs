@@ -14,7 +14,7 @@ fn tint(c: Color, a: f32) -> Color {
 }
 
 impl App {
-    fn versus_tags(&self) -> [&'static str; 2] {
+    pub(super) fn versus_tags(&self) -> [&'static str; 2] {
         match self.mode {
             Mode::Versus => ["P1", "P2"],
             Mode::Training => ["P1", tr("BONECO", "DUMMY")],
@@ -87,6 +87,7 @@ impl App {
                 Align::Center,
                 true,
             );
+            self.rating_box((x + card - 25.0, y + card - 17.0, 25.0, 17.0), self.rating(reg_i).overall(), k);
             if active {
                 self.ui.rect_lines(
                     x - 2.0,
@@ -160,7 +161,7 @@ impl App {
                 &d,
                 pose,
                 pt,
-                330.0 + lo * 1.25,
+                270.0 + lo * 1.25,
                 596.0 + bob,
                 520.0,
                 520.0,
@@ -179,7 +180,7 @@ impl App {
             let b_anim = if self.boss_idx() == Some(b) && self.mode == Mode::Arcade {
                 match self.arcade_boss_phase() { 0 | 1 => 0, 2 => -1000, _ => -2000 }
             } else if d.anims.contains_key(&181) { 181 } else { 0 };
-            self.draw_char_fit(&d, b_anim, pt, 950.0 + ro * 1.25, 596.0 + bob, 520.0, 520.0, true);
+            self.draw_char_fit(&d, b_anim, pt, 1010.0 + ro * 1.25, 596.0 + bob, 520.0, 520.0, true);
         }
 
         self.vs_seam(split, lean);
@@ -238,9 +239,9 @@ impl App {
             self.versus_team_strip(1, VW - 40.0, 88.0, t);
         }
 
-        let (cx, cy) = (640.0, 318.0);
         let ek = ease_back((t - 0.35) / 0.35);
-        self.vs_emblem(cx, cy, ek, t - 0.35, [ca, cb]);
+        self.vs_emblem(ek, t - 0.35, [ca, cb]);
+        self.vs_lightning(ek, t - 0.35, [ca, cb]);
 
         let tk = ease_out((t - 0.15) / 0.3);
         self.ui.gradient_v(
@@ -300,7 +301,8 @@ impl App {
             false,
         );
 
-        self.draw_versus_compare(t);
+        self.draw_impact_ring(t);
+        self.draw_versus_score(t, [ca, cb]);
         self.draw_vs_profiles(t); self.draw_vs_bond(t);
         let flash =
             (1.0 - ((t - 0.45).abs() / 0.12)).clamp(0.0, 1.0) * self.g.fx_gain.min(1.0) * 0.55;

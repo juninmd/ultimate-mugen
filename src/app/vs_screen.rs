@@ -1,5 +1,7 @@
 use super::*;
 
+const READ_SECS: f32 = 2.6;
+
 impl App {
     pub(super) async fn vs(&mut self, dt: f32) {
         if arcade::versus_back_cancels_arcade(self.mode) && self.c.pressed(nav::BACK) {
@@ -61,7 +63,7 @@ impl App {
                 Align::Center,
                 true,
             );
-            if t > 1.8 || self.c.pressed(nav::OK | nav::START) || is_mouse_button_pressed(MouseButton::Left) {
+            if t > READ_SECS || self.c.pressed(nav::OK | nav::START) || is_mouse_button_pressed(MouseButton::Left) {
                 self.finish_fight().await;
             }
         }
@@ -135,8 +137,8 @@ impl App {
             let p = 1.0 - (1.0 - p).powi(3);
             let fade = 1.0 - p;
             draw_circle_lines(
-                self.ui.x(640.0),
-                self.ui.y(318.0),
+                self.ui.x(super::vs_lightning::VS_AT.0),
+                self.ui.y(super::vs_lightning::VS_AT.1),
                 (90.0 + p * 760.0) * self.ui.s,
                 (2.0 + 14.0 * fade) * self.ui.s,
                 Color::new(1.0, 0.9, 0.6, 0.9 * fade),

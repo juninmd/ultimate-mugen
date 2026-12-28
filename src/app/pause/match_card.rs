@@ -17,10 +17,11 @@ impl App {
         glass(ui, card, 14.0, [0.1, 0.2, 0.4], a);
         let mid = card.y + card.h / 2.0;
         let cx = card.x + card.w / 2.0;
+        let mine = s.commanded();
         let name_of = |side: usize| {
-            m.fighters
-                .iter()
-                .find(|fi| fi.side == side)
+            Some(mine)
+                .filter(|fi| fi.side == side)
+                .or_else(|| m.fighters.iter().find(|fi| fi.side == side))
                 .map(|fi| crate::i18n::fighter_lines::shown(&fi.def.display_name).to_string())
                 .unwrap_or_default()
         };

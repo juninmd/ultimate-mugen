@@ -4,7 +4,7 @@ use ume_engine::chardef::CharDef;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use ume_engine::chardef::Sprite;
-use ume_native::{select_portrait, sprite_pack_revision};
+use ume_native::{select_portrait, MenuStats, sprite_pack_revision};
 
 thread_local! {
     static TILE_PORTRAITS: RefCell<HashMap<(String, i32), (u64, Option<Sprite>)>> = RefCell::new(HashMap::new());
@@ -49,22 +49,15 @@ impl CharEntry {
             Src::Mugen { .. } => true,
         }
     }
-    pub fn stats(&self) -> (f64, f64, f64) {
-        if let Some(d) = self.peek(1) {
-            (
-                d.c("data.attack", 100.0),
-                d.c("data.life", 1000.0),
-                d.c("velocity.walk.fwd.x", 2.4) * 320.0 / d.local_w as f64,
-            )
-        } else {
-            match &self.src {
-                Src::Native(nc) => nc.menu_stats(),
-                Src::Mugen { vfs, def } => {
-                    ume_engine::loader::load_mugen_stats(vfs, def)
-                        .unwrap_or((100.0, 1000.0, 2.4))
-                }
+    pub fn stats(&self) -> MenuStats {
+        let written = match &self.src {
+            Src::Native(nc) => nc.menu_stats(),
+            Src::Mugen { vfs, def } => {
+                let (attack, life, walk) = ume_engine::loader::load_mugen_stats(vfs, def).unwrap_or((100.0, 1000.0, 2.4));
+                MenuStats::without_moves(attack, life, walk)
             }
-        }
+        };
+        crate::char_tuning::get(&self.key).shown(written)
     }
     pub fn peek(&self, pal: i32) -> Option<Arc<CharDef>> {
         self.refresh_sprite_pack();

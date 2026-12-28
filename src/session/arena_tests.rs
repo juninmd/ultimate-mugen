@@ -8,14 +8,18 @@ use ume_engine::matchs::StageInfo;
 use ume_formats::vfs::{add_zip, find_char_defs, Vfs};
 
 fn kfm() -> Arc<CharDef> {
+    Arc::new(kfm_def())
+}
+
+pub(super) fn kfm_def() -> CharDef {
     let zip_path = format!("{}/assets/mugen/elecbyte.zip", env!("CARGO_MANIFEST_DIR"));
     let mut vfs = Vfs::new();
     add_zip(&mut vfs, &std::fs::read(zip_path).unwrap(), "").unwrap();
     let def = find_char_defs(&vfs).into_iter().next().unwrap();
-    Arc::new(load_mugen_char(&vfs, &def, 1, false).unwrap())
+    load_mugen_char(&vfs, &def, 1, false).unwrap()
 }
 
-fn flat_stage() -> Stage {
+pub(super) fn flat_stage() -> Stage {
     Stage {
         id: "",
         info: StageInfo { bound_left: -2000.0, bound_right: 2000.0, p1x: -100.0, p2x: 100.0, ..Default::default() },

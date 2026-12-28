@@ -1,6 +1,6 @@
 use super::{get, Lang};
 
-const NAMES: [(&str, &str, &str); 42] = [
+const NAMES: [(&str, &str, &str); 43] = [
     ("Telhado do Dojo — Pôr do Sol", "Dojo Rooftop — Sunset", "Tejado del Dojo — Atardecer"),
     ("Neo-Metrópole 2099", "Neo-Metropolis 2099", "Neo-Metrópolis 2099"),
     ("Bambuzal ao Luar", "Moonlit Bamboo Grove", "Bambú a la Luz de la Luna"),
@@ -23,6 +23,7 @@ const NAMES: [(&str, &str, &str); 42] = [
     ("Colosso de Rodes", "Colossus of Rhodes", "Coloso de Rodas"),
     ("Aeroporto 3D — Pôr do Sol", "3D Airport — Sunset", "Aeropuerto 3D — Atardecer"),
     ("Farol de Alexandria — Pharos", "Lighthouse of Alexandria — Pharos", "Faro de Alejandría — Pharos"),
+    ("Paris — Cais do Sena", "Paris — Banks of the Seine", "París — Muelle del Sena"),
     ("Salão do Eclipse — Lua Rubra", "Hall of the Eclipse — Red Moon", "Salón del Eclipse — Luna Roja"),
     ("Salão do Eclipse — Sol Negro", "Hall of the Eclipse — Black Sun", "Salón del Eclipse — Sol Negro"),
     ("Salão do Eclipse — Vazio Primordial", "Hall of the Eclipse — Primordial Void", "Salón del Eclipse — Vacío Primordial"),

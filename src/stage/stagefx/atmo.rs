@@ -36,6 +36,7 @@ fn atmo_for(id: &str, kind: StageKind) -> AtmoSpec {
         "mausoleum_halicarnassus" => s(0xffe8c8, 0x201c1c, 3.0, 2),
         "colossus_rhodes" => s(0x90e0ff, 0x08121e, 4.0, 1),
         "lighthouse_alexandria" => s(0xa8d0ff, 0x040814, 3.4, 1),
+        "paris" => s(0xffc890, 0x2a1a3c, 3.2, 1),
         "glacier_lagoon" => s(0x6affd0, 0x040a18, 2.2, 0),
         "sky_archipelago" => s(0xfff8e0, 0x2a4a68, 4.0, 1),
         "atlantis_depths" => s(0x50f0e0, 0x020814, 1.8, 2),

@@ -7,11 +7,11 @@ No Arcade e na História, quem derrota você não vai embora. Ganha um nome para
 | Momento | O que aparece |
 |---|---|
 | Você perde | a página *Nasce um nêmesis*: retrato com a cicatriz, o nocaute que criou o rival, o golpe que ele aprendeu e como escapar |
-| Arcade, duas ou três lutas depois | o nêmesis fura a fila: a página *Emboscada!* abre antes da tela de versus, e a luta é um degrau a mais na escada. Ele nunca entra depois do chefe final. Se a campanha acabou antes, ele espera em um dos três primeiros degraus depois da luta de abertura da próxima |
+| Arcade, duas ou três lutas depois | o nêmesis fura a fila: a página *Emboscada!* abre antes da tela de versus, e essa é a próxima luta. Se ele ainda tinha um degrau pela frente, chega mais cedo; se não, a escada ganha um a mais. Ele nunca entra depois do chefe final. Se a campanha acabou antes, ele espera em um dos três primeiros degraus depois da luta de abertura da próxima |
 | História, algumas ondas depois | ele chega junto com uma onda comum, nunca a de abertura nem a do chefe, com nome e barra de vida em cima da cabeça |
 | Você vence | a página *Vingança!*, feita com o nocaute que você acabou de dar |
 
-A revanche oferecida logo depois da derrota é a luta de sempre: o nêmesis só cresce entre um encontro e outro. Quando o nêmesis é o chefe final da campanha, ele espera no trono e leva as técnicas para aquela luta.
+A revanche oferecida logo depois da derrota é a mesma luta de novo: o nêmesis cresce uma vez por encontro, não importa quantas vezes você tente, e só mostra o que aprendeu quando voltar. Quando o nêmesis é o chefe final da campanha, ele espera no trono e leva as técnicas para aquela luta.
 
 ## O que ele lembra
 
@@ -26,13 +26,13 @@ Uma técnica por nível, até quatro; no nível 5 ele usa cada uma mais vezes. C
 | Rastro de Ódio | uma onda pelo chão; para os dois lados a partir do nível 4 | pular |
 | Passo da Sombra | some e ataca pelas costas | virar a guarda |
 | Chuva de Lâminas | lâminas caem onde você está, marcadas antes no chão | andar |
-| Último Fôlego | uma vez por luta, com 30% de vida ou menos, recupera 20% e empurra todos | bater antes que termine |
+| Último Fôlego | uma vez por luta, com 30% de vida ou menos, recupera 20% e empurra todos | bater antes que termine, e ele perde a chance |
 
 Medido com dois jogadores do computador do mesmo nível, 64 lutas por linha: o rival vence 56% sem rancor e no nível 1, 67% no nível 3 e 72% no nível 5.
 
 ## Dados e código
 
-Até oito rivais ficam em `nemesis.json`, junto dos outros salvamentos (navegador: armazenamento local). Apague o arquivo para esquecer todos. Um arquivo danificado começa vazio. Os replays guardam a regra em `grudge_first` e `grudge_level`; replays antigos continuam iguais.
+Até oito rivais ficam em `nemesis.json`, junto dos outros salvamentos (navegador: armazenamento local). Apague o arquivo para esquecer todos. Uma entrada danificada é descartada e um arquivo danificado começa vazio. Os replays guardam a regra em `grudge_first` e `grudge_level`; replays antigos continuam iguais.
 
 A cicatriz é tinta desenhada sobre a página. A arte do lutador nunca muda, então funciona com qualquer lutador, importado também. Lutadores 3D aparecem sem cicatriz. Cabelo ou máscara podem ficar embaixo da cicatriz, porque o lugar é calculado pela silhueta do sprite em pé.
 

@@ -24,26 +24,26 @@ impl App {
     }
 
     pub(crate) fn nemesis_plans_an_ambush(&mut self) {
+        self.nemesis.grown = None;
         let (me, boss, end) = (self.sel.0, self.boss_idx(), self.ladder_end());
         let mates = self.team.as_ref().map(|team| team.members[0].clone()).unwrap_or_default();
         let alone = self.arcade.as_ref().is_some_and(|run| run.ladder.contains(&me));
         let able = |i: usize| (i != me || alone) && !mates.contains(&i) && Some(i) != boss;
-        let ambusher = self.nemesis.kept.hunter(|nemesis| self.nemesis_slot(nemesis).is_some_and(able)).and_then(|nemesis| self.nemesis_slot(nemesis));
-        let throned = self.nemesis.kept.hunter(|nemesis| self.nemesis_slot(nemesis) == boss && boss.is_some()).and(boss);
+        let hunter = self.nemesis.kept.hunter(|nemesis| self.nemesis_slot(nemesis).is_some_and(able));
+        let hunter = hunter.and_then(|nemesis| Some((self.nemesis_slot(nemesis)?, nemesis.rule())));
+        let throne = boss.and_then(|boss| self.nemesis.kept.hunter(|nemesis| self.nemesis_slot(nemesis) == Some(boss))).map(Nemesis::rule);
         let dice = self.dice();
         let Some(run) = self.arcade.as_mut() else { return };
-        run.hunt = match (ambusher, throned) {
-            (Some(foe), _) => Some(Hunt { foe, at: first_rung(dice, end), waiting: true }),
-            (None, Some(foe)) => Some(Hunt { foe, at: end, waiting: false }),
-            _ => None,
-        };
+        run.throne = throne;
+        run.hunt = hunter.map(|(foe, rule)| Hunt { foe, at: run.meeting_point(foe, first_rung(dice, end), end), rule, waiting: true });
     }
 
     pub(super) fn nemesis_marks_the_ladder(&mut self, who: usize) {
         let (end, dice, boss) = (self.ladder_end(), self.dice(), self.boss_idx());
+        let Some(rule) = self.nemesis.kept.of(self.nemesis_id(who)).map(Nemesis::rule) else { return };
         let Some(run) = self.arcade.as_mut().filter(|run| run.hunt.is_none()) else { return };
         if Some(who) != boss {
-            run.hunt = Some(Hunt { foe: who, at: rung_after(run.index, dice, end), waiting: true });
+            run.hunt = Some(Hunt { foe: who, at: run.meeting_point(who, rung_after(run.index, dice, end), end), rule, waiting: true });
         }
     }
 
@@ -54,23 +54,21 @@ impl App {
         run.hunt = Some(Hunt { waiting: false, ..hunt });
     }
 
-    fn hunted_by(&self) -> Option<&Nemesis> {
-        if self.mode != Mode::Arcade || self.replaying.is_some() {
-            return None;
-        }
-        let run = self.arcade.as_ref().filter(|run| run.hunted())?;
-        self.nemesis.kept.of(self.nemesis_id(run.ladder[run.index]))
-    }
-
     pub(crate) fn nemesis_steps_in(&mut self, is_boss: bool) -> bool {
-        let Some(nemesis) = self.hunted_by().filter(|_| !is_boss).cloned() else { return false };
+        let Some(run) = self.arcade.as_ref().filter(|run| run.hunted() && !is_boss) else { return false };
+        let Some(nemesis) = self.nemesis.kept.of(self.nemesis_id(run.ladder[run.index])).cloned() else { return false };
         self.nemesis.told = Some(Told { nemesis, who: self.sel.1, rise: Rise::Stronger, still: None });
         self.screen = AMBUSH_PAGE;
         true
     }
 
     pub(crate) fn arcade_grudge(&self) -> Option<GrudgeRule> {
-        self.hunted_by().map(Nemesis::rule)
+        let arcade = self.mode == Mode::Arcade && self.replaying.is_none();
+        self.arcade.as_ref().filter(|_| arcade).and_then(crate::app::arcade::ArcadeRun::grudge)
+    }
+
+    pub(crate) fn nemesis_ambushes(&self) -> bool {
+        self.mode == Mode::Arcade && self.arcade.as_ref().is_some_and(crate::app::arcade::ArcadeRun::hunted)
     }
 
     pub(crate) fn nemesis_sharpens(&self, session: &mut Session) {

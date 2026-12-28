@@ -11,7 +11,7 @@ use crate::poly::lerp_c;
 mod ambush;
 mod revenge;
 
-pub(super) const READ: f32 = 0.9;
+pub(super) const READ: f32 = 1.8;
 const BLOOD: Color = Color::new(0.86, 0.1, 0.13, 1.0);
 const NIGHT: Color = Color::new(0.2, 0.05, 0.1, 1.0);
 const GOLD: Color = Color::new(1.0, 0.82, 0.25, 1.0);

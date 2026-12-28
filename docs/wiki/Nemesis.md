@@ -7,11 +7,11 @@ In Arcade and Story, the fighter who beats you does not go away. It gets a name 
 | Moment | What you see |
 |---|---|
 | You lose | the page *A nemesis is born*: portrait with the scar, the knockout that made it, the move it learned and how to dodge it |
-| Arcade, two or three fights later | the nemesis cuts in line: the page *Ambush!* opens before the versus screen, and the fight is one extra rung of the ladder. It never cuts in after the final boss. If the run ended first, it waits in one of the first three rungs after the opening fight of the next run |
+| Arcade, two or three fights later | the nemesis cuts in line: the page *Ambush!* opens before the versus screen, and that is the next fight. If it still had a rung ahead, it takes that rung early; if not, the ladder gets one more. It never cuts in after the final boss. If the run ended first, it waits in one of the first three rungs after the opening fight of the next run |
 | Story, a few waves later | it walks in with an ordinary wave, never the opening one and never a boss fight, with its name and life bar over its head |
 | You win | the page *Revenge!*, made of the knockout you just landed |
 
-The rematch offered right after a defeat is the ordinary fight: the nemesis only grows between encounters. When the nemesis is the final boss of the run, it waits on the throne and brings its techniques to that fight.
+The rematch offered right after a defeat is the same fight again: a nemesis grows once per encounter, however many times you try, and only shows what it learned the next time it comes. When the nemesis is the final boss of the run, it waits on the throne and brings its techniques to that fight.
 
 ## What it remembers
 
@@ -26,13 +26,13 @@ One technique per level, up to four; at level 5 it uses them more often. Each le
 | Trail of Hate | a wave along the floor; both ways from level 4 on | jump |
 | Shadow Step | vanishes and strikes from behind | turn the guard |
 | Blade Rain | blades fall where you stand, marked on the floor first | walk away |
-| Last Breath | once per fight, at 30% life or less, gets 20% back and pushes everyone away | hit it before it ends |
+| Last Breath | once per fight, at 30% life or less, gets 20% back and pushes everyone away | hit it before it ends and the chance is gone |
 
 Measured with two computer players of the same level over 64 fights per row: the rival wins 56% without a grudge and at level 1, 67% at level 3 and 72% at level 5.
 
 ## Data and code
 
-Up to eight rivals are kept in `nemesis.json`, next to the other saves (browser: local storage). Delete the file to forget them all. A damaged file starts empty. Replays keep the rule in `grudge_first` and `grudge_level`; older replays play as before.
+Up to eight rivals are kept in `nemesis.json`, next to the other saves (browser: local storage). Delete the file to forget them all. A damaged entry is dropped and a damaged file starts empty. Replays keep the rule in `grudge_first` and `grudge_level`; older replays play as before.
 
 The scar is ink drawn over the page. The fighter's art is never changed, so it works with every fighter, imported ones included. 3D fighters show no scar. Hair or a mask can end up under the scar, because its place is worked out from the shape of the standing sprite.
 

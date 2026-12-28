@@ -1,3 +1,5 @@
+use ume_engine::matchs::GrudgeRule;
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum Ally {
     #[default]
@@ -10,6 +12,7 @@ pub(crate) enum Ally {
 pub(crate) struct Hunt {
     pub foe: usize,
     pub at: usize,
+    pub rule: GrudgeRule,
     pub waiting: bool,
 }
 
@@ -19,6 +22,7 @@ pub(crate) struct ArcadeRun {
     pub(crate) boss: Option<usize>,
     pub(crate) ally: Ally,
     pub(crate) hunt: Option<Hunt>,
+    pub(crate) throne: Option<GrudgeRule>,
     route_stages: Option<Vec<Option<usize>>>,
     route_storyboards: Option<Vec<Vec<String>>>,
     storyboard_cursors: Option<Vec<usize>>,
@@ -38,6 +42,7 @@ impl ArcadeRun {
             boss: None,
             ally: Ally::Unasked,
             hunt: None,
+            throne: None,
             route_stages,
             storyboard_cursors: route_storyboards
                 .as_ref()
@@ -68,14 +73,35 @@ impl ArcadeRun {
     }
 
     pub(crate) fn hunted(&self) -> bool {
-        self.hunt.is_some_and(|hunt| !hunt.waiting && self.index >= hunt.at && self.ladder.get(self.index) == Some(&hunt.foe))
+        self.hunt.is_some_and(|hunt| !hunt.waiting && self.index == hunt.at && self.ladder.get(self.index) == Some(&hunt.foe))
+    }
+
+    pub(crate) fn grudge(&self) -> Option<GrudgeRule> {
+        let throned = self.boss.is_some() && self.ladder.get(self.index) == self.boss.as_ref();
+        if throned { self.throne } else { self.hunt.filter(|_| self.hunted()).map(|hunt| hunt.rule) }
+    }
+
+    pub(crate) fn settled(&self) -> bool {
+        self.hunted() || self.ladder.get(self.index + 1) != self.ladder.get(self.index)
+    }
+
+    pub(crate) fn meeting_point(&self, foe: usize, wanted: usize, end: usize) -> usize {
+        let next = self.index + 1;
+        let own = (next..wanted.min(self.ladder.len())).find(|&rung| self.ladder[rung] == foe);
+        let at = own.unwrap_or(wanted);
+        if at < end && self.ladder.get(at - 1) == Some(&foe) { at + 1 } else { at }
     }
 
     pub(crate) fn cut_in(&mut self, at: usize, foe: usize) {
         let at = at.min(self.ladder.len());
+        let own = (at..self.ladder.len()).find(|&rung| self.ladder[rung] == foe && self.route_storyboards.is_none());
+        if let Some(rung) = own {
+            self.ladder.remove(rung);
+        }
         self.ladder.insert(at, foe);
         if let Some(stages) = self.route_stages.as_mut() {
-            stages.insert(at.min(stages.len()), None);
+            let stage = own.filter(|&rung| rung < stages.len()).and_then(|rung| stages.remove(rung));
+            stages.insert(at.min(stages.len()), stage);
         }
         if let (Some(slots), Some(cursors)) = (self.route_storyboards.as_mut(), self.storyboard_cursors.as_mut()) {
             slots.insert(at.min(slots.len()), Vec::new());
@@ -94,7 +120,7 @@ impl ArcadeRun {
 
 #[cfg(test)]
 mod tests {
-    use super::{ArcadeRun, Hunt};
+    use super::{ArcadeRun, GrudgeRule, Hunt};
 
     #[test]
     fn stage_overrides_follow_their_planned_fight() {
@@ -129,14 +155,35 @@ mod tests {
     }
 
     #[test]
+    fn a_rival_who_still_had_a_rung_moves_it_instead_of_fighting_twice() {
+        let mut run = ArcadeRun::at(vec![1, 2, 3, 7, 9], 0);
+        run.cut_in(2, 7);
+        assert_eq!(run.ladder, [1, 2, 7, 3, 9]);
+        let mut staged = ArcadeRun::new(vec![1, 2, 3, 7, 9], Some(vec![Some(1), Some(2), Some(3), Some(7), None]), None);
+        staged.cut_in(1, 7);
+        assert_eq!(staged.ladder, [1, 7, 2, 3, 9]);
+        assert_eq!([0, 1, 2, 3, 4].map(|fight| staged.stage_override(fight)), [Some(1), Some(7), Some(2), Some(3), None]);
+        assert_eq!(ArcadeRun::at(vec![1, 7, 3, 4, 9], 0).meeting_point(7, 3, 4), 1);
+        assert_eq!(ArcadeRun::at(vec![7, 2, 3, 4, 9], 0).meeting_point(7, 1, 4), 2);
+        assert_eq!(ArcadeRun::at(vec![1, 2, 7, 4, 9], 2).meeting_point(7, 4, 4), 4);
+    }
+
+    #[test]
     fn a_rung_is_hunted_only_once_the_rival_has_cut_in() {
-        let mut run = ArcadeRun::at(vec![1, 7, 9, 9], 1);
+        let rule = GrudgeRule::new(0, 2);
+        let mut run = ArcadeRun::at(vec![1, 7, 9, 9], 1).facing(Some(9));
+        assert!(!run.hunted() && run.grudge().is_none());
+        run.hunt = Some(Hunt { foe: 7, at: 1, rule, waiting: true });
         assert!(!run.hunted());
-        run.hunt = Some(Hunt { foe: 7, at: 1, waiting: true });
-        assert!(!run.hunted());
-        run.hunt = Some(Hunt { foe: 7, at: 1, waiting: false });
-        assert!(run.hunted());
+        run.hunt = Some(Hunt { foe: 7, at: 1, rule, waiting: false });
+        assert!(run.hunted() && run.settled());
+        assert_eq!(run.grudge(), Some(rule));
         run.index = 2;
-        assert!(!run.hunted());
+        assert!(!run.hunted() && run.grudge().is_none());
+        run.throne = Some(GrudgeRule::new(1, 4));
+        assert!(!run.settled(), "the boss still has a phase left");
+        assert_eq!(run.grudge(), run.throne);
+        run.index = 3;
+        assert!(run.settled());
     }
 }

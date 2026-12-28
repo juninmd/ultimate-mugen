@@ -61,7 +61,7 @@ impl App {
             session.m.open_every_round_in_form(phase.min(3) as u8);
         }
         if phase == 0 {
-            if self.meets_flagged_boss() {
+            if self.meets_flagged_boss() && !self.nemesis_ambushes() {
                 session.m.grant_arcade_boss_life();
             }
             return;

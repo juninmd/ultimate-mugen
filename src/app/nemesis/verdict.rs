@@ -1,4 +1,5 @@
 use super::*;
+use crate::app::arcade::ArcadeRun;
 use crate::nemesis::{How, Memory};
 use ume_engine::matchs::Match;
 
@@ -21,17 +22,23 @@ pub(super) fn beater(m: &Match) -> Option<usize> {
 impl App {
     fn nemesis_memory(&self, at: usize) -> Option<Memory> {
         let session = self.session.as_ref()?;
-        let seconds = u32::try_from(crate::match_stats::snapshot().ticks / TICKS).unwrap_or(0);
+        let m = &session.m;
+        let spent = if m.round_ticks > 0 { i64::from(m.round_ticks - m.timer) } else { m.game_time };
+        let seconds = u32::try_from(spent / TICKS).unwrap_or(0);
         Some(Memory {
             hero: crate::registry::short_name(&self.reg.chars[self.sel.0].name).to_string(),
             hero_id: self.player_char_id(),
             place: self.fight_stage_name().to_string(),
-            how: How::told(session.m.won_by_ko, life_share(&session.m, at), seconds),
+            how: How::told(m.won_by_ko, life_share(m, at), seconds),
             seconds,
         })
     }
 
-    pub(super) fn nemesis_rises(&mut self, who: usize, at: usize) -> bool {
+    pub(super) fn nemesis_rises(&mut self, who: usize, at: usize, place: u64) -> bool {
+        if self.nemesis.grown == Some((who, place)) {
+            return false;
+        }
+        self.nemesis.grown = Some((who, place));
         let Some(memory) = self.nemesis_memory(at) else { return false };
         let (id, name) = (self.nemesis_id(who).to_string(), self.reg.chars[who].name.clone());
         let rise = self.nemesis.kept.beaten_by(&id, &name, memory);
@@ -59,19 +66,24 @@ impl App {
         self.nemesis.settled = Some(session.seed);
         let (who, at) = (self.sel.1, beater(&session.m));
         if winner == 0 {
-            let over = self.arcade.as_ref().is_some_and(|run| run.hunted() && run.ladder.get(run.index + 1) != Some(&who));
+            let over = self.arcade_grudge().is_some() && self.arcade.as_ref().is_some_and(ArcadeRun::settled);
             if !over || !self.nemesis_is_avenged(who) {
                 return false;
             }
             if let Some(run) = self.arcade.as_mut() {
-                run.hunt = None;
+                if run.hunted() {
+                    run.hunt = None;
+                } else {
+                    run.throne = None;
+                }
             }
             self.audio.stop_music();
             self.screen = REVENGE_PAGE;
             return true;
         }
         let Some(at) = at else { return false };
-        if !self.nemesis_rises(who, at) {
+        let rung = self.arcade.as_ref().map_or(0, |run| run.index as u64);
+        if !self.nemesis_rises(who, at, rung) {
             return false;
         }
         self.nemesis_marks_the_ladder(who);

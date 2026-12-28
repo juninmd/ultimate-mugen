@@ -11,7 +11,7 @@ const EMBER: Color = Color::new(1.0, 0.62, 0.22, 1.0);
 const HEAL: Color = Color::new(0.45, 1.0, 0.5, 1.0);
 const SPIKES: usize = 4;
 const INTRODUCED: i32 = 210;
-const PLATE: (f32, f32) = (1236.0, 128.0);
+const PLATE: (f32, f32) = (1236.0, 109.0);
 
 struct Lens<'a> {
     app: &'a App,

@@ -112,7 +112,7 @@ async fn ambush(app: &mut App, dir: &str, hero: usize, foe: usize) {
         born(app, foe, 2);
     }
     if let Some(run) = app.arcade.as_mut() {
-        run.hunt = Some(Hunt { foe, at: RUNG, waiting: false });
+        run.hunt = Some(Hunt { foe, at: RUNG, rule: GrudgeRule::new(0, 2), waiting: false });
     }
     println!("stepped in: {}", app.nemesis_steps_in(false));
     for at in [0.45, READ] {
@@ -126,7 +126,7 @@ async fn revenge(app: &mut App, dir: &str) {
     let foe = app.sel.1;
     if let Some(run) = app.arcade.as_mut() {
         run.ladder[RUNG + 1] = usize::from(foe == 0);
-        run.hunt = Some(Hunt { foe, at: RUNG, waiting: false });
+        run.hunt = Some(Hunt { foe, at: RUNG, rule: GrudgeRule::new(0, 2), waiting: false });
     }
     println!("settled: {}", app.nemesis_settles(0));
     page(app, dir, "revenge", READ).await;
@@ -170,7 +170,7 @@ async fn faces(app: &mut App, dir: &str, hero: usize) {
         app.nemesis.kept.list.clear();
         born(app, foe, 1 + foe % 4);
         if let Some(run) = app.arcade.as_mut() {
-            run.hunt = Some(Hunt { foe, at: RUNG, waiting: false });
+            run.hunt = Some(Hunt { foe, at: RUNG, rule: GrudgeRule::new(0, 2), waiting: false });
         }
         app.nemesis_steps_in(false);
         let name = app.reg.chars[foe].id.replace([':', '/'], "-");

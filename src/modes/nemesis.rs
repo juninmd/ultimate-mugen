@@ -73,14 +73,14 @@ impl Nemesis {
     }
 
     fn wins_again(&mut self, memory: Memory) {
-        self.wins += 1;
+        self.wins = self.wins.saturating_add(1);
         self.level = (self.level + 1).min(GRUDGE_LEVELS);
         self.hunting = true;
         self.memory = memory;
     }
 
     fn falls_again(&mut self) {
-        self.falls += 1;
+        self.falls = self.falls.saturating_add(1);
         self.scars = (self.scars + 1).min(MOST_SCARS);
         self.hunting = false;
     }

@@ -33,6 +33,19 @@ fn revenge_ends_the_hunt_until_the_rival_wins_again() {
 }
 
 #[test]
+fn the_ambush_tells_the_real_score() {
+    set(crate::i18n::Lang::En);
+    let mut kept = Rivalries::default();
+    for _ in 0..3 {
+        kept.beaten_by("rival", "Rival", memory(How::Fair));
+    }
+    assert!(lines::ambush(kept.of("rival").unwrap(), "Hero", "hero").starts_with("3 to zero"));
+    kept.avenged("rival");
+    kept.beaten_by("rival", "Rival", memory(How::Fair));
+    assert!(lines::ambush(kept.of("rival").unwrap(), "Hero", "hero").starts_with("4 to 1"));
+}
+
+#[test]
 fn the_strongest_rival_hunts_first_and_the_list_forgets_the_weakest() {
     let mut kept = Rivalries::default();
     for i in 0..MOST_KEPT + 3 {
@@ -58,7 +71,14 @@ fn a_damaged_save_starts_clean_and_a_good_one_survives() {
     assert_eq!(Rivalries::parse("not json"), Rivalries::default());
     let mut kept = Rivalries::default();
     kept.beaten_by("rival", "Rival", memory(How::Clock));
-    assert_eq!(Rivalries::parse(&serde_json::to_string(&kept).unwrap()), kept);
+    let text = serde_json::to_string(&kept).unwrap();
+    assert_eq!(Rivalries::parse(&text), kept);
+    let edited = text.replace("\"level\":1", "\"level\":255").replace("\"wins\":1", "\"wins\":4294967295");
+    let mut edited = Rivalries::parse(&edited);
+    assert_eq!(edited.beaten_by("rival", "Rival", memory(How::Fair)), Rise::Stronger);
+    assert_eq!(edited.of("rival").map(|n| (n.level, n.wins)), Some((GRUDGE_LEVELS, u32::MAX)));
+    let one_broken = text.replacen("[{", "[{\"id\":\"other\",\"scar\":\"tattoo\"},{", 1);
+    assert_eq!(Rivalries::parse(&one_broken), kept);
 }
 
 #[test]

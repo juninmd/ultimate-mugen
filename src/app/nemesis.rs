@@ -26,6 +26,7 @@ pub struct Memoir {
     pub kept: Rivalries,
     told: Option<Told>,
     settled: Option<u32>,
+    grown: Option<(usize, u64)>,
     corner: Option<street::Corner>,
     heads: std::collections::HashMap<String, Option<Head>>,
 }

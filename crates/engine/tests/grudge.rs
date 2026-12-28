@@ -130,6 +130,17 @@ fn a_hit_during_the_windup_breaks_the_technique() {
 }
 
 #[test]
+fn an_interrupted_last_breath_is_lost_for_good() {
+    let mut m = duel(Technique::LastBreath, 1);
+    m.fighters[NEMESIS].life = m.fighters[NEMESIS].life_max * 0.2;
+    assert_eq!(until(&mut m, GrudgeMoment::Winding, still), Some(Technique::LastBreath));
+    let own = m.fighters[NEMESIS].def.clone();
+    m.change_state(NEMESIS, 5000, own);
+    assert!(until(&mut m, GrudgeMoment::Broken, still).is_some());
+    assert_eq!(until(&mut m, GrudgeMoment::Winding, still), None);
+}
+
+#[test]
 fn a_technique_never_knocks_out_nor_hurts_its_own_side() {
     let mut m = duel(Technique::Wave, 5);
     m.fighters[HERO].life = 2.0;

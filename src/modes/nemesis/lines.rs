@@ -6,8 +6,8 @@ fn told(template: &str, nemesis: &Nemesis, hero: &str) -> String {
     let memory = &nemesis.memory;
     let place = crate::i18n::stage_names::shown(&memory.place);
     let place = place.split(" — ").next().unwrap_or(place);
-    let (wins, seconds) = (nemesis.wins.to_string(), memory.seconds.max(1).to_string());
-    fill(template, &[("hero", hero), ("then", &memory.hero), ("place", place), ("wins", &wins), ("seconds", &seconds), ("name", &nemesis.name)])
+    let (wins, falls, seconds) = (nemesis.wins.to_string(), nemesis.falls.to_string(), memory.seconds.max(1).to_string());
+    fill(template, &[("hero", hero), ("then", &memory.hero), ("place", place), ("wins", &wins), ("falls", &falls), ("seconds", &seconds), ("name", &nemesis.name)])
 }
 
 pub fn heading(rise: Rise) -> &'static str {
@@ -45,10 +45,10 @@ pub fn boast(nemesis: &Nemesis, rise: Rise) -> String {
 pub fn ambush(nemesis: &Nemesis, hero: &str, hero_id: &str) -> String {
     let template = if nemesis.memory.hero_id != hero_id {
         tr3("{then} caiu em {place}. Mandaram você no lugar?", "{then} fell at {place}. So they sent you instead?", "{then} cayó en {place}. ¿Te mandaron en su lugar?")
+    } else if nemesis.falls > 0 {
+        tr3("{wins} a {falls}, {hero}. Você me derrubou e eu levantei.", "{wins} to {falls}, {hero}. You put me down and I got up.", "{wins} a {falls}, {hero}. Me derribaste y me levanté.")
     } else if nemesis.wins >= 3 {
         tr3("{wins} a zero, {hero}. Quer mesmo continuar contando?", "{wins} to zero, {hero}. Do you really want to keep counting?", "{wins} a cero, {hero}. ¿De verdad quieres seguir contando?")
-    } else if nemesis.falls > 0 {
-        tr3("Uma queda para cada lado, {hero}. Hoje a gente desempata.", "One fall each, {hero}. Today we break the tie.", "Una caída cada quien, {hero}. Hoy desempatamos.")
     } else {
         match nemesis.memory.how {
             How::Clock => tr3("O relógio decidiu em {place}. Hoje quem decide sou eu!", "The clock decided at {place}. Today I decide!", "El reloj decidió en {place}. ¡Hoy decido yo!"),
@@ -62,7 +62,7 @@ pub fn ambush(nemesis: &Nemesis, hero: &str, hero_id: &str) -> String {
 }
 
 pub fn answer(nemesis: &Nemesis, hero: &str) -> String {
-    let template = match (nemesis.memory.seconds + nemesis.wins) % 3 {
+    let template = match nemesis.memory.seconds.wrapping_add(nemesis.wins) % 3 {
         0 => tr3("Ótimo. Eu estava procurando você!", "Good. I was looking for you!", "Bien. ¡Te estaba buscando!"),
         1 => tr3("Desta vez a marca nova fica em você.", "This time the new mark is on you.", "Esta vez la marca nueva te la llevas tú."),
         _ => tr3("Fala menos. Levanta a guarda!", "Less talking. Guard up!", "Habla menos. ¡Sube la guardia!"),

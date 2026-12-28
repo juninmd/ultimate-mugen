@@ -3,6 +3,7 @@ use crate::app::{App, Mode, Screen};
 use crate::session::Pilot;
 use crate::shots::{find, stage};
 use crate::smoke::ctx::Ctx;
+use ume_engine::matchs::GrudgeRule;
 
 const RUNG: usize = 2;
 const READING: usize = 80;
@@ -41,7 +42,7 @@ pub async fn run(ctx: &mut Ctx, app: &mut App) {
     page(ctx, app, "nemesis-rise").await;
     ladder(app, foe);
     if let Some(run) = app.arcade.as_mut() {
-        run.hunt = Some(Hunt { foe, at: RUNG, waiting: false });
+        run.hunt = Some(Hunt { foe, at: RUNG, rule: GrudgeRule::new(0, 2), waiting: false });
     }
     ctx.check("the nemesis steps in", app.nemesis_steps_in(false), "before the versus screen");
     page(ctx, app, "nemesis-ambush").await;

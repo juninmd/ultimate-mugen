@@ -106,7 +106,6 @@ impl Match {
             } else if f.state_time >= GRUDGE_WINDUP {
                 grudge.winding = None;
                 grudge.wait = grudge.rule.wait();
-                grudge.breathed |= technique == Technique::LastBreath;
                 self.grudge = Some(grudge);
                 self.stand_free(i);
                 self.unleash_grudge(i, technique, grudge.rule);
@@ -124,6 +123,7 @@ impl Match {
             match self.next_grudge(i, &mut grudge, dying) {
                 Some(technique) => {
                     grudge.winding = Some(technique);
+                    grudge.breathed |= technique == Technique::LastBreath;
                     self.wind_up(i);
                     self.events.push(Event::Grudge { fighter: grudge.id, technique, moment: GrudgeMoment::Winding });
                 }

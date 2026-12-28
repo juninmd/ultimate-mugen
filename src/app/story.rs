@@ -20,6 +20,8 @@ mod hud;
 mod stage_card;
 #[path = "story/street_hint.rs"]
 mod street_hint;
+#[path = "story/street_talk.rs"]
+mod street_talk;
 #[path = "story/street_events.rs"]
 mod street_events;
 #[path = "story/clear_preview.rs"]

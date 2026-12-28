@@ -13,7 +13,22 @@ fn tame(share: f32) -> f32 {
     (FULL_GLOW / share.max(FULL_GLOW)).sqrt().max(LEAST_GLOW)
 }
 
+#[derive(Clone, Copy, Default)]
+pub struct Seen {
+    pub scale: f32,
+    pub ox: f32,
+    pub oy: f32,
+}
+
 impl Gfx {
+    pub fn shown(&self, m: &Match, x: f32, y: f32) -> Vec2 {
+        let seen = self.seen;
+        vec2(
+            seen.ox + (x - m.camera.x + m.view_w / 2.0) * seen.scale,
+            seen.oy + (y - m.camera.y + m.stage.zoffset) * seen.scale,
+        )
+    }
+
     pub fn world<'a>(&'a self, m: &Match, shx: f32, shy: f32) -> impl Fn(f32, f32) -> Vec2 + 'a {
         let s = self.view_scale;
         let (cx, cy) = (m.view_w / 2.0 - m.camera.x + shx, m.stage.zoffset - m.camera.y + shy);

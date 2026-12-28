@@ -110,6 +110,28 @@
       }
     },
     {
+      "name": "street-life-chase",
+      "shard": "ui",
+      "script": "life-smoke.js",
+      "args": [
+        "{dist}"
+      ],
+      "env": {
+        "STREET_LIFE": "chase"
+      }
+    },
+    {
+      "name": "street-life-rain",
+      "shard": "ui",
+      "script": "life-smoke.js",
+      "args": [
+        "{dist}"
+      ],
+      "env": {
+        "STREET_LIFE": "rain"
+      }
+    },
+    {
       "name": "story-checkpoint",
       "shard": "ui",
       "script": "story-checkpoint-smoke.js",

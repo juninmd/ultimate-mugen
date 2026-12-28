@@ -80,7 +80,7 @@ impl Dice {
         low + (high - low) * self.unit()
     }
 
-    fn shuffle<T>(&mut self, items: &mut [T]) {
+    pub(super) fn shuffle<T>(&mut self, items: &mut [T]) {
         for i in (1..items.len()).rev() {
             items.swap(i, self.next() as usize % (i + 1));
         }

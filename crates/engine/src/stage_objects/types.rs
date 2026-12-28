@@ -131,7 +131,18 @@ pub enum ObjectEvent {
         lane: f32,
         falls: bool,
     },
+    DangerStruck {
+        kind: u16,
+        fighter: u32,
+        x: f32,
+        lane: f32,
+        downed: bool,
+    },
+    Quaked {
+        struck: usize,
+    },
     DangerHit {
+        kind: u16,
         fighter: u32,
         x: f32,
         lane: f32,

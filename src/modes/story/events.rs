@@ -1,6 +1,7 @@
 mod cast;
 mod catalog;
 mod deck;
+pub mod life;
 mod scene;
 #[cfg(all(test, fighters))]
 mod tests;
@@ -9,6 +10,7 @@ pub mod words;
 
 pub use catalog::{catalog, Thing};
 pub use deck::{deal, fork, Kind};
+pub(crate) use life::scene::draw_puddles;
 pub(crate) use scene::{darken, draw_dangers, draw_fuse, draw_marks};
 
 use crate::session::Pilot;
@@ -52,6 +54,7 @@ pub struct StreetEvents {
     pub now: Option<Kind>,
     pub lower: bool,
     pub news: Option<News>,
+    pub life: life::StreetLife,
     clock: i32,
     volleys: i32,
     dice: Dice,
@@ -73,6 +76,13 @@ impl StreetEvents {
             .filter(|k| setup.guest.is_some() || !k.needs_guest());
         let fork = [open.next(), open.next()];
         let dice = Dice::new(setup.seed ^ ((setup.stage as u32) << 8) ^ setup.wave as u32);
+        let life = life::StreetLife::new(
+            setup.seed,
+            setup.stage,
+            setup.wave,
+            setup.arena,
+            setup.boss,
+        );
         let now = if setup.gated { None } else { fork[0] };
         StreetEvents {
             setup,
@@ -80,6 +90,7 @@ impl StreetEvents {
             now,
             lower: false,
             news: None,
+            life,
             clock: 0,
             volleys: 0,
             dice,
@@ -101,7 +112,7 @@ impl StreetEvents {
     pub fn report(&self, m: &Match) -> String {
         let name = |kind: Option<Kind>| kind.map_or("null".into(), |k| format!("\"{}\"", k.key()));
         format!(
-            "{{\"now\":{},\"roads\":[{},{}],\"fork\":{},\"gate\":{},\"clock\":{},\"dangers\":{},\"dark\":{:.2},\"guest\":{}}}",
+            "{{\"now\":{},\"roads\":[{},{}],\"fork\":{},\"gate\":{},\"clock\":{},\"dangers\":{},\"dark\":{:.2},\"guest\":{},\"life\":{}}}",
             name(self.now),
             name(self.fork[0]),
             name(self.fork[1]),
@@ -110,7 +121,8 @@ impl StreetEvents {
             self.clock,
             m.objects.dangers.len(),
             m.objects.dark,
-            self.guest_id.is_some()
+            self.guest_id.is_some(),
+            self.life.report()
         )
     }
 
@@ -145,6 +157,10 @@ impl StreetEvents {
             _ => return,
         }
         self.keep_the_ally_honest(m);
+        let road_is_busy = matches!(self.now, Some(Kind::Traffic | Kind::Barrage));
+        if let Some(tale) = self.life.step(m, sounds, road_is_busy) {
+            self.tell(tale.title, tale.text.to_string());
+        }
         if self.setup.boss {
             return self.boss_rage(m, sounds);
         }
@@ -188,7 +204,8 @@ impl StreetEvents {
     }
 
     fn calm(&mut self, m: &mut Match) {
-        m.objects.dangers.clear();
+        self.life.calm(m);
+        m.objects.dangers.retain(|danger| danger.gentle);
         m.objects.dark *= 0.9;
         for b in m.objects.breakables.iter_mut().filter(|b| b.defusable) {
             b.fuse = 0;

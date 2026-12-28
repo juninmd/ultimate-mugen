@@ -7,7 +7,7 @@ use crate::render::Gfx;
 use crate::ui::Ui;
 use ume_engine::matchs::{Event, Match};
 
-mod awaken; mod awakening; pub(crate) use awakening::draw_emblem; mod form_tint; pub(crate) use form_tint::{awakened_tint, color_as};
+mod awaken; pub mod street_sky; mod street_storm; mod awakening; pub(crate) use awakening::draw_emblem; mod form_tint; pub(crate) use form_tint::{awakened_tint, color_as};
 mod boss_banner;
 mod aura_anchor;
 mod final_form;
@@ -133,13 +133,13 @@ pub struct FxParams {
     pub flash: f32,
     pub radial: f32,
     pub center: [f32; 2],
-    pub tint: [f32; 3],
+    pub tint: [f32; 3], pub heat: f32,
 }
 
 pub struct Vfx {
     sheets: sheet::SheetFx,
     lights: Vec<Light>,
-    pub weather: Weather,
+    pub weather: Weather, pub street: street_sky::StreetSky,
     clock: f32,
     invert_t: f32,
     parts: Vec<P>,
@@ -199,7 +199,7 @@ impl Vfx {
         Vfx {
             sheets: sheet::SheetFx::default(),
             lights: vec![],
-            weather: Weather::None,
+            weather: Weather::None, street: Default::default(),
             clock: 0.0,
             invert_t: 0.0,
             parts: vec![],
@@ -1026,11 +1026,11 @@ impl Vfx {
             flash: self.flash * 0.35 * gain,
             radial: (self.radial * 0.9 + self.super_t * 0.45) * gain,
             center: [focus_screen.0, focus_screen.1],
-            tint: [
+            tint: self.street.tint([
                 1.0 + self.super_t * 0.05,
                 1.0 + self.super_t * 0.02 - self.sat_pulse * 0.04,
                 1.0 - self.sat_pulse * 0.08,
-            ],
+            ]), heat: self.street.heat * gain.min(1.0),
         }
     }
 

@@ -43,7 +43,7 @@ pub struct Gfx {
     pub post: PostFx,
     flush_cache: bool,
     /** impact-effects intensity (0.4 reduced · 1 normal · 1.3 intense) */
-    pub fx_gain: f32, pub ring: Option<crate::ring3d::View>,
+    pub fx_gain: f32, pub ring: Option<crate::ring3d::View>, pub seen: projector::Seen,
 }
 
 impl Gfx {
@@ -57,7 +57,7 @@ impl Gfx {
             oy: 0.0,
             post: PostFx::new(),
             flush_cache: false,
-            fx_gain: 1.0, ring: None,
+            fx_gain: 1.0, ring: None, seen: Default::default(),
         }
     }
     pub fn texture(&mut self, img: &Arc<ImageData>, nearest: bool) -> Texture2D {
@@ -652,14 +652,13 @@ impl MatchRenderer {
             self.draw_debug(g, m);
         }
         // back to the plain view transform for screen-space overlays
-        g.view_scale = s0;
-        g.ox = ox0;
-        g.oy = oy0;
+        g.seen = projector::Seen { scale: g.view_scale, ox: g.ox, oy: g.oy };
+        (g.view_scale, g.ox, g.oy) = (s0, ox0, oy0);
         let s = g.view_scale;
         off_screen::draw(m, &self.human, ui, s, on_screen);
         let focus_screen = on_screen((fvx, fvy));
         if gain > 0.0 {
-            vfx.draw_weather(gain);
+            vfx.draw_sky(gain);
             vfx.draw_lines(focus_screen, gain);
         }
         if let Some((t, c)) = m.flash.filter(|(_, c)| c[3] == 0.0 && gain > 0.2 && !flash_reduced && !flash_guard::is_guarded_env_color(*c)) {

@@ -41,6 +41,43 @@ What rolls and falls in each arena is data in `assets/story/events.toml` (`story
 
 `UME_EVENT=<key>` (or `?e2e=1&e2e_event=<key>` in the browser) forces one happening. Capture with `UME_TOUR=events ultimate-mugen --shots <dir> --res 1280x720 --mute`; `UME_EVENTS_PLAY=1` makes the CPU play every wave of the campaign instead. Browser check: `STREET_EVENT=<key> node scripts/web/events-smoke.js web/dist`.
 
+### Street life
+
+On top of the happening of the wave, the street itself is alive: three seconds into a wave, and every eight after that, something from that place crosses the fight. Each arena has its own set, and two waves in a row never deal the same ones.
+
+| Arena | What happens there |
+|---|---|
+| Colonial square (`brazil`) | popcorn vendor, bikers, thief and patrol car, stray dog, pigeons, cattle, rats, rain, heat |
+| Neon city (`neon`) | noodle vendor, bikers, thief and patrol car, rats, delivery drone, cat, pigeons, rain |
+| Bamboo grove (`bamboo`) | monkey, boars, cattle, crows, rain, gale |
+| Crater (`volcano`) | earthquake, heat, rats, vultures, bikers, stray dog |
+| Rooftop (`dojo`) | gale, cat, crows, noodle vendor, rats, rain |
+
+| Key | Trouble | What it does to the fight |
+|---|---|---|
+| `vendor` | a street vendor stops with the cart | leaves a snack; two blows break the cart, spill the food and upset the vendor |
+| `bikers` | four riders, one after the other | run over whoever is on their lane; one blow drops a rider, who leaves a prize |
+| `chase` | a thief with a sack, then the patrol car | drop the thief for two sacks of loot, then get out of the car's way |
+| `dog`, `cat` | a stray runs by | takes food off the floor and trips whoever is in front |
+| `monkey` | a monkey runs by | steals food off the floor and gives it back when hit |
+| `birds` | a flock drops its mess on marked spots | luck for the hero (15 % energy), disgust for a thug (a short freeze) |
+| `cattle` | a cow, an ox, then a bull | the first two shove, the bull charges for 14 % |
+| `boar` | two boars charge | two blows drop one, which leaves a roast |
+| `rats` | a pack of rats | trips whoever does not jump |
+| `drone` | a delivery drone | one blow and the delivery is yours |
+| `rain` | puddles and thunder | whoever runs through a puddle slides |
+| `heat` | haze and a harsh sun | dries everyone's energy; two coconuts bring it back |
+| `wind` | gusts | push everyone, more in the air; crouching holds the ground |
+| `quake` | three tremors, each announced by *JUMP!* | whoever stands falls and loses 5 % |
+
+- **The neighbour.** In the square and in the neon city, a man who lives on the street sits by the wall with his dog. He calls out what is coming before it arrives, and shares his coffee once with a hero below 75 % life. Nothing can hit him.
+- **Fairness.** Whatever charges shows its lane on the floor first; a wave whose happening already uses the road gets no second convoy; a boss fight only gets weather or a quake.
+- **Animals.** Only the ones that charge or steal (boar, monkey) react to a blow.
+
+The cast, sizes, speeds, prizes and arenas are data in `assets/story/events.toml` (`[things.*]`, `[life.*]`, `[arenas.*]`). Code: passers-by, blows on them and the quake in `crates/engine/src/stage_objects/passersby.rs`; the director in `src/modes/story/events/life.rs` with `life/` (`trouble`, `acts`, `turns`, `witness`, `neighbour`, `sky`, `speech`, `words`, `scene`); balloons and lettered cries in `src/app/story/street_talk.rs`; haze, exhaust and siren light in `src/fight/vfx/street_sky.rs`; rain and leaves in `street_storm.rs`; sounds in `src/sound/audio/street_sfx.rs`. The sprites come from CC0 models, see `assets/props/story/CREDITS.md`.
+
+`UME_LIFE=<key>` (or `?e2e=1&e2e_life=<key>` in the browser) forces one trouble. Capture with `UME_TOUR=life ultimate-mugen --shots <dir> --res 1280x720 --mute`; add `UME_LIFE_FILM=1` to film each scene with computer pilots. Browser check: `STREET_LIFE=<key> node scripts/web/life-smoke.js web/dist`.
+
 ## Comic pages
 
 Every screen between two story fights is a page of a living comic book: ink borders, halftone, focus lines, balloons and hand-lettered sounds. The pictures inside the panels are the sprites and the stage art the game already ships; no art is added.

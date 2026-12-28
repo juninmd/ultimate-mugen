@@ -90,7 +90,8 @@ fn every_arena_has_its_own_things_with_art_and_a_harm_the_hero_survives() {
     assert!((1..used.len()).all(|i| !used[..i].contains(&used[i])));
     for thing in cat.things.values() {
         assert!(is_bundled(&thing.sprite), "{}", thing.sprite);
-        assert!(thing.harm > 0.0 && thing.harm < 0.2);
+        assert!((0.0..0.2).contains(&thing.harm));
+        assert!(thing.harm > 0.0 || thing.gentle || thing.launch == [0.0, 0.0]);
     }
 }
 

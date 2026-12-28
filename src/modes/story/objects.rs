@@ -5,6 +5,7 @@ mod tests;
 pub use model::{Bonus, Catalog, Food, Kind, Placement, StageObjects};
 use std::sync::OnceLock;
 use ume_engine::matchs::Match;
+use ume_engine::stage_objects::PickupSpec;
 
 const DEFAULT_TEXT: &str = include_str!("../../../assets/story/objects.toml");
 pub const FILE: &str = "story-objects.toml";
@@ -68,9 +69,14 @@ pub fn add(m: &mut Match, kind: &str, x: f32, lane: f32, drop: Option<&str>) -> 
 }
 
 pub fn drop_food(m: &mut Match, food: &str, x: f32, lane: f32) {
-    let Some(spec) = catalog().pickup_spec(food) else {
-        return;
-    };
+    if let Some(spec) = catalog().pickup_spec(food) {
+        drop_spec(m, spec, x, lane);
+    }
+}
+
+pub fn drop_spec(m: &mut Match, spec: PickupSpec, x: f32, lane: f32) {
+    let (left, right) = (m.stage.bound_left + 8.0, m.stage.bound_right - 8.0);
+    let x = x.max(left).min(right);
     m.objects.pickups.push(ume_engine::stage_objects::Pickup {
         spec,
         pos: ume_engine::fighter::V2 { x, y: -30.0 },

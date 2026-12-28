@@ -7,7 +7,7 @@ use crate::app::*;
 use crate::ui::hex;
 use ume_engine::move_class::MoveCategory;
 
-pub(super) fn accent(category: MoveCategory) -> &'static str {
+pub(crate) fn accent(category: MoveCategory) -> &'static str {
     match category {
         MoveCategory::Physical => "#5ee8ff",
         MoveCategory::Energy => "#ffcc33",

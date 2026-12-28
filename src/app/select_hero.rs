@@ -158,5 +158,6 @@ impl App {
         self.rating_strip(INFO_RIGHT - 420.0, NAME_Y + 50.0, 420.0, i);
         self.select_author(&e.author, INFO_RIGHT - 190.0, NAME_Y + 104.0);
         self.compare_chip();
+        self.commands_chip();
     }
 }

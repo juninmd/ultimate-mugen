@@ -18,32 +18,33 @@ fn bounds(boxes: &[[f32; 4]]) -> Option<[f32; 4]> {
     }))
 }
 
-fn touching(a: [f32; 4], b: [f32; 4]) -> Option<(f32, f32)> {
+pub(super) fn touching(a: [f32; 4], b: [f32; 4]) -> Option<(f32, f32)> {
     let (x0, x1) = (a[0].max(b[0]), a[2].min(b[2]));
     let (y0, y1) = (a[1].max(b[1]), a[3].min(b[3]));
     (x0 < x1 && y0 < y1).then_some(((x0 + x1) * 0.5, (y0 + y1) * 0.5))
 }
 
 impl Match {
+    fn swing_of(&mut self, a: usize) -> Option<([f32; 4], f32)> {
+        let fa = &self.fighters[a];
+        if fa.destroyed
+            || fa.ikemen.standby
+            || !fa.hitdef_active
+            || (fa.move_type != 'A' && !fa.is_helper)
+        {
+            return None;
+        }
+        let damage = fa.hitdef.as_ref()?.damage * fa.attack_mul;
+        fa.fill_boxes(1, &mut self.scratch_c1);
+        Some((bounds(&self.scratch_c1)?, damage))
+    }
+
     pub(super) fn strike_breakables(&mut self) {
         for a in 0..self.fighters.len() {
-            let fa = &self.fighters[a];
-            if fa.destroyed
-                || fa.ikemen.standby
-                || !fa.hitdef_active
-                || (fa.move_type != 'A' && !fa.is_helper)
-            {
-                continue;
-            }
-            let Some(damage) = fa.hitdef.as_ref().map(|hd| hd.damage * fa.attack_mul) else {
+            let Some((reach, damage)) = self.swing_of(a) else {
                 continue;
             };
-            let pause = fa.hitdef.as_ref().map_or(0, |hd| hd.pause_p1);
-            fa.fill_boxes(1, &mut self.scratch_c1);
-            let Some(reach) = bounds(&self.scratch_c1) else {
-                continue;
-            };
-            let mut connected = false;
+            let mut connected = self.strike_passersby(a, reach, self.lane_of(a));
             for bi in 0..self.objects.breakables.len() {
                 let b = &self.objects.breakables[bi];
                 if b.broken || b.rehit > 0 || !self.object_in_reach(a, b.lane, b.depth) {
@@ -57,6 +58,7 @@ impl Match {
             }
             if connected {
                 let fa = &mut self.fighters[a];
+                let pause = fa.hitdef.as_ref().map_or(0, |hd| hd.pause_p1);
                 fa.move_contact = 1;
                 fa.move_hit = 1;
                 fa.hit_pause = fa.hit_pause.max(pause.clamp(0, MAX_ATTACKER_PAUSE));
@@ -89,6 +91,7 @@ impl Match {
             };
             let damage = damage * self.fighters[shooter].attack_mul;
             let shot_lane = self.shot_lane(&self.projectiles[pi]);
+            self.strike_passersby(shooter, reach, shot_lane);
             for bi in 0..self.objects.breakables.len() {
                 let b = &self.objects.breakables[bi];
                 if b.broken || b.rehit > 0 || !self.lanes_touch(shot_lane, b.lane, b.depth) {

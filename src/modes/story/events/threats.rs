@@ -5,7 +5,7 @@ use ume_engine::stage_objects::{Course, Danger};
 
 const FIRST_VOLLEY: i32 = 70;
 const TRAFFIC_EVERY: i32 = 165;
-const ROLL_WARNING: i32 = 62;
+pub(super) const ROLL_WARNING: i32 = 62;
 const FALL_WARNING: i32 = 58;
 const EDGE_ROOM: f32 = 6.0;
 const DARKNESS: f32 = 0.9;
@@ -25,13 +25,29 @@ pub(super) fn darkness(clock: i32) -> f32 {
     falling
 }
 
-fn danger(index: u16, thing: &Thing, course: Course, x: f32, lane: f32, warn: i32) -> Danger {
+pub(super) fn danger(
+    index: u16,
+    thing: &Thing,
+    course: Course,
+    x: f32,
+    lane: f32,
+    warn: i32,
+) -> Danger {
     let mut danger = Danger::new(index, course, x, lane, warn);
     danger.half_width = thing.half_width;
     danger.height = thing.height;
     danger.depth = thing.depth;
     danger.harm = thing.harm;
+    danger.launch = thing.launch;
+    danger.gentle = thing.gentle;
+    danger.quiet = thing.quiet;
+    danger.grit = thing.grit;
+    danger.altitude = thing.altitude;
     danger
+}
+
+pub(super) fn open_lane(m: &Match, lane: f32) -> f32 {
+    lane.clamp(m.lanes.far + EDGE_ROOM, m.lanes.near - EDGE_ROOM)
 }
 
 impl StreetEvents {
@@ -41,10 +57,6 @@ impl StreetEvents {
         }
         self.volleys += 1;
         true
-    }
-
-    fn open_lane(&self, m: &Match, lane: f32) -> f32 {
-        lane.clamp(m.lanes.far + EDGE_ROOM, m.lanes.near - EDGE_ROOM)
     }
 
     pub(super) fn traffic(&mut self, m: &mut Match, pace: f32, sounds: &mut Vec<&'static str>) {
@@ -57,7 +69,7 @@ impl StreetEvents {
         let Some(thing) = catalog().thing(index) else {
             return;
         };
-        let lane = self.open_lane(m, m.fighters[target].lane);
+        let lane = open_lane(m, m.fighters[target].lane);
         let from_left = self.dice.next() % 2 == 0;
         let way = if from_left { 1.0 } else { -1.0 };
         let reach = m.view_w * 0.5 + thing.half_width + 30.0;
@@ -112,7 +124,7 @@ impl StreetEvents {
                 thing,
                 Course::Falls,
                 x,
-                self.open_lane(m, lane),
+                open_lane(m, lane),
                 warn,
             ));
         }

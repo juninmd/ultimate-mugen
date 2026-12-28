@@ -1,4 +1,5 @@
 use super::catalog;
+use super::life::scene::{blink, bounce, cell_of, tumble};
 use crate::gfx::*;
 use crate::poly;
 use crate::story::objects_art::{in_front_of_fighters, View};
@@ -20,7 +21,7 @@ fn tinted(color: Color, alpha: f32) -> Color {
 }
 
 pub(crate) fn draw_marks(view: &View) {
-    for danger in view.m.objects.dangers.iter().filter(|d| d.warn > 0) {
+    for danger in view.m.objects.dangers.iter().filter(|d| d.warn > 0 && !d.quiet) {
         let pulse = 0.5 + 0.5 * (danger.warn as f32 * 0.42).sin();
         match danger.course {
             Course::Rolls { speed, .. } => road_mark(view, danger, speed.signum(), pulse),
@@ -99,10 +100,13 @@ pub(crate) fn draw_dangers(view: &View, front: bool) {
         view.shadow(danger.x, danger.lane, thing.size[0] * 0.44, 1.0);
         let (flip, turn) = match danger.course {
             Course::Rolls { .. } if thing.spins => (false, danger.x / (thing.size[1] * 0.5)),
-            Course::Rolls { speed, .. } => (speed < 0.0, 0.0),
+            Course::Rolls { speed, .. } => (speed < 0.0, tumble(danger)),
             Course::Falls => (false, 0.0),
         };
-        let feet = view.point(danger.x, danger.lane + danger.lift());
+        let hop = bounce(danger);
+        let feet = view.point(danger.x, danger.lane + danger.lift() - hop);
+        let color = Color::new(1.0, 1.0, 1.0, blink(danger));
+        let frame = cell_of(danger, thing);
         let s = view.g.view_scale;
         let (w, h) = (thing.size[0] * s, thing.size[1] * s);
         with_texture(&thing.sprite, |texture| {
@@ -111,10 +115,10 @@ pub(crate) fn draw_dangers(view: &View, front: bool) {
                 texture,
                 feet.x - w * 0.5,
                 feet.y - h,
-                WHITE,
+                color,
                 DrawTextureParams {
                     dest_size: Some(vec2(w, h)),
-                    source: Some(Rect::new(0.0, 0.0, cell, texture.height())),
+                    source: Some(Rect::new(cell * frame, 0.0, cell, texture.height())),
                     flip_x: flip,
                     rotation: turn,
                     ..Default::default()

@@ -75,6 +75,7 @@ impl App {
         let Some(events) = session.events.as_ref() else {
             return;
         };
+        self.story_street_talk(&events.life.speech.lines);
         if let Some(news) = events.news.as_ref() {
             let t = news.age as f32 * TICK;
             let h = Caption {

@@ -1,6 +1,7 @@
 mod dangers;
 mod goal;
 mod hazards;
+mod passersby;
 mod pickups;
 mod strikes;
 mod types;
@@ -8,6 +9,7 @@ mod zones;
 
 use crate::matchs::Match;
 pub use dangers::{Course, Danger, MAX_DANGERS};
+pub use passersby::DOWNED_TICKS;
 pub use types::{Breakable, Goal, ObjectEvent, Pickup, PickupSpec};
 pub use zones::{StageZone, StageZoneKind};
 

@@ -32,7 +32,7 @@ impl PostFx {
             g.highlights = l.highlights;
         }
         if self.level >= l.heat_level {
-            g.heat = ((p.radial * 0.7 + p.flash * 1.5) * l.heat).min(1.5);
+            g.heat = ((p.radial * 0.7 + p.flash * 1.5 + p.heat) * l.heat).min(1.5);
         }
         g.threshold = l.threshold;
         g.knee = l.knee;

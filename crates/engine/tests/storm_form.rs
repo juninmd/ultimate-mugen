@@ -1,15 +1,14 @@
 use std::sync::{Arc, OnceLock};
-use ume_engine::ai::Ai;
 use ume_engine::chardef::CharDef;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::fighter::HitDefData;
-use ume_engine::input::{k, InputSource};
+use ume_engine::input::k;
 use ume_engine::loader::load_mugen_char;
-use ume_engine::matchs::{Event, Match, PerilKind, StormEvent, ARENA_HALF_WIDTH, ARENA_MAP_SCALE, STORM_HITS};
+use ume_engine::matchs::{Event, GrudgeRule, Match, PerilKind, StormEvent, ARENA_HALF_WIDTH, ARENA_MAP_SCALE, STORM_HITS};
 use ume_formats::vfs::{add_zip, find_char_defs, Vfs};
 
-const HERO: usize = 0;
-const VILLAIN: usize = 1;
+pub(crate) const HERO: usize = 0;
+pub(crate) const VILLAIN: usize = 1;
 
 fn kfm() -> Arc<CharDef> {
     static KFM: OnceLock<Arc<CharDef>> = OnceLock::new();
@@ -22,7 +21,7 @@ fn kfm() -> Arc<CharDef> {
     .clone()
 }
 
-fn storm_match() -> Match {
+pub(crate) fn storm_match() -> Match {
     let mut m = Match::new(common_def(), None, flat_stage());
     m.add_player(kfm(), 0, 0, 1);
     m.add_player(kfm(), 1, 0, 2);
@@ -44,7 +43,7 @@ fn run(m: &mut Match, ticks: i32) -> Vec<StormEvent> {
     seen
 }
 
-fn storm_events(m: &mut Match) -> Vec<StormEvent> {
+pub(crate) fn storm_events(m: &mut Match) -> Vec<StormEvent> {
     m.events.drain(..).filter_map(|e| if let Event::Storm(e) = e { Some(e) } else { None }).collect()
 }
 
@@ -229,55 +228,12 @@ fn the_same_inputs_bring_the_same_storm() {
 }
 
 #[test]
-fn a_cpu_ally_dodges_at_least_half_of_the_storm() {
-    let struck = |think: bool| {
-        let mut m = storm_match();
-        let mut ai = Ai::new(6, 7);
-        let (mut hits, mut thrown) = (0, 0);
-        for _ in 0..6000 {
-            let bits = if think { ai.poll(&m, HERO) } else { 0 };
-            m.tick(&[bits, 0]);
-            for event in storm_events(&mut m) {
-                hits += usize::from(matches!(event, StormEvent::Struck { .. }));
-                thrown += usize::from(matches!(event, StormEvent::Loosed { .. }));
-            }
-        }
-        hits as f32 / thrown as f32
-    };
-    let (still, awake) = (struck(false), struck(true));
-    assert!(awake * 2.0 <= still, "standing still: {still}, thinking: {awake}");
-}
-
-#[test]
-fn the_cpu_villain_lowers_his_guard_while_he_commands_the_storm() {
-    let mut m = storm_match();
-    let mut ai = Ai::new(8, 3);
-    let mut open = 0;
-    for _ in 0..3000 {
-        let bits = ai.poll(&m, VILLAIN);
-        if m.round_state == 2 && m.storm.as_ref().unwrap().rages() {
-            assert_eq!(bits, 0, "he only watches the storm");
-            open += 1;
-        }
-        m.tick(&[0, bits]);
-        m.fighters[HERO].life = m.fighters[HERO].life_max;
-    }
-    assert!(open > 600, "openings are too short: {open} ticks");
-}
-
-#[test]
-fn a_cpu_ally_fights_with_plain_strikes_that_do_hurt() {
-    let mut m = storm_match();
-    let mut ai = Ai::new(8, 5);
-    let full = m.fighters[VILLAIN].life;
-    let mut wasted = 0;
-    for _ in 0..3000 {
-        let bits = ai.poll(&m, HERO);
-        m.tick(&[bits, 0]);
-        wasted += storm_events(&mut m).iter().filter(|e| matches!(e, StormEvent::Immune { .. })).count();
-        m.fighters[HERO].life = m.fighters[HERO].life_max;
-    }
-    let left = m.fighters[VILLAIN].life / full;
-    let landed = ((1.0 - left) / 0.04) as usize;
-    assert!(landed >= 8 && wasted * 2 < landed, "landed {landed}, refused {wasted}");
+fn a_nemesis_leaves_his_learned_techniques_outside_the_storm() {
+    let mut m = Match::new(common_def(), None, flat_stage());
+    m.add_player(kfm(), 0, 0, 1);
+    m.add_player(kfm(), 1, 0, 2);
+    m.bear_grudge(VILLAIN, GrudgeRule::new(0, 5));
+    m.start_round();
+    assert!(m.enable_storm() && m.grudge.is_none());
+    assert_eq!(m.fighters[VILLAIN].life, m.fighters[VILLAIN].life_max);
 }

@@ -31,7 +31,7 @@ mod lite;
 
 mod stage; use stage::{boss_arena, power_arena, power_arena_elixir, stage_data, stagefx, stagelook, stageprops, stages, storm_eye, texgen, void_arena};
 
-mod modes; use modes::{arena_rules, boss, route, story, tournament, tower, trials, tutorial};
+mod modes; use modes::{arena_rules, boss, nemesis, route, story, tournament, tower, trials, tutorial};
 mod screen_art;
 mod update;
 #[cfg(target_arch = "wasm32")]

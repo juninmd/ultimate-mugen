@@ -419,7 +419,7 @@ mod tests {
                 knockdown: ume_engine::matchs::KnockdownRule::default(),
                 team_life_share: true,
                 game_speed: 1.0,
-                final_boss: false,
+                final_boss: false, grudge: Some(ume_engine::matchs::GrudgeRule::new(1, 3)),
             },
             netplay: Some(NetplayConfig {
                 side: 0,

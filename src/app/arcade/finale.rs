@@ -17,12 +17,16 @@ fn ladder_rules(rules: Rules, boss: bool) -> Rules {
     Rules { rounds_to_win, single_round: !boss, final_boss: boss, ..rules }
 }
 
+fn ambushed(rules: &Rules) -> bool {
+    rules.grudge.is_some() && !rules.final_boss
+}
+
 impl App {
     pub(crate) fn arcade_rules(&self, rules: Rules) -> Rules {
         if self.mode != Mode::Arcade {
             return rules;
         }
-        ladder_rules(rules, self.arcade_boss_phase() > 0)
+        Rules { grudge: self.arcade_grudge(), ..ladder_rules(rules, self.arcade_boss_phase() > 0) }
     }
 
     pub(crate) fn arcade_boss_phase(&self) -> usize {
@@ -66,6 +70,7 @@ impl App {
     }
 
     pub(crate) fn finale_tune(&self, session: &mut Session, phase: usize) {
+        self.nemesis_sharpens(session);
         let storm = self.storm_rises();
         if storm {
             session.m.open_every_round_in_form(u8::MAX);
@@ -73,7 +78,7 @@ impl App {
             session.m.open_every_round_in_form(phase.min(3) as u8);
         }
         if phase == 0 {
-            if self.meets_flagged_boss() {
+            if self.meets_flagged_boss() && !ambushed(&self.fight_rules) {
                 session.m.grant_arcade_boss_life();
             }
             return;
@@ -111,6 +116,14 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_villain_in_ambush_keeps_one_life_bar_live_and_in_the_replay() {
+        let grudge = Some(ume_engine::matchs::GrudgeRule::new(0, 2));
+        assert!(ambushed(&Rules { grudge, ..Rules::default() }));
+        assert!(!ambushed(&Rules { grudge, final_boss: true, ..Rules::default() }));
+        assert!(!ambushed(&Rules::default()));
+    }
 
     #[test]
     fn opponents_fall_in_one_round_and_the_boss_always_has_a_second_one() {

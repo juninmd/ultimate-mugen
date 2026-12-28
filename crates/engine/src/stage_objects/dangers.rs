@@ -1,5 +1,4 @@
 use super::ObjectEvent;
-use crate::fighter::GetHitVars;
 use crate::matchs::Match;
 
 pub const MAX_DANGERS: usize = 16;
@@ -38,6 +37,7 @@ pub struct Danger {
     pub hold: i32,
     pub downed: i32,
     pub sore: i32,
+    pub spares: Option<usize>,
     struck: [u32; MAX_STRUCK],
     hits: usize,
 }
@@ -65,6 +65,7 @@ impl Danger {
             hold: 0,
             downed: 0,
             sore: 0,
+            spares: None,
             struck: [0; MAX_STRUCK],
             hits: 0,
         }
@@ -176,6 +177,7 @@ impl Match {
                 || f.ikemen.standby
                 || !f.alive
                 || f.unhittable > 0
+                || d.spares == Some(f.side)
                 || f.state_type == 'L'
             {
                 continue;
@@ -227,24 +229,6 @@ impl Match {
             0.0
         } else {
             1.0
-        }
-    }
-
-    pub(crate) fn launch_fighter(&mut self, fi: usize, vx: f32, vy: f32) {
-        let f = &mut self.fighters[fi];
-        f.vel.x = vx;
-        f.vel.y = vy;
-        f.hit_shake = f.hit_shake.max(6);
-        if vy < -0.5 {
-            let def = f.def.clone();
-            f.ghv = GetHitVars::default();
-            f.ghv.fall = true;
-            f.ghv.yaccel = f.c("movement.yaccel", 0.44);
-            f.ghv.xvel = vx;
-            f.ghv.yvel = vy;
-            f.ctrl = false;
-            f.move_type = 'H';
-            self.change_state(fi, 5030, def);
         }
     }
 }

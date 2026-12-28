@@ -13,7 +13,7 @@ impl App {
                 return;
             };
             let def = run.stage_def();
-            let mut packs: Vec<String> = Vec::new();
+            let mut packs: Vec<String> = self.nemesis_pack().into_iter().collect();
             let ids = def
                 .waves
                 .iter()
@@ -51,7 +51,7 @@ impl App {
         if self.session.is_none() {
             return false;
         }
-        let foes = self.story_foes(&run);
+        self.nemesis_picks_a_corner(); let foes = self.story_foes(&run);
         let Some(&first) = foes.first() else {
             return false;
         };
@@ -75,7 +75,7 @@ impl App {
         self.sel.1 = first;
         self.team = Some(Team::new(vec![hero_idx], foes, true));
         let life_k = (self.fight_rules.life_percent as f32 / 100.0).max(0.1);
-        let (lvl, events) = (run.ai_level(self.ai_level), self.story_events(&run, true));
+        let (lvl, events, joining) = (run.ai_level(self.ai_level), self.story_events(&run, true), self.nemesis_joining(&run));
         let Some(sess) = self.session.as_mut() else {
             return false;
         };
@@ -197,7 +197,7 @@ impl App {
             }
             sess.m.change_state(fi, 0, foe_def);
             sess.m.fighters[fi].ctrl = false;
-        }
+        } joining.enter(sess);
         let accent = def.accent;
         if run.is_boss_fight() {
             sess.vfx.banner(

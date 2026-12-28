@@ -97,6 +97,7 @@ impl Match {
         self.arena_half = STORM_HALF_WIDTH;
         self.enable_power_arena();
         self.elixir = None;
+        self.grudge = None;
         self.storm = Some(Storm::new(
             self.fighters[villain].id,
             self.fighters[villain].life,

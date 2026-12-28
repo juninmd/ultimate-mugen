@@ -1,5 +1,6 @@
 use crate::chardef::{Animation, CharDef};
 use crate::fighter::{HitDefData, V2};
+use super::Technique;
 use std::sync::Arc;
 #[derive(Clone, Debug)]
 pub struct StageInfo {
@@ -80,6 +81,9 @@ pub enum BgmAction {
     Rate(f32),
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GrudgeMoment { Winding, Loosed, Broken }
+
 /// Events for the presentation layer (audio, rumble, UI).
 #[derive(Clone)]
 pub enum Event {
@@ -110,6 +114,8 @@ pub enum Event {
     BossPhase { fighter: u32, phase: u8 },
     BossStun { fighter: u32 },
     Storm(crate::matchs::StormEvent),
+    /// the player's nemesis is about to use, used or lost the technique it learned (`matchs/grudge.rs`)
+    Grudge { fighter: u32, technique: Technique, moment: GrudgeMoment },
     WallShatter { fighter: u32, side: usize, x: f32, y: f32, right_wall: bool, bonus_damage: f32 },
     PerfectGuard { fighter: u32, side: usize, healed: f32, meter: f32 },
     Clash { a: u32, b: u32, x: f32, y: f32 },

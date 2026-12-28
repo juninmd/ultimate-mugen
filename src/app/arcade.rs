@@ -15,7 +15,7 @@ mod run;
 pub(crate) use ally::ALLY_PICK;
 pub(crate) use boss_choice::BOSS_PICK;
 pub(crate) use flow::{intro_back_returns_to_select, stage_select_for_mode, versus_back_cancels_arcade};
-pub(crate) use run::{Ally, ArcadeRun};
+pub(crate) use run::{Ally, ArcadeRun, Hunt};
 mod ally;
 mod boss_choice;
 mod finale;
@@ -127,6 +127,7 @@ impl App {
             vec![]
         };
         self.arcade = Some(ArcadeRun::new(ladder, route_stages, route_storyboards).facing(boss));
+        self.nemesis_plans_an_ambush();
         self.survival = None;
         self.ending_shown = false;
         if has_boss {
@@ -160,6 +161,9 @@ impl App {
     }
 
     pub(crate) fn continue_arcade_fight(&mut self, index: usize, is_boss: bool, boss_count: usize) {
+        if self.nemesis_steps_in(is_boss) {
+            return;
+        }
         if !is_boss && self.story_rival_cue(index) {
             self.screen = Screen::Cutscene { kind: 10, page: 0, t: 0.0 };
             return;

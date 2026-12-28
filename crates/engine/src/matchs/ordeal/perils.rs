@@ -2,7 +2,6 @@ use super::*;
 
 pub const RAY_HEIGHT: f32 = 30.0;
 pub const BLADE_ROOF: f32 = 170.0;
-const WAVE_SPEED: f32 = 6.5;
 const HARM: f32 = 0.08;
 const THROW: [f32; 2] = [3.8, -6.0];
 const MAX_STRUCK: usize = 4;
@@ -112,9 +111,7 @@ impl Match {
                 }
             } else {
                 peril.age += 1;
-                if peril.kind != PerilKind::Bolt {
-                    peril.x += peril.dir * WAVE_SPEED;
-                }
+                peril.x += peril.dir * peril.nature.sweep;
                 self.peril_bites(&mut peril, villain);
                 self.vent_cracks(ordeal, &peril, villain);
             }

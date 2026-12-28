@@ -76,7 +76,7 @@ pub const FINAL_BOSSES: [&str; 9] = [
     "oboro", "garan", "valdric", "suzume", "sylene", "kaname", "marlow", "byakuren", "shion",
 ];
 
-const RITES: [(&str, Rite); 3] = [("oboro", Rite::Tempest), ("garan", Rite::Caldera), ("marlow", Rite::Deck)];
+const RITES: [(&str, Rite); 4] = [("oboro", Rite::Tempest), ("garan", Rite::Caldera), ("marlow", Rite::Deck), ("valdric", Rite::Throne)];
 
 pub fn clean_id(id: &str) -> &str {
     id.strip_prefix("umf:").unwrap_or(id)
@@ -150,6 +150,7 @@ pub fn final_arena(boss: &str, phase: usize) -> Arena {
         Some(Rite::Tempest) => return finale::STORM_EYE,
         Some(Rite::Caldera) => return finale::CALDERA,
         Some(Rite::Deck) => return finale::GHOST_DECK,
+        Some(Rite::Throne) => return finale::CROWN_FALL,
         None => {}
     }
     let phase_index = phase.clamp(1, 3) - 1;

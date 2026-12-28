@@ -5,11 +5,13 @@ use crate::matchs::{Gun, Match, Ordeal, Peril, PerilKind, Rite};
 
 mod caldera;
 mod deck;
+mod throne;
 
 const JUMP_AT: f32 = 100.0;
 const DUCK_AT: f32 = 90.0;
 const WAVE_GONE: f32 = -34.0;
 const BOLT_ROOM: f32 = 30.0;
+const SWEEP_FEAR: f32 = 150.0;
 const ARM: f32 = 18.0;
 const GUARD_AT: f32 = 140.0;
 const GUARD_SHARE: f32 = 0.7;
@@ -24,13 +26,14 @@ impl Ai {
         let f = &m.fighters[me];
         if ordeal.id == f.id {
             return match ordeal.rite {
-                Rite::Tempest | Rite::Deck => self.commands_the_ordeal(ordeal),
+                Rite::Tempest | Rite::Deck | Rite::Throne => self.commands_the_ordeal(ordeal),
                 Rite::Caldera => self.charges(m, me, ordeal),
             };
         }
         match ordeal.rite {
             Rite::Caldera if ordeal.crack == 0 => self.baits(m, me, ordeal),
             Rite::Deck if ordeal.crack == 0 => self.mans_the_guns(m, me, ordeal),
+            Rite::Throne if ordeal.crack == 0 => self.breaks_the_pillars(m, me, ordeal),
             _ => dodge(ordeal, f, |_| true).or_else(|| self.brawls(m, me, ordeal.id)),
         }
     }
@@ -98,6 +101,17 @@ fn dodge(ordeal: &Ordeal, f: &Fighter, feared: fn(&Peril) -> bool) -> Option<u32
                 PerilKind::Ray if peril.loose() && (0.0..JUMP_AT).contains(&gap) => Some(k::U),
                 PerilKind::Blade if peril.loose() && (WAVE_GONE..DUCK_AT).contains(&gap) => {
                     Some(k::D)
+                }
+                PerilKind::Bolt if peril.nature.sweep > 0.0 => {
+                    let caught = -peril.nature.half - BOLT_ROOM..SWEEP_FEAR;
+                    caught.contains(&gap).then(|| {
+                        let side = if gap < 0.0 { -peril.dir } else { peril.dir };
+                        if side < 0.0 {
+                            k::L
+                        } else {
+                            k::R
+                        }
+                    })
                 }
                 PerilKind::Bolt if peril.age == 0 && gap.abs() < peril.nature.half + BOLT_ROOM => {
                     Some(if gap < 0.0 { k::L } else { k::R })

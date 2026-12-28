@@ -5,6 +5,7 @@ mod crack;
 mod globe;
 mod perils;
 mod rite;
+mod shrine;
 mod volley;
 
 pub use battery::{Battery, Gun, Shot, FUSE_TICKS, GUN_STEP, RELOAD_TICKS, SHOT_HIGH};
@@ -12,6 +13,7 @@ pub use crack::CRACK_TICKS;
 pub use globe::{Globe, GLOBE_REACH, GLOBE_TICKS};
 pub use perils::{Peril, PerilKind, BLADE_ROOF, RAY_HEIGHT};
 pub use rite::{Nature, Rite};
+pub use shrine::{Pillar, Shrine, PILLAR_HEALTH, PILLAR_SHAKE, PILLAR_STEP};
 pub use volley::{MAX_PERILS, ROD_STEP, VENT_STEP};
 
 pub const STORM_HITS: u8 = 5;
@@ -48,6 +50,11 @@ pub enum OrdealEvent {
         x: f32,
         dir: f32,
     },
+    Chipped {
+        x: f32,
+        left: i32,
+    },
+    Raised,
     Struck {
         kind: PerilKind,
         fighter: u32,
@@ -64,6 +71,7 @@ pub struct Ordeal {
     pub globe: Option<Globe>,
     pub perils: [Option<Peril>; MAX_PERILS],
     pub battery: Battery,
+    pub shrine: Shrine,
     recoil: i32,
     unpaid: u8,
     life: f32,
@@ -82,6 +90,7 @@ impl Ordeal {
             globe: None,
             perils: Default::default(),
             battery: Battery::of(rite),
+            shrine: Shrine::of(rite),
             recoil: 0,
             unpaid: 0,
             life,
@@ -189,6 +198,7 @@ impl Match {
                 self.step_globe(&mut ordeal, i);
                 self.step_perils(&mut ordeal, i);
                 self.step_battery(&mut ordeal, i);
+                self.step_shrine(&mut ordeal, i);
             }
         }
         self.ordeal = Some(ordeal);

@@ -5,6 +5,7 @@ use ume_engine::matchs::{Match, Rite};
 const FIRST_CHALLENGE_FORM: u8 = 2;
 const CLIMAX_FORM: u8 = 3;
 const STORM: [f32; 3] = [0.31, 0.89, 0.82];
+const CROWN: [f32; 3] = [1.0, 0.70, 0.26];
 const ABYSS: [f32; 3] = [0.24, 0.94, 0.72];
 const MAGMA: [f32; 3] = [1.0, 0.45, 0.12];
 
@@ -46,6 +47,15 @@ fn trial(rite: Rite) -> (&'static str, String, [f32; 3]) {
                 "NADA HIERE AL CAPITÁN · ATACA JUNTO A UN CAÑÓN PARA DISPARARLO",
             ),
             ABYSS,
+        ),
+        Rite::Throne => (
+            tr3("TRONO EM QUEDA", "FALLING THRONE", "TRONO EN CAÍDA"),
+            tr3(
+                "O ESCUDO SÓ CAI COM OS TRÊS PILARES · ATAQUE AO LADO DELES",
+                "THE SHIELD DROPS WITH THE THREE PILLARS · STRIKE BESIDE THEM",
+                "EL ESCUDO CAE CON LOS TRES PILARES · ATACA JUNTO A ELLOS",
+            ),
+            CROWN,
         ),
     };
     (place, rule.into(), color)

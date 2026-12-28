@@ -1,0 +1,42 @@
+use ume_engine::matchs::{PerilKind, Rite};
+
+pub(super) const WIND: [f32; 3] = [0.56, 1.0, 0.92];
+const RAY: [f32; 3] = [1.0, 0.86, 0.36];
+const BOLT: [f32; 3] = [0.74, 0.80, 1.0];
+const LAVA: [f32; 3] = [1.0, 0.46, 0.12];
+const TIDE: [f32; 3] = [1.0, 0.30, 0.10];
+pub(super) const EMBER: [f32; 3] = [1.0, 0.72, 0.28];
+const GHOST: [f32; 3] = [0.30, 1.0, 0.76];
+const SURF: [f32; 3] = [0.34, 0.86, 0.90];
+const TIMBER: [f32; 3] = [1.0, 0.80, 0.46];
+const SKIN: [f32; 3] = [0.86, 0.36, 0.72];
+pub(super) const STONE: [f32; 3] = [0.8, 0.66, 0.62];
+pub(super) const CROWN: [f32; 3] = [1.0, 0.74, 0.28];
+pub(super) const STAR: [f32; 3] = [1.0, 0.22, 0.34];
+const STEEL: [f32; 3] = [0.80, 0.84, 1.0];
+
+pub(super) fn color(rite: Rite, kind: PerilKind) -> [f32; 3] {
+    match (rite, kind) {
+        (Rite::Tempest, PerilKind::Ray) => RAY,
+        (Rite::Tempest, PerilKind::Blade) => WIND,
+        (Rite::Tempest, PerilKind::Bolt) => BOLT,
+        (Rite::Caldera, PerilKind::Ray) => TIDE,
+        (Rite::Caldera, PerilKind::Blade) => EMBER,
+        (Rite::Caldera, PerilKind::Bolt) => LAVA,
+        (Rite::Deck, PerilKind::Ray) => SURF,
+        (Rite::Deck, PerilKind::Blade) => TIMBER,
+        (Rite::Deck, PerilKind::Bolt) => SKIN,
+        (Rite::Throne, PerilKind::Ray) => CROWN,
+        (Rite::Throne, PerilKind::Blade) => STEEL,
+        (Rite::Throne, PerilKind::Bolt) => STAR,
+    }
+}
+
+pub(super) fn aura(rite: Rite) -> [f32; 3] {
+    match rite {
+        Rite::Tempest => WIND,
+        Rite::Caldera => LAVA,
+        Rite::Deck => GHOST,
+        Rite::Throne => STAR,
+    }
+}

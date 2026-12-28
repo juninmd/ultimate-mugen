@@ -8,10 +8,13 @@ pub(super) const REST_AFTER_GLOBE: i32 = 45;
 const RESTS: [i32; 3] = [540, 440, 360];
 const VENT_RESTS: [i32; 3] = [330, 300, 270];
 const SEA_RESTS: [i32; 3] = [380, 330, 280];
+const CROWN_RESTS: [i32; 3] = [360, 310, 260];
 const WAVE_GAP: i32 = 66;
 const BOLT_GAP: i32 = 20;
 const VENT_GAP: i32 = 110;
 const ARM_GAP: i32 = 42;
+const LASER_GAP: i32 = 96;
+const LASER_START: f32 = 130.0;
 const WAVE_START: f32 = 250.0;
 const KINDS: [PerilKind; 3] = [PerilKind::Ray, PerilKind::Blade, PerilKind::Bolt];
 
@@ -54,6 +57,16 @@ impl Ordeal {
         }
     }
 
+    fn queue_judgement(&mut self, rage: usize) {
+        self.rest = CROWN_RESTS[rage];
+        let waves = rage.max(usize::from(self.volleys > 1));
+        let mut delay = self.queue_waves(waves);
+        for _ in 0..=rage.div_ceil(2) {
+            self.queue(PerilKind::Bolt, delay);
+            delay += LASER_GAP;
+        }
+    }
+
     fn queue_eruption(&mut self, rage: usize) {
         self.rest = VENT_RESTS[rage];
         let waves = rage.max(usize::from(self.volleys > 1));
@@ -81,6 +94,7 @@ impl Match {
         match ordeal.rite {
             Rite::Caldera => return ordeal.queue_eruption(rage),
             Rite::Deck => return ordeal.queue_boarding(rage),
+            Rite::Throne => return ordeal.queue_judgement(rage),
             Rite::Tempest => {}
         }
         let first = if ordeal.volleys <= KINDS.len() as u32 {
@@ -119,7 +133,13 @@ impl Match {
             .unwrap_or(0);
         let x = self.fighters[target].pos.x;
         if peril.kind == PerilKind::Bolt {
-            peril.x = rite.spot(x);
+            peril.dir = if self.random() < 0.5 { -1.0 } else { 1.0 };
+            let run_up = if peril.nature.sweep > 0.0 {
+                LASER_START
+            } else {
+                0.0
+            };
+            peril.x = rite.spot(x) - peril.dir * run_up;
         } else {
             peril.dir = if self.fighters[villain].pos.x > x {
                 -1.0

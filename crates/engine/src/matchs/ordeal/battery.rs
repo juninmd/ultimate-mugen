@@ -98,7 +98,7 @@ impl Match {
                 gun.reload = RELOAD_TICKS;
                 self.fire(battery, gun.x, villain);
             }
-        } else if self.is_struck(gun.x, villain) {
+        } else if self.strikes_beside(gun.x, GUN_REACH, villain) {
             gun.fuse = FUSE_TICKS;
             self.events
                 .push(Event::Ordeal(OrdealEvent::Lit { x: gun.x }));
@@ -120,12 +120,12 @@ impl Match {
             .push(Event::Ordeal(OrdealEvent::Fired { x, dir }));
     }
 
-    fn is_struck(&self, x: f32, villain: usize) -> bool {
+    pub(super) fn strikes_beside(&self, x: f32, reach: f32, villain: usize) -> bool {
         (0..self.fighters.len()).any(|i| {
             let f = &self.fighters[i];
             f.move_type == 'A'
                 && f.pos.y > -SHOT_ROOF
-                && (f.pos.x - x).abs() <= GUN_REACH
+                && (f.pos.x - x).abs() <= reach
                 && self.stands_against(i, villain)
         })
     }

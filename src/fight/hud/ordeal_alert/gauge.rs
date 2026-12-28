@@ -35,6 +35,21 @@ fn words(rite: Rite) -> Words {
             edge: "#bdf5e4",
             hot: ("#e4fff2", "#25d79c"),
         },
+        Rite::Throne => Words {
+            shut: tr3(
+                "ESCUDO IMPERIAL: QUEBRE OS 3 PILARES",
+                "IMPERIAL SHIELD: BREAK THE 3 PILLARS",
+                "ESCUDO IMPERIAL: ROMPE LOS 3 PILARES",
+            ),
+            open: tr3(
+                "ESCUDO CAÍDO, ATAQUE!",
+                "SHIELD DOWN, STRIKE!",
+                "¡ESCUDO CAÍDO, ATACA!",
+            ),
+            cold: ("#6d3a5c", "#2c1430"),
+            edge: "#ffe2a8",
+            hot: ("#fff3cf", "#ffab2e"),
+        },
         _ => Words {
             shut: tr3(
                 "ARMADURA DE MAGMA: SÓ O GÊISER RACHA",
@@ -125,6 +140,11 @@ where
     } else {
         let whole = slant::quad(p, 1, left, y, GAUGE.0, GAUGE.1);
         poly::grad_v(&whole, hex(words.cold.0), hex(words.cold.1));
+        let broken = GAUGE.0 * ordeal.shrine.broken();
+        if broken > 0.0 {
+            let part = slant::quad(p, 1, right - broken, y, broken, GAUGE.1);
+            poly::grad_v(&part, hex(words.hot.0), hex(words.hot.1));
+        }
         poly::outline(&whole, 0.35 * s, hex(words.edge));
         (words.shut, hex(words.edge))
     };

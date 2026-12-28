@@ -1,25 +1,26 @@
 use super::{find, frames, snap, stage};
 use crate::app::{App, Mode};
 
+pub(super) fn hash(s: &crate::session::Session) -> u64 {
+    let mut h = 1469598103934665603u64;
+    for f in &s.m.fighters {
+        for v in [
+            f.life.to_bits() as u64,
+            f.power.to_bits() as u64,
+            f.pos.x.to_bits() as u64,
+            f.pos.y.to_bits() as u64,
+            f.state_no as u64,
+            f.state_time as u64,
+        ] {
+            h ^= v;
+            h = h.wrapping_mul(1099511628211);
+        }
+    }
+    h
+}
+
 /// Replay determinism, end to end through the app: fight N ticks, replay the recording, compare the final game state
 pub(crate) async fn replay_determinism(app: &mut App, dir: &str) {
-    fn hash(s: &crate::session::Session) -> u64 {
-        let mut h = 1469598103934665603u64;
-        for f in &s.m.fighters {
-            for v in [
-                f.life.to_bits() as u64,
-                f.power.to_bits() as u64,
-                f.pos.x.to_bits() as u64,
-                f.pos.y.to_bits() as u64,
-                f.state_no as u64,
-                f.state_time as u64,
-            ] {
-                h ^= v;
-                h = h.wrapping_mul(1099511628211);
-            }
-        }
-        h
-    }
     app.mode = Mode::Watch;
     app.sel = (find(app, "akio"), find(app, "lian"), stage(app, "plains"));
     app.team = None;

@@ -194,59 +194,6 @@ impl App {
         }
     }
 
-    /// Bottom bar during playback: speed, progress and the keys (SPACE pauses, `.` steps a frame, ESC leaves).
-    pub(crate) fn replay_bar(&self) {
-        let total = self.replaying.as_ref().map(|r| r.rec.len()).unwrap_or(0);
-        let (speed, paused, tick) = self
-            .session
-            .as_ref()
-            .map(|s| (s.speed(), s.paused, s.rec.len().min(total)))
-            .unwrap_or((1.0, false, 0));
-        self.ui.rect(
-            VW / 2.0 - 320.0,
-            VH - 52.0,
-            640.0,
-            36.0,
-            Color::new(0.02, 0.01, 0.06, 0.62),
-        );
-        let text = crate::i18n::tf(
-            "replays.bar",
-            &[
-                ("{speed}", &format!("{speed:.0}")),
-                ("{tick}", &tick.to_string()),
-                ("{total}", &total.to_string()),
-                (
-                    "{action}",
-                    crate::i18n::t(if paused {
-                        "replays.resume"
-                    } else {
-                        "replays.pause"
-                    }),
-                ),
-            ],
-        );
-        self.ui.text(
-            &text,
-            VW / 2.0,
-            VH - 28.0,
-            15.0,
-            hex("#d8d0f0"),
-            Align::Center,
-            false,
-        );
-        if paused {
-            self.ui.text(
-                crate::i18n::t("replays.paused"),
-                VW / 2.0,
-                VH - 62.0,
-                22.0,
-                hex("#ffcc33"),
-                Align::Center,
-                true,
-            );
-        }
-    }
-
     pub(crate) fn replays_screen(&mut self) {
         let Screen::Replays { mut cur } = self.screen else {
             return;

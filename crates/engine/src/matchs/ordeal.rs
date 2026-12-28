@@ -10,6 +10,7 @@ mod moon;
 mod perils;
 mod rite;
 mod shrine;
+mod toll;
 mod volley;
 
 pub use battery::{Battery, Gun, Shot, FUSE_TICKS, GUN_STEP, RELOAD_TICKS, SHOT_HIGH};
@@ -28,6 +29,9 @@ pub use moon::{
 pub use perils::{Peril, PerilKind, BLADE_ROOF, RAY_HEIGHT};
 pub use rite::{Nature, Rite};
 pub use shrine::{Pillar, Shrine, PILLAR_HEALTH, PILLAR_SHAKE, PILLAR_STEP};
+pub use toll::{
+    Bell, Duel, Toll, BELL_REST, BELL_STEP, PARRY_TICKS, TOLL_REST, WAKE_TICKS,
+};
 pub use volley::{MAX_PERILS, ROD_STEP, VENT_STEP};
 
 pub const STORM_HITS: u8 = 5;
@@ -47,6 +51,7 @@ pub struct Ordeal {
     pub hearth: Hearth,
     pub moon: Moon,
     pub mirage: Mirage,
+    pub toll: Toll,
     recoil: i32,
     unpaid: u8,
     life: f32,
@@ -69,6 +74,7 @@ impl Ordeal {
             hearth: Hearth::of(rite),
             moon: Moon::of(rite),
             mirage: Mirage::of(rite),
+            toll: Toll::of(rite),
             recoil: 0,
             unpaid: 0,
             life,
@@ -181,6 +187,7 @@ impl Match {
                 self.step_hearth(&mut ordeal, i);
                 self.step_moon(&mut ordeal, i);
                 self.step_mirage(&mut ordeal, i);
+                self.step_toll(&mut ordeal, i);
             }
         }
         self.ordeal = Some(ordeal);

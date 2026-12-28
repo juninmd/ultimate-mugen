@@ -59,6 +59,13 @@ const LOTUS: Nature = Nature {
     half: 46.0,
     sweep: 0.0,
 };
+const SKY_CUT: Nature = Nature {
+    warn: 50,
+    ticks: 22,
+    bite: 6,
+    half: 40.0,
+    sweep: 0.0,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Nature {
@@ -78,6 +85,7 @@ pub enum Rite {
     Whiteout,
     Moonless,
     Mirage,
+    Toll,
 }
 
 impl Rite {
@@ -108,6 +116,7 @@ impl Rite {
             (Rite::Whiteout, PerilKind::Bolt) => ICICLE,
             (Rite::Moonless, PerilKind::Bolt) => CLAW,
             (Rite::Mirage, PerilKind::Bolt) => LOTUS,
+            (Rite::Toll, PerilKind::Bolt) => SKY_CUT,
         }
     }
 

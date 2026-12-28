@@ -88,6 +88,7 @@ pub fn tone(boss: &str, form: usize) -> Option<Color> {
         (Some(Rite::Whiteout), _) => "#9fe8ff",
         (Some(Rite::Moonless), _) => "#c9b4ff",
         (Some(Rite::Mirage), _) => "#ffb3cb",
+        (Some(Rite::Toll), _) => "#ffd07a",
         (_, 4) => "#4fe3d2",
         (_, 3) => "#00f0ff",
         (_, 2) => "#ffbe3d",

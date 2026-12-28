@@ -1,7 +1,7 @@
 use crate::gfx::Color;
 use crate::i18n::tr3;
-use crate::{ghost_deck, mirage, moonless, skyfall, whiteout};
-use ume_engine::matchs::{Match, Ordeal, PerilKind, Rite, KINDLED, NUMB};
+use crate::{ghost_deck, mirage, moonless, toll, skyfall, whiteout};
+use ume_engine::matchs::{Match, Ordeal, PerilKind, Rite, KINDLED, NUMB, PARRY_TICKS};
 
 const NEAR: f32 = 66.0;
 const SHIVER: i32 = (KINDLED + NUMB) / 2;
@@ -12,6 +12,9 @@ pub(super) fn idle_call(m: &Match, ordeal: &Ordeal, slot: usize) -> Option<Call>
     let x = m.fighters[slot].pos.x;
     if ordeal.rite == Rite::Whiteout {
         return cold_call(ordeal, slot, x);
+    }
+    if ordeal.rite == Rite::Toll {
+        return bell_call(ordeal, slot, x);
     }
     if ordeal.rite == Rite::Mirage {
         return glass_call(ordeal, x);
@@ -34,6 +37,26 @@ pub(super) fn idle_call(m: &Match, ordeal: &Ordeal, slot: usize) -> Option<Call>
 
 fn strike() -> &'static str {
     tr3("ATAQUE!", "STRIKE!", "¡ATACA!")
+}
+
+fn bell_call(ordeal: &Ordeal, slot: usize, x: f32) -> Option<Call> {
+    if ordeal.crack > 0 {
+        return None;
+    }
+    if let Some(duel) = ordeal.toll.duel.as_ref() {
+        let (call, ink) = if duel.spent(slot) {
+            (tr3("CEDO DEMAIS!", "TOO EARLY!", "¡MUY PRONTO!"), toll::EMBER)
+        } else if duel.left <= PARRY_TICKS {
+            (tr3("DEFENDA!", "GUARD!", "¡DEFIENDE!"), Color::new(1.0, 1.0, 1.0, 1.0))
+        } else {
+            (tr3("ESPERE...", "WAIT...", "ESPERA..."), toll::GOLD)
+        };
+        return Some((call, ink, PerilKind::Bolt));
+    }
+    let mut bells = ordeal.toll.bells().iter();
+    let ready = bells.any(|bell| bell.rest == 0 && (bell.x - x).abs() < NEAR);
+    let call = tr3("TOQUE O SINO!", "RING THE BELL!", "¡TOCA LA CAMPANA!");
+    ready.then_some((call, toll::GOLD, PerilKind::Bolt))
 }
 
 fn glass_call(ordeal: &Ordeal, x: f32) -> Option<Call> {

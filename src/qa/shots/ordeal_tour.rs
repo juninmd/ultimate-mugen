@@ -11,7 +11,7 @@ const WATCH_TICKS: usize = 7000;
 const HERO_LEVEL: i32 = 8;
 const OPEN_EARLY: i32 = 349;
 const OPEN_LATE: i32 = 300;
-const TRIALS: [(&str, usize); 7] = [("storm", 0), ("caldera", 1), ("deck", 6), ("throne", 2), ("whiteout", 4), ("moonless", 8), ("mirage", 3)];
+const TRIALS: [(&str, usize); 8] = [("storm", 0), ("caldera", 1), ("deck", 6), ("throne", 2), ("whiteout", 4), ("moonless", 8), ("mirage", 3), ("toll", 5)];
 
 pub fn boss_of(only: &str) -> Option<usize> {
     TRIALS.iter().find(|(name, _)| *name == only).map(|&(_, boss)| boss)
@@ -35,6 +35,15 @@ fn gun_shot(ordeal: &Ordeal) -> Option<&'static str> {
     flying.then_some("cannonball").or(burning.then_some("fuse"))
 }
 
+fn duel_shot(ordeal: &Ordeal) -> Option<&'static str> {
+    let left = ordeal.toll.duel?.left;
+    match left {
+        60..=80 => Some("duel"),
+        1..=8 => Some("duel-last"),
+        _ => None,
+    }
+}
+
 fn moment(ordeal: &Ordeal, hero: f32) -> Option<&'static str> {
     match (ordeal.globe, ordeal.taken) {
         (Some(globe), _) if globe.age >= 16 => Some("globe-open"),
@@ -42,7 +51,7 @@ fn moment(ordeal: &Ordeal, hero: f32) -> Option<&'static str> {
         (None, 3) => Some("three-hits"),
         (None, _) if (1..=OPEN_LATE).contains(&ordeal.crack) => Some("cracked"),
         (None, _) if (OPEN_LATE..OPEN_EARLY).contains(&ordeal.crack) => Some("burst"),
-        _ => gun_shot(ordeal).or_else(|| peril_shot(ordeal, hero)),
+        _ => gun_shot(ordeal).or_else(|| duel_shot(ordeal)).or_else(|| peril_shot(ordeal, hero)),
     }
 }
 

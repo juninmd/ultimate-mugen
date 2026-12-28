@@ -8,6 +8,7 @@ mod deck;
 mod mirage;
 mod moonless;
 mod throne;
+mod toll;
 mod whiteout;
 
 const JUMP_AT: f32 = 100.0;
@@ -40,12 +41,13 @@ impl Ai {
             Rite::Whiteout if ordeal.crack == 0 => self.carries_the_fire(m, me, ordeal),
             Rite::Moonless if ordeal.crack == 0 => self.turns_the_mirrors(m, me, ordeal),
             Rite::Mirage if ordeal.crack == 0 => self.seeks_the_true_one(m, me, ordeal),
+            Rite::Toll if ordeal.crack == 0 => self.answers_the_bell(m, me, ordeal),
             _ => dodge(ordeal, f, |_| true).or_else(|| self.brawls(m, me, ordeal.id)),
         }
     }
 
     fn commands_the_ordeal(&mut self, ordeal: &Ordeal) -> Option<u32> {
-        ordeal.rages().then(|| {
+        (ordeal.rages() || ordeal.toll.duel.is_some()).then(|| {
             self.queue.clear();
             self.hold_ticks = 0;
             0

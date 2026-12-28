@@ -95,6 +95,21 @@ fn words(rite: Rite) -> Words {
             edge: "#ffd3e2",
             hot: ("#ffffff", "#ff6f9e"),
         },
+        Rite::Toll => Words {
+            shut: tr3(
+                "ESPÍRITO SERENO: APARE O CORTE DO SINO",
+                "CALM SPIRIT: PARRY THE CUT OF THE BELL",
+                "ESPÍRITU SERENO: PARA EL CORTE DE LA CAMPANA",
+            ),
+            open: tr3(
+                "GUARDA ABERTA, ATAQUE!",
+                "GUARD BROKEN, STRIKE!",
+                "¡GUARDIA ABIERTA, ATACA!",
+            ),
+            cold: ("#7a5230", "#33202a"),
+            edge: "#ffe0a8",
+            hot: ("#ffffff", "#ffb347"),
+        },
         _ => Words {
             shut: tr3(
                 "ARMADURA DE MAGMA: SÓ O GÊISER RACHA",

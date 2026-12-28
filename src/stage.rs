@@ -15,4 +15,5 @@ pub mod skyfall;
 pub mod whiteout;
 pub mod moonless;
 pub mod mirage;
+pub mod toll;
 pub mod ordeal_stage;

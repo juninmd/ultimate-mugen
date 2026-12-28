@@ -67,15 +67,16 @@ pub(super) const PROFILES: [BossProfile; 6] = [
         short_name: "KANAME",
         epithet: lt("Guardião da Lâmina do Inverno Eterno", "Guardian of the Eternal Winter Blade", "Guardián de la Hoja del Invierno Eterno"),
         mechanic: lt(
-            "Duas fases: lâmina espiritual e inverno eterno, com golpes precisos, aparo e pressão de pegada.",
-            "Two phases: spiritual blade and eternal winter, with precise strikes, parries and relentless pressure.",
-            "Dos fases: hoja espiritual e invierno eterno, con golpes precisos, paradas y presión constante.",
+            "Três fases: lâmina espiritual, inverno eterno e o mestre do último corte, que decide tudo num duelo ao toque do sino.",
+            "Three phases: spiritual blade, eternal winter and the master of the last cut, who settles everything in a duel at the toll of a bell.",
+            "Tres fases: hoja espiritual, invierno eterno y el maestro del último corte, que lo decide todo en un duelo al toque de la campana.",
         ),
         stage_theme: "spirit",
         tuning: BossTuning { life: 1.0, attack: 1.03, defence: 1.02, speed: 1.02, meter_regen: 0.6, life_regen: 0.03 },
         phases: &[
             ph(lt("Lâmina Espiritual", "Spiritual Blade", "Hoja Espiritual"), 1.0, 1.0, 1.0, 7),
             ph(lt("Inverno Eterno", "Eternal Winter", "Invierno Eterno"), 1.05, 1.04, 1.03, 8),
+            ph(lt("Mestre do Último Corte", "Master of the Last Cut", "Maestro del Último Corte"), 1.0, 1.0, 1.0, 8),
         ],
         lines: BossLines {
             prefight: lt("Meu aço está sedento. Desembainhe o seu, se tiver coragem.", "My steel is thirsty. Draw yours, if you have the courage.", "Mi acero está sediento. Desenvaina el tuyo, si tienes coraje."),

@@ -6,7 +6,7 @@ use std::sync::{Arc, OnceLock};
 #[cfg(not(target_arch = "wasm32"))]
 use ume_engine::chardef::ImageData;
 
-pub const WONDER_IDS: [&str; 14] = [
+pub const WONDER_IDS: [&str; 15] = [
     "great_wall",
     "petra",
     "christ_redeemer",
@@ -21,10 +21,11 @@ pub const WONDER_IDS: [&str; 14] = [
     "mausoleum_halicarnassus",
     "colossus_rhodes",
     "lighthouse_alexandria",
+    "paris",
 ];
 
 #[cfg(not(target_arch = "wasm32"))]
-const THUMB_BYTES: [&[u8]; 14] = [
+const THUMB_BYTES: [&[u8]; 15] = [
     ume_content::art::THUMBS_GREAT_WALL,
     ume_content::art::THUMBS_PETRA,
     ume_content::art::THUMBS_CHRIST_REDEEMER,
@@ -39,10 +40,11 @@ const THUMB_BYTES: [&[u8]; 14] = [
     ume_content::art::THUMBS_MAUSOLEUM_HALICARNASSUS,
     ume_content::art::THUMBS_COLOSSUS_RHODES,
     ume_content::art::THUMBS_LIGHTHOUSE_ALEXANDRIA,
+    ume_content::art::THUMBS_PARIS,
 ];
 
 #[cfg(not(target_arch = "wasm32"))]
-const STAGE_BYTES: [&[u8]; 14] = [
+const STAGE_BYTES: [&[u8]; 15] = [
     ume_content::art::GREAT_WALL,
     ume_content::art::PETRA,
     ume_content::art::CHRIST_REDEEMER,
@@ -57,18 +59,19 @@ const STAGE_BYTES: [&[u8]; 14] = [
     ume_content::art::MAUSOLEUM_HALICARNASSUS,
     ume_content::art::COLOSSUS_RHODES,
     ume_content::art::LIGHTHOUSE_ALEXANDRIA,
+    ume_content::art::PARIS,
 ];
 
 #[cfg(not(target_arch = "wasm32"))]
 pub fn illustration_preview(id: &str) -> Option<Arc<ImageData>> {
-    static IMAGES: [OnceLock<Option<Arc<ImageData>>>; 14] = [const { OnceLock::new() }; 14];
+    static IMAGES: [OnceLock<Option<Arc<ImageData>>>; 15] = [const { OnceLock::new() }; 15];
     let index = WONDER_IDS.iter().position(|name| *name == id)?;
     IMAGES[index].get_or_init(|| decode_illustration(THUMB_BYTES[index]).ok()).clone()
 }
 
 #[cfg(not(target_arch = "wasm32"))]
 pub fn illustration(id: &str) -> Option<Arc<ImageData>> {
-    static IMAGES: [OnceLock<Option<Arc<ImageData>>>; 14] = [const { OnceLock::new() }; 14];
+    static IMAGES: [OnceLock<Option<Arc<ImageData>>>; 15] = [const { OnceLock::new() }; 15];
     let index = WONDER_IDS.iter().position(|name| *name == id)?;
     IMAGES[index].get_or_init(|| decode_illustration(STAGE_BYTES[index]).ok()).clone()
 }
@@ -168,6 +171,12 @@ pub fn builtin() -> Vec<StageEntry> {
             20,
             [[71, 67, 58], [29, 38, 54], [149, 153, 156]],
         ),
+        entry(
+            "paris",
+            "Paris — Cais do Sena",
+            32,
+            [[138, 104, 196], [238, 132, 150], [132, 88, 84]],
+        ),
     ]
 }
 
@@ -177,7 +186,7 @@ mod tests {
 
     #[test]
     fn wonder_stages_decode_full_images_and_thumbnails() {
-        assert_eq!(WONDER_IDS.len(), 14);
+        assert_eq!(WONDER_IDS.len(), 15);
         for id in WONDER_IDS {
             let thumb = illustration_preview(id).expect("thumb");
             assert_eq!((thumb.w, thumb.h), (240, 135));
@@ -192,7 +201,7 @@ mod tests {
     #[test]
     fn wonder_entries_build_valid_stages() {
         let entries = builtin();
-        assert_eq!(entries.len(), 14);
+        assert_eq!(entries.len(), 15);
         for entry in entries {
             assert!(!entry.name.is_empty());
             let stage = (entry.build)();

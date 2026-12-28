@@ -1,6 +1,6 @@
 use super::{m, StageMeta};
 
-pub(super) const META_B: [StageMeta; 14] = [
+pub(super) const META_B: [StageMeta; 15] = [
     m(
         "hanging_gardens",
         [
@@ -60,6 +60,16 @@ pub(super) const META_B: [StageMeta; 14] = [
         ],
         ["Luz", "Light", "Luz"],
         20,
+    ),
+    m(
+        "paris",
+        [
+            "Pôr do sol às margens do Sena",
+            "Sunset on the banks of the Seine",
+            "Atardecer a orillas del Sena",
+        ],
+        ["Luz", "Light", "Luz"],
+        32,
     ),
     m(
         "glacier_lagoon",

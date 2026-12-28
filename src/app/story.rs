@@ -77,7 +77,7 @@ impl App {
 
     pub(super) fn story_foes(&self, run: &StoryRun) -> Vec<usize> {
         let player = self.player_char_id();
-        run.foes(&player).into_iter().filter_map(|id| self.story_char(id)).collect()
+        run.foes(&player).into_iter().filter_map(|id| self.story_char(id)).chain(self.nemesis_on_the_street(run)).collect()
     }
 
     pub(crate) fn story_enabled(&self) -> bool {
@@ -86,7 +86,7 @@ impl App {
 
     pub(crate) fn story_prepare_fight(&mut self) {
         let Some(run) = self.story.clone() else { return };
-        self.story_prefetch_stage();
+        self.nemesis_picks_a_corner(); self.story_prefetch_stage();
         let foes = self.story_foes(&run);
         let Some(&first) = foes.first() else { return };
         let me = self.sel.0;
@@ -120,7 +120,7 @@ impl App {
     }
 
     pub(crate) fn story_win(&mut self) {
-        if self.story_bonus_begin() {
+        if self.nemesis_falls_in_the_street() || self.story_bonus_begin() {
             return;
         }
         let gained = self.story_fight_score() + self.story_bonus_reward();
@@ -148,13 +148,13 @@ impl App {
     }
 
     pub(crate) fn story_loss(&mut self) {
-        let gained = self.story_fight_score();
+        let (gained, risen) = (self.story_fight_score(), self.nemesis_rises_in_the_street());
         if let Some(run) = self.story.as_mut() {
             run.lost_fight(gained);
         }
         self.audio.stop_music();
         self.session = None;
-        self.screen = Screen::Story { t: 0.0 };
+        self.screen = if risen { crate::app::nemesis::RISE_PAGE } else { Screen::Story { t: 0.0 } };
     }
 
     pub(crate) fn story_level(&self) -> Option<i32> {
@@ -196,7 +196,7 @@ impl App {
                 fighter.life = fighter.life_max;
             }
             let label = text::wave_label(run.wave, run.stage_wave_count(), false);
-            sess.vfx.banner(&text::stage_label(run.stage), &format!("{label} · {}", text::go()), accent);
+            sess.vfx.banner(&text::stage_label(run.stage), &format!("{label} · {}", text::go()), accent); self.nemesis_joining(run).enter(sess);
             return;
         }
         for fighter in sess.m.fighters.iter_mut().filter(|f| !f.is_helper && f.side == 1) {

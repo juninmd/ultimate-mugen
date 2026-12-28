@@ -40,7 +40,7 @@ impl App {
         (reach(&def, drawable(&def, pose)) / standing).max(1.0)
     }
 
-    fn comic_fighter(&self, who: usize, pose: i32) -> Option<Arc<CharDef>> {
+    pub(super) fn comic_fighter(&self, who: usize, pose: i32) -> Option<Arc<CharDef>> {
         let entry = &self.reg.chars[who];
         let pal = if who == self.sel.0 { self.side_pal(0) } else { 1 };
         let acting = pose != STANDING && cfg!(not(target_arch = "wasm32"));

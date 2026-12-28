@@ -23,6 +23,7 @@ The process exits with 1 when any check fails. `UME_SMOKE_ONLY=boot,fight_1v1` (
 | `training` | training mode loads and the simulation advances |
 | `team_5v5` | ten fighters load and render |
 | `story` | story intro and the first wave load and render |
+| `nemesis` | a defeat makes a nemesis, it steps in, uses a technique, and winning ends the hunt; the three pages render |
 
 Every feature also checks the average frame time and every screenshot is checked for a blank or flat frame.
 

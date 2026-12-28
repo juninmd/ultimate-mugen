@@ -51,6 +51,7 @@ mod linked_forms;
 #[cfg(fighters)] mod form_wheel;
 mod freeze_rules;
 mod gethitvar;
+mod grudge;
 #[cfg(fighters)] mod goku_aimed_attacks;
 #[cfg(fighters)] mod goku_arena_powers;
 #[cfg(fighters)] mod goku_kamehamehas;

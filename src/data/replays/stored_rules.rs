@@ -1,5 +1,5 @@
 use serde_json::{json, Map, Value};
-use ume_engine::matchs::{KnockdownRule, KnockdownScope};
+use ume_engine::matchs::{GrudgeRule, KnockdownRule, KnockdownScope};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StoredRules {
@@ -12,6 +12,7 @@ pub struct StoredRules {
     pub team_life_share: bool,
     pub game_speed: f32,
     pub final_boss: bool,
+    pub grudge: Option<GrudgeRule>,
 }
 
 impl Default for StoredRules {
@@ -26,6 +27,7 @@ impl Default for StoredRules {
             team_life_share: false,
             game_speed: 0.0,
             final_boss: false,
+            grudge: None,
         }
     }
 }
@@ -71,6 +73,8 @@ impl StoredRules {
             "team_life_share": self.team_life_share,
             "game_speed": self.game_speed,
             "final_boss": self.final_boss,
+            "grudge_first": self.grudge.map_or(0, |rule| rule.first),
+            "grudge_level": self.grudge.map_or(0, |rule| rule.level),
         })
     }
 
@@ -86,6 +90,7 @@ impl StoredRules {
             team_life_share: flag(r, "team_life_share", true),
             game_speed: real(r, "game_speed", 1.0),
             final_boss: flag(r, "final_boss", false),
+            grudge: Some(int(r, "grudge_level", 0)).filter(|level| *level > 0).map(|level| GrudgeRule::new(int(r, "grudge_first", 0).clamp(0, 255) as u8, level.min(255) as u8)),
         }
     }
 }
@@ -113,5 +118,12 @@ mod tests {
         let rules = StoredRules { final_boss: true, ..StoredRules::from_json(None) };
         assert!(StoredRules::from_json(rules.to_json().as_object()).final_boss);
         assert!(!StoredRules::from_json(json!({ "rounds_to_win": 2 }).as_object()).final_boss);
+    }
+
+    #[test]
+    fn a_fight_against_the_nemesis_replays_with_the_same_techniques() {
+        let rules = StoredRules { grudge: Some(GrudgeRule::new(2, 4)), ..StoredRules::from_json(None) };
+        assert_eq!(StoredRules::from_json(rules.to_json().as_object()).grudge, rules.grudge);
+        assert_eq!(StoredRules::from_json(json!({ "rounds_to_win": 2 }).as_object()).grudge, None);
     }
 }

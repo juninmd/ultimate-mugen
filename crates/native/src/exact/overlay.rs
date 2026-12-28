@@ -16,7 +16,7 @@ pub fn overlay_moves(nc: &NativeChar, anim_no: &HashMap<String, i32>, d: &mut Ch
     }
     let block = overlay_block(d);
     let (mut minus1, mut cns, mut commands) = (String::from("[Statedef -1]\n\n"), String::new(), vec![]);
-    let (movelist, move_states) = compile_moves(nc, anim_no, block, &mut commands, &mut minus1, &mut cns);
+    let (movelist, move_states) = compile_moves(nc, anim_no, block, "", &mut commands, &mut minus1, &mut cns);
     let mut fresh = HashMap::new();
     let air_var = nc.mugen.as_ref().map_or(super::super::air_variant::USED_VAR, super::air_var::free);
     parse_states(&super::air_var::renamed(&(minus1 + &cns), air_var), &mut fresh, true);

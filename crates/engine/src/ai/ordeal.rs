@@ -1,9 +1,10 @@
 use super::Ai;
 use crate::fighter::Fighter;
 use crate::input::k;
-use crate::matchs::{Match, Ordeal, Peril, PerilKind, Rite};
+use crate::matchs::{Gun, Match, Ordeal, Peril, PerilKind, Rite};
 
 mod caldera;
+mod deck;
 
 const JUMP_AT: f32 = 100.0;
 const DUCK_AT: f32 = 90.0;
@@ -23,12 +24,13 @@ impl Ai {
         let f = &m.fighters[me];
         if ordeal.id == f.id {
             return match ordeal.rite {
-                Rite::Tempest => self.commands_the_ordeal(ordeal),
+                Rite::Tempest | Rite::Deck => self.commands_the_ordeal(ordeal),
                 Rite::Caldera => self.charges(m, me, ordeal),
             };
         }
         match ordeal.rite {
             Rite::Caldera if ordeal.crack == 0 => self.baits(m, me, ordeal),
+            Rite::Deck if ordeal.crack == 0 => self.mans_the_guns(m, me, ordeal),
             _ => dodge(ordeal, f, |_| true).or_else(|| self.brawls(m, me, ordeal.id)),
         }
     }

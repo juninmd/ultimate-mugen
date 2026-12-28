@@ -5,6 +5,7 @@ use ume_engine::matchs::{Match, Rite};
 const FIRST_CHALLENGE_FORM: u8 = 2;
 const CLIMAX_FORM: u8 = 3;
 const STORM: [f32; 3] = [0.31, 0.89, 0.82];
+const ABYSS: [f32; 3] = [0.24, 0.94, 0.72];
 const MAGMA: [f32; 3] = [1.0, 0.45, 0.12];
 
 pub(super) fn title(form: u8) -> (&'static str, [f32; 3]) {
@@ -36,6 +37,15 @@ fn trial(rite: Rite) -> (&'static str, String, [f32; 3]) {
                 "NADA HIERE LA ARMADURA · ATRÁELO HACIA UN GÉISER",
             ),
             MAGMA,
+        ),
+        Rite::Deck => (
+            tr3("NAVIO DO KRAKEN", "SHIP OF THE KRAKEN", "BARCO DEL KRAKEN"),
+            tr3(
+                "NADA FERE O CAPITÃO · ATAQUE AO LADO DE UM CANHÃO PARA DISPARAR",
+                "NOTHING HURTS THE CAPTAIN · STRIKE BESIDE A CANNON TO FIRE IT",
+                "NADA HIERE AL CAPITÁN · ATACA JUNTO A UN CAÑÓN PARA DISPARARLO",
+            ),
+            ABYSS,
         ),
     };
     (place, rule.into(), color)

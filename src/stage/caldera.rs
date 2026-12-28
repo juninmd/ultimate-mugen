@@ -1,7 +1,7 @@
 pub(crate) mod art;
 pub(crate) mod perils;
 mod scenery;
-mod skin;
+pub(crate) mod skin;
 
 use crate::boss_arena::view::View;
 use crate::boss_arena::{dress, floor, glow, sky};
@@ -39,7 +39,7 @@ pub(crate) fn draw(g: &Gfx, m: &Match, shx: f32, shy: f32) {
 
 pub(crate) fn front(g: &Gfx, m: &Match, shx: f32, shy: f32) {
     let view = View::new(g, m, shx, shy);
-    skin::draw(&view, m);
+    skin::draw(&view, m, LAVA, EMBER);
     perils::loose(&view, m);
     globe::draw(&view, m, LAVA);
 }

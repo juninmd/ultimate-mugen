@@ -56,6 +56,7 @@ const OWN: [(&str, &[Ascent]); 9] = [
 
 const STORM: Ascent = up("Soberano da Tormenta", "Storm Sovereign", "Soberano de la Tormenta", "#4fe3d2", "#fff0b0");
 const MAGMA: Ascent = up("Titã de Magma", "Magma Titan", "Titán de Magma", "#ff5a1c", "#ffe08a");
+const ABYSS: Ascent = up("Capitão do Abismo", "Captain of the Abyss", "Capitán del Abismo", "#1fe0a8", "#eafff4");
 
 fn granted(form: &Ascent) -> ExtraForm {
     ExtraForm { name: form.name.shown(), color: form.color, accent: form.accent }
@@ -65,6 +66,7 @@ pub fn trial_form(rite: Rite) -> (ExtraForm, &'static str) {
     match rite {
         Rite::Tempest => (granted(&STORM), "storm"),
         Rite::Caldera => (granted(&MAGMA), "fire"),
+        Rite::Deck => (granted(&ABYSS), "water"),
     }
 }
 

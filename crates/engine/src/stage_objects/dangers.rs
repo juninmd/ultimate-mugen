@@ -230,7 +230,7 @@ impl Match {
         }
     }
 
-    pub(super) fn launch_fighter(&mut self, fi: usize, vx: f32, vy: f32) {
+    pub(crate) fn launch_fighter(&mut self, fi: usize, vx: f32, vy: f32) {
         let f = &mut self.fighters[fi];
         f.vel.x = vx;
         f.vel.y = vy;

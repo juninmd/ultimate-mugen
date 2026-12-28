@@ -120,3 +120,28 @@ fn a_hundred_arena_foes_tick_without_allocating() {
         if !cfg!(debug_assertions) { assert!((think + fight) / 600.0 < 8000.0, "a full arena takes {:.0} us", (think + fight) / 600.0); }
     }
 }
+
+#[test]
+fn the_storm_ticks_without_allocating() {
+    let mut v = Vfs::new();
+    add_zip(&mut v, include_bytes!("../../../assets/mugen/elecbyte.zip"), "").unwrap();
+    let def = find_char_defs(&v).into_iter().next().unwrap();
+    let d = Arc::new(load_mugen_char(&v, &def, 1, false).unwrap());
+    let mut m = Match::new(common_def(), None, flat_stage());
+    m.add_player(d.clone(), 0, 8, 1);
+    m.add_player(d, 1, 8, 2);
+    m.start_round();
+    assert!(m.enable_storm());
+    for _ in 0..200 { m.tick(&[0, 0]); }
+    let before = allocs();
+    let n = 2400;
+    let mut perils = 0;
+    for _ in 0..n {
+        m.tick(&[0, 0]);
+        perils += m.storm.as_ref().map_or(0, |storm| storm.live_perils().count());
+    }
+    let per = (allocs() - before) as f64 / n as f64;
+    println!("storm tick: {per:.2} allocations, {perils} perils seen");
+    assert!(perils > 0, "the storm never threw anything");
+    assert!(per <= 0.5, "the storm allocates {per:.2} times per tick");
+}

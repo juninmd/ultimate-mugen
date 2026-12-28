@@ -60,8 +60,17 @@ static BOSS_ARENA: ArenaLayout = ArenaLayout {
     ],
 };
 
-pub(super) fn of(boss_fight: bool) -> &'static ArenaLayout {
-    if boss_fight {
+static STORM_ARENA: ArenaLayout = ArenaLayout {
+    half_period: super::STORM_HALF_WIDTH,
+    first_tier: BOSS_FIRST_TIER,
+    roof: BOSS_FIRST_TIER * 2.0,
+    platforms: &[],
+};
+
+pub(super) fn of(boss_fight: bool, storm: bool) -> &'static ArenaLayout {
+    if storm {
+        &STORM_ARENA
+    } else if boss_fight {
         &BOSS_ARENA
     } else {
         &POWER_ARENA
@@ -104,6 +113,6 @@ impl ArenaLayout {
 
 impl Match {
     pub fn arena_layout(&self) -> &'static ArenaLayout {
-        of(self.boss.is_some())
+        of(self.boss.is_some(), self.storm.is_some())
     }
 }

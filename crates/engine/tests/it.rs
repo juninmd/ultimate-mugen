@@ -170,6 +170,7 @@ mod stage_blast_credit;
 #[cfg(fighters)] mod stage_objects_goal;
 mod stage_player_sctrls;
 mod stage_zones;
+mod storm_form;
 mod standing_hits;
 #[cfg(fighters)] mod story_npcs;
 mod stress;

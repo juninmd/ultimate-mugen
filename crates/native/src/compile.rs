@@ -12,10 +12,10 @@ pub const STANDARD_ANIMS: &[(&str, i32)] = &[
     ("idle", 0), ("turn", 5), ("crouchTurn", 6), ("crouchStart", 10), ("crouch", 11), ("crouchEnd", 12), ("walk", 20), ("walkBack", 21),
     ("jumpStart", 40), ("jumpUp", 41), ("jumpFwd", 42), ("jumpBack", 43), ("jumpDown", 44), ("land", 47), ("run", 100), ("hop", 105),
     ("guardStart", 120), ("crouchGuardStart", 121), ("airGuardStart", 122), ("guard", 130), ("crouchGuard", 131), ("airGuard", 132),
-    ("guardEnd", 140), ("guardHit", 150), ("crouchGuardHit", 152), ("airGuardHit", 154), ("lose", 170), ("draw", 175), ("win", 181), ("intro", 190),
+    ("guardEnd", 140), ("crouchGuardEnd", 141), ("airGuardEnd", 142), ("guardHit", 150), ("crouchGuardHit", 152), ("airGuardHit", 154), ("lose", 170), ("draw", 175), ("win", 181), ("intro", 190),
     ("hitLight", 5000), ("hitMedium", 5001), ("hitHeavy", 5002), ("hitLowLight", 5010), ("hitLowMedium", 5011), ("hitLowHeavy", 5012),
     ("hitCrouch", 5020), ("hitAir", 5030), ("fall", 5050), ("bounce", 5100), ("bounceAir", 5101), ("lieDown", 5110), ("getUp", 5120), ("dead", 5150),
-    ("trip", 5070), ("airRecover", 5040),
+    ("trip", 5070), ("airRecover", 5040), ("dizzy", 5300),
     ("taunt", 195), ("powerUp", 196), ("defeat1", 197), ("defeat2", 198), ("defeat3", 199), ("defeat4", 200),
 ];
 

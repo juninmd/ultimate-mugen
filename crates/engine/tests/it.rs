@@ -119,6 +119,7 @@ mod native_no_stuck_states;
 mod native_normal_reach;
 mod native_power_normals;
 #[cfg(fighters)] mod native_quality_bar;
+mod native_recovery_anims;
 #[cfg(fighters)] mod native_rolled_motions;
 #[cfg(fighters)] mod native_roster_lab;
 #[cfg(fighters)] mod native_same_button_chains;

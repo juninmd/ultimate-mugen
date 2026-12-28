@@ -8,3 +8,4 @@ pub mod stageprops;
 pub mod stages;
 pub mod texgen;
 pub mod void_arena;
+pub mod storm_eye;

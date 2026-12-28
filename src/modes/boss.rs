@@ -6,8 +6,8 @@ pub mod story;
 pub mod text;
 
 pub use catalog::{
-    challenge_line, clean_id, final_arena, is_final_boss, phase_name, phases, profile, BossProfile,
-    FINAL_BOSSES,
+    challenge_line, clean_id, final_arena, is_final_boss, phase_name, phases, profile, storm_rises,
+    BossProfile, FINAL_BOSSES,
 };
 pub use progression::BossProgression;
 pub use text::LocalText;

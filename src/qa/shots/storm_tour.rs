@@ -1,0 +1,91 @@
+use super::finale_tour::{export, place};
+use crate::app::{App, Screen};
+use crate::gfx::*;
+use crate::session::Pilot;
+use crate::shots::find;
+use ume_engine::ai::Ai;
+use ume_engine::matchs::{PerilKind, Storm};
+
+const SCENES: [(u8, usize, f32); 8] = [(21, 0, 4.0), (21, 1, 3.0), (21, 2, 1.9), (21, 3, 2.6), (21, 4, 3.0), (21, 5, 4.0), (21, 6, 4.0), (5, 0, 0.85)];
+const WATCH_TICKS: usize = 7000;
+const HERO_LEVEL: i32 = 8;
+const RUNG: usize = 3;
+
+fn peril_shot(storm: &Storm, hero: f32) -> Option<&'static str> {
+    storm.live_perils().find_map(|peril| match (peril.kind, peril.loose()) {
+        (PerilKind::Ray, false) if peril.warning() > 0.8 => Some("ray-warning"),
+        (PerilKind::Ray, true) if peril.ahead_of(hero) < 150.0 => Some("ray"),
+        (PerilKind::Blade, false) if peril.warning() > 0.8 => Some("blade-warning"),
+        (PerilKind::Blade, true) if peril.ahead_of(hero) < 120.0 => Some("blade"),
+        (PerilKind::Bolt, false) if peril.warning() > 0.8 => Some("bolt-warning"),
+        (PerilKind::Bolt, true) if peril.age > 1 => Some("bolt"),
+        _ => None,
+    })
+}
+
+fn moment(storm: &Storm, hero: f32) -> Option<&'static str> {
+    match (storm.globe, storm.taken) {
+        (Some(globe), _) if globe.age >= 16 => Some("globe-open"),
+        (Some(globe), _) if globe.age >= 6 => Some("globe"),
+        (None, 3) => Some("three-hits"),
+        _ => peril_shot(storm, hero),
+    }
+}
+
+async fn cutscene(app: &mut App, dir: &str) {
+    for (kind, page, t) in SCENES {
+        app.screen = Screen::Cutscene { kind, page, t };
+        app.trans = 0.0;
+        for _ in 0..20 {
+            app.frame().await;
+            next_frame().await;
+        }
+        app.screen = Screen::Cutscene { kind, page, t };
+        app.trans = 0.0;
+        app.frame().await;
+        export(dir, &format!("storm-scene{kind}-{page}")).await;
+    }
+}
+
+pub async fn run(app: &mut App, dir: &str) {
+    let boss = find(app, crate::boss::FINAL_BOSSES[0]);
+    let rungs = crate::boss::phases(crate::boss::FINAL_BOSSES[0]);
+    if let Ok(code) = std::env::var("UME_LANG") {
+        app.settings.lang = crate::i18n::Lang::from_code(&code);
+        crate::i18n::set(app.settings.lang);
+    }
+    if std::env::var_os("UME_FIGHT_ONLY").is_none() {
+        place(app, boss, RUNG, rungs, None);
+        cutscene(app, dir).await;
+    }
+    place(app, boss, RUNG, rungs, None);
+    app.screen = Screen::Vs { t: 2.0, step: 0 };
+    app.trans = 0.0;
+    app.frame().await;
+    export(dir, "storm-versus").await;
+    app.start_fight().await;
+    if let Some(s) = app.session.as_mut() {
+        s.pilots[0] = Pilot::Cpu(Ai::new(HERO_LEVEL, 7));
+    }
+    let mut seen: Vec<&'static str> = Vec::new();
+    for tick in 0..WATCH_TICKS {
+        let App { session, c, audio, .. } = &mut *app;
+        let Some(s) = session.as_mut() else { return };
+        s.m.fighters[0].life = s.m.fighters[0].life_max;
+        s.step_visual(c, audio);
+        let Some(storm) = s.m.storm.as_ref() else { return };
+        let name = match s.m.round_state {
+            2 if s.m.round_time < 60 => Some("opening"),
+            2 => moment(storm, s.m.fighters[0].pos.x),
+            _ => None,
+        };
+        let Some(name) = name.filter(|name| !seen.contains(name)) else { continue };
+        seen.push(name);
+        let (life, foe) = (s.m.fighters[0].life, s.m.fighters[1].life);
+        println!("{name} at tick {tick}: hero {life}, boss {foe}");
+        app.draw_session_only();
+        next_frame().await;
+        app.draw_session_only();
+        export(dir, &format!("storm-{name}")).await;
+    }
+}

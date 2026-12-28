@@ -88,7 +88,7 @@ The bonus adds to what each form already gives, only lasts while transformed, an
 | Kaname Fuyutsuki | Ice | floating ice blades under a pale moon | Spirit Blade, Eternal Winter |
 | Kuchiki Byakuya | Wind | fan of blades with petals | Bankai: Thousand Shadow Petals, Shukei: Hakuteiken (White Emperor) |
 | Lian Feng | Wind | dragon coiling around the fighter | Jade Dragon, Phoenix Lantern |
-| Mikazuki Oboro | Shadow | black sun with a corona | Awakened Veil, Absolute Eclipse, Primordial Eclipse |
+| Mikazuki Oboro | Shadow | black sun with a corona | Awakened Veil, Absolute Eclipse, Primordial Eclipse; as the last arcade boss phase, Storm Sovereign (wind aura) |
 | Shion Kurogane | Shadow | full moon | Full Moon, Black Moon |
 | Suzume Kagerou | Shadow | opening lotus | Night Lotus (Partial), Crimson Shadow (Full Body), Spectral Lotus |
 | Sylene Vashti | Ice | giant snowflake and ice tiara | Winter Queen, Frozen Queen |

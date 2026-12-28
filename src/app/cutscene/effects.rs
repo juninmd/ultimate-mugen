@@ -37,7 +37,8 @@ fn faded(color: Color, a: f32) -> Color {
 }
 
 fn hue(shot: &Shot) -> Color {
-    if shot.becomes.unwrap_or(shot.plate).contains("void") { CYAN } else { GOLD }
+    let plate = shot.becomes.unwrap_or(shot.plate);
+    if plate.contains("void") || plate.contains("storm") { CYAN } else { GOLD }
 }
 
 fn streak(app: &App, a: Vec2, b: Vec2, width: f32, color: Color) {

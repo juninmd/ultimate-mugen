@@ -51,13 +51,13 @@ const OTHERS: [Scene; 9] = [
     scene("ending-walk", 2, 3, 6.0, 0),
 ];
 
-async fn export(dir: &str, name: &str) {
+pub(super) async fn export(dir: &str, name: &str) {
     get_screen_data().export_png(&format!("{dir}/{name}.png"));
     println!("shot {name}");
     next_frame().await;
 }
 
-fn place(app: &mut App, boss: usize, rung: usize, rungs: usize, ally: Option<usize>) {
+pub(super) fn place(app: &mut App, boss: usize, rung: usize, rungs: usize, ally: Option<usize>) {
     let hero = find(app, "kaito");
     app.mode = Mode::Arcade;
     app.session = None;
@@ -138,6 +138,9 @@ async fn story_rival(app: &mut App, dir: &str) {
 
 pub async fn run(app: &mut App, dir: &str) {
     let only = std::env::var("UME_FINALE").unwrap_or_default();
+    if only == "storm" {
+        return super::storm_tour::run(app, dir).await;
+    }
     if only == "story" {
         return story_rival(app, dir).await;
     }

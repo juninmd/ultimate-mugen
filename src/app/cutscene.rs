@@ -33,6 +33,7 @@ mod pick_strip;
 #[path = "cutscene/plates.rs"]
 mod plates;
 mod rival;
+mod storm;
 mod skip;
 #[path = "cutscene/stagecraft.rs"]
 mod stagecraft;
@@ -89,6 +90,7 @@ pub fn script_for_boss(kind: u8, hero_id: &str, hero: &str, hero_quote: &str, bo
                 endings::ending_script(hero_id, hero, hero_quote)
             }
         }
+        21 => storm::script(hero_id, boss_name),
         10 => rival::script(hero_id, hero, id, boss_name),
         _ => endings::ending_script(hero_id, hero, hero_quote),
     }
@@ -147,7 +149,7 @@ impl App {
         let boss_id = self.reg.chars[boss].id.trim_start_matches("umf:").to_string();
         let script = self.scene_script(kind, hero, boss);
         if page >= script.len() { self.cutscene_done(kind); return; }
-        let set = plates::set(&boss_id);
+        let set = plates::for_scene(&boss_id, kind);
         plates::warm(set);
         let cur = &script[page];
         let beat = Beat {
@@ -171,7 +173,7 @@ impl App {
         let ally = self.arcade_ally();
         let ally_name = ally.map(|i| self.reg.chars[i].name.clone()).unwrap_or_default();
         let hero_col = rgb(self.reg.chars[hero].color);
-        let boss_col = match beat.form { 3 => hex("#00f0ff"), 2 => hex("#ffbe3d"), _ => rgb(self.reg.chars[boss].color) };
+        let boss_col = match beat.form { 4 => hex("#4fe3d2"), 3 => hex("#00f0ff"), 2 => hex("#ffbe3d"), _ => rgb(self.reg.chars[boss].color) };
         let chapter = titles::chapter_title(kind, &hero_name, &boss_id, &boss_name);
         self.scene_bars((&chapter.0, &chapter.1), boss_col, page, script.len());
         if shot.titled {
@@ -220,7 +222,7 @@ impl App {
         }
         if kind != 5 { plates::release(); }
         self.screen = match kind {
-            1 | 3 | 4 | 7 | 10 | arcade::ALLY_PICK => Screen::Vs { t: 0.0, step: 0 },
+            1 | 3 | 4 | 7 | 10 | 21 | arcade::ALLY_PICK => Screen::Vs { t: 0.0, step: 0 },
             5 => Screen::Cutscene { kind: 2, page: 0, t: 0.0 },
             _ => {
                 self.replaying = None;

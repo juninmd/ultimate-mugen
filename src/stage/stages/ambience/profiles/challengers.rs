@@ -3,7 +3,7 @@ use super::super::Profile;
 use super::*;
 use crate::stages::finale::{
     BLACK_MOON_ALTAR, FROST_SANCTUM, FROZEN_CROWN, LOTUS, LOTUS_CRIMSON, LOTUS_SPECTRAL,
-    PETAL_SANCTUM, TEMPEST_DECK,
+    PETAL_SANCTUM, STORM_EYE, TEMPEST_DECK,
 };
 
 static LOTUS_TEMPLE: Profile = Profile {
@@ -37,6 +37,17 @@ static LOTUS_SPIRIT: Profile = Profile {
         motes(Petal, 16, -12.0, 10.0, 4.0, [0.0, 0.9], 0xb0f0ff, 0.65),
     ],
     glows: &[glow(0.5, 0.24, 0.20, 0x30c8ff, 0.26, 0.45, 3.2)],
+    beams: &[],
+};
+static HURRICANE: Profile = Profile {
+    floor: 0.78,
+    parallax: &[],
+    mist: &[mist(0.74, 0.16, 9.0, 0.3, 0x9ad8d0, 0.14, 6)],
+    motes: &[
+        motes(Dust, 26, 1.0, 26.0, 1.6, [0.1, 0.95], 0xd0fff4, 0.55),
+        motes(Spark, 12, 9.0, 12.0, 1.4, [0.3, 0.9], 0x8ffff0, 0.7),
+    ],
+    glows: &[glow(0.5, 0.26, 0.20, 0xc8fff4, 0.22, 0.30, 4.5)],
     beams: &[],
 };
 static FROZEN: Profile = Profile {
@@ -108,6 +119,7 @@ pub(super) fn profile(id: &str) -> Option<&'static Profile> {
         (TEMPEST_DECK, &TEMPEST),
         (PETAL_SANCTUM, &PETALS),
         (BLACK_MOON_ALTAR, &BLACK_MOON),
+        (STORM_EYE, &HURRICANE),
     ]
     .into_iter()
     .find(|(arena, _)| arena.id == id)

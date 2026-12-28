@@ -262,7 +262,9 @@ impl App {
             tk,
         );
         let phase = self.arcade_boss_phase();
-        let sub = if phase >= 3 {
+        let sub = if phase >= 4 {
+            crate::i18n::tr3("ARCADE · ÚLTIMO ATO: SOBERANO DA TORMENTA", "ARCADE · LAST ACT: STORM SOVEREIGN", "ARCADE · ÚLTIMO ACTO: SOBERANO DE LA TORMENTA").to_string()
+        } else if phase == 3 {
             tr("ARCADE · CLÍMAX SUPREMO: ECLIPSE PRIMORDIAL", "ARCADE · SUPREME CLIMAX: PRIMORDIAL ECLIPSE").to_string()
         } else if phase == 2 {
             tr("ARCADE · DESAFIO FINAL: ECLIPSE ABSOLUTO", "ARCADE · FINAL CHALLENGE: ABSOLUTE ECLIPSE").to_string()

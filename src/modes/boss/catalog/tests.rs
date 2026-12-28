@@ -26,7 +26,7 @@ fn every_catalog_boss_is_a_real_native_fighter() {
             profile.phases.len() >= 2,
             "{boss} must awaken at least once"
         );
-        assert!(profile.phases.len() <= 3);
+        assert!(profile.phases.len() <= if boss == "oboro" { 4 } else { 3 });
         for phase in profile.phases {
             assert!(phase.name.is_complete());
             assert!(phase.life_mul >= 1.0 && phase.attack_mul >= 0.9 && phase.defence_mul >= 0.9);
@@ -58,7 +58,7 @@ fn every_catalog_boss_is_a_real_native_fighter() {
 #[test]
 fn every_boss_has_a_dedicated_shipped_arena() {
     for (boss, count) in [
-        ("oboro", 3),
+        ("oboro", 4),
         ("garan", 2),
         ("valdric", 2),
         ("suzume", 3),
@@ -86,18 +86,20 @@ fn every_boss_has_a_dedicated_shipped_arena() {
 }
 
 #[test]
-fn oboro_arena_clamps_like_before() {
+fn the_eclipse_boss_climbs_one_arena_per_phase_and_ends_in_the_storm() {
     assert_eq!(
         [
             final_arena("umf:oboro", 1),
             final_arena("oboro", 0),
+            final_arena("oboro", 3),
             final_arena("oboro", 9)
         ]
         .map(|a| a.id),
         [
             "finale/eclipse_moon",
             "finale/eclipse_moon",
-            "finale/eclipse_void"
+            "finale/eclipse_void",
+            "finale/storm_eye"
         ]
     );
 }

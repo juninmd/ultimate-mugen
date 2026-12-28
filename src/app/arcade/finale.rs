@@ -55,8 +55,21 @@ impl App {
         }
     }
 
+    pub(crate) fn storm_rungs(&self, boss: usize) -> usize {
+        let id = &self.reg.chars[boss].id;
+        usize::from(crate::boss::storm_rises(id, crate::boss::phases(id)))
+    }
+
+    pub(crate) fn storm_rises(&self) -> bool {
+        let boss = self.arcade.as_ref().and_then(|run| run.ladder.get(run.index));
+        boss.is_some_and(|&boss| crate::boss::storm_rises(&self.reg.chars[boss].id, self.arcade_boss_phase()))
+    }
+
     pub(crate) fn finale_tune(&self, session: &mut Session, phase: usize) {
-        if phase >= 2 {
+        let storm = self.storm_rises();
+        if storm {
+            session.m.open_every_round_in_form(u8::MAX);
+        } else if phase >= 2 {
             session.m.open_every_round_in_form(phase.min(3) as u8);
         }
         if phase == 0 {
@@ -67,6 +80,9 @@ impl App {
         }
         self.tune_phase(session, phase);
         session.m.grant_arcade_boss_life();
+        if storm && session.m.enable_storm() {
+            crate::storm_eye::take_over(session);
+        }
     }
 
     fn meets_flagged_boss(&self) -> bool {
@@ -79,7 +95,8 @@ impl App {
         let Some(profile) = crate::boss::profile(id) else { return };
         let Some(step) = profile.phases.get((phase - 1).min(profile.phases.len() - 1)) else { return };
         if let Some(fighter) = session.m.fighters.iter_mut().find(|f| !f.is_helper && f.side == 1) {
-            fighter.attack_mul *= step.attack_mul;
+            let strength = if self.storm_rises() { 1.0 } else { fighter.attack_mul };
+            fighter.attack_mul = strength * step.attack_mul;
             fighter.defence_mul *= step.defence_mul;
             fighter.life_max *= step.life_mul;
             fighter.life = fighter.life_max;

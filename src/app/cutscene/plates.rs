@@ -87,6 +87,15 @@ pub(super) fn set(boss: &str) -> &'static Set {
     }
 }
 
+const STORM: Set = Set {
+    arena: ["finale/eclipse_moon.png", "finale/eclipse_void.png", "finale/storm_eye.png"],
+    ..ECLIPSE
+};
+
+pub(super) fn for_scene(boss: &str, kind: u8) -> &'static Set {
+    if matches!(kind, 5 | 21) && crate::boss::storm_rises(boss, crate::boss::phases(boss)) { &STORM } else { set(boss) }
+}
+
 impl Set {
     pub(super) fn files(&self) -> [&'static str; 6] {
         [self.wide, self.close, self.arena[0], self.arena[1], self.arena[2], self.dawn]
@@ -124,6 +133,7 @@ fn bytes(file: &str) -> &'static [u8] {
         "finale/tempest_deck.png" => art::FINALE_TEMPEST_DECK,
         "finale/petal_sanctum.png" => art::FINALE_PETAL_SANCTUM,
         "finale/black_moon_altar.png" => art::FINALE_BLACK_MOON_ALTAR,
+        "finale/storm_eye.png" => art::FINALE_STORM_EYE,
         _ => &[],
     }
 }
@@ -165,7 +175,7 @@ mod tests {
     #[test]
     fn every_camera_angle_of_every_boss_is_shipped() {
         for boss in ["oboro", "umf:garan", "valdric", "suzume", "sylene", "kaname", "marlow", "byakuren", "shion", "someone_else"] {
-            for file in set(boss).files() {
+            for file in set(boss).files().into_iter().chain(for_scene(boss, 5).files()) {
                 let image = crate::stages::decode_illustration(bytes(file)).unwrap_or_else(|error| panic!("{file}: {error}"));
                 assert!(image.w >= 1280 && image.h >= 720, "{file} is too small for a full screen shot");
             }

@@ -6,9 +6,9 @@ pub(super) const PROFILES: [BossProfile; 3] = [
         short_name: "OBORO",
         epithet: lt("O Ilusionista do Eclipse", "The Eclipse Illusionist", "El Ilusionista del Eclipse"),
         mechanic: lt(
-            "Três fases: véu ilusório, eclipse absoluto e vazio primordial, com voo, teletransporte e chama negra.",
-            "Three phases: illusion veil, absolute eclipse and primordial void, with flight, teleport and black flame.",
-            "Tres fases: velo ilusorio, eclipse absoluto y vacío primordial, con vuelo, teletransporte y llama negra.",
+            "Quatro fases: véu ilusório, eclipse absoluto, vazio primordial e a tormenta, que só golpes físicos ferem.",
+            "Four phases: illusion veil, absolute eclipse, primordial void and the storm, which only physical blows can hurt.",
+            "Cuatro fases: velo ilusorio, eclipse absoluto, vacío primordial y la tormenta, que solo hieren los golpes físicos.",
         ),
         stage_theme: "spirit",
         tuning: BossTuning { life: 1.0, attack: 1.0, defence: 1.0, speed: 1.0, meter_regen: 0.8, life_regen: 0.04 },
@@ -16,6 +16,7 @@ pub(super) const PROFILES: [BossProfile; 3] = [
             ph(lt("Véu Desperto", "Awakened Veil", "Velo Despierto"), 1.0, 1.0, 1.0, 7),
             ph(lt("Eclipse Absoluto", "Absolute Eclipse", "Eclipse Absoluto"), 1.0, 1.0, 1.0, 8),
             ph(lt("Eclipse Primordial", "Primordial Eclipse", "Eclipse Primordial"), 1.0, 1.0, 1.0, 8),
+            ph(lt("Soberano da Tormenta", "Storm Sovereign", "Soberano de la Tormenta"), 1.0, 1.0, 1.0, 8),
         ],
         lines: BossLines {
             prefight: lt("Você chegou até aqui... exatamente como eu havia previsto.", "You made it this far... exactly as I foresaw.", "Llegaste hasta aquí... exactamente como lo había previsto."),

@@ -1,5 +1,5 @@
 use super::*;
-use crate::boss::ascents::missing_forms;
+use crate::boss::ascents::{missing_forms, storm_form};
 use crate::boss::BossProfile;
 use crate::registry::{LoadJob, Src};
 use ume_native::extra_forms::{add_forms, own_forms};
@@ -12,6 +12,7 @@ const SPEED_KEYS: [&str; 4] = ["velocity.walk.fwd.x", "velocity.walk.back.x", "v
 struct FinalBoss {
     fighter: Arc<NativeChar>,
     last_phase: bool,
+    storm: bool,
 }
 
 fn raise(def: &mut CharDef, stat: &str, (enough, raised): (f64, f64)) {
@@ -39,8 +40,19 @@ fn with_every_form(fighter: &NativeChar) -> NativeChar {
     full
 }
 
+fn raise_the_storm(fighter: &mut NativeChar) {
+    add_forms(fighter, &[storm_form()]);
+    let forms = fighter.abilities.as_mut().map(|abilities| &mut abilities.forms);
+    if let Some(look) = forms.and_then(|forms| forms.last_mut()).and_then(|form| form.awakening.as_mut()) {
+        look.element = Some("storm".into());
+    }
+}
+
 fn boss_def(boss: &FinalBoss, pal: i32) -> CharDef {
     let mut tuned = with_every_form(&boss.fighter);
+    if boss.storm {
+        raise_the_storm(&mut tuned);
+    }
     if !boss.last_phase {
         return ume_native::compile_native(&tuned, pal, true);
     }
@@ -71,7 +83,11 @@ impl App {
             return None;
         }
         match &self.reg.chars[r].src {
-            Src::Native(fighter) => Some(FinalBoss { fighter: fighter.clone(), last_phase: run.index + 1 == run.ladder.len() }),
+            Src::Native(fighter) => {
+                let storm = self.storm_rises();
+                let last_phase = storm || run.index + 1 + self.storm_rungs(r) >= run.ladder.len();
+                Some(FinalBoss { fighter: fighter.clone(), last_phase, storm })
+            }
             Src::Mugen { .. } => None,
         }
     }
@@ -125,7 +141,7 @@ mod tests {
     #[cfg(fighters)]
     fn shipped(id: &str) -> FinalBoss {
         let path = format!("{}/assets/chars/{id}.json", env!("CARGO_MANIFEST_DIR"));
-        FinalBoss { fighter: Arc::new(serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()), last_phase: false }
+        FinalBoss { fighter: Arc::new(serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()), last_phase: false, storm: false }
     }
 
     #[cfg(fighters)]
@@ -143,5 +159,17 @@ mod tests {
             assert_eq!(plain.c("data.life", 0.0), def.c("data.life", 0.0), "{id}");
             assert_eq!(plain.movelist.len(), def.movelist.len(), "{id} keeps its move list");
         }
+    }
+
+    #[cfg(fighters)]
+    #[test]
+    fn the_storm_is_one_more_form_and_only_the_last_rung_brings_it() {
+        use ume_engine::awakening::Aura;
+        let calm = boss_def(&FinalBoss { last_phase: true, ..shipped("oboro") }, 0);
+        let storm = boss_def(&FinalBoss { last_phase: true, storm: true, ..shipped("oboro") }, 0);
+        assert_eq!(storm.forms.len(), calm.forms.len() + 1);
+        assert_eq!(storm.forms.last().unwrap().look.map(|look| look.aura), Some(Aura::Wind));
+        assert!(calm.forms.iter().all(|form| form.look.is_none_or(|look| look.aura != Aura::Wind)));
+        assert_eq!(calm.c("data.life", 0.0), storm.c("data.life", 0.0));
     }
 }

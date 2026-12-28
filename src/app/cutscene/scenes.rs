@@ -57,6 +57,23 @@ pub(super) fn last_awakening(beat: &Beat, set: &Set) -> Shot {
     }
 }
 
+pub(super) fn storm(beat: &Beat, set: &Set) -> Shot {
+    let [_, void, eye] = set.arena;
+    let fallen = actor(Role::Boss, KNEEL, spot(860.0, FLOOR, 350.0)).held();
+    match beat.page {
+        0 => {
+            let cast = vec![fallen, actor(Role::Hero, IDLE, spot(400.0, FLOOR, 330.0))];
+            shot(void, view(560.0, 380.0, 1.1), view(780.0, 430.0, 1.55), 8.0, with_ally(cast, beat, AWAY))
+        }
+        1 => shot(void, view(800.0, 440.0, 1.6), view(840.0, 455.0, 1.9), 7.0, vec![fallen]),
+        2 => shot(void, view(640.0, 230.0, 1.2), view(640.0, 200.0, 1.7), 7.0, vec![]).into(eye).with(Effect::Awaken),
+        3 => shot(eye, view(640.0, 300.0, 1.7), view(640.0, 360.0, 1.0), 4.0, vec![actor(Role::Boss, POWER, spot(640.0, FLOOR - 60.0, 380.0)).held()]).with(Effect::Awaken).titled(),
+        4 => hero_close(eye, IDLE),
+        5 => shot(eye, view(300.0, 430.0, 1.6), view(960.0, 430.0, 1.5), 9.0, vec![]),
+        _ => face_off(eye, TAUNT, beat),
+    }
+}
+
 pub(super) fn downfall(beat: &Beat, set: &Set) -> Shot {
     let arena = set.arena[2];
     let fallen = actor(Role::Boss, KNEEL, spot(860.0, FLOOR, 350.0)).held();

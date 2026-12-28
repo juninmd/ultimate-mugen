@@ -9,15 +9,20 @@ impl App {
         if self.photo.is_some() {
             return self.photo_frame(dt);
         }
+        crate::app::replay_seek::apply(self).await;
         let replaying = self.replaying.is_some();
+        if replaying && self.c.pressed(nav::BACK) {
+            self.leave_replay();
+            return;
+        }
+        if replaying && crate::app::replay_transport::keys(self) {
+            return;
+        }
+        let replay_total = if replaying { self.replaying.as_ref().map(|r| r.rec.len()).unwrap_or(0) } else { 0 };
         let Some(s) = self.session.as_mut() else {
             self.screen = Screen::Menu { cur: menu_return::slot() };
             return;
         };
-        if replaying && is_key_pressed(KeyCode::Escape) {
-            self.leave_replay();
-            return;
-        }
         if self.c.pressed(nav::AUX) {
             s.r.debug = !s.r.debug;
             self.debug_boxes = s.r.debug; crate::hud::debug_panel::set(s.r.debug);
@@ -25,7 +30,7 @@ impl App {
         }
         crate::session::debug_ctrl::handle_fight_keys(s, replaying, &mut self.c, &mut self.audio);
         let pause_btn = if replaying {
-            is_key_pressed(KeyCode::Space) || self.c.pressed(nav::START)
+            false
         } else {
             (self.c.pressed(nav::START) && !is_key_down(self.c.keys.slots[0][15]) && !is_key_pressed(KeyCode::Enter) && !is_key_pressed(KeyCode::KpEnter))
                 || (is_key_pressed(KeyCode::Escape) && focus_pause::escape_toggles_pause(s.paused, self.pause.confirm.is_some()))
@@ -54,20 +59,6 @@ impl App {
             let label = training_step::step(s, &mut self.c, &mut self.audio);
             self.pause.toast = Some((label, training_step::TOAST_SECONDS));
         }
-        if replaying {
-            if is_key_pressed(KeyCode::Key1) {
-                s.set_speed(1.0);
-            }
-            if is_key_pressed(KeyCode::Key2) {
-                s.set_speed(2.0);
-            }
-            if is_key_pressed(KeyCode::Key4) {
-                s.set_speed(4.0);
-            }
-            if s.paused && (is_key_pressed(KeyCode::Period) || is_key_pressed(KeyCode::Right)) {
-                s.step_frame(&mut self.c, &mut self.audio);
-            }
-        }
         if s.m.training && !s.paused && !replaying && is_key_pressed(KeyCode::Backspace) {
             s.training_reset();
             self.audio.sfx("select");
@@ -80,7 +71,21 @@ impl App {
             s.switch_control();
         }
         s.vfx.banner_top = if crate::hud::crowds_center(&s.m) { 178.0 } else if self.c.touch.enabled { 170.0 } else if s.m.training { 214.0 } else { 124.0 };
-        s.update(dt, &mut self.c, &mut self.audio);
+        if replaying {
+            let remaining = replay_total.saturating_sub(s.rec.len());
+            if !s.paused && remaining > 0 {
+                let per_frame = (s.speed() * (dt * 60.0)).ceil().max(1.0) as usize;
+                if remaining <= per_frame {
+                    for _ in 0..remaining {
+                        s.step_visual(&mut self.c, &mut self.audio);
+                    }
+                } else {
+                    s.update(dt, &mut self.c, &mut self.audio);
+                }
+            }
+        } else {
+            s.update(dt, &mut self.c, &mut self.audio);
+        }
         self.trials_step(dt); self.tutorial_step(dt); self.journey_watch();
         let s = self.session.as_mut().unwrap();
         if !s.paused {
@@ -98,7 +103,7 @@ impl App {
             ume_engine::replay_camera::unframe(&mut s.m, saved);
         }
         if replaying {
-            self.replay_bar();
+            crate::app::replay_transport::draw(self);
         }
         self.trials_draw(); self.tutorial_draw(); self.simple_controls_draw();
         if self.survival_is_playing() {

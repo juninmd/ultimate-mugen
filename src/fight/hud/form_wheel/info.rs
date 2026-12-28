@@ -77,12 +77,35 @@ fn percent(factor: f32) -> i32 {
     ((factor - 1.0) * 100.0).round() as i32
 }
 
+fn attack_gain(base: f64, info: &FormInfo) -> i32 {
+    let body = info.target.as_ref().map_or(1.0, |body| body.force() / base.max(1.0));
+    percent(info.attack * body as f32)
+}
+
 pub(super) fn bonus_of(f: &Fighter, choice: Choice) -> String {
     let Some(info) = form_info(f, choice) else { return String::new() };
-    [(percent(info.attack), tr3("ATAQUE", "ATTACK", "ATAQUE")), (percent(info.defense), tr3("DEFESA", "DEFENSE", "DEFENSA"))]
+    [(attack_gain(f.base_def.force(), info), tr3("ATAQUE", "ATTACK", "ATAQUE")), (percent(info.defense), tr3("DEFESA", "DEFENSE", "DEFENSA"))]
         .iter()
         .filter(|(gain, _)| *gain != 0)
         .map(|(gain, stat)| format!("{gain:+}% {stat}"))
         .collect::<Vec<_>>()
         .join(" · ")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ume_engine::chardef::{CharDef, FORCE};
+
+    #[test]
+    fn a_linked_form_shows_how_much_stronger_its_body_is() {
+        let mut body = CharDef::empty("body");
+        body.constants.insert("data.attack".into(), 90.0);
+        body.constants.insert(FORCE.into(), 180.0);
+        let mut info = FormInfo { name: String::new(), cost: 0.0, attack: 1.0, defense: 1.0, target: Some(body.into()), target_form: 0, look: None };
+        assert_eq!(attack_gain(120.0, &info), 50);
+        info.target = None;
+        info.attack = 1.25;
+        assert_eq!(attack_gain(120.0, &info), 25);
+    }
 }

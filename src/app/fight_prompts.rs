@@ -173,7 +173,7 @@ impl App {
         if finished {
             return;
         }
-        let Some(fighter) = self.session.as_ref().and_then(|s| s.m.fighters.first()) else {
+        let Some(fighter) = self.session.as_ref().map(|s| s.commanded()) else {
             return;
         };
         let facing = fighter.facing;

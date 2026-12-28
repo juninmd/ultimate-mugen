@@ -110,7 +110,7 @@ While jumping, `x` `y` `a` `b` each throw an air normal, and down + `b` is the d
 
 ## Move shortcuts
 
-Open the pause menu, pick a move in the move list and press `1`-`4` (or L1, L2, R1, R2 on a gamepad) to bind it to that slot. Pressing the same slot again clears it. From then on the bound move is performed by one key or button press, with the right motion and buttons played for you. Bindings are stored per fighter in `ultimate-mugen.shortcuts` next to the executable. On the web the gamepad mapping follows the same layout.
+Open the pause menu, pick a move in the move list and press `1`-`4` (or L1, L2, R1, R2 on a gamepad) to bind it to that slot. Pressing the same slot again clears it. From then on the bound move is performed by one key or button press, with the right motion and buttons played for you. Bindings are stored per fighter in `ultimate-mugen.shortcuts` next to the executable. In team fights the pause menu shows the moves and bindings of the fighter you control at that moment, also after `Tab`, a tag or the automatic switch when yours falls. On the web the gamepad mapping follows the same layout.
 
 ## Button prompts
 

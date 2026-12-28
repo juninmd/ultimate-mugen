@@ -1,0 +1,103 @@
+use super::arena_tests::{flat_stage, kfm_def};
+use super::{driver, shortcut, Pilot, Session};
+use crate::controls::Controls;
+use std::sync::Arc;
+use ume_engine::ai::Ai;
+use ume_engine::chardef::CharDef;
+use ume_engine::input::k;
+
+const HERO: &str = "Hero";
+const MATE: &str = "Mate";
+
+fn named(name: &str) -> Arc<CharDef> {
+    let mut def = kfm_def();
+    def.display_name = name.to_string();
+    Arc::new(def)
+}
+
+fn squad(tag: bool) -> Session {
+    let foe = named("Foe");
+    let teams = [vec![named(HERO), named(MATE)], vec![foe.clone(), foe]];
+    let pilots = vec![
+        Pilot::Human(0),
+        Pilot::Cpu(Ai::new(4, 1)),
+        Pilot::Cpu(Ai::new(4, 2)),
+        Pilot::Cpu(Ai::new(4, 3)),
+    ];
+    Session::new(
+        teams,
+        flat_stage(),
+        pilots,
+        false,
+        false,
+        !tag,
+        tag,
+        false,
+        [1.0, 1.0],
+    )
+}
+
+fn press_slot(sess: &Session, c: &mut Controls, slot: usize) -> usize {
+    let f = sess.commanded();
+    shortcut::take_slots(c, 0, 0, &f.def.display_name, &f.def.commands, f.facing);
+    shortcut::take_slots(
+        c,
+        0,
+        k::SLOTS[slot],
+        &f.def.display_name,
+        &f.def.commands,
+        f.facing,
+    );
+    c.touch.macro_q[0].len()
+}
+
+#[test]
+fn tab_gives_the_player_the_moves_and_shortcuts_of_the_new_fighter() {
+    let mut sess = squad(false);
+    let mut c = Controls::new(false);
+    c.shortcuts = Default::default();
+    let command = sess.commanded().def.movelist[0].command.clone();
+    assert_eq!(sess.commanded().def.display_name, HERO);
+    sess.switch_control();
+    assert_eq!(sess.commanded().def.display_name, MATE);
+    c.shortcuts.assign(HERO, 0, &command);
+    assert_eq!(
+        press_slot(&sess, &mut c, 0),
+        0,
+        "a shortcut of the fighter left behind must not fire"
+    );
+    c.shortcuts.assign(MATE, 1, &command);
+    assert!(
+        press_slot(&sess, &mut c, 1) > 0,
+        "the shortcut of the fighter in control must fire"
+    );
+    sess.switch_control();
+    assert_eq!(sess.commanded().def.display_name, HERO);
+}
+
+#[test]
+fn a_shortcut_still_playing_does_not_leak_into_the_next_fighter() {
+    let mut c = Controls::new(false);
+    driver::follow(&mut c, 0, 1);
+    c.touch.macro_q[0].extend([k::D, k::R, k::X]);
+    driver::follow(&mut c, 0, 1);
+    assert_eq!(c.touch.macro_q[0].len(), 3);
+    driver::follow(&mut c, 0, 3);
+    assert!(c.touch.macro_q[0].is_empty());
+}
+
+#[test]
+fn without_a_human_the_first_fighter_is_shown() {
+    let mut sess = squad(false);
+    sess.pilots[0] = Pilot::Cpu(Ai::new(4, 9));
+    assert_eq!(sess.commanded().def.display_name, HERO);
+}
+
+#[test]
+fn a_tag_partner_on_the_field_is_the_fighter_in_control() {
+    let mut sess = squad(true);
+    let roots = sess.m.root_indices();
+    sess.m.fighters[roots[0]].ikemen.standby = true;
+    sess.m.fighters[roots[2]].ikemen.standby = false;
+    assert_eq!(sess.commanded().def.display_name, MATE);
+}

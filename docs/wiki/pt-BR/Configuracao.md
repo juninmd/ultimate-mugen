@@ -108,7 +108,7 @@ No pulo, `x` `y` `a` `b` lançam um golpe aéreo cada, e baixo + `b` é o chute 
 
 ## Atalhos de golpe
 
-No menu de pausa, escolha um golpe na lista e aperte `1`-`4` (ou L1, L2, R1, R2 no gamepad) para ligá-lo àquele slot. Apertar o mesmo slot de novo limpa o atalho. Depois disso, o golpe sai com um único toque, com o movimento e os botões certos executados por você. As ligações ficam por lutador em `ultimate-mugen.shortcuts`, ao lado do executável.
+No menu de pausa, escolha um golpe na lista e aperte `1`-`4` (ou L1, L2, R1, R2 no gamepad) para ligá-lo àquele slot. Apertar o mesmo slot de novo limpa o atalho. Depois disso, o golpe sai com um único toque, com o movimento e os botões certos executados por você. As ligações ficam por lutador em `ultimate-mugen.shortcuts`, ao lado do executável. Em lutas de equipe, o menu de pausa mostra os golpes e atalhos do lutador que você controla naquele momento, também depois do `Tab`, de uma troca no modo Tag ou da troca automática quando o seu cai.
 
 ## Botões na tela
 

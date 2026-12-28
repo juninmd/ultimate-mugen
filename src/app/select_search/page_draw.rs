@@ -1,3 +1,4 @@
+use super::super::rating_badge::short_names;
 use super::*;
 use crate::i18n::tr3;
 
@@ -99,20 +100,15 @@ impl App {
         let credit = crate::credit_line::truncate(&credit, 60);
         self.ui
             .text(&credit, 520.0, y + 23.0, 14.0, muted, Align::Left, false);
-        let s = self.char_stats(i);
-        let stats = [
-            ("select.stat_force", format!("{:.0}", s.force)),
-            ("select.stat_life", format!("{:.0}", s.life)),
-            ("select.stat_speed", format!("{:.1}", s.speed)),
-        ];
-        for (column, (label, value)) in stats.iter().enumerate() {
-            let right = 1224.0 - (2 - column) as f32 * 84.0;
+        let s = self.rating(i);
+        self.rating_box((1184.0, y + 4.0, 40.0, 26.0), s.overall(), 1.0);
+        for (column, (label, value)) in short_names().iter().zip(s.rows()).enumerate() {
+            let right = 1166.0 - (3 - column) as f32 * 66.0;
             self.ui
-                .text(value, right, y + 23.0, 14.0, WHITE, Align::Right, false);
-            let label = crate::i18n::t(label);
+                .text(&format!("{value:.0}"), right, y + 23.0, 14.0, WHITE, Align::Right, false);
             self.ui.text(
                 label,
-                right - 36.0,
+                right - 22.0,
                 y + 23.0,
                 12.0,
                 muted,

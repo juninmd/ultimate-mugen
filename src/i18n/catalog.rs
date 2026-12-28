@@ -82,13 +82,14 @@ catalog! {
     "select.filter_originals" => "ORIGINALS", "ORIGINAIS";
     "select.filter_mugen" => "M.U.G.E.N", "M.U.G.E.N";
     "select.sort_roster" => "ROSTER", "ELENCO";
-    "select.sort_force" => "FORCE", "FORÇA";
+    "select.sort_force" => "OVERALL", "GERAL";
     "select.sort_life" => "LIFE", "VIDA";
     "select.sort_speed" => "SPEED", "VELOCIDADE";
     "select.sort_name" => "NAME", "NOME";
     "select.stat_force" => "STR", "FOR";
     "select.stat_life" => "HP", "VID";
     "select.stat_speed" => "SPD", "VEL";
+    "select.stat_power" => "POW", "POD";
     "select.filter_bosses" => "BOSSES", "CHEFES";
 
     "results.rematch" => "Rematch", "Revanche";

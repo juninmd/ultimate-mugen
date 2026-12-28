@@ -13,16 +13,35 @@ Resumo em português de [Character-Select](../Character-Select.md).
 - Tamanho uniforme: `draw_char_fit` encaixa a caixa envolvente da animação parada num quadro fixo, calculada uma vez por lutador. Sprites e cenários nunca são alterados.
 - Retratos: só as miniaturas visíveis são decodificadas, por no máximo 4 ms por quadro (`src/app/select_thumb.rs`). A grade se completa em poucos quadros, também com o cursor em movimento.
 
-## Força, vida e ordenação
+## Notas, cartas e ordenação
 
-Cada cartão tem uma barra dourada fina na borda inferior, que mostra a força. O painel lateral mostra três medidores acima da placa de nome: FOR (força), VID (vida) e VEL (velocidade de caminhada). Força = ataque × vida / 1000; vida e velocidade vêm dos dados do personagem, nativo ou M.U.G.E.N, e a velocidade é levada para uma tela de 320 de largura, então um lutador HD com o mesmo passo mostra o mesmo número. A tecla `O` alterna a ordem: elenco, força, vida, velocidade e nome. Detalhes em [Character-Select](../Character-Select.md).
+Cada lutador tem quatro notas de 0 a 99 e uma geral, calculadas em `src/app/rating.rs`:
+
+| Nota | De onde vem |
+| --- | --- |
+| **FOR** (força) | `stats.attack`, o nível do lutador. Um lutador M.U.G.E.N importado usa `data.attack` |
+| **VID** (vida) | `data.life` |
+| **VEL** (velocidade) | `velocity.walk.fwd.x`, levada para uma tela de 320 de largura, então um lutador HD com o mesmo passo recebe a mesma nota |
+| **POD** (poder) | dano do super mais forte: `stats.superDamage`, ou a soma de golpes, projéteis e agarrão do melhor golpe `super` vezes o ataque da luta |
+
+Geral = 35% força + 35% poder + 20% vida + 10% velocidade. Cada nota segue a própria curva, então lutadores próximos ainda recebem números diferentes. Os ajustes de ataque, vida e velocidade do jogador mudam as notas. Um lutador convertido pode ter um `data.attack` longe do nível, porque o autor original escreveu golpes pequenos ou grandes: os menus, o super pulo e a roda de transformações usam o nível (`CharDef::force`), e a luta usa `data.attack`.
+
+Onde as notas aparecem:
+
+- O painel do lutador sob o cursor, a ficha e a busca mostram a geral e as quatro notas (`src/app/rating_badge.rs`).
+- Cada cartão da grade tem uma barra dourada fina na borda inferior com a geral.
+- Os modos de equipe mostram a média do time escolhido ao lado dos espaços.
+- `C`, ou o chip COMPARAR CARTAS, abre as cartas dos lutadores (`src/app/select_compare.rs`): duas cartas, bronze, prata, ouro ou lenda, e quem leva vantagem em cada nota. Esquerda e direita trocam o lutador, cima e baixo mudam de carta, `Enter` leva o cursor até o lutador da carta ativa e `Esc` volta.
+- A tela de versus mostra o placar (`src/app/versus_score.rs`): as duas gerais, a vantagem e as quatro notas lado a lado. Em lutas de equipe ele compara a média dos dois times, e cada retrato da faixa do time tem a própria geral.
+
+A tecla `O` alterna a ordem: elenco, geral, vida, velocidade e nome. Os números vêm dos dados do personagem, sem carregar a prévia, e são calculados uma vez. Detalhes em [Character-Select](../Character-Select.md).
 
 ## Elencos grandes (1000+ lutadores e cenários)
 
 - A lista visível (filtro, busca e ordenação) é calculada uma vez e reaproveitada até mudar o filtro, a ordenação, o texto da busca ou o conjunto jogável (`src/app/select_view.rs`). Com 1017 lutadores, ordenar por nome custa cerca de 0,9 ms ao recalcular e 0,08 ms ao reaproveitar.
 - A grade usa só as linhas que cabem acima do rodapé, ou acima dos espaços do time nos modos de equipe, então os espaços nunca cobrem a última linha (`src/app/select_grid.rs`).
 - O selo do cursor (P1, P2, CPU) fica dentro do tile e não cobre mais o nome do tile de cima. Os nomes são cortados na largura do tile com reticências (`App::fit_label`).
-- Uma pílula de busca abaixo do título mostra a busca atual e o número de resultados; `/` ou um clique abre a página de busca, `Esc` ou um clique limpa. A busca procura nome, id, autor, série e perfil, ignora acentos, maiúsculas e hífens, e exige que cada palavra digitada combine (`src/data/search_text.rs`). Nomes que começam com a busca vêm primeiro, e o pacote ou repositório de origem do lutador não conta. Cada resultado mostra o rosto, o crédito e os três atributos. Na página de busca, as setas e `PgUp`/`PgDn` escolhem um resultado e `Enter` leva o cursor até ele.
+- Uma pílula de busca abaixo do título mostra a busca atual e o número de resultados; `/` ou um clique abre a página de busca, `Esc` ou um clique limpa. A busca procura nome, id, autor, série e perfil, ignora acentos, maiúsculas e hífens, e exige que cada palavra digitada combine (`src/data/search_text.rs`). Nomes que começam com a busca vêm primeiro, e o pacote ou repositório de origem do lutador não conta. Cada resultado mostra o rosto, o crédito e as notas. Na página de busca, as setas e `PgUp`/`PgDn` escolhem um resultado e `Enter` leva o cursor até ele.
 - O rodapé mostra a página (`pág 3/15`) ao lado da posição.
 - `F` ou o botão de estrela marca o lutador sob o cursor como favorito; favoritos ganham uma estrela dourada no tile e são salvos (`favorites.txt`). Cada escolha entra nas 24 escolhas recentes (`recent.txt`). Os chips FAVORITOS e RECENTES mostram só esses lutadores, os recentes do mais novo ao mais antigo (`src/app/select_marks.rs`).
 - O chip de autor (`U`, `Shift+U` ou clique) percorre os autores ordenados pelo número de lutadores e se combina com os outros filtros (`src/app/select_author.rs`).

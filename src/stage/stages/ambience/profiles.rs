@@ -6,13 +6,14 @@ mod finale;
 mod frontiers;
 mod frontiers_props;
 mod frontiers_props_b;
+mod paris;
 mod wonders;
 mod wonders_b;
 
-pub const ALL_STAGE_IDS: [&str; 27] = [
+pub const ALL_STAGE_IDS: [&str; 28] = [
     "dojo", "neon", "bamboo", "plains", "spirit", "volcano", "brazil", "great_wall", "petra", "christ_redeemer", "texas", "chichen_itza",
     "colosseum", "taj_mahal", "pyramids_giza", "hanging_gardens", "temple_artemis", "statue_zeus", "mausoleum_halicarnassus",
-    "colossus_rhodes", "lighthouse_alexandria", "glacier_lagoon", "sky_archipelago", "atlantis_depths", "steampunk_foundry",
+    "colossus_rhodes", "lighthouse_alexandria", "paris", "glacier_lagoon", "sky_archipelago", "atlantis_depths", "steampunk_foundry",
     "haunted_hollow", "orbital_station",
 ];
 

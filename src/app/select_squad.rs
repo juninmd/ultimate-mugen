@@ -42,6 +42,9 @@ impl App {
         let n = self.team_n;
         let grid = slots(n);
         let (sw, sh) = (grid.w, grid.h);
+        if let Some(team) = self.team_rating(&self.team_pick) {
+            self.rating_box((grid.x0 - 58.0, grid.y0 + 6.0, 50.0, 34.0), team.overall(), 1.0);
+        }
         for k in 0..n {
             let (x, y) = grid.at(k);
             crate::menu_art::glass(&self.ui, x, y, sw, sh, 1.0);

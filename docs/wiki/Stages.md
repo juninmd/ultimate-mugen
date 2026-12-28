@@ -203,17 +203,21 @@ Each `Layer` has `delta` (parallax), `y`, `front` (drawn in front of the fighter
 
 ## Built-in pixel art
 
-The twenty-seven native arenas use embedded full-color PNG artwork in `assets/stages/`: seven core realms (`dojo.png`, `neon.png`, `bamboo.png`, `plains.png`, `spirit.png`, `volcano.png` and `brazil.png`), seven world landmarks (`great_wall.png`, `petra.png`, `christ_redeemer.png`, `texas.png`, `chichen_itza.png`, `colosseum.png`, `taj_mahal.png`), seven Ancient Wonders of the World (`pyramids_giza.png`, `hanging_gardens.png`, `temple_artemis.png`, `statue_zeus.png`, `mausoleum_halicarnassus.png`, `colossus_rhodes.png`, `lighthouse_alexandria.png`) and six new frontier stages (`glacier_lagoon.png` Lagoa Glacial — Aurora Boreal, `sky_archipelago.png` Arquipélago nas Nuvens, `atlantis_depths.png` Atlântida Submersa, `steampunk_foundry.png` Fundição a Vapor — Distrito das Engrenagens, `haunted_hollow.png` Vale Assombrado — Lua de Outono, `orbital_station.png` Estação Orbital — Cais Estelar). Generation prompts and tool provenance are recorded in `assets/stages/prompts.json`; the frontier plates are built by `tools/gen_frontier_stages.py`. No external image service or filesystem access is needed at runtime.
+The twenty-eight native arenas use embedded full-color PNG artwork in `assets/stages/`: seven core realms (`dojo.png`, `neon.png`, `bamboo.png`, `plains.png`, `spirit.png`, `volcano.png` and `brazil.png`), seven world landmarks (`great_wall.png`, `petra.png`, `christ_redeemer.png`, `texas.png`, `chichen_itza.png`, `colosseum.png`, `taj_mahal.png`), seven Ancient Wonders of the World (`pyramids_giza.png`, `hanging_gardens.png`, `temple_artemis.png`, `statue_zeus.png`, `mausoleum_halicarnassus.png`, `colossus_rhodes.png`, `lighthouse_alexandria.png`), Paris (`paris.png`) and six new frontier stages (`glacier_lagoon.png` Lagoa Glacial — Aurora Boreal, `sky_archipelago.png` Arquipélago nas Nuvens, `atlantis_depths.png` Atlântida Submersa, `steampunk_foundry.png` Fundição a Vapor — Distrito das Engrenagens, `haunted_hollow.png` Vale Assombrado — Lua de Outono, `orbital_station.png` Estação Orbital — Cais Estelar). Generation prompts and tool provenance are recorded in `assets/stages/prompts.json`; the frontier plates are built by `tools/gen_frontier_stages.py`. No external image service or filesystem access is needed at runtime.
 
 `StageArt::Illustrated` draws the background with nearest-neighbor filtering, aligns the fighting floor at 85% of the image height, and clamps horizontal camera movement to the image edges. Team zoom retains the native ground proportion. Fighter shadows, reflections and combat effects remain active; the old procedural prop animations are exclusive to procedural artwork.
 
-All twenty-seven built-in stages have eight ambient animation phases plus midpoint frames under `assets/stages/animation/<stage_id>/`. Each 1672×941 opaque PNG keeps the original artwork and fight floor while advancing stage-specific animation, smooth cross-fade playback runs across a closed 96-tick cycle. Native builds embed the frames; the web build fetches them only for the selected stage. Prompts and event descriptions are recorded in `assets/stages/prompts.json`. Every stage also carries localized metadata (PT-BR, EN, ES taglines and elements) in `src/stage/stages/meta.rs`; the stage selector shows it under the title and renders the full 1672×941 illustration in the hero panel, keeping the 240×135 thumbnail for carousel cards.
+All twenty-eight built-in stages have eight ambient animation phases plus midpoint frames under `assets/stages/animation/<stage_id>/`. Each 1672×941 opaque PNG keeps the original artwork and fight floor while advancing stage-specific animation, smooth cross-fade playback runs across a closed 96-tick cycle. Native builds embed the frames; the web build fetches them only for the selected stage. Prompts and event descriptions are recorded in `assets/stages/prompts.json`. Every stage also carries localized metadata (PT-BR, EN, ES taglines and elements) in `src/stage/stages/meta.rs`; the stage selector shows it under the title and renders the full 1672×941 illustration in the hero panel, keeping the 240×135 thumbnail for carousel cards.
 
 ### Final boss arenas
 
 Five arenas exist only in the final boss matches of Arcade and never show in the stage select: Hall of the Eclipse (`finale/eclipse_moon`, `eclipse_sun`, `eclipse_void`, one per phase of Oboro), Gate of Ashes (`finale/ash_gate`, Garan) and Throne of the Red Star (`finale/crown_hall`, Valdric). `src/stage/stages/finale.rs` maps boss and phase to an arena, `src/app/arcade/finale.rs` swaps it in when the bout loads, and a custom arcade route that names its own stage keeps that stage. They are smaller than the other stages (camera reach 300 instead of 680), so the moon, the skull and the throne stay in frame.
 
 The art is rendered with Blender from `tools/finale/` (Python 3.13 with `pip install bpy==5.3.1 pillow numpy`): `python build.py [plate...] --samples 110 --jobs 3` writes `assets/stages/finale/*.png`. The same models give the camera angles of the arcade cutscenes (gate, throne, road, dawn), 1280x720 each. Native builds embed the plates; the web build fetches them when the scene needs them. Evidence: `UME_SHOTS_ONLY=finale UME_FINALE=oboro` (or `garan`, `valdric`) captures the scenes and the fights.
+
+### Paris
+
+The art of `paris` is a 3D scene rendered with Blender from `tools/paris/` (Python 3.13 with `pip install bpy==5.3.1 pillow numpy`). `python tools/paris/build.py --samples 128` writes `paris.png`, its thumbnail and the 16 loop frames. `scene.py` holds the camera and the layout, `haussmann.py` the buildings, `landmarks.py` the tower, bridge and skyline, `quay.py` the river and the paving, `props.py` the street furniture, trees and barge, `dusk.py` the sky and `finishing.py` the pixel finish. Only the river and the flag are rendered again for each frame, so the rest of the picture never flickers.
 
 ### Living layers
 
@@ -467,3 +471,12 @@ Each native arena in **Ultimate MUGEN** represents a critical focal point in the
 
 - **Atmosphere:** The monumental three-tiered Pharos tower projecting a brilliant golden light beam over churning Mediterranean waves at midnight. White limestone battlements and royal Ptolemaic banners frame the ramparts.
 - **Lore & Affinities:** Guiding light across dangerous seas and cosmic crossroads. Kaito Arashi, Shion Kurogane, and Jin Kazaguruma meet at the midnight ramparts as the beacon sweeps the horizon.
+
+---
+
+### 22. Paris (`paris`) — *Paris — Cais do Sena*
+
+![Paris](../../assets/stages/paris.png)
+
+- **Atmosphere:** An autumn evening on the banks of the Seine. The sun sets beside the Eiffel Tower, golden light falls on the Haussmann facades with their café and bakery, the lampposts are already lit and a barge rocks at its mooring.
+- **Lore & Affinities:** Neutral ground. Fighters from anywhere meet on the wet cobblestones, between the café tables and the advertising column.

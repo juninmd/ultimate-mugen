@@ -10,6 +10,7 @@ pub struct Shortcuts {
     by_fighter: BTreeMap<String, [String; SLOT_COUNT]>,
     /// slot bits held last frame, so a binding fires once per press
     pub prev: [u32; 2],
+    pub driven: [Option<u32>; 2],
 }
 
 /// Engine bits of the keyboard shortcut keys 1-4 that are held.

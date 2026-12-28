@@ -203,17 +203,21 @@ Cada `Layer` tem `delta` (parallax), `y`, `front` (desenhada na frente dos lutad
 
 ## Pixel art dos cenários nativos
 
-As vinte e sete arenas nativas usam imagens PNG coloridas incorporadas de `assets/stages/`: os sete reinos principais (`dojo.png`, `neon.png`, `bamboo.png`, `plains.png`, `spirit.png`, `volcano.png` e `brazil.png`), os sete cenários emblemáticos do mundo (`great_wall.png`, `petra.png`, `christ_redeemer.png`, `texas.png`, `chichen_itza.png`, `colosseum.png`, `taj_mahal.png`), as sete Maravilhas do Mundo Antigo (`pyramids_giza.png`, `hanging_gardens.png`, `temple_artemis.png`, `statue_zeus.png`, `mausoleum_halicarnassus.png`, `colossus_rhodes.png`, `lighthouse_alexandria.png`) e seis novos cenários de fronteira (`glacier_lagoon.png` Lagoa Glacial — Aurora Boreal, `sky_archipelago.png` Arquipélago nas Nuvens, `atlantis_depths.png` Atlântida Submersa, `steampunk_foundry.png` Fundição a Vapor — Distrito das Engrenagens, `haunted_hollow.png` Vale Assombrado — Lua de Outono, `orbital_station.png` Estação Orbital — Cais Estelar). Os prompts e a ferramenta de geração estão registrados em `assets/stages/prompts.json`; as artes novas são geradas por `tools/gen_frontier_stages.py`. O jogo não precisa de serviço externo de imagens nem de acesso a esses arquivos em execução.
+As vinte e oito arenas nativas usam imagens PNG coloridas incorporadas de `assets/stages/`: os sete reinos principais (`dojo.png`, `neon.png`, `bamboo.png`, `plains.png`, `spirit.png`, `volcano.png` e `brazil.png`), os sete cenários emblemáticos do mundo (`great_wall.png`, `petra.png`, `christ_redeemer.png`, `texas.png`, `chichen_itza.png`, `colosseum.png`, `taj_mahal.png`), as sete Maravilhas do Mundo Antigo (`pyramids_giza.png`, `hanging_gardens.png`, `temple_artemis.png`, `statue_zeus.png`, `mausoleum_halicarnassus.png`, `colossus_rhodes.png`, `lighthouse_alexandria.png`), Paris (`paris.png`) e seis novos cenários de fronteira (`glacier_lagoon.png` Lagoa Glacial — Aurora Boreal, `sky_archipelago.png` Arquipélago nas Nuvens, `atlantis_depths.png` Atlântida Submersa, `steampunk_foundry.png` Fundição a Vapor — Distrito das Engrenagens, `haunted_hollow.png` Vale Assombrado — Lua de Outono, `orbital_station.png` Estação Orbital — Cais Estelar). Os prompts e a ferramenta de geração estão registrados em `assets/stages/prompts.json`; as artes novas são geradas por `tools/gen_frontier_stages.py`. O jogo não precisa de serviço externo de imagens nem de acesso a esses arquivos em execução.
 
 `StageArt::Illustrated` desenha o fundo com filtro nearest-neighbor, alinha o piso a 85% da altura da imagem e limita o movimento horizontal da câmera às bordas da imagem. O zoom de equipes mantém a proporção nativa do chão. Sombras, reflexos dos lutadores e efeitos de combate continuam ativos; as antigas animações de objetos ficam exclusivas da arte procedural.
 
-Todas as vinte e sete arenas nativas têm oito fases de animação ambiente e quadros intermediários em `assets/stages/animation/<stage_id>/`. Cada PNG opaco de 1672×941 preserva a arte e o piso de luta enquanto avança a animação própria do cenário; o cross-fade suave roda em um ciclo fechado de 96 ticks. Builds nativas incorporam os quadros; a versão web só os busca para o cenário selecionado. Prompts e eventos estão em `assets/stages/prompts.json`. Cada cenário também tem metadados localizados (taglines e elementos em PT-BR, EN e ES) em `src/stage/stages/meta.rs`; o seletor os exibe sob o título e mostra a ilustração completa de 1672×941 no herói, mantendo a miniatura de 240×135 nos cartões.
+Todas as vinte e oito arenas nativas têm oito fases de animação ambiente e quadros intermediários em `assets/stages/animation/<stage_id>/`. Cada PNG opaco de 1672×941 preserva a arte e o piso de luta enquanto avança a animação própria do cenário; o cross-fade suave roda em um ciclo fechado de 96 ticks. Builds nativas incorporam os quadros; a versão web só os busca para o cenário selecionado. Prompts e eventos estão em `assets/stages/prompts.json`. Cada cenário também tem metadados localizados (taglines e elementos em PT-BR, EN e ES) em `src/stage/stages/meta.rs`; o seletor os exibe sob o título e mostra a ilustração completa de 1672×941 no herói, mantendo a miniatura de 240×135 nos cartões.
 
 ### Arenas do chefe final
 
 Cinco arenas existem só nas partidas do chefe final do Arcade e nunca aparecem na escolha de cenário: Salão do Eclipse (`finale/eclipse_moon`, `eclipse_sun`, `eclipse_void`, uma por fase do Oboro), Portão das Cinzas (`finale/ash_gate`, Garan) e Trono da Estrela Rubra (`finale/crown_hall`, Valdric). `src/stage/stages/finale.rs` liga chefe e fase à arena, `src/app/arcade/finale.rs` troca o cenário no carregamento da luta, e uma rota de arcade que define o próprio cenário continua com ele. São menores que os outros cenários (a câmera alcança 300 em vez de 680), então a lua, a caveira e o trono ficam sempre no quadro.
 
 A arte é renderizada com Blender em `tools/finale/` (Python 3.13 com `pip install bpy==5.3.1 pillow numpy`): `python build.py [plate...] --samples 110 --jobs 3` grava `assets/stages/finale/*.png`. Os mesmos modelos dão os ângulos de câmera das cutscenes do arcade (portão, trono, caminho, alvorada), em 1280x720. A versão nativa embute as imagens; a web baixa cada uma quando a cena precisa. Evidência: `UME_SHOTS_ONLY=finale UME_FINALE=oboro` (ou `garan`, `valdric`) captura as cenas e as lutas.
+
+### Paris
+
+A arte de `paris` é uma cena 3D renderizada com Blender a partir de `tools/paris/` (Python 3.13 com `pip install bpy==5.3.1 pillow numpy`). `python tools/paris/build.py --samples 128` grava `paris.png`, a miniatura e os 16 quadros do loop. `scene.py` tem a câmera e a composição, `haussmann.py` os prédios, `landmarks.py` a torre, a ponte e o horizonte, `quay.py` o rio e o calçamento, `props.py` o mobiliário urbano, as árvores e o barco, `dusk.py` o céu e `finishing.py` o acabamento em pixel art. Só o rio e a bandeira são renderizados de novo a cada quadro, então o resto da imagem nunca pisca.
 
 ### Camadas vivas
 
@@ -467,3 +471,12 @@ Cada arena nativa de **Ultimate MUGEN** representa um ponto de convergência geo
 
 - **Atmosfera:** A imensa torre de três estágios de Pharos projetando um feixe de luz dourada varrendo o mar revolto à meia-noite sob um céu repleto de estrelas. Muralhas brancas de calcário e estandartes ptolemaicos ao vento.
 - **Lore e Afinidades:** Guia supremo de marinheiros e estudiosos de Alexandria. Kaito Arashi, Shion Kurogane e Jin Kazaguruma se reúnem nas muralhas enquanto o facho de luz corta as trevas oceânicas.
+
+---
+
+### 22. Paris — Cais do Sena (`paris`)
+
+![Paris](../../../assets/stages/paris.png)
+
+- **Atmosfera:** Fim de tarde de outono no cais do Sena. O sol se põe ao lado da Torre Eiffel, a luz dourada bate nas fachadas haussmannianas com o café e a padaria, os lampiões já estão acesos e um barco balança preso ao cais.
+- **Lore e Afinidades:** Terreno neutro. Lutadores de qualquer origem se encontram no calçamento molhado, entre as mesas do café e a coluna de cartazes.

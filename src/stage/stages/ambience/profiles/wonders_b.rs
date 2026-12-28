@@ -198,6 +198,7 @@ pub(super) fn profile(id: &str) -> Option<&'static Profile> {
         "mausoleum_halicarnassus" => &MAUSOLEUM,
         "colossus_rhodes" => &RHODES,
         "lighthouse_alexandria" => &PHAROS,
+        "paris" => &super::paris::PARIS,
         _ => return None,
     })
 }

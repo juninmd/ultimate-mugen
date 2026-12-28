@@ -7,8 +7,8 @@ use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 pub use ume_formats::air::{AnimFrame, Animation, Blend, Box4};
 
-mod constants;
-pub use constants::default_constants;
+mod constants; mod force;
+pub use constants::default_constants; pub use force::FORCE;
 mod image;
 pub use image::ImageData;
 mod index_pixels;

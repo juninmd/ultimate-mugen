@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 pub const DEFAULT_SEED: u32 = 0x2545_f491;
 
-mod spawn; pub use spawn::STAGE_SHADOW; pub(crate) use spawn::cast_shadow; use spawn::ExplodAnchor; mod arena_layout; pub use arena_layout::{ArenaLayout, ArenaPlatform, BOSS_ARENA_HALF_WIDTH}; mod boss; pub use boss::{BossRules, BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_MIN_TILES, BOSS_SPEED_FACTOR, BOSS_SQUAD_MAX}; mod fury; pub use fury::FURY_GAIN; mod arcade_boss; pub use arcade_boss::{bars_left, ARCADE_BOSS_BARS}; mod boss_stun; pub use boss_stun::{boss_bars, BOSS_STUN_TICKS, ENGINE_STATE_BOSS_STUN}; mod boss_phase; pub use boss_phase::{boss_phase_for, BOSS_FINAL_LIFE, BOSS_FINAL_SPEED, BOSS_RAGE_ATTACK, BOSS_RAGE_LIFE}; mod elixir; pub use elixir::{Elixir, ELIXIR_LIFE_FACTOR}; mod boss_bean; pub use boss_bean::{BEAN_RESPAWN_TICKS, BEAN_SPOTS}; mod swarm; pub use swarm::{arena_tiles, Swarm, ARENA_MAP_SCALE, SWARM_MAX_TOTAL}; mod duel; mod factions; pub use factions::ARENA_MAX_TEAMS; mod ring_out; pub use ring_out::{launch_scale, RING_OUT_MAX_LAUNCH}; mod power_arena; pub use power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ENGINE_STATE_ARENA_EXIT}; mod power_platforms; pub use power_platforms::{ARENA_PLATFORMS, ARENA_TIER}; mod air_dash; mod armor; mod award; mod bounds; mod clash; mod beam_clash; pub use beam_clash::{BeamClash, BEAM_CLASH_TICKS, BEAM_MASH, BEAM_WIN}; mod forms; mod linked_form; pub(crate) use forms::LEGACY_COST as LEGACY_FORM_COST; mod wheel_wish; mod guard; mod knockdown; pub use knockdown::{KnockdownRule, KnockdownScope, DEFAULT_KNOCKDOWN_PRESET, KNOCKDOWN_PRESETS}; mod tally; pub use tally::BoutTally; mod minus4; mod priority; mod telemetry; pub use telemetry::ComboTelemetry; mod types; mod budget; pub use budget::MAX_HELPERS; mod unleash; mod walk; mod round_camera; mod crowd; mod captive; mod side_pick; pub use side_pick::Aim; mod round_reset; mod session; pub use session::Session;
+mod spawn; pub use spawn::STAGE_SHADOW; pub(crate) use spawn::cast_shadow; use spawn::ExplodAnchor; mod arena_layout; pub use arena_layout::{ArenaLayout, ArenaPlatform, BOSS_ARENA_HALF_WIDTH}; mod boss; pub use boss::{BossRules, BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_MIN_TILES, BOSS_SPEED_FACTOR, BOSS_SQUAD_MAX}; mod fury; pub use fury::FURY_GAIN; mod arcade_boss; pub use arcade_boss::{bars_left, ARCADE_BOSS_BARS}; mod boss_stun; pub use boss_stun::{boss_bars, BOSS_STUN_TICKS, ENGINE_STATE_BOSS_STUN}; mod boss_phase; pub use boss_phase::{boss_phase_for, BOSS_FINAL_LIFE, BOSS_FINAL_SPEED, BOSS_RAGE_ATTACK, BOSS_RAGE_LIFE}; mod elixir; pub use elixir::{Elixir, ELIXIR_LIFE_FACTOR}; mod boss_bean; pub use boss_bean::{BEAN_RESPAWN_TICKS, BEAN_SPOTS}; mod swarm; pub use swarm::{arena_tiles, Swarm, ARENA_MAP_SCALE, SWARM_MAX_TOTAL}; mod duel; mod factions; pub use factions::ARENA_MAX_TEAMS; mod ring_out; pub use ring_out::{launch_scale, RING_OUT_MAX_LAUNCH}; mod power_arena; pub use power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ENGINE_STATE_ARENA_EXIT}; mod power_platforms; pub use power_platforms::{ARENA_PLATFORMS, ARENA_TIER}; mod air_dash; mod armor; mod award; mod bounds; mod clash; mod beam_clash; pub use beam_clash::{BeamClash, BEAM_CLASH_TICKS, BEAM_MASH, BEAM_WIN}; mod forms; mod linked_form; pub(crate) use forms::LEGACY_COST as LEGACY_FORM_COST; mod wheel_wish; mod guard; mod knockdown; pub use knockdown::{KnockdownRule, KnockdownScope, DEFAULT_KNOCKDOWN_PRESET, KNOCKDOWN_PRESETS}; mod tally; pub use tally::BoutTally; mod minus4; mod priority; mod telemetry; pub use telemetry::ComboTelemetry; mod types; mod budget; pub use budget::MAX_HELPERS; mod unleash; mod walk; mod round_camera; mod crowd; mod captive; mod lost_helpers; mod side_pick; pub use side_pick::Aim; mod round_reset; mod session; pub use session::Session;
 pub use types::*;
 
 #[derive(Clone)]
@@ -690,7 +690,7 @@ impl Match {
             let f = &mut self.fighters[i];
             let frozen = f.hit_pause > 0 || f.hit_shake > 0;
             f.width_override = None; f.height_override = None; f.clsn_mods.retain_mut(|c| { if c.time > 0 { c.time -= 1; } c.time != 0 }); f.player_push = !f.ikemen.standby; f.trans = None; f.draw_offset = V2::default();
-            if !frozen { (f.screen_bound, f.move_camera) = (true, [true; 2]); } if f.palfx.as_ref().is_some_and(|p| p.expired()) { f.palfx = None; }
+            if !frozen { (f.screen_bound, f.move_camera) = (true, [true; 2]); f.age_hit_filters(); } if f.palfx.as_ref().is_some_and(|p| p.expired()) { f.palfx = None; }
             if (!frozen || f.has_assert(asf::ANIMATEHITPAUSE)) && !f.has_assert(asf::ANIMFREEZE) { f.advance_anim(); }
             self.run_states(i); if let Some(i) = self.idx_hint(id, order_i) { self.fighters[i].state_pending = false; }
         }
@@ -721,10 +721,6 @@ impl Match {
             if f.move_hit > 0 { f.move_hit += 1; }
             if f.move_guarded > 0 { f.move_guarded += 1; }
             if f.move_countered > 0 { f.move_countered += 1; }
-            for slot in f.not_hit_by.iter_mut().flatten() { slot.1 -= 1; }
-            for slot in f.hit_by.iter_mut().flatten() { slot.1 -= 1; }
-            for slot in f.not_hit_by.iter_mut() { if slot.as_ref().is_some_and(|n| n.1 <= 0) { *slot = None; } }
-            for slot in f.hit_by.iter_mut() { if slot.as_ref().is_some_and(|n| n.1 <= 0) { *slot = None; } }
             if let Some(p) = f.palfx.as_mut() { p.elapsed += 1; }
             let tp = f.after_image.as_ref().and_then(|_| f.frame()).map(|fr| TrailPoint { x: f.pos.x, y: f.pos.y, group: fr.group, index: fr.index, fx: fr.x, fy: fr.y, flip_h: fr.flip_h, facing: f.facing });
             if let Some(ai) = f.after_image.as_mut() {
@@ -738,16 +734,16 @@ impl Match {
         self.rescue_stuck(); self.ring_step();
         self.push_and_bound();
         self.rebind();
-        self.free_captives();
+        self.free_captives(); self.dismiss_lost_helpers();
         self.boss_step(); self.detect_hits(); self.ring_out_step(); self.stage_objects_step(); self.power_arena_ring_outs(); self.swarm_step(); self.elixir_step();
         self.bound_fighters();
         crate::ikemen::life::maintain(self);
-        for f in self.fighters.iter_mut() {
-            for o in f.hit_overrides.iter_mut() { if let Some(h) = o { if h.time > 0 { h.time -= 1; if h.time == 0 { *o = None; } } } }
-        }
         let paused = paused_by.is_some();
         self.beam_clash_step(inputs, paused);
         self.update_projectiles(paused);
+        for f in self.fighters.iter_mut() {
+            for o in f.hit_overrides.iter_mut() { if let Some(h) = o { if h.time > 0 { h.time -= 1; if h.time == 0 { *o = None; } } } }
+        }
         self.update_explods(paused);
         self.settle_lanes(); if !self.lane_scroll_step() && self.global_asserts & gsf::CAMERAFREEZE == 0 { self.update_camera(); }
         if !paused || self.pause.as_ref().is_some_and(|p| !p.pause_bg) { self.bg_time += 1; if let Some(bg) = self.bg.as_mut() { bg.step(); } }
@@ -991,7 +987,7 @@ impl Match {
     pub fn can_be_hit(&self, d: usize, hd: &HitDefData, side: usize, juggle_key: u32) -> bool {
         let f = &self.fighters[d];
         let team_ok = match hd.affect_team { 'B' => true, 'F' => f.faction == side, _ => f.faction != side };
-        if f.destroyed || !team_ok || !f.alive || f.ikemen.standby || f.helper_projectile { return false; }
+        if f.destroyed || !team_ok || !f.alive || f.ikemen.standby || f.helper_projectile || f.awaits_first_tick() { return false; }
         if f.move_type == 'H' {
             if hd.chain_id.is_some_and(|c| f.ghv.hit_id != c) { return false; }
             if f.ghv.hit_id >= 0 && hd.no_chain_id.contains(&Some(f.ghv.hit_id)) { return false; }

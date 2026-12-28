@@ -1,6 +1,7 @@
 use super::boss_pick::rules_line;
 use super::boss_squad::{pick_choices, squad_cap, BOSS_SQUADS};
 use super::*;
+use crate::comic::{panel::Panel, INK};
 use crate::i18n::tr3;
 use ume_engine::matchs::{BOSS_ARENA_HALF_WIDTH, BOSS_STUN_TICKS};
 
@@ -68,8 +69,8 @@ impl App {
         }
 
         let info_y = 400.0;
-        crate::menu_art::glass(&self.ui, 120.0, info_y, VW - 240.0, 180.0, 1.0);
-        self.ui.text(&rules_line(), VW / 2.0, info_y + 44.0, 24.0, hex("#ff6b7d"), Align::Center, true);
+        Panel::note(&self.ui, Rect::new(120.0, info_y, VW - 240.0, 180.0), hex("#e5213f"));
+        self.ui.text(&rules_line(), VW / 2.0, info_y + 44.0, 24.0, hex("#b3122c"), Align::Center, true);
         let wide = (BOSS_ARENA_HALF_WIDTH * 2.0) as u32;
         let stun = BOSS_STUN_TICKS / 60;
         let mut lines = vec![
@@ -92,7 +93,7 @@ impl App {
         let gap = if record.is_some() { 24.0 } else { 32.0 };
         for (n, text) in lines.iter().enumerate() {
             let shown = self.fit_line(text, 18.0, VW - 280.0);
-            let ink = if n == 3 { hex("#ffcc33") } else { hex("#c9c2e2") };
+            let ink = if n == 3 { hex("#8a3f00") } else { INK };
             self.ui.text(&shown, 144.0, info_y + 86.0 + n as f32 * gap, 18.0, ink, Align::Left, false);
         }
 

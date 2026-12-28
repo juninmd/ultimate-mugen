@@ -1,40 +1,22 @@
 use super::direction::{Effect, Shot};
-use crate::comic::{tone, INK};
-use crate::gfx::*;
+use crate::comic::ink::{self, Ink};
 use crate::ui::{Ui, VH, VW};
 
 pub(super) const HIT_AT: f32 = 0.55;
 const CLASH_AT: f32 = 0.45;
-const BEAT: f32 = 0.085;
-const BLOOD: Color = Color::new(0.72, 0.05, 0.1, 1.0);
 
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(super) struct Impact {
-    pub ground: Color,
-    pub figures: Color,
-    pub lines: Color,
-    step: f32,
-}
-
-pub(super) fn at(effect: Effect, t: f32) -> Option<Impact> {
+pub(super) fn at(effect: Effect, t: f32) -> Option<Ink> {
     let hit = match effect {
         Effect::Strike => HIT_AT,
         Effect::Clash => CLASH_AT,
         _ => return None,
     };
-    match ((t - hit) / BEAT).floor() as i32 {
-        _ if t < hit => None,
-        0 => Some(Impact { ground: INK, figures: WHITE, lines: BLOOD, step: 0.0 }),
-        1 => Some(Impact { ground: BLOOD, figures: INK, lines: INK, step: 1.0 }),
-        _ => None,
-    }
+    ink::frame(t - hit)
 }
 
-impl Impact {
-    pub(super) fn backdrop(&self, ui: &Ui, center: (f32, f32)) {
-        ui.rect(0.0, 0.0, VW, VH, self.ground);
-        tone::focus_lines(ui, center, 210.0, 64, self.step, self.lines);
-    }
+pub(super) fn backdrop(ink: &Ink, ui: &Ui, center: (f32, f32)) {
+    ui.rect(0.0, 0.0, VW, VH, ink.ground);
+    ink.focus(ui, center);
 }
 
 pub(super) fn center(shot: &Shot, project: impl Fn(f32, f32) -> (f32, f32)) -> (f32, f32) {
@@ -48,12 +30,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_blow_is_drawn_in_two_quick_frames_and_never_on_a_white_screen() {
-        assert!(at(Effect::Strike, HIT_AT - 0.01).is_none() && at(Effect::Strike, HIT_AT + BEAT * 2.1).is_none());
-        assert!(at(Effect::Calm, HIT_AT + 0.01).is_none() && at(Effect::Strike, 99.0).is_none());
-        for t in [HIT_AT + 0.01, HIT_AT + BEAT + 0.01] {
-            let ground = at(Effect::Strike, t).unwrap().ground;
-            assert!(ground.r * 0.3 + ground.g * 0.6 + ground.b * 0.1 < 0.3);
-        }
+    fn only_a_strike_and_a_clash_are_drawn_in_ink() {
+        assert!(at(Effect::Strike, HIT_AT - 0.01).is_none() && at(Effect::Strike, HIT_AT + 0.01).is_some());
+        assert!(at(Effect::Clash, CLASH_AT + 0.01).is_some() && at(Effect::Calm, HIT_AT + 0.01).is_none());
     }
 }

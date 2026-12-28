@@ -110,7 +110,7 @@ impl App {
         let climate = weather::of(shot.becomes.filter(|_| t > MORPH_START + MORPH_SECS * 0.5).unwrap_or(shot.plate));
         let blow = impact::at(shot.effect, t).filter(|_| !crate::tweaks::current().flash_reduced());
         if let Some(blow) = blow {
-            blow.backdrop(&self.ui, impact::center(shot, |x, y| effects::project(&view, x, y)));
+            impact::backdrop(&blow, &self.ui, impact::center(shot, |x, y| effects::project(&view, x, y)));
             for actor in &shot.cast {
                 self.draw_actor(actor, beat, cast, &view, t, &Paint::Flat(blow.figures));
             }

@@ -21,7 +21,7 @@ mod high_sky;
 mod layers;
 mod mugen_layers;
 mod off_screen;
-pub(crate) mod placed; mod placement; pub(crate) mod still; pub use placed::PlacedSprite;
+pub(crate) mod placed; mod inked; mod placement; pub(crate) mod still; pub use placed::PlacedSprite;
 mod rim; mod projector;
 #[cfg(feature = "model3d")]
 mod ring;
@@ -368,6 +368,14 @@ impl MatchRenderer {
         (g.ox, g.oy) = on_screen((0.0, 0.0));
         let s = g.view_scale;
         self.fx.begin_frame(m, gain); crate::stagelook::select(stage.kind);
+        vfx.comic.see(g, m, shx, shy);
+        if let Some((ink, at)) = vfx.inked(gain) {
+            let blow = on_screen((at.0 - m.camera.x + m.view_w / 2.0, at.1 - m.view_top() + m.stage.zoffset));
+            let view = Rect::new(ox0, oy0, m.view_w * s0, m.view_h * s0);
+            self.draw_inked(g, m, &inked::Page { ink, view, blow, at: at.0, ui }, [shx, shy]);
+            (g.view_scale, g.ox, g.oy) = (s0, ox0, oy0);
+            return vfx.params(0.0, (0.5, 0.5), 0.0);
+        }
         if m.power_arena {
             crate::power_arena::draw(g, m, shx, shy);
         } else {

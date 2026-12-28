@@ -1,4 +1,6 @@
 pub mod balloon;
+pub mod burst;
+pub mod ink;
 pub mod lettering;
 pub mod panel;
 pub mod tone;

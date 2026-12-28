@@ -13,7 +13,7 @@ mod aura_anchor;
 mod final_form;
 mod elixir;
 mod boss_phase;
-mod boss_stun;
+mod boss_stun; pub mod comic;
 mod crack;
 mod dash;
 #[cfg(test)]
@@ -181,7 +181,7 @@ pub struct Vfx {
     tick: u32,
     pub cinema: cinema::CinemaDirector,
     pub human: Vec<u32>,
-    priority: bool,
+    priority: bool, pub comic: comic::Comic,
 }
 
 const MAX_FLOATS: usize = 6;
@@ -237,7 +237,7 @@ impl Vfx {
             tick: 0,
             cinema: cinema::CinemaDirector::default(),
             human: vec![],
-            priority: false,
+            priority: false, comic: comic::Comic::default(),
         }
     }
     fn r(&mut self) -> f32 {
@@ -674,7 +674,7 @@ impl Vfx {
             Event::RoundStart(_) => self.reset_round_presentation(),
             _ => {}
         }
-        self.set_priority(false);
+        self.comic_event(ev, m); self.set_priority(false);
     }
 
     /// Per simulation tick: landing / run dust, super aura.
@@ -879,7 +879,7 @@ impl Vfx {
 
     /// Per rendered frame (real time).
     pub fn update(&mut self, dt: f32) {
-        self.sheets.update(dt);
+        self.sheets.update(dt); self.comic.update(dt);
         let k = dt * 60.0;
         for p in &mut self.parts {
             p.life -= dt;
@@ -1344,6 +1344,7 @@ impl Vfx {
                 crate::ui::Align::Center,
             );
         }
+        self.draw_comic(&tp, ui);
     }
 
     /// Screen-space speed lines (radial) around `focus` (screen px).

@@ -83,7 +83,11 @@ impl Vfx {
             }
             state.celebrated.push(f.id);
             let (x, y) = (f.pos.x, f.lane - 40.0);
-            self.float(x, y, crate::i18n::tr("NOCAUTE!", "K.O.!").to_string(), 13.0, KO_COLOR);
+            if self.comic.on {
+                self.comic_defeat(f);
+            } else {
+                self.float(x, y, crate::i18n::tr("NOCAUTE!", "K.O.!").to_string(), 13.0, KO_COLOR);
+            }
             self.ring(x, y, 70.0, 0.4, 2.2, KO_COLOR);
             self.spark_burst(x, y, 1.0, 14, 3.2, KO_COLOR, 3.1);
         }

@@ -1,4 +1,5 @@
 use super::{Banner, Vfx};
+use crate::comic::{panel::Panel, INK};
 use crate::gfx::*;
 use crate::ui::{Align, Ui, VW};
 
@@ -29,7 +30,7 @@ impl Vfx {
     pub fn draw_banners(&self, ui: &Ui) {
         let mut top = self.banner_top - BOX_ABOVE_BASELINE;
         for b in self.newest_banners() {
-            draw_plate(ui, b, top);
+            if self.comic.on { draw_strip(ui, b, top) } else { draw_plate(ui, b, top) }
             top += ROW * presence(b.t);
         }
     }
@@ -37,6 +38,22 @@ impl Vfx {
 
 fn slanted(cx: f32, y: f32, half: f32, h: f32) -> [Vec2; 4] {
     [vec2(cx - half + SLANT, y), vec2(cx + half, y), vec2(cx + half - SLANT, y + h), vec2(cx - half, y + h)]
+}
+
+fn draw_strip(ui: &Ui, b: &Banner, top: f32) {
+    let shown = presence(b.t).min((b.t / 0.08).min(1.0));
+    let ink = |a: f32| Color { a: a * shown, ..INK };
+    let color = Color::new(b.col[0], b.col[1], b.col[2], shown);
+    let widest = ui.measure(&b.text, 25.0, true).max(ui.measure(&b.sub, 13.0, false));
+    let half = (widest / 2.0 + 30.0).max(120.0);
+    let top = top - 10.0 * (1.0 - crate::comic::ease_out(b.t / 0.16));
+    let h = if b.sub.is_empty() { PLATE_H - 14.0 } else { PLATE_H };
+    let cx = VW / 2.0;
+    Panel::strip(ui, (cx, top), (half, h), color);
+    ui.text(&b.text, cx, top + 26.0, 25.0, ink(1.0), Align::Center, true);
+    if !b.sub.is_empty() {
+        ui.text(&b.sub, cx, top + 43.0, 13.0, ink(0.85), Align::Center, false);
+    }
 }
 
 fn draw_plate(ui: &Ui, b: &Banner, top: f32) {

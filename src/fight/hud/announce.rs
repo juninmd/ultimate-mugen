@@ -25,7 +25,7 @@ fn look(kind: AnnounceKind, letters: usize) -> Look {
     Look { size, accent: Color::new(1.0, 0.74, 0.25, 1.0), ink: Color::new(1.0, 0.97, 0.9, 1.0) }
 }
 
-fn height(kind: AnnounceKind) -> f32 {
+pub(super) fn height(kind: AnnounceKind) -> f32 {
     match kind {
         AnnounceKind::Ko => KO_HEIGHT,
         AnnounceKind::Win => WIN_HEIGHT,

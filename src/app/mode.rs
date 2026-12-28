@@ -40,6 +40,9 @@ impl Mode {
     pub fn is_team(self) -> bool {
         matches!(self, Mode::TeamSeq | Mode::TeamSimul | Mode::TeamTag | Mode::PowerArena | Mode::Boss)
     }
+    pub fn told_as_a_comic(self) -> bool {
+        matches!(self, Mode::Arcade | Mode::Story | Mode::PowerArena | Mode::Boss)
+    }
     pub fn arena_props(self) -> bool {
         !matches!(self, Mode::Cpu | Mode::Versus | Mode::Arena3d | Mode::Watch | Mode::TeamSeq | Mode::TeamSimul | Mode::TeamTag)
     }

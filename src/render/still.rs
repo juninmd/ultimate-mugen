@@ -1,5 +1,6 @@
 use super::placement::{Placement, Pose};
 use super::{projector, Gfx, PlacedSprite, SpriteTex};
+use crate::comic::{burst::star, tone};
 use crate::gfx::*;
 use crate::ui::Ui;
 use ume_engine::chardef::{CharDef, Sprite};
@@ -17,12 +18,14 @@ struct Body {
     h: f32,
 }
 
+#[derive(Clone)]
 struct Cutout {
     tex: SpriteTex,
     body: Body,
     flip: bool,
 }
 
+#[derive(Clone)]
 pub struct Still {
     winner: Cutout,
     loser: Cutout,
@@ -75,10 +78,14 @@ fn cut_out(g: &mut Gfx, m: &Match, fighter: &Fighter) -> Option<Cutout> {
 }
 
 impl Still {
-    pub fn of_knockout(g: &mut Gfx, m: &Match) -> Option<Still> {
-        let fallen = m.roots().find(|f| f.side == 1 && !f.alive)?;
+    pub fn of_knockout(g: &mut Gfx, m: &Match, side: usize) -> Option<Still> {
+        let fallen = m.roots().find(|f| f.side != side && !f.alive)?;
         let away = |f: &Fighter| (f.pos.x - fallen.pos.x).abs();
-        let standing = m.roots().filter(|f| f.side == 0 && f.alive).min_by(|a, b| away(a).total_cmp(&away(b)))?;
+        let standing = m.roots().filter(|f| f.side == side && f.alive).min_by(|a, b| away(a).total_cmp(&away(b)))?;
+        Self::of_pair(g, m, standing, fallen)
+    }
+
+    pub fn of_pair(g: &mut Gfx, m: &Match, standing: &Fighter, fallen: &Fighter) -> Option<Still> {
         let winner = cut_out(g, m, standing)?;
         let mut loser = cut_out(g, m, fallen)?;
         loser.body = brought_near(winner.body, loser.body);
@@ -86,7 +93,7 @@ impl Still {
         Some(Still { winner, loser, frame })
     }
 
-    pub fn impact(&self, area: Rect) -> (f32, f32) {
+    fn impact(&self, area: Rect) -> (f32, f32) {
         let (k, dx, dy) = self.fit(area);
         let near = |a: Body, b: Body| (a.left.max(b.left) + (a.left + a.w).min(b.left + b.w)) * 0.5;
         let y = self.loser.body.top + self.loser.body.h * 0.42;
@@ -100,7 +107,17 @@ impl Still {
         (k, dx, dy)
     }
 
-    pub fn draw(&self, ui: &Ui, area: Rect, ink: f32) {
+    pub fn scene(&self, ui: &Ui, area: Rect, accent: Color, ink: f32) {
+        let dark = |a: f32| Color { a, ..crate::comic::INK };
+        let room = Rect::new(area.x + area.w * 0.1, area.y + area.h * 0.1, area.w * 0.74, area.h * 0.86);
+        let hit = self.impact(room);
+        tone::focus_lines(ui, hit, area.h * 0.34, 44, 0.0, dark(0.5));
+        tone::halftone(ui, Rect::new(area.x, area.y + area.h * 0.4, area.w, area.h * 0.6), tone::Dense::Bottom, dark(0.45));
+        star(ui, hit, area.h * 0.44, Color { a: 0.6, ..accent });
+        self.draw(ui, room, ink);
+    }
+
+    fn draw(&self, ui: &Ui, area: Rect, ink: f32) {
         let (k, dx, dy) = self.fit(area);
         let place = |cutout: &Cutout| PlacedSprite {
             tex: cutout.tex.clone(),

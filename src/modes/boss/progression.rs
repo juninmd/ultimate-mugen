@@ -236,7 +236,7 @@ mod tests {
                 "sylene"
             ]
             .map(super::super::phases),
-            [4, 4, 3, 3, 3, 2]
+            [4, 4, 3, 3, 3, 3]
         );
     }
 }

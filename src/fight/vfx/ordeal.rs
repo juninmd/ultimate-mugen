@@ -2,9 +2,10 @@ use super::quality;
 use super::Vfx;
 use crate::i18n::tr3;
 use std::f32::consts::PI;
-use tones::{aura, color, CROWN, EMBER, STAR, STONE, WIND};
+use tones::{aura, color, CROWN, EMBER, ICE, STAR, STONE, WIND};
 use ume_engine::matchs::{Match, OrdealEvent, PerilKind, Rite, GLOBE_REACH, PILLAR_STEP, SHOT_HIGH};
 
+mod frost;
 mod tones;
 
 const SHOT_AT: f32 = -SHOT_HIGH;
@@ -33,7 +34,12 @@ impl Vfx {
                 _ => "meter",
             }),
             OrdealEvent::Loosed { kind, x } => self.peril_loosed(rite, kind, x),
+            OrdealEvent::Lit { x } if rite == Rite::Whiteout => self.fire_starts(x),
             OrdealEvent::Lit { x } => self.fuse_burns(x),
+            OrdealEvent::Doused { x } => self.fire_dies(x),
+            OrdealEvent::Kindled { x, .. } => self.fists_kindle(x),
+            OrdealEvent::Frozen { x, .. } => self.cold_takes(x),
+            OrdealEvent::Chipped { x, .. } if rite == Rite::Whiteout => self.mantle_chips(x),
             OrdealEvent::Fired { x, dir } => self.gun_fires(x, dir),
             OrdealEvent::Chipped { x, left } => self.pillar_cracks(x, left),
             OrdealEvent::Raised => self.pillars_rise(),
@@ -45,6 +51,7 @@ impl Vfx {
         let tone = match rite {
             Rite::Caldera => STONE,
             Rite::Throne => CROWN,
+            Rite::Whiteout => ICE,
             _ => WIND,
         };
         self.ring(x, y, 46.0, 0.28, 2.2, tone);
@@ -80,6 +87,7 @@ impl Vfx {
         let (call, chips) = match rite {
             Rite::Deck => (tr3("EM CHEIO!", "DIRECT HIT!", "¡DE LLENO!"), [0.36, 0.24, 0.15]),
             Rite::Throne => (tr3("ESCUDO CAIU!", "SHIELD DOWN!", "¡ESCUDO CAÍDO!"), [0.62, 0.45, 0.30]),
+            Rite::Whiteout => (tr3("DERRETEU!", "MELTED!", "¡DERRETIDO!"), [0.62, 0.86, 1.0]),
             _ => (tr3("RACHOU!", "CRACKED!", "¡SE AGRIETÓ!"), [0.20, 0.13, 0.15]),
         };
         self.ring(x, y, 150.0, 0.5, 5.0, EMBER);

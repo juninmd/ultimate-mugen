@@ -39,7 +39,7 @@ pub(super) fn of(plate: &str) -> Climate {
         climate(Sky::Embers, (1.0, 0.5, 0.16), (1.0, 0.42, 0.14), false)
     } else if is("petal") || is("lotus") {
         climate(Sky::Petals, (1.0, 0.62, 0.74), (1.0, 0.55, 0.7), is("lotus"))
-    } else if is("froz") || is("frost") {
+    } else if is("froz") || is("frost") || is("white_court") {
         climate(Sky::Snow, (0.9, 0.96, 1.0), (0.6, 0.88, 1.0), true)
     } else if is("storm") {
         climate(Sky::Rain, (0.72, 0.94, 0.92), (0.4, 0.95, 0.88), true)

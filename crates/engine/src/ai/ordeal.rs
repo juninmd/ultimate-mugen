@@ -6,6 +6,7 @@ use crate::matchs::{Gun, Match, Ordeal, Peril, PerilKind, Rite};
 mod caldera;
 mod deck;
 mod throne;
+mod whiteout;
 
 const JUMP_AT: f32 = 100.0;
 const DUCK_AT: f32 = 90.0;
@@ -26,14 +27,15 @@ impl Ai {
         let f = &m.fighters[me];
         if ordeal.id == f.id {
             return match ordeal.rite {
-                Rite::Tempest | Rite::Deck | Rite::Throne => self.commands_the_ordeal(ordeal),
                 Rite::Caldera => self.charges(m, me, ordeal),
+                _ => self.commands_the_ordeal(ordeal),
             };
         }
         match ordeal.rite {
             Rite::Caldera if ordeal.crack == 0 => self.baits(m, me, ordeal),
             Rite::Deck if ordeal.crack == 0 => self.mans_the_guns(m, me, ordeal),
             Rite::Throne if ordeal.crack == 0 => self.breaks_the_pillars(m, me, ordeal),
+            Rite::Whiteout if ordeal.crack == 0 => self.carries_the_fire(m, me, ordeal),
             _ => dodge(ordeal, f, |_| true).or_else(|| self.brawls(m, me, ordeal.id)),
         }
     }

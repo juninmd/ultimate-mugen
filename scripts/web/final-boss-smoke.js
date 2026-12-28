@@ -14,6 +14,7 @@ const RUNS = [
   { name: 'garan-3', query: 'e2e_arcade_boss=1&e2e_arcade_rung=2', arena: 'finale/caldera', form: 5, scene: SCENE.trial, ordeal: 'Caldera' },
   { name: 'marlow-3', query: 'e2e_arcade_boss=6&e2e_arcade_rung=2', arena: 'finale/ghost_deck', form: 5, scene: SCENE.trial, ordeal: 'Deck' },
   { name: 'valdric-3', query: 'e2e_arcade_boss=2&e2e_arcade_rung=2', arena: 'finale/crown_fall', form: 5, scene: SCENE.trial, ordeal: 'Throne' },
+  { name: 'sylene-3', query: 'e2e_arcade_boss=4&e2e_arcade_rung=2', arena: 'finale/white_court', form: 5, scene: SCENE.trial, ordeal: 'Whiteout' },
   { name: 'valdric', query: 'e2e_arcade_boss=2', arena: 'finale/crown_hall', form: 0 },
   { name: 'suzume-1', query: 'e2e_arcade_boss=3', arena: 'finale/lotus_temple', form: 0 },
   { name: 'suzume-2', query: 'e2e_arcade_boss=3&e2e_arcade_rung=1', arena: 'finale/lotus_crimson', form: 2, scene: SCENE.sun },

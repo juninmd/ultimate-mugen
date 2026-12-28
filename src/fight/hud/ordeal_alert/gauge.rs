@@ -50,6 +50,21 @@ fn words(rite: Rite) -> Words {
             edge: "#ffe2a8",
             hot: ("#fff3cf", "#ffab2e"),
         },
+        Rite::Whiteout => Words {
+            shut: tr3(
+                "MANTO DE GELO: GOLPEIE COM O FOGO DA FOGUEIRA",
+                "ICE MANTLE: STRIKE WITH THE HEAT OF A BONFIRE",
+                "MANTO DE HIELO: GOLPEA CON EL FUEGO DE LA HOGUERA",
+            ),
+            open: tr3(
+                "MANTO DERRETIDO, ATAQUE!",
+                "MANTLE MELTED, STRIKE!",
+                "¡MANTO DERRETIDO, ATACA!",
+            ),
+            cold: ("#3d6d94", "#17324f"),
+            edge: "#d8f4ff",
+            hot: ("#fff0c0", "#ff7a24"),
+        },
         _ => Words {
             shut: tr3(
                 "ARMADURA DE MAGMA: SÓ O GÊISER RACHA",
@@ -140,7 +155,7 @@ where
     } else {
         let whole = slant::quad(p, 1, left, y, GAUGE.0, GAUGE.1);
         poly::grad_v(&whole, hex(words.cold.0), hex(words.cold.1));
-        let broken = GAUGE.0 * ordeal.shrine.broken();
+        let broken = GAUGE.0 * ordeal.shrine.broken().max(ordeal.hearth.melted());
         if broken > 0.0 {
             let part = slant::quad(p, 1, right - broken, y, broken, GAUGE.1);
             poly::grad_v(&part, hex(words.hot.0), hex(words.hot.1));

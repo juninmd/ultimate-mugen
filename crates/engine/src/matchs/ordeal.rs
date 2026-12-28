@@ -2,7 +2,9 @@ use super::*;
 
 mod battery;
 mod crack;
+mod events;
 mod globe;
+mod hearth;
 mod perils;
 mod rite;
 mod shrine;
@@ -10,7 +12,11 @@ mod volley;
 
 pub use battery::{Battery, Gun, Shot, FUSE_TICKS, GUN_STEP, RELOAD_TICKS, SHOT_HIGH};
 pub use crack::CRACK_TICKS;
+pub use events::OrdealEvent;
 pub use globe::{Globe, GLOBE_REACH, GLOBE_TICKS};
+pub use hearth::{
+    Fire, Hearth, FIRE_STEP, FROZEN_TICKS, HEAT_FULL, KINDLED, MANTLE, NUMB, SNUFFED_TICKS,
+};
 pub use perils::{Peril, PerilKind, BLADE_ROOF, RAY_HEIGHT};
 pub use rite::{Nature, Rite};
 pub use shrine::{Pillar, Shrine, PILLAR_HEALTH, PILLAR_SHAKE, PILLAR_STEP};
@@ -19,48 +25,6 @@ pub use volley::{MAX_PERILS, ROD_STEP, VENT_STEP};
 pub const STORM_HITS: u8 = 5;
 pub const ORDEAL_HALF: f32 = super::ARENA_HALF_WIDTH * super::ARENA_MAP_SCALE as f32;
 const EDGE_ROOM: f32 = 30.0;
-
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum OrdealEvent {
-    Immune {
-        fighter: u32,
-        x: f32,
-        y: f32,
-    },
-    Opened {
-        fighter: u32,
-        x: f32,
-    },
-    Globe {
-        fighter: u32,
-        x: f32,
-    },
-    Warned {
-        kind: PerilKind,
-        x: f32,
-    },
-    Loosed {
-        kind: PerilKind,
-        x: f32,
-    },
-    Lit {
-        x: f32,
-    },
-    Fired {
-        x: f32,
-        dir: f32,
-    },
-    Chipped {
-        x: f32,
-        left: i32,
-    },
-    Raised,
-    Struck {
-        kind: PerilKind,
-        fighter: u32,
-        x: f32,
-    },
-}
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Ordeal {
@@ -72,6 +36,7 @@ pub struct Ordeal {
     pub perils: [Option<Peril>; MAX_PERILS],
     pub battery: Battery,
     pub shrine: Shrine,
+    pub hearth: Hearth,
     recoil: i32,
     unpaid: u8,
     life: f32,
@@ -91,6 +56,7 @@ impl Ordeal {
             perils: Default::default(),
             battery: Battery::of(rite),
             shrine: Shrine::of(rite),
+            hearth: Hearth::of(rite),
             recoil: 0,
             unpaid: 0,
             life,
@@ -167,6 +133,7 @@ impl Match {
             }
             return false;
         }
+        let burnt = !felt && proj.is_none() && self.burn_mantle(a, d);
         let now = self.game_time;
         let f = &mut self.fighters[a];
         if let Some((pid, _)) = proj {
@@ -176,7 +143,7 @@ impl Match {
             f.move_guarded = 1;
             f.hit_pause = hd.guard_pause_p1;
         }
-        if !felt {
+        if !felt && !burnt {
             self.events.push(Event::Ordeal(OrdealEvent::Immune {
                 fighter: id,
                 x: at.0,
@@ -199,6 +166,7 @@ impl Match {
                 self.step_perils(&mut ordeal, i);
                 self.step_battery(&mut ordeal, i);
                 self.step_shrine(&mut ordeal, i);
+                self.step_hearth(&mut ordeal, i);
             }
         }
         self.ordeal = Some(ordeal);

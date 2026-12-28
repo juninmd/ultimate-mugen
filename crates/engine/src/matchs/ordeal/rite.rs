@@ -38,6 +38,13 @@ const LASER: Nature = Nature {
     half: 30.0,
     sweep: 2.4,
 };
+const ICICLE: Nature = Nature {
+    warn: 50,
+    ticks: 30,
+    bite: 6,
+    half: 38.0,
+    sweep: 0.0,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Nature {
@@ -54,23 +61,24 @@ pub enum Rite {
     Caldera,
     Deck,
     Throne,
+    Whiteout,
 }
 
 impl Rite {
     pub fn half(self) -> f32 {
         match self {
             Rite::Tempest => ORDEAL_HALF,
-            Rite::Caldera | Rite::Deck | Rite::Throne => super::super::ARENA_HALF_WIDTH * CRATER_TILES,
+            _ => super::super::ARENA_HALF_WIDTH * CRATER_TILES,
         }
     }
 
     pub(super) fn spot(self, x: f32) -> f32 {
         match self {
-            Rite::Tempest | Rite::Deck | Rite::Throne => x,
             Rite::Caldera => {
                 let last = self.half() - VENT_STEP;
                 (x.clamp(-last, last) / VENT_STEP).round() * VENT_STEP
             }
+            _ => x,
         }
     }
 
@@ -81,13 +89,14 @@ impl Rite {
             (Rite::Caldera, PerilKind::Bolt) => GEYSER,
             (Rite::Deck, PerilKind::Bolt) => KRAKEN,
             (Rite::Throne, PerilKind::Bolt) => LASER,
+            (Rite::Whiteout, PerilKind::Bolt) => ICICLE,
         }
     }
 
     pub(super) fn blow_share(self) -> f32 {
         match self {
             Rite::Tempest => TEMPEST_SHARE,
-            Rite::Caldera | Rite::Deck | Rite::Throne => CRACKED_SHARE,
+            _ => CRACKED_SHARE,
         }
     }
 }
@@ -96,7 +105,7 @@ impl Ordeal {
     pub(super) fn feels(&self, physical: bool) -> bool {
         match self.rite {
             Rite::Tempest => physical,
-            Rite::Caldera | Rite::Deck | Rite::Throne => self.crack > 0,
+            _ => self.crack > 0,
         }
     }
 

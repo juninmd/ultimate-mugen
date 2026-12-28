@@ -12,4 +12,5 @@ pub mod storm_eye;
 pub mod caldera;
 pub mod ghost_deck;
 pub mod skyfall;
+pub mod whiteout;
 pub mod ordeal_stage;

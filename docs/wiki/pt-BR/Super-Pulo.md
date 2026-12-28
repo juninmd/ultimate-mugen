@@ -16,7 +16,7 @@ O cima precisa vir até 14 ticks (cerca de um quarto de segundo) depois de solta
 
 ## Alcance
 
-A altura e a distância crescem juntas, de 3 a 10 vezes o pulo do próprio lutador, com a *Força* da tela de seleção (ataque × vida ÷ 1000).
+A altura e a distância crescem juntas, de 3 a 10 vezes o pulo do próprio lutador, com a força do lutador: nível (`stats.attack`) × vida ÷ 1000.
 
 | Força | Alcance |
 | --- | --- |
@@ -26,7 +26,7 @@ A altura e a distância crescem juntas, de 3 a 10 vezes o pulo do próprio lutad
 | 150 | 7,7× |
 | 200 ou mais | 10× |
 
-Para mudar o alcance de um lutador, mude `stats.attack` ou `stats.life`, ou `data.attack` e `data.life` nas constantes de um importado. A gravidade não muda, então um pulo 5 vezes mais alto dura um pouco mais que o dobro.
+Para mudar o alcance de um lutador, mude `stats.attack` ou `stats.life`, ou `data.attack` e `data.life` de um M.U.G.E.N importado. A gravidade não muda, então um pulo 5 vezes mais alto dura um pouco mais que o dobro.
 
 ## Regras
 

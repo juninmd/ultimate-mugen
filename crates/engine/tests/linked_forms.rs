@@ -103,6 +103,25 @@ fn going_back_returns_the_first_body_with_its_own_strength() {
 }
 
 #[test]
+fn the_strength_a_script_set_stays_in_the_body_that_set_it() {
+    let mut third = mugen_char("third", "");
+    Arc::get_mut(&mut third).unwrap().constants.insert("data.attack".into(), 180.0);
+    let mut m = bout(vec![link(Some(second_body()), 0, 1.0), link(Some(third), 0, 1.0)]);
+    let before = m.fighters[0].attack_mul;
+    assert!(m.try_transform(0));
+    m.fighters[0].ctrl = true;
+    m.pause = None;
+    ticks(&mut m, 2);
+    assert!((m.fighters[0].attack_mul - 6.0).abs() < 1e-3, "{}", m.fighters[0].attack_mul);
+    m.fighters[0].ctrl = true;
+    assert!(m.try_transform(0));
+    assert_eq!(m.fighters[0].def.name, "third");
+    assert!((m.fighters[0].attack_mul - 1.8).abs() < 1e-3, "{}", m.fighters[0].attack_mul);
+    m.fighters[0].revert_form();
+    assert!((m.fighters[0].attack_mul - before).abs() < 1e-3);
+}
+
+#[test]
 fn the_wheel_offers_every_link_and_draws_it_with_its_own_colors() {
     let (second, third) = (second_body(), second_body());
     let m = bout(vec![link(Some(second.clone()), 0, 1.0), link(Some(third.clone()), 0, 1.0)]);

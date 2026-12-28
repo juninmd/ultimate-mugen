@@ -47,13 +47,14 @@ fn with(c: Color, a: f32) -> Color {
 }
 
 impl App {
-    pub(super) fn vs_emblem(&self, cx: f32, cy: f32, ek: f32, since: f32, cols: [Color; 2]) {
+    pub(super) fn vs_emblem(&self, ek: f32, since: f32, cols: [Color; 2]) {
         if ek <= 0.0 {
             return;
         }
+        let (cx, cy) = super::vs_lightning::VS_AT;
         let t = self.ui.t;
         let s = self.ui.s;
-        let sc = 1.15 * ek * (1.0 + 0.03 * (t * 6.0).sin());
+        let sc = 0.8 * ek * (1.0 + 0.03 * (t * 6.0).sin());
         let a = ek.min(1.0);
         let c = self.sp(cx, cy);
         glow(

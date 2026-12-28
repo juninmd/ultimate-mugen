@@ -36,7 +36,7 @@ struct Flight {
 }
 
 pub fn strength(def: &CharDef) -> f32 {
-    (def.c("data.attack", 100.0) * def.c("data.life", 1000.0) / 1000.0) as f32
+    (def.force() * def.c("data.life", 1000.0) / 1000.0) as f32
 }
 
 pub fn reach(def: &CharDef) -> f32 {

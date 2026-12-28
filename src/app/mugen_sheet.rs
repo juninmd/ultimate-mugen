@@ -96,7 +96,7 @@ impl App {
         self.ui.text(&counter, x + w / 2.0, y + h + 28.0, 16.0, hex("#a49cc0"), Align::Center, false);
         self.ui.text("<", x + 55.0, y + h + 56.0, 22.0, hex("#7fe9ff"), Align::Center, true);
         self.ui.text(">", x + w - 55.0, y + h + 56.0, 22.0, hex("#7fe9ff"), Align::Center, true);
-        self.draw_stat_gauges(x - 8.0, y + h + 92.0, w + 16.0, i);
+        self.rating_strip(x - 8.0, y + h + 76.0, w + 16.0, i);
     }
 
     fn sheet_facts(&mut self, i: usize, def: Option<&CharDef>) {

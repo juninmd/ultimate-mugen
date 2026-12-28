@@ -120,7 +120,7 @@ def stand(things, tall=None, long=None, turn=0):
     return root
 
 
-def stage(width, height, yaw=-80, pitch=9, middle=0.0, margin=FLOOR_MARGIN):
+def stage(width, height, yaw=-80, pitch=9, middle=0.0, margin=FLOOR_MARGIN, scale=1.0):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.samples, scene.cycles.max_bounces = 12, 2
@@ -131,14 +131,15 @@ def stage(width, height, yaw=-80, pitch=9, middle=0.0, margin=FLOOR_MARGIN):
     scene.view_settings.view_transform = "Standard"
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
+    metre = PIXELS_PER_METRE * scale
     camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
     scene.collection.objects.link(camera)
     scene.camera = camera
     camera.data.type, camera.data.clip_end = "ORTHO", 200
-    camera.data.ortho_scale = max(width, height) / PIXELS_PER_METRE
+    camera.data.ortho_scale = max(width, height) / metre
     tilt, around = math.radians(pitch), math.radians(yaw)
     way = Vector((math.sin(around) * math.cos(tilt), -math.cos(around) * math.cos(tilt), math.sin(tilt)))
-    rise = (height / 2 - margin) / PIXELS_PER_METRE / math.cos(tilt)
+    rise = (height / 2 - margin) / metre / math.cos(tilt)
     camera.location = Vector((0, middle, rise)) + way * 40
     camera.rotation_euler = (-way).to_track_quat("-Z", "Y").to_euler()
     for angles, energy, tint in (((40, 0, -120), 3.5, (1, 0.95, 0.86)), ((62, 0, -20), 1.0, (0.62, 0.7, 1))):

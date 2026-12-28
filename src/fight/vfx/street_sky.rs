@@ -1,4 +1,4 @@
-use super::{Vfx, Weather};
+use super::Vfx;
 use crate::story::events::life::{Sky, Weather as Street};
 use crate::story::events::{catalog, Thing};
 use ume_engine::matchs::Match;
@@ -12,21 +12,24 @@ const SMOKE_EVERY: i64 = 4;
 const SPLASH_EVERY: i64 = 6;
 const RUNNING: f32 = 1.0;
 const EASE: f32 = 0.03;
+const SWELL: f32 = 0.09;
+const LAMP_WIDE: f32 = 26.0;
 
 #[derive(Default)]
 pub struct StreetSky {
-    own: Option<Weather>,
     pub heat: f32,
     pub gloom: f32,
+    pub(super) gale: f32,
+    pub(super) way: f32,
 }
 
 impl StreetSky {
     pub fn tint(&self, [r, g, b]: [f32; 3]) -> [f32; 3] {
         let (heat, gloom) = (self.heat, self.gloom);
         [
-            r * (1.0 + heat * 0.12 - gloom * 0.16),
-            g * (1.0 + heat * 0.02 - gloom * 0.1),
-            b * (1.0 - heat * 0.16 - gloom * 0.02),
+            r * (1.0 + heat * 0.12 - gloom * 0.3),
+            g * (1.0 + heat * 0.02 - gloom * 0.22),
+            b * (1.0 - heat * 0.16 - gloom * 0.06),
         ]
     }
 }
@@ -41,14 +44,11 @@ fn exhaust(d: &Danger, thing: &Thing) -> Option<(f32, f32)> {
 
 impl Vfx {
     pub fn street_sky(&mut self, m: &Match, sky: &Sky) {
-        let own = *self.street.own.get_or_insert(self.weather);
-        let wanted = match sky.weather {
-            Street::Rain => Weather::Rain,
-            Street::Wind { .. } => Weather::Wind,
-            Street::Clear | Street::Heat => own,
-        };
-        let shown = sky.strength > 0.05;
-        self.weather = if shown { wanted } else { own };
+        let mut blowing = 0.0;
+        if let Street::Wind { way } = sky.weather {
+            self.street.way = way;
+            blowing = sky.strength * (0.35 + 0.65 * sky.gust());
+        }
         let aim = |on: bool| if on { sky.strength } else { 0.0 };
         let (hot, wet) = (
             aim(sky.weather == Street::Heat),
@@ -56,6 +56,7 @@ impl Vfx {
         );
         self.street.heat += (hot - self.street.heat) * EASE;
         self.street.gloom += (wet - self.street.gloom) * EASE;
+        self.street.gale += (blowing - self.street.gale) * SWELL;
         if wet > 0.3 && m.game_time % SPLASH_EVERY == 0 {
             for f in m
                 .roots()
@@ -90,7 +91,7 @@ impl Vfx {
             }
             if thing.sound == "siren" && d.warn == 0 {
                 let lamp = SIREN[(d.age as usize / 9) % 2];
-                self.glow(d.x, d.lane - thing.size[1] * 0.92, 60.0, 0.16, lamp);
+                self.glow(d.x, d.lane - thing.size[1] * 0.94, LAMP_WIDE, 0.12, lamp);
             }
         }
     }

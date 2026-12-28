@@ -23,11 +23,11 @@ const SCENES: [(Trouble, usize, &[usize]); 24] = [
     (Trouble::Monkey, 2, &[130, 170]),
     (Trouble::Boar, 2, &[100, 118]),
     (Trouble::Cattle, 2, &[250, 340]),
-    (Trouble::Wind, 2, &[90]),
+    (Trouble::Wind, 2, &[150]),
     (Trouble::Quake, 3, &[105, 134, 150]),
     (Trouble::Heat, 3, &[200]),
     (Trouble::Birds, 3, &[175]),
-    (Trouble::Wind, 4, &[90]),
+    (Trouble::Wind, 4, &[150]),
     (Trouble::Cat, 4, &[110]),
     (Trouble::Rats, 4, &[130]),
 ];

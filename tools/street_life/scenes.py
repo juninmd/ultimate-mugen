@@ -54,9 +54,9 @@ def neighbour():
     seat = person.bone("Hips")
     people.crate((0, seat.y + 0.05, 0.19), (0.5, 0.5, 0.38), colour((168, 116, 70)), colour((104, 66, 48)))
     clip = animals.Animal("Dog", "Idle", (120, 96, 88), long=0.95)
-    clip.root.location.y -= 0.6
-    clip.root.location.x -= 0.1
-    stage(270, 222)
+    clip.root.location.y -= 0.62
+    clip.root.location.x -= 0.05
+    stage(216, 176, yaw=-52, scale=0.8)
     cells = []
     for share in walk(4):
         clip.at(share)

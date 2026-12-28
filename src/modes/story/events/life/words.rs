@@ -3,11 +3,7 @@ use crate::i18n::tr3;
 
 pub fn label(trouble: Trouble) -> &'static str {
     match trouble {
-        Trouble::Vendor => tr3(
-            "OLHA O AMBULANTE!",
-            "STREET VENDOR!",
-            "¡VENDEDOR AMBULANTE!",
-        ),
+        Trouble::Vendor => tr3("AMBULANTE!", "STREET VENDOR!", "¡AMBULANTE!"),
         Trouble::Bikers => tr3("BOLOLÔ!", "BIKE RUCKUS!", "¡RUIDO DE MOTOS!"),
         Trouble::Chase => tr3("PEGA LADRÃO!", "STOP, THIEF!", "¡AL LADRÓN!"),
         Trouble::Dog => tr3("CACHORRO SOLTO", "DOG ON THE LOOSE", "PERRO SUELTO"),

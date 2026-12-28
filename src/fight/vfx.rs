@@ -7,7 +7,7 @@ use crate::render::Gfx;
 use crate::ui::Ui;
 use ume_engine::matchs::{Event, Match};
 
-mod awaken; pub mod street_sky; mod awakening; pub(crate) use awakening::draw_emblem; mod form_tint; pub(crate) use form_tint::{awakened_tint, color_as};
+mod awaken; pub mod street_sky; mod street_storm; mod awakening; pub(crate) use awakening::draw_emblem; mod form_tint; pub(crate) use form_tint::{awakened_tint, color_as};
 mod boss_banner;
 mod aura_anchor;
 mod final_form;

@@ -5,12 +5,12 @@ use ume_engine::matchs::Match;
 use ume_engine::stage_objects::{Course, Danger};
 
 const NEIGHBOUR: &str = "neighbour";
-const SEAT: f32 = 0.33;
+const SEAT: f32 = 0.2;
 const BEHIND_THE_ROAD: f32 = 3.0;
 const CLOSE: f32 = 78.0;
 const HURT: f32 = 0.75;
 const STAYS: i32 = i32::MAX / 2;
-const TALL: f32 = 104.0;
+const TALL: f32 = 82.0;
 
 fn seated(m: &Match) -> Option<&Danger> {
     let kind = catalog().index(NEIGHBOUR)?;
@@ -32,8 +32,8 @@ impl StreetLife {
         };
         let x = m.stage.start_x + m.view_w * SEAT;
         let course = Course::Rolls {
-            speed: 1.0,
-            until: x + 1.0,
+            speed: -1.0,
+            until: x - 1.0,
         };
         let lane = m.lanes.far - BEHIND_THE_ROAD;
         let mut guest = danger(kind, thing, course, x, lane, 1);

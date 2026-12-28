@@ -33,6 +33,16 @@ fn block(arena: &'static str, trouble: Trouble) -> Block {
     }
 }
 
+fn blow(name: &str, downed: bool) -> ObjectEvent {
+    ObjectEvent::DangerStruck {
+        kind: catalog().index(name).unwrap(),
+        fighter: 0,
+        x: 0.0,
+        lane: 0.0,
+        downed,
+    }
+}
+
 impl Block {
     fn run(&mut self, ticks: usize) {
         for _ in 0..ticks {
@@ -61,11 +71,8 @@ fn every_arena_has_its_own_troubles_and_all_of_their_cast_has_art() {
     let mut anywhere = Vec::new();
     for stage in &STAGES {
         let home = &cat.arenas[stage.arena];
-        let known: Vec<Trouble> = home
-            .life
-            .iter()
-            .filter_map(|k| Trouble::from_key(k))
-            .collect();
+        let keys = home.life.iter();
+        let known: Vec<Trouble> = keys.filter_map(|k| Trouble::from_key(k)).collect();
         assert_eq!(known.len(), home.life.len(), "{}", stage.arena);
         assert!(known.len() >= 6 && known.iter().any(|t| t.suits_a_boss()));
         assert!(known.contains(&Trouble::Vendor) != home.vendor.is_empty());
@@ -118,17 +125,9 @@ fn the_vendor_stops_serves_and_loses_the_cart_only_after_two_blows() {
     assert!(served && b.sounds.contains(&"bell"));
     let mut b = block("brazil", Trouble::Vendor);
     b.run(140);
-    let kind = catalog().index("popcorn_cart").unwrap();
-    let strike = |downed| ObjectEvent::DangerStruck {
-        kind,
-        fighter: 0,
-        x: 0.0,
-        lane: 0.0,
-        downed,
-    };
-    b.event(strike(false));
+    b.event(blow("popcorn_cart", false));
     assert!(b.m.objects.pickups.is_empty());
-    b.event(strike(true));
+    b.event(blow("popcorn_cart", true));
     assert_eq!(b.m.objects.pickups.len(), 3);
 }
 
@@ -160,14 +159,7 @@ fn a_stray_takes_the_food_it_meets_and_a_monkey_gives_it_back() {
     b.m.fighters[0].pos.x = x - 200.0;
     b.run(200);
     assert!(b.m.objects.pickups.is_empty() && b.life.pocket == Some(food));
-    let kind = catalog().index("monkey").unwrap();
-    b.event(ObjectEvent::DangerStruck {
-        kind,
-        fighter: 0,
-        x,
-        lane,
-        downed: true,
-    });
+    b.event(blow("monkey", true));
     assert!(b.m.objects.pickups.iter().any(|p| p.spec == food));
 }
 
@@ -223,12 +215,8 @@ fn a_quake_is_announced_before_it_shakes() {
     let mut b = block("volcano", Trouble::Quake);
     let life = b.m.fighters[1].life;
     b.run(41 + 100);
-    assert!(b
-        .life
-        .speech
-        .lines
-        .iter()
-        .any(|line| line.text == words::jump()));
+    let mut lines = b.life.speech.lines.iter();
+    assert!(lines.any(|line| line.text == words::jump()));
     assert_eq!(b.m.fighters[1].life, life);
     b.run(40);
     assert!(b.m.fighters[1].life < life);

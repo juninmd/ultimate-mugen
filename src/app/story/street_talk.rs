@@ -11,6 +11,7 @@ const WIDE: f32 = 230.0;
 const SIZE: f32 = 19.0;
 const RISE: f32 = 58.0;
 const TOP: f32 = 214.0;
+const UNDER_THE_NEWS: f32 = 292.0;
 const LETTERS: f32 = 42.0;
 
 impl App {
@@ -18,9 +19,8 @@ impl App {
         let Some(session) = self.session.as_ref() else {
             return;
         };
-        let place = self.g.world(&session.m, 0.0, 0.0);
         for line in lines {
-            let mouth = self.ui.to_virtual(place(line.x, line.lane - line.tall));
+            let mouth = self.ui.to_virtual(self.g.shown(&session.m, line.x, line.lane - line.tall));
             let t = line.age as f32 * TICK;
             if line.loud {
                 let wide = line.text.chars().count() as f32 * LETTERS * 0.62;
@@ -29,7 +29,7 @@ impl App {
                 let sound = Sfx {
                     text: line.text,
                     x,
-                    y: (mouth.y - t * 26.0).max(TOP),
+                    y: (mouth.y - t * 26.0).max(UNDER_THE_NEWS),
                     size: LETTERS,
                     slope: -0.09,
                     fill,

@@ -13,6 +13,12 @@ Native fighters no longer share one input set. Each archetype swaps some quarter
 
 Charge motions use the `~40$B, F, x` syntax and work in the training mode, versus and online. Air variants of a move need a motion that can be done in the air, so charge inputs are kept for ground-only moves.
 
+## Which input wins
+
+When several inputs match on the same frame the most specific one starts: supers, then specials, then the buttons of `abilities` (flight, teleport, super speed), then normals. A special that ends in the same buttons as an ability, such as `~D, DF, F, a+b` on a fighter that flies with `a+b`, therefore comes out; without the meter for it, the ability starts instead.
+
+A double tap (`F, F`, `B, B` or `U, U` with `"kind": "movement"`) needs the stick to go back to neutral between the taps, with no other direction or button in between, so rolling two quarter circles never turns into a dash. Code: `crates/native/src/compile_moves.rs`, `crates/native/src/double_tap.rs`. Check for the whole roster: `cargo test -p ume-engine --release --test it native_rolled_motions:: -- --ignored`.
+
 ## Air mobility
 
 `stats.airDashes` sets how many air dashes a fighter has before landing (default 1). Rushdown and aerial fighters get more, grapplers fewer.

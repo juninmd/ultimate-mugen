@@ -40,6 +40,7 @@ mod kit_merge;
 mod kit_parse;
 pub mod compile;
 mod compile_moves;
+mod double_tap;
 mod frame_form;
 mod frame_raster;
 pub mod effects;

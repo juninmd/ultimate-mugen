@@ -221,6 +221,7 @@ pub(super) fn append(nc: &NativeChar, anim_no: &HashMap<String, i32>, d: &mut Ch
         &extra,
         anim_no,
         EXTRA_BLOCK,
+        "",
         &mut commands,
         &mut minus1,
         &mut cns,

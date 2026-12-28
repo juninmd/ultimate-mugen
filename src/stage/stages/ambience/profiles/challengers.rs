@@ -2,7 +2,7 @@ use super::super::MoteKind::*;
 use super::super::Profile;
 use super::*;
 use crate::stages::finale::{
-    BLACK_MOON_ALTAR, CALDERA, FROST_SANCTUM, FROZEN_CROWN, GHOST_DECK, LOTUS, LOTUS_CRIMSON, LOTUS_SPECTRAL,
+    BLACK_MOON_ALTAR, CALDERA, CROWN_FALL, FROST_SANCTUM, FROZEN_CROWN, GHOST_DECK, LOTUS, LOTUS_CRIMSON, LOTUS_SPECTRAL,
     PETAL_SANCTUM, STORM_EYE, TEMPEST_DECK,
 };
 
@@ -70,6 +70,17 @@ static KRAKEN_SEA: Profile = Profile {
         motes(Spark, 12, 6.0, 8.0, 1.5, [0.3, 0.9], 0x6cffc8, 0.7),
     ],
     glows: &[glow(0.5, 0.52, 0.14, 0xffa030, 0.20, 0.40, 2.2)],
+    beams: &[],
+};
+static FREEFALL: Profile = Profile {
+    floor: 0.80,
+    parallax: &[],
+    mist: &[mist(0.70, 0.14, 9.0, 0.3, 0xe07a9c, 0.10, 5)],
+    motes: &[
+        motes(Spark, 26, 9.0, 60.0, 1.6, [0.0, 0.95], 0xffc46a, 0.7),
+        motes(Dust, 16, 12.0, 70.0, 1.4, [0.0, 0.95], 0xff8fa6, 0.4),
+    ],
+    glows: &[glow(0.5, 0.20, 0.12, 0xff3a56, 0.26, 0.50, 2.4)],
     beams: &[],
 };
 static FROZEN: Profile = Profile {
@@ -144,6 +155,7 @@ pub(super) fn profile(id: &str) -> Option<&'static Profile> {
         (STORM_EYE, &HURRICANE),
         (CALDERA, &VOLCANO_HEART),
         (GHOST_DECK, &KRAKEN_SEA),
+        (CROWN_FALL, &FREEFALL),
     ]
     .into_iter()
     .find(|(arena, _)| arena.id == id)

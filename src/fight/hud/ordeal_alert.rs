@@ -1,7 +1,7 @@
 use crate::gfx::*;
 use crate::i18n::tr3;
 use crate::poly;
-use crate::{caldera, ghost_deck, storm_eye};
+use crate::{caldera, ghost_deck, skyfall, storm_eye};
 use crate::ui::Align;
 use ume_engine::matchs::{Match, Ordeal, Peril, PerilKind, Rite, BASE_H, BASE_W};
 
@@ -11,13 +11,14 @@ const CALL: (f32, f32) = (BASE_W / 2.0, BASE_H * 0.30);
 const CALL_HALF: (f32, f32) = (46.0, 9.0);
 const CLOSE: f32 = 420.0;
 const LEAVE: f32 = 0.45;
-const GUN_NEAR: f32 = 66.0;
+const TOOL_NEAR: f32 = 66.0;
 
 fn tone(rite: Rite, kind: PerilKind) -> Color {
     match rite {
         Rite::Tempest => storm_eye::perils::tone(kind),
         Rite::Caldera => caldera::perils::tone(kind),
         Rite::Deck => ghost_deck::perils::tone(kind),
+        Rite::Throne => skyfall::perils::tone(kind),
     }
 }
 
@@ -25,7 +26,7 @@ fn word(rite: Rite, peril: &Peril, x: f32) -> &'static str {
     match (peril.kind, rite) {
         (PerilKind::Ray, _) => tr3("PULE!", "JUMP!", "¡SALTA!"),
         (PerilKind::Blade, _) => tr3("ABAIXE!", "DUCK!", "¡AGÁCHATE!"),
-        (PerilKind::Bolt, Rite::Tempest | Rite::Deck) => tr3("CORRA!", "RUN!", "¡CORRE!"),
+        (PerilKind::Bolt, Rite::Tempest | Rite::Deck | Rite::Throne) => tr3("CORRA!", "RUN!", "¡CORRE!"),
         (PerilKind::Bolt, Rite::Caldera) if (peril.x - x).abs() < peril.nature.half && peril.warning() > LEAVE => {
             tr3("SAIA DAÍ!", "GET OUT!", "¡SAL DE AHÍ!")
         }
@@ -38,7 +39,8 @@ fn urgency(peril: &Peril, x: f32) -> Option<f32> {
         return Some(peril.warning());
     }
     let gap = peril.ahead_of(x);
-    let coming = peril.kind != PerilKind::Bolt && (0.0..CLOSE).contains(&gap);
+    let left = peril.nature.sweep * (peril.nature.ticks - peril.age) as f32;
+    let coming = left > 0.0 && (0.0..CLOSE.min(left + peril.nature.half)).contains(&gap);
     coming.then(|| 2.0 - gap / CLOSE)
 }
 
@@ -55,9 +57,11 @@ fn calls(ordeal: &Ordeal, x: f32) -> Option<(&'static str, Color, PerilKind)> {
     if let Some(peril) = next_peril(ordeal, x) {
         return Some((word(ordeal.rite, peril, x), tone(ordeal.rite, peril.kind), peril.kind));
     }
-    let mut guns = ordeal.battery.guns().iter();
-    let beside = ordeal.crack == 0 && guns.any(|gun| gun.ready() && (gun.x - x).abs() < GUN_NEAR);
-    beside.then(|| (tr3("ATAQUE!", "STRIKE!", "¡ATACA!"), ghost_deck::GHOST, PerilKind::Bolt))
+    let near = |at: f32| ordeal.crack == 0 && (at - x).abs() < TOOL_NEAR;
+    let gun = ordeal.battery.guns().iter().any(|gun| gun.ready() && near(gun.x));
+    let pillar = ordeal.shrine.pillars().iter().any(|pillar| pillar.stands() && near(pillar.x));
+    let ink = if pillar { skyfall::CROWN } else { ghost_deck::GHOST };
+    (gun || pillar).then(|| (tr3("ATAQUE!", "STRIKE!", "¡ATACA!"), ink, PerilKind::Bolt))
 }
 
 fn arrow<P: Fn(f32, f32) -> Vec2>(p: &P, (x, y): (f32, f32), way: (f32, f32), ink: Color) {
@@ -94,7 +98,7 @@ where
     };
     match ordeal.rite {
         Rite::Tempest => gauge::hits(p, outlined, s, ordeal),
-        Rite::Caldera | Rite::Deck => gauge::armor(p, outlined, s, gt, ordeal),
+        Rite::Caldera | Rite::Deck | Rite::Throne => gauge::armor(p, outlined, s, gt, ordeal),
     }
     let hero = m
         .roots()

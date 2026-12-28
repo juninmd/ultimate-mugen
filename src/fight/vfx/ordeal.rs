@@ -2,44 +2,14 @@ use super::quality;
 use super::Vfx;
 use crate::i18n::tr3;
 use std::f32::consts::PI;
-use ume_engine::matchs::{Match, OrdealEvent, PerilKind, Rite, GLOBE_REACH, SHOT_HIGH};
+use tones::{aura, color, CROWN, EMBER, STAR, STONE, WIND};
+use ume_engine::matchs::{Match, OrdealEvent, PerilKind, Rite, GLOBE_REACH, PILLAR_STEP, SHOT_HIGH};
 
-const WIND: [f32; 3] = [0.56, 1.0, 0.92];
-const RAY: [f32; 3] = [1.0, 0.86, 0.36];
-const BOLT: [f32; 3] = [0.74, 0.80, 1.0];
-const LAVA: [f32; 3] = [1.0, 0.46, 0.12];
-const TIDE: [f32; 3] = [1.0, 0.30, 0.10];
-const EMBER: [f32; 3] = [1.0, 0.72, 0.28];
-const GHOST: [f32; 3] = [0.30, 1.0, 0.76];
-const SURF: [f32; 3] = [0.34, 0.86, 0.90];
-const TIMBER: [f32; 3] = [1.0, 0.80, 0.46];
-const SKIN: [f32; 3] = [0.86, 0.36, 0.72];
-const STONE: [f32; 3] = [0.8, 0.66, 0.62];
+mod tones;
+
 const SHOT_AT: f32 = -SHOT_HIGH;
 const LANE_LOW: f32 = -10.0;
 const LANE_HIGH: f32 = -110.0;
-
-fn color(rite: Rite, kind: PerilKind) -> [f32; 3] {
-    match (rite, kind) {
-        (Rite::Tempest, PerilKind::Ray) => RAY,
-        (Rite::Tempest, PerilKind::Blade) => WIND,
-        (Rite::Tempest, PerilKind::Bolt) => BOLT,
-        (Rite::Caldera, PerilKind::Ray) => TIDE,
-        (Rite::Caldera, PerilKind::Blade) => EMBER,
-        (Rite::Caldera, PerilKind::Bolt) => LAVA,
-        (Rite::Deck, PerilKind::Ray) => SURF,
-        (Rite::Deck, PerilKind::Blade) => TIMBER,
-        (Rite::Deck, PerilKind::Bolt) => SKIN,
-    }
-}
-
-fn aura(rite: Rite) -> [f32; 3] {
-    match rite {
-        Rite::Tempest => WIND,
-        Rite::Caldera => LAVA,
-        Rite::Deck => GHOST,
-    }
-}
 
 fn height(kind: PerilKind) -> f32 {
     if kind == PerilKind::Blade {
@@ -65,12 +35,18 @@ impl Vfx {
             OrdealEvent::Loosed { kind, x } => self.peril_loosed(rite, kind, x),
             OrdealEvent::Lit { x } => self.fuse_burns(x),
             OrdealEvent::Fired { x, dir } => self.gun_fires(x, dir),
+            OrdealEvent::Chipped { x, left } => self.pillar_cracks(x, left),
+            OrdealEvent::Raised => self.pillars_rise(),
             OrdealEvent::Struck { kind, fighter, x } => self.peril_strikes(rite, kind, fighter, x, m),
         }
     }
 
     fn villain_shrugs(&mut self, rite: Rite, x: f32, y: f32) {
-        let tone = if rite == Rite::Caldera { STONE } else { WIND };
+        let tone = match rite {
+            Rite::Caldera => STONE,
+            Rite::Throne => CROWN,
+            _ => WIND,
+        };
         self.ring(x, y, 46.0, 0.28, 2.2, tone);
         self.glow(x, y, 26.0, 0.18, tone);
         self.tag(x, y - 26.0, tr3("IMUNE", "IMMUNE", "INMUNE"), tone);
@@ -103,6 +79,7 @@ impl Vfx {
             .map_or(-50.0, |f| Self::chest_of(f).1);
         let (call, chips) = match rite {
             Rite::Deck => (tr3("EM CHEIO!", "DIRECT HIT!", "¡DE LLENO!"), [0.36, 0.24, 0.15]),
+            Rite::Throne => (tr3("ESCUDO CAIU!", "SHIELD DOWN!", "¡ESCUDO CAÍDO!"), [0.62, 0.45, 0.30]),
             _ => (tr3("RACHOU!", "CRACKED!", "¡SE AGRIETÓ!"), [0.20, 0.13, 0.15]),
         };
         self.ring(x, y, 150.0, 0.5, 5.0, EMBER);
@@ -128,6 +105,29 @@ impl Vfx {
         self.spark_burst(muzzle, SHOT_AT, dir, quality::count(16), 10.0, EMBER, 0.7);
         self.trauma = self.trauma.max(0.5);
         self.sfx.extend(["thunder", "hitheavy"]);
+    }
+
+    fn pillar_cracks(&mut self, x: f32, left: i32) {
+        let gone = left == 0;
+        let force = if gone { 3 } else { 1 };
+        self.debris(x, -70.0, quality::count(6 * force), [0.62, 0.56, 0.66]);
+        self.spark_burst(x, -70.0, 1.0, quality::count(8 * force), 8.0, STAR, PI);
+        self.ring(x, -70.0, if gone { 120.0 } else { 40.0 }, 0.35, 3.0, CROWN);
+        self.sfx.push(if gone { "ko" } else { "hitheavy" });
+        if gone {
+            self.light(x, -90.0, 280.0, 0.5, STAR);
+            self.dust(x, 0.0, quality::count(16), 60.0, 3.0, [0.72, 0.62, 0.74]);
+            self.tag(x, -150.0, tr3("PILAR CAIU!", "PILLAR DOWN!", "¡PILAR CAÍDO!"), CROWN);
+            self.trauma = self.trauma.max(0.55);
+        }
+    }
+
+    fn pillars_rise(&mut self) {
+        for x in [-PILLAR_STEP, 0.0, PILLAR_STEP] {
+            self.light(x, -100.0, 220.0, 0.6, CROWN);
+            self.dust(x, 0.0, quality::count(8), 40.0, 2.0, [0.72, 0.62, 0.74]);
+        }
+        self.sfx.push("super");
     }
 
     fn peril_loosed(&mut self, rite: Rite, kind: PerilKind, x: f32) {

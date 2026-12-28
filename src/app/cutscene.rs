@@ -40,6 +40,7 @@ mod rival;
 mod storm;
 mod caldera;
 mod ghost_deck;
+mod skyfall;
 mod skip;
 #[path = "cutscene/stagecraft.rs"]
 mod stagecraft;
@@ -98,6 +99,7 @@ pub fn script_for_boss(kind: u8, hero_id: &str, hero: &str, hero_quote: &str, bo
         }
         21 if id == "garan" => caldera::script(hero_id, boss_name),
         21 if id == "marlow" => ghost_deck::script(hero_id, boss_name),
+        21 if id == "valdric" => skyfall::script(hero_id, boss_name),
         21 => storm::script(hero_id, boss_name),
         10 => rival::script(hero_id, hero, id, boss_name),
         _ => endings::ending_script(hero_id, hero, hero_quote),

@@ -168,8 +168,12 @@ impl App {
             self.screen = Screen::Cutscene { kind: 10, page: 0, t: 0.0 };
             return;
         }
+        if self.storm_rises() {
+            crate::storm_eye::art::prefetch();
+        }
         self.screen = match (is_boss, boss_count) {
-            (true, 3..) => Screen::Cutscene { kind: 4, page: 0, t: 0.0 },
+            (true, 4..) => Screen::Cutscene { kind: 21, page: 0, t: 0.0 },
+            (true, 3) => Screen::Cutscene { kind: 4, page: 0, t: 0.0 },
             (true, 2) => Screen::Cutscene { kind: 3, page: 0, t: 0.0 },
             (true, _) => Screen::Cutscene { kind: 1, page: 0, t: 0.0 },
             _ if index == 0 => {

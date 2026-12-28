@@ -14,9 +14,10 @@ pub const FROST_SANCTUM: Arena = Arena { id: "finale/frost_sanctum", name: "Sant
 pub const TEMPEST_DECK: Arena = Arena { id: "finale/tempest_deck", name: "Convés da Tempestade Salgada", music: 8 };
 pub const PETAL_SANCTUM: Arena = Arena { id: "finale/petal_sanctum", name: "Santuário das Mil Pétalas", music: 9 };
 pub const BLACK_MOON_ALTAR: Arena = Arena { id: "finale/black_moon_altar", name: "Altar da Lua Negra", music: 10 };
-pub const ARENAS: [Arena; 13] = [
+pub const STORM_EYE: Arena = Arena { id: "finale/storm_eye", name: "Olho da Tormenta", music: 8 };
+pub const ARENAS: [Arena; 14] = [
     MOON, SUN, VOID, ASH, CROWN, LOTUS, LOTUS_CRIMSON, LOTUS_SPECTRAL, FROZEN_CROWN, FROST_SANCTUM,
-    TEMPEST_DECK, PETAL_SANCTUM, BLACK_MOON_ALTAR,
+    TEMPEST_DECK, PETAL_SANCTUM, BLACK_MOON_ALTAR, STORM_EYE,
 ];
 
 const REACH: f32 = 300.0;
@@ -58,7 +59,8 @@ pub(super) fn illustration(id: &str) -> Option<std::sync::Arc<ume_engine::charde
         9 => art::FINALE_FROST_SANCTUM,
         10 => art::FINALE_TEMPEST_DECK,
         11 => art::FINALE_PETAL_SANCTUM,
-        _ => art::FINALE_BLACK_MOON_ALTAR,
+        12 => art::FINALE_BLACK_MOON_ALTAR,
+        _ => art::FINALE_STORM_EYE,
     };
     super::decode_illustration(bytes).ok()
 }

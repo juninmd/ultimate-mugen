@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 pub const DEFAULT_SEED: u32 = 0x2545_f491;
 
-mod spawn; pub use spawn::STAGE_SHADOW; pub(crate) use spawn::cast_shadow; use spawn::ExplodAnchor; mod arena_layout; pub use arena_layout::{ArenaLayout, ArenaPlatform, BOSS_ARENA_HALF_WIDTH}; mod boss; pub use boss::{BossRules, BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_MIN_TILES, BOSS_SPEED_FACTOR, BOSS_SQUAD_MAX}; mod fury; pub use fury::FURY_GAIN; mod arcade_boss; pub use arcade_boss::{bars_left, ARCADE_BOSS_BARS}; mod grudge; mod grudge_moves; pub use grudge::{Grudge, GrudgeRule, Technique, ENGINE_STATE_GRUDGE, GRUDGE_LEVELS, GRUDGE_WINDUP, TECHNIQUES}; pub use grudge_moves::GRUDGE_KIND; mod boss_stun; pub use boss_stun::{boss_bars, BOSS_STUN_TICKS, ENGINE_STATE_BOSS_STUN}; mod boss_phase; pub use boss_phase::{boss_phase_for, BOSS_FINAL_LIFE, BOSS_FINAL_SPEED, BOSS_RAGE_ATTACK, BOSS_RAGE_LIFE}; mod elixir; pub use elixir::{Elixir, ELIXIR_LIFE_FACTOR}; mod boss_bean; pub use boss_bean::{BEAN_RESPAWN_TICKS, BEAN_SPOTS}; mod swarm; pub use swarm::{arena_tiles, Swarm, ARENA_MAP_SCALE, SWARM_MAX_TOTAL}; mod duel; mod factions; pub use factions::ARENA_MAX_TEAMS; mod ring_out; pub use ring_out::{launch_scale, RING_OUT_MAX_LAUNCH}; mod power_arena; pub use power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ENGINE_STATE_ARENA_EXIT}; mod power_platforms; pub use power_platforms::{ARENA_PLATFORMS, ARENA_TIER}; mod air_dash; mod armor; mod award; mod bounds; mod clash; mod beam_clash; pub use beam_clash::{BeamClash, BEAM_CLASH_TICKS, BEAM_MASH, BEAM_WIN}; mod forms; mod linked_form; pub(crate) use forms::LEGACY_COST as LEGACY_FORM_COST; mod wheel_wish; mod guard; mod knockdown; pub use knockdown::{KnockdownRule, KnockdownScope, DEFAULT_KNOCKDOWN_PRESET, KNOCKDOWN_PRESETS}; mod tally; pub use tally::BoutTally; mod minus4; mod priority; mod telemetry; pub use telemetry::ComboTelemetry; mod types; mod budget; pub use budget::MAX_HELPERS; mod unleash; mod walk; mod round_camera; mod crowd; mod captive; mod lost_helpers; mod side_pick; pub use side_pick::Aim; mod round_reset; mod session; pub use session::Session;
+mod spawn; pub use spawn::STAGE_SHADOW; pub(crate) use spawn::cast_shadow; use spawn::ExplodAnchor; mod arena_layout; pub use arena_layout::{ArenaLayout, ArenaPlatform, BOSS_ARENA_HALF_WIDTH}; mod boss; pub use boss::{BossRules, BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_MIN_TILES, BOSS_SPEED_FACTOR, BOSS_SQUAD_MAX}; mod fury; pub use fury::FURY_GAIN; mod arcade_boss; pub use arcade_boss::{bars_left, ARCADE_BOSS_BARS}; mod grudge; mod grudge_moves; pub use grudge::{Grudge, GrudgeRule, Technique, ENGINE_STATE_GRUDGE, GRUDGE_LEVELS, GRUDGE_WINDUP, TECHNIQUES}; pub use grudge_moves::GRUDGE_KIND; mod boss_stun; pub use boss_stun::{boss_bars, BOSS_STUN_TICKS, ENGINE_STATE_BOSS_STUN}; mod boss_phase; pub use boss_phase::{boss_phase_for, BOSS_FINAL_LIFE, BOSS_FINAL_SPEED, BOSS_RAGE_ATTACK, BOSS_RAGE_LIFE}; mod elixir; pub use elixir::{Elixir, ELIXIR_LIFE_FACTOR}; mod boss_bean; pub use boss_bean::{BEAN_RESPAWN_TICKS, BEAN_SPOTS}; mod swarm; pub use swarm::{arena_tiles, Swarm, ARENA_MAP_SCALE, SWARM_MAX_TOTAL}; mod duel; mod factions; pub use factions::ARENA_MAX_TEAMS; mod ring_out; pub use ring_out::{launch_scale, RING_OUT_MAX_LAUNCH}; mod power_arena; pub use power_arena::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ENGINE_STATE_ARENA_EXIT}; mod power_platforms; pub use power_platforms::{ARENA_PLATFORMS, ARENA_TIER}; mod air_dash; mod armor; mod award; mod bounds; mod clash; mod beam_clash; pub use beam_clash::{BeamClash, BEAM_CLASH_TICKS, BEAM_MASH, BEAM_WIN}; mod forms; mod linked_form; pub(crate) use forms::LEGACY_COST as LEGACY_FORM_COST; mod wheel_wish; mod guard; mod knockdown; pub use knockdown::{KnockdownRule, KnockdownScope, DEFAULT_KNOCKDOWN_PRESET, KNOCKDOWN_PRESETS}; mod tally; pub use tally::BoutTally; mod minus4; mod priority; mod telemetry; pub use telemetry::ComboTelemetry; mod types; mod budget; pub use budget::MAX_HELPERS; mod unleash; mod walk; mod round_camera; mod crowd; mod captive; mod lost_helpers; mod side_pick; pub use side_pick::Aim; mod round_reset; mod session; pub use session::Session; mod storm; pub use storm::{is_physical, Globe, Peril, PerilKind, Storm, StormEvent, BLADE_ROOF, BOLT_HALF, GLOBE_REACH, GLOBE_TICKS, MAX_PERILS, RAY_HEIGHT, ROD_STEP, STORM_HALF_WIDTH, STORM_HITS};
 pub use types::*;
 
 #[derive(Clone)]
@@ -35,7 +35,7 @@ pub struct Match {
     /// side that landed the first hit of the round (None until someone connects)
     pub first_attack: Option<usize>,
     /// Simultaneous 2v2 ("simul"): a team loses the round only when all its members are KO'd.
-    pub team_simul: bool, pub power_arena: bool, pub arena_half: f32, pub swarm: Option<Swarm>, pub elixir: Option<Elixir>, pub boss: Option<BossRules>, pub opening_form: u8, pub final_boss: bool, pub grudge: Option<Grudge>, pub beam_clash: Option<BeamClash>, pub ring_out: bool,
+    pub team_simul: bool, pub power_arena: bool, pub arena_half: f32, pub swarm: Option<Swarm>, pub elixir: Option<Elixir>, pub boss: Option<BossRules>, pub storm: Option<Storm>, pub opening_form: u8, pub final_boss: bool, pub grudge: Option<Grudge>, pub beam_clash: Option<BeamClash>, pub ring_out: bool,
     pub team_tag: bool,
     pub lanes: crate::lane::LaneRules, pub ring3d: Option<crate::ring3d::Ring3d>, pub objects: crate::stage_objects::StageObjects,
     /// MUGEN-style pushbox: an attacking fighter does not get pushed back by the defender; off = symmetric split.
@@ -82,7 +82,7 @@ impl Match {
     pub fn new(common: Arc<CharDef>, fx: Option<Arc<CharDef>>, stage: StageInfo) -> Self {
         Match {
             fighters: vec![], explods: vec![], projectiles: vec![], common, fx, stage, camera: V2::default(), camera_target_y: 0.0, sky_lift: 0.0, zoom_request: None, warnings: vec![], view_w: BASE_W, view_h: BASE_H, zoom: 1.0, zoom_min: 1.0, zoom_max: 1.0, zoffset0: 0.0, ground_k: 0.5,
-            power_arena: false, arena_half: ARENA_HALF_WIDTH, swarm: None, elixir: None, boss: None, opening_form: 0, final_boss: false, grudge: None, beam_clash: None, ring_out: false, team_simul: false, team_tag: false, lanes: Default::default(), ring3d: None, objects: Default::default(), classic_pushbox: true, knockdown: KnockdownRule::default(), mutators: Default::default(), tag_cooldown: [0; 2], tag_cooldown_max: crate::tag::DEFAULT_COOLDOWN, tag_cancel_window: crate::tag::DEFAULT_CANCEL_WINDOW, tag_ko_timer: [0; 2], team_turns: false, team_size: [0, 0], team_member: [0, 0], team_lead: [String::new(), String::new()], won_by_ko: false, finish_window: 0, corner_pushes: 0, intro_ticks: 0, intro_skipped: false, game_time: 0, bg_time: 0, round_state: 0, round_no: 1, round_time: 0, session: Session::default(), first_attack: None, timer: 99 * 60, round_ticks: 99 * 60, wins: [0, 0], rounds_to_win: 2, winner_side: -1,
+            power_arena: false, arena_half: ARENA_HALF_WIDTH, swarm: None, elixir: None, boss: None, storm: None, opening_form: 0, final_boss: false, grudge: None, beam_clash: None, ring_out: false, team_simul: false, team_tag: false, lanes: Default::default(), ring3d: None, objects: Default::default(), classic_pushbox: true, knockdown: KnockdownRule::default(), mutators: Default::default(), tag_cooldown: [0; 2], tag_cooldown_max: crate::tag::DEFAULT_COOLDOWN, tag_cancel_window: crate::tag::DEFAULT_CANCEL_WINDOW, tag_ko_timer: [0; 2], team_turns: false, team_size: [0, 0], team_member: [0, 0], team_lead: [String::new(), String::new()], won_by_ko: false, finish_window: 0, corner_pushes: 0, intro_ticks: 0, intro_skipped: false, game_time: 0, bg_time: 0, round_state: 0, round_no: 1, round_time: 0, session: Session::default(), first_attack: None, timer: 99 * 60, round_ticks: 99 * 60, wins: [0, 0], rounds_to_win: 2, winner_side: -1,
             match_over: false, training: false, global_asserts: 0, pause: None, shake_time: 0, shake_ampl: 0.0, shake_freq: 60.0, shake_phase: 0.0, shake_elapsed: 0, shake_dir: 0, flash: None, all_palfx: None, bg_palfx: None, bg: None, slow_mo: 0,
             events: vec![], tally: BoutTally::default(), texts: vec![], team_maps: Default::default(), console: Default::default(), restart_pending: false, announce: None, rng: DEFAULT_SEED, rand_state: Cell::new(DEFAULT_SEED), next_id: 56, assigns: RefCell::new(vec![]), tick_ids: vec![],
             scratch_c1: Vec::with_capacity(16), scratch_c2: Vec::with_capacity(16),
@@ -423,7 +423,7 @@ impl Match {
         {
             let f = &mut self.fighters[i]; f.soar(gravity);
             f.pos.x += f.vel.x * f.facing * f.passive_speed();
-            if self.power_arena { f.ground_level = power_arena::platform_floor(arena_layout::of(self.boss.is_some()), f.pos.x, f.pos.y, f.vel.y, self.arena_half); }
+            if self.power_arena { f.ground_level = power_arena::platform_floor(arena_layout::of(self.boss.is_some(), self.storm.is_some()), f.pos.x, f.pos.y, f.vel.y, self.arena_half); }
             f.pos.y += f.vel.y;
             match f.effective_physics() {
                 'S' | 'C' => {
@@ -519,7 +519,7 @@ impl Match {
             self.reset_fighter_for_round(i, pos, facing, first);
         }
         if self.team_tag { self.reset_tag_round(); }
-        if self.opening_form > 0 { self.awaken_boss_phase(self.opening_form); } self.wake_final_boss_fury();
+        if self.opening_form > 0 { self.awaken_boss_phase(self.opening_form); } self.wake_final_boss_fury(); self.calm_storm();
         self.frame_round_opening();
         let decider = self.rounds_to_win > 1 && self.wins[0] == self.rounds_to_win - 1 && self.wins[1] == self.rounds_to_win - 1;
         self.announce = Some(Announce { text: if decider { "FINAL ROUND".into() } else { format!("ROUND {}", self.round_no) }, time: 70, total: 70, kind: AnnounceKind::Round });
@@ -735,7 +735,7 @@ impl Match {
         self.push_and_bound();
         self.rebind();
         self.free_captives(); self.dismiss_lost_helpers();
-        self.boss_step(); self.grudge_step(); self.detect_hits(); self.ring_out_step(); self.stage_objects_step(); self.power_arena_ring_outs(); self.swarm_step(); self.elixir_step();
+        self.boss_step(); self.grudge_step(); self.detect_hits(); self.storm_step(); self.ring_out_step(); self.stage_objects_step(); self.power_arena_ring_outs(); self.swarm_step(); self.elixir_step();
         self.bound_fighters();
         crate::ikemen::life::maintain(self);
         let paused = paused_by.is_some();
@@ -1159,7 +1159,7 @@ impl Match {
     pub fn apply_hit(&mut self, a: usize, d: usize, hd: &HitDefData, at: (f32, f32), proj: Option<(i32, f32)>) {
         let guarded = !self.fighters[a].has_assert(asf::UNGUARDABLE) && self.is_guarding(d, hd);
         let overridden = if guarded { None } else { self.hit_override(d, hd) };
-        if self.absorb_boss_hit(a, d, hd, at, proj, guarded) || (!guarded && self.absorb_armored_hit(a, d, hd, at, proj)) { return; }
+        if self.storm_refuses(a, d, hd, at, proj, guarded) || self.absorb_boss_hit(a, d, hd, at, proj, guarded) || (!guarded && self.absorb_armored_hit(a, d, hd, at, proj)) { return; }
         let from_proj = proj.is_some();
         let a_facing = proj.map(|p| p.1).unwrap_or(self.fighters[a].facing);
         let (aid, aside, apos, aroot) = { let f = &self.fighters[a]; (f.id, f.side, f.pos, f.root) };

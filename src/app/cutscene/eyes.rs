@@ -19,7 +19,7 @@ const BOSS: Panel = Panel::new([(-60.0, 316.0), (1340.0, 270.0), (1340.0, 448.0)
 pub(super) fn stares(beat: &Beat, shot: &Shot) -> bool {
     let rivals = shot.cast.iter().filter(|actor| !actor.shadow).count() >= 2;
     rivals && match beat.kind {
-        1 | 3 | 4 => beat.page > 0 && beat.page + 1 == beat.pages,
+        1 | 3 | 4 | 21 => beat.page > 0 && beat.page + 1 == beat.pages,
         10 => beat.page == 0,
         _ => false,
     }

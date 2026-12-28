@@ -53,12 +53,22 @@ const OWN: [(&str, &[Ascent]); 9] = [
     ]),
 ];
 
+const STORM: Ascent = up("Soberano da Tormenta", "Storm Sovereign", "Soberano de la Tormenta", "#4fe3d2", "#fff0b0");
+
+fn granted(form: &Ascent) -> ExtraForm {
+    ExtraForm { name: form.name.shown(), color: form.color, accent: form.accent }
+}
+
+pub fn storm_form() -> ExtraForm {
+    granted(&STORM)
+}
+
 pub fn missing_forms(id: &str, owned: usize) -> Vec<ExtraForm> {
     let missing = BOSS_FORMS.saturating_sub(owned);
     let own = OWN.iter().find(|(boss, _)| *boss == super::clean_id(id)).map_or(&[][..], |(_, forms)| *forms);
     let own = &own[own.len().saturating_sub(missing)..];
     let common = &COMMON[owned.min(BOSS_FORMS)..BOSS_FORMS - own.len()];
-    common.iter().chain(own).map(|form| ExtraForm { name: form.name.shown(), color: form.color, accent: form.accent }).collect()
+    common.iter().chain(own).map(granted).collect()
 }
 
 #[cfg(test)]
@@ -87,7 +97,7 @@ mod tests {
 
     #[test]
     fn every_name_is_translated_and_every_color_parses() {
-        for form in COMMON.iter().chain(OWN.iter().flat_map(|(_, forms)| forms.iter())) {
+        for form in COMMON.iter().chain(OWN.iter().flat_map(|(_, forms)| forms.iter())).chain([&STORM]) {
             assert!(form.name.is_complete());
             for color in [form.color, form.accent] {
                 assert!(color.len() == 7 && u32::from_str_radix(&color[1..], 16).is_ok(), "{color}");

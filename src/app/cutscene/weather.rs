@@ -41,6 +41,8 @@ pub(super) fn of(plate: &str) -> Climate {
         climate(Sky::Petals, (1.0, 0.62, 0.74), (1.0, 0.55, 0.7), is("lotus"))
     } else if is("froz") || is("frost") {
         climate(Sky::Snow, (0.9, 0.96, 1.0), (0.6, 0.88, 1.0), true)
+    } else if is("storm") {
+        climate(Sky::Rain, (0.72, 0.94, 0.92), (0.4, 0.95, 0.88), true)
     } else if is("tempest") {
         climate(Sky::Rain, (0.7, 0.84, 1.0), (0.55, 0.78, 1.0), true)
     } else if is("black_moon") {

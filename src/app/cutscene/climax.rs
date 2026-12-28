@@ -55,11 +55,11 @@ pub fn defeat_script(hero_id: &str, hero: &str, boss: &str) -> Vec<Page> {
         _ => "A sua era de tirania acabou! O eclipse finalmente encontrou o seu fim!",
     };
     vec![
-        pg(0, fill("Em um estouro ofuscante de energia, {hero} avança em velocidade estelar e desfere o golpe decisivo no coração do Eclipse Primordial!", hero, boss)),
+        pg(0, fill("{hero} atravessa a muralha de vento de peito aberto e desfere o golpe decisivo no coração da tormenta!", hero, boss)),
         pg(1, finish_quote),
         pg(2, "Como... como pôde uma chama mortal... despedaçar a eternidade do meu vazio...?"),
         pg(0, fill("A katana cósmica de {boss} se fragmenta em miríades de partículas celestes cintilantes.", hero, boss)),
-        pg(0, "A lua negra que cobria o céu racha e se dissolve por completo. Os primeiros raios da alvorada dourada banham a terra."),
+        pg(0, "O olho da tormenta se fecha. As nuvens se abrem devagar, e os primeiros raios da alvorada dourada banham a terra."),
         pg(2, "O eclipse... terminou... O amanhã... pertence a vocês..."),
     ]
 }

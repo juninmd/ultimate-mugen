@@ -8,6 +8,7 @@ use crate::render::PlacedSprite;
 use std::sync::Arc;
 use ume_engine::chardef::CharDef;
 
+const DRAWN_FORMS: usize = 3;
 const DIMMED: Color = Color::new(0.52, 0.5, 0.58, 1.0);
 const SILHOUETTE: Color = Color::new(0.03, 0.01, 0.05, 1.0);
 
@@ -58,7 +59,7 @@ impl App {
         let slash = pose == STRIKE && (beat.form == 2 && actor.role == Role::Boss || !fighter.anims.contains_key(&STRIKE));
         let pose = if slash { SLASH } else { pose };
         let pose = match (actor.role, beat.form) {
-            (Role::Boss, form @ 2..) => -1000 * (form as i32 - 1) - pose,
+            (Role::Boss, form @ 2..) => -1000 * (form.min(DRAWN_FORMS) as i32 - 1) - pose,
             _ => pose,
         };
         let tint = if actor.shadow {

@@ -140,6 +140,7 @@ impl App {
     pub(super) fn cutscene(&mut self) {
         let Screen::Cutscene { kind, mut page, mut t } = self.screen else { return; };
         if kind == 6 { self.route_storyboard_screen(); return; }
+        if nemesis::is_page(kind) { self.nemesis_page(kind, t); return; }
         if kind == arcade::ALLY_PICK { self.ally_pick_screen(page, t); return; }
         if kind == arcade::BOSS_PICK { self.boss_pick_screen(page, t); return; }
         let hero = self.sel.0;

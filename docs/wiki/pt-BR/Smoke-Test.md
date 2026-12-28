@@ -23,6 +23,7 @@ O processo sai com código 1 se qualquer checagem falhar. `UME_SMOKE_ONLY=boot,f
 | `training` | treino carrega e a simulação avança |
 | `team_5v5` | dez lutadores carregam e renderizam |
 | `story` | introdução da história e a primeira onda carregam e renderizam |
+| `nemesis` | uma derrota cria o nêmesis, ele aparece, usa uma técnica, e vencer encerra a caçada; as três páginas renderizam |
 
 Cada feature também checa o tempo médio de quadro, e cada print é checado contra quadro preto ou chapado.
 

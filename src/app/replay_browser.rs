@@ -20,7 +20,7 @@ fn rules_of(r: StoredRules) -> Rules {
         knockdown: r.knockdown,
         team_life_share: r.team_life_share,
         game_speed: r.game_speed,
-        final_boss: r.final_boss,
+        final_boss: r.final_boss, grudge: r.grudge,
     }
 }
 
@@ -34,7 +34,7 @@ fn stored_rules(r: Rules) -> StoredRules {
         knockdown: r.knockdown,
         team_life_share: r.team_life_share,
         game_speed: r.game_speed,
-        final_boss: r.final_boss,
+        final_boss: r.final_boss, grudge: r.grudge,
     }
 }
 

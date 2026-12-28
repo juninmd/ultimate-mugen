@@ -16,6 +16,7 @@ Guia para jogadores e criadores que querem customizar a engine: instalar, config
 | [Lutadores 3D (protótipo)](Modelo3D.md) | Contribuidores | Lutador glTF com esqueleto desenhado no plano 2D da luta |
 | [Seleção de personagem](Character-Select.md) | Jogadores | Tela de seleção, retratos, equipes e atalhos |
 | [Modos de jogo](Modos-de-Jogo.md) | Jogadores | Arcade, equipes (Sequência, Paralelo, Tag) e suas regras |
+| [Nêmesis](Nemesis.md) | Jogadores | Quem derrota você volta mais forte no Arcade e na História |
 | [Easter Eggs durante as lutas](Easter-Eggs.md) | Jogadores | Marcos secretos de combate, cameos de cenário e interações de lore |
 | [Objetos de cenário](Objetos-de-Cenario.md) | Jogadores, criadores | Caixotes, barris e carros quebráveis, comida, fases bônus e seus dados em TOML |
 | [Universo e Lore](Lore.md) | Jogadores e Criadores | Cosmologia, facções, sistemas de energia e a Grande Convergência |

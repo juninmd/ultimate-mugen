@@ -1,5 +1,6 @@
 pub mod arena_rules;
 pub mod boss;
+pub mod nemesis;
 pub mod route;
 pub mod story;
 pub mod tournament;

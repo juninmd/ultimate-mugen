@@ -5,7 +5,7 @@ use crate::hud::Hud;
 use crate::render::{Gfx, MatchRenderer};
 #[path = "session/awakening.rs"] mod awakening;
 #[path = "session/tension.rs"] mod tension;
-mod shortcut; mod street_events; mod ring_input; mod street_input; mod replay_cursor; mod intro_skip; mod training_refill; mod driver; #[cfg(test)] mod arena_tests; #[cfg(test)] mod driver_tests; pub mod debug_ctrl; pub mod dummy; pub mod dummy_tape; pub mod dummy_learn;
+mod shortcut; mod grudge; mod street_events; mod ring_input; mod street_input; mod replay_cursor; mod intro_skip; mod training_refill; mod driver; #[cfg(test)] mod arena_tests; #[cfg(test)] mod driver_tests; pub mod debug_ctrl; pub mod dummy; pub mod dummy_tape; pub mod dummy_learn;
 use crate::stages::Stage;
 use crate::ui::Ui;
 use crate::vfx::Vfx;
@@ -215,7 +215,7 @@ impl Session {
         for f in self.m.fighters.iter_mut().filter(|f| !f.is_helper) {
             f.life_max *= k;
             f.life *= k;
-        }
+        } self.carry_grudge(r.grudge);
     }
 
     pub fn step(&mut self, c: &mut Controls, audio: &mut Audio) {

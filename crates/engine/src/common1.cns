@@ -981,6 +981,18 @@ trigger1 = Time >= 58
 value = 0
 ctrl = 1
 
+[Statedef 19905]
+type = S
+ctrl = 0
+anim = 196
+velset = 0,0
+
+[State 19905, go]
+type = ChangeState
+trigger1 = Time >= 90
+value = 0
+ctrl = 1
+
 [Statedef 19904]
 type = S
 movetype = H

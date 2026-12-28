@@ -6,6 +6,9 @@ impl App {
         let Screen::Results { winner, mut cur } = self.screen else {
             return;
         };
+        if self.nemesis_settles(winner) {
+            return;
+        }
         let advances = arcade_auto_advance(self.mode, winner, self.replaying.is_some());
         let page = self.mode.told_as_a_comic() && !advances;
         if let Some(s) = self.session.as_mut().filter(|_| !page) {
@@ -27,6 +30,7 @@ impl App {
         // arcade progression
         if advances {
             let boss = self.boss_idx();
+            self.nemesis_cuts_in();
             let mut next_action = None;
             if let Some(run) = self.arcade.as_mut() {
                 if run.index < run.ladder.len() {

@@ -173,19 +173,13 @@ impl App {
             self.screen = Screen::Cutscene { kind: 10, page: 0, t: 0.0 };
             return;
         }
-        if self.storm_rises() {
-            crate::storm_eye::art::prefetch();
-        }
-        self.screen = match (is_boss, boss_count) {
-            (true, 4..) => Screen::Cutscene { kind: 21, page: 0, t: 0.0 },
-            (true, 3) => Screen::Cutscene { kind: 4, page: 0, t: 0.0 },
-            (true, 2) => Screen::Cutscene { kind: 3, page: 0, t: 0.0 },
-            (true, _) => Screen::Cutscene { kind: 1, page: 0, t: 0.0 },
-            _ if index == 0 => {
-                self.begin_arcade_first_fight();
-                return;
-            }
-            _ => Screen::Vs { t: 0.0, step: 0 },
+        self.screen = if is_boss {
+            Screen::Cutscene { kind: self.phase_scene(boss_count), page: 0, t: 0.0 }
+        } else if index == 0 {
+            self.begin_arcade_first_fight();
+            return;
+        } else {
+            Screen::Vs { t: 0.0, step: 0 }
         };
     }
 

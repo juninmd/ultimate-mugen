@@ -2,9 +2,9 @@ use super::slant;
 use crate::gfx::*;
 use crate::i18n::tr3;
 use crate::poly;
-use crate::storm_eye::perils::tone;
+use crate::{caldera, storm_eye};
 use crate::ui::{hex, Align};
-use ume_engine::matchs::{Match, Peril, PerilKind, Storm, BASE_H, BASE_W, STORM_HITS};
+use ume_engine::matchs::{Match, Ordeal, Peril, PerilKind, Rite, BASE_H, BASE_W, CRACK_TICKS, STORM_HITS};
 
 const PIP: (f32, f32) = (8.0, 3.2);
 const PITCH: f32 = 10.0;
@@ -12,12 +12,25 @@ const PIPS_AT: (f32, f32) = (BASE_W - 37.0, 38.5);
 const CALL: (f32, f32) = (BASE_W / 2.0, BASE_H * 0.30);
 const CALL_HALF: (f32, f32) = (46.0, 9.0);
 const CLOSE: f32 = 420.0;
+const LEAVE: f32 = 0.45;
+const GAUGE: (f32, f32) = (49.0, 3.2);
 
-fn word(kind: PerilKind) -> &'static str {
-    match kind {
-        PerilKind::Ray => tr3("PULE!", "JUMP!", "¡SALTA!"),
-        PerilKind::Blade => tr3("ABAIXE!", "DUCK!", "¡AGÁCHATE!"),
-        PerilKind::Bolt => tr3("CORRA!", "RUN!", "¡CORRE!"),
+fn tone(rite: Rite, kind: PerilKind) -> Color {
+    match rite {
+        Rite::Tempest => storm_eye::perils::tone(kind),
+        Rite::Caldera => caldera::perils::tone(kind),
+    }
+}
+
+fn word(rite: Rite, peril: &Peril, x: f32) -> &'static str {
+    match (peril.kind, rite) {
+        (PerilKind::Ray, _) => tr3("PULE!", "JUMP!", "¡SALTA!"),
+        (PerilKind::Blade, _) => tr3("ABAIXE!", "DUCK!", "¡AGÁCHATE!"),
+        (PerilKind::Bolt, Rite::Tempest) => tr3("CORRA!", "RUN!", "¡CORRE!"),
+        (PerilKind::Bolt, Rite::Caldera) if (peril.x - x).abs() < peril.nature.half && peril.warning() > LEAVE => {
+            tr3("SAIA DAÍ!", "GET OUT!", "¡SAL DE AHÍ!")
+        }
+        (PerilKind::Bolt, Rite::Caldera) => tr3("ATRAIA-O!", "LURE HIM!", "¡ATRÁELO!"),
     }
 }
 
@@ -30,8 +43,8 @@ fn urgency(peril: &Peril, x: f32) -> Option<f32> {
     coming.then(|| 2.0 - gap / CLOSE)
 }
 
-fn next_peril(storm: &Storm, x: f32) -> Option<&Peril> {
-    let ranked = storm
+fn next_peril(ordeal: &Ordeal, x: f32) -> Option<&Peril> {
+    let ranked = ordeal
         .live_perils()
         .filter_map(|peril| Some((urgency(peril, x)?, peril)));
     ranked
@@ -68,18 +81,21 @@ where
     P: Fn(f32, f32) -> Vec2,
     O: Fn(&str, f32, f32, f32, Color, Align),
 {
-    let Some(storm) = m.storm.as_ref().filter(|_| m.round_state == 2) else {
+    let Some(ordeal) = m.ordeal.as_ref().filter(|_| m.round_state == 2) else {
         return;
     };
-    hits(p, outlined, s, storm);
+    match ordeal.rite {
+        Rite::Tempest => hits(p, outlined, s, ordeal),
+        Rite::Caldera => armor(p, outlined, s, gt, ordeal),
+    }
     let hero = m
         .roots()
         .find(|f| human.contains(&f.id) && f.alive)
-        .or_else(|| m.roots().find(|f| f.id != storm.id && f.alive));
-    let Some(peril) = hero.and_then(|f| next_peril(storm, f.pos.x)) else {
+        .or_else(|| m.roots().find(|f| f.id != ordeal.id && f.alive));
+    let Some((x, peril)) = hero.and_then(|f| Some((f.pos.x, next_peril(ordeal, f.pos.x)?))) else {
         return;
     };
-    let color = tone(peril.kind);
+    let color = tone(ordeal.rite, peril.kind);
     let (cx, cy) = CALL;
     let (w, h) = CALL_HALF;
     let still = crate::tweaks::current().reduce_motion;
@@ -93,16 +109,16 @@ where
     poly::solid(&plate, Color::new(0.02, 0.05, 0.08, 0.82));
     poly::outline(&plate, 0.9 * s, poly::with_a(color, 0.65 + 0.35 * beat));
     sign(p, peril.kind, cy, 1.5 * beat, color);
-    outlined(word(peril.kind), cx, cy + 4.2, 12.0, WHITE, Align::Center);
+    outlined(word(ordeal.rite, peril, x), cx, cy + 4.2, 12.0, WHITE, Align::Center);
 }
 
-fn hits<P, O>(p: &P, outlined: &O, s: f32, storm: &Storm)
+fn hits<P, O>(p: &P, outlined: &O, s: f32, ordeal: &Ordeal)
 where
     P: Fn(f32, f32) -> Vec2,
     O: Fn(&str, f32, f32, f32, Color, Align),
 {
     let (right, y) = PIPS_AT;
-    let full = storm.taken >= STORM_HITS;
+    let full = ordeal.taken >= STORM_HITS;
     let (lit, deep) = if full {
         (hex("#ffffff"), hex("#4fe3d2"))
     } else {
@@ -116,7 +132,7 @@ where
             Color::new(0.02, 0.05, 0.08, 0.9),
         );
         let pip = slant::quad(p, 1, x, y, PIP.0, PIP.1);
-        if k < storm.taken {
+        if k < ordeal.taken {
             poly::grad_v(&pip, lit, deep);
         } else {
             poly::solid(&pip, Color::new(1.0, 1.0, 1.0, 0.12));
@@ -125,4 +141,28 @@ where
     }
     let label = tr3("GOLPES ATÉ O GLOBO", "HITS TO THE GLOBE", "GOLPES HASTA EL GLOBO");
     outlined(label, left - 3.0, y + 3.4, 4.4, hex("#d9fff8"), Align::Right);
+}
+
+fn armor<P, O>(p: &P, outlined: &O, s: f32, gt: f32, ordeal: &Ordeal)
+where
+    P: Fn(f32, f32) -> Vec2,
+    O: Fn(&str, f32, f32, f32, Color, Align),
+{
+    let (right, y) = PIPS_AT;
+    let left = right - GAUGE.0;
+    let open = ordeal.crack as f32 / CRACK_TICKS as f32;
+    poly::solid(&slant::grown(p, 1, left, y, GAUGE.0, GAUGE.1, 0.7), Color::new(0.08, 0.02, 0.02, 0.9));
+    let still = crate::tweaks::current().reduce_motion;
+    let beat = if still { 0.5 } else { 0.5 + 0.5 * (gt * 12.0).sin() };
+    let (label, ink) = if ordeal.crack > 0 {
+        let long = GAUGE.0 * open;
+        poly::grad_v(&slant::quad(p, 1, right - long, y, long, GAUGE.1), hex("#fff3b8"), hex("#ff7a1f"));
+        (tr3("ARMADURA RACHADA, ATAQUE!", "ARMOR CRACKED, STRIKE!", "¡ARMADURA ROTA, ATACA!"), poly::lerp_c(hex("#ffd070"), WHITE, beat))
+    } else {
+        let whole = slant::quad(p, 1, left, y, GAUGE.0, GAUGE.1);
+        poly::grad_v(&whole, hex("#7a4a52"), hex("#3a2430"));
+        poly::outline(&whole, 0.35 * s, hex("#c98a80"));
+        (tr3("ARMADURA DE MAGMA: SÓ O GÊISER RACHA", "MAGMA ARMOR: ONLY A GEYSER CRACKS IT", "ARMADURA DE MAGMA: SOLO EL GÉISER LA ROMPE"), hex("#ffd9c0"))
+    };
+    outlined(label, left - 3.0, y + 3.4, 4.4, ink, Align::Right);
 }

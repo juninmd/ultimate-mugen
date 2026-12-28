@@ -4,7 +4,7 @@ use ume_engine::ai::Ai;
 use ume_engine::input::InputSource;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::loader::load_mugen_char;
-use ume_engine::matchs::Match;
+use ume_engine::matchs::{Match, Rite};
 use ume_formats::vfs::{add_zip, find_char_defs, Vfs};
 
 struct Counting;
@@ -122,7 +122,11 @@ fn a_hundred_arena_foes_tick_without_allocating() {
 }
 
 #[test]
-fn the_storm_ticks_without_allocating() {
+fn the_ordeals_tick_without_allocating() {
+    for rite in [Rite::Tempest, Rite::Caldera] { ordeal_ticks_without_allocating(rite); }
+}
+
+fn ordeal_ticks_without_allocating(rite: Rite) {
     let mut v = Vfs::new();
     add_zip(&mut v, include_bytes!("../../../assets/mugen/elecbyte.zip"), "").unwrap();
     let def = find_char_defs(&v).into_iter().next().unwrap();
@@ -131,17 +135,17 @@ fn the_storm_ticks_without_allocating() {
     m.add_player(d.clone(), 0, 8, 1);
     m.add_player(d, 1, 8, 2);
     m.start_round();
-    assert!(m.enable_storm());
+    assert!(m.enable_ordeal(rite));
     for _ in 0..200 { m.tick(&[0, 0]); }
     let before = allocs();
     let n = 2400;
     let mut perils = 0;
     for _ in 0..n {
         m.tick(&[0, 0]);
-        perils += m.storm.as_ref().map_or(0, |storm| storm.live_perils().count());
+        perils += m.ordeal.as_ref().map_or(0, |ordeal| ordeal.live_perils().count());
     }
     let per = (allocs() - before) as f64 / n as f64;
-    println!("storm tick: {per:.2} allocations, {perils} perils seen");
-    assert!(perils > 0, "the storm never threw anything");
-    assert!(per <= 0.5, "the storm allocates {per:.2} times per tick");
+    println!("{rite:?} tick: {per:.2} allocations, {perils} perils seen");
+    assert!(perils > 0, "{rite:?} never threw anything");
+    assert!(per <= 0.5, "{rite:?} allocates {per:.2} times per tick");
 }

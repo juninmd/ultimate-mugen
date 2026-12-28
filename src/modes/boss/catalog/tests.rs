@@ -59,7 +59,7 @@ fn every_catalog_boss_is_a_real_native_fighter() {
 fn every_boss_has_a_dedicated_shipped_arena() {
     for (boss, count) in [
         ("oboro", 4),
-        ("garan", 2),
+        ("garan", 3),
         ("valdric", 2),
         ("suzume", 3),
         ("sylene", 2),
@@ -102,4 +102,15 @@ fn the_eclipse_boss_climbs_one_arena_per_phase_and_ends_in_the_storm() {
             "finale/storm_eye"
         ]
     );
+}
+
+#[test]
+fn a_trial_waits_for_the_last_phase_of_the_boss_it_belongs_to() {
+    for (boss, trial) in [("oboro", Rite::Tempest), ("umf:garan", Rite::Caldera)] {
+        let last = phases(boss);
+        assert_eq!(rite(boss, last), Some(trial), "{boss}");
+        assert!((0..last).all(|phase| rite(boss, phase).is_none()), "{boss}");
+        assert_ne!(final_arena(boss, last).id, final_arena(boss, last - 1).id);
+    }
+    assert_eq!(rite("someone_new", 9), None);
 }

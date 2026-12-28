@@ -57,7 +57,7 @@ pub(super) fn last_awakening(beat: &Beat, set: &Set) -> Shot {
     }
 }
 
-pub(super) fn storm(beat: &Beat, set: &Set) -> Shot {
+pub(super) fn last_trial(beat: &Beat, set: &Set) -> Shot {
     let [_, void, eye] = set.arena;
     let fallen = actor(Role::Boss, KNEEL, spot(860.0, FLOOR, 350.0)).held();
     match beat.page {

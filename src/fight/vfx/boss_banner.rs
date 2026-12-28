@@ -1,10 +1,11 @@
 use crate::i18n::{fighter_lines, tr3};
 use ume_engine::fighter::Fighter;
-use ume_engine::matchs::Match;
+use ume_engine::matchs::{Match, Rite};
 
 const FIRST_CHALLENGE_FORM: u8 = 2;
 const CLIMAX_FORM: u8 = 3;
 const STORM: [f32; 3] = [0.31, 0.89, 0.82];
+const MAGMA: [f32; 3] = [1.0, 0.45, 0.12];
 
 pub(super) fn title(form: u8) -> (&'static str, [f32; 3]) {
     if form >= CLIMAX_FORM {
@@ -16,14 +17,33 @@ pub(super) fn title(form: u8) -> (&'static str, [f32; 3]) {
     (tr3("CHEFE FINAL", "FINAL BOSS", "JEFE FINAL"), [1.0, 0.15, 0.3])
 }
 
+fn trial(rite: Rite) -> (&'static str, String, [f32; 3]) {
+    let (place, rule, color) = match rite {
+        Rite::Tempest => (
+            tr3("OLHO DA TORMENTA", "EYE OF THE STORM", "OJO DE LA TORMENTA"),
+            tr3(
+                "IMUNE A MAGIA E HABILIDADES · SÓ GOLPES FÍSICOS FEREM",
+                "IMMUNE TO MAGIC AND SKILLS · ONLY PHYSICAL BLOWS HURT",
+                "INMUNE A MAGIA Y HABILIDADES · SOLO HIEREN LOS GOLPES FÍSICOS",
+            ),
+            STORM,
+        ),
+        Rite::Caldera => (
+            tr3("CORAÇÃO DO VULCÃO", "HEART OF THE VOLCANO", "CORAZÓN DEL VOLCÁN"),
+            tr3(
+                "NADA FERE A ARMADURA · ATRAIA-O PARA CIMA DE UM GÊISER",
+                "NOTHING HURTS THE ARMOR · LURE HIM ONTO A GEYSER",
+                "NADA HIERE LA ARMADURA · ATRÁELO HACIA UN GÉISER",
+            ),
+            MAGMA,
+        ),
+    };
+    (place, rule.into(), color)
+}
+
 pub(super) fn opening(m: &Match, boss: &Fighter) -> (&'static str, String, [f32; 3]) {
-    if m.storm.is_some() {
-        let rule = tr3(
-            "IMUNE A MAGIA E HABILIDADES · SÓ GOLPES FÍSICOS FEREM",
-            "IMMUNE TO MAGIC AND SKILLS · ONLY PHYSICAL BLOWS HURT",
-            "INMUNE A MAGIA Y HABILIDADES · SOLO HIEREN LOS GOLPES FÍSICOS",
-        );
-        return (tr3("OLHO DA TORMENTA", "EYE OF THE STORM", "OJO DE LA TORMENTA"), rule.into(), STORM);
+    if let Some(ordeal) = m.ordeal.as_ref() {
+        return trial(ordeal.rite);
     }
     let (title, color) = title(boss.form);
     (title, name_line(boss), color)

@@ -69,11 +69,11 @@ async function main() {
     const third = await fight('the third phase', 1);
     await session.shot('third');
     assert.deepEqual(third.fighters.map(f => f.char), [hero, boss]);
-    assert.equal(third.arcade.storm, null);
+    assert.equal(third.arcade.ordeal, null);
     await scene('storm');
     const last = await fight('the storm', 1);
     await session.shot('storm-fight');
-    assert.notEqual(last.arcade.storm, null, 'the freed fighter faces the storm');
+    assert.notEqual(last.arcade.ordeal, null, 'the freed fighter faces the storm');
     assert.deepEqual(last.fighters.map(f => f.char), [hero, boss]);
     assert.ok(last.fighters.every(f => !f.possessed));
     assert.deepEqual(session.problems, []);

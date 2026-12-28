@@ -35,7 +35,7 @@ pub(super) fn of(plate: &str) -> Climate {
     let is = |part: &str| name.contains(part);
     if is("dawn") {
         climate(Sky::Pollen, (1.0, 0.87, 0.5), (1.0, 0.82, 0.5), false)
-    } else if is("ash") {
+    } else if is("ash") || is("caldera") {
         climate(Sky::Embers, (1.0, 0.5, 0.16), (1.0, 0.42, 0.14), false)
     } else if is("petal") || is("lotus") {
         climate(Sky::Petals, (1.0, 0.62, 0.74), (1.0, 0.55, 0.7), is("lotus"))

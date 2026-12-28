@@ -2,14 +2,7 @@ use super::*;
 
 pub const RAY_HEIGHT: f32 = 30.0;
 pub const BLADE_ROOF: f32 = 170.0;
-pub const BOLT_HALF: f32 = 40.0;
-pub(super) const WAVE_WARN: i32 = 56;
-pub(super) const BOLT_WARN: i32 = 38;
-const WAVE_HALF: f32 = 28.0;
 const WAVE_SPEED: f32 = 6.5;
-const WAVE_TICKS: i32 = 140;
-const BOLT_TICKS: i32 = 14;
-const BOLT_BITE: i32 = 4;
 const HARM: f32 = 0.08;
 const THROW: [f32; 2] = [3.8, -6.0];
 const MAX_STRUCK: usize = 4;
@@ -24,6 +17,7 @@ pub enum PerilKind {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Peril {
     pub kind: PerilKind,
+    pub nature: Nature,
     pub x: f32,
     pub dir: f32,
     pub delay: i32,
@@ -33,30 +27,22 @@ pub struct Peril {
 }
 
 impl Peril {
-    pub(super) fn new(kind: PerilKind, delay: i32) -> Self {
-        let warn = if kind == PerilKind::Bolt {
-            BOLT_WARN
-        } else {
-            WAVE_WARN
-        };
+    pub(super) fn new(rite: Rite, kind: PerilKind, delay: i32) -> Self {
+        let nature = rite.nature(kind);
         Peril {
             kind,
+            nature,
             x: 0.0,
             dir: 1.0,
             delay: delay.max(1),
-            warn,
+            warn: nature.warn,
             age: 0,
             struck: [0; MAX_STRUCK],
         }
     }
 
     pub fn warning(&self) -> f32 {
-        let full = if self.kind == PerilKind::Bolt {
-            BOLT_WARN
-        } else {
-            WAVE_WARN
-        };
-        1.0 - self.warn as f32 / full as f32
+        1.0 - self.warn as f32 / self.nature.warn as f32
     }
 
     pub fn loose(&self) -> bool {
@@ -68,20 +54,21 @@ impl Peril {
     }
 
     fn over(&self) -> bool {
-        self.age
-            >= if self.kind == PerilKind::Bolt {
-                BOLT_TICKS
-            } else {
-                WAVE_TICKS
-            }
+        self.age >= self.nature.ticks
+    }
+
+    pub fn bites(&self) -> bool {
+        self.loose() && self.age <= self.nature.bite
     }
 
     fn touches(&self, f: &Fighter) -> bool {
         let gap = (f.pos.x - self.x).abs();
         match self.kind {
-            PerilKind::Ray => gap <= WAVE_HALF && f.pos.y > -RAY_HEIGHT,
-            PerilKind::Blade => gap <= WAVE_HALF && f.state_type != 'C' && f.pos.y > -BLADE_ROOF,
-            PerilKind::Bolt => gap <= BOLT_HALF && self.age <= BOLT_BITE,
+            PerilKind::Ray => gap <= self.nature.half && f.pos.y > -RAY_HEIGHT,
+            PerilKind::Blade => {
+                gap <= self.nature.half && f.state_type != 'C' && f.pos.y > -BLADE_ROOF
+            }
+            PerilKind::Bolt => gap <= self.nature.half && self.bites(),
         }
     }
 
@@ -100,25 +87,25 @@ impl Peril {
 }
 
 impl Match {
-    pub(super) fn step_perils(&mut self, storm: &mut Storm, villain: usize) {
+    pub(super) fn step_perils(&mut self, ordeal: &mut Ordeal, villain: usize) {
         if self.round_state != 2 || !self.fighters[villain].alive {
-            storm.perils = Default::default();
+            ordeal.perils = Default::default();
             return;
         }
-        self.plan_volley(storm, villain);
-        for slot in 0..storm.perils.len() {
-            let Some(mut peril) = storm.perils[slot].take() else {
+        self.plan_volley(ordeal, villain);
+        for slot in 0..ordeal.perils.len() {
+            let Some(mut peril) = ordeal.perils[slot].take() else {
                 continue;
             };
             if peril.delay > 0 {
                 peril.delay -= 1;
-                if peril.delay == 0 && !self.place_peril(&mut peril, villain) {
+                if peril.delay == 0 && !self.place_peril(ordeal.rite, &mut peril, villain) {
                     continue;
                 }
             } else if peril.warn > 0 {
                 peril.warn -= 1;
                 if peril.warn == 0 {
-                    self.events.push(Event::Storm(StormEvent::Loosed {
+                    self.events.push(Event::Ordeal(OrdealEvent::Loosed {
                         kind: peril.kind,
                         x: peril.x,
                     }));
@@ -129,9 +116,10 @@ impl Match {
                     peril.x += peril.dir * WAVE_SPEED;
                 }
                 self.peril_bites(&mut peril, villain);
+                self.vent_cracks(ordeal, &peril, villain);
             }
             if !peril.over() {
-                storm.perils[slot] = Some(peril);
+                ordeal.perils[slot] = Some(peril);
             }
         }
     }
@@ -158,7 +146,7 @@ impl Match {
             let facing = f.facing;
             self.launch_fighter(i, push * facing * THROW[0], THROW[1]);
             self.shake_with_dir(8, 6.0, 3.6, 0.0, 0);
-            self.events.push(Event::Storm(StormEvent::Struck {
+            self.events.push(Event::Ordeal(OrdealEvent::Struck {
                 kind: peril.kind,
                 fighter,
                 x,

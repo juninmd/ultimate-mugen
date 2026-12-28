@@ -138,8 +138,8 @@ async fn story_rival(app: &mut App, dir: &str) {
 
 pub async fn run(app: &mut App, dir: &str) {
     let only = std::env::var("UME_FINALE").unwrap_or_default();
-    if only == "storm" {
-        return super::storm_tour::run(app, dir).await;
+    if let Some(boss) = super::ordeal_tour::boss_of(&only) {
+        return super::ordeal_tour::run(app, dir, &only, boss).await;
     }
     if only == "story" {
         return story_rival(app, dir).await;

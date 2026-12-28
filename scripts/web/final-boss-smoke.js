@@ -1,15 +1,17 @@
 const assert = require('node:assert/strict');
 const { openMatch, wait } = require('./match-driver');
 
-const SCENE = { before: 1, sun: 3, void: 4, arrival: 7, pick: 8, storm: 21 };
+const SCENE = { before: 1, sun: 3, void: 4, arrival: 7, pick: 8, trial: 21 };
 const RUNS = [
   { name: 'oboro-1', query: 'e2e_arcade_boss=0', arena: 'finale/eclipse_moon', form: 0, ally: true },
   { name: 'oboro-2', query: 'e2e_arcade_boss=0&e2e_arcade_rung=1', arena: 'finale/eclipse_sun', form: 2, scene: SCENE.sun },
   { name: 'oboro-3', query: 'e2e_arcade_boss=0&e2e_arcade_rung=2', arena: 'finale/eclipse_void', form: 3, scene: SCENE.void },
-  { name: 'oboro-4', query: 'e2e_arcade_boss=0&e2e_arcade_rung=3', arena: 'finale/storm_eye', form: 5, scene: SCENE.storm },
+  { name: 'oboro-4', query: 'e2e_arcade_boss=0&e2e_arcade_rung=3', arena: 'finale/storm_eye', form: 5, scene: SCENE.trial, ordeal: 'Tempest' },
   { name: 'garan', query: 'e2e_arcade_boss=1', arena: 'finale/ash_gate', form: 0 },
   { name: 'garan-round-2', query: 'e2e_arcade_boss=1&e2e_round=2', arena: 'finale/ash_gate', form: 1, round: 2 },
   { name: 'garan-last-bar', query: 'e2e_arcade_boss=1&e2e_boss_bars=4', arena: 'finale/ash_gate', form: 4, climbs: true },
+  { name: 'garan-2', query: 'e2e_arcade_boss=1&e2e_arcade_rung=1', arena: 'finale/ash_gate', form: 2, scene: SCENE.sun },
+  { name: 'garan-3', query: 'e2e_arcade_boss=1&e2e_arcade_rung=2', arena: 'finale/caldera', form: 5, scene: SCENE.trial, ordeal: 'Caldera' },
   { name: 'valdric', query: 'e2e_arcade_boss=2', arena: 'finale/crown_hall', form: 0 },
   { name: 'suzume-1', query: 'e2e_arcade_boss=3', arena: 'finale/lotus_temple', form: 0 },
   { name: 'suzume-2', query: 'e2e_arcade_boss=3&e2e_arcade_rung=1', arena: 'finale/lotus_crimson', form: 2, scene: SCENE.sun },
@@ -81,7 +83,7 @@ async function play(run) {
     assert.equal(boss.form, run.form, 'the boss opens the phase in its form');
     assert.equal(boss.bars, 5, 'an arcade boss has five life bars');
     assert.ok(boss.forms >= 4, `the final boss has at least four transformations, not ${boss.forms}`);
-    assert.equal(fight.arcade.storm !== null, run.scene === SCENE.storm, 'only the last form of the first boss is the storm');
+    assert.equal(fight.arcade.ordeal, run.ordeal || null, 'only the last form of a boss brings its trial');
     if (run.ally) assert.equal(bare(fight.arcade.ally), bare(heroes[1].char));
     assert.deepEqual(session.problems, []);
     console.log(`FINAL BOSS OK ${run.name}: ${heroes.map(f => f.char).join(' + ')} vs ${boss.char} form ${boss.form} in ${run.arena}, wasm ${fight.wasm_mb} MB`);

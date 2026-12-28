@@ -2,11 +2,14 @@ use super::*;
 
 pub const MAX_PERILS: usize = 8;
 pub const ROD_STEP: f32 = super::ARENA_HALF_WIDTH / 2.0;
+pub const VENT_STEP: f32 = super::ARENA_HALF_WIDTH / 3.0;
 pub(super) const FIRST_REST: i32 = 240;
 pub(super) const REST_AFTER_GLOBE: i32 = 45;
 const RESTS: [i32; 3] = [540, 440, 360];
+const VENT_RESTS: [i32; 3] = [330, 300, 270];
 const WAVE_GAP: i32 = 66;
 const BOLT_GAP: i32 = 20;
+const VENT_GAP: i32 = 110;
 const WAVE_START: f32 = 250.0;
 const KINDS: [PerilKind; 3] = [PerilKind::Ray, PerilKind::Blade, PerilKind::Bolt];
 
@@ -23,46 +26,69 @@ fn rod_behind(x: f32, dir: f32) -> f32 {
     dir * (start * dir / ROD_STEP).floor() * ROD_STEP
 }
 
-impl Storm {
+impl Ordeal {
     fn queue(&mut self, kind: PerilKind, delay: i32) {
         if let Some(slot) = self.perils.iter_mut().find(|slot| slot.is_none()) {
-            *slot = Some(Peril::new(kind, delay));
+            *slot = Some(Peril::new(self.rite, kind, delay));
+        }
+    }
+
+    fn queue_eruption(&mut self, rage: usize) {
+        self.rest = VENT_RESTS[rage];
+        let mut delay = 1;
+        for turn in 0..rage.max(usize::from(self.volleys > 1)) {
+            let wave = KINDS[(self.volleys as usize + turn) % 2];
+            self.queue(wave, delay);
+            delay += WAVE_GAP;
+        }
+        delay += WAVE_GAP * i32::from(delay > 1);
+        for _ in 0..=rage / 2 {
+            self.queue(PerilKind::Bolt, delay);
+            delay += VENT_GAP;
         }
     }
 }
 
 impl Match {
-    pub(super) fn plan_volley(&mut self, storm: &mut Storm, villain: usize) {
-        storm.rest -= 1;
-        if storm.rest > 0 || storm.recoil > 0 || storm.perils.iter().any(Option::is_some) {
+    pub(super) fn plan_volley(&mut self, ordeal: &mut Ordeal, villain: usize) {
+        ordeal.rest -= 1;
+        if ordeal.rest > 0
+            || ordeal.recoil > 0
+            || ordeal.crack > 0
+            || ordeal.perils.iter().any(Option::is_some)
+        {
             return;
         }
         let hurt = rage(self.fighters[villain].life, self.fighters[villain].life_max);
         let rage = (hurt + self.round_no.max(1) as usize - 1).min(RESTS.len() - 1);
-        let first = if storm.volleys < KINDS.len() as u32 {
-            storm.volleys as usize
+        ordeal.volleys += 1;
+        if ordeal.rite == Rite::Caldera {
+            ordeal.queue_eruption(rage);
+            return;
+        }
+        let first = if ordeal.volleys <= KINDS.len() as u32 {
+            ordeal.volleys as usize - 1
         } else {
             (self.random() * KINDS.len() as f32) as usize % KINDS.len()
         };
-        storm.volleys += 1;
-        storm.rest = RESTS[rage];
+        ordeal.rest = RESTS[rage];
         let mut delay = 1;
         for turn in 0..=rage {
             let kind = KINDS[(first + turn) % KINDS.len()];
             if kind == PerilKind::Bolt {
                 for _ in 0..4 {
-                    storm.queue(kind, delay);
+                    ordeal.queue(kind, delay);
                     delay += BOLT_GAP;
                 }
                 delay += BOLT_GAP;
             } else {
-                storm.queue(kind, delay);
+                ordeal.queue(kind, delay);
                 delay += WAVE_GAP;
             }
         }
     }
 
-    pub(super) fn place_peril(&mut self, peril: &mut Peril, villain: usize) -> bool {
+    pub(super) fn place_peril(&mut self, rite: Rite, peril: &mut Peril, villain: usize) -> bool {
         let targets = (0..self.fighters.len())
             .filter(|&i| self.stands_against(i, villain))
             .count();
@@ -76,7 +102,7 @@ impl Match {
             .unwrap_or(0);
         let x = self.fighters[target].pos.x;
         if peril.kind == PerilKind::Bolt {
-            peril.x = x;
+            peril.x = rite.spot(x);
         } else {
             peril.dir = if self.fighters[villain].pos.x > x {
                 -1.0
@@ -89,7 +115,7 @@ impl Match {
                 peril.x = rod_behind(x, peril.dir);
             }
         }
-        self.events.push(Event::Storm(StormEvent::Warned {
+        self.events.push(Event::Ordeal(OrdealEvent::Warned {
             kind: peril.kind,
             x: peril.x,
         }));

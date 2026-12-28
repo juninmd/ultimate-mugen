@@ -172,6 +172,7 @@ mod stage_blast_credit;
 #[cfg(fighters)] mod stage_objects_goal;
 mod stage_player_sctrls;
 mod stage_zones;
+mod caldera_form;
 mod storm_ai;
 mod storm_form;
 mod storm_scope;

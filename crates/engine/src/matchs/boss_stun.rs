@@ -49,7 +49,7 @@ impl Match {
         }
     }
 
-    fn hold_boss_stunned(&mut self, i: usize) {
+    pub(super) fn hold_boss_stunned(&mut self, i: usize) {
         self.change_engine_state(i, ENGINE_STATE_BOSS_STUN);
         let f = &mut self.fighters[i];
         f.state_giver = None;
@@ -64,7 +64,7 @@ impl Match {
         }
     }
 
-    fn release_boss(&mut self, i: usize) {
+    pub(super) fn release_boss(&mut self, i: usize) {
         let own = self.fighters[i].def.clone();
         self.change_state(i, 0, own);
         self.fighters[i].ctrl = true;

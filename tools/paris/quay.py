@@ -16,23 +16,23 @@ def bank(line, y):
     return line[0] + (line[1] - line[0]) * (y - EDGE) / (FAR - EDGE)
 
 
-def paving(material, inside, front, back, seed, wide=0.27, deep=0.205, half=22.0):
+def paving(material, inside, front, back, seed, wide=0.205, deep=0.205, half=22.0):
     rng = np.random.default_rng(seed)
     b, fan = Batch(), 2.7
 
     def arc(x):
         phase = (x + fan / 2) % fan - fan / 2
-        return 0.42 * (1 - (2 * phase / fan) ** 2)
+        return 0.46 * (1 - (2 * phase / fan) ** 2)
 
     for row in range(int(front / deep) - 4, int(back / deep) + 1):
         for column in range(int(2 * half / wide)):
             x = -half + (column + 0.5 * (row % 2)) * wide
             if not (front <= row * deep + arc(x) <= back) or not inside(x, row * deep):
                 continue
-            w, d, verts = wide / 2 - 0.009, deep / 2 - 0.009, []
-            for k, z in ((1.0, -0.025), (0.95, rng.uniform(0.0, 0.010))):
+            w, d, verts = wide / 2 - 0.003, deep / 2 - 0.009, []
+            for k, z in ((1.0, -0.03), (0.93, rng.uniform(0.0, 0.007))):
                 for a, e in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
-                    verts.append((x + a * w * k, row * deep + arc(x + a * w * k * 0.98) + e * d * k, z))
+                    verts.append((x + a * w * (0.8 + 0.2 * k), row * deep + arc(x + a * w * 0.98) + e * d * k, z))
             b.add(material, verts, [(4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], float(np.clip(rng.normal(1.0, 0.24), 0.5, 1.7)))
     b.build("paving")
 
@@ -97,15 +97,15 @@ def shore():
     soil = forge.stone("shore", (0.30, 0.23, 0.20), (0.48, 0.38, 0.31), scale=0.4)
     for side, line in ((-1, LEFT), (1, RIGHT)):
         xs = [bank(line, EDGE), bank(line, FAR), side * 400, side * 400]
-        forge.mesh("ground", [(xs[0] + side * 0.3, EDGE, -0.06), (xs[1] + side * 0.3, FAR, -0.06), (xs[2], FAR, -0.06), (xs[3], EDGE, -0.06)], [(0, 1, 2, 3)], soil)
+        forge.mesh("ground", [(xs[0] + side * 0.3, EDGE, -0.012), (xs[1] + side * 0.3, FAR, -0.012), (xs[2], FAR, -0.012), (xs[3], EDGE, -0.012)], [(0, 1, 2, 3)], soil)
         forge.mesh("bank", [(side * 34, FAR, -1.4), (side * 60, 260, 3.5), (side * 700, 260, 3.5), (side * 700, FAR, 3.0)], [(0, 1, 2, 3)], soil)
     forge.box((0, 262, 0), (1400, 6, 9.0), forge.stone("embankment", (0.40, 0.30, 0.24), (0.62, 0.48, 0.38), scale=0.2))
 
 
 def ground():
-    seam = kit.plain("seam", (0.11, 0.080, 0.085), 0.6)
+    seam = kit.plain("seam", (0.21, 0.155, 0.15), 0.8)
     stone = puddled(tinted(forge.stone("cobble", (0.25, 0.185, 0.175), (0.52, 0.40, 0.34), scale=3.0, bump=0.25)), 0.50, 0.10, 0.55)
-    forge.mesh("seam", [(-22, 1, -0.045), (22, 1, -0.045), (22, EDGE, -0.045), (-22, EDGE, -0.045)], [(0, 1, 2, 3)], seam)
+    forge.mesh("seam", [(-22, 1, -0.011), (22, 1, -0.011), (22, EDGE, -0.011), (-22, EDGE, -0.011)], [(0, 1, 2, 3)], seam)
     paving(stone, lambda x, y: abs(x) < 2.2 + y * 0.92, 3.3, EDGE - 0.46, 1)
     paving(stone, lambda x, y: -17 < x < bank(LEFT, y) - 0.6, EDGE - 0.40, 26, 2)
     paving(stone, lambda x, y: bank(RIGHT, y) + 0.6 < x < 20, EDGE - 0.40, 26, 3)

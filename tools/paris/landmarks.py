@@ -6,7 +6,7 @@ import kit
 from batch import Batch, tinted
 from kit import forge
 
-TOWER = (20, 680)
+TOWER, GROWN = (84, 680), 0.60
 LEVELS = ((0, 62.5), (20, 51), (40, 41), (57, 33.5), (80, 25), (100, 19.5), (115, 16.5), (150, 11.2), (190, 7.6), (230, 5.4), (276, 3.6), (300, 2.4))
 
 
@@ -27,7 +27,7 @@ def beam(b, material, start, end, thick):
 
 def tower():
     iron = kit.plain("tower", (0.105, 0.050, 0.045), 0.6)
-    b = Batch(lambda p: p + np.array([*TOWER, 6.0]))
+    b = Batch(lambda p: p * GROWN + np.array([*TOWER, 6.0]))
     marks = [0, 9, 18, 27, 36, 45, 57, 66, 75, 84, 93, 103, 115] + list(range(126, 277, 10)) + [276]
     for low, high in zip(marks, marks[1:]):
         split = high <= 115
@@ -41,9 +41,9 @@ def tower():
                     return (a * c - d * s, a * s + d * c, z)
                 edges = [(leg(low, 0), leg(high, 0)), (leg(low, 1), leg(high, 1))]
                 for start, end in edges:
-                    beam(b, iron, start, end, 3.0 if split else 2.4)
-                beam(b, iron, leg(low, 0), leg(high, 1), 1.3)
-                beam(b, iron, leg(low, 1), leg(high, 0), 1.3)
+                    beam(b, iron, start, end, 3.6 if split else 3.0)
+                beam(b, iron, leg(low, 0), leg(high, 1), 1.6)
+                beam(b, iron, leg(low, 1), leg(high, 0), 1.6)
                 beam(b, iron, leg(high, 0), leg(high, 1), 1.2)
     for z, over, tall in ((57, 4.5, 5.5), (115, 3.0, 4.5), (276, 2.6, 5.0)):
         half = spread(z) + over

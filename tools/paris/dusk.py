@@ -34,7 +34,7 @@ def billows(shape, cells, seed, octaves=6):
     return total / weight
 
 
-def paint(sun=(0.592, 0.636)):
+def paint(sun=(0.468, 0.640)):
     v = np.linspace(0, 1, TALL)[:, None]
     u = np.linspace(0, 1, WIDE)[None]
     places = [s for s, _ in STOPS]

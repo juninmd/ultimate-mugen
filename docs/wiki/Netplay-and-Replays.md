@@ -134,10 +134,21 @@ Playback keys:
 
 | Key | Action |
 |---|---|
-| Space / Start | pause and resume |
+| Space / Start / OK | pause and resume |
 | 1 / 2 / 4 | playback speed 1x, 2x, 4x |
 | `.` or → while paused | advance one frame |
-| Esc | leave the replay and return to the browser |
+| R | restart from frame 0 |
+| Esc / Back | leave the replay and return to the browser |
+
+### Transport bar and seeking
+
+During a replay the bottom of the screen holds a transport bar with a gold progress timeline showing the current
+frame and elapsed/total time, plus clickable and tappable controls: Play/Pause, 1x/2x/4x, Step, Restart and Exit.
+Click or drag the timeline to seek to any frame; the replay is rebuilt from the recorded inputs and re-simulated in
+silence to that exact tick, so the state matches linear playback (the tour asserts the same final state hash after
+seeking and playing to the end). At the last recorded frame playback stops and shows **REPLAY ENDED** with Restart
+and Exit buttons instead of feeding neutral inputs. Gamepad and touch parity: `Start`/`OK` toggles pause and
+`Back` leaves the replay. Code: `src/app/replay_transport.rs` and `src/app/replay_seek.rs`.
 
 The folder keeps the newest 64 files; older ones are pruned when a new replay is saved. Files that cannot be read
 (for example, recorded by another build) are listed with the reason instead of failing silently.

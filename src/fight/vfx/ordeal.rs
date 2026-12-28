@@ -2,9 +2,10 @@ use super::quality;
 use super::Vfx;
 use crate::i18n::tr3;
 use std::f32::consts::PI;
-use tones::{aura, color, CROWN, EMBER, ICE, ROSE, STAR, STONE, VIOLET, WIND};
+use tones::{aura, color, GOLD, CROWN, EMBER, ICE, ROSE, STAR, STONE, VIOLET, WIND};
 use ume_engine::matchs::{Match, OrdealEvent, PerilKind, Rite, GLOBE_REACH, PILLAR_STEP, SHOT_HIGH};
 
+mod bronze;
 mod frost;
 mod glasswork;
 mod moonrise;
@@ -36,6 +37,10 @@ impl Vfx {
                 _ => "meter",
             }),
             OrdealEvent::Loosed { kind, x } => self.peril_loosed(rite, kind, x),
+            OrdealEvent::Rung { x } => self.bell_tolls(x),
+            OrdealEvent::Cut { .. } => self.whole_field_cut(),
+            OrdealEvent::Parried { x, .. } => self.cut_turned(x),
+            OrdealEvent::Slashed { x, braced, .. } => self.cut_lands(x, braced),
             OrdealEvent::Dealt { x } => self.images_dealt(x, m),
             OrdealEvent::Popped { x } => self.image_pops(x),
             OrdealEvent::Lit { x } if rite == Rite::Mirage => self.lantern_flares(x),
@@ -61,6 +66,7 @@ impl Vfx {
             Rite::Whiteout => ICE,
             Rite::Moonless => VIOLET,
             Rite::Mirage => ROSE,
+            Rite::Toll => GOLD,
             _ => WIND,
         };
         self.ring(x, y, 46.0, 0.28, 2.2, tone);
@@ -99,6 +105,7 @@ impl Vfx {
             Rite::Whiteout => (tr3("DERRETEU!", "MELTED!", "¡DERRETIDO!"), [0.62, 0.86, 1.0]),
             Rite::Moonless => (tr3("SOMBRA PRESA!", "SHADOW PINNED!", "¡SOMBRA ATRAPADA!"), [0.42, 0.28, 0.80]),
             Rite::Mirage => (tr3("É ELA!", "THAT IS HER!", "¡ES ELLA!"), [1.0, 0.72, 0.82]),
+            Rite::Toll => (tr3("ABRIU A GUARDA!", "GUARD BROKEN!", "¡GUARDIA ABIERTA!"), [1.0, 0.86, 0.56]),
             _ => (tr3("RACHOU!", "CRACKED!", "¡SE AGRIETÓ!"), [0.20, 0.13, 0.15]),
         };
         self.ring(x, y, 150.0, 0.5, 5.0, EMBER);

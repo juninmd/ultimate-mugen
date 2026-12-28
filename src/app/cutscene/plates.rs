@@ -123,6 +123,11 @@ const MIRROR_GARDEN: Set = Set {
     ..LOTUS
 };
 
+const BELL_FIELD: Set = Set {
+    arena: ["finale/frost_sanctum.png", "finale/frost_sanctum.png", "finale/bell_field.png"],
+    ..FROST_SANCTUM
+};
+
 pub(super) fn for_scene(boss: &str, kind: u8) -> &'static Set {
     let rite = crate::boss::rite(boss, crate::boss::phases(boss)).filter(|_| matches!(kind, 5 | 21));
     match rite {
@@ -133,6 +138,7 @@ pub(super) fn for_scene(boss: &str, kind: u8) -> &'static Set {
         Some(Rite::Whiteout) => &WHITE_COURT,
         Some(Rite::Moonless) => &MOONLESS_SHRINE,
         Some(Rite::Mirage) => &MIRROR_GARDEN,
+        Some(Rite::Toll) => &BELL_FIELD,
         None => set(boss),
     }
 }
@@ -180,6 +186,7 @@ fn bytes(file: &str) -> &'static [u8] {
         "finale/white_court.png" => art::FINALE_WHITE_COURT,
         "finale/moonless_shrine.png" => art::FINALE_MOONLESS_SHRINE,
         "finale/mirror_garden.png" => art::FINALE_MIRROR_GARDEN,
+        "finale/bell_field.png" => art::FINALE_BELL_FIELD,
         "finale/crown_fall.png" => art::FINALE_CROWN_FALL,
         _ => &[],
     }

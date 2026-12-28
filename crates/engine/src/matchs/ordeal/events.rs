@@ -56,6 +56,21 @@ pub enum OrdealEvent {
     Popped {
         x: f32,
     },
+    Rung {
+        x: f32,
+    },
+    Cut {
+        x: f32,
+    },
+    Parried {
+        fighter: u32,
+        x: f32,
+    },
+    Slashed {
+        fighter: u32,
+        x: f32,
+        braced: bool,
+    },
     Struck {
         kind: PerilKind,
         fighter: u32,

@@ -35,6 +35,9 @@ impl Match {
     }
 
     pub fn in_guard_threat(&self, i: usize) -> bool {
+        if self.awaits_cut(i) {
+            return true;
+        }
         let me = &self.fighters[i];
         let body = me.boxes(2);
         for (enemy, e) in self.fighters.iter().enumerate() {

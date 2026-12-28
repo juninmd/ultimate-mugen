@@ -233,10 +233,13 @@ mod tests {
                 "umf:garan",
                 "valdric",
                 "suzume",
-                "sylene"
+                "sylene",
+                "shion",
+                "kaname",
+                "byakuren"
             ]
             .map(super::super::phases),
-            [4, 4, 3, 3, 3, 3]
+            [4, 4, 3, 3, 4, 3, 3, 3, 3]
         );
     }
 }

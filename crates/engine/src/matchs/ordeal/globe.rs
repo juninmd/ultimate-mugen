@@ -66,7 +66,7 @@ impl Match {
             .push(Event::Ordeal(OrdealEvent::Globe { fighter: id, x }));
     }
 
-    fn regain_control(&mut self, i: usize) {
+    pub(super) fn regain_control(&mut self, i: usize) {
         let own = self.fighters[i].def.clone();
         self.change_state(i, 0, own);
         let f = &mut self.fighters[i];

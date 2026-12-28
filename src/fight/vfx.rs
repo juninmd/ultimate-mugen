@@ -774,7 +774,7 @@ impl Vfx {
         // awakened fighters burn with rising embers and crackling arcs; defeats get their own beat
         for f in m.fighters.iter().filter(|f| !f.is_helper) {
             self.set_priority(f.side == 0 || f.piloted);
-            let anchor = aura_anchor::aura_anchor(f).filter(|_| f.form > 0 || f.def.boss || f.fury);
+            let anchor = aura_anchor::aura_anchor(f).filter(|_| (f.form > 0 || f.def.boss || f.fury) && !crate::mirage::masks(m, f));
             if let Some(at) = anchor.filter(|_| self.tick.is_multiple_of(if f.form > 0 { 2 } else { 4 })).filter(|at| !self.awakening_motes(f, *at)) {
                 let col = Self::form_color(f);
                 let (px, life) = (at.x + self.rr(-14.0, 14.0), self.rr(0.5, 1.0));
@@ -1042,7 +1042,7 @@ impl Vfx {
         for (f, at) in m
             .fighters
             .iter()
-            .filter(|f| !f.is_helper && (f.form > 0 || f.def.boss || f.fury || crate::passive_fx::aura(f) > 0.0))
+            .filter(|f| !f.is_helper && !crate::mirage::masks(m, f) && (f.form > 0 || f.def.boss || f.fury || crate::passive_fx::aura(f) > 0.0))
             .filter_map(|f| aura_anchor::aura_anchor(f).map(|at| (f, at)))
         {
             if awakening::look_of(f).is_some() { self.draw_awakening(&tp, s, f, at, false); continue; }
@@ -1217,7 +1217,7 @@ impl Vfx {
     pub fn draw_world(&self, g: &Gfx, m: &Match, shx: f32, shy: f32, ui: &Ui) {
         let s = g.view_scale;
         let tp = g.world(m, shx, shy);
-        for (f, at) in m.fighters.iter().filter(|f| !f.is_helper && f.form > 0).filter_map(|f| aura_anchor::aura_anchor(f).map(|at| (f, at))) { self.draw_awakening(&tp, s, f, at, true); }
+        for (f, at) in m.fighters.iter().filter(|f| !f.is_helper && f.form > 0 && !crate::mirage::masks(m, f)).filter_map(|f| aura_anchor::aura_anchor(f).map(|at| (f, at))) { self.draw_awakening(&tp, s, f, at, true); }
         boss_stun::draw_stars(&tp, s, m);
         self.draw_cracks(&tp, s);
         self.sheets.draw(&tp, s, g.fx_gain, sheet::SheetLayer::Foreground);

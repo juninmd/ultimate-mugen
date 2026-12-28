@@ -1,7 +1,7 @@
 use crate::gfx::*;
 use crate::i18n::tr3;
 use crate::poly;
-use crate::{whiteout, caldera, ghost_deck, skyfall, storm_eye};
+use crate::{bloom, toll, mirage, moonless, whiteout, caldera, ghost_deck, skyfall, storm_eye};
 use crate::ui::Align;
 use ume_engine::matchs::{Match, Ordeal, Peril, PerilKind, Rite, BASE_H, BASE_W};
 
@@ -10,6 +10,8 @@ mod tools;
 
 const CALL: (f32, f32) = (BASE_W / 2.0, BASE_H * 0.30);
 const CALL_HALF: (f32, f32) = (46.0, 9.0);
+const LETTER: f32 = 2.7;
+const SIDES: f32 = 15.0;
 const CLOSE: f32 = 420.0;
 const LEAVE: f32 = 0.45;
 
@@ -20,6 +22,10 @@ fn tone(rite: Rite, kind: PerilKind) -> Color {
         Rite::Deck => ghost_deck::perils::tone(kind),
         Rite::Throne => skyfall::perils::tone(kind),
         Rite::Whiteout => whiteout::perils::tone(kind),
+        Rite::Moonless => moonless::perils::tone(kind),
+        Rite::Mirage => mirage::perils::tone(kind),
+        Rite::Toll => toll::perils::tone(kind),
+        Rite::Bloom => bloom::perils::tone(kind),
     }
 }
 
@@ -27,7 +33,7 @@ fn word(rite: Rite, peril: &Peril, x: f32) -> &'static str {
     match (peril.kind, rite) {
         (PerilKind::Ray, _) => tr3("PULE!", "JUMP!", "¡SALTA!"),
         (PerilKind::Blade, _) => tr3("ABAIXE!", "DUCK!", "¡AGÁCHATE!"),
-        (PerilKind::Bolt, Rite::Tempest | Rite::Deck | Rite::Throne | Rite::Whiteout) => tr3("CORRA!", "RUN!", "¡CORRE!"),
+        (PerilKind::Bolt, Rite::Tempest | Rite::Deck | Rite::Throne | Rite::Whiteout | Rite::Moonless | Rite::Mirage | Rite::Toll | Rite::Bloom) => tr3("CORRA!", "RUN!", "¡CORRE!"),
         (PerilKind::Bolt, Rite::Caldera) if (peril.x - x).abs() < peril.nature.half && peril.warning() > LEAVE => {
             tr3("SAIA DAÍ!", "GET OUT!", "¡SAL DE AHÍ!")
         }
@@ -75,9 +81,13 @@ fn arrow<P: Fn(f32, f32) -> Vec2>(p: &P, (x, y): (f32, f32), way: (f32, f32), in
     );
 }
 
-fn sign<P: Fn(f32, f32) -> Vec2>(p: &P, kind: PerilKind, y: f32, bob: f32, ink: Color) {
+fn half_wide(call: &str) -> f32 {
+    CALL_HALF.0.max(call.chars().count() as f32 * LETTER + SIDES)
+}
+
+fn sign<P: Fn(f32, f32) -> Vec2>(p: &P, kind: PerilKind, (far, y): (f32, f32), bob: f32, ink: Color) {
     for way in [-1.0, 1.0] {
-        let x = CALL.0 + way * (CALL_HALF.0 - 9.0);
+        let x = CALL.0 + way * (far - 9.0);
         match kind {
             PerilKind::Ray => arrow(p, (x, y - bob), (0.0, -1.0), ink),
             PerilKind::Blade => arrow(p, (x, y + bob), (0.0, 1.0), ink),
@@ -96,7 +106,7 @@ where
     };
     match ordeal.rite {
         Rite::Tempest => gauge::hits(p, outlined, s, ordeal),
-        Rite::Caldera | Rite::Deck | Rite::Throne | Rite::Whiteout => gauge::armor(p, outlined, s, gt, ordeal),
+        Rite::Caldera | Rite::Deck | Rite::Throne | Rite::Whiteout | Rite::Moonless | Rite::Mirage | Rite::Toll | Rite::Bloom => gauge::armor(p, outlined, s, gt, ordeal),
     }
     let hero = m
         .roots()
@@ -106,7 +116,7 @@ where
         return;
     };
     let (cx, cy) = CALL;
-    let (w, h) = CALL_HALF;
+    let (w, h) = (half_wide(call), CALL_HALF.1);
     let still = crate::tweaks::current().reduce_motion;
     let beat = if still { 0.5 } else { 0.5 + 0.5 * (gt * 16.0).sin() };
     let plate = [
@@ -117,6 +127,6 @@ where
     ];
     poly::solid(&plate, Color::new(0.02, 0.05, 0.08, 0.82));
     poly::outline(&plate, 0.9 * s, poly::with_a(color, 0.65 + 0.35 * beat));
-    sign(p, way, cy, 1.5 * beat, color);
+    sign(p, way, (w, cy), 1.5 * beat, color);
     outlined(call, cx, cy + 4.2, 12.0, WHITE, Align::Center);
 }

@@ -39,6 +39,9 @@ fn each_boss_is_drawn_in_the_form_his_line_announces() {
     assert_eq!(forms("garan"), [1, 1, 2, 2, 3, 3, 1, 2, 3]);
     assert_eq!(forms("valdric"), [1, 1, 2, 2, 3, 3, 1, 2, 3]);
     assert_eq!(forms("marlow"), [1, 1, 2, 2, 3, 3, 1, 2, 3]);
-    assert_eq!(forms("suzume"), [1, 1, 2, 2, 3, 3, 1, 2, 3]);
+    assert_eq!(forms("suzume"), [1, 1, 2, 2, 3, 4, 1, 3, 4]);
     assert_eq!(forms("sylene"), [1, 1, 2, 2, 3, 3, 1, 2, 3]);
+    assert_eq!(forms("shion"), [1, 1, 2, 2, 3, 3, 1, 2, 3]);
+    assert_eq!(forms("kaname"), [1, 1, 2, 2, 3, 3, 1, 2, 3]);
+    assert_eq!(forms("byakuren"), [1, 1, 2, 2, 3, 3, 1, 2, 3]);
 }

@@ -12,6 +12,9 @@ pub(super) fn in_view(m: &Match, f: &Fighter) -> bool {
     if from_center.abs() < half + MARGIN {
         return true;
     }
+    if crate::mirage::gaps(m, f).any(|gap| (from_center + gap).abs() < half + MARGIN) {
+        return true;
+    }
     if !f.is_helper {
         return false;
     }

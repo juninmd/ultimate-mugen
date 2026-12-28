@@ -6,9 +6,9 @@ pub(super) const PROFILES: [BossProfile; 6] = [
         short_name: "SUZUME",
         epithet: lt("Kunoichi Fantasma do Lótus Carmesim", "Phantom Kunoichi of the Crimson Lotus", "Kunoichi Fantasma del Loto Carmesí"),
         mechanic: lt(
-            "Três fases: lótus da noite, sombra carmesim e lótus espectral, com velocidade, clones e golpes surpresa.",
-            "Three phases: night lotus, crimson shadow and spectral lotus, with speed, clones and ambush strikes.",
-            "Tres fases: loto de la noche, sombra carmesí y loto espectral, con velocidad, clones y golpes sorpresa.",
+            "Quatro fases: lótus da noite, sombra carmesim, lótus espectral e a dama dos mil espelhos, que se esconde entre três imagens.",
+            "Four phases: night lotus, crimson shadow, spectral lotus and the lady of a thousand mirrors, who hides among three images.",
+            "Cuatro fases: loto de la noche, sombra carmesí, loto espectral y la dama de los mil espejos, que se esconde entre tres imágenes.",
         ),
         stage_theme: "bamboo",
         tuning: BossTuning { life: 0.94, attack: 1.0, defence: 0.97, speed: 1.08, meter_regen: 0.9, life_regen: 0.01 },
@@ -16,6 +16,7 @@ pub(super) const PROFILES: [BossProfile; 6] = [
             ph(lt("Lótus da Noite", "Night Lotus", "Loto de la Noche"), 1.0, 0.98, 0.98, 7),
             ph(lt("Sombra Carmesim", "Crimson Shadow", "Sombra Carmesí"), 1.05, 1.02, 1.02, 8),
             ph(lt("Lótus Espectral", "Spectral Lotus", "Loto Espectral"), 1.10, 1.06, 1.05, 8),
+            ph(lt("Dama dos Mil Espelhos", "Lady of a Thousand Mirrors", "Dama de los Mil Espejos"), 1.0, 1.0, 1.0, 8),
         ],
         lines: BossLines {
             prefight: lt("Nem percebeu que já estava cercado? O Lótus Carmesim floresce na sua sombra.", "Didn't notice you were already surrounded? The Crimson Lotus blooms in your shadow.", "¿No notaste que ya estabas rodeado? El Loto Carmesí florece en tu sombra."),
@@ -66,15 +67,16 @@ pub(super) const PROFILES: [BossProfile; 6] = [
         short_name: "KANAME",
         epithet: lt("Guardião da Lâmina do Inverno Eterno", "Guardian of the Eternal Winter Blade", "Guardián de la Hoja del Invierno Eterno"),
         mechanic: lt(
-            "Duas fases: lâmina espiritual e inverno eterno, com golpes precisos, aparo e pressão de pegada.",
-            "Two phases: spiritual blade and eternal winter, with precise strikes, parries and relentless pressure.",
-            "Dos fases: hoja espiritual e invierno eterno, con golpes precisos, paradas y presión constante.",
+            "Três fases: lâmina espiritual, inverno eterno e o mestre do último corte, que decide tudo num duelo ao toque do sino.",
+            "Three phases: spiritual blade, eternal winter and the master of the last cut, who settles everything in a duel at the toll of a bell.",
+            "Tres fases: hoja espiritual, invierno eterno y el maestro del último corte, que lo decide todo en un duelo al toque de la campana.",
         ),
         stage_theme: "spirit",
         tuning: BossTuning { life: 1.0, attack: 1.03, defence: 1.02, speed: 1.02, meter_regen: 0.6, life_regen: 0.03 },
         phases: &[
             ph(lt("Lâmina Espiritual", "Spiritual Blade", "Hoja Espiritual"), 1.0, 1.0, 1.0, 7),
             ph(lt("Inverno Eterno", "Eternal Winter", "Invierno Eterno"), 1.05, 1.04, 1.03, 8),
+            ph(lt("Mestre do Último Corte", "Master of the Last Cut", "Maestro del Último Corte"), 1.0, 1.0, 1.0, 8),
         ],
         lines: BossLines {
             prefight: lt("Meu aço está sedento. Desembainhe o seu, se tiver coragem.", "My steel is thirsty. Draw yours, if you have the courage.", "Mi acero está sediento. Desenvaina el tuyo, si tienes coraje."),
@@ -125,15 +127,16 @@ pub(super) const PROFILES: [BossProfile; 6] = [
         short_name: "BYAKUREN",
         epithet: lt("Senhor das Mil Pétalas", "Lord of a Thousand Blossoms", "Señor de los Mil Pétalos"),
         mechanic: lt(
-            "Duas fases: Bankai de mil pétalas e Hakuteiken, com clones Utsusemi, Shunpo e cortes à distância.",
-            "Two phases: thousand-petal Bankai and Hakuteiken, with Utsusemi clones, Shunpo and ranged slashes.",
-            "Dos fases: Bankai de mil pétalos y Hakuteiken, con clones Utsusemi, Shunpo y cortes a distancia.",
+            "Três fases: Bankai de mil pétalas, Hakuteiken e o imperador da primavera, que só pode ser vencido no olho da própria tempestade.",
+            "Three phases: thousand-petal Bankai, Hakuteiken and the emperor of spring, who can only be beaten in the eye of his own storm.",
+            "Tres fases: Bankai de mil pétalos, Hakuteiken y el emperador de la primavera, que solo puede ser vencido en el ojo de su propia tormenta.",
         ),
         stage_theme: "hanging_gardens",
         tuning: BossTuning { life: 0.99, attack: 1.02, defence: 1.02, speed: 1.05, meter_regen: 0.7, life_regen: 0.03 },
         phases: &[
             ph(lt("Bankai: Mil Pétalas da Sombra", "Bankai: Thousand Shadow Petals", "Bankai: Mil Pétalos de Sombra"), 1.0, 1.0, 1.0, 7),
             ph(lt("Shukei: Hakuteiken", "Shukei: White Emperor", "Shukei: Emperador Blanco"), 1.05, 1.04, 1.03, 8),
+            ph(lt("Primavera Eterna", "Endless Spring", "Primavera Eterna"), 1.0, 1.0, 1.0, 8),
         ],
         lines: BossLines {
             prefight: lt("Sinta-se honrado. Poucos sobrevivem para ver minha lâmina se dispersar.", "Feel honored. Few survive to see my blade scatter.", "Siéntete honrado. Pocos sobreviven para ver mi hoja dispersarse."),
@@ -154,15 +157,16 @@ pub(super) const PROFILES: [BossProfile; 6] = [
         short_name: "SHION",
         epithet: lt("Exilado da Lua Negra", "Exile of the Black Moon", "Exiliado de la Luna Negra"),
         mechanic: lt(
-            "Duas fases: lua cheia e lua negra, com espada de meteorito, cortes pesados e pressão silenciosa.",
-            "Two phases: full moon and black moon, with a meteorite blade, heavy cuts and silent pressure.",
-            "Dos fases: luna llena y luna negra, con espada de meteorito, cortes pesados y presión silenciosa.",
+            "Três fases: lua cheia, lua negra e a sombra da lua negra, que só pode ser ferida sob o luar.",
+            "Three phases: full moon, black moon and the shadow of the black moon, who can only be hurt under moonlight.",
+            "Tres fases: luna llena, luna negra y la sombra de la luna negra, que solo puede ser herida bajo la luz de la luna.",
         ),
         stage_theme: "mausoleum_halicarnassus",
         tuning: BossTuning { life: 0.96, attack: 1.03, defence: 0.98, speed: 1.02, meter_regen: 0.7, life_regen: 0.03 },
         phases: &[
             ph(lt("Lua Cheia", "Full Moon", "Luna Llena"), 1.0, 1.0, 1.0, 7),
             ph(lt("Lua Negra", "Black Moon", "Luna Negra"), 1.05, 1.04, 1.02, 8),
+            ph(lt("Sombra da Lua Negra", "Shadow of the Black Moon", "Sombra de la Luna Negra"), 1.0, 1.0, 1.0, 8),
         ],
         lines: BossLines {
             prefight: lt("A lua observa. Faça valer a noite... se conseguir.", "The moon watches. Make this night worth it... if you can.", "La luna observa. Haz que valga la noche... si puedes."),

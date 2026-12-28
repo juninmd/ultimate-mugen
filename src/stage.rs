@@ -13,4 +13,8 @@ pub mod caldera;
 pub mod ghost_deck;
 pub mod skyfall;
 pub mod whiteout;
+pub mod moonless;
+pub mod mirage;
+pub mod toll;
+pub mod bloom;
 pub mod ordeal_stage;

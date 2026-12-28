@@ -65,6 +65,66 @@ fn words(rite: Rite) -> Words {
             edge: "#d8f4ff",
             hot: ("#fff0c0", "#ff7a24"),
         },
+        Rite::Moonless => Words {
+            shut: tr3(
+                "SOMBRA: SÓ O LUAR A REVELA",
+                "SHADOW: ONLY MOONLIGHT REVEALS IT",
+                "SOMBRA: SOLO LA LUNA LA REVELA",
+            ),
+            open: tr3(
+                "SOMBRA PRESA, ATAQUE!",
+                "SHADOW PINNED, STRIKE!",
+                "¡SOMBRA ATRAPADA, ATACA!",
+            ),
+            cold: ("#4a3a86", "#180f36"),
+            edge: "#dcd0ff",
+            hot: ("#ffffff", "#9a7bff"),
+        },
+        Rite::Mirage => Words {
+            shut: tr3(
+                "QUATRO IMAGENS: SÓ A VERDADEIRA TEM REFLEXO",
+                "FOUR IMAGES: ONLY THE TRUE ONE IS REFLECTED",
+                "CUATRO IMÁGENES: SOLO LA VERDADERA SE REFLEJA",
+            ),
+            open: tr3(
+                "MÁSCARA QUEBRADA, ATAQUE!",
+                "MASK BROKEN, STRIKE!",
+                "¡MÁSCARA ROTA, ATACA!",
+            ),
+            cold: ("#8a4468", "#3a1a38"),
+            edge: "#ffd3e2",
+            hot: ("#ffffff", "#ff6f9e"),
+        },
+        Rite::Toll => Words {
+            shut: tr3(
+                "ESPÍRITO SERENO: APARE O CORTE DO SINO",
+                "CALM SPIRIT: PARRY THE CUT OF THE BELL",
+                "ESPÍRITU SERENO: PARA EL CORTE DE LA CAMPANA",
+            ),
+            open: tr3(
+                "GUARDA ABERTA, ATAQUE!",
+                "GUARD BROKEN, STRIKE!",
+                "¡GUARDIA ABIERTA, ATACA!",
+            ),
+            cold: ("#7a5230", "#33202a"),
+            edge: "#ffe0a8",
+            hot: ("#ffffff", "#ffb347"),
+        },
+        Rite::Bloom => Words {
+            shut: tr3(
+                "PÉTALAS: LUTE DENTRO DO OLHO",
+                "PETALS: FIGHT INSIDE THE EYE",
+                "PÉTALOS: LUCHA DENTRO DEL OJO",
+            ),
+            open: tr3(
+                "SEM PÉTALAS, ATAQUE!",
+                "NO PETALS LEFT, STRIKE!",
+                "¡SIN PÉTALOS, ATACA!",
+            ),
+            cold: ("#8a3f74", "#2c2050"),
+            edge: "#ffd0e8",
+            hot: ("#ffffff", "#ff8fc7"),
+        },
         _ => Words {
             shut: tr3(
                 "ARMADURA DE MAGMA: SÓ O GÊISER RACHA",
@@ -155,7 +215,7 @@ where
     } else {
         let whole = slant::quad(p, 1, left, y, GAUGE.0, GAUGE.1);
         poly::grad_v(&whole, hex(words.cold.0), hex(words.cold.1));
-        let broken = GAUGE.0 * ordeal.shrine.broken().max(ordeal.hearth.melted());
+        let broken = GAUGE.0 * ordeal.shrine.broken().max(ordeal.hearth.melted()).max(ordeal.mirage.shattered()).max(ordeal.bloom.stripped());
         if broken > 0.0 {
             let part = slant::quad(p, 1, right - broken, y, broken, GAUGE.1);
             poly::grad_v(&part, hex(words.hot.0), hex(words.hot.1));

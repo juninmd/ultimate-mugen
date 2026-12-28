@@ -1,6 +1,6 @@
 use super::{get, Lang};
 
-const NAMES: [(&str, &str, &str); 48] = [
+const NAMES: [(&str, &str, &str); 52] = [
     ("Telhado do Dojo — Pôr do Sol", "Dojo Rooftop — Sunset", "Tejado del Dojo — Atardecer"),
     ("Neo-Metrópole 2099", "Neo-Metropolis 2099", "Neo-Metrópolis 2099"),
     ("Bambuzal ao Luar", "Moonlit Bamboo Grove", "Bambú a la Luz de la Luna"),
@@ -29,6 +29,10 @@ const NAMES: [(&str, &str, &str); 48] = [
     ("Salão do Eclipse — Vazio Primordial", "Hall of the Eclipse — Primordial Void", "Salón del Eclipse — Vacío Primordial"),
     ("Olho da Tormenta", "Eye of the Storm", "Ojo de la Tormenta"),
     ("Trono em Queda", "Falling Throne", "Trono en Caída"),
+    ("Olho das Mil Pétalas", "Eye of a Thousand Petals", "Ojo de los Mil Pétalos"),
+    ("Campo do Último Sino", "Field of the Last Bell", "Campo de la Última Campana"),
+    ("Jardim dos Espelhos", "Garden of Mirrors", "Jardín de los Espejos"),
+    ("Santuário Sem Lua", "Moonless Shrine", "Santuario Sin Luna"),
     ("Nevasca Eterna", "Endless Whiteout", "Ventisca Eterna"),
     ("Navio do Kraken", "Ship of the Kraken", "Barco del Kraken"),
     ("Coração do Vulcão", "Heart of the Volcano", "Corazón del Volcán"),

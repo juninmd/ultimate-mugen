@@ -130,6 +130,8 @@ impl ScreenArt {
                 }
                 _ => None,
             };
+            let whole = Rect::new(0.0, 0.0, texture.width(), texture.height());
+            crate::wide_art::extend(ui, texture, source.unwrap_or(whole), color);
             draw_texture_ex(
                 texture,
                 ui.x(0.0),

@@ -45,6 +45,7 @@ pub struct Layout {
 }
 
 pub const COMPACT_BELOW: f32 = 0.72;
+const TWO_LINES: f32 = 46.0;
 pub const HUD_TOP: f32 = 100.0;
 pub const HUD_BOTTOM: f32 = 650.0;
 
@@ -101,13 +102,26 @@ impl Layout {
         }
     }
 
+    fn action_h(&self, count: usize) -> f32 {
+        (self.row_h + 14.0 * self.font).min((self.list.h - 4.0) / count.max(3) as f32 - 10.0)
+    }
+
+    pub fn one_line(&self, count: usize) -> bool {
+        self.action_h(count) < TWO_LINES * self.font
+    }
+
     pub fn action_row(&self, i: usize, count: usize) -> Rect {
         let rows = count.max(3) as f32;
-        let h = (self.row_h + 14.0 * self.font).min((self.list.h - 4.0) / rows - 10.0);
-        let w = self.list.w.min(640.0);
+        let h = self.action_h(count);
+        let w = if self.one_line(count) { self.list.w } else { self.list.w.min(640.0) };
         let block = rows * (h + 10.0);
         let top = self.list.y + ((self.list.h - block) / 3.0).max(4.0);
         Rect::new(self.list.x + (self.list.w - w) / 2.0, top + i as f32 * (h + 10.0), w, h)
+    }
+
+    pub fn action_type(&self, row_h: f32, count: usize) -> (f32, f32) {
+        let shrink = if self.one_line(count) { (row_h / (30.0 * self.font)).min(1.0) } else { 1.0 };
+        (24.0 * self.font * shrink, 15.0 * self.font * shrink.max(0.8))
     }
 
     #[cfg(test)]
@@ -219,6 +233,9 @@ mod tests {
             for count in [3, 4, 7, 8] {
                 let last = l.action_row(count - 1, count);
                 assert!(last.bottom() <= l.list.bottom() && last.h > 0.0, "{s} {count}");
+                let (title, note) = l.action_type(last.h, count);
+                let lines = if l.one_line(count) { title.max(note) } else { title + note };
+                assert!(lines <= last.h, "{s} {count}: {lines} of text in a {} row", last.h);
             }
         }
     }

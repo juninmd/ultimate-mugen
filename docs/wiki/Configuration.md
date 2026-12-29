@@ -42,7 +42,9 @@ The Player card screen (main menu, **Player card**) stores the card, record, ros
 
 ## Resizable window
 
-The window can be dragged to any size. The game draws into a fixed 16:9 logical space that is scaled to the window, so the fight area, HUD and menus stay consistent at every size and the window size is independent from the game resolution. With **Keep aspect** on, the unused strip is black; with it off, the picture is stretched and mouse and touch input are mapped back to the stretched space. The `--res WxH` flag still sets the starting window size and takes priority over the saved `window` value.
+The window can be dragged to any size. The game draws into a fixed 16:9 logical space that is scaled to the window, so the fight area, HUD and menus stay consistent at every size and the window size is independent from the game resolution. With **Keep aspect** on, the menu art continues dimmed into the strip left over by ultra-wide, 4:3 and portrait windows, and a fight leaves the strip black; with it off, the picture is stretched and mouse and touch input are mapped back to the stretched space. The `--res WxH` flag still sets the starting window size and takes priority over the saved `window` value.
+
+A size that does not fit the monitor, saved or picked by `res`, opens reduced to the monitor in the same shape. `--res` and `--4k` are exact and never reduced, so they also serve to test a size bigger than the screen. Text is drawn at whole pixel sizes and stays readable from 640×360 up.
 
 ## Command line
 

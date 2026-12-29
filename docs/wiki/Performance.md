@@ -31,6 +31,7 @@ The helper is `ume_formats::par::map`. On the web (`wasm32`) it runs on the call
 
 | Technique | Where | Effect |
 |---|---|---|
+| Menu shapes and text | `canvas/round.rs`, `toolkit/poly.rs`, `shell/text.rs` | Circles and rounded corners use as many segments as their size on screen needs and fill without heap buffers, and the glyph cache uses a cheap hash. Instructions per frame: main menu 4.12 M to 2.55 M, character select 3.82 M to 2.32 M (callgrind, 320x180); the browser menu spends about 25% less CPU per frame |
 | Frame pacing | `ume_shell::Pacer` | Frame times within 4% of a common refresh rate (30 to 240 Hz) become the exact period; the leftover is paid back once it adds up to a full period, so game time stays real time. With vsync this gives exactly one 60 Hz tick per frame instead of 0/2 jitter |
 | Fixed step | `Session::update` | 60 Hz simulation with a tiny tolerance and at most 5 ticks per frame (no spiral of death) |
 | Texture prefetch | `Gfx::prefetch_step`, `App::warm_step` | Fighter sprites are uploaded to the atlas one 512 KiB chunk per frame across the loading steps (VS screen) or between yielded frames (`start_fight`), so no single frame pays for a whole fighter; a rematch with the same roster copies nothing |

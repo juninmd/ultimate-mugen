@@ -1,7 +1,7 @@
 use super::select_hero::side_accent;
 use super::*;
 
-const CARD: (f32, f32, f32, f32) = (500.0, 300.0, 300.0, 100.0);
+pub(super) const CARD: (f32, f32, f32, f32) = (500.0, 300.0, 300.0, 100.0);
 
 impl App {
     pub(super) fn select_card(
@@ -92,6 +92,18 @@ impl App {
         let size = self.fit_size(&name, 20.0, 13.0, w - 150.0);
         let fitted = self.fit_label(&name, size, w - 150.0);
         self.ui
-            .text(&fitted, x + 122.0, y + 66.0, size, WHITE, Align::Left, true);
+            .text(&fitted, x + 122.0, y + 58.0, size, WHITE, Align::Left, true);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_chips_stay_clear_of_the_rival_card() {
+        let [compare, commands] = [select_compare::CHIP, select_commands::CHIP];
+        assert!(compare.1 + select_chips::H <= commands.1);
+        assert!(commands.1 + select_chips::H <= CARD.1);
     }
 }

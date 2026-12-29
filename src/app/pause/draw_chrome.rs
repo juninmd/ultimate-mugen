@@ -68,7 +68,7 @@ impl App {
             ui.text(msg, r.x, base - 4.0, 20.0 * lay.font, fade(hex(CYAN), (t * 3.0).min(1.0) * a), Align::Left, true);
             return;
         }
-        if lay.compact {
+        if self.c.touch.enabled {
             let text = match tab {
                 Tab::Moves => crate::i18n::tr("Toque num golpe e depois num slot para atribuir", "Tap a move, then a slot to bind it"),
                 _ => crate::i18n::tr3("Toque numa opção · GOLPES mostra golpes e teclas", "Tap an option · MOVES shows moves and keys", "Toca una opción · GOLPES muestra golpes y teclas"),

@@ -18,6 +18,7 @@ const PICKS = 7;
   p.on('console', m => { if (/panicked|PanicHookInfo/.test(m.text())) problems.push(`console: ${m.text().slice(0, 200)}`); });
   const shotDir = process.env.WEB_SMOKE_SHOTS; if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
   const snap = async name => { if (shotDir) await p.screenshot({ path: path.join(shotDir, `${name}.png`) }).catch(() => {}); };
+  await p.addInitScript(() => localStorage.setItem('ume.onboarding-done', '1'));
   await p.goto(url);
   await p.locator('#boot').waitFor({ state: 'detached', timeout: 45000 }).catch(() => {});
   await p.waitForTimeout(12000);

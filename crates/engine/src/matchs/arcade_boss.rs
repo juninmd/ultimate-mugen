@@ -41,7 +41,7 @@ impl Match {
         let (buf, len) = self.root_index_buf();
         for &i in &buf[..len] {
             let f = &self.fighters[i];
-            if !f.climbs_by_bars(self.final_boss) || f.life <= 0.0 || f.form >= f.form_due() {
+            if !f.climbs_by_bars(self.final_boss) || f.ikemen.standby || f.life <= 0.0 || f.form >= f.form_due() {
                 continue;
             }
             let cost = f.next_form_cost().unwrap_or(0.0);

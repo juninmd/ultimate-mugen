@@ -41,6 +41,7 @@ mod storm;
 mod caldera;
 mod ghost_deck;
 mod skyfall;
+mod court;
 mod whiteout;
 mod moonless;
 mod mirage;
@@ -110,6 +111,7 @@ pub fn script_for_boss(kind: u8, hero_id: &str, hero: &str, hero_quote: &str, bo
         21 if id == "suzume" => mirage::script(hero_id, boss_name),
         21 if id == "kaname" => toll::script(hero_id, boss_name),
         21 if id == "byakuren" => bloom::script(hero_id, boss_name),
+        arcade::AUDIENCE => court::script(hero_id, boss_name),
         21 => storm::script(hero_id, boss_name),
         10 => rival::script(hero_id, hero, id, boss_name),
         _ => endings::ending_script(hero_id, hero, hero_quote),
@@ -210,7 +212,7 @@ impl App {
         if ![5, possession::FREED].contains(&kind) { plates::release(); }
         self.screen = match kind {
             interlude::WATCH | interlude::NIGHTMARE | interlude::EVE if self.rival_waits() => Screen::Cutscene { kind: 10, page: 0, t: 0.0 },
-            1 | 3 | 4 | 7 | 10 | 21 | arcade::ALLY_PICK => Screen::Vs { t: 0.0, step: 0 },
+            1 | 3 | 4 | 7 | 10 | 21 | arcade::AUDIENCE | arcade::ALLY_PICK => Screen::Vs { t: 0.0, step: 0 },
             interlude::WATCH..=interlude::RISE | possession::CHALLENGER | possession::TOGETHER => Screen::Vs { t: 0.0, step: 0 },
             possession::FREED => Screen::Cutscene { kind: 4, page: 0, t: 0.0 },
             5 => Screen::Cutscene { kind: 2, page: 0, t: 0.0 },

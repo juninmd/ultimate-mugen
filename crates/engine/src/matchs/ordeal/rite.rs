@@ -74,6 +74,14 @@ const PETAL_SWORD: Nature = Nature {
     sweep: 0.0,
 };
 
+const DECREE: Nature = Nature {
+    warn: 70,
+    ticks: 34,
+    bite: 8,
+    half: 52.0,
+    sweep: 0.0,
+};
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Nature {
     pub warn: i32,
@@ -94,6 +102,7 @@ pub enum Rite {
     Mirage,
     Toll,
     Bloom,
+    Court,
 }
 
 impl Rite {
@@ -126,6 +135,7 @@ impl Rite {
             (Rite::Mirage, PerilKind::Bolt) => LOTUS,
             (Rite::Toll, PerilKind::Bolt) => SKY_CUT,
             (Rite::Bloom, PerilKind::Bolt) => PETAL_SWORD,
+            (Rite::Court, PerilKind::Bolt) => DECREE,
         }
     }
 

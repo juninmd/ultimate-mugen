@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { openMatch, wait } = require('./match-driver');
 
-const SCENE = { before: 1, sun: 3, void: 4, arrival: 7, pick: 8, trial: 21 };
+const SCENE = { before: 1, sun: 3, void: 4, arrival: 7, pick: 8, trial: 21, audience: 22 };
 const RUNS = [
   { name: 'oboro-1', query: 'e2e_arcade_boss=0', arena: 'finale/eclipse_moon', form: 0, ally: true },
   { name: 'oboro-2', query: 'e2e_arcade_boss=0&e2e_arcade_rung=1', arena: 'finale/eclipse_sun', form: 2, scene: SCENE.sun },
@@ -13,7 +13,8 @@ const RUNS = [
   { name: 'garan-2', query: 'e2e_arcade_boss=1&e2e_arcade_rung=1', arena: 'finale/ash_gate', form: 2, scene: SCENE.sun },
   { name: 'garan-3', query: 'e2e_arcade_boss=1&e2e_arcade_rung=2', arena: 'finale/caldera', form: 5, scene: SCENE.trial, ordeal: 'Caldera' },
   { name: 'marlow-3', query: 'e2e_arcade_boss=6&e2e_arcade_rung=2', arena: 'finale/ghost_deck', form: 5, scene: SCENE.trial, ordeal: 'Deck' },
-  { name: 'valdric-3', query: 'e2e_arcade_boss=2&e2e_arcade_rung=2', arena: 'finale/crown_fall', form: 5, scene: SCENE.trial, ordeal: 'Throne' },
+  { name: 'valdric-3', query: 'e2e_arcade_boss=2&e2e_arcade_rung=2', arena: 'finale/iron_court', form: 5, scene: SCENE.audience, ordeal: 'Court' },
+  { name: 'valdric-4', query: 'e2e_arcade_boss=2&e2e_arcade_rung=3', arena: 'finale/crown_fall', form: 5, scene: SCENE.trial, ordeal: 'Throne' },
   { name: 'sylene-3', query: 'e2e_arcade_boss=4&e2e_arcade_rung=2', arena: 'finale/white_court', form: 5, scene: SCENE.trial, ordeal: 'Whiteout' },
   { name: 'valdric', query: 'e2e_arcade_boss=2', arena: 'finale/crown_hall', form: 0 },
   { name: 'suzume-1', query: 'e2e_arcade_boss=3', arena: 'finale/lotus_temple', form: 0 },

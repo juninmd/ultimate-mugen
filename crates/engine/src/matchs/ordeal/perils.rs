@@ -4,7 +4,7 @@ pub const RAY_HEIGHT: f32 = 30.0;
 pub const BLADE_ROOF: f32 = 170.0;
 const HARM: f32 = 0.08;
 const THROW: [f32; 2] = [3.8, -6.0];
-const MAX_STRUCK: usize = 4;
+const MAX_STRUCK: usize = 8;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PerilKind {
@@ -112,7 +112,7 @@ impl Match {
             } else {
                 peril.age += 1;
                 peril.x += peril.dir * peril.nature.sweep;
-                self.peril_bites(&mut peril, villain);
+                self.peril_bites(ordeal, &mut peril, villain);
                 self.vent_cracks(ordeal, &peril, villain);
             }
             if !peril.over() {
@@ -121,10 +121,11 @@ impl Match {
         }
     }
 
-    fn peril_bites(&mut self, peril: &mut Peril, villain: usize) {
+    fn peril_bites(&mut self, ordeal: &Ordeal, peril: &mut Peril, villain: usize) {
         for i in 0..self.fighters.len() {
             let f = &self.fighters[i];
-            let spared = !self.stands_against(i, villain)
+            let guard = ordeal.court.fields(f.id);
+            let spared = !(guard || self.stands_against(i, villain))
                 || f.unhittable > 0
                 || f.move_type == 'H'
                 || f.state_type == 'L';
@@ -136,12 +137,18 @@ impl Match {
                 PerilKind::Bolt => 1.0,
                 _ => peril.dir,
             };
+            if guard {
+                self.fell_guard(i, push);
+                continue;
+            }
             let f = &mut self.fighters[i];
             let (fighter, x) = (f.id, f.pos.x);
             f.life = (f.life - f.life_max * HARM).max(f.life.min(1.0));
-            f.bind = None;
-            let facing = f.facing;
-            self.launch_fighter(i, push * facing * THROW[0], THROW[1]);
+            if ordeal.rite != Rite::Court {
+                f.bind = None;
+                let facing = f.facing;
+                self.launch_fighter(i, push * facing * THROW[0], THROW[1]);
+            }
             self.shake_with_dir(8, 6.0, 3.6, 0.0, 0);
             self.events.push(Event::Ordeal(OrdealEvent::Struck {
                 kind: peril.kind,

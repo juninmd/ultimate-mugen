@@ -23,7 +23,8 @@ pub const MOONLESS_SHRINE: Arena = Arena { id: "finale/moonless_shrine", name: "
 pub const MIRROR_GARDEN: Arena = Arena { id: "finale/mirror_garden", name: "Jardim dos Espelhos", music: 9 };
 pub const BELL_FIELD: Arena = Arena { id: "finale/bell_field", name: "Campo do Último Sino", music: 6 };
 pub const PETAL_EYE: Arena = Arena { id: "finale/petal_eye", name: "Olho das Mil Pétalas", music: 9 };
-pub const ARENAS: [Arena; 22] = [
+pub const IRON_COURT: Arena = Arena { id: "finale/iron_court", name: "Corte de Ferro", music: 4 };
+pub const ARENAS: [Arena; 23] = [
     MOON, SUN, VOID, ASH, CROWN, LOTUS, LOTUS_CRIMSON, LOTUS_SPECTRAL, FROZEN_CROWN, FROST_SANCTUM,
     TEMPEST_DECK, PETAL_SANCTUM, BLACK_MOON_ALTAR, STORM_EYE, CALDERA, GHOST_DECK, CROWN_FALL,
     WHITE_COURT,
@@ -31,6 +32,7 @@ pub const ARENAS: [Arena; 22] = [
     MIRROR_GARDEN,
     BELL_FIELD,
     PETAL_EYE,
+    IRON_COURT,
 ];
 
 const REACH: f32 = 300.0;
@@ -81,7 +83,8 @@ pub(super) fn illustration(id: &str) -> Option<std::sync::Arc<ume_engine::charde
         18 => art::FINALE_MOONLESS_SHRINE,
         19 => art::FINALE_MIRROR_GARDEN,
         20 => art::FINALE_BELL_FIELD,
-        _ => art::FINALE_PETAL_EYE,
+        21 => art::FINALE_PETAL_EYE,
+        _ => art::FINALE_IRON_COURT,
     };
     super::decode_illustration(bytes).ok()
 }

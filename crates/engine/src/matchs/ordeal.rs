@@ -3,6 +3,7 @@ use super::*;
 mod battery;
 mod crack;
 mod bloom;
+mod court;
 mod events;
 mod globe;
 mod hearth;
@@ -17,6 +18,10 @@ mod volley;
 pub use battery::{Battery, Gun, Shot, FUSE_TICKS, GUN_STEP, RELOAD_TICKS, SHOT_HIGH};
 pub use crack::CRACK_TICKS;
 pub use bloom::{Bloom, Eye, Tree, EYE_HALF, FLAYED, MAX_TREES, TREE_REST, TREE_STEP, VEIL};
+pub use court::{
+    Chandelier, Court, CHANDELIER_FALL, CHANDELIER_REST, CHANDELIER_STEP, MAX_CHANDELIERS,
+    MAX_GUARDS, ORDER_TICKS,
+};
 pub use events::OrdealEvent;
 pub use globe::{Globe, GLOBE_REACH, GLOBE_TICKS};
 pub use hearth::{
@@ -55,6 +60,7 @@ pub struct Ordeal {
     pub mirage: Mirage,
     pub toll: Toll,
     pub bloom: Bloom,
+    pub court: Court,
     recoil: i32,
     unpaid: u8,
     life: f32,
@@ -79,6 +85,7 @@ impl Ordeal {
             mirage: Mirage::of(rite),
             toll: Toll::of(rite),
             bloom: Bloom::of(rite),
+            court: Court::default(),
             recoil: 0,
             unpaid: 0,
             life,
@@ -115,6 +122,9 @@ impl Match {
         else {
             return false;
         };
+        if rite == Rite::Court && self.guards_of(villain).next().is_none() {
+            return false;
+        }
         self.arena_half = rite.half();
         self.enable_power_arena();
         self.elixir = None;
@@ -124,6 +134,7 @@ impl Match {
             self.fighters[villain].id,
             self.fighters[villain].life,
         ));
+        self.muster_court();
         true
     }
 
@@ -133,6 +144,7 @@ impl Match {
         };
         let life = self.idx(id).map_or(0.0, |i| self.fighters[i].life);
         self.ordeal = Some(Ordeal::new(rite, id, life));
+        self.muster_court();
     }
 
     pub(super) fn ordeal_refuses(
@@ -182,6 +194,7 @@ impl Match {
         self.hold_fighters_on_ordeal_map();
         if let Some(i) = self.idx(ordeal.id) {
             self.settle_ordeal_life(&mut ordeal, i);
+            self.seat_court(&ordeal, i);
             if self.pause.is_none() {
                 self.step_crack(&mut ordeal, i);
                 self.step_globe(&mut ordeal, i);
@@ -193,6 +206,7 @@ impl Match {
                 self.step_mirage(&mut ordeal, i);
                 self.step_toll(&mut ordeal, i);
                 self.step_bloom(&mut ordeal, i);
+                self.step_court(&mut ordeal, i);
             }
         }
         self.ordeal = Some(ordeal);

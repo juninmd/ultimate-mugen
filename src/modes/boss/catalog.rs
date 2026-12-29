@@ -72,11 +72,13 @@ const fn ph(
 mod challengers;
 mod original;
 
+pub const COURT_GUARD: [&str; 2] = ["npc_phantom", "npc_colossus"];
+
 pub const FINAL_BOSSES: [&str; 9] = [
     "oboro", "garan", "valdric", "suzume", "sylene", "kaname", "marlow", "byakuren", "shion",
 ];
 
-const RITES: [(&str, Rite); 9] = [("oboro", Rite::Tempest), ("garan", Rite::Caldera), ("marlow", Rite::Deck), ("valdric", Rite::Throne), ("sylene", Rite::Whiteout), ("shion", Rite::Moonless), ("suzume", Rite::Mirage), ("kaname", Rite::Toll), ("byakuren", Rite::Bloom)];
+const RITES: [(&str, &[Rite]); 9] = [("oboro", &[Rite::Tempest]), ("garan", &[Rite::Caldera]), ("marlow", &[Rite::Deck]), ("valdric", &[Rite::Court, Rite::Throne]), ("sylene", &[Rite::Whiteout]), ("shion", &[Rite::Moonless]), ("suzume", &[Rite::Mirage]), ("kaname", &[Rite::Toll]), ("byakuren", &[Rite::Bloom])];
 
 pub fn clean_id(id: &str) -> &str {
     id.strip_prefix("umf:").unwrap_or(id)
@@ -139,10 +141,16 @@ pub fn challenge_line(boss: &str) -> String {
     )
 }
 
-pub fn rite(boss: &str, phase: usize) -> Option<Rite> {
+pub fn rites(boss: &str) -> &'static [Rite] {
     let id = clean_id(boss);
-    let own = RITES.iter().find(|(owner, _)| *owner == id);
-    own.filter(|_| phase >= phases(id)).map(|&(_, rite)| rite)
+    RITES.iter().find(|(owner, _)| *owner == id).map_or(&[], |&(_, rites)| rites)
+}
+
+pub fn rite(boss: &str, phase: usize) -> Option<Rite> {
+    let own = rites(boss);
+    let before = phases(boss) - own.len();
+    let step = phase.checked_sub(before + 1)?;
+    own.get(step.min(own.len().saturating_sub(1))).copied()
 }
 
 pub fn final_arena(boss: &str, phase: usize) -> Arena {
@@ -150,6 +158,7 @@ pub fn final_arena(boss: &str, phase: usize) -> Arena {
         Some(Rite::Tempest) => return finale::STORM_EYE,
         Some(Rite::Caldera) => return finale::CALDERA,
         Some(Rite::Deck) => return finale::GHOST_DECK,
+        Some(Rite::Court) => return finale::IRON_COURT,
         Some(Rite::Throne) => return finale::CROWN_FALL,
         Some(Rite::Whiteout) => return finale::WHITE_COURT,
         Some(Rite::Moonless) => return finale::MOONLESS_SHRINE,

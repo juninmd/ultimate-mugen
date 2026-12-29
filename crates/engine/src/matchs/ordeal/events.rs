@@ -78,6 +78,19 @@ pub enum OrdealEvent {
         fighter: u32,
         x: f32,
     },
+    Sent {
+        wave: u8,
+    },
+    Felled {
+        x: f32,
+        left: u32,
+    },
+    Loosened {
+        x: f32,
+    },
+    Crashed {
+        x: f32,
+    },
     Struck {
         kind: PerilKind,
         fighter: u32,

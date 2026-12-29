@@ -13,6 +13,11 @@ pub(super) fn idle_call(m: &Match, ordeal: &Ordeal, slot: usize) -> Option<Call>
     if ordeal.rite == Rite::Whiteout {
         return cold_call(ordeal, slot, x);
     }
+    if ordeal.rite == Rite::Court {
+        let court = &ordeal.court;
+        let guards = m.roots().filter(|f| court.fields(f.id)).map(|f| f.pos.x);
+        return super::horde::call(court, x, guards);
+    }
     if ordeal.rite == Rite::Bloom {
         return eye_call(m, ordeal, x);
     }

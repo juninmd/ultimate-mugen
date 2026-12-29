@@ -21,7 +21,7 @@ const SCENES: [(&str, &str); 16] = [
     ("instinct", "Ultra Instinct"),
     ("ego", "Ultra Ego"),
 ];
-const BRANDED: (&str, &str) = ("branded", "Majin Vegeta");
+const BRANDED: (&str, &str) = ("branded", "Majin Pride");
 const FIRST_ASCENT: usize = 8;
 const CAST_STATE: i32 = 1000;
 const FRAME: f32 = 1.0 / 60.0;

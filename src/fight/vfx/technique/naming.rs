@@ -129,7 +129,7 @@ mod tests {
             ("SSGSS Blue", Ascent::Azure),
             ("True Ultra Instinct", Ascent::Instinct),
             ("Ego Superior", Ascent::Ego),
-            ("Majin Vegeta", Ascent::Branded),
+            ("Majin Pride", Ascent::Branded),
         ] {
             assert_eq!(ascent_called(form), Some(ascent), "{form}");
         }

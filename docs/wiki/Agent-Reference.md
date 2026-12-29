@@ -69,7 +69,7 @@ Verified by grep; line numbers drift, search the symbol.
 | Menu | `title_screen`, `menu_screen`, `menu_view`, `menu_focus`, `menu_fighters`, `menu_icons`, `menu_bgm`, `update_banner` |
 | Select | `select_*` (chips, search, grid, marks, palette, profile, roster, stats, tags, view), `stage_select` |
 | Fight glue | `fight_screen`, `fighter_draw`, `load_plan`, `loading`, `holo_loading`, `vs_*`, `versus*`, `pause` and `pause/`, `trials_hud`, `netplay_session`, `photo_mode`, `photo_overlay`, `results_screen`, `results_comic`, `results_stats` |
-| Story / arcade | `story`, `story_screen`, `story/` (advance, bonus, epilogue, hud, comic `pages/`), `comic_cast` (actors inside a panel), `journey` (knockouts of the run), `arcade`, `arcade/`, `cutscene` and `cutscene/` (story, climax, endings, battle, skip, transition, weather, lights, impact, eyes, memories), `survival`, `tower`, `tower_screen` |
+| Story / arcade | `story`, `story_screen`, `story/` (advance, bonus, epilogue, hud, comic `pages/`), `comic_cast` (actors inside a panel), `journey` (knockouts of the run), `arcade`, `arcade/`, `cutscene` and `cutscene/` (story, climax, endings, battle, skip, transition, weather, lights, impact, eyes, bust, memories), `survival`, `tower`, `tower_screen` |
 | Settings | `settings_screen` and `settings_screen/`, `controls_screen`, `keyedit`, `keyedit_note`, `char_tuning_screen` |
 | Market / import | `market`, `market_text` (`mt()`), `market_holo`, `market_links`, `empty_art`, `web_import`, `mugen_catalog` and `mugen_catalog/tabs.rs`, `mugen_gallery` |
 | Player card / replays | `player_card_screen`, `player_card_card`, `player_card_daily`, `player_card_progress`, `player_card_edit`, `player_card_lists`, `replay_browser` |

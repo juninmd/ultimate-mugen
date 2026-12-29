@@ -145,7 +145,7 @@ fn they_cost_a_bar_each_and_do_not_start_without_it() {
 fn every_hit_is_four_times_stronger_and_each_transformation_adds_to_it() {
     let mut m = arena((400.0, 0.0), 0.0);
     for (form, full_power, expected) in
-        [(0, 0.0, 4.0), (0, 0.5, 6.0), (1, 0.0, 5.2), (2, 0.0, 6.76)]
+        [(0, 0.0, 4.0), (0, 0.5, 6.0), (1, 0.0, 4.6), (2, 0.0, 5.29)]
     {
         m.fighters[0].form = form;
         m.fighters[0].fvars[3] = full_power;

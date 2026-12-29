@@ -88,7 +88,7 @@ fn default_helper_keeps_its_own_points() {
 
 #[test]
 fn inherit_root_helper_uses_the_root_source() {
-    let (mut m, a, b) = duel();
+    let (mut m, a, _b) = duel();
     let h = add_helper(&mut m, a, 2);
     assert_eq!(m.juggle_source(h), m.fighters[a].id);
 }

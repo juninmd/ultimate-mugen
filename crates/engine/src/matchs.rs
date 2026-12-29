@@ -1614,12 +1614,13 @@ impl Match {
     fn push_proj_boxes(p: &Projectile, kind: u8, out: &mut Vec<Box4>) {
         let Some(fr) = p.cur.frame() else { return };
         let list = if kind == 1 { &fr.clsn1 } else { &fr.clsn2 };
-        let (sx, sy) = (p.lscl * p.scale[0], p.lscl * p.scale[1]);
-        out.extend(list.iter().map(|b| {
+        let (sx, sy, flip) = (p.lscl * p.scale[0], p.lscl * p.scale[1], p.facing < 0.0);
+        out.reserve(list.len());
+        for b in list {
             let (mut x1, mut x2) = (b[0] * sx, b[2] * sx);
-            if p.facing < 0.0 { std::mem::swap(&mut x1, &mut x2); x1 = -x1; x2 = -x2; }
-            [p.pos.x + x1, p.pos.y + b[1] * sy, p.pos.x + x2, p.pos.y + b[3] * sy]
-        }));
+            if flip { let t = -x2; x2 = -x1; x1 = t; }
+            out.push([p.pos.x + x1, p.pos.y + b[1] * sy, p.pos.x + x2, p.pos.y + b[3] * sy]);
+        }
     }
     pub fn proj_boxes(p: &Projectile, kind: u8) -> Vec<Box4> {
         let mut out = Vec::new();

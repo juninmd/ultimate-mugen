@@ -619,7 +619,7 @@ impl Session {
         crate::cinematic::draw_curtain(&self.m);
         if self.hud.hidden { return; }
         let human = self.human_ids();
-        self.hud.replay = self.is_replay; self.hud.comic = self.vfx.comic.on.then(|| self.vfx.comic.heads(ui, &self.m));
+        self.hud.replay = self.is_replay; self.hud.heads = self.vfx.comic.heads(ui, &self.m); self.hud.comic = self.vfx.comic.on.then_some(self.hud.heads);
         self.hud.paused = self.paused;
         self.hud.inputs = if self.m.training { self.inputs.clone() } else { vec![] };
         self.vfx.draw_cinema_bars(ui);

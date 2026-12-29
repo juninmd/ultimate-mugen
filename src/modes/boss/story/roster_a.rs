@@ -29,7 +29,7 @@ pub(super) const STORIES: [ArcadeStory; 9] = [
         title: l("A Queda Estelar", "The Starlight Drop", "La Caída Estelar"),
         nemesis: "oboro",
         rivals: &[
-            enc("kaito", "dojo", l("Você nunca para de sorrir, Akio. Vamos ver até onde vai essa luz.", "You never stop smiling, Akio. Let's see how far that light goes.", "Nunca dejas de sonreír, Akio. Veamos hasta dónde llega esa luz."), l("Até o onde a minha luz estelar puder brilhar! Vai ser divertido!", "As far as my starlight can shine! This is going to be fun!", "¡Hasta donde mi luz estelar pueda brillar! ¡Será divertido!")),
+            enc("kaito", "dojo", l("Você nunca para de sorrir, Akio. Vamos ver até onde vai essa luz.", "You never stop smiling, Akio. Let's see how far that light goes.", "Nunca dejas de sonreír, Akio. Veamos hasta dónde llega esa luz."), l("Até onde a minha luz estelar puder brilhar! Vai ser divertido!", "As far as my starlight can shine! This is going to be fun!", "¡Hasta donde mi luz estelar pueda brillar! ¡Será divertido!")),
             enc("haruki", "spirit", l("Por favor... você não precisa ir tão longe.", "Please... you don't have to go this far.", "Por favor... no tienes que ir tan lejos."), l("Sem medo, Haruki! Um verdadeiro prodígio encara até o próprio céu!", "No fear, Haruki! A true prodigy faces even the sky itself!", "¡Sin miedo, Haruki! ¡Un verdadero prodigio enfrenta hasta el cielo mismo!")),
         ],
     },
@@ -65,7 +65,7 @@ pub(super) const STORIES: [ArcadeStory; 9] = [
         title: l("Protocolo Neon", "Neon Protocol", "Protocolo Neón"),
         nemesis: "marlow",
         rivals: &[
-            enc("marlow", "lighthouse_alexandria", l("Um androide tentando ser humano? Que história adorável para os meus anais.", "An android trying to be human? What a lovely story for my logs.", "¿Un androide intentando ser humano? Qué historia adorable para mis anales."), l("Meus anais são melhores que os seus, capitão. Zero erros de cálculo!", "My logs are better than yours, captain. Zero calculation errors!", "¡Mis anales son mejores que los tuyos, capitán! ¡Cero errores de cálculo!")),
+            enc("marlow", "lighthouse_alexandria", l("Um androide tentando ser humano? Que história adorável para o meu diário de bordo.", "An android trying to be human? What a lovely story for my logbook.", "¿Un androide intentando ser humano? Qué historia adorable para mi bitácora."), l("Meus registros são melhores que os seus, capitão. Zero erros de cálculo!", "My logs are better than yours, captain. Zero calculation errors!", "¡Mis registros son mejores que los tuyos, capitán! ¡Cero errores de cálculo!")),
             enc("haruki", "spirit", l("Você sente dor, Volta? Ou só calcula o próximo movimento?", "Do you feel pain, Volta? Or do you only calculate the next move?", "¿Sientes dolor, Volta? ¿O solo calculas el siguiente movimiento?"), l("Sinto curiosidade, Haruki. E agora revejo o seu próximo golpe.", "I feel curiosity, Haruki. And right now I predict your next strike.", "Siento curiosidad, Haruki. Y ahora predigo tu próximo golpe.")),
         ],
     },
@@ -83,7 +83,7 @@ pub(super) const STORIES: [ArcadeStory; 9] = [
         title: l("O Portão de Cinzas", "The Gate of Ashes", "El Portal de Cenizas"),
         nemesis: "oboro",
         rivals: &[
-            enc("kaito", "volcano", l("O seu portão não me assusta, oni. Meu punho já abriu céus inteiros!", "Your gate doesn't scare me, oni. My fist has torn entire skies open!", "¡Tu portal no me asusta, oni! ¡Mi puño ya abrió cielos enteros!"), l("Então feche essa boca e abra o portão, Garan! Eu entro pela força!", "Then shut that mouth and open the gate, Garan! I am coming through by force!", "¡Entonces cierra esa boca y abre el portal, Garan! ¡Entro por la fuerza!")),
+            enc("kaito", "volcano", l("O seu portão não me assusta, oni. Meu punho já abriu céus inteiros!", "Your gate doesn't scare me, oni. My fist has torn entire skies open!", "¡Tu portal no me asusta, oni! ¡Mi puño ya abrió cielos enteros!"), l("O portão está aberto, andarilho. Entre. Ninguém volta.", "The gate is open, wanderer. Step in. Nobody comes back.", "El portal está abierto, caminante. Entra. Nadie regresa.")),
             enc("shion", "volcano", l("A lua negra não ilumina o seu portão, Garan. Só o meu corte.", "The black moon does not light your gate, Garan. Only my cut does.", "La luna negra no ilumina tu portal, Garan. Solo mi corte."), l("Então corte mais fundo, exilado! O fogo adora um desafio!", "Then cut deeper, exile! Fire loves a challenge!", "¡Entonces corta más profundo, exiliado! ¡El fuego adora un desafío!")),
         ],
     },

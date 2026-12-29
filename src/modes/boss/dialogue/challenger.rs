@@ -1,6 +1,7 @@
 use super::{pg, Page};
 use crate::boss::catalog::{clean_id, profile};
 use crate::boss::text::LocalText;
+use crate::i18n::tr3;
 
 const fn lt(pt: &'static str, en: &'static str, es: &'static str) -> LocalText {
     LocalText::new(pt, en, es)
@@ -33,7 +34,7 @@ pub(super) fn script(
         return vec![pg(
             2,
             if boss_line.is_empty() {
-                "O desafio continua."
+                tr3("Então mostre por que chegou até aqui.", "Then show me why you made it this far.", "Entonces muéstrame por qué llegaste hasta aquí.")
             } else {
                 boss_line
             },
@@ -81,7 +82,7 @@ pub(super) fn script(
             vec![
                 pg(0, fill(lt(
                     "Ajoelhado por um instante, {boss} ergue o olhar enquanto {arena} se parte sob uma energia ancestral.",
-                    "Kneeling for an instant, {boss} raises his gaze as {arena} cracks under an ancestral power.",
+                    "Kneeling for an instant, {boss} looks up as {arena} cracks under an ancestral power.",
                     "Arrodillado por un instante, {boss} alza la mirada mientras {arena} se parte bajo una energía ancestral.",
                 ), &names)),
                 pg(2, lines.awakening.filled(hero, boss_name)),

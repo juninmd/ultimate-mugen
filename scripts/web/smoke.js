@@ -24,6 +24,7 @@ const server = staticServer(dir, types);
     if (/panicked|PanicHookInfo|renderbufferStorageMultisample/.test(m.text())) problems.push(`console: ${m.text().slice(0, 200)}`);
   });
   if (process.env.WEB_SMOKE_FRAME_DELAY) await p.addInitScript(d => { const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = cb => raf(() => setTimeout(() => cb(performance.now()), d)); }, Number(process.env.WEB_SMOKE_FRAME_DELAY));
+  await p.addInitScript(() => localStorage.setItem('ume.onboarding-done', '1'));
   await p.goto(url);
   await p.locator('#boot').waitFor({ state: 'detached', timeout: 45000 }).catch(() => {});
   await p.waitForTimeout(12000);

@@ -21,6 +21,14 @@
       ]
     },
     {
+      "name": "resolutions",
+      "shard": "ui",
+      "script": "resolution-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
       "name": "market-portraits",
       "shard": "ui",
       "script": "market-smoke.js",

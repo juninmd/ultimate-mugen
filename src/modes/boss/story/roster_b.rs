@@ -65,7 +65,7 @@ pub(super) const STORIES: [ArcadeStory; 8] = [
         title: l("As Mil Pétalas", "A Thousand Petals", "Los Mil Pétalos"),
         nemesis: "oboro",
         rivals: &[
-            enc("kaname", "spirit", l("Sua lâmina de gelo corta o meu santuário, Fuyutsuki. Mas a primavera sempre volta.", "Your frost blade cuts through my sanctuary, Fuyutsuki. But spring always returns.", "Tu hoja de hielo corta mi santuario, Fuyutsuki. Pero la primavera siempre vuelve."), l("Então que ela floresça sobre o seu inverno, Lorde Kuchiki.", "Then may it bloom over your winter, Lord Kuchiki.", "Entonces que florezca sobre tu invierno, Lord Kuchiki.")),
+            enc("kaname", "spirit", l("A primavera do seu clã acaba aqui, Lorde Kuchiki. O inverno já chegou.", "Your clan's spring ends here, Lord Kuchiki. Winter has already come.", "La primavera de tu clan termina aquí, Lord Kuchiki. El invierno ya llegó."), l("Então minhas pétalas vão florescer sobre a sua neve, Fuyutsuki.", "Then my petals will bloom over your snow, Fuyutsuki.", "Entonces mis pétalos florecerán sobre tu nieve, Fuyutsuki.")),
             enc("suzume", "bamboo", l("As pétalas caem em silêncio, Lorde Kuchiki. A minha sombra cai antes.", "The petals fall in silence, Lord Kuchiki. My shadow falls first.", "Los pétalos caen en silencio, Lord Kuchiki. Mi sombra cae antes."), l("Elegante. Mas eu controlo mil lâminas ao mesmo tempo, kunoichi.", "Elegant. But I control a thousand blades at once, kunoichi.", "Elegante. Pero controlo mil hojas a la vez, kunoichi.")),
         ],
     },

@@ -215,7 +215,7 @@ impl Session {
         for f in self.m.fighters.iter_mut().filter(|f| !f.is_helper) {
             f.life_max *= k;
             f.life *= k;
-        } self.carry_grudge(r.grudge);
+        } self.carry_grudge(r.grudge); self.m.seal_fate(r.fate);
     }
 
     pub fn step(&mut self, c: &mut Controls, audio: &mut Audio) {

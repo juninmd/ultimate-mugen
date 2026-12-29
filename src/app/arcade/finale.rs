@@ -30,7 +30,7 @@ impl App {
         if self.mode != Mode::Arcade {
             return rules;
         }
-        Rules { grudge: self.arcade_grudge(), ..ladder_rules(rules, self.arcade_boss_phase() > 0) }
+        Rules { grudge: self.arcade_grudge().or(self.usurper_grudge()), fate: self.fate_rule(), ..ladder_rules(rules, self.arcade_boss_phase() > 0) }
     }
 
     pub(crate) fn arcade_boss_phase(&self) -> usize {
@@ -41,7 +41,7 @@ impl App {
     }
 
     pub(crate) fn final_arena(&self) -> Option<Arena> {
-        let phase = if self.faces_the_puppet_alone() { 1 } else { self.arcade_boss_phase() };
+        let phase = if self.faces_the_puppet_alone() || self.meets_the_usurper() { 1 } else { self.arcade_boss_phase() };
         let run = self.arcade.as_ref()?;
         if !cfg!(feature = "builtin-stages") || phase == 0 || run.stage_override(run.index).is_some() {
             return None;
@@ -87,6 +87,7 @@ impl App {
     pub(crate) fn finale_tune(&self, session: &mut Session, phase: usize) {
         self.possession_tune(session);
         self.nemesis_sharpens(session);
+        self.fate_tune(session);
         let rite = self.boss_rite();
         if rite.is_some() {
             session.m.open_every_round_in_form(u8::MAX);

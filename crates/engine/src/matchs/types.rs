@@ -116,6 +116,7 @@ pub enum Event {
     Ordeal(crate::matchs::OrdealEvent),
     /// the player's nemesis is about to use, used or lost the technique it learned (`matchs/grudge.rs`)
     Grudge { fighter: u32, technique: Technique, moment: GrudgeMoment },
+    Oath { fighter: u32 },
     WallShatter { fighter: u32, side: usize, x: f32, y: f32, right_wall: bool, bonus_damage: f32 },
     PerfectGuard { fighter: u32, side: usize, healed: f32, meter: f32 },
     Clash { a: u32, b: u32, x: f32, y: f32 },

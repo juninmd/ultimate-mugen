@@ -14,6 +14,10 @@ mod ally_pick;
 mod boss_pick;
 mod casting;
 mod champion_pick;
+mod backdrop; mod choice;
+pub(crate) mod fate;
+mod fate_cast;
+mod fate_offers;
 #[path = "cutscene/climax.rs"]
 mod climax;
 #[path = "cutscene/direction.rs"]
@@ -126,6 +130,7 @@ impl App {
         if kind == arcade::ALLY_PICK { self.ally_pick_screen(page, t); return; }
         if kind == arcade::BOSS_PICK { self.boss_pick_screen(page, t); return; }
         if kind == possession::CHAMPION_PICK { self.champion_pick_screen(page, t); return; }
+        if fate::is_choice(kind) { self.choice_screen(kind, page, t); return; }
         let hero = self.sel.0;
         let Some(boss) = self.scene_boss(kind) else { self.cutscene_done(kind); return; };
         let boss_id = self.reg.chars[boss].id.trim_start_matches("umf:").to_string();
@@ -191,7 +196,7 @@ impl App {
     }
 
     fn cutscene_played(&mut self, kind: u8) {
-        if kind == 2 && self.next_boss().is_some() {
+        if [2, fate::CROWNED].contains(&kind) && self.next_boss().is_some() {
             self.screen = Screen::Cutscene { kind: interlude::AFTER, page: 0, t: 0.0 };
             return;
         }
@@ -209,7 +214,8 @@ impl App {
             return;
         }
         if kind == possession::POSSESSION { self.choose_champion(); return; }
-        if ![5, possession::FREED].contains(&kind) { plates::release(); }
+        if ![5, possession::FREED].contains(&kind) && !fate::is(kind) { plates::release(); }
+        if self.fate_moves_on(kind) { return; }
         self.screen = match kind {
             interlude::WATCH | interlude::NIGHTMARE | interlude::EVE if self.rival_waits() => Screen::Cutscene { kind: 10, page: 0, t: 0.0 },
             1 | 3 | 4 | 7 | 10 | 21 | arcade::AUDIENCE | arcade::ALLY_PICK => Screen::Vs { t: 0.0, step: 0 },

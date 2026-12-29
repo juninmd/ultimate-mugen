@@ -5,15 +5,13 @@ fn fill(template: &str, pairs: &[(&str, &str)]) -> String {
     crate::i18n::fill(template, pairs)
 }
 
-pub(super) fn script(hero_id: &str, hero: &str, rival_id: &str, rival_name: &str) -> Vec<Page> {
+pub(super) fn encounter(hero_id: &str, rival_id: &str) -> Option<crate::boss::story::RivalEncounter> {
     let clean = crate::boss::clean_id(rival_id);
-    let encounter = crate::boss::story::story_for(hero_id).and_then(|story| {
-        story
-            .rivals
-            .iter()
-            .find(|encounter| encounter.rival == clean)
-            .copied()
-    });
+    crate::boss::story::encounters(hero_id).iter().find(|encounter| encounter.rival == clean).copied()
+}
+
+pub(super) fn script(hero_id: &str, hero: &str, rival_id: &str, rival_name: &str) -> Vec<Page> {
+    let encounter = encounter(hero_id, rival_id);
     let names = [("hero", hero), ("boss", rival_name)];
     let taunt = encounter.map_or_else(
         || {

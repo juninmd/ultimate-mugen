@@ -34,6 +34,7 @@ A guide for players and creators who want to customize the engine: install, conf
 | [Unleashed Potential](Unleashed-Potential.md) | Players | Generic transformation for imported characters: Potential, then Fury |
 | [Signature](Signature.md) | Creators | Per-fighter signature meter with tiers, declared in JSON |
 | [Kit Inputs](Kit-Inputs.md) | Players | Per-archetype charge and 360° inputs for native fighters |
+| [Arcade choices](Arcade-Choices.md) | Players | Questions between the fights that change the final battle and the ending |
 | [Nemesis](Nemesis.md) | Players | The fighter who beats you comes back stronger in Arcade and Story |
 | [Rivalries](Rivalries.md) | Creators | Per-matchup round-start lines and attack bonus, declared in JSON |
 | [Replay Camera](Replay-Camera.md) | Players | Cinematic framing for replays: zooms on close fights, leans toward attacks |

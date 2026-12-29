@@ -74,7 +74,7 @@ impl App {
                     return;
                 }
                 self.sel.1 = next_char;
-                self.sel.2 = self.arcade_stage_for(idx, next_char, is_boss, boss_cnt);
+                self.leaves_the_ground(); self.sel.2 = self.arcade_stage_for(idx, next_char, is_boss, boss_cnt);
                 if let Some(t) = self.team.as_mut() {
                     t.members[1] = vec![next_char];
                 }

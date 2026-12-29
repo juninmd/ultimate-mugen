@@ -1,4 +1,5 @@
 use super::*;
+use crate::i18n::tr3;
 use crate::comic::lettering::{sfx, Sfx};
 use crate::comic::{hash, INK};
 use crate::nemesis::{lines, names};
@@ -123,7 +124,7 @@ impl App {
 
     fn nemesis_plate(&self, grudge: &Grudge, nemesis: Option<&Nemesis>) {
         let title = nemesis.map_or(String::new(), |nemesis| format!(" · \u{201c}{}\u{201d}", names::shown(&nemesis.epithet)));
-        let text = format!("{} {}{title}", lines::title(), grudge.rule.level);
+        let text = if self.meets_the_usurper() { tr3("USURPADOR DO TRONO", "USURPER OF THE THRONE", "USURPADOR DEL TRONO").to_string() } else { format!("{} {}{title}", lines::title(), grudge.rule.level) };
         let wide = self.ui.measure(&text, 17.0, true) + 30.0;
         let (right, y) = PLATE;
         crate::comic::panel::Panel::strip(&self.ui, (right - wide * 0.5, y), (wide * 0.5, 25.0), HATE);

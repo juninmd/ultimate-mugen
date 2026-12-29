@@ -9,6 +9,7 @@ use crate::ui::{VH, VW};
 
 pub(super) const LETTERBOX: f32 = 54.0;
 const FADE_IN: f32 = 0.35;
+const OPEN_AIR: &str = "dawn";
 const MORPH_START: f32 = 0.7;
 const MORPH_SECS: f32 = 2.2;
 
@@ -107,7 +108,8 @@ impl App {
     fn paint_shot(&mut self, shot: &Shot, beat: &Beat, cast: &Cast, t: f32) {
         let calm = crate::tweaks::current().reduce_motion;
         let view = shown_view(shot, t);
-        let climate = weather::of(shot.becomes.filter(|_| t > MORPH_START + MORPH_SECS * 0.5).unwrap_or(shot.plate));
+        let ground = self.scene_ground(beat.kind);
+        let climate = if ground.is_some() { weather::of(OPEN_AIR) } else { weather::of(shot.becomes.filter(|_| t > MORPH_START + MORPH_SECS * 0.5).unwrap_or(shot.plate)) };
         let blow = impact::at(shot.effect, t).filter(|_| !crate::tweaks::current().flash_reduced());
         if let Some(blow) = blow {
             impact::backdrop(&blow, &self.ui, impact::center(shot, |x, y| effects::project(&view, x, y)));
@@ -117,7 +119,13 @@ impl App {
             return;
         }
         let morph = if calm { 1.0 } else { ease((t - MORPH_START) / MORPH_SECS) };
-        let shown = self.draw_plate(shot.plate, &view, 1.0);
+        let shown = match &ground {
+            Some(image) => {
+                self.draw_ground(image, &view);
+                true
+            }
+            None => self.draw_plate(shot.plate, &view, 1.0),
+        };
         if !shown {
             crate::screen_art::ScreenArt::Cutscene.draw(&self.ui, 0.6);
         }

@@ -27,13 +27,13 @@ impl App {
 
     pub(super) fn scene_cast(&self, kind: u8, hero: usize, boss: usize) -> actors::Cast {
         let opening = kind == 0;
-        let far = interlude::previewed(kind) && cfg!(target_arch = "wasm32");
+        let far = (interlude::previewed(kind) || fate::foretold(kind)) && cfg!(target_arch = "wasm32");
         let [rival, shade] = self.scene_guests(kind);
         actors::Cast {
             hero: self.scene_fighter(hero, self.side_pal(0), opening),
             boss: self.scene_fighter(boss, self.side_pal(1), opening || far),
-            ally: self.arcade_ally().and_then(|ally| self.scene_fighter(ally, 1, false)),
-            rival: rival.and_then(|rival| self.scene_fighter(rival, self.side_pal(usize::from(interlude::is(kind))), false)),
+            ally: self.arcade_ally().or(self.fate_friend(kind)).and_then(|ally| self.scene_fighter(ally, 1, false)),
+            rival: rival.and_then(|rival| self.scene_fighter(rival, self.side_pal(usize::from(interlude::is(kind) || fate::is(kind))), false)),
             shade: shade.and_then(|shade| self.scene_fighter(shade, self.side_pal(0), false)),
         }
     }
@@ -51,15 +51,19 @@ impl App {
         if possession::is(kind) {
             return possession::script(kind, &self.possession_names(kind, hero, boss));
         }
+        if fate::is(kind) {
+            return fate::script(kind, &self.fate_names(kind, hero, boss));
+        }
         let boss_id = self.reg.chars[boss].id.clone();
         let mut script = script_for_boss(kind, hero_id, hero_name, &self.native_quote(hero, false), &boss_id, &self.reg.chars[boss].name, &self.native_quote(boss, true));
         if let (2, Some(ally)) = (kind, ally) {
             script.insert(script.len() - 1, ally::farewell_page(hero_name, &ally.name));
         }
+        self.fate_edits(kind, &mut script);
         script
     }
 
-    fn name(&self, index: Option<usize>) -> &str {
+    pub(super) fn name(&self, index: Option<usize>) -> &str {
         index.map_or("", |i| &self.reg.chars[i].name)
     }
 
@@ -80,6 +84,10 @@ impl App {
         if possession::is(kind) {
             let names = self.possession_names(kind, hero, boss);
             return Titles { chapter: possession::chapter(kind, &names), card: possession::card(kind, &names) };
+        }
+        if fate::is(kind) {
+            let names = self.fate_names(kind, hero, boss);
+            return Titles { chapter: fate::chapter(kind, &names), card: fate::card(kind, &names) };
         }
         Titles { chapter: titles::chapter_title(kind, hero_name, boss_id, boss_name), card: titles::card(kind, hero_name, boss_id, boss_name, self.name(self.arcade_ally())) }
     }

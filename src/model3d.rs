@@ -66,7 +66,17 @@ pub(crate) fn draw_fit(
     height: f32,
     mirror: bool,
 ) -> bool {
-    is_3d(id) && (fit::draw(id, anim, ticks, center_x, bottom, height, mirror) || !is_loaded(id))
+    draw_tinted(id, anim, ticks, [center_x, bottom, height], mirror, crate::gfx::WHITE)
+}
+
+#[cfg(feature = "model3d")]
+pub(crate) fn draw_tinted(id: &str, anim: i32, ticks: i32, at: [f32; 3], mirror: bool, tint: crate::gfx::Color) -> bool {
+    is_3d(id) && (fit::draw(id, anim, ticks, at, mirror, tint) || !is_loaded(id))
+}
+
+#[cfg(not(feature = "model3d"))]
+pub(crate) fn draw_tinted(_: &str, _: i32, _: i32, _: [f32; 3], _: bool, _: crate::gfx::Color) -> bool {
+    false
 }
 
 #[cfg(not(feature = "model3d"))]

@@ -15,6 +15,7 @@ mod run;
 pub(crate) use ally::ALLY_PICK;
 pub(crate) use boss_choice::BOSS_PICK;
 pub(crate) use finale::AUDIENCE;
+use finale::boss_rungs;
 pub(crate) use flow::{intro_back_returns_to_select, stage_select_for_mode, versus_back_cancels_arcade};
 pub(crate) use run::{Ally, ArcadeRun, Hunt};
 mod ally;
@@ -22,6 +23,10 @@ mod boss_choice;
 mod court;
 mod finale;
 mod interlude;
+pub(crate) mod fate;
+mod moments;
+mod fate_overlay;
+mod usurper;
 pub(crate) mod possession;
 
 impl App {
@@ -132,6 +137,7 @@ impl App {
         };
         self.arcade = Some(ArcadeRun::new(ladder, route_stages, route_storyboards).facing(boss));
         self.nemesis_plans_an_ambush();
+        self.usurper_takes_the_last_rung();
         self.survival = None;
         self.ending_shown = false;
         if has_boss {
@@ -154,7 +160,7 @@ impl App {
             Some(run) => {
                 let opponent = run.ladder.get(run.index).copied().unwrap_or(self.sel.1);
                 let is_boss = Some(opponent) == boss;
-                let boss_count = finale::boss_rungs(&run.ladder, run.index, boss);
+                let boss_count = boss_rungs(&run.ladder, run.index, boss);
                 (run.index, opponent, is_boss, boss_count)
             }
             None => (0, self.sel.1, Some(self.sel.1) == boss, 0),
@@ -165,6 +171,9 @@ impl App {
     }
 
     pub(crate) fn continue_arcade_fight(&mut self, index: usize, is_boss: bool, boss_count: usize) {
+        if self.fate_calls(index, is_boss) {
+            return;
+        }
         if is_boss && self.possession_turn(boss_count) || self.nemesis_steps_in(is_boss) {
             return;
         }
@@ -173,6 +182,9 @@ impl App {
         }
         if !is_boss && self.story_rival_cue(index) {
             self.screen = Screen::Cutscene { kind: 10, page: 0, t: 0.0 };
+            return;
+        }
+        if !is_boss && self.asks_for_an_answer() {
             return;
         }
         self.screen = if is_boss {

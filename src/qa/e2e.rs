@@ -2,6 +2,9 @@
 #[path = "e2e_arcade.rs"]
 mod arcade;
 #[cfg(target_arch = "wasm32")]
+#[path = "e2e_fate.rs"]
+mod fate;
+#[cfg(target_arch = "wasm32")]
 mod web {
     use crate::app::{App, Mode, Screen};
     use js_sys::Reflect;
@@ -121,6 +124,8 @@ mod web {
                 app.story_ally_preview();
             }
         }
+        super::fate::jump(app);
+        super::fate::drop_hero(app);
         super::arcade::jump(app);
         super::arcade::skip_first_round(app);
         super::arcade::break_boss_bars(app);
@@ -174,7 +179,7 @@ mod web {
             format!("{{\"stage\":{stage},\"wave\":{wave},\"credits\":{credits},\"score\":{score},\"phase\":\"{phase}\",\"mercy\":{mercy},\"mercy_pending\":{mercy_pending},\"helper_pending\":{helper_pending},\"helper_cursor\":{helper_cursor},\"helper_chosen\":{helper_chosen},\"street\":{}}}", app.session.as_ref().and_then(|s| s.events.as_ref().map(|e| e.report(&s.m))).unwrap_or_else(|| "null".into()))
         });
         let epilogue = app.story_epilogue_page().map_or("null".to_string(), |page| page.to_string());
-        let arcade = super::arcade::state(app);
+        let (arcade, fate) = (super::arcade::state(app), super::fate::state(app));
         let roster = format!(
             "{{\"chars\":{},\"stages\":{},\"errors\":{},\"sheet_frames\":{},\"tail\":[{}]}}",
             app.reg.chars.len(),
@@ -189,7 +194,7 @@ mod web {
         let st = ume_shell::quad::stats();
         let gpu = format!("{{\"v\":{},\"dc\":{},\"up\":{},\"kb\":{},\"rf\":{:.3},\"if\":{:.3},\"resets\":{},\"tresets\":{}}}", st.vertices, st.draw_calls, st.uploads, st.upload_kb, st.rgba_fill, st.index_fill, st.rgba_resets, st.transient_resets);
         let json = format!(
-            "{{\"gpu\":{gpu},\"loop_frames\":{},\"menu_cur\":{},\"screen\":\"{}\",\"epilogue\":{epilogue},\"arcade\":{arcade},\"story_mode\":{},\"over\":{},\"paused\":{},\"clock\":{},\"roster\":{roster},\"arena3d\":{},\"net\":{net},\"import\":{import},\"wasm_mb\":{wasm_mb},\"story\":{},\"objects\":{},\"fighters\":[{}]}}",
+            "{{\"gpu\":{gpu},\"loop_frames\":{},\"menu_cur\":{},\"screen\":\"{}\",\"epilogue\":{epilogue},\"arcade\":{arcade},\"fate\":{fate},\"story_mode\":{},\"over\":{},\"paused\":{},\"clock\":{},\"roster\":{roster},\"arena3d\":{},\"net\":{net},\"import\":{import},\"wasm_mb\":{wasm_mb},\"story\":{},\"objects\":{},\"fighters\":[{}]}}",
             app.session.as_ref().map_or(0, |s| s.stage.loop_frames()), match &app.screen { Screen::Menu { cur } => *cur as i64, _ => -1 },
             screen_name(&app.screen),
             app.mode == Mode::Story,

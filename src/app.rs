@@ -14,7 +14,7 @@ use ume_engine::ai::Ai;
 use ume_engine::chardef::CharDef;
 
 pub(crate) mod arcade;
-mod cutscene;
+pub(crate) mod cutscene;
 mod fight_seed;
 mod keyedit; pub(crate) mod keyedit_note;
 mod loading; mod opaque_box; pub(crate) use opaque_box::{opaque_box, opaque_box_above};

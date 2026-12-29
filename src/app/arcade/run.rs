@@ -27,7 +27,8 @@ pub(crate) struct ArcadeRun {
     pub(crate) told: u8,
     pub(crate) hunt: Option<Hunt>,
     pub(crate) throne: Option<GrudgeRule>,
-    route_stages: Option<Vec<Option<usize>>>,
+    pub(crate) fate: super::fate::Fate,
+    pub(super) route_stages: Option<Vec<Option<usize>>>,
     route_storyboards: Option<Vec<Vec<String>>>,
     storyboard_cursors: Option<Vec<usize>>,
     pub(crate) storyboard_player: Option<super::storyboard::Playback>,
@@ -50,6 +51,7 @@ impl ArcadeRun {
             told: 0,
             hunt: None,
             throne: None,
+            fate: Default::default(),
             route_stages,
             storyboard_cursors: route_storyboards
                 .as_ref()

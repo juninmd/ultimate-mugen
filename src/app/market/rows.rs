@@ -96,7 +96,12 @@ impl App {
         }
         self.market_ui.outdated_total = rows.iter().filter(|r| r.outdated).count();
         self.market_ui.unfiltered = rows.len();
-        rows.retain(|r| filter.accepts(r.kind, r.format, r.outdated, r.installed.is_some()));
+        let query = self.market_ui.query.clone();
+        rows.retain(|r| {
+            filter.accepts(r.kind, r.format, r.outdated, r.installed.is_some())
+                && super::search::pack_matches(&r.name, &r.id, &query)
+        });
+        self.market_ui.filtered = rows.len();
         rows.sort_by_cached_key(|r| display_key(r.listed_kind, &r.name, r.format));
         rows
     }

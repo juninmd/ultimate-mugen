@@ -1,5 +1,5 @@
 use super::arena_tests::{flat_stage, kfm_def};
-use super::{driver, shortcut, Pilot, Session};
+use super::{driver, pilot_bits, shortcut, Pilot, Session};
 use crate::controls::Controls;
 use std::sync::Arc;
 use ume_engine::ai::Ai;
@@ -100,4 +100,17 @@ fn a_tag_partner_on_the_field_is_the_fighter_in_control() {
     sess.m.fighters[roots[0]].ikemen.standby = true;
     sess.m.fighters[roots[2]].ikemen.standby = false;
     assert_eq!(sess.commanded().def.display_name, MATE);
+}
+
+#[test]
+fn tagged_in_partner_keeps_human_control_and_inputs() {
+    let mut bits = [0u32; 4];
+    assert!(pilot_bits::write_slot(&mut bits, 2, k::L, true));
+    assert!(!pilot_bits::write_slot(&mut bits, 2, k::R | k::X | k::TAG, false));
+    assert_eq!(bits[2], k::L | k::PILOT);
+    assert!(pilot_bits::write_slot(&mut bits, 1, k::R, false));
+    assert_eq!(bits[1], k::R);
+    assert!(pilot_bits::write_slot(&mut bits, 0, k::L, true));
+    assert!(!pilot_bits::write_slot(&mut bits, 0, 0, false));
+    assert_eq!(bits[0], k::L | k::PILOT);
 }

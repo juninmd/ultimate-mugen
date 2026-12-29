@@ -179,4 +179,40 @@ fn key_mapping_toggles_pauses_steps_speeds_and_leaves() {
         ),
         Some(Control::Exit)
     );
+    assert_eq!(
+        key_control(false, false, Keys { seek_fwd: true, ..none }),
+        Some(Control::Seek(SEEK_TICKS))
+    );
+    assert_eq!(
+        key_control(true, false, Keys { seek_back: true, ..none }),
+        Some(Control::Seek(-SEEK_TICKS))
+    );
+    assert_eq!(
+        key_control(true, true, Keys { seek_back: true, ..none }),
+        Some(Control::Seek(-SEEK_TICKS))
+    );
+    assert_eq!(
+        key_control(
+            false,
+            false,
+            Keys {
+                seek_back: true,
+                seek_fwd: true,
+                ..none
+            }
+        ),
+        None
+    );
+    assert_eq!(
+        key_control(
+            false,
+            false,
+            Keys {
+                step: true,
+                seek_fwd: true,
+                ..none
+            }
+        ),
+        Some(Control::Seek(SEEK_TICKS))
+    );
 }

@@ -133,6 +133,7 @@ pub(in crate::app) fn draw(app: &mut App) {
             Control::Resume => tr3("TOCAR", "PLAY", "REPRODUCIR"),
             Control::Speed(v) => speed_label(v),
             Control::Step => tr3("PASSO", "STEP", "PASO"),
+            Control::Seek(_) => "",
             Control::Restart => tr3("REINICIAR", "RESTART", "REINICIAR"),
             Control::Exit => tr3("SAIR", "EXIT", "SALIR"),
         };

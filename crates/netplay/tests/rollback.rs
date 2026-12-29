@@ -164,11 +164,15 @@ fn p2p_fights_at_100ms_stay_in_sync() {
 #[test]
 fn bots_actually_fight() {
     let d = kfm();
-    let mut m = new_match(&d);
-    for f in script(5, 2400) {
-        m.tick(&f);
-    }
-    assert!(m.fighters.iter().any(|f| f.life < f.life_max) || m.round_no > 1);
+    let fought = |seed: u64| {
+        let mut m = new_match(&d);
+        for f in script(seed, 2400) {
+            m.tick(&f);
+        }
+        m.fighters.iter().any(|f| f.life < f.life_max) || m.round_no > 1
+    };
+    let fights = (0..12).filter(|seed| fought(*seed)).count();
+    assert!(fights >= 4, "only {fights} of 12 random scripts trade blows, so the sync tests would compare idle fighters");
 }
 
 #[test]

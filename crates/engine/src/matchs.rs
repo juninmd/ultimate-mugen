@@ -291,7 +291,7 @@ impl Match {
     }
     pub fn add_power(&mut self, i: usize, v: f32) {
         let root = self.fighters[i].root;
-        if let Some(r) = self.idx(root) { self.fighters[r].add_power_local(v); }
+        if let Some(r) = self.idx_hint(root, i) { self.fighters[r].add_power_local(v); }
     }
 
     fn triggered(&self, i: usize, sc: &Controller) -> bool {
@@ -333,7 +333,7 @@ impl Match {
             let id = self.fighters[i].id;
             crate::controllers::run(self, i, sc);
             self.apply_assigns();
-            let Some(i2) = self.idx(id) else { return true };
+            let Some(i2) = self.idx_hint(id, i) else { return true };
             if i2 != i { return true; }
             let f = &self.fighters[i];
             if f.state_no != sno || Arc::as_ptr(&f.st_def) != sdef || (f.state_time == 0 && st != 0) { return true; }
@@ -766,20 +766,19 @@ impl Match {
             if self.fighters[k].targets.is_empty() { continue; }
             let (st, mc) = (self.fighters[k].state_time, self.fighters[k].move_contact);
             let mut targets = std::mem::take(&mut self.fighters[k].targets);
-            targets.retain(|(t, _)| self.fighters.iter().any(|f| f.id == *t && (f.move_type == 'H' || st < 2 || mc > 0)));
+            targets.retain(|(t, _)| self.fighters.iter().any(|f| f.id == *t && !f.destroyed && (f.move_type == 'H' || st < 2 || mc > 0)));
             self.fighters[k].targets = targets;
         }
     }
 
     fn collect_run_order(&self, ids: &mut Vec<u32>) {
-        ids.extend(self.fighters.iter().map(|f| f.id));
-        if self.fighters.iter().all(|f| f.asserts & (asf::RUNFIRST | asf::RUNLAST) == 0) { return; }
-        let rank = |id: &u32| match self.fighters.iter().find(|f| f.id == *id) {
-            Some(f) if f.has_assert(asf::RUNFIRST) && !f.has_assert(asf::RUNLAST) => 0,
-            Some(f) if f.has_assert(asf::RUNLAST) && !f.has_assert(asf::RUNFIRST) => 2,
-            _ => 1,
-        };
-        ids.sort_by_key(rank);
+        if self.fighters.iter().all(|f| f.asserts & (asf::RUNFIRST | asf::RUNLAST) == 0) {
+            ids.extend(self.fighters.iter().map(|f| f.id));
+            return;
+        }
+        ids.reserve(self.fighters.len());
+        let rank = |f: &Fighter| if f.has_assert(asf::RUNFIRST) && !f.has_assert(asf::RUNLAST) { 0u8 } else if f.has_assert(asf::RUNLAST) && !f.has_assert(asf::RUNFIRST) { 2 } else { 1 };
+        for r in 0..3u8 { ids.extend(self.fighters.iter().filter(|f| rank(f) == r).map(|f| f.id)); }
     }
 
     pub fn run_order_ids(&self) -> Vec<u32> {
@@ -1076,12 +1075,13 @@ impl Match {
             if fr.clsn1.is_empty() { continue; }
             fa.fill_boxes(1, &mut self.scratch_c1);
             if self.scratch_c1.is_empty() { continue; }
+            let juggle_key = self.juggle_source(a);
             for d in 0..self.fighters.len() {
                 let fd = &self.fighters[d];
                 if d == a || fd.root == fa.root || fa.hitdef_targets.contains(&fd.id) || !self.same_lane(a, d) || self.ring_misses(a, d) { continue; }
                 if hd.hit_once && !fa.hitdef_targets.is_empty() { continue; }
                 if hd.p2clsncheck && fd.frame().is_none_or(|f| f.clsn2.is_empty()) { continue; }
-                if !self.can_be_hit(d, hd, fa.faction, self.juggle_source(a)) { continue; }
+                if !self.can_be_hit(d, hd, fa.faction, juggle_key) { continue; }
                 fd.fill_boxes(2, &mut self.scratch_c2);
                 let targets: &[Box4] = if hd.p2clsnrequire >= 0 {
                     let req = hd.p2clsnrequire as usize;
@@ -1172,7 +1172,7 @@ impl Match {
             fa.move_contact = 1;
             if !fa.targets.iter().any(|t| t.0 == did) { fa.targets.push((did, hd.id)); }
         }
-        let attack_mul = self.idx(aroot).map(|r| self.fighters[r].effective_attack() * self.fighters[r].base_def.rivals.attack_against(&self.fighters[d].base_def.rivals.id)).unwrap_or(1.0);
+        let attack_mul = self.idx_hint(aroot, a).map(|r| self.fighters[r].effective_attack() * self.fighters[r].base_def.rivals.attack_against(&self.fighters[d].base_def.rivals.id)).unwrap_or(1.0);
         {
             let fd = &mut self.fighters[d];
             fd.last_hit_by = Some(aid);
@@ -1611,14 +1611,20 @@ impl Match {
         };
         self.projectiles.push(p);
     }
-    pub fn proj_boxes(p: &Projectile, kind: u8) -> Vec<Box4> {
-        let Some(fr) = p.cur.frame() else { return vec![] };
+    fn push_proj_boxes(p: &Projectile, kind: u8, out: &mut Vec<Box4>) {
+        let Some(fr) = p.cur.frame() else { return };
         let list = if kind == 1 { &fr.clsn1 } else { &fr.clsn2 };
-        list.iter().map(|b| {
-            let (mut x1, mut x2) = (b[0] * p.lscl * p.scale[0], b[2] * p.lscl * p.scale[0]);
-            if p.facing < 0.0 { let t = -x2; x2 = -x1; x1 = t; }
-            [p.pos.x + x1, p.pos.y + b[1] * p.lscl * p.scale[1], p.pos.x + x2, p.pos.y + b[3] * p.lscl * p.scale[1]]
-        }).collect()
+        let (sx, sy) = (p.lscl * p.scale[0], p.lscl * p.scale[1]);
+        out.extend(list.iter().map(|b| {
+            let (mut x1, mut x2) = (b[0] * sx, b[2] * sx);
+            if p.facing < 0.0 { std::mem::swap(&mut x1, &mut x2); x1 = -x1; x2 = -x2; }
+            [p.pos.x + x1, p.pos.y + b[1] * sy, p.pos.x + x2, p.pos.y + b[3] * sy]
+        }));
+    }
+    pub fn proj_boxes(p: &Projectile, kind: u8) -> Vec<Box4> {
+        let mut out = Vec::new();
+        Self::push_proj_boxes(p, kind, &mut out);
+        out
     }
     fn kill_proj(p: &mut Projectile, anim: i32) {
         if anim >= 0 && p.cur.def.anims.contains_key(&anim) { p.cur = AnimCursor::new(p.cur.def.clone(), anim); p.dying = true; } else { p.remove = true; }
@@ -1657,13 +1663,15 @@ impl Match {
             if p.remove_time >= 0 && p.time >= p.remove_time { let a = p.rem_anim; Self::kill_proj(p, a); }
         }
         let is_frozen = |idx: usize| if use_stack { frozen_buf[idx] } else { frozen_heap[idx] };
+        let mut c1 = std::mem::take(&mut self.scratch_c1);
+        let mut c2 = std::mem::take(&mut self.scratch_c2);
         for a in 0..n { for b in (a + 1)..n {
             if is_frozen(a) || is_frozen(b) { continue; }
             let (pa, pb) = (&self.projectiles[a], &self.projectiles[b]);
             if pa.dying || pb.dying || pa.remove || pb.remove || pa.faction == pb.faction || self.beam_clash.is_some_and(|c| c.holds(pa) || c.holds(pb)) { continue; }
-            let ba: Vec<Box4> = Self::proj_boxes(pa, 1).into_iter().chain(Self::proj_boxes(pa, 2)).collect();
-            let bb: Vec<Box4> = Self::proj_boxes(pb, 1).into_iter().chain(Self::proj_boxes(pb, 2)).collect();
-            if Self::overlap(&ba, &bb).is_some() {
+            c1.clear(); Self::push_proj_boxes(pa, 1, &mut c1); Self::push_proj_boxes(pa, 2, &mut c1);
+            c2.clear(); Self::push_proj_boxes(pb, 1, &mut c2); Self::push_proj_boxes(pb, 2, &mut c2);
+            if Self::overlap(&c1, &c2).is_some() {
                 if self.start_beam_clash(a, b) { continue; }
                 let (pra, prb) = (self.projectiles[a].priority, self.projectiles[b].priority);
                 let gt = self.game_time;
@@ -1677,15 +1685,20 @@ impl Match {
         } }
         for pi in 0..self.projectiles.len() {
             if is_frozen(pi) { continue; }
+            let p = &self.projectiles[pi];
+            if p.dying || p.remove || p.miss_cd > 0 || self.beam_clash.is_some_and(|c| c.holds(p)) { continue; }
+            let (p_owner, p_root, p_faction) = (p.owner, p.root, p.faction);
+            c1.clear(); Self::push_proj_boxes(p, 1, &mut c1);
+            if c1.is_empty() { continue; }
+            let Some(oi) = self.idx(p_owner).or_else(|| self.idx(p_root)) else { continue };
+            let juggle_key = self.juggle_source(oi);
             for d in 0..self.fighters.len() {
                 let p = &self.projectiles[pi];
                 if p.dying || p.remove || p.miss_cd > 0 || self.beam_clash.is_some_and(|c| c.holds(p)) { break; }
-                let Some(oi) = self.idx(p.owner).or_else(|| self.idx(p.root)) else { break };
-                if self.fighters[d].root == p.root { continue; }
-                if !self.can_be_hit(d, &p.hitdef, p.faction, self.juggle_source(oi)) || self.ring_shot_misses(p, d) || self.lane_shot_misses(p, d) { continue; }
-                let c1 = Self::proj_boxes(p, 1);
-                if c1.is_empty() { break; }
-                let Some(at) = Self::overlap(&c1, &self.fighters[d].boxes(2)) else { continue };
+                if self.fighters[d].root == p_root { continue; }
+                if !self.can_be_hit(d, &p.hitdef, p_faction, juggle_key) || self.ring_shot_misses(p, d) || self.lane_shot_misses(p, d) { continue; }
+                self.fighters[d].fill_boxes(2, &mut c2);
+                let Some(at) = Self::overlap(&c1, &c2) else { continue };
                 let (hd, pid, pf) = (p.hitdef.clone(), p.id, p.facing);
                 self.apply_hit(oi, d, &hd, at, Some((pid, pf)));
                 let gt = self.game_time;
@@ -1695,6 +1708,8 @@ impl Match {
                 if p.hits <= 0 && p.remove_on_hit { let a = p.hit_anim; Self::kill_proj(p, a); } else { p.miss_cd = p.miss_time.max(1); }
             }
         }
+        self.scratch_c1 = c1;
+        self.scratch_c2 = c2;
         self.projectiles.retain(|p| !p.remove);
     }
 

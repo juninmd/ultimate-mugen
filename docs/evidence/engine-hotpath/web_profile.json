@@ -1,0 +1,12 @@
+{
+  "boot_seconds": 2.22,
+  "frames_recorded": 318,
+  "frame_ms_p50": 150,
+  "frame_ms_p95": 449.9,
+  "frame_ms_p99": 616.7,
+  "frame_ms_max": 783.3,
+  "frames_over_50ms": 255,
+  "frames_over_150ms": 151,
+  "page_errors": [],
+  "console_issues": []
+}

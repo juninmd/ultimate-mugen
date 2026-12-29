@@ -3,6 +3,7 @@ use crate::batch::{Batch, Blend, Quad, Vertex};
 use crate::gpu::Renderer;
 use crate::RGBA_SPRITE;
 
+mod round;
 mod shape;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -19,7 +20,6 @@ pub struct Canvas {
     pub blend: Blend,
     atlas: [u32; 2],
     white: [f32; 2],
-    circle_segments: u32,
     shape_vertices: Vec<Vertex>,
     shape_indices: Vec<u32>,
 }
@@ -33,7 +33,7 @@ impl Canvas {
 
     pub fn with_white(white: Rect, atlas: [u32; 2]) -> Canvas {
         let white = [(white.x as f32 + 0.5) / atlas[0] as f32, (white.y as f32 + 0.5) / atlas[1] as f32];
-        Canvas { batch: Batch::new(), blend: Blend::Alpha, atlas, white, circle_segments: 32, shape_vertices: Vec::new(), shape_indices: Vec::new() }
+        Canvas { batch: Batch::new(), blend: Blend::Alpha, atlas, white, shape_vertices: Vec::new(), shape_indices: Vec::new() }
     }
 
     pub fn clear(&mut self) { self.batch.clear(); }

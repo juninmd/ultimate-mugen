@@ -17,6 +17,10 @@ pub fn draw_gradient_rect(at: Vec2, size: Vec2, top: Color, bottom: Color) {
     with(|f| f.canvas.mesh(&[[x0, y0], [x1, y0], [x1, y1], [x0, y1]], &[top, top, bottom, bottom], &[0, 1, 2, 0, 2, 3]));
 }
 
+pub fn draw_fan((center, inner): (Vec2, Color), rim: impl Iterator<Item = (Vec2, Color)>) {
+    with(|f| f.canvas.fan((center.into(), inner.render()), rim.map(|(p, c)| (p.into(), c.render()))));
+}
+
 pub fn draw_ellipse_segments(x: f32, y: f32, rx: f32, ry: f32, rotation_radians: f32, segments: u32, c: Color) {
     with(|f| f.canvas.ellipse([x, y], [rx, ry], rotation_radians, segments, c.render()));
 }

@@ -136,7 +136,8 @@ Playback keys:
 |---|---|
 | Space / Start / OK | pause and resume |
 | 1 / 2 / 4 | playback speed 1x, 2x, 4x |
-| `.` or → while paused | advance one frame |
+| `.` while paused | advance one frame |
+| ← / → | seek back / forward 1 second (60 frames) |
 | R | restart from frame 0 |
 | Esc / Back | leave the replay and return to the browser |
 
@@ -144,9 +145,11 @@ Playback keys:
 
 During a replay the bottom of the screen holds a transport bar with a gold progress timeline showing the current
 frame and elapsed/total time, plus clickable and tappable controls: Play/Pause, 1x/2x/4x, Step, Restart and Exit.
-Click or drag the timeline to seek to any frame; the replay is rebuilt from the recorded inputs and re-simulated in
-silence to that exact tick, so the state matches linear playback (the tour asserts the same final state hash after
-seeking and playing to the end). At the last recorded frame playback stops and shows **REPLAY ENDED** with Restart
+Click or drag the timeline (or press ← / → for one second) to seek to any frame. Forward seeks step the running
+replay toward the target at a capped number of ticks per frame; backward seeks rebuild from the recorded inputs and
+re-simulate in silence in the same bounded increments, with the stage BGM left playing instead of restarting, so
+dragging never freezes the frame and the state still matches linear playback (the tour asserts the same final state
+hash after seeking and playing to the end). At the last recorded frame playback stops and shows **REPLAY ENDED** with Restart
 and Exit buttons instead of feeding neutral inputs. Gamepad and touch parity: `Start`/`OK` toggles pause and
 `Back` leaves the replay. Code: `src/app/replay_transport.rs` and `src/app/replay_seek.rs`.
 

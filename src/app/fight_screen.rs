@@ -9,7 +9,7 @@ impl App {
         if self.photo.is_some() {
             return self.photo_frame(dt);
         }
-        crate::app::replay_seek::apply(self).await;
+        let seek_ran = crate::app::replay_seek::apply(self).await;
         let replaying = self.replaying.is_some();
         if replaying && self.c.pressed(nav::BACK) {
             self.leave_replay();
@@ -73,7 +73,8 @@ impl App {
         s.vfx.banner_top = if crate::hud::crowds_center(&s.m) { 178.0 } else if self.c.touch.enabled { 170.0 } else if s.m.training { 214.0 } else { 124.0 };
         if replaying {
             let remaining = replay_total.saturating_sub(s.rec.len());
-            if !s.paused && remaining > 0 {
+            let seeking = seek_ran || crate::app::replay_seek::is_seeking();
+            if !seeking && !s.paused && remaining > 0 {
                 let per_frame = (s.speed() * (dt * 60.0)).ceil().max(1.0) as usize;
                 if remaining <= per_frame {
                     for _ in 0..remaining {

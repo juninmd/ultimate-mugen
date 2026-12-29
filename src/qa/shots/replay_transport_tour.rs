@@ -1,6 +1,17 @@
 use super::replay::hash;
 use super::{find, screen, stage};
 use crate::app::{self, App, Mode};
+use crate::gfx::*;
+
+async fn settle(app: &mut App) {
+    for _ in 0..240 {
+        if !app::replay_seek::is_seeking() {
+            return;
+        }
+        app.frame().await;
+    }
+    panic!("replay seek did not converge");
+}
 
 pub(crate) async fn run(app: &mut App, dir: &str) {
     let _ = std::fs::create_dir_all(dir);
@@ -27,14 +38,29 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         s.paused = true;
     }
     screen(app, dir, "replay-transport-paused", 2).await;
-    app::replay_seek::request(120);
+    let target = 360.min(total);
+    let before_progress = app.session.as_ref().map(|s| s.rec.len()).unwrap_or(0);
+    app::replay_seek::request(target);
     app.frame().await;
-    screen(app, dir, "replay-transport-seeked", 2).await;
+    let first_tick = app.session.as_ref().map(|s| s.rec.len()).unwrap_or(0);
+    app.trans = 0.0;
+    get_screen_data().export_png(&format!("{dir}/replay-transport-seek-progress.png"));
+    println!("shot replay-transport-seek-progress");
+    println!(
+        "replay-transport: seek_progress start={before_progress} after_one_frame={first_tick} target={target}"
+    );
+    assert!(
+        first_tick <= before_progress + crate::app::replay_seek::MAX_TICKS_PER_FRAME,
+        "seek advanced {first_tick} from {before_progress} in one frame, over budget"
+    );
+    next_frame().await;
+    settle(app).await;
+    screen(app, dir, "replay-transport-seeked", 0).await;
     app::replay_seek::request(total);
-    app.frame().await;
+    settle(app).await;
     screen(app, dir, "replay-transport-ended", 2).await;
     app::replay_seek::request(0);
-    app.frame().await;
+    settle(app).await;
     let linear = {
         let App {
             session, c, audio, ..
@@ -46,7 +72,7 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         hash(s)
     };
     app::replay_seek::request(120);
-    app.frame().await;
+    settle(app).await;
     let seeked = {
         let App {
             session, c, audio, ..

@@ -20,6 +20,7 @@ pub(super) fn shareable(mode: Mode) -> bool {
 
 impl App {
     pub(super) fn start_stored_replay(&mut self, r: Replay) {
+        crate::app::replay_seek::clear();
         self.mode = r.mode;
         self.sel = r.sel;
         self.team = r.team.clone();

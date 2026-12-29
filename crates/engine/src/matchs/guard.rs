@@ -4,71 +4,58 @@ use crate::fighter::asf;
 
 pub const GUARD_THREAT_MARGIN: f32 = 30.0;
 
-fn merge_box(acc: Option<Box4>, b: Box4) -> Option<Box4> {
-    Some(match acc {
-        Some(a) => [a[0].min(b[0]), a[1].min(b[1]), a[2].max(b[2]), a[3].max(b[3])],
-        None => b,
-    })
+fn fold_bounds(boxes: &[Box4], sx: f32, sy: f32, flip: bool, px: f32, py: f32) -> Option<Box4> {
+    let mut acc: Option<Box4> = None;
+    for b in boxes {
+        let (mut x1, mut x2) = (b[0] * sx, b[2] * sx);
+        if flip { std::mem::swap(&mut x1, &mut x2); x1 = -x1; x2 = -x2; }
+        let r = [px + x1, py + b[1] * sy, px + x2, py + b[3] * sy];
+        acc = Some(match acc {
+            Some(a) => [a[0].min(r[0]), a[1].min(r[1]), a[2].max(r[2]), a[3].max(r[3])],
+            None => r,
+        });
+    }
+    acc
+}
+
+fn fighter_bounds(f: &crate::fighter::Fighter, kind: u8) -> Option<Box4> {
+    let fr = f.frame()?;
+    let list = if kind == 1 { &fr.clsn1 } else { &fr.clsn2 };
+    let modified;
+    let list: &[Box4] = if f.clsn_mods.iter().any(|c| c.kind == kind) {
+        modified = crate::sctrl::clsn::apply(&f.clsn_mods, kind, list);
+        &modified
+    } else {
+        list
+    };
+    if list.is_empty() {
+        return if kind == 2 {
+            f.height_override.map(|(top, bottom)| {
+                let (a, b) = (f.pos.x - f.back_width() * f.facing, f.pos.x + f.front_width() * f.facing);
+                [a.min(b), f.pos.y - top, a.max(b), f.pos.y + bottom]
+            })
+        } else {
+            None
+        };
+    }
+    let s = f.lscl * f.draw_scale[0];
+    let (xscale, yscale) = if f.size_overrides.is_empty() { (f.def.scale_x, f.def.scale_y) } else { (f.c("size.xscale", 1.0), f.c("size.yscale", 1.0)) };
+    fold_bounds(list, xscale * s, yscale * f.lscl * f.draw_scale[1], fr.flip_h != (f.facing < 0.0), f.pos.x, f.pos.y)
+}
+
+fn proj_bounds(p: &super::Projectile, kind: u8) -> Option<Box4> {
+    let fr = p.cur.frame()?;
+    let list = if kind == 1 { &fr.clsn1 } else { &fr.clsn2 };
+    fold_bounds(list, p.lscl * p.scale[0], p.lscl * p.scale[1], p.facing < 0.0, p.pos.x, p.pos.y)
 }
 
 fn gap(a0: f32, a1: f32, b0: f32, b1: f32) -> f32 {
     (a0.max(b0) - a1.min(b1)).max(0.0)
 }
 
-fn reaches_bounds(a: Box4, d: Box4, margin: f32) -> bool {
+fn box_reaches(a: Option<Box4>, d: Option<Box4>, margin: f32) -> bool {
+    let (Some(a), Some(d)) = (a, d) else { return false };
     gap(a[0], a[2], d[0], d[2]) <= margin && gap(a[1], a[3], d[1], d[3]) <= margin
-}
-
-fn fighter_bounds(f: &crate::fighter::Fighter, kind: u8) -> Option<Box4> {
-    let fr = f.frame()?;
-    let raw = if kind == 1 { &fr.clsn1 } else { &fr.clsn2 };
-    let modified;
-    let list: &[Box4] = if f.clsn_mods.iter().any(|c| c.kind == kind) {
-        modified = crate::sctrl::clsn::apply(&f.clsn_mods, kind, raw);
-        &modified
-    } else {
-        raw
-    };
-    if list.is_empty() {
-        if kind == 2 {
-            if let Some((top, bottom)) = f.height_override {
-                let (a, b) = (f.pos.x - f.back_width() * f.facing, f.pos.x + f.front_width() * f.facing);
-                return Some([a.min(b), f.pos.y - top, a.max(b), f.pos.y + bottom]);
-            }
-        }
-        return None;
-    }
-    let s = f.lscl * f.draw_scale[0];
-    let (xscale, yscale) = if f.size_overrides.is_empty() {
-        (f.def.scale_x, f.def.scale_y)
-    } else {
-        (f.c("size.xscale", 1.0), f.c("size.yscale", 1.0))
-    };
-    let sx = xscale * s;
-    let sy = yscale * f.lscl * f.draw_scale[1];
-    let flip = fr.flip_h != (f.facing < 0.0);
-    let mut acc = None;
-    for b in list {
-        let (mut x1, mut x2) = (b[0] * sx, b[2] * sx);
-        if flip { std::mem::swap(&mut x1, &mut x2); x1 = -x1; x2 = -x2; }
-        acc = merge_box(acc, [f.pos.x + x1, f.pos.y + b[1] * sy, f.pos.x + x2, f.pos.y + b[3] * sy]);
-    }
-    acc
-}
-
-fn proj_bounds(p: &super::Projectile, kind: u8) -> Option<Box4> {
-    let fr = p.cur.frame()?;
-    let list = if kind == 1 { &fr.clsn1 } else { &fr.clsn2 };
-    let sx = p.lscl * p.scale[0];
-    let sy = p.lscl * p.scale[1];
-    let flip = p.facing < 0.0;
-    let mut acc = None;
-    for b in list {
-        let (mut x1, mut x2) = (b[0] * sx, b[2] * sx);
-        if flip { let t = -x2; x2 = -x1; x1 = t; }
-        acc = merge_box(acc, [p.pos.x + x1, p.pos.y + b[1] * sy, p.pos.x + x2, p.pos.y + b[3] * sy]);
-    }
-    acc
 }
 
 impl Match {
@@ -101,16 +88,12 @@ impl Match {
             let Some(h) = &e.hitdef else { continue };
             if h.guardflag.is_empty() || (e.pos.x - me.pos.x).abs() > h.guard_dist * e.lscl { continue; }
             let Some(d) = body_bounds(&mut body) else { return false };
-            if let Some(a) = fighter_bounds(e, 1) {
-                if reaches_bounds(a, d, margin) { return true; }
-            }
+            if box_reaches(fighter_bounds(e, 1), Some(d), margin) { return true; }
         }
         for p in &self.projectiles {
             if p.faction == me.faction || p.dying || p.hitdef.guardflag.is_empty() || (p.pos.x - me.pos.x).abs() > p.guard_dist { continue; }
             let Some(d) = body_bounds(&mut body) else { return false };
-            if let Some(a) = proj_bounds(p, 1) {
-                if reaches_bounds(a, d, margin) { return true; }
-            }
+            if box_reaches(proj_bounds(p, 1), Some(d), margin) { return true; }
         }
         false
     }

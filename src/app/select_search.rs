@@ -7,7 +7,7 @@ mod keyboard;
 mod page_draw;
 mod pill;
 
-use keyboard::Osk;
+pub(crate) use keyboard::Osk;
 
 const MAX_QUERY: usize = 24;
 const ROWS: usize = 13;

@@ -14,6 +14,8 @@ mod items;
 mod list;
 mod portrait_tex;
 mod rows;
+mod search;
+mod search_box;
 mod toolbar;
 mod ui_state;
 pub use ui_state::*;
@@ -45,6 +47,7 @@ pub(super) enum Act {
     AskRemoveAll,
     ConfirmRemove,
     CancelRemove,
+    ClearSearch,
 }
 
 const REPO_ROWS: usize = 7;
@@ -183,7 +186,13 @@ impl App {
             }
         }
         self.market_pending_ask();
-        let modal = self.market_ui.entry.is_some() || self.market_ui.confirm.is_some();
+        let entry_modal = self.market_ui.entry.is_some() || self.market_ui.confirm.is_some();
+        if entry_modal {
+            self.market_ui.typing = false;
+        }
+        let search_busy = self.market_search_keys(entry_modal);
+        let osk_open = self.market_ui.typing && self.osk_shown() && !entry_modal;
+        let modal = entry_modal || osk_open;
         let n_repos = self.market.state.repos.len();
         self.market_ui.repo = self.market_ui.repo.min(n_repos.saturating_sub(1));
         let rows = self.market_rows();
@@ -191,6 +200,7 @@ impl App {
         self.market_ui.cur = self.market_ui.cur.min(total.saturating_sub(1));
         let mut acts: Vec<Act> = vec![];
         let browse = self.market_ui.view == View::Browse;
+        self.market_search_box(entry_modal, total);
 
         let (lx, ly, lw) = (40.0, 112.0, 330.0);
         crate::menu_art::glass(&self.ui, lx, ly, lw, 484.0, 1.0);
@@ -346,8 +356,13 @@ impl App {
         }
         let cur_repo = self.market.state.repos.get(self.market_ui.repo).map(|r| r.key.clone());
         let listing_now = cur_repo.as_ref().is_some_and(|k| self.market.listing.contains(k));
+        let search_empty = total == 0 && !self.market_ui.query.trim().is_empty();
         if total == 0 && self.market_ui.unfiltered > 0 {
-            self.ui.text(mt("Nenhum item com estes filtros. F, J e P limpam os filtros."), rx + rw / 2.0, ry + 220.0, 20.0, WHITE, Align::Center, false);
+            if search_empty {
+                self.market_search_empty(rx, ry, rw, modal, &mut acts);
+            } else {
+                self.ui.text(mt("Nenhum item com estes filtros. F, J e P limpam os filtros."), rx + rw / 2.0, ry + 220.0, 20.0, WHITE, Align::Center, false);
+            }
         } else if total == 0 {
             self.market_empty_state(browse, cur_repo.is_some(), listing_now, rx, ry, rw);
         }
@@ -394,9 +409,13 @@ impl App {
             self.ui.text(line, lx + 16.0, 612.0 + k as f32 * 16.0, 13.0, hex("#a79fc4"), Align::Left, false);
         }
 
+        if osk_open {
+            self.ui.rect(20.0, 372.0, 1240.0, 338.0, Color::new(0.03, 0.02, 0.07, 0.92));
+            self.draw_osk();
+        }
         self.market_entry_modal();
         self.market_confirm_modal(&mut acts);
-        if !modal {
+        if !modal && !search_busy {
             let geo = self.market_geo();
             let last = total.saturating_sub(1);
             if self.c.pressed(nav::DOWN) {
@@ -440,7 +459,10 @@ impl App {
                 }
                 self.market_ui.pane = Pane::Items;
             }
-            if self.c.pressed(nav::OK) {
+            if search_empty && (is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::KpEnter)) {
+                acts.push(Act::ClearSearch);
+            }
+            if !search_empty && self.c.pressed(nav::OK) {
                 if self.market_ui.pane == Pane::Items {
                     if let Some(r) = rows.get(self.market_ui.cur) {
                         let k = (r.repo_key.clone(), r.id.clone());
@@ -548,6 +570,10 @@ impl App {
                 Act::Back => {
                     self.market_ui.opened = false;
                     self.screen = Screen::Menu { cur: 6 };
+                }
+                Act::ClearSearch => {
+                    self.market_search_clear();
+                    self.audio.sfx("select");
                 }
                 Act::Add => self.market_ask(Ask::Repo),
                 Act::GeneralToken => self.market_ask(Ask::GeneralToken),

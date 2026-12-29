@@ -8,7 +8,7 @@ const LEFT: f32 = 40.0;
 const WIDTH: f32 = 1200.0;
 
 #[derive(Clone, Copy, PartialEq)]
-pub(super) enum Osk {
+pub(crate) enum Osk {
     Char(char),
     Back,
     Ok,
@@ -55,11 +55,11 @@ fn label(key: Osk) -> String {
 }
 
 impl App {
-    pub(super) fn osk_shown(&self) -> bool {
+    pub(crate) fn osk_shown(&self) -> bool {
         self.c.touch.enabled || std::env::var("UME_OSK").is_ok_and(|v| v != "0")
     }
 
-    pub(super) fn osk_press(&self) -> Option<Osk> {
+    pub(crate) fn osk_press(&self) -> Option<Osk> {
         if !self.osk_shown() {
             return None;
         }
@@ -69,7 +69,7 @@ impl App {
             .map(|(_, _, _, key)| key)
     }
 
-    pub(super) fn draw_osk(&self) {
+    pub(crate) fn draw_osk(&self) {
         let pad = 10.0;
         crate::menu_art::glass(
             &self.ui,

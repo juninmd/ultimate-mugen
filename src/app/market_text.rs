@@ -73,6 +73,8 @@ pub(super) fn mt(pt: &'static str) -> &'static str {
         "Remover do aparelho?" => tr3("Remover do aparelho?", "Remove from this device?", "¿Quitar del dispositivo?"),
         "item(ns) na fila de download." => tr3("item(ns) na fila de download.", "item(s) queued for download.", "elemento(s) en cola de descarga."),
         "Contém" => tr3("Contém", "Contains", "Contiene"),
+        "Buscar pacote…" => tr3("Buscar pacote…", "Search pack…", "Buscar paquete…"),
+        "Limpar busca" => tr3("Limpar busca", "Clear search", "Limpiar búsqueda"),
         other => other,
     }
 }

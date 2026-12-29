@@ -2,23 +2,24 @@ use super::super::ability_spec::ChargeSpec;
 use super::super::charge::{charge_code, CHARGE_COMMAND, CHARGE_STATE};
 use super::super::charge_ramp::{GAIN_GROWTH_PER_TICK, MAX_GAIN, START_GAIN};
 use super::super::types::NativeChar;
+use super::charge_pose::add_charge_pose;
+use super::start_taunt::free_from_taunts;
 use super::overlay::overlay_block;
 use super::spec::MugenSpec;
 use std::collections::HashMap;
-use std::ops::RangeInclusive;
 use ume_engine::chardef::{CharDef, MoveInfo};
 use ume_engine::cns::parse_states;
 use ume_engine::commands::parse_command;
+use ume_engine::taunt::{own_taunt, TAUNT_STATES};
 use ume_formats::ini::{parse_ini_no_lines, Section};
 
-const TAUNTS: RangeInclusive<i32> = 190..=199;
-const TAUNT_HOLD_TICKS: i32 = 14;
-const POSES: [i32; 3] = [196, 195, 0];
+const POSE: &str = "charge";
+const STAND: i32 = 0;
 
 #[derive(Debug, Default, PartialEq)]
 struct StartButton {
+    names: Vec<String>,
     locked: Option<i32>,
-    taunts: bool,
     shared: bool,
 }
 
@@ -41,20 +42,19 @@ fn start_button(cmd: &str) -> StartButton {
     for section in sections.iter().filter(|section| section.lname.trim() == "command") {
         let symbols = symbols(entry(section, "command").unwrap_or_default());
         match symbols.as_slice() {
-            ["s"] => names.extend(entry(section, "name").map(|name| format!("command={}", compact(name)))),
+            ["s"] => names.extend(entry(section, "name").map(compact)),
             many => found.shared |= many.contains(&"s"),
         }
     }
     for section in &sections {
         let triggers: Vec<String> = section.entries.iter().filter(|(key, _)| key.starts_with("trigger")).map(|(_, value)| compact(value)).collect();
-        let starts = triggers.iter().any(|trigger| names.iter().any(|name| trigger.contains(name.as_str())));
+        let starts = triggers.iter().any(|trigger| names.iter().any(|name| trigger.contains(&format!("command={name}"))));
         let Some(state) = entry(section, "value").filter(|_| starts).and_then(|value| value.parse().ok()) else { continue };
-        if TAUNTS.contains(&state) {
-            found.taunts = true;
-        } else if triggers.iter().any(|trigger| trigger.contains("power<0")) {
+        if !TAUNT_STATES.contains(&state) && triggers.iter().any(|trigger| trigger.contains("power<0")) {
             found.locked = Some(state);
         }
     }
+    found.names = names;
     found
 }
 
@@ -71,16 +71,13 @@ fn unlock(state: i32, input: &str, d: &mut CharDef) {
 }
 
 fn install(spec: Option<&ChargeSpec>, anim_no: &HashMap<String, i32>, start: &StartButton, d: &mut CharDef) {
-    let mut spec = spec.cloned().unwrap_or_default();
-    if spec.anim.as_ref().is_none_or(|name| !anim_no.contains_key(name)) {
-        spec.anim = POSES.iter().find(|pose| d.anims.contains_key(pose)).map(i32::to_string);
+    let mut names = anim_no.clone();
+    if spec.and_then(|spec| spec.anim.as_ref()).is_none_or(|name| !anim_no.contains_key(name)) {
+        let pose = overlay_block(d) + CHARGE_STATE;
+        names.insert(POSE.into(), if add_charge_pose(d, pose) { pose } else { STAND });
     }
     let state = if d.states.contains_key(&CHARGE_STATE) { overlay_block(d) + CHARGE_STATE } else { CHARGE_STATE };
-    let mut code = charge_code(Some(&spec), anim_no, state);
-    if start.taunts {
-        let (first, last) = (TAUNTS.start(), TAUNTS.end());
-        code.minus1 += &format!("[State -1, charge after the taunt]\ntype = ChangeState\nvalue = {state}\ntrigger1 = !IsHelper && command = \"{CHARGE_COMMAND}\" && power < powermax && StateNo = [{first},{last}] && Pos Y >= 0 && Time >= {TAUNT_HOLD_TICKS}\n\n");
-    }
+    let mut code = charge_code(spec, &names, state);
     if start.shared {
         code.minus1 = code.minus1.replace("trigger1 = ctrl", &format!("trigger1 = StateNo != {state} && ctrl"));
         code.states = code.states.replace("ctrl = 0\nvelset", "ctrl = 1\nvelset");
@@ -96,6 +93,8 @@ pub(super) fn add_charge(nc: &NativeChar, spec: &MugenSpec, anim_no: &HashMap<St
     let start = start_button(&spec.cmd.text);
     let own = declared.and_then(|charge| charge.state).or(start.locked).filter(|state| d.states.contains_key(state));
     let input = declared.and_then(|charge| charge.input.as_deref());
+    d.taunt_state = own_taunt(d);
+    free_from_taunts(&start.names, d);
     match own {
         Some(state) => unlock(state, input.unwrap_or("/s"), d),
         None => install(declared, anim_no, &start, d),

@@ -4,9 +4,9 @@ use crate::session::Pilot;
 use std::time::Instant;
 use ume_engine::input::k;
 
-const BUTTONS: [(&str, u32); 17] = [
+const BUTTONS: [(&str, u32); 18] = [
     ("U", k::U), ("D", k::D), ("L", k::L), ("R", k::R), ("x", k::X), ("y", k::Y), ("z", k::Z), ("a", k::A), ("b", k::B), ("c", k::C),
-    ("s", k::S), ("d", k::D2), ("w", k::W), ("e", k::E), ("T", k::T), ("tag", k::TAG), ("guard", k::GUARD),
+    ("s", k::S), ("d", k::D2), ("w", k::W), ("e", k::E), ("T", k::T), ("tag", k::TAG), ("guard", k::GUARD), ("taunt", k::TAUNT),
 ];
 
 #[derive(Debug, PartialEq)]

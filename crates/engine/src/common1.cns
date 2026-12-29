@@ -963,6 +963,21 @@ trigger1 = RoundState >= 2
 value = 0
 ctrl = 1
 
+[Statedef 19906]
+type = S
+movetype = I
+physics = S
+ctrl = 0
+anim = 195
+velset = 0,0
+
+[State 19906, end]
+type = ChangeState
+trigger1 = AnimTime = 0 && Time >= ifelse(Anim = 195, 20, 45)
+trigger2 = Time >= 150
+value = 0
+ctrl = 1
+
 [Statedef 19902]
 type = S
 ctrl = 0

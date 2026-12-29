@@ -669,7 +669,7 @@ impl Match {
             }
             if inputs.get(k).is_some_and(|b| b & crate::input::k::PILOT != 0) { bits = f.sense_form_wheel(bits, self.round_state == 2 && paused_by.is_none()); }
             if (bits & crate::input::k::T != 0 || f.wheel.wish.is_some()) && awaken_len < awaken.len() { awaken[awaken_len] = fi; awaken_len += 1; }
-            f.piloted = inputs.get(k).is_some_and(|b| b & crate::input::k::PILOT != 0); k += 1; bits = f.rush.sense(bits); if self.lanes.active { f.lane_step(&mut bits, &self.lanes, &self.stage); } let steers = self.ring3d.is_some() || self.lanes.active; let ring_buttons = if steers { bits & crate::input::k::RING_MASK } else { 0 }; if steers { f.footwork.read(bits, f.facing); } f.guard_button = (self.lanes.active || self.swarm.is_some() || self.ring3d.is_some()) && bits & crate::input::k::GUARD != 0; bits &= !(crate::input::k::BRAWLER_MASK | crate::input::k::RING_MASK);
+            f.piloted = inputs.get(k).is_some_and(|b| b & crate::input::k::PILOT != 0); k += 1; bits = f.sense_taunt(bits); bits = f.rush.sense(bits); if self.lanes.active { f.lane_step(&mut bits, &self.lanes, &self.stage); } let steers = self.ring3d.is_some() || self.lanes.active; let ring_buttons = if steers { bits & crate::input::k::RING_MASK } else { 0 }; if steers { f.footwork.read(bits, f.facing); } f.guard_button = (self.lanes.active || self.swarm.is_some() || self.ring3d.is_some()) && bits & crate::input::k::GUARD != 0; bits &= !(crate::input::k::BRAWLER_MASK | crate::input::k::RING_MASK);
             if f.assert_input.1 > 0 { bits |= f.assert_input.0; f.assert_input.1 -= 1; }
             if f.input_shift > 0 { let (b, fa) = (bits, f.facing as i32); for _ in 0..f.input_shift { f.history.push(b, fa); } }
             else if f.input_shift < 0 { f.history.rewind(f.input_shift); }
@@ -679,7 +679,7 @@ impl Match {
             f.cmd.update(&f.history, &f.def.commands, paused);
             f.asserted_commands.retain_mut(|(_, t)| { *t -= 1; *t > 0 }); f.read_ring_buttons(ring_buttons); f.angle_draw = false; f.draw_scale = [1.0, 1.0];
         }
-        for &fi in &awaken[..awaken_len] { if self.fighters[fi].wheel.wish.is_some() { self.grant_wheel_wish(fi); } else if !self.try_transform(fi) { self.try_potential(fi); } } self.rush_step(); self.side_pick_step();
+        for &fi in &awaken[..awaken_len] { if self.fighters[fi].wheel.wish.is_some() { self.grant_wheel_wish(fi); } else if !self.try_transform(fi) { self.try_potential(fi); } } self.rush_step(); self.taunt_step(); self.side_pick_step();
         if tagged { self.tag_step(&tag_requests[..tag_len]); }
         let mut ids = std::mem::take(&mut self.tick_ids);
         ids.clear();

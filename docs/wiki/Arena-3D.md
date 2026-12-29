@@ -19,7 +19,7 @@ Directions follow the camera.
 | Jump | `Z` | R2 | PULO / JUMP |
 | Side dodge | `X` | R1 | ESQ. / DODGE |
 | Guard | `C` | L1 | DEF. / GUARD |
-| Switch camera | `F` | L2 | CÂM. / CAM. |
+| Switch camera | `G` | L2 | CÂM. / CAM. |
 
 Attacks, specials, awakening and the shortcuts on `1` to `4` are the same as in every other mode. Keys can be changed in *Controls*: jump and dodge are the two *Walk (Story)* actions and the camera is *Tag*.
 

@@ -191,6 +191,7 @@ mod stress_resilience;
 mod swarm;
 mod arena_duel;
 #[cfg(fighters)] mod tag_team;
+mod taunt;
 mod team_camera_pilot;
 mod team_mode_trigger;
 mod team_no_dramatic_pause;

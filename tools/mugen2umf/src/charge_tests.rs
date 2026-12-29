@@ -32,14 +32,15 @@ fn hold(m: &mut Match, bits: u32, ticks: usize) -> i32 {
 }
 
 #[test]
-fn a_tap_still_taunts_and_holding_the_button_charges() {
+fn the_charge_button_charges_at_once_and_the_taunt_has_its_own() {
     let (_folder, loaded) = layered("charge", json!({})).unwrap();
     let mut m = fight(&loaded);
-    assert_eq!(hold(&mut m, k::S, 3), 195);
-    assert_eq!(hold(&mut m, 0, 30), 195, "letting go early keeps the author's taunt");
-    assert!(m.fighters[0].power < 100.0);
+    assert_eq!(hold(&mut m, k::TAUNT, 1), 195, "the author's taunt");
     let mut m = fight(&loaded);
-    assert_eq!(hold(&mut m, k::S, 60), m.fighters[0].def.charge_state);
+    let charge = m.fighters[0].def.charge_state;
+    assert_eq!(hold(&mut m, k::S, 3), charge, "no taunt before the charge");
+    assert!(![195, 196].contains(&m.fighters[0].anim_no), "charging never borrows the taunt");
+    assert_eq!(hold(&mut m, k::S, 57), charge);
     assert!(m.fighters[0].power > 500.0, "{}", m.fighters[0].power);
     hold(&mut m, 0, 20);
     assert!(m.fighters[0].ctrl);

@@ -30,6 +30,7 @@ pub mod k {
     pub const MOTION: u32 = 1 << 24;
     pub const JUMP: u32 = 1 << 25;
     pub const DODGE: u32 = 1 << 26;
+    pub const TAUNT: u32 = 1 << 27;
     pub const RING_MASK: u32 = MOTION | JUMP | DODGE;
 }
 

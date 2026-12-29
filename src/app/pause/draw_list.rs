@@ -5,12 +5,13 @@ use super::state::Action;
 use crate::app::*;
 use crate::ui::hex;
 
+const NOTE_COLUMN: f32 = 0.34;
+
 impl App {
     pub(super) fn pause_actions_list(&self, lay: &Layout, actions: &[Action], a: f32) {
         let ui = &self.ui;
         let f = lay.font;
-        let l = lay.list;
-        let _ = l;
+        let one_line = lay.one_line(actions.len());
         if !actions.is_empty() {
             let target = lay.action_row(self.pause.cur.min(actions.len() - 1), actions.len());
             super::glide::highlight(ui, super::glide::glide("pause.act.x", "pause.act.y", target), 10.0, a);
@@ -30,9 +31,12 @@ impl App {
             pill(ui, r, 10.0, fade(top, a), fade(bot, a), edge);
             let (title, sub) = self.action_text(*act);
             let mid = y + row_h / 2.0;
+            let (title_size, note_size) = lay.action_type(row_h, actions.len());
             super::action_icons::draw(ui, *act, x + 32.0, mid, 30.0 * f, a);
-            ui.text(&title, x + 64.0, mid - 2.0, 24.0 * f, fade(hex(INK), a), Align::Left, false);
-            ui.text(sub, x + 64.0, mid + 20.0 * f, 15.0 * f, fade(if on { hex("#ffe3ea") } else { hex(MUTED) }, a), Align::Left, false);
+            let (title_y, note_at) = if one_line { (mid + title_size * 0.32, (x + r.w * NOTE_COLUMN, mid + note_size * 0.34)) } else { (mid - 2.0, (x + 64.0, mid + 20.0 * f)) };
+            ui.text(&title, x + 64.0, title_y, title_size, fade(hex(INK), a), Align::Left, false);
+            ui.text(sub, note_at.0, note_at.1, note_size, fade(if on { hex("#ffe3ea") } else { hex(MUTED) }, a), Align::Left, false);
+            let pill_h = (30.0 * f).min(row_h - 4.0);
             if matches!(*act, Action::Hitboxes | Action::InputHistory) {
                 let on_off = if *act == Action::Hitboxes {
                     self.session.as_ref().is_some_and(|s| s.r.debug)
@@ -40,21 +44,21 @@ impl App {
                     self.settings.input_history
                 };
                 let (txt, col) = if on_off { ("ON", hex("#3ddc97")) } else { ("OFF", hex(MUTED)) };
-                let pr = super::layout::Rect::new(r.right() - 90.0, mid - 15.0 * f, 66.0, 30.0 * f);
+                let pr = super::layout::Rect::new(r.right() - 90.0, mid - pill_h * 0.5, 66.0, pill_h);
                 pill(ui, pr, 7.0, fade(Color::new(0.0, 0.0, 0.0, 0.35), a), fade(Color::new(0.0, 0.0, 0.0, 0.2), a), Some(fade(col, 0.8 * a)));
                 ui.text(txt, pr.x + pr.w / 2.0, mid + 6.0 * f, 17.0 * f, fade(col, a), Align::Center, true);
             } else if *act == Action::Dummy {
-                let pr = super::layout::Rect::new(r.right() - 214.0, mid - 15.0 * f, 190.0, 30.0 * f);
+                let pr = super::layout::Rect::new(r.right() - 214.0, mid - pill_h * 0.5, 190.0, pill_h);
                 pill(ui, pr, 7.0, fade(Color::new(0.0, 0.0, 0.0, 0.35), a), fade(Color::new(0.0, 0.0, 0.0, 0.2), a), Some(fade(hex("#ffcc33"), 0.8 * a)));
                 ui.text(crate::i18n::t(self.dummy_plan.label_key()), pr.x + pr.w / 2.0, mid + 6.0 * f, 17.0 * f, fade(hex("#ffcc33"), a), Align::Center, true);
             } else if *act == Action::InfiniteTraining {
                 let (txt, col) = if self.training_infinite { ("ON", hex("#3ddc97")) } else { ("OFF", hex(MUTED)) };
-                let pr = super::layout::Rect::new(r.right() - 90.0, mid - 15.0 * f, 66.0, 30.0 * f);
+                let pr = super::layout::Rect::new(r.right() - 90.0, mid - pill_h * 0.5, 66.0, pill_h);
                 pill(ui, pr, 7.0, fade(Color::new(0.0, 0.0, 0.0, 0.35), a), fade(Color::new(0.0, 0.0, 0.0, 0.2), a), Some(fade(col, 0.8 * a)));
                 ui.text(txt, pr.x + pr.w / 2.0, mid + 6.0 * f, 17.0 * f, fade(col, a), Align::Center, true);
             } else if *act == Action::FrameStep {
                 let frame = self.session.as_ref().map_or(0, |s| s.m.game_time);
-                let pr = super::layout::Rect::new(r.right() - 104.0, mid - 15.0 * f, 80.0, 30.0 * f);
+                let pr = super::layout::Rect::new(r.right() - 104.0, mid - pill_h * 0.5, 80.0, pill_h);
                 pill(ui, pr, 7.0, fade(Color::new(0.0, 0.0, 0.0, 0.35), a), fade(Color::new(0.0, 0.0, 0.0, 0.2), a), Some(fade(hex(CYAN), 0.8 * a)));
                 ui.text(&format!("F {frame}"), pr.x + pr.w / 2.0, mid + 5.5 * f, 15.0 * f, fade(hex(CYAN), a), Align::Center, true);
             } else {

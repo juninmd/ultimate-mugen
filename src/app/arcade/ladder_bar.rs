@@ -2,12 +2,14 @@ use crate::app::{App, Mode};
 use crate::gfx::*;
 use crate::i18n::tr3;
 use crate::ui::*;
+use crate::ui_back::BackChip;
 
 const RAIL_W: f32 = 1200.0;
 const RAIL_Y: f32 = 684.0;
 const RUNG_H: f32 = 26.0;
 const RUNG_GAP: f32 = 6.0;
 const RUNGS_SHOWN: usize = 11;
+const CHIP_GAP: f32 = 12.0;
 
 pub(crate) struct ArcadeProgress {
     pub match_num: usize,
@@ -28,6 +30,13 @@ pub(crate) fn arcade_progress(ladder: &[usize], idx: usize, boss: Option<usize>)
     })
 }
 
+fn rail(chip: Option<BackChip>) -> (f32, f32) {
+    let left = (VW - RAIL_W) / 2.0;
+    let right = left + RAIL_W;
+    let start = chip.filter(|chip| chip.y < RAIL_Y + RUNG_H).map_or(left, |chip| left.max(chip.x + chip.w + CHIP_GAP));
+    (start, right - start)
+}
+
 impl App {
     pub(crate) fn draw_arcade_ladder_bar(&self, t: f32) {
         if self.mode != Mode::Arcade {
@@ -44,10 +53,11 @@ impl App {
         let accent = if prog.is_boss { hex("#ff4d6d") } else { hex("#ffcc33") };
         let count = run.ladder.len().min(RUNGS_SHOWN);
         let first = (run.index + 1).saturating_sub(count);
-        let step_w = (RAIL_W - RUNG_GAP * (count.saturating_sub(1) as f32)) / count.max(1) as f32;
+        let (rail_x, rail_w) = rail(self.back_chip_visible().then(|| crate::ui_back::layout(&self.ui)));
+        let step_w = (rail_w - RUNG_GAP * (count.saturating_sub(1) as f32)) / count.max(1) as f32;
         let ny = RAIL_Y + (1.0 - reveal) * 60.0;
         for (i, &char_idx) in run.ladder.iter().enumerate().skip(first).take(count) {
-            let nx = (VW - RAIL_W) / 2.0 + (i - first) as f32 * (step_w + RUNG_GAP);
+            let nx = rail_x + (i - first) as f32 * (step_w + RUNG_GAP);
             let cleared = i < run.index;
             let active = i == run.index;
             let rung_boss = boss == Some(char_idx);
@@ -94,5 +104,15 @@ mod tests {
         assert_eq!((p0.match_num, p0.total, p0.is_boss), (1, 4, false));
         let p3 = arcade_progress(&ladder, 3, Some(9)).unwrap();
         assert_eq!((p3.match_num, p3.total, p3.is_boss), (4, 4, true));
+    }
+
+    #[test]
+    fn the_first_rival_starts_after_the_back_button() {
+        let chip = BackChip { x: 10.0, y: 670.0, w: 116.0, h: 40.0 };
+        let (x, w) = rail(Some(chip));
+        assert!(x >= chip.x + chip.w);
+        assert_eq!(x + w, 1240.0);
+        assert_eq!(rail(None), (40.0, RAIL_W));
+        assert_eq!(rail(Some(BackChip { x: -170.0, ..chip })), (40.0, RAIL_W));
     }
 }

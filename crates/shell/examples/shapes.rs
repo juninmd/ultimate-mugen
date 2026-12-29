@@ -17,10 +17,10 @@ impl Game for Demo {
         f.canvas.line([0.0, h * 0.75], [w, h * 0.75], 4.0, Color::rgba(250, 250, 250, 255));
         f.canvas.rect_lines(20.0, 20.0, 200.0, 24.0, 2.0, Color::WHITE);
         f.canvas.rect(22.0, 22.0, 196.0 * (0.5 + 0.5 * (f.time as f32).sin()), 20.0, Color::rgba(240, 200, 40, 255));
-        let px = h * 0.09;
-        let [tw, _] = self.title.measure("ULTIMATE MUGEN", px);
-        self.title.draw(f.gpu, f.canvas, "ULTIMATE MUGEN", (w - tw) * 0.5, h * 0.3, px, Color::rgba(255, 220, 90, 255));
-        self.body.draw(f.gpu, f.canvas, "wgpu text: glyphs rasterized once into the shared atlas", 24.0, h - 30.0, h * 0.04, Color::WHITE);
+        let px = (h * 0.09) as u16;
+        let [tw, _] = self.title.measure("ULTIMATE MUGEN", px, 1.0);
+        self.title.draw(f.gpu, f.canvas, "ULTIMATE MUGEN", (w - tw) * 0.5, h * 0.3, (px, 1.0), Color::rgba(255, 220, 90, 255));
+        self.body.draw(f.gpu, f.canvas, "wgpu text: glyphs rasterized once into the shared atlas", 24.0, h - 30.0, ((h * 0.04) as u16, 1.0), Color::WHITE);
     }
 }
 

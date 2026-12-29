@@ -78,6 +78,9 @@ pub const FINAL_BOSSES: [&str; 9] = [
     "oboro", "garan", "valdric", "suzume", "sylene", "kaname", "marlow", "byakuren", "shion",
 ];
 
+const BODY_THIEVES: [&str; 2] = ["oboro", "suzume"];
+const PHASES_OF_A_THEFT: usize = 3;
+
 const RITES: [(&str, &[Rite]); 9] = [("oboro", &[Rite::Tempest]), ("garan", &[Rite::Caldera]), ("marlow", &[Rite::Deck]), ("valdric", &[Rite::Court, Rite::Throne]), ("sylene", &[Rite::Whiteout]), ("shion", &[Rite::Moonless]), ("suzume", &[Rite::Mirage]), ("kaname", &[Rite::Toll]), ("byakuren", &[Rite::Bloom])];
 
 pub fn clean_id(id: &str) -> &str {
@@ -100,8 +103,9 @@ pub fn is_final_boss(id: &str, flagged: bool) -> bool {
     FINAL_BOSSES.contains(&id) || flagged && !id.starts_with("npc_")
 }
 
-pub fn steals_bodies(id: &str) -> bool {
-    clean_id(id) == FINAL_BOSSES[0]
+pub fn theft_rank(id: &str) -> Option<usize> {
+    let favourite = BODY_THIEVES.iter().position(|&thief| thief == clean_id(id));
+    (phases(id) >= PHASES_OF_A_THEFT).then(|| favourite.unwrap_or(BODY_THIEVES.len()))
 }
 
 pub fn phases(boss: &str) -> usize {

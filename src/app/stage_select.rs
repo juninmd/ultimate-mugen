@@ -3,6 +3,7 @@ use std::cell::Cell;
 
 mod card;
 mod carousel;
+mod hero;
 mod cursor;
 mod epic;
 mod filter;

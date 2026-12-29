@@ -9,7 +9,7 @@ mod verdict;
 pub(super) const CARD_W: f32 = 340.0;
 pub(super) const CARD_X: [f32; 2] = [114.0, VW - 114.0 - CARD_W];
 pub(super) const CARD_Y: f32 = 74.0;
-const CHIP: (f32, f32, f32) = (510.0, 266.0, 190.0);
+pub(super) const CHIP: (f32, f32, f32) = (510.0, 238.0, 190.0);
 
 #[derive(Clone, Copy)]
 struct Duel {
@@ -69,7 +69,7 @@ impl App {
         self.compare_input(&mut duel);
         self.compare_previews(duel, dt);
         self.select_backdrop(duel.ids[duel.side]);
-        self.ui.rect(0.0, 0.0, VW, VH, Color::new(0.02, 0.01, 0.06, 0.6));
+        crate::wide_art::veil(Color::new(0.02, 0.01, 0.06, 0.6));
         self.ui.text(tr3("CARTAS DOS LUTADORES", "FIGHTER CARDS", "CARTAS DE LOS LUCHADORES"), VW / 2.0, 48.0, 30.0, hex("#ffcc33"), Align::Center, true);
         for side in 0..2 {
             self.compare_card(side, duel.ids[side], duel.age, duel.side == side);

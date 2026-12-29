@@ -41,7 +41,7 @@ mod scan_report;
 mod cli_help;
 #[cfg(test)]
 mod vfx_camera_tests;
-mod toolkit; use toolkit::{comic, glow, hud_card, holo, menu_art, poly, spring, title_crt, ui, ui_adapted, ui_adapted_panels, ui_back, ui_progress, ui_tokens};
+mod toolkit; use toolkit::{comic, glow, hud_card, holo, menu_art, poly, spring, title_crt, type_size, ui, ui_adapted, ui_adapted_panels, ui_back, ui_progress, ui_tokens, wide_art};
 mod input; use input::{controls, gamepad, import_button, keybinds};
 mod sound; use sound::{audio, sound_mix};
 mod data; use data::{char_tuning, player_card, profile, profile_tags, registry, replay_link, replays, settings, settings_labels, storage, tweaks};
@@ -84,18 +84,19 @@ fn conf() -> WindowConf {
     }
     let st = settings::Settings::load();
     let (mut w, mut h) = st.window_size();
+    let mut exact_size = false;
     if let Some(r) = args
         .iter()
         .position(|a| a == "--res")
         .and_then(|i| args.get(i + 1))
     {
         match settings::parse_res_arg(r) {
-            Some(size) => (w, h) = size,
+            Some(size) => ((w, h), exact_size) = (size, true),
             None => eprintln!("ignoring --res {r}: expected WxH between 320x180 and 16384x16384"),
         }
     }
     if args.iter().any(|a| a == "--4k") {
-        (w, h) = (3840, 2160);
+        ((w, h), exact_size) = ((3840, 2160), true);
     }
     // a browser only grants fullscreen from a user gesture: never auto-request it there, the request would be
     // rejected and the window would end up believing it is fullscreen
@@ -105,6 +106,7 @@ fn conf() -> WindowConf {
         width: w,
         height: h,
         fullscreen,
+        exact_size,
         max_frames: std::env::var("UME_FRAMES")
             .ok()
             .and_then(|v| v.parse().ok()),

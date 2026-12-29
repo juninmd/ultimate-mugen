@@ -72,7 +72,7 @@ impl App {
     }
 
     fn possession_names(&self, kind: u8, hero: usize, boss: usize) -> possession::Names<'_> {
-        possession::Names { hero_id: &self.reg.chars[hero].id, hero: self.name(Some(hero)), boss: self.name(Some(boss)), puppet: self.name(self.scene_guests(kind)[1]) }
+        possession::Names { hero_id: &self.reg.chars[hero].id, hero: self.name(Some(hero)), boss: self.name(Some(boss)), puppet: self.name(self.scene_guests(kind)[1]), eclipse: crate::boss::clean_id(&self.reg.chars[boss].id) == crate::boss::FINAL_BOSSES[0] }
     }
 
     pub(super) fn scene_titles(&self, kind: u8, hero: usize, boss: usize) -> Titles {

@@ -8,7 +8,7 @@ The suite plays the real wasm build in headless Chromium, in parallel shards, an
 
 | Shard | Scenarios |
 |---|---|
-| `ui` | title to fight flow, Arcade click, story intro, epilogue |
+| `ui` | main menu at 640x360, 1024x768 and 2560x1080 (`resolutions`), title to fight flow, Arcade click, story intro, epilogue |
 | `mobile` | touch menu, touch controls in a fight, in-engine smoke on a Pixel 7 viewport |
 | `engine` | in-engine smoke (`?smoke=1`): boot, menus, select, training, 5v5, story; plus the guard self-test |
 | `loading` | M.U.G.E.N import (kfm), native fighters with awakenings, power arena, boss mode (20 vs 1), audio unlock, fatal-trap screen (`unreachable`) |

@@ -69,7 +69,7 @@ impl App {
         let ui = &self.ui;
         let cl = ConfirmLayout::new(lay);
         let f = lay.font;
-        ui.rect(0.0, 0.0, VW, VH, Color::new(0.01, 0.01, 0.04, 0.66 * a));
+        crate::wide_art::veil(Color::new(0.01, 0.01, 0.04, 0.66 * a));
         pill(
             ui,
             cl.card,

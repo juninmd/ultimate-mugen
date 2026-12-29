@@ -2,7 +2,7 @@ use super::*;
 use super::market::Act;
 use crate::i18n::tr3;
 
-const BTN_Y: f32 = 504.0;
+const BTN_Y: f32 = 498.0;
 const BTN_H: f32 = 24.0;
 const BTN_GAP: f32 = 3.0;
 const BTN_W: f32 = 298.0;

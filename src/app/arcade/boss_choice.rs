@@ -1,7 +1,12 @@
 use super::{App, Screen, Team};
-use crate::boss::{is_final_boss, FINAL_BOSSES};
+use crate::boss::{is_final_boss, theft_rank, FINAL_BOSSES};
 
 pub(crate) const BOSS_PICK: u8 = 9;
+
+fn thief<'a>(bosses: impl Iterator<Item = (usize, &'a str)>) -> Option<usize> {
+    let ranked = bosses.filter_map(|(index, id)| Some((theft_rank(id)?, index)));
+    ranked.min_by_key(|&(rank, _)| rank).map(|(_, index)| index)
+}
 
 impl App {
     fn bare_id(&self, index: usize) -> &str {
@@ -18,6 +23,10 @@ impl App {
 
     pub(crate) fn main_villain(&self, bosses: &[usize]) -> Option<usize> {
         self.boss_idx().filter(|boss| bosses.contains(boss)).or(bosses.first().copied())
+    }
+
+    pub(crate) fn body_thief(&self, bosses: &[usize]) -> Option<usize> {
+        thief(bosses.iter().map(|&i| (i, self.bare_id(i))))
     }
 
     pub(crate) fn arcade_start(&mut self, me: usize, mate: Option<usize>) {
@@ -44,5 +53,31 @@ impl App {
         let mate = self.boss_pick_mate();
         self.team = None;
         self.screen = Screen::Select { cur: [self.sel.0, mate.unwrap_or(self.sel.1)], picking: 0, picked: [None, None] };
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn thief_among(ids: &[&str]) -> Option<String> {
+        thief(ids.iter().copied().enumerate()).map(|index| ids[index].to_string())
+    }
+
+    #[test]
+    fn somebody_steals_the_body_whoever_the_player_is() {
+        assert_eq!(thief_among(&FINAL_BOSSES).as_deref(), Some("oboro"));
+        for player in FINAL_BOSSES {
+            let rest: Vec<&str> = FINAL_BOSSES.into_iter().filter(|&id| id != player).collect();
+            let expected = if player == "oboro" { "suzume" } else { "oboro" };
+            assert_eq!(thief_among(&rest).as_deref(), Some(expected), "playing as {player}");
+        }
+    }
+
+    #[test]
+    fn a_small_roster_still_has_a_thief_but_a_one_phase_boss_never_is_one() {
+        assert_eq!(thief_among(&["imported_tyrant", "marlow", "shion"]).as_deref(), Some("marlow"));
+        assert_eq!(thief_among(&["imported_tyrant"]), None);
+        assert_eq!(thief_among(&[]), None);
     }
 }

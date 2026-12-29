@@ -2,14 +2,14 @@ use super::{Canvas, Color};
 use crate::batch::Vertex;
 
 pub const MAX_SEGMENTS: usize = 96;
-const FEATHER: f32 = 0.5;
+pub(super) const FEATHER: f32 = 0.5;
 const MITER_LIMIT: f32 = 3.0;
 const AXIS_ALIGNED: f32 = 1e-3;
 const MIN_INRADIUS: f32 = 1.0;
 
-type Point = [f32; 2];
+pub(super) type Point = [f32; 2];
 
-fn clear(c: Color) -> Color { Color([c.0[0], c.0[1], c.0[2], 0.0]) }
+pub(super) fn clear(c: Color) -> Color { Color([c.0[0], c.0[1], c.0[2], 0.0]) }
 
 fn faded(c: Color, k: f32) -> Color { Color([c.0[0], c.0[1], c.0[2], c.0[3] * k]) }
 
@@ -47,11 +47,11 @@ fn inradius(points: &[Point]) -> f32 {
 }
 
 impl Canvas {
-    fn flush_shape(&mut self) {
+    pub(super) fn flush_shape(&mut self) {
         self.batch.push_tris(&self.shape_vertices, &self.shape_indices, self.blend);
     }
 
-    fn begin_shape(&mut self) {
+    pub(super) fn begin_shape(&mut self) {
         self.shape_vertices.clear();
         self.shape_indices.clear();
     }
@@ -62,7 +62,7 @@ impl Canvas {
         self.shape_vertices.len() as u32 - 1
     }
 
-    fn hard_fan(&mut self, points: &[Point], color: Color) {
+    pub(super) fn hard_fan(&mut self, points: &[Point], color: Color) {
         self.begin_shape();
         let v0 = Vertex::new([0.0, 0.0], self.white, crate::RGBA_SPRITE, color.0, [0.0; 4], 0.0);
         for p in points { self.shape_vertices.push(Vertex { pos: *p, ..v0 }); }
@@ -109,35 +109,11 @@ impl Canvas {
         self.convex(&points[..n], color);
     }
 
-    pub fn circle(&mut self, center: Point, radius: f32, color: Color) {
-        self.ellipse(center, [radius, radius], 0.0, self.circle_segments, color);
-    }
-
-    fn band_profile(thickness: f32, color: Color) -> [(f32, Color); 4] {
+    pub(super) fn band_profile(thickness: f32, color: Color) -> [(f32, Color); 4] {
         let half = thickness * 0.5;
         let core = (half - FEATHER).max(0.0);
         let solid = faded(color, thickness.min(1.0));
         [(half + FEATHER, clear(color)), (core, solid), (-core, solid), (-half - FEATHER, clear(color))]
-    }
-
-    pub fn circle_lines(&mut self, center: Point, radius: f32, thickness: f32, color: Color) {
-        let n = self.circle_segments;
-        let white = self.white;
-        let profile = Self::band_profile(thickness, color)
-            .map(|(off, col)| (off, Vertex::new([0.0, 0.0], white, crate::RGBA_SPRITE, col.0, [0.0; 4], 0.0)));
-        self.begin_shape();
-        for i in 0..n {
-            let (s, c) = (i as f32 / n as f32 * std::f32::consts::TAU).sin_cos();
-            for (offset, vtpl) in profile {
-                let r = (radius + offset).max(0.0);
-                self.shape_vertices.push(Vertex { pos: [center[0] + c * r, center[1] + s * r], ..vtpl });
-            }
-        }
-        for i in 0..n {
-            let (a, b) = (i * 4, ((i + 1) % n) * 4);
-            for k in 0..3 { self.shape_indices.extend_from_slice(&[a + k, b + k, a + k + 1, b + k, b + k + 1, a + k + 1]); }
-        }
-        self.flush_shape();
     }
 
     pub fn line(&mut self, a: Point, b: Point, thickness: f32, color: Color) {

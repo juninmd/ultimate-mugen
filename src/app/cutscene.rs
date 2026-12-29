@@ -220,7 +220,7 @@ impl App {
             interlude::WATCH | interlude::NIGHTMARE | interlude::EVE if self.rival_waits() => Screen::Cutscene { kind: 10, page: 0, t: 0.0 },
             1 | 3 | 4 | 7 | 10 | 21 | arcade::AUDIENCE | arcade::ALLY_PICK => Screen::Vs { t: 0.0, step: 0 },
             interlude::WATCH..=interlude::RISE | possession::CHALLENGER | possession::TOGETHER => Screen::Vs { t: 0.0, step: 0 },
-            possession::FREED => Screen::Cutscene { kind: 4, page: 0, t: 0.0 },
+            possession::FREED => Screen::Cutscene { kind: self.phase_scene(self.arcade_boss_phase()), page: 0, t: 0.0 },
             5 => Screen::Cutscene { kind: 2, page: 0, t: 0.0 },
             _ => {
                 self.replaying = None;

@@ -3,6 +3,7 @@ use crate::session::dummy::DummyPlan;
 use crate::ui::{hex, Align};
 
 pub(super) const BESIDE_INPUTS: f32 = 78.0;
+pub(super) const EDGE: f32 = 6.0;
 const ROW_H: f32 = 6.8;
 
 fn rows_for(tape: usize, recording: bool, infinite: bool) -> usize {
@@ -30,7 +31,7 @@ pub(super) fn draw<P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Color, Al
     let tape = crate::session::dummy_tape::len();
     let recording = crate::session::dummy_tape::is_recording();
     let rows = rows_for(tape, recording, infinite);
-    let (x, y) = (w - 68.0, 50.0);
+    let (x, y) = (w - 62.0 - EDGE, 50.0);
     crate::hud_card::draw(
         &crate::hud_card::Card {
             at: p(x, y - 2.0),

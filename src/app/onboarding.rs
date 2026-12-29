@@ -143,9 +143,9 @@ impl App {
             )
             .into(),
             tr3(
-                &format!("{charge} carrega ki · {awake} abre a roda de transformações · P pausa e lista de golpes"),
-                &format!("{charge} charges ki · {awake} opens the transformation wheel · P pauses with the move list"),
-                &format!("{charge} carga ki · {awake} abre la rueda de transformaciones · P pausa y lista de golpes"),
+                &format!("{charge} carrega ki · {awake} transforma · P pausa e mostra os golpes"),
+                &format!("{charge} charges ki · {awake} transforms · P pauses and lists moves"),
+                &format!("{charge} carga ki · {awake} transforma · P pausa y muestra los golpes"),
             )
             .into(),
         ]

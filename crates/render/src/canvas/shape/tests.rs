@@ -45,16 +45,8 @@ fn a_sharp_corner_never_spikes_past_the_miter_limit() {
 }
 
 #[test]
-fn circles_rings_and_lines_carry_a_one_pixel_fringe() {
+fn a_line_carries_a_one_pixel_fringe() {
     let mut c = canvas();
-    c.circle([50.0, 50.0], 20.0, Color::WHITE);
-    assert_eq!((c.batch.vertices.len(), c.batch.indices.len()), (64, 30 * 3 + 32 * 6));
-    let outer = c.batch.vertices.iter().filter(|v| alpha(v) == 0).count();
-    assert_eq!(outer, 32);
-    c.clear();
-    c.circle_lines([50.0, 50.0], 20.0, 3.0, Color::WHITE);
-    assert_eq!((c.batch.vertices.len(), c.batch.indices.len()), (128, 32 * 18));
-    c.clear();
     c.line([0.0, 0.0], [30.0, 40.0], 0.5, Color::WHITE);
     assert_eq!((c.batch.vertices.len(), c.batch.indices.len()), (8, 18));
     assert_eq!(alpha(&c.batch.vertices[1]), 32768);

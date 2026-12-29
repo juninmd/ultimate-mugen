@@ -41,6 +41,7 @@ impl App {
         kv: f32,
         mirror: bool,
     ) -> Option<PlacedSprite> {
+        let anim = super::win_pose::drawable(d, anim);
         let (form_g, anim) = if anim <= -2000 {
             (4, -anim - 2000)
         } else if anim <= -1000 {

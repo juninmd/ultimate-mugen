@@ -55,9 +55,14 @@ impl App {
         self.puppet().is_some() && self.arcade_boss_phase() == 0
     }
 
+    fn thief_of_this_run(&self) -> Option<usize> {
+        let partner = self.boss_pick_mate().filter(|&mate| Some(mate) != self.arcade_ally());
+        self.body_thief(&self.final_bosses(self.sel.0, partner))
+    }
+
     pub(super) fn possession_turn(&mut self, boss_count: usize) -> bool {
         let Some(run) = self.arcade.as_ref() else { return false };
-        let possessor = !run.routed() && run.boss.is_some_and(|boss| crate::boss::steals_bodies(&self.reg.chars[boss].id));
+        let possessor = !run.routed() && run.boss.is_some() && run.boss == self.thief_of_this_run();
         let Some(turn) = turn(run.possession, boss_count, possessor && !self.ally_candidates().is_empty()) else { return false };
         let kind = match turn {
             Turn::Take => {
@@ -143,9 +148,8 @@ mod tests {
     }
 
     #[test]
-    fn only_one_villain_takes_bodies() {
+    fn a_villain_who_is_not_the_thief_leaves_the_body_alone() {
         assert_eq!(turn(Possession::Unseen, 2, false), None);
-        assert_eq!(crate::boss::FINAL_BOSSES.iter().filter(|id| crate::boss::steals_bodies(id)).count(), 1);
     }
 
     #[test]

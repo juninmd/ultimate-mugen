@@ -22,11 +22,12 @@ impl App {
         let swap = crate::spring::follow("select.band", i as f32);
         let wipe = ((swap - i as f32).abs() * 220.0).min(260.0);
         let edge = |y: f32| band_x(y) - wipe;
+        let (left, _) = crate::wide_art::span(ui);
         let band = [
-            vec2(0.0, 0.0),
+            vec2(left, 0.0),
             vec2(edge(0.0), 0.0),
             vec2(edge(VH), VH),
-            vec2(0.0, VH),
+            vec2(left, VH),
         ];
         crate::poly::grad_h(
             &band.map(|p| vec2(ui.x(p.x), ui.y(p.y))),
@@ -34,7 +35,7 @@ impl App {
             alpha(tint, 0.88),
         );
         let shift = BAND_TOP - BAND_BOTTOM;
-        let mut x = STRIPE_GAP;
+        let mut x = STRIPE_GAP + (left / STRIPE_GAP).floor() * STRIPE_GAP;
         while x + 3.0 < edge(0.0) {
             ui.quad(
                 [

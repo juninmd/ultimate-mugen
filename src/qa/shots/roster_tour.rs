@@ -97,10 +97,10 @@ pub(super) async fn run(app: &mut App, dir: &str) {
         }
         app.note_recent((k * 31) % count);
     }
-    select_at(app, 39);
+    select_at(app, 39.min(count - 1));
     screen(app, dir, "roster-favorite-marks", 40).await;
     app.set_select_filter(4);
-    select_at(app, 39);
+    select_at(app, 39.min(count - 1));
     screen(app, dir, "roster-filter-favorites", 40).await;
     app.set_select_filter(5);
     screen(app, dir, "roster-filter-recent", 40).await;

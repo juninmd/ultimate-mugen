@@ -7,22 +7,8 @@ pub fn fill(pts: &[Vec2], color_at: impl Fn(Vec2) -> Color) {
     if pts.len() < 3 {
         return;
     }
-    let n = pts.len();
-    let c = pts.iter().fold(Vec2::ZERO, |a, p| a + *p) / n as f32;
-    let mut vertices = Vec::with_capacity(n + 1);
-    vertices.push(Vertex::new(c.x, c.y, 0.0, 0.0, 0.0, color_at(c)));
-    for p in pts {
-        vertices.push(Vertex::new(p.x, p.y, 0.0, 0.0, 0.0, color_at(*p)));
-    }
-    let mut indices = Vec::with_capacity(n * 3);
-    for i in 0..n {
-        indices.extend([0u16, 1 + i as u16, 1 + ((i + 1) % n) as u16]);
-    }
-    draw_mesh(&Mesh {
-        vertices,
-        indices,
-        texture: None,
-    });
+    let c = pts.iter().fold(Vec2::ZERO, |a, p| a + *p) / pts.len() as f32;
+    draw_fan((c, color_at(c)), pts.iter().map(|p| (*p, color_at(*p))));
 }
 /// Vertical gradient `top` → `bot` across the polygon's height.
 pub fn grad_v(pts: &[Vec2], top: Color, bot: Color) {
@@ -118,32 +104,8 @@ pub fn facets(r: f32) -> usize {
     (((r.max(1.0)).sqrt() * 6.0) as usize).clamp(12, 96)
 }
 pub fn circle(c: Vec2, r: f32, col: Color) {
-    solid(&regular(c, r, facets(r), 0.0), col);
+    draw_circle(c.x, c.y, r, col);
 }
 pub fn ring(c: Vec2, r: f32, th: f32, col: Color) {
-    let n = facets(r);
-    let (o, i) = (
-        regular(c, r + th / 2.0, n, 0.0),
-        regular(c, (r - th / 2.0).max(0.0), n, 0.0),
-    );
-    let mut vertices = Vec::with_capacity(n * 2);
-    for k in 0..n {
-        vertices.push(Vertex::new(o[k].x, o[k].y, 0.0, 0.0, 0.0, col));
-        vertices.push(Vertex::new(i[k].x, i[k].y, 0.0, 0.0, 0.0, col));
-    }
-    let mut indices = Vec::with_capacity(n * 6);
-    for k in 0..n {
-        let (a, b, c2, d) = (
-            (2 * k) as u16,
-            (2 * k + 1) as u16,
-            (2 * ((k + 1) % n)) as u16,
-            (2 * ((k + 1) % n) + 1) as u16,
-        );
-        indices.extend([a, b, c2, b, d, c2]);
-    }
-    draw_mesh(&Mesh {
-        vertices,
-        indices,
-        texture: None,
-    });
+    draw_circle_lines(c.x, c.y, r, th, col);
 }

@@ -8,7 +8,7 @@ use ume_engine::move_order::organize;
 
 mod card;
 mod preview;
-const CHIP: (f32, f32, f32) = (510.0, 296.0, 190.0);
+pub(super) const CHIP: (f32, f32, f32) = (510.0, 268.0, 190.0);
 pub(super) const LIST_X: f32 = 92.0;
 pub(super) const LIST_W: f32 = 728.0;
 pub(super) const LIST_TOP: f32 = 172.0;
@@ -202,7 +202,7 @@ impl App {
         }
         self.select_backdrop(sheet.idx);
         let dim = Color::new(0.02, 0.01, 0.06, 0.72);
-        self.ui.rect(0.0, 0.0, VW, VH, dim);
+        crate::wide_art::veil(dim);
         let sections = def.as_deref().map(|d| organize(d, &d.movelist));
         card::draw(self, sheet, def.as_ref(), sections.as_ref());
         SHEET.with(|slot| slot.set(Some(sheet)));

@@ -347,25 +347,23 @@ impl Default for TextParams<'_> {
 
 pub fn measure_text(text: &str, font: Option<&Font>, font_size: u16, font_scale: f32) -> TextDimensions {
     let Some(f) = font_or_default(font) else { return TextDimensions::default() };
-    let f = &f.0.borrow().0;
-    let px = font_size as f32 * font_scale;
-    let [width, height] = f.measure(text, px);
-    TextDimensions { width, height, offset_y: f.ascent(px) }
+    let f = &mut f.0.borrow_mut().0;
+    let [width, height] = f.measure(text, font_size, font_scale);
+    TextDimensions { width, height, offset_y: f.ascent(font_size, font_scale) }
 }
 
 pub fn draw_text_ex(text: &str, x: f32, y: f32, p: TextParams) -> TextDimensions {
     let Some(font) = font_or_default(p.font) else { return TextDimensions::default() };
-    let px = p.font_size as f32 * p.font_scale;
     let width = with(|f| {
         let mut fb = font.0.borrow_mut();
         let gen = generation();
         if fb.1 != gen { fb.0.clear_cache(); fb.1 = gen; }
-        let w = fb.0.draw(f.gpu, f.canvas, text, x, y, px, p.color.render());
+        let w = fb.0.draw(f.gpu, f.canvas, text, x, y, (p.font_size, p.font_scale), p.color.render());
         if fb.0.atlas_full() { ATLAS_FULL.with(|a| a.set(true)); }
         w
     });
-    let fb = &font.0.borrow().0;
-    TextDimensions { width, height: fb.measure("", px)[1], offset_y: fb.ascent(px) }
+    let fb = &mut font.0.borrow_mut().0;
+    TextDimensions { width, height: fb.measure("", p.font_size, p.font_scale)[1], offset_y: fb.ascent(p.font_size, p.font_scale) }
 }
 
 pub fn draw_text(text: &str, x: f32, y: f32, font_size: f32, color: Color) -> TextDimensions {

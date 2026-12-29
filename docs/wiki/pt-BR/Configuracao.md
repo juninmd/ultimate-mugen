@@ -42,7 +42,9 @@ A tela **Ficha do Jogador** (menu principal) guarda card, partidas, lutadores, r
 
 ## Janela redimensionável
 
-A janela pode ser arrastada para qualquer tamanho. O jogo desenha em um espaço lógico fixo 16:9 que é escalado para a janela, então a área de luta, o HUD e os menus ficam consistentes em todos os tamanhos e o tamanho da janela é independente da resolução do jogo. Com **Manter proporção** ligado, a sobra fica preta; desligado, a imagem é esticada e o mouse e o toque são mapeados de volta ao espaço esticado. A flag `--res LxA` continua definindo o tamanho inicial e tem prioridade sobre o valor salvo em `window`.
+A janela pode ser arrastada para qualquer tamanho. O jogo desenha em um espaço lógico fixo 16:9 que é escalado para a janela, então a área de luta, o HUD e os menus ficam consistentes em todos os tamanhos e o tamanho da janela é independente da resolução do jogo. Com **Manter proporção** ligado, a arte dos menus continua escurecida na sobra das janelas ultra-wide, 4:3 e em pé, e a luta deixa a sobra preta; desligado, a imagem é esticada e o mouse e o toque são mapeados de volta ao espaço esticado. A flag `--res LxA` continua definindo o tamanho inicial e tem prioridade sobre o valor salvo em `window`.
+
+Um tamanho que não cabe no monitor, salvo ou escolhido em `res`, abre reduzido ao monitor no mesmo formato. `--res` e `--4k` são exatos e nunca reduzidos, então também servem para testar um tamanho maior que a tela. O texto é desenhado em tamanhos inteiros de pixel e continua legível a partir de 640×360.
 
 ## Linha de comando
 

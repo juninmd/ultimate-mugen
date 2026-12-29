@@ -180,7 +180,8 @@ fn guard_run(pre_hold: usize) -> (bool, bool) {
     use ume_engine::rush::PERFECT_FLASH;
     let mut m = arena(&fighter("akio"));
     for _ in 0..pre_hold { m.tick(&[0, k::R]); }
-    face_off(&mut m, GUARD_GAP);
+    let size = m.fighters[0].lscl;
+    face_off(&mut m, GUARD_GAP * size);
     m.tick(&[k::X, k::R]);
     let mut perfect = false;
     let mut guarded = false;

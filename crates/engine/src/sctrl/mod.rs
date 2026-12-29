@@ -59,7 +59,7 @@ pub fn run(m: &mut Match, i: usize, sc: &Controller) -> bool {
 }
 
 fn offset(m: &mut Match, i: usize, sc: &Controller) {
-    let l = m.fighters[i].lscl;
+    let l = m.fighters[i].script_unit();
     let x = if sc.has("x", 0) { Some(m.num(i, sc, "x", 0.0, 0) as f32 * l) } else { None };
     let y = if sc.has("y", 0) { Some(m.num(i, sc, "y", 0.0, 0) as f32 * l) } else { None };
     let f = &mut m.fighters[i];

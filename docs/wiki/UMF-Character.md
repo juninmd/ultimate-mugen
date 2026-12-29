@@ -429,6 +429,17 @@ SFF v1 palettes follow M.U.G.E.N: in a shared-palette SFF (header palette type 1
 
 **Detailed sprites (optional).** A sprite of `sprites/meta.json` may point to a sharper picture of itself with `"detail": {"file": "d_s0_0.png", "density": 3}` (2 to 4). The engine draws that file and divides it by its density, so `size` and `axis` keep the numbers of the base sprite and nothing changes in position, boxes or moves. The picture must be exactly `size` times `density` and indexed with the same palette, so `RemapPal` and transformations keep working; extra shades go in palette entries the pack does not use, in every `pal*.act`. The base file stays in the pack: engines without this key draw it. Any other density is ignored.
 
+## Size in the fight (every fighter)
+
+Every fighter stands at the same height: `STANDING_HEIGHT`, 76 units (`crates/engine/src/chardef/stature.rs`).
+
+- **Converted fighter**: the loader measures the standing action (action 0, median of its frames) and multiplies everything the fighter owns by one factor: pictures, hit boxes, helpers, projectiles and effects. Linked forms are measured one by one, so packs drawn at different scales line up.
+- **Native fighter**: `stats.height` 100 is the standard height, and a taller or shorter value keeps its proportion.
+- **Pace**: walking, running and jumping keep the speed and the reach they had on screen. Moves shrink or grow with the body.
+- **Scripts between two sizes**: a script reads and writes distances in its own units. `EnemyNear, Pos X` comes in the units of the fighter who asks, and a thrown foe moves in the units of the script that threw it.
+- **Full screen pictures**: super backdrops and anything anchored to the screen keep their size.
+- **Giants and short fighters**: `mugen.stature` (0.5 to 1.6, default 1) is the height next to the standard one, for example `1.3` for a giant. It counts the whole standing pose, so a weapon held above the head goes into the number.
+
 ## Fighter element
 
 The optional top-level `element` field accepts `fire`, `ice`, `lightning`, `water`, `earth`, `wind` or `neutral`. The fight HUD shows the assigned element beside the fighter portrait, with a localized text fallback. This metadata has no effect on damage or match rules.

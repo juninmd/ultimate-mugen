@@ -58,10 +58,11 @@ fn walking_back_is_not_pinned_in_guard_by_an_attack_that_cannot_reach() {
 #[test]
 fn a_jumping_fighter_enters_air_guard_when_the_attack_box_is_close() {
     let mut m = striker();
-    face_off(&mut m, 70.0);
+    let size = m.fighters[1].lscl;
+    face_off(&mut m, 70.0 * size);
     m.fighters[1].state_type = 'A';
     m.fighters[1].state_no = 50;
-    m.fighters[1].pos.y = -80.0;
+    m.fighters[1].pos.y = -80.0 * size;
     m.fighters[1].ctrl = true;
     m.fighters[1].guard_button = true;
     arm(&mut m, 200.0);

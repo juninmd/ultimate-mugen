@@ -53,7 +53,7 @@ fn crate_ahead(m: &Match, life: f32) -> Breakable {
     let hero = &m.fighters[0];
     let mut b = Breakable::new(
         1,
-        hero.pos.x + hero.facing * 44.0,
+        hero.pos.x + hero.facing * 44.0 * hero.lscl * hero.lscl,
         hero.lane,
         14.0,
         30.0,

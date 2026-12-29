@@ -19,6 +19,8 @@ pub struct MugenSpec {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scale: Option<f32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stature: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stcommon: Option<MugenFile>,
     pub cns: MugenFile,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

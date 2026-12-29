@@ -40,9 +40,9 @@ fn run(base: &Match, def: &Arc<ume_engine::chardef::CharDef>, state: i32) -> Pro
     let mut probe = Probe { state, anim: 0, damage: 0.0, reach: 0.0, hits: 0, ticks_to_ctrl: -1 };
     for gap in GAPS {
         let mut m = base.clone();
-        face_off(&mut m, gap);
+        face_off(&mut m, gap * def.units());
         m.fighters[0].power = 3000.0;
-        if air { m.fighters[0].pos.y = if state < 700 { -40.0 } else { -90.0 }; }
+        if air { m.fighters[0].pos.y = def.units() * if state < 700 { -40.0 } else { -90.0 }; }
         let start = m.fighters[1].life;
         enter(&mut m, 0, state);
         probe.anim = m.fighters[0].anim_no;

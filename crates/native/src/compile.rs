@@ -1,7 +1,7 @@
 //! UMF → CharDef compiler: generates commands, [Statedef -1], move states, HitDefs and projectiles as CNS.
 use super::effects::{render_effect, FrameArt};
 use super::types::*;
-use ume_engine::chardef::{default_constants, AnimFrame, Animation, Blend, CharDef, MoveInfo, Source};
+use ume_engine::chardef::{STANDING_HEIGHT, default_constants, AnimFrame, Animation, Blend, CharDef, MoveInfo, Source};
 use ume_engine::cns::parse_states;
 use ume_engine::commands::parse_command;
 use serde_json::Value;
@@ -154,7 +154,7 @@ pub fn compile_native_with(nc: &NativeChar, pal_no: i32, with_images: bool, only
     let cv = u32::from_str_radix(hex, 16).unwrap_or(0x5a648c);
     let mut d = CharDef::empty(&format!("umf:{}", nc.id));
     d.name = nc.name.clone(); d.display_name = nc.name.clone(); d.author = nc.author.clone(); d.source = Source::Native;
-    d.constants = k; d.refresh_sizes(); d.sprites = sprites; d.anims = anims; d.commands = commands; d.states = states; d.portrait = portrait;
+    d.constants = k; d.refresh_sizes(); d.fit_by(STANDING_HEIGHT / super::pixel::STAND_UNITS); d.sprites = sprites; d.anims = anims; d.commands = commands; d.states = states; d.portrait = portrait;
     d.ai_commands = movelist.iter().map(|m: &MoveInfo| m.command.clone()).collect(); d.movelist = movelist;
     d.color = [(cv >> 16) as u8, (cv >> 8) as u8, cv as u8]; d.series = nc.series.clone(); d.element = nc.element; d.awakening = super::awakening::look(nc); d.description = nc.description.clone().unwrap_or_default();
     d.intro = nc.intro.clone().unwrap_or_default(); d.taunt = nc.taunt.clone().unwrap_or_default(); d.win_quote = nc.win_quote.clone().unwrap_or_default();

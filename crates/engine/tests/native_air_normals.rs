@@ -16,7 +16,8 @@ fn air_attack(id: &str, input: u32) -> (i32, bool) {
     m.add_player(def, 1, 0, 2);
     m.start_round();
     while m.round_state != 2 { m.tick(&[0, 0]); }
-    face_off(&mut m, 50.0);
+    let size = m.fighters[0].lscl;
+    face_off(&mut m, 50.0 * size);
     m.fighters[0].pos.y = HEIGHT;
     enter(&mut m, 0, JUMP_FALL_STATE);
     m.fighters[0].ctrl = true;
@@ -34,7 +35,8 @@ fn ground_low_kick(id: &str) -> (i32, bool) {
     m.add_player(def, 1, 0, 2);
     m.start_round();
     while m.round_state != 2 { m.tick(&[0, 0]); }
-    face_off(&mut m, 50.0);
+    let size = m.fighters[0].lscl;
+    face_off(&mut m, 50.0 * size);
     m.fighters[0].ctrl = true;
     let life = m.fighters[1].life;
     let mut attacked = 0;

@@ -1,5 +1,41 @@
 use super::*;
 use crate::render::PlacedSprite;
+use ume_formats::air::AnimFrame;
+
+pub(super) fn posed(d: &CharDef, anim: i32, t: f32) -> Option<(&AnimFrame, (i32, i32))> {
+    let anim = super::win_pose::drawable(d, anim);
+    let (form_g, anim) = if anim <= -2000 {
+        (4, -anim - 2000)
+    } else if anim <= -1000 {
+        (3, -anim - 1000)
+    } else {
+        (1, anim)
+    };
+    let a = d.anims.get(&anim).or(d.anims.get(&0))?;
+    if a.frames.is_empty() {
+        return None;
+    }
+    let tot = a.total_time.max(1);
+    let tm = ((t * 60.0) as i32) % tot;
+    let (mut acc, mut idx) = (0, 0);
+    for (i, f) in a.frames.iter().enumerate() {
+        idx = i;
+        if f.time < 0 || tm < acc + f.time {
+            break;
+        }
+        acc += f.time;
+    }
+    let fr = &a.frames[idx];
+    let key = if form_g > 1
+        && fr.group == 1
+        && d.sprites.contains_key(&(form_g, fr.index))
+    {
+        (form_g, fr.index)
+    } else {
+        (fr.group, fr.index)
+    };
+    Some((fr, key))
+}
 
 impl App {
     pub fn draw_char(
@@ -41,37 +77,7 @@ impl App {
         kv: f32,
         mirror: bool,
     ) -> Option<PlacedSprite> {
-        let anim = super::win_pose::drawable(d, anim);
-        let (form_g, anim) = if anim <= -2000 {
-            (4, -anim - 2000)
-        } else if anim <= -1000 {
-            (3, -anim - 1000)
-        } else {
-            (1, anim)
-        };
-        let a = d.anims.get(&anim).or(d.anims.get(&0))?;
-        if a.frames.is_empty() {
-            return None;
-        }
-        let tot = a.total_time.max(1);
-        let tm = ((t * 60.0) as i32) % tot;
-        let (mut acc, mut idx) = (0, 0);
-        for (i, f) in a.frames.iter().enumerate() {
-            idx = i;
-            if f.time < 0 || tm < acc + f.time {
-                break;
-            }
-            acc += f.time;
-        }
-        let fr = &a.frames[idx];
-        let key = if form_g > 1
-            && fr.group == 1
-            && d.sprites.contains_key(&(form_g, fr.index))
-        {
-            (form_g, fr.index)
-        } else {
-            (fr.group, fr.index)
-        };
+        let (fr, key) = posed(d, anim, t)?;
         let spr = d.sprites.get(&key)?;
         let tex = self.g.sprite_tex(d, key, &[])?;
         let l = 320.0 / d.local_w;

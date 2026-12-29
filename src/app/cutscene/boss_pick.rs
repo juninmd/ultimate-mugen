@@ -8,6 +8,7 @@ use crate::ui::*;
 
 const FLOOR: f32 = 470.0;
 const RESTING: f32 = 0.62;
+const THEFT: &str = "#c79bff";
 
 fn lineup(mate: bool) -> Vec<Actor> {
     let stand = |role, x, h, flip| Actor { role, pose: 0, travel: None, at: Spot { x, y: FLOOR, h }, flip, hold: false, shadow: false };
@@ -34,10 +35,16 @@ impl App {
         let boss = bosses[cursor];
         let t = t + get_frame_time();
         self.draw_boss_lineup(boss, mate, t);
-        let villain = self.main_villain(&bosses);
+        let (villain, thief) = (self.main_villain(&bosses), self.body_thief(&bosses));
+        if thief == Some(boss) {
+            self.ui.text(tr3("DEPOIS DA FASE 1, TOMA O CORPO DO SEU LUTADOR", "AFTER PHASE 1, TAKES THE BODY OF YOUR FIGHTER", "DESPUÉS DE LA FASE 1, TOMA EL CUERPO DE TU LUCHADOR"), VW / 2.0, 148.0, 15.0, hex(THEFT), Align::Center, true);
+        }
         self.pick_strip(cursor, bosses.len(), |app, tile| {
             let index = bosses[tile.slot];
             app.face_tile(index, tile.x, tile.y, tile.size, if tile.hot { 1.0 } else { RESTING });
+            if Some(index) == thief {
+                app.ui.text(tr3("ROUBA CORPOS", "BODY THIEF", "ROBA CUERPOS"), tile.x + tile.size / 2.0, 508.0, 11.0, hex(THEFT), Align::Center, true);
+            }
             if Some(index) == villain {
                 app.ui.text(tr3("VILÃO ATUAL", "MAIN VILLAIN", "VILLANO ACTUAL"), tile.x + tile.size / 2.0, 625.0, 11.0, hex("#ffcc33"), Align::Center, true);
             }

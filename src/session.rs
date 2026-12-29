@@ -5,13 +5,13 @@ use crate::hud::Hud;
 use crate::render::{Gfx, MatchRenderer};
 #[path = "session/awakening.rs"] mod awakening;
 #[path = "session/tension.rs"] mod tension;
-mod shortcut; mod grudge; mod street_events; mod ring_input; mod street_input; mod replay_cursor; mod intro_skip; mod training_refill; mod driver; #[cfg(test)] mod arena_tests; #[cfg(test)] mod driver_tests; pub mod debug_ctrl; pub mod dummy; pub mod dummy_tape; pub mod dummy_learn;
+mod shortcut; mod grudge; mod street_events; mod ring_input; mod street_input; mod replay_cursor; mod intro_skip; mod training_refill; mod driver; mod pilot_bits; #[cfg(test)] mod arena_tests; #[cfg(test)] mod driver_tests; pub mod debug_ctrl; pub mod dummy; pub mod dummy_tape; pub mod dummy_learn;
 use crate::stages::Stage;
 use crate::ui::Ui;
 use crate::vfx::Vfx;
 use std::sync::Arc;
 use ume_engine::ai::Ai;
-use ume_engine::chardef::{CharDef, Source};
+use ume_engine::chardef::CharDef;
 use ume_engine::common::common_def;
 use ume_engine::input::{k, InputSource};
 use ume_engine::matchs::{Event, Match};
@@ -236,71 +236,7 @@ impl Session {
                 }
             }
         }
-        let mut bits = vec![0u32; roots.len()];
-        let tag = self.m.team_tag;
-        let mut human_bits = None;
-        for slot in 0..self.pilots.len() {
-            let Some(fi) = self.pilot_fighter(slot, &roots) else {
-                continue;
-            };
-            if tag && slot < 2 && self.tag_last[slot] != Some(fi) {
-                self.tag_last[slot] = Some(fi);
-                if let Pilot::Cpu(ai) = &mut self.pilots[slot] {
-                    ai.reset();
-                }
-            }
-            let p = &mut self.pilots[slot];
-            let replay_bits = if let Pilot::Replay(v, i) = &mut *p { Some(replay_cursor::next(v, i)) } else { None };
-            if !self.m.fighters[fi].alive {
-                if let Pilot::Human(s) = p {
-                    c.touch.macro_q[(*s).min(1)].clear();
-                }
-                continue;
-            }
-            let mut b = match &mut *p {
-                Pilot::Cpu(ai) => ai.poll(&self.m, fi),
-                Pilot::Dummy(plan) => plan.bits(&self.m, fi, &self.learner),
-                Pilot::Replay(..) => replay_bits.unwrap_or(0),
-                Pilot::Human(s) => {
-                    let raw = ring_input::read(&self.m, &mut self.r.ring, c, (*s, fi), self.duo);
-                    let f = &self.m.fighters[fi];
-                    let raw = c.map_simple(*s, raw, f.facing);
-                    let mut b = shortcut::take_slots(c, (*s).min(1), raw, &f.def.display_name, &f.def.commands, f.facing);
-                    b |= intro_skip::bits(&self.m, c, self.auto_skip_intro);
-                    if tag && b & k::T != 0 {
-                        b = (b & !k::T) | k::TAG;
-                    }
-                    if self.m.fighters[fi].def.source == Source::Mugen
-                        && b & (k::D2 | k::W | k::E) != 0
-                        && c.touch.macro_q[(*s).min(1)].is_empty()
-                    {
-                        let which = if b & k::D2 != 0 && b & k::W != 0 {
-                            4
-                        } else if b & k::D2 != 0 {
-                            1
-                        } else if b & k::W != 0 {
-                            2
-                        } else {
-                            3
-                        };
-                        c.touch.macro_q[(*s).min(1)]
-                            .extend(shortcut::mugen_macro(self.m.fighters[fi].facing, which));
-                        b &= !(k::D2 | k::W | k::E);
-                    }
-                    b
-                }
-            };
-            if tag && matches!(p, Pilot::Cpu(_)) && Self::cpu_wants_tag(&self.m, fi) {
-                b |= k::TAG;
-            }
-            let Some(target) = roots.iter().position(|&r| r == fi) else {
-                continue;
-            };
-            bits[target] = if matches!(self.pilots[slot], Pilot::Human(_)) { b | k::PILOT } else { b };
-            if matches!(self.pilots[slot], Pilot::Human(0)) {
-                self.learner.observe(b, self.m.fighters[fi].facing); human_bits = Some(dummy_tape::record(b, self.m.fighters[fi].facing));
-            }
-        }
+        let (bits, human_bits) = pilot_bits::collect(self, c, &roots);
         if let Some(b) = human_bits {
             crate::hud::training_data::push_input(&mut self.inputs, b, 14);
         }

@@ -72,7 +72,8 @@ Teclas durante a reprodução:
 |---|---|
 | Espaço / Start / OK | pausar e continuar |
 | 1 / 2 / 4 | velocidade 1x, 2x, 4x |
-| `.` ou → pausado | avançar um quadro |
+| `.` pausado | avançar um quadro |
+| ← / → | buscar 1 segundo atrás / à frente (60 quadros) |
 | R | reiniciar do quadro 0 |
 | Esc / Voltar | sair do replay e voltar ao navegador |
 
@@ -80,9 +81,11 @@ Teclas durante a reprodução:
 
 Durante a reprodução, a base da tela mostra uma barra de transporte com uma linha do tempo dourada indicando o
 quadro atual e o tempo decorrido/total, além de botões clicáveis e tocáveis: Tocar/Pausar, 1x/2x/4x, Passo,
-Reiniciar e Sair. Clique ou arraste a linha do tempo para ir a qualquer quadro; o replay é reconstruído a partir das
-entradas gravadas e re-simulado em silêncio até esse ponto exato, então o estado é idêntico ao da reprodução linear
-(o tour verifica o mesmo hash de estado final ao buscar e jogar até o fim). No último quadro gravado a reprodução
+Reiniciar e Sair. Clique ou arraste a linha do tempo (ou aperte ← / → para um segundo) para ir a qualquer quadro.
+Buscas para frente avançam o replay em andamento com um número limitado de ticks por quadro; buscas para trás
+reconstroem a partir das entradas gravadas e re-simulam em silêncio nos mesmos incrementos, mantendo a música do
+palco tocando em vez de reiniciá-la, então arrastar não congela o quadro e o estado continua idêntico ao da
+reprodução linear (o tour verifica o mesmo hash de estado final ao buscar e jogar até o fim). No último quadro gravado a reprodução
 para e mostra **REPLAY TERMINOU** com os botões Reiniciar e Sair, em vez de seguir com entradas neutras. Paridade
 com gamepad e toque: `Start`/`OK` alterna pausa e `Voltar` sai do replay. Código: `src/app/replay_transport.rs` e
 `src/app/replay_seek.rs`.

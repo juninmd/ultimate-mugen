@@ -25,6 +25,9 @@ pub(in crate::app) fn key_control(paused: bool, ended: bool, k: Keys) -> Option<
     if k.speed4 {
         return Some(Control::Speed(4.0));
     }
+    if k.seek_back != k.seek_fwd {
+        return Some(Control::Seek(if k.seek_fwd { SEEK_TICKS } else { -SEEK_TICKS }));
+    }
     (k.step && paused && !ended).then_some(Control::Step)
 }
 
@@ -47,7 +50,9 @@ pub(in crate::app) fn keys(app: &mut App) -> bool {
         speed1: is_key_pressed(KeyCode::Key1),
         speed2: is_key_pressed(KeyCode::Key2),
         speed4: is_key_pressed(KeyCode::Key4),
-        step: is_key_pressed(KeyCode::Period) || is_key_pressed(KeyCode::Right),
+        step: is_key_pressed(KeyCode::Period),
+        seek_back: app.c.pressed(nav::LEFT),
+        seek_fwd: app.c.pressed(nav::RIGHT),
     };
     let mut control = key_control(paused, was_ended, k);
     if control.is_none() {
@@ -137,6 +142,12 @@ fn apply(app: &mut App, control: Control) -> bool {
                     s.step_frame(c, audio);
                 }
             }
+            false
+        }
+        Control::Seek(delta) => {
+            let total = app.replaying.as_ref().map(|r| r.rec.len()).unwrap_or(0);
+            let tick = app.session.as_ref().map(|s| s.rec.len().min(total)).unwrap_or(0);
+            replay_seek::request(seek_target(tick, delta, total));
             false
         }
         Control::Restart => {

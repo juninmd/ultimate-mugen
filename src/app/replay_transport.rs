@@ -17,6 +17,7 @@ const GOLD: &str = "#ffcc33";
 const MUTED: &str = "#a49cc0";
 const LIGHT: &str = "#f2eeff";
 const INK: &str = "#0b0718";
+pub(super) const SEEK_TICKS: isize = 60;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) enum Control {
@@ -24,6 +25,7 @@ pub(super) enum Control {
     Resume,
     Speed(f32),
     Step,
+    Seek(isize),
     Restart,
     Exit,
 }
@@ -51,6 +53,8 @@ pub(super) struct Keys {
     pub(super) speed2: bool,
     pub(super) speed4: bool,
     pub(super) step: bool,
+    pub(super) seek_back: bool,
+    pub(super) seek_fwd: bool,
 }
 
 pub(super) fn button_rects() -> [(Control, (f32, f32, f32, f32)); 7] {
@@ -113,6 +117,10 @@ pub(super) fn tick_at(fraction: f32, total: usize) -> usize {
 
 pub(super) fn ended(tick: usize, total: usize) -> bool {
     total > 0 && tick >= total
+}
+
+pub(super) fn seek_target(tick: usize, delta: isize, total: usize) -> usize {
+    tick.saturating_add_signed(delta).min(total)
 }
 
 fn play_pause(paused: bool) -> Control {

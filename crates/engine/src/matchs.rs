@@ -193,7 +193,7 @@ impl Match {
     pub fn ground_y(&self) -> f32 { self.stage.zoffset }
 
     // ---------------------------------------------------------------- evaluation helpers
-    pub fn ev(&self, i: usize, e: &Expr) -> f64 { e.eval(&Ctx { m: self, i }) }
+    pub fn ev(&self, i: usize, e: &Expr) -> f64 { e.eval(&Ctx::new(self, i)) }
     #[inline]
     pub fn num_opt(&self, i: usize, sc: &Controller, k: &str, idx: usize) -> Option<f64> {
         let p = sc.param(k)?;
@@ -205,7 +205,7 @@ impl Match {
     pub fn num(&self, i: usize, sc: &Controller, k: &str, d: f64, idx: usize) -> f64 {
         match sc.param(k).and_then(|p| p.exprs.get(idx)) {
             Some(e) => {
-                let v = e.eval(&Ctx { m: self, i });
+                let v = e.eval(&Ctx::new(self, i));
                 if !v.is_nan() { v } else { d }
             }
             None => d,
@@ -275,8 +275,8 @@ impl Match {
         if fp.is_some_and(|v| v != 0.0) { self.face_enemy(i); }
         if let Some(p) = pa { self.add_power(i, p as f32); }
         let f = &mut self.fighters[i];
-        if let Some(v) = vx { f.vel.x = v as f32 * f.lscl; }
-        if let Some(v) = vy { f.vel.y = v as f32 * f.lscl; }
+        if let Some(v) = vx { f.vel.x = v as f32 * f.script_unit(); }
+        if let Some(v) = vy { f.vel.y = v as f32 * f.script_unit(); }
         if let Some(c) = ctrl { f.ctrl = c != 0.0; }
         if let Some(s) = sp { f.spr_priority = s as i32; }
         if hdp == 0.0 { f.hitdef_active = false; f.reversal = None; f.hitdef_targets.clear(); }
@@ -295,7 +295,7 @@ impl Match {
     }
 
     fn triggered(&self, i: usize, sc: &Controller) -> bool {
-        let ctx = Ctx { m: self, i };
+        let ctx = Ctx::new(self, i);
         for e in &sc.trigger_all { if !truthy(e.eval(&ctx)) { return false; } }
         if sc.triggers.is_empty() { return false; }
         sc.triggers.iter().any(|g| g.iter().all(|e| truthy(e.eval(&ctx))))

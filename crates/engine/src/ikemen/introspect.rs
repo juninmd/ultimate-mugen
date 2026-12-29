@@ -177,7 +177,7 @@ fn clsn_var(c: &Ctx, args: &[Node], raw: &str) -> Option<f64> {
     let (lo, hi) = (b[0].min(b[2]) - f.pos.x, b[0].max(b[2]) - f.pos.x);
     let (back, front) = if f.facing >= 0.0 { (lo, hi) } else { (-hi, -lo) };
     let v = match raw { "back" => back, "front" => front, "top" => b[1].min(b[3]) - f.pos.y, _ => b[1].max(b[3]) - f.pos.y };
-    Some((v / f.lscl) as f64)
+    Some((v / c.unit) as f64)
 }
 
 fn helper_var(c: &Ctx, raw: &str) -> Option<f64> {

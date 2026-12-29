@@ -103,3 +103,44 @@ fn a_picture_that_fills_the_view_is_told_from_a_body() {
     let (backdrop, beam) = (def.fills_view(&def.sprites[&(900, 0)], [1.0, 1.0]), def.fills_view(&picture(400.0, 60.0), [1.0, 1.0]));
     assert!(backdrop && !beam);
 }
+
+fn scaled(id: &str, states: &str, fit: f32) -> Arc<CharDef> {
+    let mut def = Arc::into_inner(mugen_char(id, states)).expect("a fresh fighter has one owner");
+    def.fit = fit;
+    Arc::new(def)
+}
+
+#[test]
+fn a_script_measures_a_foe_of_another_size_in_its_own_units() {
+    let aim = "[Statedef 900]\ntype = S\nphysics = N\n[State 900, 1]\ntype = VarSet\ntrigger1 = 1\nfvar(1) = EnemyNear, Pos X - Pos X\n[State 900, 2]\ntype = VarSet\ntrigger1 = 1\nfvar(2) = P2Dist X\n[State 900, 3]\ntype = VarSet\ntrigger1 = 1\nfvar(3) = EnemyNear, Const(size.height)\n";
+    let mut m = duel(scaled("aimer", aim, 0.8), scaled("aimed", "", 0.5));
+    m.fighters[0].pos.x = -60.0;
+    m.fighters[1].pos.x = 100.0;
+    let own = m.fighters[0].def.clone();
+    m.change_state(0, 900, own);
+    m.tick(&[0, 0]);
+    let read = &m.fighters[0].fvars;
+    assert!((read[1] - read[2]).abs() < 0.05, "the foe is {} away, the positions say {}", read[2], read[1]);
+    let tall = m.fighters[1].c("size.height", 60.0) as f64 * 0.5 / 0.8;
+    assert!((read[3] - tall).abs() < 0.05, "a foe of {tall} reads {}", read[3]);
+}
+
+#[test]
+fn a_victim_flies_as_far_as_the_attacker_script_says() {
+    let toss = "[Statedef 950]\ntype = A\nmovetype = H\nphysics = N\nvelset = -4, -6\n[State 950, 1]\ntype = PosAdd\ntrigger1 = Time = 1\ny = -10\n";
+    let flown = |victim: f32| {
+        let mut m = duel(scaled("thrower", toss, 1.0), scaled("thrown", "", victim));
+        m.fighters[1].pos.x = 60.0;
+        let theirs = m.fighters[0].def.clone();
+        m.fighters[1].state_giver = Some(m.fighters[0].id);
+        m.change_state(1, 950, theirs);
+        let from = m.fighters[1].pos;
+        for _ in 0..6 {
+            m.tick(&[0, 0]);
+        }
+        (m.fighters[1].pos.x - from.x, m.fighters[1].pos.y - from.y)
+    };
+    let (usual, small) = (flown(1.0), flown(0.5));
+    assert!(usual.1 < -30.0, "the throw lifts: {usual:?}");
+    assert!((usual.0 - small.0).abs() < 0.5 && (usual.1 - small.1).abs() < 0.5, "same throw, {usual:?} and {small:?}");
+}

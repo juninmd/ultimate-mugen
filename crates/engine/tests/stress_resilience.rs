@@ -22,7 +22,7 @@ fn hostile_expressions_and_bytecode_limits() {
     let kfm = Arc::new(load_kfm());
     let mut m = Match::new(common_def(), None, flat_stage());
     m.add_player(kfm, 0, 0, 1);
-    let ctx = Ctx { m: &m, i: 0 };
+    let ctx = Ctx::new(&m, 0);
 
     let deep = format!("{}{}{}", "(".repeat(64), "1 + 2", ")".repeat(64));
     let deep_add = (0..48).map(|_| "1").collect::<Vec<_>>().join(" + (") + &")".repeat(47);

@@ -14,6 +14,6 @@ pub(super) fn chip(fighter: &Fighter, ready: bool, mine: bool) -> String {
 
 pub(super) fn risk(fighter: &Fighter) -> Option<String> {
     let exposed = crate::i18n::tr3("SEM GUARDA", "UNGUARDED", "SIN GUARDIA");
-    let risk = (fighter.exposed_damage_multiplier() - 1.0) * 100.0;
+    let risk = (fighter.unguarded_damage() - 1.0) * 100.0;
     (risk >= 0.5).then(|| format!("+{risk:.0}% {exposed}"))
 }

@@ -62,6 +62,11 @@ impl Fighter {
         form_defence(&self.base_def, self.form) * self.exposed_damage_multiplier()
     }
 
+    pub fn unguarded_damage(&self) -> f32 {
+        let own = self.base_def.c("tuning.defence", 100.0) as f32 / 100.0;
+        self.form_exposure() * own / self.defence_mul.max(0.01)
+    }
+
     pub(super) fn exposed_defence(&self) -> f32 {
         self.effective_defence() * self.awakening_gift().defence / self.form_exposure()
     }

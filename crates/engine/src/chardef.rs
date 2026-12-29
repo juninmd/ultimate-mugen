@@ -144,7 +144,7 @@ pub struct MoveInfo {
     pub description: String,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct FormInfo {
     pub name: String,
     pub cost: f32,

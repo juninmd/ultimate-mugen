@@ -1611,14 +1611,21 @@ impl Match {
         };
         self.projectiles.push(p);
     }
-    pub fn proj_boxes(p: &Projectile, kind: u8) -> Vec<Box4> {
-        let Some(fr) = p.cur.frame() else { return vec![] };
+    fn push_proj_boxes(p: &Projectile, kind: u8, out: &mut Vec<Box4>) {
+        let Some(fr) = p.cur.frame() else { return };
         let list = if kind == 1 { &fr.clsn1 } else { &fr.clsn2 };
-        list.iter().map(|b| {
-            let (mut x1, mut x2) = (b[0] * p.lscl * p.scale[0], b[2] * p.lscl * p.scale[0]);
-            if p.facing < 0.0 { let t = -x2; x2 = -x1; x1 = t; }
-            [p.pos.x + x1, p.pos.y + b[1] * p.lscl * p.scale[1], p.pos.x + x2, p.pos.y + b[3] * p.lscl * p.scale[1]]
-        }).collect()
+        let (sx, sy, flip) = (p.lscl * p.scale[0], p.lscl * p.scale[1], p.facing < 0.0);
+        out.reserve(list.len());
+        for b in list {
+            let (mut x1, mut x2) = (b[0] * sx, b[2] * sx);
+            if flip { let t = -x2; x2 = -x1; x1 = t; }
+            out.push([p.pos.x + x1, p.pos.y + b[1] * sy, p.pos.x + x2, p.pos.y + b[3] * sy]);
+        }
+    }
+    pub fn proj_boxes(p: &Projectile, kind: u8) -> Vec<Box4> {
+        let mut out = Vec::new();
+        Self::push_proj_boxes(p, kind, &mut out);
+        out
     }
     fn kill_proj(p: &mut Projectile, anim: i32) {
         if anim >= 0 && p.cur.def.anims.contains_key(&anim) { p.cur = AnimCursor::new(p.cur.def.clone(), anim); p.dying = true; } else { p.remove = true; }
@@ -1660,10 +1667,14 @@ impl Match {
         for a in 0..n { for b in (a + 1)..n {
             if is_frozen(a) || is_frozen(b) { continue; }
             let (pa, pb) = (&self.projectiles[a], &self.projectiles[b]);
-            if pa.dying || pb.dying || pa.remove || pb.remove || pa.faction == pb.faction || self.beam_clash.is_some_and(|c| c.holds(pa) || c.holds(pb)) { continue; }
-            let ba: Vec<Box4> = Self::proj_boxes(pa, 1).into_iter().chain(Self::proj_boxes(pa, 2)).collect();
-            let bb: Vec<Box4> = Self::proj_boxes(pb, 1).into_iter().chain(Self::proj_boxes(pb, 2)).collect();
-            if Self::overlap(&ba, &bb).is_some() {
+            if pa.dying || pb.dying || pa.remove || pb.remove || pa.faction == pb.faction || clash.is_some_and(|c| c.holds(pa) || c.holds(pb)) { continue; }
+            self.scratch_c1.clear();
+            Self::push_proj_boxes(pa, 1, &mut self.scratch_c1);
+            Self::push_proj_boxes(pa, 2, &mut self.scratch_c1);
+            self.scratch_c2.clear();
+            Self::push_proj_boxes(pb, 1, &mut self.scratch_c2);
+            Self::push_proj_boxes(pb, 2, &mut self.scratch_c2);
+            if Self::overlap(&self.scratch_c1, &self.scratch_c2).is_some() {
                 if self.start_beam_clash(a, b) { continue; }
                 let (pra, prb) = (self.projectiles[a].priority, self.projectiles[b].priority);
                 let gt = self.game_time;
@@ -1677,15 +1688,21 @@ impl Match {
         } }
         for pi in 0..self.projectiles.len() {
             if is_frozen(pi) { continue; }
+            {
+                let p = &self.projectiles[pi];
+                if p.dying || p.remove || p.miss_cd > 0 || self.beam_clash.is_some_and(|c| c.holds(p)) { continue; }
+                self.scratch_c1.clear();
+                Self::push_proj_boxes(p, 1, &mut self.scratch_c1);
+                if self.scratch_c1.is_empty() { continue; }
+            }
             for d in 0..self.fighters.len() {
                 let p = &self.projectiles[pi];
                 if p.dying || p.remove || p.miss_cd > 0 || self.beam_clash.is_some_and(|c| c.holds(p)) { break; }
                 let Some(oi) = self.idx(p.owner).or_else(|| self.idx(p.root)) else { break };
                 if self.fighters[d].root == p.root { continue; }
                 if !self.can_be_hit(d, &p.hitdef, p.faction, self.juggle_source(oi)) || self.ring_shot_misses(p, d) || self.lane_shot_misses(p, d) { continue; }
-                let c1 = Self::proj_boxes(p, 1);
-                if c1.is_empty() { break; }
-                let Some(at) = Self::overlap(&c1, &self.fighters[d].boxes(2)) else { continue };
+                self.fighters[d].fill_boxes(2, &mut self.scratch_c2);
+                let Some(at) = Self::overlap(&self.scratch_c1, &self.scratch_c2) else { continue };
                 let (hd, pid, pf) = (p.hitdef.clone(), p.id, p.facing);
                 self.apply_hit(oi, d, &hd, at, Some((pid, pf)));
                 let gt = self.game_time;

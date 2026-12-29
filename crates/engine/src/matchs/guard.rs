@@ -4,18 +4,71 @@ use crate::fighter::asf;
 
 pub const GUARD_THREAT_MARGIN: f32 = 30.0;
 
-fn bounds(boxes: &[Box4]) -> Option<Box4> {
-    let first = *boxes.first()?;
-    Some(boxes[1..].iter().fold(first, |a, b| [a[0].min(b[0]), a[1].min(b[1]), a[2].max(b[2]), a[3].max(b[3])]))
+fn merge_box(acc: Option<Box4>, b: Box4) -> Option<Box4> {
+    Some(match acc {
+        Some(a) => [a[0].min(b[0]), a[1].min(b[1]), a[2].max(b[2]), a[3].max(b[3])],
+        None => b,
+    })
 }
 
 fn gap(a0: f32, a1: f32, b0: f32, b1: f32) -> f32 {
     (a0.max(b0) - a1.min(b1)).max(0.0)
 }
 
-fn reaches(attack: &[Box4], body: &[Box4], margin: f32) -> bool {
-    let (Some(a), Some(d)) = (bounds(attack), bounds(body)) else { return false };
+fn reaches_bounds(a: Box4, d: Box4, margin: f32) -> bool {
     gap(a[0], a[2], d[0], d[2]) <= margin && gap(a[1], a[3], d[1], d[3]) <= margin
+}
+
+fn fighter_bounds(f: &crate::fighter::Fighter, kind: u8) -> Option<Box4> {
+    let fr = f.frame()?;
+    let raw = if kind == 1 { &fr.clsn1 } else { &fr.clsn2 };
+    let modified;
+    let list: &[Box4] = if f.clsn_mods.iter().any(|c| c.kind == kind) {
+        modified = crate::sctrl::clsn::apply(&f.clsn_mods, kind, raw);
+        &modified
+    } else {
+        raw
+    };
+    if list.is_empty() {
+        if kind == 2 {
+            if let Some((top, bottom)) = f.height_override {
+                let (a, b) = (f.pos.x - f.back_width() * f.facing, f.pos.x + f.front_width() * f.facing);
+                return Some([a.min(b), f.pos.y - top, a.max(b), f.pos.y + bottom]);
+            }
+        }
+        return None;
+    }
+    let s = f.lscl * f.draw_scale[0];
+    let (xscale, yscale) = if f.size_overrides.is_empty() {
+        (f.def.scale_x, f.def.scale_y)
+    } else {
+        (f.c("size.xscale", 1.0), f.c("size.yscale", 1.0))
+    };
+    let sx = xscale * s;
+    let sy = yscale * f.lscl * f.draw_scale[1];
+    let flip = fr.flip_h != (f.facing < 0.0);
+    let mut acc = None;
+    for b in list {
+        let (mut x1, mut x2) = (b[0] * sx, b[2] * sx);
+        if flip { std::mem::swap(&mut x1, &mut x2); x1 = -x1; x2 = -x2; }
+        acc = merge_box(acc, [f.pos.x + x1, f.pos.y + b[1] * sy, f.pos.x + x2, f.pos.y + b[3] * sy]);
+    }
+    acc
+}
+
+fn proj_bounds(p: &super::Projectile, kind: u8) -> Option<Box4> {
+    let fr = p.cur.frame()?;
+    let list = if kind == 1 { &fr.clsn1 } else { &fr.clsn2 };
+    let sx = p.lscl * p.scale[0];
+    let sy = p.lscl * p.scale[1];
+    let flip = p.facing < 0.0;
+    let mut acc = None;
+    for b in list {
+        let (mut x1, mut x2) = (b[0] * sx, b[2] * sx);
+        if flip { let t = -x2; x2 = -x1; x1 = t; }
+        acc = merge_box(acc, [p.pos.x + x1, p.pos.y + b[1] * sy, p.pos.x + x2, p.pos.y + b[3] * sy]);
+    }
+    acc
 }
 
 impl Match {
@@ -39,18 +92,27 @@ impl Match {
             return true;
         }
         let me = &self.fighters[i];
-        let body = me.boxes(2);
+        let margin = GUARD_THREAT_MARGIN * me.lscl;
+        let mut body: Option<Option<Box4>> = None;
+        let body_bounds = |cache: &mut Option<Option<Box4>>| *cache.get_or_insert_with(|| fighter_bounds(me, 2));
         for (enemy, e) in self.fighters.iter().enumerate() {
             if e.faction == me.faction || e.destroyed || !e.alive || e.ikemen.standby || e.has_assert(asf::UNGUARDABLE) || !self.same_lane(i, enemy) { continue; }
             if e.move_type != 'A' || !e.hitdef_active { continue; }
             let Some(h) = &e.hitdef else { continue };
             if h.guardflag.is_empty() || (e.pos.x - me.pos.x).abs() > h.guard_dist * e.lscl { continue; }
-            if reaches(&e.boxes(1), &body, GUARD_THREAT_MARGIN * me.lscl) { return true; }
+            let Some(d) = body_bounds(&mut body) else { return false };
+            if let Some(a) = fighter_bounds(e, 1) {
+                if reaches_bounds(a, d, margin) { return true; }
+            }
         }
-        self.projectiles.iter().any(|p| {
-            p.faction != me.faction && !p.dying && !p.hitdef.guardflag.is_empty() && (p.pos.x - me.pos.x).abs() <= p.guard_dist
-                && reaches(&Match::proj_boxes(p, 1), &body, GUARD_THREAT_MARGIN * me.lscl)
-        })
+        for p in &self.projectiles {
+            if p.faction == me.faction || p.dying || p.hitdef.guardflag.is_empty() || (p.pos.x - me.pos.x).abs() > p.guard_dist { continue; }
+            let Some(d) = body_bounds(&mut body) else { return false };
+            if let Some(a) = proj_bounds(p, 1) {
+                if reaches_bounds(a, d, margin) { return true; }
+            }
+        }
+        false
     }
 }
 

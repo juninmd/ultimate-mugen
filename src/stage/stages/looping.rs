@@ -1,13 +1,14 @@
 use std::sync::Arc;
+use super::Stage;
+#[cfg(any(target_arch = "wasm32", test))]
+use super::StageArt;
 use ume_engine::chardef::ImageData;
 
 pub use ume_content::STAGE_LOOP_IDS;
-#[cfg(target_arch = "wasm32")]
-pub use ume_content::STAGE_LOOP_MIDPOINT_IDS;
 #[cfg(not(target_arch = "wasm32"))]
 pub use ume_content::STAGE_LOOP_FRAMES;
 
-const KEYFRAME_COUNT: usize = 8;
+pub(super) const KEYFRAME_COUNT: usize = 8;
 const LOOP_TICKS: usize = 64;
 const SMOOTH_LOOP_TICKS: usize = 96;
 
@@ -37,47 +38,27 @@ fn decode_loop_frame(bytes: &[u8]) -> Result<Arc<ImageData>, String> {
 }
 
 #[cfg(target_arch = "wasm32")]
-thread_local! {
-    static WEB_FRAMES: std::cell::RefCell<Option<(String, Vec<Arc<ImageData>>)>> = const { std::cell::RefCell::new(None) };
+pub use super::web_loop::{frames, stream};
+
+impl Stage {
+    #[cfg(target_arch = "wasm32")]
+    pub fn loop_frames(&self) -> usize {
+        if let StageArt::Illustrated { frames, .. } = &self.art { frames.len() } else { 0 }
+    }
+
+    pub fn join_late_frames(&mut self) {
+        #[cfg(target_arch = "wasm32")]
+        join_late(&mut self.art, || frames(self.id));
+    }
 }
 
-#[cfg(target_arch = "wasm32")]
-pub fn frames(id: &str) -> Vec<Arc<ImageData>> {
-    WEB_FRAMES.with(|cache| {
-        cache
-            .borrow()
-            .as_ref()
-            .filter(|(key, _)| key == id)
-            .map_or_else(Vec::new, |(_, frames)| frames.clone())
-    })
-}
-
-#[cfg(target_arch = "wasm32")]
-pub async fn prepare(id: &str) -> Result<(), String> {
-    if !STAGE_LOOP_IDS.contains(&id) || !frames(id).is_empty() {
-        return Ok(());
+#[cfg(any(target_arch = "wasm32", test))]
+fn join_late(art: &mut StageArt, loaded: impl FnOnce() -> Vec<Arc<ImageData>>) {
+    if let StageArt::Illustrated { frames, .. } = art {
+        if frames.is_empty() {
+            *frames = loaded();
+        }
     }
-    use wasm_bindgen::prelude::*;
-    #[wasm_bindgen]
-    extern "C" {
-        fn ume_fetch_asset(path: &str) -> js_sys::Promise;
-    }
-    let suffixes: &[&str] = if STAGE_LOOP_MIDPOINT_IDS.contains(&id) { &["", "-mid"] } else { &[""] };
-    let names = (0..KEYFRAME_COUNT).flat_map(|frame| suffixes.iter().map(move |suffix| {
-        format!("assets/stages/animation/{id}/{frame:02}{suffix}.png")
-    }));
-    let mut images = Vec::with_capacity(KEYFRAME_COUNT * suffixes.len());
-    for path in names {
-        let Ok(data) = js_sys::futures::JsFuture::from(ume_fetch_asset(&path)).await else {
-            return Ok(());
-        };
-        let Ok(image) = super::web_decode::decode_opaque_illustration(&js_sys::Uint8Array::new(&data)).await else {
-            return Ok(());
-        };
-        images.push(image);
-    }
-    WEB_FRAMES.with(|cache| *cache.borrow_mut() = Some((id.to_string(), images)));
-    Ok(())
 }
 
 pub fn frame_index(game_time: usize, frame_count: usize) -> usize {
@@ -126,6 +107,17 @@ mod tests {
         let (aw, bw, mw) = loop_sample(SMOOTH_LOOP_TICKS, 16);
         assert_eq!((aw, bw), (0, 1));
         assert!(mw.abs() < 1e-6);
+    }
+
+    #[test]
+    fn a_loop_that_arrives_during_the_fight_starts_moving_the_still_backdrop_once() {
+        let picture = |shade: u8| ImageData::new(1, 1, vec![shade, 0, 0, 255]);
+        let mut art = StageArt::Illustrated { image: picture(0), frames: vec![], ambience: super::super::ambience::profile_for("dojo"), span: 0.0 };
+        join_late(&mut art, Vec::new);
+        join_late(&mut art, || vec![picture(1), picture(2)]);
+        join_late(&mut art, || panic!("a moving backdrop never asks for its frames again"));
+        let StageArt::Illustrated { frames, .. } = &art else { unreachable!() };
+        assert_eq!(frames.iter().map(|f| f.rgba()[0]).collect::<Vec<_>>(), [1, 2]);
     }
 
     #[test]

@@ -101,19 +101,21 @@ pub async fn prepare_illustration(id: &str) -> Result<(), String> {
     extern "C" {
         fn ume_fetch_asset(path: &str) -> js_sys::Promise;
     }
-    story_strip::prepare().await?; looping::prepare(id).await?;
-    if illustration(id).is_some() {
-        return Ok(());
-    }
-    if !ILLUSTRATION_IDS.contains(&id) && !wonders::WONDER_IDS.contains(&id) && !frontiers::FRONTIER_IDS.contains(&id) && !finale::known(id) && id != "example" {
+    let known = ILLUSTRATION_IDS.contains(&id) || wonders::WONDER_IDS.contains(&id) || frontiers::FRONTIER_IDS.contains(&id) || finale::known(id) || id == "example";
+    if !known && illustration(id).is_none() {
         return Err(format!("Unknown stage: {id}"));
     }
-    let data = js_sys::futures::JsFuture::from(ume_fetch_asset(&format!("assets/stages/{id}.png")))
-        .await
-        .map_err(|e| format!("Stage download failed: {e:?}"))?;
-    let image = super::web_decode::decode_opaque_illustration(&js_sys::Uint8Array::new(&data)).await?;
-    WEB_ILLUSTRATION.with(|cache| *cache.borrow_mut() = Some((id.to_string(), image)));
-    Ok(())
+    let still = illustration(id).is_none().then(|| js_sys::futures::JsFuture::from(ume_fetch_asset(&format!("assets/stages/{id}.png"))));
+    let strip = story_strip::prepare().await;
+    if let Some(still) = still {
+        let data = still.await.map_err(|e| format!("Stage download failed: {e:?}"))?;
+        looping::stream(id);
+        let image = super::web_decode::decode_opaque_illustration(&js_sys::Uint8Array::new(&data)).await?;
+        WEB_ILLUSTRATION.with(|cache| *cache.borrow_mut() = Some((id.to_string(), image)));
+    } else {
+        looping::stream(id);
+    }
+    strip
 }
 
 fn blank_art() -> Arc<ImageData> {

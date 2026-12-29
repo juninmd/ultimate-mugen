@@ -53,6 +53,12 @@ impl App {
             ..Pending::default()
         };
     }
+
+    pub(super) fn advance_stage(&mut self) {
+        if let Some(job) = self.pending.stage_job.as_mut() {
+            job.ready_now();
+        }
+    }
 }
 
 #[cfg(test)]

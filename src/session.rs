@@ -5,7 +5,7 @@ use crate::hud::Hud;
 use crate::render::{Gfx, MatchRenderer};
 #[path = "session/awakening.rs"] mod awakening;
 #[path = "session/tension.rs"] mod tension;
-mod shortcut; mod grudge; mod street_events; mod ring_input; mod street_input; mod replay_cursor; mod intro_skip; mod training_refill; mod driver; mod pilot_bits; #[cfg(test)] mod arena_tests; #[cfg(test)] mod driver_tests; pub mod debug_ctrl; pub mod dummy; pub mod dummy_tape; pub mod dummy_learn;
+mod shortcut; mod scene_hold; mod grudge; mod street_events; mod ring_input; mod street_input; mod replay_cursor; mod intro_skip; mod training_refill; mod driver; mod pilot_bits; #[cfg(test)] mod arena_tests; #[cfg(test)] mod driver_tests; pub mod debug_ctrl; pub mod dummy; pub mod dummy_tape; pub mod dummy_learn;
 use crate::stages::Stage;
 use crate::ui::Ui;
 use crate::vfx::Vfx;
@@ -581,7 +581,9 @@ impl Session {
         if self.paused || (self.r.debug && debug_ctrl::frozen()) {
             return;
         }
+        self.vfx.scenes.open = self.scenes_allowed();
         self.vfx.update(dt * if self.r.debug { debug_ctrl::speed_mul() } else { 1.0 });
+        if self.held_by_scene(c, audio) { return; }
         self.acc += dt.min(0.1) * self.vfx.time_scale() * self.speed * if self.r.debug { debug_ctrl::speed_mul() } else { 1.0 };
         let step = 1.0 / 60.0;
         let mut n = 0;
@@ -589,6 +591,7 @@ impl Session {
             self.step(c, audio);
             self.acc -= step;
             n += 1;
+            if self.vfx.scenes.playing() { self.acc = 0.0; }
         }
         if n == 5 {
             self.acc = 0.0;
@@ -625,6 +628,6 @@ impl Session {
         self.hud.draw(ui, g, &self.m, ui.t, self.team.as_ref(), &human, &cpu, dummy, self.training_infinite);
         crate::power_arena::minimap(ui, &self.m, &human);
         self.hud.draw_kill_feed(ui, &self.m);
-        if !self.paused { self.vfx.draw_cutin(ui, g, &self.m); self.vfx.draw_banners(ui); }
+        if !self.paused && !self.vfx.draw_scene(ui, g) { self.vfx.draw_cutin(ui, g, &self.m); self.vfx.draw_banners(ui); }
     }
 }

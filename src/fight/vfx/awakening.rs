@@ -11,7 +11,7 @@ mod burst;
 mod emblem;
 mod eruption;
 mod motes;
-mod pen;
+pub(super) mod pen;
 mod perk;
 mod pieces;
 

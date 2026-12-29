@@ -30,6 +30,7 @@ pub struct Tweaks {
     pub reduce_flash: bool,
     pub reduce_shake: bool,
     pub move_callouts: bool,
+    pub technique_scenes: bool,
     pub title_crt: bool,
     pub rules: RuleOverrides,
 }
@@ -61,6 +62,7 @@ impl Default for Tweaks {
             reduce_flash: false,
             reduce_shake: false,
             move_callouts: true,
+            technique_scenes: true,
             title_crt: true,
             rules: RuleOverrides::default(),
         }

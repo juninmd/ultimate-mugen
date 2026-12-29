@@ -1565,7 +1565,7 @@ impl App {
             #[cfg(target_arch = "wasm32")]
             if !crate::web_sprites::ready(&self.reg.chars[plan[st].2])? { return Ok(false); }
             ume_shell::watchdog::label("load:character");
-            if st == 0 { self.queue_load(&plan); }
+            if st == 0 { self.queue_load(&plan); } self.advance_stage();
             if !wait
                 && self
                     .pending

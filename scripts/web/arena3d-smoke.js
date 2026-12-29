@@ -61,7 +61,7 @@ async function run() {
     assert.ok(hurt, 'blows land on the rival');
     await session.setKeys(new Set());
     assert.equal((await session.state()).arena3d.side_view, false);
-    await session.tap('f');
+    await session.tap('g');
     await until('side camera', s => s.arena3d.side_view);
     await wait(700);
     await session.shot('side');

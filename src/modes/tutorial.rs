@@ -154,6 +154,7 @@ pub fn notation(bits: u32) -> String {
         (k::T, "AWAKE"),
         (k::S, "CHG"),
         (k::GUARD, "GRD"),
+        (k::TAUNT, "TAUNT"),
     ];
     let buttons: Vec<&str> = names
         .iter()

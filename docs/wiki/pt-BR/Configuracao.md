@@ -97,8 +97,9 @@ Menu principal › **Importar M.U.G.E.N** é o único ponto de entrada. Na web o
 | Especiais rápidos | `V` `B` `N` | Num `7` `8` `9` | — | ESPECIAL, SUPER |
 | Atalhos de golpe (slots 1-4) | `1` `2` `3` `4` | — | L1, L2, R1, R2 | — |
 | Despertar (transformar) | `T` | Num `0` | L3 + R3 / SELECT | — |
-| Troca (modo Tag) | `F` | Num Enter | L3 + R3 / SELECT | botão de despertar |
+| Troca (modo Tag) | `G` | Num Enter | L3 + R3 / SELECT | botão de despertar |
 | Carregar ki | `R` | Num Decimal | R3 (sozinho) / START | — |
+| Provocar (taunt) | `F` | Num Divide | — | — |
 | Pausa / hitboxes | `Esc` / `F2` | `Esc` / `F2` | START | ❚❚ |
 | Tela cheia / FPS | `F11` / `F3` | — | — | — |
 

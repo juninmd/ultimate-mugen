@@ -3,6 +3,8 @@ use super::keyedit_note::conflict_note;
 use super::*;
 use crate::keybinds::{self, ACTIONS};
 
+const ROWS_HEIGHT: f32 = 532.0;
+
 pub struct KeyEdit {
     pub slot: usize,
     pub cur: usize,
@@ -19,6 +21,7 @@ impl App {
         crate::screen_art::ScreenArt::Workshop.background(&self.ui);
         self.ui.adapted_title(40.0, 56.0, crate::i18n::tr3("TECLADO · PERSONALIZAR", "KEYBOARD · CUSTOMIZE", "TECLADO · PERSONALIZAR"));
         let n = ACTIONS.len();
+        let row = ROWS_HEIGHT / n as f32;
         let mut close = false;
         if ed.waiting {
             if is_key_pressed(KeyCode::Escape) {
@@ -75,9 +78,9 @@ impl App {
                 true,
             );
             for i in 0..n {
-                let y = 130.0 + i as f32 * 28.0;
+                let y = 130.0 + i as f32 * row;
                 let sel = ed.slot == slot && ed.cur == i;
-                if !ed.waiting && self.clicked_rect(x, y, 560.0, 30.0) {
+                if !ed.waiting && self.clicked_rect(x, y + 2.0, 560.0, row) {
                     ed.slot = slot;
                     ed.cur = i;
                     ed.waiting = true;
@@ -85,8 +88,8 @@ impl App {
                     while get_last_key_pressed().is_some() {}
                 }
                 if sel {
-                    self.ui.adapted_row(x - 6.0, y + 2.0, 572.0, 28.0, true);
-                    self.ui.rect(x - 6.0, y + 2.0, 4.0, 28.0, if ed.waiting { hex("#ffcc33") } else { accent });
+                    self.ui.adapted_row(x - 6.0, y + 2.0, 572.0, row, true);
+                    self.ui.rect(x - 6.0, y + 2.0, 4.0, row, if ed.waiting { hex("#ffcc33") } else { accent });
                 }
                 let kc = self.c.keys.slots[slot][i];
                 let shown = if sel && ed.waiting {

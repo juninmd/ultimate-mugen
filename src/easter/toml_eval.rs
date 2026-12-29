@@ -123,7 +123,7 @@ fn check_fighter_triggers(
             }
             let super_fired = tr.prev_power[side] - f.power >= 950.0;
             let hp_ratio = if f.life_max > 0.0 { f.life / f.life_max } else { 1.0 };
-            let taunted = f.state_no == 195 && tr.prev_state[side] != 195;
+            let taunted = f.taunts_in(f.state_no) && !f.taunts_in(tr.prev_state[side]);
             let transformed = f.form > tr.prev_form[side];
             let won_round = m.round_state >= 3 && f.alive && !opp.alive;
             let first_hit = m.round_state == 2 && m.first_attack == Some(side);

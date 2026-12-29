@@ -4,7 +4,8 @@ use super::*;
 fn charge_is_rebindable_and_old_bindings_migrate() {
     let mut m = KeyMap::from_text("p1.14=R\np2.14=KpEnter\n");
     assert_eq!(m.bits(0, |k| k == KeyCode::R), k::S);
-    assert_eq!(m.bits(0, |k| k == KeyCode::F), k::TAG);
+    assert_eq!(m.bits(0, |k| k == KeyCode::G), k::TAG);
+    assert_eq!(m.bits(0, |k| k == KeyCode::F), k::TAUNT);
     assert_eq!(m.bits(1, |k| k == KeyCode::KpDecimal), k::S);
     m.assign(0, 15, KeyCode::Space);
     assert_eq!(KeyMap::from_text(&m.to_text()), m);
@@ -79,4 +80,29 @@ garbage",
     );
     assert_eq!(m.slots[0], KeyMap::default().slots[0]);
     assert_eq!(m.slots[1], KeyMap::default().slots[1]);
+}
+
+fn saved_before_the_taunt(change: impl Fn(&mut KeyMap)) -> KeyMap {
+    let mut old = KeyMap::default();
+    old.slots[0][TAG] = KeyCode::F;
+    change(&mut old);
+    let text: String = old.to_text().lines().filter(|line| !line.contains(".19=")).map(|line| format!("{line}\n")).collect();
+    KeyMap::from_text(&text)
+}
+
+#[test]
+fn the_taunt_takes_f_from_a_tag_key_that_was_never_changed() {
+    let m = saved_before_the_taunt(|old| old.slots[0][4] = KeyCode::Space);
+    assert_eq!(m.slots[0][4], KeyCode::Space, "the rest of a custom layout survives");
+    assert_eq!(m.bits(0, |k| k == KeyCode::G), k::TAG);
+    assert_eq!(m.bits(0, |k| k == KeyCode::F), k::TAUNT);
+    assert_eq!(m.bits(1, |k| k == KeyCode::KpDivide), k::TAUNT);
+}
+
+#[test]
+fn the_taunt_never_steals_a_key_the_player_chose() {
+    let m = saved_before_the_taunt(|old| old.slots[0][4] = KeyCode::G);
+    assert_eq!(m.bits(0, |k| k == KeyCode::G), k::X);
+    assert_eq!(m.bits(0, |k| k == KeyCode::F), k::TAG, "with G taken the tag keeps F");
+    assert!(!m.slots[0][..TAUNT].contains(&m.slots[0][TAUNT]));
 }

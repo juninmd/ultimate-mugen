@@ -341,11 +341,15 @@ A fighter migrated from M.U.G.E.N (a `mugen` block) charges with the same button
 | What the author left on Start | What the engine does |
 |---|---|
 | A charge behind `power < 0`, a route that can never open (the Goku, Gohan, Trunks, Cell and Frieza packs) | Opens the author's own charge state, with its own look and sounds, and adds the native ramp: slow at first, faster the longer it is held |
-| A taunt (`190` to `199`) | A tap still taunts. Holding for 14 ticks turns it into the charge |
+| A taunt (`194` to `199`, or a route labelled as one) | Start only charges. The taunt moves to the taunt button, **F** |
 | Combinations such as `s+x` | Charges and keeps `ctrl`, so the combination still comes out |
-| Nothing | Charges in state `3920`, posed with action `196`, `195` or `0` |
+| Nothing | Charges in state `3920`, in a pose picked from the fighter's own supers |
+
+The pose comes from the drawing a ground super shows at its `SuperPause`: the engine keeps the ones with no attack box, feet on the floor and close to the idle height, takes the most balanced and widest one, and makes it tremble (`crates/native/src/exact/charge_pose.rs`). Actions `195` and `196` are never used for it: in a converted pack `195` is the author's taunt and `196` can be anything. A fighter with no such drawing charges in its idle pose.
 
 `abilities.charge` changes it, as in any native fighter. `"charge": { "state": 700 }` points at another charge state of the pack. On a touch screen, hold **KI**. Check a folder of unpacked fighters with `cargo run --release -p ume-engine --example migrated_charge_check -- <dir>...`.
+
+**Taunt.** Press **F** (rebindable under Controls, input bit `k::TAUNT`) on the ground with control. The fighter plays the author's taunt when the pack routes to one, and otherwise action `195`, `181`, `180` or `190`, whichever exists first (`crates/engine/src/taunt.rs`). It is open to a blow until the pose ends.
 
 `taunt`, `powerUp` and `defeat*` have default versions if you do not define them. Other names get free numbers in file order. Add `"id": 8801` to any animation entry to pin a fixed action number for custom scripts or `p2Anim`.
 

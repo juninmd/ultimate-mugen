@@ -317,11 +317,15 @@ Um lutador migrado do M.U.G.E.N (com o bloco `mugen`) carrega com o mesmo botão
 | O que o autor deixou no Start | O que o motor faz |
 |---|---|
 | Uma carga atrás de `power < 0`, rota que nunca abre (os pacotes do Goku, Gohan, Trunks, Cell e Freeza) | Abre o estado de carga do próprio autor, com o visual e os sons dele, e soma a rampa nativa: começa devagar e acelera enquanto você segura |
-| Uma provocação (`190` a `199`) | Um toque continua provocando. Segurar por 14 ticks vira a carga |
+| Uma provocação (`194` a `199`, ou uma rota com esse nome) | O Start só carrega. A provocação passa para o botão próprio, **F** |
 | Combinações como `s+x` | Carrega e mantém `ctrl`, então a combinação continua saindo |
-| Nada | Carrega no estado `3920`, com a pose da ação `196`, `195` ou `0` |
+| Nada | Carrega no estado `3920`, com uma pose tirada dos supers do próprio lutador |
+
+A pose vem do desenho que um super de chão mostra no `SuperPause`: o motor fica com os que não têm caixa de ataque, têm os pés no chão e altura parecida com a da pose parada, escolhe o mais equilibrado e largo e faz ele tremer (`crates/native/src/exact/charge_pose.rs`). As ações `195` e `196` nunca entram: num pacote convertido a `195` é a provocação do autor e a `196` pode ser qualquer coisa. Um lutador sem um desenho assim carrega na pose parada.
 
 `abilities.charge` muda isso, como em qualquer lutador nativo. `"charge": { "state": 700 }` aponta para outro estado de carga do pacote. Na tela de toque, segure **KI**. Confira uma pasta de lutadores descompactados com `cargo run --release -p ume-engine --example migrated_charge_check -- <pasta>...`.
+
+**Provocação.** Aperte **F** (configurável em Controles, bit de entrada `k::TAUNT`) no chão e com controle. O lutador faz a provocação do autor quando o pacote tem uma rota para ela; senão, a ação `195`, `181`, `180` ou `190`, a primeira que existir (`crates/engine/src/taunt.rs`). Ele fica aberto a golpes até a pose acabar.
 
 ## Habilidades no ar (todo especial e super)
 

@@ -19,7 +19,7 @@ As direções seguem a câmera.
 | Pulo | `Z` | R2 | PULO |
 | Esquiva lateral | `X` | R1 | ESQ. |
 | Defesa | `C` | L1 | DEF. |
-| Trocar câmera | `F` | L2 | CÂM. |
+| Trocar câmera | `G` | L2 | CÂM. |
 
 Golpes, especiais, despertar e os atalhos de `1` a `4` são os mesmos dos outros modos. As teclas mudam em *Controles*: pulo e esquiva são as duas ações *Andar (Story)* e a câmera é a *Troca (Tag)*.
 

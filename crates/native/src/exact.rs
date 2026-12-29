@@ -1,5 +1,6 @@
 mod air_var;
 mod anims;
+mod charge_pose;
 mod detail;
 mod effects;
 mod ki;
@@ -8,6 +9,7 @@ mod overlay;
 mod pack;
 mod shared;
 mod spec;
+mod start_taunt;
 mod thumb;
 
 pub use anims::{export_anims, import_anims};

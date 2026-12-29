@@ -7,8 +7,8 @@ use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 pub use ume_formats::air::{AnimFrame, Animation, Blend, Box4};
 
-mod constants; mod force;
-pub use constants::default_constants; pub use force::FORCE;
+mod constants; mod force; mod stature;
+pub use constants::default_constants; pub use force::FORCE; pub use stature::STANDING_HEIGHT;
 mod image;
 pub use image::ImageData;
 mod index_pixels;
@@ -162,6 +162,7 @@ pub struct CharDef {
     pub source: Source, pub element: Option<crate::element::Element>, pub weakness: Option<crate::element::Element>, pub awakening: Option<crate::awakening::AwakeningLook>,
     pub local_w: f32,
     pub local_h: f32,
+    pub fit: f32,
     pub constants: HashMap<String, f64>,
     pub sprites: HashMap<(i32, i32), Sprite>,
     pub anims: HashMap<i32, Animation>,
@@ -208,6 +209,7 @@ impl CharDef {
             source: Source::Native, element: None, weakness: None, awakening: None,
             local_w: 320.0,
             local_h: 240.0,
+            fit: 1.0,
             constants: default_constants(),
             sprites: HashMap::new(),
             anims: HashMap::new(),
@@ -263,7 +265,7 @@ impl CharDef {
     }
 
     pub fn units(&self) -> f32 {
-        if self.local_w > 0.0 { 320.0 / self.local_w } else { 1.0 }
+        self.fit * if self.local_w > 0.0 { 320.0 / self.local_w } else { 1.0 }
     }
     pub fn c(&self, k: &str, d: f64) -> f64 {
         *self.constants.get(k).unwrap_or(&d)

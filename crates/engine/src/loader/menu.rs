@@ -94,7 +94,9 @@ pub fn load_mugen_menu(
             .collect(),
         ..Default::default()
     };
-    Ok(assemble_mugen_char(sources, pal_no, true))
+    let mut d = assemble_mugen_char(sources, pal_no, true);
+    d.stand_as_tall_as(1.0);
+    Ok(d)
 }
 
 #[cfg(test)]

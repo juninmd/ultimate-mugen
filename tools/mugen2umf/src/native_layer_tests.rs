@@ -54,8 +54,9 @@ fn a_new_size_scales_the_whole_fighter_and_leaves_the_original_comparison_alone(
     let base = Arc::new(bundle::compile_base(&loaded, 1, true).unwrap());
     let src = kfm();
     let sources = ume_engine::loader::read_mugen_sources(&src.vfs, &src.def).unwrap();
-    let orig = Arc::new(ume_engine::loader::assemble_mugen_char(sources.clone(), 1, true));
+    let orig = Arc::new(bundle::original(sources.clone()));
     assert!((orig.local_w / full.local_w - 1.6).abs() < 0.01, "{} then {}", orig.local_w, full.local_w);
+    assert!((full.units() - orig.units()).abs() < 0.01, "the fight still draws both at the standard height");
     assert_eq!((full.scale_x, full.scale_y), (orig.scale_x, orig.scale_y), "the author's own scale is untouched");
     let report = parity::parity("kfm", &orig, &base, &full, &routes::routes(&sources, &orig.commands));
     assert!(report.identical, "{}", report.markdown());
@@ -85,8 +86,10 @@ fn a_compact_sound_is_read_when_the_wav_is_missing() {
 
 #[test]
 fn a_bigger_fighter_is_drawn_bigger_in_the_evidence() {
-    let tall = |scale: f64| {
-        let def = fighter(&format!("tall-{scale}"), json!({"mugenScale": scale}));
+    let tall = |stature: f32| {
+        let (_folder, mut loaded) = layered(&format!("tall-{stature}"), json!({})).unwrap();
+        loaded.fighter.mugen.as_mut().unwrap().stature = Some(stature);
+        let def = Arc::new(bundle::compile(&loaded, 1, true).unwrap());
         let mut m = ume_engine::matchs::Match::new(ume_engine::common::common_def(), None, ume_engine::common::flat_stage());
         m.add_player(def.clone(), 0, 0, 1);
         m.add_player(def, 1, 0, 2);
@@ -95,7 +98,7 @@ fn a_bigger_fighter_is_drawn_bigger_in_the_evidence() {
         let sky = shot.pixel(0, 0);
         (0..snapshot::H).find(|&y| (0..snapshot::W).any(|x| shot.pixel(x, y) != sky)).unwrap()
     };
-    assert!(tall(1.5) + 30 < tall(1.0), "the head reaches higher");
+    assert!(tall(1.5) + 20 < tall(1.0), "the head reaches higher");
 }
 
 #[test]

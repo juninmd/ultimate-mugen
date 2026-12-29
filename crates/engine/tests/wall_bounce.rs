@@ -46,7 +46,7 @@ fn wall_bounce_ricochets_defender_off_left_and_right_walls() {
         "defender must trigger wall bounce flag upon hitting boundary"
     );
     assert!(
-        f1_after.vel.x > 3.0,
+        f1_after.vel.x > 3.0 * f1_after.lscl,
         "horizontal velocity must rebound outward away from left wall"
     );
     assert!(

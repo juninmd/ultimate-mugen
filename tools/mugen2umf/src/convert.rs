@@ -35,6 +35,7 @@ pub fn spec_of(src: &MugenSources, info: BTreeMap<String, String>) -> MugenSpec 
         constants: BTreeMap::new(),
         retired: vec![],
         scale: None,
+        stature: None,
         added: Default::default(),
     }
 }

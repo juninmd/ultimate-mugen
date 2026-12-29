@@ -24,7 +24,7 @@ fn kung_fu_man_migrates_with_identical_data_and_moves() {
     let b = convert::convert(&src, "kfm_umf", None).unwrap();
     convert::write(&b, &out, "kfm_umf").unwrap();
     let sources = ume_engine::loader::read_mugen_sources(&src.vfs, &src.def).unwrap();
-    let orig = Arc::new(ume_engine::loader::assemble_mugen_char(sources.clone(), 1, true));
+    let orig = Arc::new(bundle::original(sources.clone()));
     let umf = Arc::new(bundle::compile_base(&bundle::load(&out).unwrap(), 1, true).unwrap());
     let routes = routes::routes(&sources, &orig.commands);
     assert!(routes.len() >= 10, "kfm exposes its specials and supers through Statedef -1, got {}", routes.len());
@@ -94,7 +94,7 @@ fn umf_moves_layer_on_top_of_the_exact_fighter() {
     let out = temp("kfm-moves");
     convert::write(&b, &out, "kfm_moves").unwrap();
     let sources = ume_engine::loader::read_mugen_sources(&src.vfs, &src.def).unwrap();
-    let orig = Arc::new(ume_engine::loader::assemble_mugen_char(sources.clone(), 1, true));
+    let orig = Arc::new(bundle::original(sources.clone()));
     let umf = Arc::new(bundle::compile(&bundle::load(&out).unwrap(), 1, true).unwrap());
     let block = ume_native::exact::overlay_block(&orig);
     let added = umf.movelist.iter().find(|m| m.command == "m_dragon_palm").expect("UMF move listed");
@@ -201,7 +201,7 @@ fn cropped_art_is_added_without_touching_the_original_data() {
     extra::layer(&mut b, &extra_path).unwrap();
     convert::write(&b, &out, "kfm_crops").unwrap();
     let sources = ume_engine::loader::read_mugen_sources(&src.vfs, &src.def).unwrap();
-    let orig = Arc::new(ume_engine::loader::assemble_mugen_char(sources.clone(), 1, true));
+    let orig = Arc::new(bundle::original(sources.clone()));
     let loaded = bundle::load(&out).unwrap();
     let full = Arc::new(bundle::compile(&loaded, 1, true).unwrap());
     assert!(full.states.contains_key(&9100), "the overlay file named in the extra is read");

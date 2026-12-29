@@ -21,7 +21,8 @@ pub use {assemble::assemble_mugen_char, format::local_size, menu::{load_mugen_me
 pub fn load_mugen_char(vfs: &Vfs, def_path: &str, pal_no: i32, with_images: bool) -> Result<CharDef, String> {
     let def_path = norm_path(def_path);
     let src = read_mugen_sources(vfs, &def_path)?;
-    let d = assemble_mugen_char(src, pal_no, with_images);
+    let mut d = assemble_mugen_char(src, pal_no, with_images);
+    d.stand_as_tall_as(1.0);
     report_diagnostics(&d, &def_path);
     Ok(d)
 }

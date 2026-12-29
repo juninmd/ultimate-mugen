@@ -52,11 +52,7 @@ fn a_new_size_and_new_actions_change_the_fighter_but_not_the_original_data() {
     assert_eq!(full.anims[&9100].frames.len(), 2);
     let src = kfm();
     let sources = ume_engine::loader::read_mugen_sources(&src.vfs, &src.def).unwrap();
-    let orig = Arc::new(ume_engine::loader::assemble_mugen_char(
-        sources.clone(),
-        1,
-        true,
-    ));
+    let orig = Arc::new(bundle::original(sources.clone()));
     let base = Arc::new(bundle::compile_base(&loaded, 1, true).unwrap());
     let report = parity::parity(
         "kfm",

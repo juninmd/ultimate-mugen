@@ -1,6 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use ume_engine::chardef::CharDef;
+use ume_engine::loader::{assemble_mugen_char, MugenSources};
 use ume_native::exact::{AddedArt, MugenSpec, PackMeta, META};
 use ume_native::NativeChar;
 
@@ -57,6 +58,12 @@ fn reader<'a>(loaded: &Loaded, added: &'a AddedArt) -> impl Fn(&str) -> Option<A
     }
 }
 
+pub fn original(sources: MugenSources) -> CharDef {
+    let mut def = assemble_mugen_char(sources, 1, true);
+    def.stand_as_tall_as(1.0);
+    def
+}
+
 pub fn compile_base(loaded: &Loaded, pal_no: i32, with_images: bool) -> Result<CharDef, String> {
     let mut fighter = loaded.fighter.clone();
     fighter.moves.clear();
@@ -70,6 +77,7 @@ pub fn compile_base(loaded: &Loaded, pal_no: i32, with_images: bool) -> Result<C
         spec.constants.clear();
         spec.retired.clear();
         spec.scale = None;
+        spec.stature = None;
         added
     });
     let base = Loaded { json_path: loaded.json_path.clone(), fighter };

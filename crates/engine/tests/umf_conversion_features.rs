@@ -128,12 +128,12 @@ fn own_gravity_velmul_palfx_and_posfreeze_run_like_mugen() {
     let x0 = m.fighters[0].pos.x;
     press(&mut m, &[k::Z, 0]);
     assert!(m.fighters[0].palfx.is_some(), "palFx must tint the fighter");
-    let mut peak = 0.0f32;
+    let (mut peak, size) = (0.0f32, m.fighters[0].lscl);
     for _ in 0..30 {
         m.tick(&[0, 0]);
         peak = peak.min(m.fighters[0].pos.y);
     }
-    assert!(peak < -90.0 && peak > -115.0, "own gravity 0.56 from -11 climbs ~100 px; engine gravity stacked on top would stop near -61 (got {peak})");
+    assert!(peak < -90.0 * size && peak > -115.0 * size, "own gravity 0.56 from -11 climbs ~100 px; engine gravity stacked on top would stop near -61, both for a body of {size} (got {peak})");
     assert!((m.fighters[0].pos.x - x0).abs() < 8.0, "velMul 0.5 every tick must stop the drift (moved {})", m.fighters[0].pos.x - x0);
     press(&mut m, &[0; 120]);
     let x1 = m.fighters[0].pos.x;

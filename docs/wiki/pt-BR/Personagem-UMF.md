@@ -403,6 +403,16 @@ As paletas de SFF v1 seguem o M.U.G.E.N: num SFF de paleta compartilhada (tipo d
 
 **Sprites detalhados (opcional).** Um sprite do `sprites/meta.json` pode apontar para uma imagem mais nítida dele mesmo com `"detail": {"file": "d_s0_0.png", "density": 3}` (de 2 a 4). A engine desenha esse arquivo e o divide pela densidade, então `size` e `axis` continuam com os números do sprite base e nada muda em posição, caixas ou golpes. A imagem precisa ter exatamente `size` vezes `density` e ser indexada com a mesma paleta, para o `RemapPal` e as transformações continuarem funcionando; os tons extras ficam em entradas da paleta que o pacote não usa, em todos os `pal*.act`. O arquivo base continua no pacote: engines sem essa chave desenham ele. Qualquer outra densidade é ignorada.
 
+## Tamanho na luta (todo lutador)
+
+Todo lutador fica em pé com a mesma altura: `STANDING_HEIGHT`, 76 unidades (`crates/engine/src/chardef/stature.rs`).
+
+- **Lutador convertido**: o carregamento mede a ação em pé (ação 0, mediana dos quadros) e multiplica por um só fator tudo o que é do lutador: imagens, caixas de golpe, helpers, projéteis e efeitos. As formas ligadas são medidas uma a uma, então pacotes desenhados em escalas diferentes ficam alinhados.
+- **Lutador nativo**: `stats.height` 100 é a altura padrão, e um valor maior ou menor mantém a proporção.
+- **Ritmo**: andar, correr e pular mantêm a velocidade e o alcance que tinham na tela. Os golpes acompanham o corpo.
+- **Imagens de tela cheia**: fundos de super e tudo o que é preso à tela mantêm o tamanho.
+- **Gigantes e baixinhos**: `mugen.stature` (0.5 a 1.6, padrão 1) é a altura em relação à padrão, por exemplo `1.3` para um gigante. Ela conta a pose em pé inteira, então uma arma erguida acima da cabeça entra no número.
+
 ## Elemento do lutador
 
 O campo opcional `element` aceita `fire`, `ice`, `lightning`, `water`, `earth`, `wind` ou `neutral`. O HUD exibe o elemento ao lado do retrato do lutador, com texto localizado quando o ícone não estiver disponível. O campo não altera o dano nem as regras da luta.

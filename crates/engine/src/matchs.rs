@@ -1439,18 +1439,19 @@ impl Match {
         if !def.anims.contains_key(&anim_no) { return; }
         let postype = sc.raw("postype").unwrap_or("p1").to_ascii_lowercase();
         let screen_space = matches!(postype.as_str(), "front" | "back" | "left" | "right");
-        let (mut px, mut py) = (num(self, "pos", 0.0, 0) * f.lscl, num(self, "pos", 0.0, 1) * f.lscl);
-        let (rx, ry) = (num(self, "random", 0.0, 0) * f.lscl, num(self, "random", 0.0, 1) * f.lscl);
+        let l = if screen_space || f.def.covers_view(anim_no, num(self, "scale", 1.0, 0), num(self, "scale", 1.0, 1)) { f.lscl / f.def.fit } else { f.lscl };
+        let (mut px, mut py) = (num(self, "pos", 0.0, 0) * l, num(self, "pos", 0.0, 1) * l);
+        let (rx, ry) = (num(self, "random", 0.0, 0) * l, num(self, "random", 0.0, 1) * l);
         if rx != 0.0 { px += (self.random() - 0.5) * rx; } if ry != 0.0 { py += (self.random() - 0.5) * ry; } let f = &self.fighters[i];
         let fac = if num(self, "facing", 1.0, 0) < 0.0 { -1.0 } else { 1.0 };
         let ExplodAnchor { x, y, facing, bind_to } = self.explod_anchor(i, &postype, px, py, fac);
-        let lscl = if from_fx { 1.0 } else { f.lscl };
+        let lscl = if from_fx { 1.0 } else { l };
         let mut e = self.make_explod(f, def, anim_no, x, y, lscl);
         e.id = num(self, "id", -1.0, 0) as i32;
         e.facing = facing;
         e.vfacing = if num(self, "vfacing", 1.0, 0) < 0.0 { -1.0 } else { 1.0 };
-        e.vel = if sc.has("vel", 0) { V2 { x: num(self, "vel", 0.0, 0) * f.lscl, y: num(self, "vel", 0.0, 1) * f.lscl } } else { V2 { x: num(self, "velocity", 0.0, 0) * f.lscl, y: num(self, "velocity", 0.0, 1) * f.lscl } };
-        e.accel = V2 { x: num(self, "accel", 0.0, 0) * f.lscl, y: num(self, "accel", 0.0, 1) * f.lscl };
+        e.vel = if sc.has("vel", 0) { V2 { x: num(self, "vel", 0.0, 0) * l, y: num(self, "vel", 0.0, 1) * l } } else { V2 { x: num(self, "velocity", 0.0, 0) * l, y: num(self, "velocity", 0.0, 1) * l } };
+        e.accel = V2 { x: num(self, "accel", 0.0, 0) * l, y: num(self, "accel", 0.0, 1) * l };
         e.bind_time = num(self, "bindtime", 0.0, 0) as i32;
         if e.bind_time != 0 { e.bind_to = bind_to; e.bind_off = V2 { x: px, y: py }; }
         e.remove_time = num(self, "removetime", -2.0, 0) as i32;

@@ -271,7 +271,7 @@ Five more keys of the extra file change an exact fighter without touching the or
 
 - `mugenConstants` replaces constants of the `.cns` by their `Const()` name, for example `"size.yscale": 1.8`. Hit boxes, helpers and `Const()` follow it.
 - `mugenRetired` lists commands of the original `.cmd`, by name, that the fighter stops answering to and that leave the move list. Use it when a new input already does the move. It refuses a name that the `.cmd` does not have. The AI code of the original may still jump to the state, so give that state a new destination in `scripts` when the move itself is gone.
-- `mugenScale` sets the size on screen (0.25 to 4) through `localcoord`, so sprites, boxes, velocities, helpers, projectiles and full-screen effects all scale together and no controller has to be touched. Speeds scale too: divide the walk, run and jump constants by the same number in `mugenConstants` to keep the original pace. Use `size.xscale` only when just the body must grow.
+- `mugenScale` sets the scale of the drawing (0.25 to 4). In a fight every fighter still stands at the [standard height](UMF-Character.md#size-in-the-fight-every-fighter); a giant or a short one uses `mugen.stature`. It works through `localcoord`, so sprites, boxes, velocities, helpers, projectiles and full-screen effects all scale together and no controller has to be touched. Speeds scale too: divide the walk, run and jump constants by the same number in `mugenConstants` to keep the original pace. Use `size.xscale` only when just the body must grow.
 - `mugenAnims` adds actions made of sprites the fighter already has. It refuses a number that exists.
 - `mugenPalettes` adds `.act` palettes copied from an existing one with some indexes recolored, for `RemapPal`.
 

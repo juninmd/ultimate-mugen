@@ -108,7 +108,7 @@ fn umf_moves_layer_on_top_of_the_exact_fighter() {
     assert!(report.identical, "the exact part stays identical under the overlay:\n{}", report.markdown());
     assert!(report.added.iter().any(|m| m.route.command == "m_dragon_palm" && m.reached), "{}", report.markdown());
     let with_overlay = parity::parity("kfm", &orig, &umf, &umf, &routes::routes(&sources, &orig.commands));
-    assert!(with_overlay.moves.iter().all(|m| m.identical), "original moves play the same with the overlay loaded:\n{}", with_overlay.markdown());
+    assert!(with_overlay.moves.iter().filter(|m| Some(m.route.state) != umf.taunt_state).all(|m| m.identical), "original moves play the same with the overlay loaded:\n{}", with_overlay.markdown());
     let _ = std::fs::remove_dir_all(&out);
 }
 

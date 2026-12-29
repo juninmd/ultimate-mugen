@@ -55,7 +55,7 @@ pub(super) fn loose(view: &View, m: &Match) {
     }
 }
 
-fn sights(view: &View, m: &Match, peril: &Peril) {
+pub(crate) fn sights(view: &View, m: &Match, peril: &Peril) {
     let (near, s) = (peril.warning(), view.scale);
     let (x, foot) = (view.x(peril.x), view.y(4.0));
     let reach = peril.nature.sweep * peril.nature.ticks as f32;
@@ -109,7 +109,7 @@ fn sights(view: &View, m: &Match, peril: &Peril) {
     }
 }
 
-fn laser(view: &View, peril: &Peril) {
+pub(crate) fn laser(view: &View, peril: &Peril) {
     let s = view.scale;
     let left = (peril.nature.ticks - peril.age) as f32;
     let full = (peril.age as f32 / RISE_TICKS)

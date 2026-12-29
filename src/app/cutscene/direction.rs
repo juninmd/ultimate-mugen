@@ -1,3 +1,4 @@
+use crate::app::arcade::AUDIENCE;
 use super::interlude::{AFTER, WATCH};
 use super::plates::Set;
 use super::possession::{FREED, POSSESSION, TOGETHER};
@@ -79,6 +80,7 @@ pub(super) struct Beat {
 pub(super) const IDLE: i32 = 0;
 pub(super) const WALK: i32 = 20;
 const DASH: i32 = 100;
+const SIT: i32 = 11;
 const KNEEL: i32 = 170;
 const WIN: i32 = 181;
 const INTRO: i32 = 190;
@@ -160,6 +162,8 @@ pub(super) fn boss_form(boss: &str, kind: u8, page: usize) -> usize {
         (3, _) => 2.min(total),
         (4, 0..=3) => 2.min(total),
         (4, _) => 3.min(total),
+        (AUDIENCE, 0..=1) => 2.min(total),
+        (AUDIENCE, _) => (total - 1).max(1),
         (21, 0..=2) => (total - 1).max(1),
         (5, 0..=1) | (21, _) => total,
         _ => 1,
@@ -198,6 +202,7 @@ pub(super) fn direct(beat: &Beat, set: &Set) -> Shot {
         WATCH..=AFTER => interlude_scenes::interlude(beat, set),
         POSSESSION..=FREED => possession_scenes::possession(beat, set),
         21 => scenes::last_trial(beat, set),
+        AUDIENCE => scenes::audience(beat, set),
         _ => scenes::ending(beat, set),
     }
 }

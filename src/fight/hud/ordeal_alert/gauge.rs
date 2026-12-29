@@ -7,8 +7,8 @@ use ume_engine::matchs::{Ordeal, Rite, BASE_W, CRACK_TICKS, STORM_HITS};
 
 const PIP: (f32, f32) = (8.0, 3.2);
 const PITCH: f32 = 10.0;
-const PIPS_AT: (f32, f32) = (BASE_W - 37.0, 38.5);
-const GAUGE: (f32, f32) = (49.0, 3.2);
+pub(super) const PIPS_AT: (f32, f32) = (BASE_W - 37.0, 38.5);
+pub(super) const GAUGE: (f32, f32) = (49.0, 3.2);
 
 struct Words {
     shut: &'static str,

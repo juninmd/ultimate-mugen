@@ -9,6 +9,7 @@ mod blossom;
 mod bronze;
 mod frost;
 mod glasswork;
+mod horde;
 mod moonrise;
 mod tones;
 
@@ -59,6 +60,10 @@ impl Vfx {
             OrdealEvent::Fired { x, dir } if rite == Rite::Moonless => self.mirror_flashes(x, dir),
             OrdealEvent::Fired { x, dir } => self.gun_fires(x, dir),
             OrdealEvent::Chipped { x, left } => self.pillar_cracks(x, left),
+            OrdealEvent::Sent { wave } => self.guards_sent(wave),
+            OrdealEvent::Felled { x, left } => self.guard_falls(x, left),
+            OrdealEvent::Loosened { x } => self.rope_snaps(x),
+            OrdealEvent::Crashed { x } => self.chandelier_crashes(x),
             OrdealEvent::Raised => self.pillars_rise(),
             OrdealEvent::Struck { kind, fighter, x } => self.peril_strikes(rite, kind, fighter, x, m),
         }

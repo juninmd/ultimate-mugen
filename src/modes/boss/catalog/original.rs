@@ -67,15 +67,16 @@ pub(super) const PROFILES: [BossProfile; 3] = [
         short_name: "VALDRIC",
         epithet: lt("Príncipe Herdeiro do Império Extinto", "Crown Prince of the Fallen Empire", "Príncipe Heredero del Imperio Extinto"),
         mechanic: lt(
-            "Três fases: dominância escarlate, ascensão imperial e imperador da queda, cujo escudo só cai com os três pilares.",
-            "Three phases: scarlet dominance, imperial ascension and emperor of the fall, whose shield drops only with the three pillars.",
-            "Tres fases: dominación escarlata, ascensión imperial y emperador de la caída, cuyo escudo solo cae con los tres pilares.",
+            "Quatro fases: dominância escarlate, ascensão imperial, a audiência em que ele só assiste e manda a guarda, e imperador da queda, cujo escudo só cai com os três pilares.",
+            "Four phases: scarlet dominance, imperial ascension, the audience where he only watches and sends the guard, and emperor of the fall, whose shield drops only with the three pillars.",
+            "Cuatro fases: dominación escarlata, ascensión imperial, la audiencia en la que él solo observa y envía a la guardia, y emperador de la caída, cuyo escudo solo cae con los tres pilares.",
         ),
         stage_theme: "neon",
         tuning: BossTuning { life: 1.02, attack: 1.03, defence: 1.02, speed: 1.0, meter_regen: 0.55, life_regen: 0.04 },
         phases: &[
             ph(lt("Dominância Escarlate", "Scarlet Dominance", "Dominación Escarlata"), 1.0, 1.0, 1.0, 6),
             ph(lt("Ascensão Imperial", "Imperial Ascension", "Ascensión Imperial"), 1.05, 1.04, 1.03, 8),
+            ph(lt("Audiência Imperial", "Imperial Audience", "Audiencia Imperial"), 1.0, 1.0, 1.0, 8),
             ph(lt("Imperador da Queda", "Emperor of the Fall", "Emperador de la Caída"), 1.0, 1.0, 1.0, 8),
         ],
         lines: BossLines {

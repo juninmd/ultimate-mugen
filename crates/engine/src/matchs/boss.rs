@@ -59,13 +59,20 @@ impl Match {
         if self.boss.is_none_or(|rules| rules.id != self.fighters[d].id) {
             return false;
         }
-        let aroot = self.fighters[a].root;
-        let attack = self.idx(aroot).map(|r| self.fighters[r].effective_attack()).unwrap_or(1.0);
+        let dmg = self.plain_damage(a, d, hd, guarded);
+        self.shrug_off(a, d, hd, at, proj, guarded, dmg)
+    }
+
+    pub(super) fn plain_damage(&self, a: usize, d: usize, hd: &HitDefData, guarded: bool) -> f32 {
+        let attack = self.idx(self.fighters[a].root).map(|r| self.fighters[r].effective_attack()).unwrap_or(1.0);
         let base = if guarded { hd.guard_damage } else { hd.damage };
-        let mut dmg = (base * attack / self.fighters[d].exposed_defence().max(0.01)).round();
-        if base > 0.0 {
-            dmg = dmg.max(1.0);
-        }
+        let dmg = (base * attack / self.fighters[d].exposed_defence().max(0.01)).round();
+        if base > 0.0 { dmg.max(1.0) } else { dmg }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn shrug_off(&mut self, a: usize, d: usize, hd: &HitDefData, at: (f32, f32), proj: Option<(i32, f32)>, guarded: bool, dmg: f32) -> bool {
+        let aroot = self.fighters[a].root;
         if self.fighters[d].life - dmg <= 0.0 {
             let f = &mut self.fighters[d];
             f.life = f.life.min(1.0);

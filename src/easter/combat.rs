@@ -39,7 +39,7 @@ pub(crate) fn check(m: &Match, _stage_name: &str, tr: &mut FightTracker, audio: 
             }
         }
 
-        if f.state_no == 195 && tr.prev_state[side] != 195 {
+        if f.taunts_in(f.state_no) && !f.taunts_in(tr.prev_state[side]) {
             tr.taunt_tick[side] = now;
             if tr.taunt_tick[1 - side] > 0 && now - tr.taunt_tick[1 - side] <= 120 {
                 tr.trigger(6, true, catalog::honorable_taunt(), audio, "easter_kitsune");

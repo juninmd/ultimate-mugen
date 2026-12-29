@@ -5,7 +5,7 @@ use crate::ui::{alpha, Align, Ui, VH, VW};
 use std::cell::Cell;
 use ume_engine::matchs::Match;
 
-pub(crate) fn draw(g: &Gfx, battle: &Match, shx: f32, shy: f32) {
+pub(crate) fn draw(g: &mut Gfx, battle: &Match, shx: f32, shy: f32) {
     if let Some(ordeal) = battle.ordeal.as_ref() {
         crate::ordeal_stage::draw(g, battle, ordeal.rite, shx, shy);
     } else if battle.boss.is_some() {

@@ -99,7 +99,9 @@ impl Match {
     }
 
     pub(super) fn swarm_focus(&self) -> Option<(f32, f32)> {
-        self.swarm.as_ref()?;
+        if self.swarm.is_none() && !self.holds_court() {
+            return None;
+        }
         let spread = |only_alive: bool| {
             self.roots()
                 .filter(|f| f.side == 0 && !f.destroyed && (f.alive || !only_alive))
@@ -170,7 +172,7 @@ impl Match {
         (x, top)
     }
 
-    fn place_foe(&mut self, i: usize, x: f32, y: f32) {
+    pub(super) fn place_foe(&mut self, i: usize, x: f32, y: f32) {
         self.elixir_release(i);
         let toward = self.roots().filter(|f| f.side == 0 && f.alive).map(|f| f.pos.x).min_by(|a, b| (a - x).abs().total_cmp(&(b - x).abs())).unwrap_or(0.0);
         let in_play = self.round_state == 2;

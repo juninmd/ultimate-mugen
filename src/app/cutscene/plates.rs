@@ -1,5 +1,7 @@
+mod trials;
+
 use crate::gfx::Texture2D;
-use ume_engine::matchs::Rite;
+pub(super) use trials::for_scene;
 
 pub(super) struct Set {
     pub wide: &'static str,
@@ -88,67 +90,6 @@ pub(super) fn set(boss: &str) -> &'static Set {
     }
 }
 
-const STORM: Set = Set {
-    arena: ["finale/eclipse_moon.png", "finale/eclipse_void.png", "finale/storm_eye.png"],
-    ..ECLIPSE
-};
-
-const CALDERA: Set = Set {
-    arena: ["finale/ash_gate.png", "finale/ash_gate.png", "finale/caldera.png"],
-    ..ASH
-};
-
-const GHOST_DECK: Set = Set {
-    arena: ["finale/tempest_deck.png", "finale/tempest_deck.png", "finale/ghost_deck.png"],
-    ..TEMPEST
-};
-
-const CROWN_FALL: Set = Set {
-    arena: ["finale/crown_hall.png", "finale/crown_hall.png", "finale/crown_fall.png"],
-    ..CROWN
-};
-
-const WHITE_COURT: Set = Set {
-    arena: ["finale/frozen_crown.png", "finale/frozen_crown.png", "finale/white_court.png"],
-    ..FROZEN
-};
-
-const MOONLESS_SHRINE: Set = Set {
-    arena: ["finale/black_moon_altar.png", "finale/black_moon_altar.png", "finale/moonless_shrine.png"],
-    ..BLACK_MOON
-};
-
-const MIRROR_GARDEN: Set = Set {
-    arena: ["finale/lotus_spectral.png", "finale/lotus_spectral.png", "finale/mirror_garden.png"],
-    ..LOTUS
-};
-
-const BELL_FIELD: Set = Set {
-    arena: ["finale/frost_sanctum.png", "finale/frost_sanctum.png", "finale/bell_field.png"],
-    ..FROST_SANCTUM
-};
-
-const PETAL_EYE: Set = Set {
-    arena: ["finale/petal_sanctum.png", "finale/petal_sanctum.png", "finale/petal_eye.png"],
-    ..PETAL
-};
-
-pub(super) fn for_scene(boss: &str, kind: u8) -> &'static Set {
-    let rite = crate::boss::rite(boss, crate::boss::phases(boss)).filter(|_| matches!(kind, 5 | 21));
-    match rite {
-        Some(Rite::Tempest) => &STORM,
-        Some(Rite::Caldera) => &CALDERA,
-        Some(Rite::Deck) => &GHOST_DECK,
-        Some(Rite::Throne) => &CROWN_FALL,
-        Some(Rite::Whiteout) => &WHITE_COURT,
-        Some(Rite::Moonless) => &MOONLESS_SHRINE,
-        Some(Rite::Mirage) => &MIRROR_GARDEN,
-        Some(Rite::Toll) => &BELL_FIELD,
-        Some(Rite::Bloom) => &PETAL_EYE,
-        None => set(boss),
-    }
-}
-
 impl Set {
     pub(super) fn files(&self) -> [&'static str; 6] {
         [self.wide, self.close, self.arena[0], self.arena[1], self.arena[2], self.dawn]
@@ -194,6 +135,7 @@ fn bytes(file: &str) -> &'static [u8] {
         "finale/mirror_garden.png" => art::FINALE_MIRROR_GARDEN,
         "finale/bell_field.png" => art::FINALE_BELL_FIELD,
         "finale/petal_eye.png" => art::FINALE_PETAL_EYE,
+        "finale/iron_court.png" => art::FINALE_IRON_COURT,
         "finale/crown_fall.png" => art::FINALE_CROWN_FALL,
         _ => &[],
     }
@@ -232,11 +174,12 @@ pub(super) fn release() {
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests {
     use super::*;
+    use crate::app::arcade::AUDIENCE;
 
     #[test]
     fn every_camera_angle_of_every_boss_is_shipped() {
         for boss in ["oboro", "umf:garan", "valdric", "suzume", "sylene", "kaname", "marlow", "byakuren", "shion", "someone_else"] {
-            for file in set(boss).files().into_iter().chain(for_scene(boss, 5).files()) {
+            for file in set(boss).files().into_iter().chain(for_scene(boss, 5).files()).chain(for_scene(boss, AUDIENCE).files()) {
                 let image = crate::stages::decode_illustration(bytes(file)).unwrap_or_else(|error| panic!("{file}: {error}"));
                 assert!(image.w >= 1280 && image.h >= 720, "{file} is too small for a full screen shot");
             }

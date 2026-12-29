@@ -308,6 +308,14 @@
       ]
     },
     {
+      "name": "taunt",
+      "shard": "loading",
+      "script": "taunt-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
       "name": "native-awakening",
       "shard": "loading",
       "script": "awakening-smoke.js",

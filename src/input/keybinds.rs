@@ -7,11 +7,12 @@ mod conflict;
 pub use conflict::Conflicts;
 mod keys;
 mod names;
+mod taunt;
 pub use names::{action_label, move_keys};
 use keys::KEYS;
 
 /// Rebindable fighting actions: label and engine input bit.
-pub const ACTIONS: [(&str, u32); 19] = [
+pub const ACTIONS: [(&str, u32); 20] = [
     ("Cima", k::U),
     ("Baixo", k::D),
     ("Esquerda", k::L),
@@ -31,9 +32,12 @@ pub const ACTIONS: [(&str, u32); 19] = [
     ("Pular (Story e Arena)", k::LANE_UP),
     ("Esquivar (Story e Arena)", k::LANE_DOWN),
     ("Defender (Story e Arena)", k::GUARD),
+    ("Provocar (Taunt)", k::TAUNT),
 ];
+const TAG: usize = 14;
 const START: usize = 15;
 pub(crate) const GUARD: usize = 18;
+const TAUNT: usize = 19;
 const N: usize = ACTIONS.len();
 
 pub fn id(key: KeyCode) -> Option<&'static str> {
@@ -57,11 +61,11 @@ impl Default for KeyMap {
         KeyMap {
             slots: [
                 [
-                    Up, Down, Left, Right, Q, W, E, A, S, D, V, B, N, T, F, R, Z, X, C,
+                    Up, Down, Left, Right, Q, W, E, A, S, D, V, B, N, T, G, R, Z, X, C, F,
                 ],
                 [
                     I, K, J, L, Kp4, Kp5, Kp6, Kp1, Kp2, Kp3, Kp7, Kp8, Kp9, Kp0, KpEnter,
-                    KpDecimal, KpSubtract, KpAdd, KpMultiply,
+                    KpDecimal, KpSubtract, KpAdd, KpMultiply, KpDivide,
                 ],
             ],
         }
@@ -72,18 +76,18 @@ fn previous_defaults() -> [[[KeyCode; N]; 2]; 2] {
     use KeyCode::*;
     let p2 = [
         Up, Down, Left, Right, Kp4, Kp5, Kp6, Kp1, Kp2, Kp3, Kp7, Kp8, Kp9, Kp0, KpEnter,
-        KpDecimal, KpSubtract, KpAdd, KpMultiply,
+        KpDecimal, KpSubtract, KpAdd, KpMultiply, KpDivide,
     ];
     [
         [
             [
-                W, S, A, D, U, I, O, J, K, L, Key1, Key2, Key3, T, F, R, Z, X, C,
+                W, S, A, D, U, I, O, J, K, L, Key1, Key2, Key3, T, G, R, Z, X, C, F,
             ],
             p2,
         ],
         [
             [
-                Up, Down, Left, Right, Q, W, E, A, S, D, Key1, Key2, Key3, T, F, R, Z, X, C,
+                Up, Down, Left, Right, Q, W, E, A, S, D, Key1, Key2, Key3, T, G, R, Z, X, C, F,
             ],
             p2,
         ],
@@ -154,13 +158,13 @@ impl KeyMap {
         }
         for p in 0..2 {
             if !has_start[p] {
-                if p == 0 && m.slots[p][14] == KeyCode::R {
+                if p == 0 && m.slots[p][TAG] == KeyCode::R {
                     if let Some(key) = [KeyCode::F]
                         .into_iter()
                         .chain(KEYS.iter().map(|entry| entry.0))
-                        .find(|key| *key != KeyCode::R && !m.slots[p][..14].contains(key))
+                        .find(|key| *key != KeyCode::R && !m.slots[p][..TAG].contains(key))
                     {
-                        m.slots[p][14] = key;
+                        m.slots[p][TAG] = key;
                     }
                 }
                 if m.slots[p][..START].contains(&m.slots[p][START]) {
@@ -172,6 +176,9 @@ impl KeyMap {
                         m.slots[p][START] = key;
                     }
                 }
+            }
+            if p == 0 && !present[p][TAUNT] {
+                taunt::make_room(&mut m.slots[p]);
             }
             for i in START + 1..N {
                 if !present[p][i] && m.slots[p][..i].contains(&m.slots[p][i]) {

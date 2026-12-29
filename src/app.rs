@@ -1639,7 +1639,7 @@ impl App {
                         pilots.push(if k == 0 {
                             leader(side)
                         } else {
-                            Pilot::Cpu(Ai::new((lvl - 1).max(1), 31 + (side * 7 + k) as u32))
+                            Pilot::Cpu(Ai::new(self.partner_level(side, lvl), 31 + (side * 7 + k) as u32))
                         });
                     }
                 }
@@ -1659,7 +1659,7 @@ impl App {
                 }
             }
             let (simul, tag, seq) = (
-                self.team.as_ref().is_some_and(|t| t.simul),
+                self.holds_audience() || self.team.as_ref().is_some_and(|t| t.simul),
                 self.team.as_ref().is_some_and(|t| t.tag),
                 self.team.as_ref().is_some_and(|t| !t.whole_squad()),
             );

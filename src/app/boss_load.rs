@@ -167,7 +167,7 @@ mod tests {
     #[test]
     fn a_trial_is_one_more_form_and_only_the_last_rung_brings_it() {
         use ume_engine::awakening::Aura;
-        for (id, rite, aura) in [("oboro", Rite::Tempest, Aura::Wind), ("garan", Rite::Caldera, Aura::Fire), ("marlow", Rite::Deck, Aura::Water), ("valdric", Rite::Throne, Aura::Light), ("sylene", Rite::Whiteout, Aura::Ice), ("shion", Rite::Moonless, Aura::Shadow), ("suzume", Rite::Mirage, Aura::Water), ("kaname", Rite::Toll, Aura::Earth), ("byakuren", Rite::Bloom, Aura::Wind)] {
+        for (id, rite, aura) in [("oboro", Rite::Tempest, Aura::Wind), ("garan", Rite::Caldera, Aura::Fire), ("marlow", Rite::Deck, Aura::Water), ("valdric", Rite::Throne, Aura::Light), ("valdric", Rite::Court, Aura::Fire), ("sylene", Rite::Whiteout, Aura::Ice), ("shion", Rite::Moonless, Aura::Shadow), ("suzume", Rite::Mirage, Aura::Water), ("kaname", Rite::Toll, Aura::Earth), ("byakuren", Rite::Bloom, Aura::Wind)] {
             let calm = boss_def(&FinalBoss { last_phase: true, ..shipped(id) }, 0);
             let trial = boss_def(&FinalBoss { last_phase: true, rite: Some(rite), ..shipped(id) }, 0);
             assert_eq!(trial.forms.len(), calm.forms.len() + 1, "{id}");

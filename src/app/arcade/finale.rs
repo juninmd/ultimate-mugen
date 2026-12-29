@@ -5,6 +5,7 @@ use crate::stages::finale::Arena;
 use ume_engine::matchs::Rite;
 
 const LAST_TRIAL: u8 = 21;
+pub(crate) const AUDIENCE: u8 = 22;
 
 pub(crate) fn boss_rungs(ladder: &[usize], index: usize, boss: Option<usize>) -> usize {
     match ladder.get(index) {
@@ -63,14 +64,13 @@ impl App {
     }
 
     pub(crate) fn rite_rungs(&self, boss: usize) -> usize {
-        let id = &self.reg.chars[boss].id;
-        usize::from(crate::boss::rite(id, crate::boss::phases(id)).is_some())
+        crate::boss::rites(&self.reg.chars[boss].id).len()
     }
 
     pub(crate) fn phase_scene(&self, phase: usize) -> u8 {
         if let Some(rite) = self.boss_rite() {
             crate::ordeal_stage::prefetch(rite);
-            return LAST_TRIAL;
+            return if rite == Rite::Court { AUDIENCE } else { LAST_TRIAL };
         }
         match phase {
             3.. => 4,

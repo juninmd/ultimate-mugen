@@ -6,7 +6,6 @@ use ume_engine::matchs::Match;
 use ume_engine::speech::Moment;
 
 const LOW_LIFE: f32 = 0.3;
-const TAUNT_STATE: i32 = 195;
 
 fn moment_of(m: &Match, f: &Fighter, side: usize, tr: &mut FightTracker) -> Option<(Moment, usize)> {
     if m.round_state != 2 || !f.alive {
@@ -15,7 +14,7 @@ fn moment_of(m: &Match, f: &Fighter, side: usize, tr: &mut FightTracker) -> Opti
     if f.form > tr.prev_form[side] {
         return Some((Moment::Transform, usize::from(f.form) - 1));
     }
-    if f.state_no == TAUNT_STATE && tr.prev_state[side] != TAUNT_STATE {
+    if f.taunts_in(f.state_no) && !f.taunts_in(tr.prev_state[side]) {
         return Some((Moment::Taunt, m.game_time as usize));
     }
     let low = f.life_max > 0.0 && f.life / f.life_max <= LOW_LIFE;

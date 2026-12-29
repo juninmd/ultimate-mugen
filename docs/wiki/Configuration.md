@@ -99,8 +99,9 @@ Main menu › **Import M.U.G.E.N** is the single entry point. On the web the but
 | Quick specials | `V` `B` `N` | Num `7` `8` `9` | — | ESPECIAL, SUPER |
 | Move shortcuts (slots 1-4) | `1` `2` `3` `4` | — | L1, L2, R1, R2 | — |
 | Awakening (transform) | `T` | Num `0` | L3 + R3 / SELECT | — |
-| Tag swap (Tag mode) | `F` | Num Enter | L3 + R3 / SELECT | awaken button |
+| Tag swap (Tag mode) | `G` | Num Enter | L3 + R3 / SELECT | awaken button |
 | Charge ki | `R` | Num Decimal | R3 (alone) / START | — |
+| Taunt | `F` | Num Divide | — | — |
 | Pause / hitboxes | `Esc` / `F2` | `Esc` / `F2` | START | ❚❚ |
 | Fullscreen / FPS | `F11` / `F3` | — | — | — |
 

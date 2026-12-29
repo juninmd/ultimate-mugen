@@ -40,7 +40,7 @@ fn tally(m: &Match, side: usize) -> (usize, usize) {
 pub(super) fn draw(panel: &Panel, m: &Match) {
     let crowded = panel.tiles.iter().any(|&n| covers_center(n, panel.w));
     let counted = m.team_simul && !m.lanes.active;
-    if counted && !crowded {
+    if counted && !crowded && !m.holds_court() {
         for (side, dir) in [(0, -1.0), (1, 1.0)] {
             let (alive, total) = tally(m, side);
             (panel.outlined)(&format!("{alive}/{total}"), panel.w / 2.0 + dir * 22.0, 34.0, 6.4, side_color(side), Align::Center);

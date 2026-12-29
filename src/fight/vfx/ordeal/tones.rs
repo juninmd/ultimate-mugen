@@ -56,6 +56,7 @@ pub(super) fn color(rite: Rite, kind: PerilKind) -> [f32; 3] {
         (Rite::Toll, PerilKind::Ray) => RUST,
         (Rite::Toll, PerilKind::Blade) => GOLD,
         (Rite::Toll, PerilKind::Bolt) => FROST,
+        (Rite::Court, _) => BLOOD,
         (Rite::Bloom, PerilKind::Ray) => INDIGO,
         (Rite::Bloom, PerilKind::Blade) => SAKURA,
         (Rite::Bloom, PerilKind::Bolt) => PEARL,
@@ -73,5 +74,6 @@ pub(super) fn aura(rite: Rite) -> [f32; 3] {
         Rite::Mirage => ROSE,
         Rite::Toll => GOLD,
         Rite::Bloom => SAKURA,
+        Rite::Court => BLOOD,
     }
 }

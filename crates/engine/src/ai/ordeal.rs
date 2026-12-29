@@ -5,6 +5,7 @@ use crate::matchs::{Gun, Match, Ordeal, Peril, PerilKind, Rite};
 
 mod bloom;
 mod caldera;
+mod court;
 mod deck;
 mod mirage;
 mod moonless;
@@ -35,7 +36,11 @@ impl Ai {
                 _ => self.commands_the_ordeal(ordeal),
             };
         }
+        if ordeal.court.fields(f.id) {
+            return self.waits_for_an_order(m, me, ordeal);
+        }
         match ordeal.rite {
+            Rite::Court => self.thins_the_horde(m, me, ordeal),
             Rite::Caldera if ordeal.crack == 0 => self.baits(m, me, ordeal),
             Rite::Deck if ordeal.crack == 0 => self.mans_the_guns(m, me, ordeal),
             Rite::Throne if ordeal.crack == 0 => self.breaks_the_pillars(m, me, ordeal),

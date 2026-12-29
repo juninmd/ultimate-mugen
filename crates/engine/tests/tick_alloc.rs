@@ -123,7 +123,7 @@ fn a_hundred_arena_foes_tick_without_allocating() {
 
 #[test]
 fn the_ordeals_tick_without_allocating() {
-    for rite in [Rite::Tempest, Rite::Caldera, Rite::Deck, Rite::Throne, Rite::Whiteout, Rite::Moonless, Rite::Mirage, Rite::Toll, Rite::Bloom] { ordeal_ticks_without_allocating(rite); }
+    for rite in [Rite::Tempest, Rite::Caldera, Rite::Deck, Rite::Throne, Rite::Whiteout, Rite::Moonless, Rite::Mirage, Rite::Toll, Rite::Bloom, Rite::Court] { ordeal_ticks_without_allocating(rite); }
 }
 
 fn ordeal_ticks_without_allocating(rite: Rite) {
@@ -133,7 +133,11 @@ fn ordeal_ticks_without_allocating(rite: Rite) {
     let d = Arc::new(load_mugen_char(&v, &def, 1, false).unwrap());
     let mut m = Match::new(common_def(), None, flat_stage());
     m.add_player(d.clone(), 0, 8, 1);
-    m.add_player(d, 1, 8, 2);
+    m.add_player(d.clone(), 1, 8, 2);
+    if rite == Rite::Court {
+        m.team_simul = true;
+        for _ in 0..5 { m.add_player(d.clone(), 1, 8, 2); }
+    }
     m.start_round();
     assert!(m.enable_ordeal(rite));
     for _ in 0..200 { m.tick(&[0, 0]); }

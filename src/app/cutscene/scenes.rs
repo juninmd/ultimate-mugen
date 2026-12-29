@@ -74,6 +74,33 @@ pub(super) fn last_trial(beat: &Beat, set: &Set) -> Shot {
     }
 }
 
+const FAR_THRONE: Spot = spot(640.0, 354.0, 82.0);
+
+pub(super) fn audience(beat: &Beat, set: &Set) -> Shot {
+    let [hall, _, court] = set.arena;
+    let kneels = actor(Role::Boss, KNEEL, spot(860.0, FLOOR, 350.0)).held();
+    let seated = actor(Role::Boss, SIT, FAR_THRONE);
+    match beat.page {
+        0 => {
+            let cast = vec![kneels, actor(Role::Hero, IDLE, spot(400.0, FLOOR, 330.0))];
+            shot(hall, view(560.0, 380.0, 1.1), view(780.0, 430.0, 1.55), 8.0, with_ally(cast, beat, AWAY))
+        }
+        1 => shot(hall, view(760.0, 330.0, 1.45), view(800.0, 330.0, 1.7), 6.0, vec![actor(Role::Boss, TAUNT, spot(870.0, 616.0, 440.0))]),
+        2 => shot(court, view(640.0, 280.0, 2.1), view(640.0, 360.0, 1.0), 6.0, vec![seated]).with(Effect::Awaken).titled(),
+        3 => shot(court, view(640.0, 300.0, 1.2), view(640.0, 262.0, 2.2), 7.0, vec![seated]),
+        4 => {
+            let mut close = hero_close(court, IDLE);
+            close.cast.insert(0, seated);
+            close
+        }
+        5 => shot(court, view(420.0, 300.0, 1.5), view(860.0, 300.0, 1.5), 9.0, vec![seated]),
+        _ => {
+            let cast = vec![seated, actor(Role::Hero, IDLE, spot(400.0, FLOOR, 330.0))];
+            shot(court, view(640.0, 300.0, 1.6), view(640.0, 360.0, 1.0), 5.0, with_ally(cast, beat, AWAY))
+        }
+    }
+}
+
 pub(super) fn downfall(beat: &Beat, set: &Set) -> Shot {
     let arena = set.arena[2];
     let fallen = actor(Role::Boss, KNEEL, spot(860.0, FLOOR, 350.0)).held();

@@ -7,7 +7,7 @@ pub const CLASH_METER: f32 = 60.0;
 impl Match {
     pub(super) fn detect_clashes(&mut self) {
         let len = self.fighters.len();
-        if len < 2 {
+        if len < 2 || self.holds_court() {
             return;
         }
         let mut pairs = [(0usize, 0usize, 0.0f32, 0.0f32); 4];

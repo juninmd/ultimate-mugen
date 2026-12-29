@@ -1,22 +1,22 @@
 use crate::gfx::*;
 
-pub(super) type Rgb = [f32; 3];
+pub(in crate::fight::vfx) type Rgb = [f32; 3];
 
-pub(super) const WHITE: Rgb = [1.0, 1.0, 1.0];
+pub(in crate::fight::vfx) const WHITE: Rgb = [1.0, 1.0, 1.0];
 
-pub(super) fn mix(a: Rgb, b: Rgb, t: f32) -> Rgb {
+pub(in crate::fight::vfx) fn mix(a: Rgb, b: Rgb, t: f32) -> Rgb {
     [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
 }
 
-pub(super) fn shade(c: Rgb, k: f32) -> Rgb {
+pub(in crate::fight::vfx) fn shade(c: Rgb, k: f32) -> Rgb {
     c.map(|v| (v * k).clamp(0.0, 1.0))
 }
 
-pub(super) fn polar(angle: f32, radius: f32) -> Vec2 {
+pub(in crate::fight::vfx) fn polar(angle: f32, radius: f32) -> Vec2 {
     vec2(angle.cos() * radius, angle.sin() * radius)
 }
 
-pub(super) fn hash(seed: u32) -> f32 {
+pub(in crate::fight::vfx) fn hash(seed: u32) -> f32 {
     let mut h = seed.wrapping_mul(0x9E37_79B1) ^ 0x85EB_CA6B;
     h ^= h >> 15;
     h = h.wrapping_mul(0x2C1B_3C6D);
@@ -24,15 +24,19 @@ pub(super) fn hash(seed: u32) -> f32 {
     (h & 0xFFFF) as f32 / 65535.0
 }
 
-pub(super) struct Pen {
+pub(in crate::fight::vfx) struct Pen {
     mesh: Mesh,
     origin: Vec2,
-    scale: f32,
+    scale: Vec2,
     fade: f32,
 }
 
 impl Pen {
     pub fn new(origin: Vec2, scale: f32, fade: f32) -> Self {
+        Pen::facing(origin, vec2(scale, scale), fade)
+    }
+
+    pub fn facing(origin: Vec2, scale: Vec2, fade: f32) -> Self {
         let mesh = Mesh { vertices: Vec::with_capacity(1024), indices: Vec::with_capacity(2048), texture: None };
         Pen { mesh, origin, scale, fade }
     }
@@ -106,16 +110,16 @@ impl Pen {
     }
 
     pub fn disc(&mut self, center: Vec2, radii: Vec2, colors: [Rgb; 2], alphas: [f32; 2]) {
-        const STEPS: usize = 24;
+        let steps = if radii.x.max(radii.y) > 120.0 { 60 } else { 24 };
         let middle = self.vertex(center, colors[0], alphas[0]);
-        let rim: Vec<u16> = (0..STEPS)
+        let rim: Vec<u16> = (0..steps)
             .map(|i| {
-                let angle = i as f32 / STEPS as f32 * std::f32::consts::TAU;
+                let angle = i as f32 / steps as f32 * std::f32::consts::TAU;
                 self.vertex(center + vec2(angle.cos() * radii.x, angle.sin() * radii.y), colors[1], alphas[1])
             })
             .collect();
-        for i in 0..STEPS {
-            self.mesh.indices.extend([middle, rim[i], rim[(i + 1) % STEPS]]);
+        for i in 0..steps {
+            self.mesh.indices.extend([middle, rim[i], rim[(i + 1) % steps]]);
         }
     }
 

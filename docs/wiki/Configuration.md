@@ -141,6 +141,7 @@ Created next to the executable on first run (localStorage on web) with the defau
 | `[accessibility]` | `reduce_motion` | `true` turns off screen shake, flashes, camera zoom and menu motion |
 | `[accessibility]` | `reduce_flash` | `true` turns off screen flashes, colour inversion and hit glow, keeping shake |
 | `[accessibility]` | `reduce_shake` | `true` turns off camera shake, keeping flashes |
+| `[accessibility]` | `technique_scenes` | `false` turns off the full-screen [technique scenes](Technique-Scenes.md) |
 | `[accessibility]` | `title_crt` | `false` turns off the CRT static and scanlines on the title screen; `reduce_motion = true` keeps only still scanlines there |
 
 The on-screen pad shows only the six attack buttons and the stick by default. The small `+` button opens the extra buttons (awakening, charge, quick skills, tag, third-character attacks, guard) and `x` closes them. The pad fades to 30% of `opacity` after 2.5 s without touches and stays clear of the notch and home-indicator safe areas on phones.

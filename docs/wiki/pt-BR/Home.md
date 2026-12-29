@@ -31,6 +31,7 @@ Guia para jogadores e criadores que querem customizar a engine: instalar, config
 | [Criar personagem UMF](Personagem-UMF.md) | Criadores | Referência completa: todos os campos de um lutador em um único JSON |
 | [Passivos](Passivos.md) | Criadores | Fúria, acúmulos de habilidade e regeneração por dados |
 | [Transformações](Transformacoes.md) | Jogadores e Criadores | Uma transformação por lutador: elemento, símbolo, bônus e como declarar |
+| [Cenas de técnica](Cenas-de-Tecnica.md) | Jogadores e Criadores | Cenas em tela cheia de técnicas famosas e transformações, e como ganhar uma |
 | [Potencial Liberado](Potencial-Liberado.md) | Jogadores | Transformação genérica para personagens importados: Potencial, depois Fúria |
 | [Câmera de Replay](Camera-de-Replay.md) | Jogadores | Enquadramento cinematográfico do replay: aproxima em lutas próximas e acompanha o ataque |
 | [Câmeras Cinematográficas](Cameras-Cinematicas.md) | Jogadores | Tomadas da abertura do round, do nocaute e da vitória, e como trocar por um arquivo próprio |

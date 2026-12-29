@@ -9,6 +9,7 @@ pub(super) enum AccessAct {
     HudScale,
     HudOpacity,
     MoveCallouts,
+    TechniqueScenes,
 }
 
 const HUD_SCALES: [f32; 5] = [0.8, 0.9, 1.0, 1.1, 1.25];
@@ -111,6 +112,16 @@ impl App {
                     "Franja con el nombre del especial o súper al iniciar el golpe",
                 ),
             ),
+            row(
+                Act::Access(AccessAct::TechniqueScenes),
+                tr3("Cenas de técnica", "Technique scenes", "Escenas de técnica"),
+                on_off(t.technique_scenes),
+                tr3(
+                    "Animação em tela cheia nas técnicas famosas e transformações · 1v1",
+                    "Full-screen animation on famous techniques and transformations · 1v1",
+                    "Animación a pantalla completa en técnicas famosas y transformaciones · 1v1",
+                ),
+            ),
         ]
     }
 
@@ -135,6 +146,7 @@ impl App {
                 ("hud_opacity", format!("{next}"))
             }
             AccessAct::MoveCallouts => ("move_callouts", (!t.move_callouts).to_string()),
+            AccessAct::TechniqueScenes => ("technique_scenes", (!t.technique_scenes).to_string()),
         };
         crate::tweaks::set_accessibility(key, &value);
         true

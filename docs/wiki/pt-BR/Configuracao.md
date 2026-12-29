@@ -137,6 +137,7 @@ Criado ao lado do executável na primeira execução (localStorage na web) com o
 | `[accessibility]` | `colorblind` | `true` usa azul/laranja nas cores dos lados em vez dos tons padrão |
 | `[accessibility]` | `hud_scale` | Multiplicador do tamanho do HUD (0.8 a 1.25) |
 | `[accessibility]` | `reduce_motion` | `true` desliga o tremor da tela |
+| `[accessibility]` | `technique_scenes` | `false` desliga as [cenas de técnica](Cenas-de-Tecnica.md) em tela cheia |
 | `[accessibility]` | `title_crt` | `false` desliga o chiado e as scanlines de TV CRT na tela de título; com `reduce_motion = true` ficam só scanlines estáticas |
 
 Por padrão o controle mostra só os seis botões de ataque e o direcional. O botão pequeno `+` abre os botões extras (despertar, carregar, golpes rápidos, troca, ataques do terceiro lutador, defesa) e `x` fecha. O controle esmaece para 30% da `opacity` após 2,5 s sem toques e respeita as áreas seguras (notch e barra inferior) nos celulares.

@@ -1,5 +1,6 @@
 use super::direction::{Beat, Shot, IDLE};
 use super::actors::Cast;
+use super::bust;
 use super::possession::TOGETHER;
 use crate::app::arcade::AUDIENCE;
 use crate::app::App;
@@ -13,10 +14,13 @@ use ume_engine::chardef::CharDef;
 const OPENS: f32 = 0.35;
 const LASTS: f32 = 1.45;
 const LEAVES: f32 = 0.22;
-const EYE_LINE: f32 = 0.132;
-const TALL: f32 = 1180.0;
-const HERO: Panel = Panel::new([(-60.0, 120.0), (1340.0, 74.0), (1340.0, 252.0), (-60.0, 298.0)]);
-const BOSS: Panel = Panel::new([(-60.0, 316.0), (1340.0, 270.0), (1340.0, 448.0), (-60.0, 494.0)]);
+const LEAD: f32 = 190.0;
+const CONTOUR: f32 = 5.0;
+const EDGE: f32 = 6.0;
+const MODEL_VIEW: f32 = 0.36;
+const MODEL_CROWN: f32 = 0.86;
+const HERO: Panel = Panel::new([(-60.0, 106.0), (1340.0, 60.0), (1340.0, 252.0), (-60.0, 298.0)]);
+const BOSS: Panel = Panel::new([(-60.0, 316.0), (1340.0, 270.0), (1340.0, 462.0), (-60.0, 508.0)]);
 
 pub(super) fn stares(beat: &Beat, shot: &Shot) -> bool {
     let rivals = shot.cast.iter().filter(|actor| !actor.shadow).count() >= 2;
@@ -37,6 +41,12 @@ pub(super) fn slide(t: f32) -> Option<f32> {
     Some(away * (VW + 160.0))
 }
 
+fn inside(band: &Panel, x: f32) -> (f32, f32) {
+    let [a, b, c, d] = band.corners;
+    let at = |from: (f32, f32), to: (f32, f32)| from.1 + (to.1 - from.1) * (x - from.0) / (to.0 - from.0);
+    (at(a, b) + EDGE, at(d, c) - EDGE)
+}
+
 impl App {
     pub(super) fn stare_down(&mut self, beat: &Beat, cast: &Cast, t: f32) {
         let Some(offset) = slide(t) else { return };
@@ -55,14 +65,17 @@ impl App {
         set_clip(Some(&band.screen(&self.ui)));
         tone::rush(&self.ui, area, t * 0.7, -side, alpha(WHITE, 0.3));
         tone::halftone(&self.ui, area, tone::Dense::Bottom, alpha(INK, 0.35));
-        let [top, bottom, left, right] = self.char_extent(fighter);
-        let k = TALL / (bottom - top).max(1.0);
-        let (x, y) = band.middle();
-        let drift = side * t * 26.0;
-        let x = x - side * 190.0 + drift - side * (left + right) * 0.5 * k;
-        if let Some(sprite) = self.place_char_k(fighter, pose, 0.0, x, y - (top + (bottom - top) * EYE_LINE) * k, k, side < 0.0) {
-            sprite.contour(5.0 * self.ui.s, INK);
-            sprite.draw(WHITE);
+        let x = band.middle().0 - side * (LEAD - t * 26.0);
+        let (top, bottom) = inside(band, x);
+        if crate::model3d::is_3d(&fighter.id) {
+            let tall = (bottom - top) / MODEL_VIEW;
+            crate::model3d::draw_tinted(&fighter.id, pose, 0, [self.ui.x(x), self.ui.y(top + tall * MODEL_CROWN), tall * self.ui.s], side < 0.0, WHITE);
+        } else if let Some(bust) = bust::of(fighter, pose) {
+            let k = (bottom - top) / bust.tall;
+            if let Some(sprite) = self.place_char_k(fighter, pose, bust.clock, x - side * bust.x * k, top - bust.top * k, k, side < 0.0) {
+                sprite.contour(CONTOUR * self.ui.s, INK);
+                sprite.draw(WHITE);
+            }
         }
         set_clip(None);
         band.border(&self.ui, 12.0, INK);
@@ -80,5 +93,13 @@ mod tests {
         assert!(slide(OPENS).unwrap() > VW);
         assert_eq!(slide(OPENS + 0.6), Some(0.0));
         assert!(slide(OPENS + LASTS - 0.01).unwrap() < -VW * 0.8);
+    }
+
+    #[test]
+    fn the_inside_of_a_band_follows_its_slant() {
+        let (left, right) = (inside(&HERO, 100.0), inside(&HERO, 1100.0));
+        assert!(right.0 < left.0 - 20.0);
+        assert!((left.1 - left.0 - (right.1 - right.0)).abs() < 0.01 && left.1 - left.0 > 175.0);
+        assert!(inside(&HERO, 640.0).1 < inside(&BOSS, 640.0).0);
     }
 }

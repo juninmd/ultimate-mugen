@@ -1,6 +1,7 @@
 use super::direction::{Beat, Shot, IDLE};
 use super::actors::Cast;
 use super::possession::TOGETHER;
+use crate::app::arcade::AUDIENCE;
 use crate::app::App;
 use crate::comic::panel::Panel;
 use crate::comic::{ease_out, tone, INK};
@@ -20,7 +21,7 @@ const BOSS: Panel = Panel::new([(-60.0, 316.0), (1340.0, 270.0), (1340.0, 448.0)
 pub(super) fn stares(beat: &Beat, shot: &Shot) -> bool {
     let rivals = shot.cast.iter().filter(|actor| !actor.shadow).count() >= 2;
     rivals && match beat.kind {
-        1 | 3 | 4 | 21 | TOGETHER => beat.page > 0 && beat.page + 1 == beat.pages,
+        1 | 3 | 4 | 21 | AUDIENCE | TOGETHER => beat.page > 0 && beat.page + 1 == beat.pages,
         10 => beat.page == 0,
         _ => false,
     }

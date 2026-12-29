@@ -9,6 +9,7 @@ const CAMERA_HEADROOM: f32 = 134.0;
 const CAMERA_FLOOR_MARGIN: f32 = 34.0;
 const ARENA_KNOCKOUT_SLACK: f32 = 120.0;
 const ARENA_ZOOM_SLACK: f32 = 1.25;
+const COURT_ZOOM: f32 = 1.14;
 const FOCUS_EASE: f32 = 0.35;
 pub(super) fn platform_floor(layout: &ArenaLayout, x: f32, previous_y: f32, vertical_speed: f32, half: f32) -> f32 {
     if x.abs() > half {
@@ -107,7 +108,7 @@ impl Match {
             return;
         }
         let (left, right) = self.swarm_focus().unwrap_or((left, right));
-        let followed = |m: &Match, side: usize| m.swarm.is_none() || side == 0;
+        let followed = |m: &Match, side: usize| m.swarm.is_none() && !m.holds_court() || side == 0;
         let span = (right - left).max(0.0);
         let overview = ((span - 160.0) / (ARENA_HALF_WIDTH * 1.4)).clamp(0.0, 1.0);
         let target = 1.0 + (self.zoom_max - 1.0) * overview;
@@ -122,6 +123,7 @@ impl Match {
         let vertical_zoom = (lowest - highest + CAMERA_HEADROOM + CAMERA_FLOOR_MARGIN) / super::BASE_H;
         let needed = vertical_zoom.max((span + 112.0) / super::BASE_W).min(self.zoom_max * ARENA_ZOOM_SLACK);
         let target = target.max(needed).max(self.requested_width().unwrap_or(1.0)).min(self.zoom_max * ARENA_ZOOM_SLACK);
+        let target = if self.holds_court() { target.max(COURT_ZOOM) } else { target };
         self.zoom = (self.zoom + (target - self.zoom) * 0.15).max(needed);
         self.apply_zoom();
         let extent = (self.arena_half + 24.0).max(left.abs().max(right.abs()) + 74.0);

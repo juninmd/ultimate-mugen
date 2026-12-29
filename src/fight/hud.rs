@@ -115,7 +115,7 @@ impl Hud {
         let roots = [r0, r1];
         let partners: Vec<&Fighter> = if m.fighters.len() > 2 {
             m.roots()
-                .filter(|f| f.id != r0.id && f.id != r1.id && !(m.lanes.active && f.side == 1) && !(m.swarm.is_some() && f.side == 1))
+                .filter(|f| f.id != r0.id && f.id != r1.id && !(m.lanes.active && f.side == 1) && !((m.swarm.is_some() || m.holds_court()) && f.side == 1))
                 .collect()
         } else {
             Vec::new()

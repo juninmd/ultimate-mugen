@@ -26,7 +26,7 @@ fn every_catalog_boss_is_a_real_native_fighter() {
             profile.phases.len() >= 2,
             "{boss} must awaken at least once"
         );
-        assert!(profile.phases.len() <= if ["oboro", "suzume"].contains(&boss) { 4 } else { 3 });
+        assert!(profile.phases.len() <= if ["oboro", "suzume", "valdric"].contains(&boss) { 4 } else { 3 });
         for phase in profile.phases {
             assert!(phase.name.is_complete());
             assert!(phase.life_mul >= 1.0 && phase.attack_mul >= 0.9 && phase.defence_mul >= 0.9);
@@ -60,7 +60,7 @@ fn every_boss_has_a_dedicated_shipped_arena() {
     for (boss, count) in [
         ("oboro", 4),
         ("garan", 3),
-        ("valdric", 3),
+        ("valdric", 4),
         ("suzume", 4),
         ("sylene", 3),
         ("kaname", 3),
@@ -109,8 +109,11 @@ fn a_trial_waits_for_the_last_phase_of_the_boss_it_belongs_to() {
     for (boss, trial) in [("oboro", Rite::Tempest), ("umf:garan", Rite::Caldera), ("marlow", Rite::Deck), ("valdric", Rite::Throne), ("sylene", Rite::Whiteout), ("shion", Rite::Moonless), ("suzume", Rite::Mirage), ("kaname", Rite::Toll), ("byakuren", Rite::Bloom)] {
         let last = phases(boss);
         assert_eq!(rite(boss, last), Some(trial), "{boss}");
-        assert!((0..last).all(|phase| rite(boss, phase).is_none()), "{boss}");
+        let first = last + 1 - rites(boss).len();
+        assert!((0..first).all(|phase| rite(boss, phase).is_none()), "{boss}");
+        assert_eq!((first..=last).filter_map(|phase| rite(boss, phase)).collect::<Vec<_>>(), rites(boss), "{boss}");
         assert_ne!(final_arena(boss, last).id, final_arena(boss, last - 1).id);
     }
     assert_eq!(rite("someone_new", 9), None);
+    assert_eq!(rites("umf:valdric"), [Rite::Court, Rite::Throne]);
 }

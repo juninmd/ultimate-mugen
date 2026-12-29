@@ -10,7 +10,7 @@ use ume_formats::vfs::{add_zip, find_char_defs, Vfs};
 pub(crate) const HERO: usize = 0;
 pub(crate) const VILLAIN: usize = 1;
 
-fn kfm() -> Arc<CharDef> {
+pub(crate) fn kfm() -> Arc<CharDef> {
     static KFM: OnceLock<Arc<CharDef>> = OnceLock::new();
     KFM.get_or_init(|| {
         let mut files = Vfs::new();

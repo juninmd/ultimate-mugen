@@ -19,6 +19,7 @@ impl App {
                 v.push((1, 0, self.sel.1));
             }
         }
+        v.extend(self.court_guards().into_iter().enumerate().map(|(k, guard)| (1, k + 1, guard)));
         v
     }
 
@@ -38,7 +39,7 @@ impl App {
             return p.clamp(1, crate::settings::PALETTE_COUNT as i32);
         }
         let mut pal = self.side_pal(side);
-        let dup = wants_other_palette(plan, st, self.mode == Mode::PowerArena);
+        let dup = wants_other_palette(plan, st, self.mode == Mode::PowerArena || self.holds_audience());
         if dup && pal == self.side_pal(0) {
             pal = (pal % crate::settings::PALETTE_COUNT as i32) + 1;
         }

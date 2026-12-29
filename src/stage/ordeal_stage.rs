@@ -1,6 +1,6 @@
 use crate::render::Gfx;
 use crate::session::Session;
-use crate::{caldera, ghost_deck, skyfall, whiteout, moonless, mirage, toll, bloom, storm_eye};
+use crate::{caldera, ghost_deck, skyfall, whiteout, moonless, mirage, toll, bloom, court, storm_eye};
 use ume_engine::matchs::{Match, Rite};
 
 pub(crate) fn prefetch(rite: Rite) {
@@ -14,6 +14,7 @@ pub(crate) fn prefetch(rite: Rite) {
         Rite::Mirage => mirage::art::prefetch(),
         Rite::Toll => toll::art::prefetch(),
         Rite::Bloom => bloom::art::prefetch(),
+        Rite::Court => court::art::prefetch(),
     }
 }
 
@@ -28,11 +29,12 @@ pub(crate) fn take_over(sess: &mut Session, rite: Rite) {
         Rite::Mirage => mirage::take_over(sess),
         Rite::Toll => toll::take_over(sess),
         Rite::Bloom => bloom::take_over(sess),
+        Rite::Court => court::take_over(sess),
     }
     sess.m.objects = Default::default();
 }
 
-pub(crate) fn draw(g: &Gfx, m: &Match, rite: Rite, shx: f32, shy: f32) {
+pub(crate) fn draw(g: &mut Gfx, m: &Match, rite: Rite, shx: f32, shy: f32) {
     match rite {
         Rite::Tempest => storm_eye::draw(g, m, shx, shy),
         Rite::Caldera => caldera::draw(g, m, shx, shy),
@@ -43,6 +45,7 @@ pub(crate) fn draw(g: &Gfx, m: &Match, rite: Rite, shx: f32, shy: f32) {
         Rite::Mirage => mirage::draw(g, m, shx, shy),
         Rite::Toll => toll::draw(g, m, shx, shy),
         Rite::Bloom => bloom::draw(g, m, shx, shy),
+        Rite::Court => court::draw(g, m, shx, shy),
     }
 }
 
@@ -57,6 +60,7 @@ pub(crate) fn front(g: &Gfx, m: &Match, shx: f32, shy: f32) {
         Some(Rite::Mirage) => mirage::front(g, m, shx, shy),
         Some(Rite::Toll) => toll::front(g, m, shx, shy),
         Some(Rite::Bloom) => bloom::front(g, m, shx, shy),
+        Some(Rite::Court) => court::front(g, m, shx, shy),
         None => {}
     }
 }

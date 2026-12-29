@@ -1,3 +1,4 @@
+use crate::app::arcade::AUDIENCE;
 use crate::boss::{clean_id, final_arena, phase_name, phases};
 use crate::gfx::Color;
 use crate::i18n::{stage_names, tr3};
@@ -8,12 +9,17 @@ fn arena_upper(boss: &str) -> String {
     stage_names::shown(final_arena(boss, 1).name).to_uppercase()
 }
 
-fn last_arena_upper(boss: &str) -> String {
-    stage_names::shown(final_arena(boss, phases(boss)).name).to_uppercase()
+fn trial_arena_upper(boss: &str, phase: usize) -> String {
+    stage_names::shown(final_arena(boss, phase).name).to_uppercase()
 }
 
-pub fn last_act(boss: &str) -> String {
-    format!("{}: {}", tr3("ARCADE · ÚLTIMO ATO", "ARCADE · LAST ACT", "ARCADE · ÚLTIMO ACTO"), phase_upper(boss, phases(boss)))
+pub fn trial_act(boss: &str, phase: usize) -> String {
+    let act = if phase < phases(boss) {
+        tr3("ARCADE · PENÚLTIMO ATO", "ARCADE · SECOND TO LAST ACT", "ARCADE · PENÚLTIMO ACTO")
+    } else {
+        tr3("ARCADE · ÚLTIMO ATO", "ARCADE · LAST ACT", "ARCADE · ÚLTIMO ACTO")
+    };
+    format!("{act}: {}", phase_upper(boss, phase))
 }
 
 fn phase_upper(boss: &str, phase: usize) -> String {
@@ -43,8 +49,12 @@ pub fn chapter_title(kind: u8, hero: &str, boss: &str, boss_name: &str) -> (Stri
             tr3("CLÍMAX CÓSMICO · DUELO DAS ERAS", "COSMIC CLIMAX · DUEL OF AGES", "CLÍMAX CÓSMICO · DUELO DE LAS ERAS").to_string(),
             format!("{}: {}", tr3("DESPERTAR", "AWAKENING", "DESPERTAR"), phase_upper(id, 3)),
         ),
+        AUDIENCE => (
+            format!("{} · {}", tr3("PENÚLTIMO ATO", "SECOND TO LAST ACT", "PENÚLTIMO ACTO"), trial_arena_upper(id, phases(id) - 1)),
+            format!("{} {name}", tr3("AUDIÊNCIA COM", "AN AUDIENCE WITH", "AUDIENCIA CON")),
+        ),
         21 => (
-            format!("{} · {}", tr3("ATO DERRADEIRO", "THE LAST ACT", "ÚLTIMO ACTO"), last_arena_upper(id)),
+            format!("{} · {}", tr3("ATO DERRADEIRO", "THE LAST ACT", "ÚLTIMO ACTO"), trial_arena_upper(id, phases(id))),
             format!("{}: {}", tr3("DESPERTAR", "AWAKENING", "DESPERTAR"), phase_upper(id, phases(id))),
         ),
         5 if id == "oboro" => (
@@ -84,6 +94,7 @@ pub fn tone(boss: &str, form: usize) -> Option<Color> {
     let ink = match (crate::boss::rite(boss, form), form) {
         (Some(Rite::Caldera), _) => "#ff8a2b",
         (Some(Rite::Deck), _) => "#3df0b8",
+        (Some(Rite::Court), _) => "#ff5a5f",
         (Some(Rite::Throne), _) => "#ffb640",
         (Some(Rite::Whiteout), _) => "#9fe8ff",
         (Some(Rite::Moonless), _) => "#c9b4ff",
@@ -106,6 +117,7 @@ pub fn card(kind: u8, hero: &str, boss: &str, boss_name: &str, ally: &str) -> (S
         3 => (phase_upper(id, 2), boss_name),
         4 => (phase_upper(id, 3), boss_name),
         21 => (phase_upper(id, phases(id)), boss_name),
+        AUDIENCE => (phase_upper(id, phases(id) - 1), boss_name),
         7 => (ally.to_uppercase(), tr3("ENTRA NA LUTA", "JOINS THE FIGHT", "ENTRA EN LA LUCHA").to_string()),
         2 => (tr3("A ALVORADA CHEGOU", "DAWN HAS COME", "LLEGÓ EL ALBA").to_string(), hero.to_uppercase()),
         _ => (stage_names::shown(final_arena(id, 1).name).to_uppercase(), boss_name),

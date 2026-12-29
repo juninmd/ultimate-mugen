@@ -12,6 +12,7 @@ const FROST: [f32; 3] = [0.55, 0.90, 1.0];
 const LUNAR: [f32; 3] = [0.72, 0.60, 1.0];
 const DAWN: [f32; 3] = [1.0, 0.62, 0.74];
 const DUSK: [f32; 3] = [1.0, 0.72, 0.30];
+const IRON: [f32; 3] = [1.0, 0.34, 0.32];
 const SPRING: [f32; 3] = [1.0, 0.62, 0.82];
 
 pub(super) fn title(form: u8) -> (&'static str, [f32; 3]) {
@@ -97,6 +98,15 @@ fn trial(rite: Rite) -> (&'static str, String, [f32; 3]) {
                 "GOLPEA LA CAMPANA · DEFIENDE SOLO CUANDO SE CIERRE EL CÍRCULO",
             ),
             DUSK,
+        ),
+        Rite::Court => (
+            tr3("CORTE DE FERRO", "IRON COURT", "CORTE DE HIERRO"),
+            tr3(
+                "ELE SÓ ASSISTE · DERRUBE TODA A GUARDA PARA TIRÁ-LO DO TRONO",
+                "HE ONLY WATCHES · BRING DOWN THE WHOLE GUARD TO MAKE HIM RISE",
+                "ÉL SOLO OBSERVA · DERRIBA A TODA LA GUARDIA PARA LEVANTARLO",
+            ),
+            IRON,
         ),
         Rite::Bloom => (
             tr3("O OLHO DAS MIL PÉTALAS", "THE EYE OF A THOUSAND PETALS", "EL OJO DE LOS MIL PÉTALOS"),

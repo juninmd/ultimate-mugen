@@ -14,6 +14,7 @@ const NIGHT_RESTS: [i32; 3] = [420, 360, 300];
 const DAWN_RESTS: [i32; 3] = [440, 380, 320];
 const DUSK_RESTS: [i32; 3] = [420, 360, 300];
 const SPRING_RESTS: [i32; 3] = [430, 370, 310];
+const COURT_RESTS: [i32; 3] = [520, 440, 380];
 const WAVE_GAP: i32 = 66;
 const BOLT_GAP: i32 = 20;
 const VENT_GAP: i32 = 110;
@@ -24,6 +25,7 @@ const CLAW_GAP: i32 = 38;
 const LOTUS_GAP: i32 = 40;
 const CUT_GAP: i32 = 32;
 const SWORD_GAP: i32 = 36;
+const DECREE_GAP: i32 = 44;
 const LASER_START: f32 = 130.0;
 const WAVE_START: f32 = 250.0;
 const KINDS: [PerilKind; 3] = [PerilKind::Ray, PerilKind::Blade, PerilKind::Bolt];
@@ -77,6 +79,15 @@ impl Ordeal {
         }
     }
 
+    fn queue_decree(&mut self, rage: usize) {
+        self.rest = COURT_RESTS[rage];
+        let mut delay = 1;
+        for _ in 0..=rage {
+            self.queue(PerilKind::Bolt, delay);
+            delay += DECREE_GAP;
+        }
+    }
+
     fn queue_eruption(&mut self, rage: usize) {
         self.rest = VENT_RESTS[rage];
         let waves = rage.max(usize::from(self.volleys > 1));
@@ -111,6 +122,7 @@ impl Match {
             Rite::Mirage => return ordeal.queue_hail(rage, DAWN_RESTS, LOTUS_GAP),
             Rite::Toll => return ordeal.queue_hail(rage, DUSK_RESTS, CUT_GAP),
             Rite::Bloom => return ordeal.queue_hail(rage, SPRING_RESTS, SWORD_GAP),
+            Rite::Court => return ordeal.queue_decree(rage),
             Rite::Tempest => {}
         }
         let first = if ordeal.volleys <= KINDS.len() as u32 {

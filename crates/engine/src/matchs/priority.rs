@@ -10,6 +10,9 @@ pub(super) fn keep(m: &Match, pending: &[(usize, usize, (f32, f32))], count: usi
             dodge[i] = hd.priority_type == 2;
         }
     }
+    if m.holds_court() {
+        return keep;
+    }
     for i in 0..count {
         for j in i + 1..count {
             let (ai, di, _) = pending[i];

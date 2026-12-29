@@ -47,6 +47,7 @@ mod explods;
 mod modify_explod;
 mod object_shadows;
 mod pause_background;
+mod form_defence;
 mod form_preview;
 mod linked_forms;
 #[cfg(fighters)] mod form_wheel;

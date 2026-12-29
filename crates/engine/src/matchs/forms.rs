@@ -62,6 +62,10 @@ impl Fighter {
         form_defence(&self.base_def, self.form) * self.exposed_damage_multiplier()
     }
 
+    pub(crate) fn set_defence_mul(&mut self, value: f32) {
+        self.defence_mul = if value == 1.0 { form_defence(&self.base_def, self.form) } else { value };
+    }
+
     pub fn unguarded_damage(&self) -> f32 {
         let own = self.base_def.c("tuning.defence", 100.0) as f32 / 100.0;
         self.form_exposure() * own / self.defence_mul.max(0.01)

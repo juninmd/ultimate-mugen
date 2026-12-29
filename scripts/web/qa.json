@@ -37,6 +37,14 @@
       ]
     },
     {
+      "name": "controls-guide",
+      "shard": "ui",
+      "script": "controls-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
       "name": "arcade-click",
       "shard": "ui",
       "script": "arcade-smoke.js",

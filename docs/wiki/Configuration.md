@@ -96,16 +96,19 @@ Main menu › **Import M.U.G.E.N** is the single entry point. On the web the but
 | Action | Keyboard P1 | Keyboard P2 | Gamepad | Touch |
 |---|---|---|---|---|
 | Move | arrows | `I` `K` `J` `L` | D-pad / stick | virtual stick |
-| Punches `x` `y` `z` | `Q` `W` `E` | Num `4` `5` `6` | □ △ | LP HP |
-| Kicks `a` `b` `c` | `A` `S` `D` | Num `1` `2` `3` | ✕ ○ | LK HK |
-| Quick specials | `V` `B` `N` | Num `7` `8` `9` | — | ESPECIAL, SUPER |
+| Punches `x` `y` `z` (LP/MP/HP) | `Q` `W` `E` | Num `4` `5` `6` | □ △ R1 (PS) / X Y RB (Xbox) | X Y Z |
+| Kicks `a` `b` `c` (LK/MK/HK) | `A` `S` `D` | Num `1` `2` `3` | ✕ ○ R2 (PS) / A B RT (Xbox) | A B C |
+| Quick specials | `V` `B` `N` | Num `7` `8` `9` | Start (MENU/OPTIONS) | ESP, SUPER |
 | Move shortcuts (slots 1-4) | `1` `2` `3` `4` | — | L1, L2, R1, R2 | — |
-| Awakening (transform) | `T` | Num `0` | L3 + R3 / SELECT | — |
-| Tag swap (Tag mode) | `G` | Num Enter | L3 + R3 / SELECT | awaken button |
-| Charge ki | `R` | Num Decimal | R3 (alone) / START | — |
+| Awakening (transform) | `T` | Num `0` | L3 + R3 / SELECT | AWAKE |
+| Tag swap (Tag mode) | `G` | Num Enter | L3 + R3 / SELECT | AWAKE (awaken button) |
+| Guard (Story and Arena) | `C` | Num Multiply | LB (Xbox) / L1 (PS) | GUARD / DEF. |
+| Charge ki | `R` | Num Decimal | RS (Xbox) / R3 (PS) | KI |
 | Taunt | `F` | Num Divide | — | — |
-| Pause / hitboxes | `Esc` / `F2` | `Esc` / `F2` | START | ❚❚ |
+| Pause / hitboxes | `Esc` / `F2` | `Esc` / `F2` | MENU/OPTIONS / `F2` | II |
 | Fullscreen / FPS | `F11` / `F3` | — | — | — |
+
+The Controls guide lists every fighting action across keyboard, Xbox, PlayStation and touch, with the current key bindings, the six attack buttons and a live test highlight that lights each glyph as you press it.
 
 The names `x y z a b c` are the same ones used in character commands (`input`).
 

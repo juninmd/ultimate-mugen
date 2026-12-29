@@ -1,18 +1,20 @@
 //! Input hub: keyboard maps, gamepads (with rumble), the web virtual pad; menu navigation.
 use crate::gamepad::{PadInfo, PadKind, Pads};
+mod face;
 mod nav_keys;
 mod nav_repeat;
 #[cfg(test)]
 mod pad_labels_tests;
 mod touch;
 pub mod shortcuts;
+pub use face::face;
 use crate::gfx::*;
 use crate::keybinds::KeyMap;
 use shortcuts::Shortcuts;
-use crate::ui::{hex, Face, Mark};
+use crate::ui::Face;
 use ume_engine::input::k;
 
-pub use touch::TouchPad;
+pub use touch::{TouchPad, PAUSE_LABEL};
 use super::simple::Mapper;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -20,59 +22,6 @@ pub enum Glyphs {
     Keyboard,
     Touch,
     Pad(PadKind),
-}
-
-pub fn face(g: Glyphs, keys: &KeyMap, bit: u32) -> Face {
-    let blue = hex("#3a8cff");
-    let red = hex("#ff4d6d");
-    let dark = hex("#3b3552");
-    let punch = bit & (k::X | k::Y | k::Z) != 0;
-    match g {
-        Glyphs::Touch => {
-            let t = touch::label(bit);
-            Face::chip(
-                t,
-                if punch {
-                    blue
-                } else if bit & (k::A | k::B | k::C) != 0 {
-                    red
-                } else {
-                    hex("#ffb703")
-                },
-            )
-        }
-        Glyphs::Keyboard => {
-            let i = crate::keybinds::ACTIONS.iter().position(|a| a.1 == bit);
-            Face::key(
-                i.map(|i| crate::keybinds::label(keys.slots[0][i]))
-                    .unwrap_or("Esc"),
-            )
-        }
-        Glyphs::Pad(PadKind::PlayStation) => match bit {
-            k::X => Face::mark(Mark::Square, hex("#ff7ac8")),
-            k::Y => Face::mark(Mark::Triangle, hex("#3ddc97")),
-            k::A => Face::mark(Mark::Cross, hex("#7aa7ff")),
-            k::B => Face::mark(Mark::Circle, hex("#ff5a6e")),
-            k::Z => Face::chip("R1", dark),
-            k::C => Face::chip("R2", dark),
-            k::D2 => Face::chip("OPTIONS", dark),
-            k::W => Face::chip("SELECT", dark),
-            k::T => Face::chip("SELECT", dark),
-            _ => Face::chip("OPTIONS", dark),
-        },
-        Glyphs::Pad(_) => match bit {
-            k::X => Face::round("X", hex("#2f7bff")),
-            k::Y => Face::round("Y", hex("#f5c400")),
-            k::A => Face::round("A", hex("#3cb043")),
-            k::B => Face::round("B", hex("#e53935")),
-            k::Z => Face::chip("RB", dark),
-            k::C => Face::chip("RT", dark),
-            k::D2 => Face::chip("MENU", dark),
-            k::W => Face::chip("SELECT", dark),
-            k::T => Face::chip("SELECT", dark),
-            _ => Face::chip("MENU", dark),
-        },
-    }
 }
 
 pub struct Controls {

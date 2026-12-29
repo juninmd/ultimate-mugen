@@ -1,5 +1,5 @@
 {
-  "commit": "bc222c5f3facd34e817b5d6eeafae27bcbda5322",
+  "commit": "54f36851a90466401afa3143d49bbfb99c505e11",
   "fighters": [
     {
       "id": "kaito",
@@ -129,6 +129,10 @@
   ],
   "scripts": [
     {
+      "file": "tools/overlays/goku_after_ssj5.cns",
+      "sha256": "2edc6a2e488cdc53e5077e8502931c5979f8d396906932314b740ecd6cd4d613"
+    },
+    {
       "file": "tools/overlays/goku_ssj4_aimed_kick.cns",
       "sha256": "8e3a2c9ed9284433705864c120509c8b53b4c2e014764df75b8cfff820ba8bdb"
     },
@@ -155,6 +159,10 @@
     {
       "file": "tools/overlays/goku_ssj4_flight.cns",
       "sha256": "a19a37758798af57c6c5c9b580e116a4610f0bef92d5f1c1351fe2f9e739f326"
+    },
+    {
+      "file": "tools/overlays/goku_ssj4_forms.cns",
+      "sha256": "e92a9f5fc6c3c2eac978ae489360b196dd5d03687460cc4f0e4a3fa7ad710581"
     },
     {
       "file": "tools/overlays/goku_ssj4_genki_dama.cns",

@@ -64,6 +64,7 @@ mod grudge;
 #[cfg(fighters)] mod goku_ssj4_genki;
 #[cfg(fighters)] mod goku_ssj4_teleport;
 #[cfg(fighters)] mod goku_swing_and_flight;
+#[cfg(fighters)] mod goku_ssj5_strength;
 #[cfg(fighters)] mod goku_ui_instinct;
 #[cfg(fighters)] mod guard_requires_input;
 #[cfg(fighters)] mod guard_threat;

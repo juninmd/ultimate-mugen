@@ -82,9 +82,18 @@ fn attack_gain(base: f64, info: &FormInfo) -> i32 {
     percent(info.attack * body as f32)
 }
 
+fn climbed(forms: &[FormInfo], info: &FormInfo) -> FormInfo {
+    let mut total = info.clone();
+    if info.target.is_none() {
+        let below = forms.iter().take_while(|form| !std::ptr::eq(*form, info)).filter(|form| form.target.is_none());
+        (total.attack, total.defense) = below.fold((info.attack, info.defense), |(attack, defense), form| (attack * form.attack, defense * form.defense));
+    }
+    total
+}
+
 pub(super) fn bonus_of(f: &Fighter, choice: Choice) -> String {
-    let Some(info) = form_info(f, choice) else { return String::new() };
-    [(attack_gain(f.base_def.force(), info), tr3("ATAQUE", "ATTACK", "ATAQUE")), (percent(info.defense), tr3("DEFESA", "DEFENSE", "DEFENSA"))]
+    let Some(info) = form_info(f, choice).map(|info| climbed(&f.base_def.forms, info)) else { return String::new() };
+    [(attack_gain(f.base_def.force(), &info), tr3("ATAQUE", "ATTACK", "ATAQUE")), (percent(info.defense), tr3("DEFESA", "DEFENSE", "DEFENSA"))]
         .iter()
         .filter(|(gain, _)| *gain != 0)
         .map(|(gain, stat)| format!("{gain:+}% {stat}"))
@@ -107,5 +116,13 @@ mod tests {
         info.target = None;
         info.attack = 1.25;
         assert_eq!(attack_gain(120.0, &info), 25);
+    }
+
+    #[test]
+    fn an_own_form_shows_everything_gained_since_the_base() {
+        let form = |attack, defense, target| FormInfo { name: String::new(), cost: 0.0, attack, defense, target, target_form: 0, look: None };
+        let forms = [form(1.3, 1.2, None), form(1.312, 1.3, None), form(1.1, 1.05, Some(CharDef::empty("body").into()))];
+        let gains = |i: usize| { let total = climbed(&forms, &forms[i]); (percent(total.attack), percent(total.defense)) };
+        assert_eq!([gains(0), gains(1), gains(2)], [(30, 20), (71, 56), (10, 5)]);
     }
 }

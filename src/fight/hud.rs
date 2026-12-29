@@ -8,7 +8,7 @@ use ume_engine::fighter::Fighter;
 use ume_engine::flags::{asf, gsf}; mod form_wheel;
 use ume_engine::matchs::{Match, BASE_H, BASE_W};
 
-mod alert_plate; mod elements; mod face; mod face_off; mod form_label; mod round_pips; mod side_panel; mod slant; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod callout; mod ordeal_alert; mod combo_tier; mod comic; mod danger; mod team_info; pub(crate) use team_info::crowds_center; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod beam_clash; mod boss_bar; mod kill_feed; mod portrait_thumb; mod timer_ring; mod training_panel; mod training_stats; mod training_stats_panel; pub(crate) mod training_data; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use comic::{speech, Heads}; pub(crate) use palette::{side_tint, team_tint}; use palette::{poly_pt, side_color};
+mod alert_plate; mod elements; mod face; mod face_off; mod face_off_box; mod form_label; mod round_pips; mod side_panel; mod slant; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod callout; mod ordeal_alert; mod combo_tier; mod comic; mod danger; mod team_info; pub(crate) use team_info::crowds_center; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod beam_clash; mod boss_bar; mod kill_feed; mod portrait_thumb; mod timer_ring; mod training_panel; mod training_stats; mod training_stats_panel; pub(crate) mod training_data; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use comic::{speech, Heads}; pub(crate) use palette::{side_tint, team_tint}; use palette::{poly_pt, side_color};
 
 pub struct Hud {
     pub replay: bool,
@@ -27,6 +27,7 @@ pub struct Hud {
     training_stats: training_stats::TrainingStats,
     feed: kill_feed::KillFeed,
     pub comic: Option<comic::Heads>,
+    pub heads: comic::Heads,
     picture: comic::Picture,
 }
 
@@ -49,6 +50,7 @@ impl Hud {
             training_stats: Default::default(),
             feed: Default::default(),
             comic: None,
+            heads: [None; 2],
             picture: Default::default(),
         }
     }
@@ -511,127 +513,7 @@ impl Hud {
         if let Some(heads) = self.comic.filter(|_| facing_off) {
             comic::face_off(ui, m, &heads);
         } else if facing_off {
-            let rt = m.round_time as f32;
-            let lead: Vec<&Fighter> = (0..2)
-                .filter_map(|sd| m.roots().find(|f| f.side == sd))
-                .collect();
-            if lead.len() == 2 {
-                for (side, f) in lead.iter().enumerate() {
-                    let (t0, t1) = if side == 0 {
-                        (8.0, 108.0)
-                    } else {
-                        (100.0, 210.0)
-                    };
-                    if rt < t0 || rt > t1 || !face_off::speaks(f) {
-                        continue;
-                    }
-                    let txt = face_off::line(f, lead[1 - side], side == 1, face_off::pick(m));
-                    let shown: String = txt.chars().take(((rt - t0) * 1.5) as usize + 1).collect();
-                    let a = ((rt - t0) / 6.0)
-                        .min(1.0)
-                        .min((t1 - rt) / 8.0)
-                        .clamp(0.0, 1.0);
-                    // wrap into at most two lines
-                    let words: Vec<&str> = txt.split(' ').collect();
-                    let mut cut = words.len();
-                    if txt.chars().count() > 26 {
-                        let mut acc = 0;
-                        for (i, wd) in words.iter().enumerate() {
-                            acc += wd.chars().count() + 1;
-                            if acc * 2 >= txt.chars().count() {
-                                cut = i + 1;
-                                break;
-                            }
-                        }
-                    }
-                    let (l1, l2) = (
-                        words[..cut.min(words.len())].join(" "),
-                        words[cut.min(words.len())..].join(" "),
-                    );
-                    let full1 = l1.chars().count();
-                    let sh1: String = shown.chars().take(full1).collect();
-                    let sh2: String = shown.chars().skip(full1 + 1).collect();
-                    let fs = 7.4;
-                    let wdt = measure_text(&l1, Some(&ui.body), (fs * s) as u16, 1.0)
-                        .width
-                        .max(measure_text(&l2, Some(&ui.body), (fs * s) as u16, 1.0).width)
-                        / s
-                        + 14.0;
-                    let hgt = if l2.is_empty() { 17.0 } else { 27.0 };
-                    let bx = if side == 0 {
-                        (BASE_W * 0.27 - wdt / 2.0).max(6.0)
-                    } else {
-                        (BASE_W * 0.73 - wdt / 2.0).min(BASE_W - wdt - 6.0)
-                    };
-                    let by = 58.0 + side as f32 * 14.0;
-                    let col = Color::from_rgba(f.def.color[0], f.def.color[1], f.def.color[2], 255);
-                    let sp = |v: Vec<Vec2>| -> Vec<Vec2> {
-                        v.into_iter().map(|q| p(q.x, q.y)).collect()
-                    };
-                    poly::solid(
-                        &sp(poly::chamfer(bx + 1.5, by + 1.8, wdt, hgt, 3.5)),
-                        Color::new(0.0, 0.0, 0.0, 0.35 * a),
-                    );
-                    let pixel_frame = dialogue_art::draw_frame(&p, s, bx, by, wdt, hgt, 0.96 * a);
-                    if !pixel_frame {
-                        poly::grad_v(
-                            &sp(poly::chamfer(bx, by, wdt, hgt, 3.5)),
-                            Color::new(1.0, 1.0, 1.0, 0.96 * a),
-                            Color::new(0.86, 0.88, 0.96, 0.96 * a),
-                        );
-                        poly::outline(
-                            &sp(poly::chamfer(bx, by, wdt, hgt, 3.5)),
-                            1.1 * s,
-                            poly::with_a(col, a),
-                        );
-                    }
-                    let tx = if side == 0 {
-                        bx + wdt * 0.28
-                    } else {
-                        bx + wdt * 0.72
-                    };
-                    poly::solid(
-                        &[
-                            p(tx - 4.0, by + hgt - 0.3),
-                            p(tx + 4.0, by + hgt - 0.3),
-                            p(tx + if side == 0 { -2.0 } else { 2.0 }, by + hgt + 9.0),
-                        ],
-                        if pixel_frame {
-                            Color::new(0.98, 0.96, 0.89, 0.96 * a)
-                        } else {
-                            Color::new(0.93, 0.94, 0.98, 0.96 * a)
-                        },
-                    );
-                    // name tab
-                    let nm = f
-                        .def
-                        .display_name
-                        .split_whitespace()
-                        .next()
-                        .unwrap_or("")
-                        .to_uppercase();
-                    let nw =
-                        measure_text(&nm, Some(&ui.display), (5.6 * s) as u16, 1.0).width / s + 8.0;
-                    poly::solid(
-                        &sp(poly::slanted(bx + 2.0, by - 7.5, nw, 7.5, 2.0)),
-                        poly::with_a(col, 0.95 * a),
-                    );
-                    text(
-                        &nm,
-                        bx + 5.0,
-                        by - 1.7,
-                        5.6,
-                        Color::new(1.0, 1.0, 1.0, a),
-                        Align::Left,
-                        true,
-                    );
-                    let ink = Color::new(0.08, 0.06, 0.16, a);
-                    text(&sh1, bx + 7.0, by + 10.4, fs, ink, Align::Left, false);
-                    if !l2.is_empty() {
-                        text(&sh2, bx + 7.0, by + 20.4, fs, ink, Align::Left, false);
-                    }
-                }
-            }
+            face_off_box::draw(ui, &p, s, m, &self.heads);
         }
         if self.replay {
             let a = 0.6 + 0.4 * (gt * 3.0).sin().abs();

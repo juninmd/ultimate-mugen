@@ -21,25 +21,25 @@ opening_es = [
   "¡Muestra tu fuerza!",
 ]
 answer_pt = [
-  "Só isso?",
   "Você não me assusta.",
   "Venha com tudo!",
-  "Hmpf... entediante.",
-  "Vai se arrepender.",
+  "Eu esperava por esta luta.",
+  "Menos conversa. Levante a guarda!",
+  "Vai se arrepender de ter vindo.",
 ]
 answer_en = [
-  "Is that all?",
   "You don't scare me.",
   "Bring it on!",
-  "Hmpf... boring.",
-  "You'll regret this.",
+  "I've been waiting for this fight.",
+  "Less talk. Raise your guard!",
+  "You'll regret coming here.",
 ]
 answer_es = [
-  "¿Solo eso?",
   "No me asustas.",
-  "¡Con todo!",
-  "Hmpf... aburrido.",
-  "Te vas a arrepentir.",
+  "¡Ven con todo!",
+  "Esperaba esta pelea.",
+  "Menos charla. ¡Sube la guardia!",
+  "Te vas a arrepentir de haber venido.",
 ]
 
 [[matchup]]
@@ -551,7 +551,7 @@ speaker = "JIN"
 style = "speech"
 sfx = "easter_coin"
 color = [0.42, 0.96, 0.72]
-title_pt = "Cheguei primeiro! Récorde do Vale do Vento!"
+title_pt = "Cheguei primeiro! Recorde do Vale do Vento!"
 title_en = "First strike! New Wind Valley record!"
 title_es = "¡Primer golpe! ¡Récord del Valle del Viento!"
 
@@ -679,9 +679,9 @@ color_b = [1.0, 0.78, 0.24]
 line_a_pt = "Piratas não têm lugar na nova ordem imperial."
 line_a_en = "Pirates have no place in the imperial order."
 line_a_es = "Los piratas no tienen lugar en el orden imperial."
-line_b_pt = "Que pena — o céu inteiro já tem dono, alteza!"
-line_b_en = "Too bad — the whole sky's already mine, Your Highness!"
-line_b_es = "¡Qué pena — todo el cielo ya es mío, alteza!"
+line_b_pt = "Que pena, alteza! Onde meu navio passa, a ordem é minha."
+line_b_en = "Too bad, Your Highness! Where my ship sails, the orders are mine."
+line_b_es = "¡Qué pena, alteza! Donde pasa mi barco, las órdenes son mías."
 
 [[exchange]]
 id = "ex_volta_haruki"

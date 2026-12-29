@@ -25,14 +25,17 @@ pub(super) fn line(f: &Fighter, other: &Fighter, answer: bool, pick: usize) -> S
     if let Some(line) = f.base_def.rivals.line_in(&other.base_def.rivals.id, answer, lang) {
         return crate::i18n::fighter_lines::shown(line).to_string();
     }
-    let moment = if answer { Moment::Taunt } else { Moment::Intro };
-    if let Some(line) = f.base_def.speech.say(moment, lang, pick) {
+    if let Some(line) = f.base_def.speech.say(Moment::Intro, lang, pick.wrapping_add(usize::from(answer))) {
         return line.to_string();
     }
-    let own = if answer { &f.def.taunt } else { &f.def.intro };
-    if !own.is_empty() {
+    let own = &f.def.intro;
+    if !own.is_empty() && !(answer && *own == other.def.intro) {
         return crate::i18n::fighter_lines::shown(own).to_string();
     }
     let hash = f.def.display_name.bytes().fold(7usize, |a, b| a.wrapping_mul(31).wrapping_add(b as usize));
     crate::easter::toml_config::generic_taunt(answer, hash).to_string()
 }
+
+#[cfg(test)]
+#[path = "face_off_tests.rs"]
+mod tests;

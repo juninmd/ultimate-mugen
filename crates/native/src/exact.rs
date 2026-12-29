@@ -111,6 +111,7 @@ fn apply_constants(spec: &MugenSpec, d: &mut CharDef) {
         d.constants.extend(spec.constants.iter().map(|(key, value)| (key.to_ascii_lowercase(), *value)));
         d.refresh_sizes();
     }
+    d.stand_as_tall_as(spec.stature.unwrap_or(1.0));
 }
 
 pub fn compile_original(nc: &NativeChar, spec: &MugenSpec, read: Reader, pal_no: i32, with_images: bool, only: Option<&[i32]>) -> CharDef {

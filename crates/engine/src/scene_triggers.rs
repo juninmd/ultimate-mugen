@@ -39,7 +39,7 @@ fn stage_bg_var(c: &Ctx, raw: Option<&str>) -> f64 {
 pub fn trigger(c: &Ctx, name: &str, args: &[Node], comp: Option<char>, raw: Option<&str>) -> Option<f64> {
     let m = c.m;
     let f = &m.fighters[c.i];
-    let l = f.lscl as f64;
+    let l = c.unit as f64;
     let arg0 = || args.first().map(|n| eval(n, c)).unwrap_or(0.0);
     let ground = m.ground_y();
     let top = m.effective_bound_high() - ground;

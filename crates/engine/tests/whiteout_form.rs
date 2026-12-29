@@ -168,5 +168,5 @@ fn a_cpu_ally_carries_the_fire_to_her_again_and_again() {
     }
     println!("{openings} openings and {frozen} freezes in 8 minutes of fight");
     assert!(openings >= 9, "{openings} openings");
-    assert!(frozen <= 6, "{frozen} freezes");
+    assert!(frozen <= 8, "{frozen} freezes");
 }

@@ -299,7 +299,7 @@ pub fn trigger_problem(name: &str, raw: Option<&str>) -> Option<String> {
     if raw.is_some_and(|r| !sane_name(r)) { return None; }
     let key = format!("trigger {name} {}", raw.unwrap_or(""));
     if let Some(v) = TRIGGER_CACHE.with(|c| c.borrow().get(&key).cloned()) { return v; }
-    let out = probe(|m| { Ctx { m, i: 0 }.trigger(name, &[Node::Num(0.0, false)], None, raw); });
+    let out = probe(|m| { Ctx::new(m, 0).trigger(name, &[Node::Num(0.0, false)], None, raw); });
     let sub_prefix = format!("{name}(");
     let problem = if !out.completed { None } else {
         out.notes.iter().filter(|(c, _)| *c == Category::Trigger).map(|(_, n)| n).find(|n| n.as_str() == name || (raw.is_some() && n.starts_with(&sub_prefix))).cloned()
@@ -311,7 +311,7 @@ pub fn trigger_problem(name: &str, raw: Option<&str>) -> Option<String> {
 pub fn redirection_supported(kind: &str) -> bool {
     if !sane_name(kind) { return false; }
     cached(format!("redirection {kind}"), || {
-        let out = probe(|m| { Ctx { m, i: 0 }.redirect(kind, Some(0.0)); });
+        let out = probe(|m| { Ctx::new(m, 0).redirect(kind, Some(0.0)); });
         !out.completed || !out.notes.iter().any(|(c, n)| *c == Category::Redirection && n == kind)
     })
 }
@@ -319,7 +319,7 @@ pub fn redirection_supported(kind: &str) -> bool {
 pub fn string_trigger_supported(name: &str) -> bool {
     if !sane_name(name) { return false; }
     cached(format!("string trigger {name}"), || {
-        let out = probe(|m| { Ctx { m, i: 0 }.cmpstr(name, false, &["s".to_string()]); });
+        let out = probe(|m| { Ctx::new(m, 0).cmpstr(name, false, &["s".to_string()]); });
         !out.completed || !out.notes.iter().any(|(c, n)| *c == Category::StringTrigger && n == name)
     })
 }

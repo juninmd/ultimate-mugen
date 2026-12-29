@@ -37,7 +37,8 @@ impl Placement {
         pose: &Pose,
         shake: [f32; 2],
     ) -> Self {
-        let k = spr.scale * pose.lscl;
+        let lscl = if !pose.explod && def.fills_view(spr, pose.scale) { pose.lscl / def.fit } else { pose.lscl };
+        let k = spr.scale * lscl;
         let (size, offset) = if pose.explod {
             (pose.scale, pose.scale)
         } else {
@@ -48,8 +49,8 @@ impl Placement {
         let flip = (pose.facing < 0.0) ^ fr.flip_h;
         let vflip = fr.flip_v ^ pose.vflip;
         let px =
-            MatchRenderer::sx(m, pose.x) + fr.x * pose.lscl * offset[0] * pose.facing + shake[0];
-        let py = MatchRenderer::sy(m, pose.y) + fr.y * pose.lscl * offset[1] + shake[1];
+            MatchRenderer::sx(m, pose.x) + fr.x * lscl * offset[0] * pose.facing + shake[0];
+        let py = MatchRenderer::sy(m, pose.y) + fr.y * lscl * offset[1] + shake[1];
         let axis_x = if flip {
             spr.width - spr.axis_x
         } else {

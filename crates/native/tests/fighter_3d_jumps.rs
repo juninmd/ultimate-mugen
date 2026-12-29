@@ -71,7 +71,7 @@ fn shunpo_double_taps_follow_screen_direction_and_leave_a_trail() {
             for bits in [key, 0, 0, 0, 0, 0, 0, 0] {
                 m.tick(&[bits, 0]);
                 let fighter = &m.fighters[0];
-                blinked |= (fighter.pos.x - previous) * direction > 75.0;
+                blinked |= (fighter.pos.x - previous) * direction > 75.0 * fighter.lscl;
                 trail |= fighter.after_image.is_some();
                 previous = fighter.pos.x;
             }

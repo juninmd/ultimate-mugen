@@ -74,7 +74,7 @@ impl Comic {
     }
 
     pub fn head(&self, ui: &Ui, f: &Fighter) -> Option<(f32, f32)> {
-        let view = self.view.filter(|_| self.on)?;
+        let view = self.view?;
         let y = f.pos.y + f.lane - crate::cinematic::standing_height(f) * 0.9;
         let at = ui.to_virtual(vec2(view.left + f.pos.x * view.scale, view.top + y * view.scale));
         Some((at.x, at.y))

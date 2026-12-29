@@ -40,7 +40,7 @@ pub fn run(m: &mut Match, i: usize, sc: &Controller) {
     let n = |m: &Match, k: &str, d: f64| m.num(i, sc, k, d, 0);
     let n2 = |m: &Match, k: &str, d: f64, idx: usize| m.num(i, sc, k, d, idx);
     let opt = |m: &Match, k: &str| m.num_opt(i, sc, k, 0);
-    let l = m.fighters[i].lscl;
+    let l = m.fighters[i].script_unit();
     match sc.kind.as_str() {
         "changestate" | "selfstate" => {
             let v = n(m, "value", 0.0) as i32;
@@ -92,7 +92,7 @@ pub fn run(m: &mut Match, i: usize, sc: &Controller) {
             if let Some(y) = y { f.pos.y += y * l; }
         }
         "posfreeze" => { let v = n(m, "value", 1.0) != 0.0; m.fighters[i].pos_freeze = v; }
-        "gravity" => { let f = &mut m.fighters[i]; f.vel.y += f.c("movement.yaccel", 0.44) * l; }
+        "gravity" => { let f = &mut m.fighters[i]; f.vel.y += f.c("movement.yaccel", 0.44) * f.lscl; }
         "ctrlset" => { let v = n(m, "value", 0.0) != 0.0; m.fighters[i].ctrl = v; }
         "statetypeset" => {
             let f = &mut m.fighters[i];

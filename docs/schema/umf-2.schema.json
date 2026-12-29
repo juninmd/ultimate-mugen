@@ -294,6 +294,7 @@
         "constants": { "type": "object", "additionalProperties": { "type": "number" }, "description": "Constants of the original .cns replaced by the UMF fighter, by their const() name, for example size.yscale." },
         "retired": { "type": "array", "items": { "type": "string" }, "description": "Commands of the original .cmd that the UMF fighter no longer answers to, because another input already does the move. The original data keeps them." },
         "scale": { "type": "number", "minimum": 0.25, "maximum": 4, "description": "Size of the fighter on screen, 1 = as drawn. Applied through localcoord, so sprites, hit boxes, velocities, helpers, projectiles and effects grow together." },
+        "stature": { "type": "number", "minimum": 0.5, "maximum": 1.6, "description": "Height next to the other fighters, 1 = the standard height. The game measures the standing pose and draws every fighter at the standard height; only giants and short fighters set this." },
         "added": {
           "type": "object",
           "description": "Animations, sprites and palettes the original character does not have, made from its own art by mugen2umf (`mugenCrops`, `mugenAnims`, `mugenPalettes`). The game ignores this list; the parity report uses it to compare only the original data.",

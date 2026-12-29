@@ -6,13 +6,14 @@ mod hitvars;
 mod vars;
 pub use hitvars::{is_hit_var, note_hit_var};
 
-pub struct Ctx<'a> { pub m: &'a Match, pub i: usize }
+pub struct Ctx<'a> { pub m: &'a Match, pub i: usize, pub unit: f32 }
 
 impl<'a> Ctx<'a> {
+    pub fn new(m: &'a Match, i: usize) -> Self { Ctx { m, i, unit: m.fighters[i].script_unit() } }
     fn f(&self) -> &Fighter { &self.m.fighters[self.i] }
     fn enemy_index(&self) -> Option<usize> { self.m.enemy(self.i, 0) }
     fn enemy(&self) -> Option<&Fighter> { self.enemy_index().map(|e| &self.m.fighters[e]) }
-    fn to_local(&self, world: f32) -> f64 { crate::local_units::to_local(world, self.f().lscl) }
+    fn to_local(&self, world: f32) -> f64 { crate::local_units::to_local(world, self.unit) }
     fn local_delta(&self, other: &Fighter, comp: Option<char>) -> f64 {
         if comp == Some('z') { return 0.0; }
         let f = self.f(); self.to_local(if comp == Some('y') { other.pos.y - f.pos.y } else { (other.pos.x - f.pos.x) * f.facing })
@@ -115,7 +116,7 @@ impl<'a> Host for Ctx<'a> {
             "stateowner" => f.state_giver.and_then(|id| m.idx(id)).unwrap_or(self.i),
             _ => { crate::diagnostics::note_unsupported(crate::diagnostics::Category::Redirection, kind); return None }
         };
-        Some(Ctx { m, i })
+        Some(Ctx { m, i, unit: self.unit })
     }
     fn cmpstr(&self, name: &str, neg: bool, values: &[String]) -> bool {
         let v0 = values.first().map(|s| s.as_str()).unwrap_or("");
@@ -188,7 +189,7 @@ impl<'a> Host for Ctx<'a> {
         if name == "var" || name == "sysvar" { (v as i32) as f64 } else { v }
     }
     fn trigger(&self, name: &str, args: &[Node], comp: Option<char>, raw: Option<&str>) -> f64 {
-        let f = self.f(); let m = self.m; let l = f.lscl as f64;
+        let f = self.f(); let m = self.m; let l = self.unit as f64;
         let a0 = || self.a(args, 0);
         let edist = |front: bool| self.edge_dist(front) as f64;
         match name {
@@ -262,7 +263,7 @@ impl<'a> Host for Ctx<'a> {
             "hitvel" => self.to_local(if comp == Some('y') { f.ghv.yvel } else { f.ghv.xvel }),
             "parentexist" => b(f.parent.and_then(|p| m.idx(p)).is_some_and(|k| !m.fighters[k].destroyed)),
             "airjumpcount" => f.air_jumps as f64,
-            "const" => self.const_val(raw.unwrap_or("")),
+            "const" => self.const_in_unit(raw.unwrap_or("")),
             "const240p" => a0() * f.def.local_w as f64 / 320.0,
             "const480p" => a0() * f.def.local_w as f64 / 640.0,
             "const720p" => a0() * f.def.local_w as f64 / 1280.0, "const1080p" => a0() * f.def.local_w as f64 / 1920.0,

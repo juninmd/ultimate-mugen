@@ -23,7 +23,7 @@ fn pretty(v: &Value) -> String {
 
 fn run_parity(src: &source::Source, out: &Path) -> Result<parity::Parity, String> {
     let sources = ume_engine::loader::read_mugen_sources(&src.vfs, &src.def)?;
-    let orig = Arc::new(ume_engine::loader::assemble_mugen_char(sources.clone(), 1, true));
+    let orig = Arc::new(bundle::original(sources.clone()));
     let loaded = bundle::load(out)?;
     let (base, full) = (Arc::new(bundle::compile_base(&loaded, 1, true)?), Arc::new(bundle::compile(&loaded, 1, true)?));
     let routes = routes::routes(&sources, &orig.commands);
@@ -71,7 +71,7 @@ fn evidence_tool(a: &Args) -> Result<String, String> {
     let mut routes: Vec<routes::Route> = picked.iter().map(|m| m.route.clone()).collect();
     routes.extend(report.added.iter().filter(|m| m.reached && (wanted.is_empty() || wanted.contains(&m.route.command.to_ascii_lowercase()))).map(|m| m.route.clone()));
     let sources = ume_engine::loader::read_mugen_sources(&src.vfs, &src.def)?;
-    let orig = Arc::new(ume_engine::loader::assemble_mugen_char(sources, 1, true));
+    let orig = Arc::new(bundle::original(sources));
     let umf = Arc::new(bundle::compile(&bundle::load(out)?, 1, true)?);
     let dir = bundle::find_json(out)?.with_file_name("evidence");
     let written = parity::evidence(&orig, &umf, &routes, &dir)?;

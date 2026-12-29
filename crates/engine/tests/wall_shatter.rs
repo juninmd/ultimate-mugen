@@ -90,3 +90,25 @@ fn wall_shatter_is_non_lethal_at_one_hp() {
         m.fighters[1].life
     );
 }
+
+#[test]
+fn wall_shatter_does_not_resurrect_ko_fighter() {
+    let mut m = duel(mugen_char("p1", ""), mugen_char("p2", ""));
+    m.stage.bound_left = -240.0;
+    m.stage.bound_right = 240.0;
+    m.camera.x = -240.0;
+
+    let stage_left = m.stage.bound_left - m.view_w / 2.0;
+    m.fighters[1].pos.x = stage_left + 10.0;
+    m.fighters[1].pos.y = -20.0;
+    m.fighters[1].vel.x = 11.0;
+    m.fighters[1].state_no = 5050;
+    m.fighters[1].move_type = 'H';
+    m.fighters[1].physics = 'N';
+    m.fighters[1].life = 0.0;
+    m.fighters[1].alive = false;
+
+    m.tick(&[0, 0]);
+    assert_eq!(m.fighters[1].life, 0.0);
+    assert!(!m.fighters[1].alive);
+}

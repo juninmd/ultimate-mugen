@@ -47,9 +47,13 @@ impl Match {
             let in_hit = f.move_type == 'H' || f.ghv.fall;
             if (at_stage_left || at_stage_right) && !f.ghv.wall_bounced && in_hit {
                 f.ghv.wall_bounced = true;
-                let before = f.life;
-                f.life = (f.life - WALL_SHATTER_DAMAGE).max(1.0);
-                let dealt = (before - f.life).max(0.0);
+                let dealt = if f.alive && f.life > 1.0 {
+                    let before = f.life;
+                    f.life = (f.life - WALL_SHATTER_DAMAGE).max(1.0);
+                    (before - f.life).max(0.0)
+                } else {
+                    0.0
+                };
                 let rebound = if at_stage_left {
                     5.8 * f.lscl
                 } else {

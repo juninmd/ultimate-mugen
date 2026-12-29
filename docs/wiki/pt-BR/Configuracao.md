@@ -94,16 +94,19 @@ Menu principal › **Importar M.U.G.E.N** é o único ponto de entrada. Na web o
 | Ação | Teclado P1 | Teclado P2 | Gamepad | Toque |
 |---|---|---|---|---|
 | Mover | setas | `I` `K` `J` `L` | D-pad / analógico | analógico virtual |
-| Socos `x` `y` `z` | `Q` `W` `E` | Num `4` `5` `6` | □ △ | LP HP |
-| Chutes `a` `b` `c` | `A` `S` `D` | Num `1` `2` `3` | ✕ ○ | LK HK |
-| Especiais rápidos | `V` `B` `N` | Num `7` `8` `9` | — | ESPECIAL, SUPER |
+| Socos `x` `y` `z` (LP/MP/HP) | `Q` `W` `E` | Num `4` `5` `6` | □ △ R1 (PS) / X Y RB (Xbox) | X Y Z |
+| Chutes `a` `b` `c` (LK/MK/HK) | `A` `S` `D` | Num `1` `2` `3` | ✕ ○ R2 (PS) / A B RT (Xbox) | A B C |
+| Especiais rápidos | `V` `B` `N` | Num `7` `8` `9` | Start (MENU/OPTIONS) | ESP, SUPER |
 | Atalhos de golpe (slots 1-4) | `1` `2` `3` `4` | — | L1, L2, R1, R2 | — |
-| Despertar (transformar) | `T` | Num `0` | L3 + R3 / SELECT | — |
-| Troca (modo Tag) | `G` | Num Enter | L3 + R3 / SELECT | botão de despertar |
-| Carregar ki | `R` | Num Decimal | R3 (sozinho) / START | — |
+| Despertar (transformar) | `T` | Num `0` | L3 + R3 / SELECT | AWAKE |
+| Troca (modo Tag) | `G` | Num Enter | L3 + R3 / SELECT | AWAKE (botão de despertar) |
+| Defender (História e Arena) | `C` | Num Multiply | LB (Xbox) / L1 (PS) | GUARD / DEF. |
+| Carregar ki | `R` | Num Decimal | RS (Xbox) / R3 (PS) | KI |
 | Provocar (taunt) | `F` | Num Divide | — | — |
-| Pausa / hitboxes | `Esc` / `F2` | `Esc` / `F2` | START | ❚❚ |
+| Pausa / hitboxes | `Esc` / `F2` | `Esc` / `F2` | MENU/OPTIONS / `F2` | II |
 | Tela cheia / FPS | `F11` / `F3` | — | — | — |
+
+O guia de Controles mostra todas as ações de luta em teclado, Xbox, PlayStation e toque, com as teclas atuais, os seis botões de ataque e um teste ao vivo que acende cada glifo enquanto você aperta.
 
 Os nomes `x y z a b c` são os mesmos usados nos comandos (`input`) dos personagens.
 

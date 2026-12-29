@@ -42,6 +42,8 @@ impl TouchPad {
     }
 }
 
+pub const PAUSE_LABEL: &str = "II";
+
 pub fn label(bit: u32) -> &'static str {
     match bit {
         k::X => "X",
@@ -53,6 +55,26 @@ pub fn label(bit: u32) -> &'static str {
         k::D2 => crate::i18n::tr3("ESP", "SP", "ESP"),
         k::W => "SUPER",
         k::T => crate::i18n::tr3("DESP.", "AWAKE", "DESP."),
-        _ => "II",
+        k::S => "KI",
+        k::GUARD => crate::i18n::tr3("DEF.", "GUARD", "DEF."),
+        k::TAG => crate::i18n::tr3("DESP.", "AWAKE", "DESP."),
+        k::TAUNT => "—",
+        _ => PAUSE_LABEL,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn charge_pause_and_guard_glyphs_stay_distinct() {
+        crate::i18n::set(crate::i18n::Lang::En);
+        assert_eq!(label(k::S), "KI");
+        assert_eq!(PAUSE_LABEL, "II");
+        assert_ne!(label(k::S), PAUSE_LABEL);
+        assert_eq!(label(k::GUARD), "GUARD");
+        assert_eq!(label(k::TAG), "AWAKE");
+        assert_eq!(label(k::TAUNT), "—");
     }
 }

@@ -91,7 +91,8 @@ mod tests {
     fn accessibility_section() {
         let (t, _, w) = parse("[accessibility]\nhud_opacity = 0.5\ncolorblind = true\nreduce_motion = true\nreduce_flash = true\nreduce_shake = true\n");
         assert_eq!(t.hud_opacity, 0.5);
-        assert!(t.move_callouts);
+        assert!(t.move_callouts && t.technique_scenes);
+        assert!(!parse("[accessibility]\ntechnique_scenes = false\n").0.technique_scenes);
         let (off, _, w_off) = parse("[accessibility]\nmove_callouts = false\n");
         assert!(!off.move_callouts && w_off.is_empty());
         let (bad, _, w_bad) = parse("[accessibility]\nmove_callouts = 1\n");

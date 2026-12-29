@@ -23,7 +23,7 @@ mod ko;
 mod rush;
 mod shock;
 mod sheet;
-mod speed_lines; mod spark; mod stage_objects; mod story_juice; mod street_danger; mod cinema; mod cutin; mod banner_stack; mod round_reset; mod super_jump; mod team_focus; #[cfg(test)] mod priority_tests;
+mod speed_lines; mod spark; mod stage_objects; mod story_juice; mod street_danger; mod cinema; mod cutin; mod banner_stack; mod round_reset; mod super_jump; mod team_focus; mod technique; #[cfg(test)] mod priority_tests;
 pub mod quality;
 pub use speed_lines::speed_lines;
 
@@ -181,7 +181,7 @@ pub struct Vfx {
     tick: u32,
     pub cinema: cinema::CinemaDirector,
     pub human: Vec<u32>,
-    priority: bool, pub comic: comic::Comic,
+    priority: bool, pub comic: comic::Comic, pub scenes: technique::Theater,
 }
 
 const MAX_FLOATS: usize = 6;
@@ -237,7 +237,7 @@ impl Vfx {
             tick: 0,
             cinema: cinema::CinemaDirector::default(),
             human: vec![],
-            priority: false, comic: comic::Comic::default(),
+            priority: false, comic: comic::Comic::default(), scenes: Default::default(),
         }
     }
     fn r(&mut self) -> f32 {
@@ -679,7 +679,7 @@ impl Vfx {
 
     /// Per simulation tick: landing / run dust, super aura.
     pub fn tick(&mut self, m: &Match) {
-        self.tick = self.tick.wrapping_add(1);
+        self.tick = self.tick.wrapping_add(1); self.scenes.tick(m);
         self.snap.resize(m.fighters.len(), Snap::default());
         self.squash.resize(m.fighters.len(), 0.0);
         for (side, (fi, f)) in m
@@ -879,7 +879,7 @@ impl Vfx {
 
     /// Per rendered frame (real time).
     pub fn update(&mut self, dt: f32) {
-        self.sheets.update(dt); self.comic.update(dt);
+        self.sheets.update(dt); self.comic.update(dt); self.scenes.update(dt, &mut self.sfx);
         let k = dt * 60.0;
         for p in &mut self.parts {
             p.life -= dt;

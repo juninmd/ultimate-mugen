@@ -89,12 +89,13 @@ impl App {
         }
         self.trials_step(dt); self.tutorial_step(dt); self.journey_watch();
         let s = self.session.as_mut().unwrap();
-        if !s.paused {
+        let scene = !s.paused && s.vfx.scenes.playing();
+        if !s.paused && !scene {
             crate::easter::tick(&s.m, &s.stage.info.name, &mut self.audio);
         }
         let framing = if replaying { ume_engine::replay_camera::frame(&mut s.m) } else { None };
         crate::power_arena::dock_above_touch_pad(self.c.touch.enabled); s.draw(&mut self.g, &self.ui);
-        if !s.paused {
+        if !s.paused && !scene {
             let gap = if self.c.touch.enabled { 24.0 } else { 8.0 };
             let below_trial = s.m.training && !self.c.touch.enabled;
             let top = if below_trial { s.vfx.below_banners(super::trials_hud::TOP) + super::trials_hud::HEIGHT + gap } else { s.vfx.below_banners(s.vfx.banner_top - gap) };
@@ -106,14 +107,16 @@ impl App {
         if replaying {
             crate::app::replay_transport::draw(self);
         }
-        self.trials_draw(); self.tutorial_draw(); self.simple_controls_draw();
-        if self.survival_is_playing() {
-            self.survival_hud();
+        if !scene {
+            self.trials_draw(); self.tutorial_draw(); self.simple_controls_draw();
+            if self.survival_is_playing() {
+                self.survival_hud();
+            }
+            if self.story_is_playing() {
+                self.story_hud();
+            }
+            self.nemesis_overlay(); self.fate_overlay();
         }
-        if self.story_is_playing() {
-            self.story_hud();
-        }
-        self.nemesis_overlay(); self.fate_overlay();
         #[cfg(not(any(target_os = "android", target_os = "ios")))]
         if let Some(n) = self.session.as_ref().and_then(|s| s.net.as_ref()) {
             self.net_overlay(n);

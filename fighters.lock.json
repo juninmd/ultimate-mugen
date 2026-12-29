@@ -1,5 +1,5 @@
 {
-  "commit": "f8eb0d60c19c5caa0493004b9f022b44156ee463",
+  "commit": "a4a8c1cab0c1d26f5e28948469071dcef544d819",
   "fighters": [
     {
       "id": "kaito",
@@ -198,7 +198,7 @@
     },
     {
       "file": "tools/overlays/goku_ssj4_size_and_power.cns",
-      "sha256": "26a4d5ecae659bd94f6495f1eec457b9d1d1b3de92766232971f69e502d9f521"
+      "sha256": "843626aee00be546fefdfc6ad867bcd6a5365e372430c89a56c9cd490b625eee"
     },
     {
       "file": "tools/overlays/goku_ssj4_super_kamehameha.cns",
@@ -211,6 +211,10 @@
     {
       "file": "tools/overlays/goku_ssj4_zanzoken_counter.cns",
       "sha256": "ca13efd3583a865de41baf0468b216b272efbb0094b053c49041c53ba84896a0"
+    },
+    {
+      "file": "tools/overlays/goku_ui_instinct.cns",
+      "sha256": "dc847535cbdf4fa74bac0ed928cbb293dfc6f4d6398b93aad3364f73fe946cf9"
     }
   ]
 }

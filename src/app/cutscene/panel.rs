@@ -14,7 +14,7 @@ const FACE: f32 = 156.0;
 const SLANT: f32 = 14.0;
 const TEXT_MARGIN: f32 = 26.0;
 const TEXT_SIZE: f32 = 22.0;
-const LETTERS_PER_SECOND: f32 = 48.0;
+pub(super) const LETTERS_PER_SECOND: f32 = 48.0;
 
 pub(super) fn spoken(page: &Page, t: f32) -> (usize, bool) {
     let total = page.text.chars().count();

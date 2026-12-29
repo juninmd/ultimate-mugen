@@ -13,7 +13,7 @@ mod aura_anchor;
 mod final_form;
 mod elixir;
 mod boss_phase;
-mod boss_stun; mod grudge; mod ordeal; pub mod comic;
+mod boss_stun; mod grudge; mod oath; mod ordeal; pub mod comic;
 mod crack;
 mod dash;
 #[cfg(test)]
@@ -333,7 +333,7 @@ impl Vfx {
             | Event::Transform { fighter }
             | Event::Elixir { fighter }
             | Event::BossPhase { fighter, .. }
-            | Event::BossStun { fighter } | Event::Grudge { fighter, .. }
+            | Event::BossStun { fighter } | Event::Oath { fighter } | Event::Grudge { fighter, .. }
             | Event::Rush { fighter, .. }
             | Event::Cinema { fighter, .. } => hot(*fighter),
             _ => false,
@@ -649,7 +649,7 @@ impl Vfx {
             Event::Transform { fighter } => self.on_transform(*fighter, m),
             Event::Elixir { fighter } => self.on_elixir(*fighter, m),
             Event::BossPhase { fighter, phase } => self.on_boss_phase(*fighter, *phase, m),
-            Event::BossStun { fighter } => self.on_boss_stun(*fighter, m), Event::Ordeal(ordeal) => self.on_ordeal(ordeal, m), Event::Grudge { fighter, technique, moment } => self.on_grudge(*fighter, *technique, *moment, m),
+            Event::BossStun { fighter } => self.on_boss_stun(*fighter, m), Event::Ordeal(ordeal) => self.on_ordeal(ordeal, m), Event::Oath { fighter } => self.on_oath(*fighter, m), Event::Grudge { fighter, technique, moment } => self.on_grudge(*fighter, *technique, *moment, m),
             Event::Rush { fighter, guarded, .. } => self.on_rush(*fighter, *guarded, m),
             Event::Cinema { fighter, bars, slow, invert, lines, flash } => self.on_cinema_event(*fighter, *bars, *slow, *invert, *lines, *flash, m),
             Event::Fight => {

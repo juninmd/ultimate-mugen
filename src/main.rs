@@ -31,7 +31,7 @@ mod lite;
 
 mod stage; use stage::{boss_arena, caldera, ghost_deck, skyfall, whiteout, moonless, mirage, toll, bloom, court, ordeal_stage, power_arena, power_arena_elixir, stage_data, stagefx, stagelook, stageprops, stages, storm_eye, texgen, void_arena};
 
-mod modes; use modes::{arena_rules, boss, nemesis, route, story, tournament, tower, trials, tutorial};
+mod modes; use modes::{arena_rules, boss, nemesis, route, story, tournament, tower, trials, tutorial, usurper};
 mod screen_art;
 mod update;
 #[cfg(target_arch = "wasm32")]

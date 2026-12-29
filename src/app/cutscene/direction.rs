@@ -1,5 +1,6 @@
 use crate::app::arcade::AUDIENCE;
 use super::interlude::{AFTER, WATCH};
+use super::fate::{DETHRONED, VERDICT};
 use super::plates::Set;
 use super::possession::{FREED, POSSESSION, TOGETHER};
 
@@ -7,6 +8,8 @@ use super::possession::{FREED, POSSESSION, TOGETHER};
 mod scenes;
 #[path = "interlude_scenes.rs"]
 mod interlude_scenes;
+#[path = "fate_scenes.rs"]
+mod fate_scenes;
 #[path = "possession_scenes.rs"]
 mod possession_scenes;
 
@@ -201,6 +204,7 @@ pub(super) fn direct(beat: &Beat, set: &Set) -> Shot {
         10 => scenes::rival(beat, set),
         WATCH..=AFTER => interlude_scenes::interlude(beat, set),
         POSSESSION..=FREED => possession_scenes::possession(beat, set),
+        VERDICT..=DETHRONED => fate_scenes::fate(beat, set),
         21 => scenes::last_trial(beat, set),
         AUDIENCE => scenes::audience(beat, set),
         _ => scenes::ending(beat, set),

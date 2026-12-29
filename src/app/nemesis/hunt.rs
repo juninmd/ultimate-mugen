@@ -46,7 +46,7 @@ impl App {
             if hunt.waiting && hunt.foe == who {
                 hunt.rule = rule;
             }
-        } else if Some(who) != boss && run.index < end {
+        } else if Some(who) != boss && run.index < end && run.fate.usurper != Some(who) {
             run.hunt = Some(Hunt { foe: who, at: run.meeting_point(who, rung_after(run.index, dice, end), end), rule, waiting: true });
         }
     }

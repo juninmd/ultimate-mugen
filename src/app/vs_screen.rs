@@ -41,6 +41,7 @@ impl App {
             self.draw_versus_burst(t);
             self.draw_story_boss_tag(t);
             self.draw_arcade_ladder_bar(t);
+            self.draw_fate_strip(t - 0.4);
         }
         if !ready {
             self.holo_chips(step_now, 10.0, 50.0, 62.0);

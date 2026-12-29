@@ -23,18 +23,10 @@ pub(super) fn draw_loop(
     .flatten()
     .unwrap_or(0);
     let ticks = if period > 0 { ticks % (period + 20) } else { ticks };
-    draw(id, anim, ticks, center_x, bottom, height, mirror)
+    draw(id, anim, ticks, [center_x, bottom, height], mirror, crate::gfx::WHITE)
 }
 
-pub(super) fn draw(
-    id: &str,
-    anim: i32,
-    ticks: i32,
-    center_x: f32,
-    bottom: f32,
-    height: f32,
-    mirror: bool,
-) -> bool {
+pub(super) fn draw(id: &str, anim: i32, ticks: i32, [center_x, bottom, height]: [f32; 3], mirror: bool, tint: crate::gfx::Color) -> bool {
     let facing = if mirror { Facing::Left } else { Facing::Right };
     let id = id.trim_start_matches("umf:");
     bindings::with(id, false, |b| {
@@ -49,7 +41,7 @@ pub(super) fn draw(
             lens: 0.0,
             aim: 0.0,
         };
-        canvas::present(b, (id, false, FIT_SLOT + mirror as usize), at).draw([0.0, 0.0], crate::gfx::WHITE);
+        canvas::present(b, (id, false, FIT_SLOT + mirror as usize), at).draw([0.0, 0.0], tint);
     })
     .is_some()
 }

@@ -23,6 +23,19 @@ pub(super) struct Cast {
     pub shade: Option<Arc<CharDef>>,
 }
 
+impl Cast {
+    fn of(&self, role: Role) -> Option<&Arc<CharDef>> {
+        match role {
+            Role::Hero => &self.hero,
+            Role::Boss => &self.boss,
+            Role::Ally => &self.ally,
+            Role::Rival => &self.rival,
+            Role::Shade => &self.shade,
+        }
+        .as_ref()
+    }
+}
+
 pub(super) struct Placed {
     pub sprite: PlacedSprite,
     pub feet: (f32, f32),
@@ -65,6 +78,17 @@ pub(super) fn position(actor: &Actor, t: f32) -> (i32, Spot, f32) {
     }
 }
 
+fn tint_of(actor: &Actor, beat: &Beat) -> Color {
+    let tint = if actor.shadow {
+        SILHOUETTE
+    } else if beat.who == 0 || beat.who == speaks_as(actor.role) || shot_is_solo(beat) {
+        WHITE
+    } else {
+        DIMMED
+    };
+    if actor.role == Role::Shade && !actor.shadow { Color::new(tint.r * STOLEN.r, tint.g * STOLEN.g, tint.b * STOLEN.b, 1.0) } else { tint }
+}
+
 fn one_shot_clock(fighter: &CharDef, pose: i32, t: f32) -> f32 {
     let total = fighter.anims.get(&pose).map_or(1, |anim| anim.total_time.max(1));
     t.min((total - 1) as f32 / 60.0)
@@ -72,15 +96,7 @@ fn one_shot_clock(fighter: &CharDef, pose: i32, t: f32) -> f32 {
 
 impl App {
     pub(super) fn place_actor(&mut self, actor: &Actor, beat: &Beat, cast: &Cast, view: &View, t: f32) -> Option<Placed> {
-        let speaker = speaks_as(actor.role);
-        let fighter = match actor.role {
-            Role::Hero => &cast.hero,
-            Role::Boss => &cast.boss,
-            Role::Ally => &cast.ally,
-            Role::Rival => &cast.rival,
-            Role::Shade => &cast.shade,
-        };
-        let fighter = fighter.as_ref()?;
+        let fighter = cast.of(actor.role)?;
         let (pose, at, clock) = position(actor, t);
         let clock = if actor.hold { one_shot_clock(fighter, pose, clock) } else { clock };
         let slash = pose == STRIKE && (beat.form == 2 && actor.role == Role::Boss || !fighter.anims.contains_key(&STRIKE));
@@ -89,14 +105,7 @@ impl App {
             (Role::Boss, form @ 2..) => -1000 * (form.min(DRAWN_FORMS) as i32 - 1) - pose,
             _ => pose,
         };
-        let tint = if actor.shadow {
-            SILHOUETTE
-        } else if beat.who == 0 || beat.who == speaker || shot_is_solo(beat) {
-            WHITE
-        } else {
-            DIMMED
-        };
-        let tint = if actor.role == Role::Shade && !actor.shadow { Color::new(tint.r * STOLEN.r, tint.g * STOLEN.g, tint.b * STOLEN.b, 1.0) } else { tint };
+        let tint = tint_of(actor, beat);
         let feet = effects::project(view, at.x, at.y);
         let [top, bottom, ..] = self.char_extent(fighter);
         let size = at.h * view.zoom / (bottom - top).max(1.0);
@@ -104,7 +113,22 @@ impl App {
         Some(Placed { sprite, feet, tint })
     }
 
+    fn draw_modeled(&mut self, actor: &Actor, beat: &Beat, cast: &Cast, view: &View, t: f32, paint: &Paint) -> bool {
+        let Some(id) = cast.of(actor.role).map(|fighter| fighter.id.clone()).filter(|id| crate::model3d::is_3d(id)) else { return false };
+        let (pose, at, clock) = position(actor, t);
+        let (x, y) = effects::project(view, at.x, at.y);
+        let tint = match paint {
+            Paint::Flat(color) => *color,
+            Paint::Lit(_) => tint_of(actor, beat),
+        };
+        lights::shadow(self, (x, y), at.h * view.zoom);
+        crate::model3d::draw_tinted(&id, pose, (clock * 60.0) as i32, [self.ui.x(x), self.ui.y(y), at.h * view.zoom * self.ui.s], actor.flip, tint)
+    }
+
     pub(super) fn draw_actor(&mut self, actor: &Actor, beat: &Beat, cast: &Cast, view: &View, t: f32, paint: &Paint) {
+        if self.draw_modeled(actor, beat, cast, view, t, paint) {
+            return;
+        }
         let Some(Placed { sprite, feet, tint }) = self.place_actor(actor, beat, cast, view, t) else { return };
         let climate = match paint {
             Paint::Flat(color) => return sprite.silhouette(0.0, 0.0, *color),

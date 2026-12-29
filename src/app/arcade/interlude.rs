@@ -1,3 +1,4 @@
+use crate::app::cutscene::fate;
 use crate::app::cutscene::possession::{CHALLENGER, FREED, POSSESSION, TOGETHER};
 use crate::app::cutscene::interlude::{AFTER, EVE, NIGHTMARE, RISE, WATCH};
 use crate::app::{App, Mode, Screen};
@@ -56,6 +57,7 @@ impl App {
         match kind {
             0 | WATCH | NIGHTMARE | EVE | CHALLENGER => self.boss_idx(),
             AFTER => self.next_boss(),
+            kind if fate::foretold(kind) => self.boss_idx(),
             _ => Some(self.sel.1),
         }
     }
@@ -66,6 +68,7 @@ impl App {
             NIGHTMARE | POSSESSION => [None, Some(self.sel.0)],
             CHALLENGER | TOGETHER => [None, self.puppet()],
             FREED => [self.champion(), None],
+            kind if fate::is(kind) => self.fate_guests(kind),
             _ => [None, None],
         }
     }

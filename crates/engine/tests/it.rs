@@ -21,6 +21,7 @@ mod boss_mode;
 mod boss_phase;
 mod final_boss;
 mod possession;
+mod oath;
 mod boss_stun;
 #[cfg(fighters)] mod boss_story;
 mod camera_depth;

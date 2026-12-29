@@ -176,6 +176,7 @@ impl App {
     }
 
     pub(crate) fn leave_replay(&mut self) {
+        crate::app::replay_seek::clear();
         self.audio.stop_music();
         self.session = None;
         self.replaying = None;

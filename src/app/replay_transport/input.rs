@@ -147,7 +147,8 @@ fn apply(app: &mut App, control: Control) -> bool {
         Control::Seek(delta) => {
             let total = app.replaying.as_ref().map(|r| r.rec.len()).unwrap_or(0);
             let tick = app.session.as_ref().map(|s| s.rec.len().min(total)).unwrap_or(0);
-            replay_seek::request(seek_target(tick, delta, total));
+            let target = chained_seek_target(tick, replay_seek::pending_target(), delta, total);
+            replay_seek::request(target);
             false
         }
         Control::Restart => {

@@ -1,7 +1,7 @@
 use super::App;
 use std::cell::Cell;
 
-pub(super) const MAX_TICKS_PER_FRAME: usize = 12;
+pub(crate) const MAX_TICKS_PER_FRAME: usize = 12;
 
 thread_local! {
     static SEEK: Cell<Option<usize>> = const { Cell::new(None) };
@@ -15,11 +15,11 @@ pub(crate) fn is_seeking() -> bool {
     SEEK.with(|seek| seek.get().is_some())
 }
 
-fn pending() -> Option<usize> {
+pub(super) fn pending_target() -> Option<usize> {
     SEEK.with(Cell::get)
 }
 
-fn clear() {
+pub(super) fn clear() {
     SEEK.with(|seek| seek.set(None));
 }
 
@@ -32,7 +32,7 @@ pub(super) fn needs_rebuild(current: usize, target: usize) -> bool {
 }
 
 pub(super) async fn apply(app: &mut App) -> bool {
-    let Some(target) = pending() else {
+    let Some(target) = pending_target() else {
         return false;
     };
     let Some(replay) = app.replaying.clone() else {

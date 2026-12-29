@@ -26,7 +26,7 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         }
         s.m.root_indices()
     };
-    {
+    let (piloted, last) = {
         let App {
             session, c, audio, ..
         } = app;
@@ -49,7 +49,19 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
             f.anim_no,
             f.pos.x
         );
-    }
+        (f.piloted, last)
+    };
     screen(app, dir, "tag-pilot-human", 1).await;
+    assert!(piloted, "tagged-in partner should be piloted by the human");
+    assert_ne!(
+        last & k::PILOT,
+        0,
+        "tagged-in partner lost the human pilot bit"
+    );
+    assert_ne!(
+        last & k::L,
+        0,
+        "human input did not reach the tagged-in partner"
+    );
     crate::hud::debug_panel::set(false);
 }

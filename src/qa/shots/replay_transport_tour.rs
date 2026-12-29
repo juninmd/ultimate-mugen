@@ -49,6 +49,10 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     println!(
         "replay-transport: seek_progress start={before_progress} after_one_frame={first_tick} target={target}"
     );
+    assert!(
+        first_tick <= before_progress + crate::app::replay_seek::MAX_TICKS_PER_FRAME,
+        "seek advanced {first_tick} from {before_progress} in one frame, over budget"
+    );
     next_frame().await;
     settle(app).await;
     screen(app, dir, "replay-transport-seeked", 0).await;

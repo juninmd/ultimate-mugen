@@ -79,19 +79,23 @@ impl Match {
             return true;
         }
         let me = &self.fighters[i];
-        let body = fighter_bounds(me, 2);
         let margin = GUARD_THREAT_MARGIN * me.lscl;
+        let mut body: Option<Option<Box4>> = None;
+        let body_bounds = |cache: &mut Option<Option<Box4>>| *cache.get_or_insert_with(|| fighter_bounds(me, 2));
         for (enemy, e) in self.fighters.iter().enumerate() {
             if e.faction == me.faction || e.destroyed || !e.alive || e.ikemen.standby || e.has_assert(asf::UNGUARDABLE) || !self.same_lane(i, enemy) { continue; }
             if e.move_type != 'A' || !e.hitdef_active { continue; }
             let Some(h) = &e.hitdef else { continue };
             if h.guardflag.is_empty() || (e.pos.x - me.pos.x).abs() > h.guard_dist * e.lscl { continue; }
-            if box_reaches(fighter_bounds(e, 1), body, margin) { return true; }
+            let Some(d) = body_bounds(&mut body) else { return false };
+            if box_reaches(fighter_bounds(e, 1), Some(d), margin) { return true; }
         }
-        self.projectiles.iter().any(|p| {
-            p.faction != me.faction && !p.dying && !p.hitdef.guardflag.is_empty() && (p.pos.x - me.pos.x).abs() <= p.guard_dist
-                && box_reaches(proj_bounds(p, 1), body, margin)
-        })
+        for p in &self.projectiles {
+            if p.faction == me.faction || p.dying || p.hitdef.guardflag.is_empty() || (p.pos.x - me.pos.x).abs() > p.guard_dist { continue; }
+            let Some(d) = body_bounds(&mut body) else { return false };
+            if box_reaches(proj_bounds(p, 1), Some(d), margin) { return true; }
+        }
+        false
     }
 }
 

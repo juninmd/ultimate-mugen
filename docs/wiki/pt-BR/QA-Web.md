@@ -8,7 +8,7 @@ A suíte joga o build wasm de verdade no Chromium headless, em shards paralelos,
 
 | Shard | Cenários |
 |---|---|
-| `ui` | fluxo título até a luta, clique em Arcade, intro da história, epílogo |
+| `ui` | menu principal em 640x360, 1024x768 e 2560x1080 (`resolutions`), fluxo título até a luta, clique em Arcade, intro da história, epílogo |
 | `mobile` | menu por toque, controles de toque na luta, smoke da engine em viewport Pixel 7 |
 | `engine` | smoke da engine (`?smoke=1`): boot, menus, seleção, treino, 5v5, história; mais o autoteste do guard |
 | `loading` | import M.U.G.E.N (kfm), lutadores nativos com despertares, arena de poder, desbloqueio de áudio, tela de erro fatal (`unreachable`) |

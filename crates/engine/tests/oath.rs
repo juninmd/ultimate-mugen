@@ -95,3 +95,17 @@ fn both_fighters_open_with_a_full_bar_when_the_rival_was_respected() {
     m.seal_fate(FateRule { hero: charged, rival: charged, ..FateRule::default() });
     assert!(m.fighters.iter().all(|f| f.power == f.power_max));
 }
+
+#[test]
+fn the_nightmare_has_five_times_the_life_and_clock_of_the_fighter_it_copies() {
+    let life = last_battle(FateRule::default()).fighters[BOSS].life_max;
+    let mut m = Match::new(common_def(), None, flat_stage());
+    m.add_player(mugen_char("hero", ""), 0, 0, 1);
+    m.add_player(mugen_char("hero", ""), 1, 0, 1);
+    m.round_ticks = 600;
+    m.seal_fate(FateRule { nightmare: true, ..FateRule::default() });
+    let (hero, dream) = (&m.fighters[HERO], &m.fighters[BOSS]);
+    assert_eq!((hero.life_max, hero.life_bars, hero.possessed), (life, 1, false));
+    assert_eq!((dream.life_max, dream.life, dream.life_bars, dream.possessed), (life * 5.0, life * 5.0, 5, true));
+    assert_eq!(m.round_ticks, 3000);
+}

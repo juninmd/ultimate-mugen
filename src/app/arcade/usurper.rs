@@ -39,7 +39,7 @@ impl ArcadeRun {
 
 impl App {
     pub(crate) fn meets_the_usurper(&self) -> bool {
-        self.fated().is_some_and(|run| run.usurper_rung() == Some(run.index))
+        self.fated().is_some_and(|run| !run.dreaming && run.usurper_rung() == Some(run.index))
     }
 
     pub(crate) fn usurper_grudge(&self) -> Option<GrudgeRule> {

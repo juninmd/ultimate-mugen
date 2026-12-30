@@ -1,4 +1,5 @@
 use crate::app::arcade::{ArcadeRun, BOSS_PICK};
+use crate::app::cutscene::interlude::WATCH;
 use crate::app::{App, Mode, Screen};
 use crate::usurper::Usurper;
 
@@ -28,7 +29,7 @@ pub(super) fn jump(app: &mut App) {
     let rivals = (0..app.reg.chars.len()).filter(|&i| i != hero && i != boss && !app.reg.chars[i].boss).take(count);
     let ladder: Vec<usize> = rivals.chain(std::iter::repeat_n(boss, crate::boss::phases(&app.reg.chars[boss].id))).collect();
     let mut run = ArcadeRun::at(ladder, beaten - 1).facing(Some(boss));
-    run.told = u8::MAX;
+    run.told = if param("e2e_dream").is_some() { WATCH } else { u8::MAX };
     app.sel.1 = run.ladder[run.index];
     app.arcade = Some(run);
     if param("e2e_usurper").is_some() {

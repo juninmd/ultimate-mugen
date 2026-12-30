@@ -59,7 +59,7 @@ impl App {
     }
 
     pub(crate) fn nemesis_settles(&mut self, winner: usize) -> bool {
-        if self.mode != Mode::Arcade || self.replaying.is_some() || self.arcade.is_none() || self.faces_the_puppet_alone() {
+        if self.mode != Mode::Arcade || self.replaying.is_some() || self.arcade.is_none() || self.fights_its_own_body() {
             return false;
         }
         let Some(session) = self.session.as_ref().filter(|s| self.nemesis.settled != Some(s.seed)) else { return false };

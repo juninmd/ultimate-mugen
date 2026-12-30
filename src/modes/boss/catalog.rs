@@ -157,21 +157,30 @@ pub fn rite(boss: &str, phase: usize) -> Option<Rite> {
     own.get(step.min(own.len().saturating_sub(1))).copied()
 }
 
+const LAST_HALL: usize = 3;
+
 pub fn final_arena(boss: &str, phase: usize) -> Arena {
     match rite(boss, phase) {
-        Some(Rite::Tempest) => return finale::STORM_EYE,
-        Some(Rite::Caldera) => return finale::CALDERA,
-        Some(Rite::Deck) => return finale::GHOST_DECK,
-        Some(Rite::Court) => return finale::IRON_COURT,
-        Some(Rite::Throne) => return finale::CROWN_FALL,
-        Some(Rite::Whiteout) => return finale::WHITE_COURT,
-        Some(Rite::Moonless) => return finale::MOONLESS_SHRINE,
-        Some(Rite::Mirage) => return finale::MIRROR_GARDEN,
-        Some(Rite::Toll) => return finale::BELL_FIELD,
-        Some(Rite::Bloom) => return finale::PETAL_EYE,
-        None => {}
+        Some(Rite::Tempest) => finale::STORM_EYE,
+        Some(Rite::Caldera) => finale::CALDERA,
+        Some(Rite::Deck) => finale::GHOST_DECK,
+        Some(Rite::Court) => finale::IRON_COURT,
+        Some(Rite::Throne) => finale::CROWN_FALL,
+        Some(Rite::Whiteout) => finale::WHITE_COURT,
+        Some(Rite::Moonless) => finale::MOONLESS_SHRINE,
+        Some(Rite::Mirage) => finale::MIRROR_GARDEN,
+        Some(Rite::Toll) => finale::BELL_FIELD,
+        Some(Rite::Bloom) => finale::PETAL_EYE,
+        None => hall(boss, phase),
     }
-    let phase_index = phase.clamp(1, 3) - 1;
+}
+
+pub fn dream_arena(boss: &str) -> Arena {
+    hall(boss, LAST_HALL)
+}
+
+fn hall(boss: &str, phase: usize) -> Arena {
+    let phase_index = phase.clamp(1, LAST_HALL) - 1;
     match clean_id(boss) {
         "garan" => finale::ASH,
         "valdric" => finale::CROWN,

@@ -2,6 +2,8 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 
+const STYLES = { '.css': 'text/css' };
+
 async function assetFile(root, requestUrl) {
   let requestPath;
   try {
@@ -33,7 +35,7 @@ function staticServer(root, types) {
       }
       fs.readFile(file, (error, data) => {
         if (error) response.writeHead(404).end();
-        else response.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' }).end(data);
+        else response.writeHead(200, { 'content-type': { ...STYLES, ...types }[path.extname(file)] || 'application/octet-stream' }).end(data);
       });
     }).catch(() => response.writeHead(404).end());
   });

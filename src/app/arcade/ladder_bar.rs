@@ -81,7 +81,9 @@ impl App {
                 .map(|c| crate::registry::short_name(&c.name))
                 .unwrap_or("CPU")
                 .to_uppercase();
-            let label = if rung_boss && !active {
+            let label = if active && run.dreaming {
+                tr3("SONHO", "DREAM", "SUEÑO").to_string()
+            } else if rung_boss && !active {
                 tr3("CHEFE", "BOSS", "JEFE").to_string()
             } else {
                 short_name.chars().take(7).collect()

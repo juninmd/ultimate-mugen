@@ -80,6 +80,10 @@ async fn between_fights(app: &mut App, dir: &str, run: &str, turns: &mut [usize;
             return println!("{name}: the possession begins");
         }
         app.cutscene_done(kind);
+        if app.dreaming() {
+            app.screen = Screen::Results { winner: 0, cur: 0 };
+            app.frame().await;
+        }
     }
 }
 

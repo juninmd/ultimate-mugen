@@ -27,7 +27,7 @@ impl App {
     /// Palette for a planned fighter: explicit team/player choice, with the classic duplicate-fighter fallback.
     pub(super) fn pal_for(&self, plan: &[(usize, usize, usize)], st: usize) -> i32 {
         let (side, k, r) = plan[st];
-        if side == 1 && self.puppet() == Some(r) {
+        if side == 1 && self.borrowed_body() == Some(r) {
             return self.side_pal(0);
         }
         if let Some(p) = self

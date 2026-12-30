@@ -119,7 +119,7 @@ impl Fate {
             None => Edge { life: if usurped { USURPER_LIFE } else { 0 }, ..Edge::default() },
         };
         let hero = Edge { attack: self.attack(), life: self.life(boss), guard: 0, charged: mood == Some(Mood::Respected) };
-        FateRule { oaths: if boss { waiting.min(MOST_VERDICTS) as u8 } else { 0 }, hero, rival, shade: usurped }
+        FateRule { oaths: if boss { waiting.min(MOST_VERDICTS) as u8 } else { 0 }, hero, rival, shade: usurped, nightmare: false }
     }
 }
 

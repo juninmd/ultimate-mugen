@@ -404,6 +404,14 @@
       ]
     },
     {
+      "name": "nightmare",
+      "shard": "loading",
+      "script": "nightmare-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
       "name": "possession",
       "shard": "loading",
       "script": "possession-smoke.js",

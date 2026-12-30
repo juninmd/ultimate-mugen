@@ -21,6 +21,7 @@ mod boss_bean;
 mod boss_mode;
 mod boss_phase;
 mod final_boss;
+mod override_hit_vars;
 mod possession;
 mod oath;
 mod boss_stun;

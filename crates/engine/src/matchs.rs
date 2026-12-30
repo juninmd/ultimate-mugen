@@ -713,7 +713,7 @@ impl Match {
             }
             self.physics_step(i);
             let f = &mut self.fighters[i];
-            if !f.state_pending { f.state_time += 1; }
+            if !f.state_pending { f.state_time += 1; } f.ghv.spend_overridden_damage();
             if f.form > 0 { f.form_time += 1; f.power = (f.power + 1.2).min(f.power_max); } f.tick_passive(self.round_state == 2); f.tick_potential(); if self.round_state == 2 { f.tick_awakening_gift(); }
             // the final boss keeps charging on its own (a super every ~10 s even when not hitting)
             if f.def.boss && self.round_state == 2 && f.alive { f.power = (f.power + if f.form >= 3 { 1.2 } else if f.form >= 2 { 0.85 } else { 0.35 }).min(f.power_max); if f.form >= 3 && f.move_type != 'H' && f.life < f.life_max { f.life = (f.life + 0.22).min(f.life_max); } else if f.form >= 2 && f.move_type != 'H' && f.life < f.life_max { f.life = (f.life + 0.12).min(f.life_max); } }
@@ -1189,9 +1189,11 @@ impl Match {
         if let Some((state_no, force_air)) = overridden {
             {
                 let fd = &mut self.fighters[d];
-                fd.ghv = GetHitVars { attacker_id: aid, hit_id: hd.id, chainid: hd.chain_id.unwrap_or(-1), hittime: hd.ground_hit_time, ..GetHitVars::default() };
+                let dmg = (hd.damage * attack_mul / fd.exposed_defence().max(0.01)).round();
+                fd.ghv = GetHitVars { damage: if fd.has_assert(asf::NOHITDAMAGE) { 0.0 } else { dmg }, damage_once: true, hitcount: 1, ..GetHitVars::default() };
+                fd.ghv.record_blow(hd, d_air, fd.state_type == 'L', dir, None);
                 fd.ghv.record_hitdef(hd, false, (aid, aside, ano), a_facing, proj.map(|p| p.0));
-                fd.hit_shake = hd.pause_p2; fd.move_type = 'H';
+                fd.hit_shake = hd.pause_p2; fd.hit_over_time = fd.ghv.hittime; fd.slide_time = fd.ghv.slidetime; fd.move_type = 'H';
                 if force_air { fd.state_type = 'A'; fd.ghv.fall = true; }
             }
             if let Some((pid, _)) = proj { self.fighters[a].proj_contacts.push(('h', pid, gt)); } else { let fa = &mut self.fighters[a]; fa.move_hit = 1; fa.hit_pause = hd.pause_p1; }
@@ -1259,18 +1261,9 @@ impl Match {
                 let down = fd.state_type == 'L';
                 fd.ghv = GetHitVars::default();
                 let g = &mut fd.ghv;
+                g.record_blow(hd, air, down, dir, standing_push);
                 g.attacker_id = aid; g.damage = dmg; g.hitcount = prev_hc + 1;
-                g.animtype = if air { hd.air_animtype } else { hd.animtype };
-                g.groundtype = hd.ground_type; g.airtype = hd.air_type; g.kind = if air { 3 } else { hd.ground_type };
-                g.fall = standing_push.is_none() && !hd.force_no_fall && ((if air { hd.air_fall } else { hd.fall }) || (was_hit && prev_fall));
-                g.hittime = if down { hd.down_hit_time } else if air { hd.air_hit_time } else { hd.ground_hit_time };
-                g.slidetime = hd.ground_slide_time; g.ctrltime = hd.ground_hit_time;
-                let v = if down { hd.down_vel } else if air { hd.air_vel } else { hd.ground_vel };
-                g.hit_id = hd.id; g.fall_env_shake = hd.fall_env_shake; g.down_bounce = hd.down_bounce; g.wall_bounce = hd.wall_bounce; g.wall_bounced = false;
-                g.xvel = v[0] * dir * standing_push.unwrap_or(1.0); g.yvel = if standing_push.is_some() { 0.0 } else { v[1] }; g.yaccel = hd.yaccel; g.xaccel = hd.xaccel * dir;
-                g.fall_xvel = hd.fall_xvel.map(|x| x * dir).unwrap_or(g.xvel); g.fall_yvel = hd.fall_yvel;
-                g.fall_recover = hd.fall_recover; g.fall_recover_time = hd.fall_recover_time; g.fall_damage = hd.fall_damage; g.fall_kill = hd.fall_kill; g.kill = hd.kill;
-                g.chainid = hd.chain_id.unwrap_or(-1);
+                g.fall = standing_push.is_none() && !hd.force_no_fall && (g.fall || (was_hit && prev_fall));
                 g.record_hitdef(hd, false, (aid, aside, ano), a_facing, proj.map(|p| p.0));
                 let ko_disabled = ko_global_off || fd.asserts & asf::NOKO != 0;
                 if fd.life <= 0.0 && !ko_disabled {

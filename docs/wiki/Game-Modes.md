@@ -129,9 +129,10 @@ The reduce-flash and *Reduce motion* options skip the ink frames, and *Reduce mo
   4. `20` frees your fighter, who comes back to your hands for the phases that are left and for the ending. A CPU ally or a co-op partner stays beside you through all of it.
 
   Losing any of these fights and choosing the rematch repeats the same fight. The arc is skipped with a [route file](Route-Files.md) or when nobody else can be chosen; then phase 2 opens with scene `3`. Code: `src/app/arcade/possession.rs`, `src/app/cutscene/possession.rs`, `Match::possess` in the engine. Browser check: `node scripts/web/possession-smoke.js web/dist`. Captures of the whole arc: `UME_TOUR=possession ultimate-mugen --shots <dir>`.
-- **Interludes (`Cutscene kind: 11` to `15`).** Five short scenes fill the climb, each boss with lines of its own (`src/modes/boss/voices.rs`):
+- **Interludes (`Cutscene kind: 11` to `15` and `23`).** Six short scenes fill the climb, each boss with lines of its own (`src/modes/boss/voices.rs`):
   - `11` **The throne watches**, a quarter of the way up: the rival you just beat kneels and tells the boss about you.
-  - `12` **The nightmare**, halfway: your fighter faces their own shadow, which answers with your own victory quote.
+  - `12` **The nightmare**, halfway: your fighter faces their own shadow, which answers with your own victory quote. Then the shadow **fights**: a pre-boss with your own fighter, moves and palette in violet, **5x the life** (five stacked bars and a 5x clock), one round, in the hall the dream showed. The dream takes no rung of the ladder, so the climb, its choices and the waiting rival stay as they were. Losing and choosing the rematch repeats the dream, a [nemesis](Nemesis.md) is never born from it, and a co-op partner fights beside you. The rule travels in the replay (`FateRule::nightmare`). Code: `src/app/arcade/dream.rs`. Browser check: `node scripts/web/nightmare-smoke.js web/dist`. Captures: `UME_TOUR=dream ultimate-mugen --shots <dir>`; in the browser, `?e2e=1&e2e_arcade_beaten=4&e2e_dream=1` and *Arcade* opens straight at the dream.
+  - `23` **Waking up**, after that win: the shadow falls and the day breaks.
   - `13` **The eve**, before the last rival: a beaten rival catches up and gives a hint about that boss.
   - `14` **Standing again**: the first time you lose to the final boss and choose the rematch, once per run.
   - `15` **After the credits**: if you read the ending to its last page, the next villain of the rotation shows up.

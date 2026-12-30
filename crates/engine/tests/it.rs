@@ -82,6 +82,7 @@ mod helpers_binds;
 mod hit_state_landing;
 mod hitdef_full;
 mod hitdef_priority;
+mod guard_dist;
 mod hitstun_gravity;
 mod indexed_draw;
 mod intro_leftover_ctrl;

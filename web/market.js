@@ -46,11 +46,11 @@
 
   window.ume_market_put = (key, data) => {
     const copy = new Uint8Array(data);
-    open().then((db) => request(db, 'readwrite', (s) => s.put(copy, key))).catch(() => {});
+    open().then((db) => request(db, 'readwrite', (s) => s.put(copy, key)).finally(() => db.close())).catch(() => {});
   };
 
   window.ume_market_del = (key) => {
-    open().then((db) => request(db, 'readwrite', (s) => s.delete(key))).catch(() => {});
+    open().then((db) => request(db, 'readwrite', (s) => s.delete(key)).finally(() => db.close())).catch(() => {});
   };
 
   window.ume_market_get = (key) => {

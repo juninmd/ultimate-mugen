@@ -23,6 +23,7 @@
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preload" href="ultimate-mugen_bg.wasm?v=__BUILD__" as="fetch" type="application/wasm" fetchpriority="high" crossorigin />
   <link rel="stylesheet" href="ui.css?v=__BUILD__" />
+  <link rel="stylesheet" href="motion.css?v=__BUILD__" />
 </head>
 <body>
   <canvas id="glcanvas" tabindex="0" aria-label="Ultimate MUGEN"></canvas>
@@ -116,8 +117,14 @@
       try {
         await navigator.clipboard.writeText(fatalDetail.textContent);
         fatalCopy.textContent = tx.copied;
+        fatalCopy.classList.remove('is-copied');
+        void fatalCopy.offsetWidth;
+        fatalCopy.classList.add('is-copied');
         clearTimeout(copyResetTimer);
-        copyResetTimer = setTimeout(() => { fatalCopy.textContent = tx.copy; }, 2200);
+        copyResetTimer = setTimeout(() => {
+          fatalCopy.textContent = tx.copy;
+          fatalCopy.classList.remove('is-copied');
+        }, 2200);
       } catch (e) {
         getSelection().selectAllChildren(fatalDetail);
       }

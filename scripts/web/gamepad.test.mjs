@@ -106,6 +106,27 @@ test('gamepad buttons map to engine bits and idle pads are ignored', () => {
   assert.equal(window.ume_gp_state(1), 0);
 });
 
+test('padBits is a pure mapping of the browser layout with the native trigger bits', () => {
+  const { window } = load({ globals: { navigator: { getGamepads: () => [] } } });
+  const pad = window.__gamepad;
+  const held = (...ids) => (n) => ids.includes(n);
+  assert.equal(window.ume_gp_state(0), 0, 'no connected pad reads as idle');
+  assert.equal(pad.padBits(0, -1, held()), 1, 'stick up maps to U');
+  assert.equal(pad.padBits(0, 1, held()), 2, 'stick down maps to D');
+  assert.equal(pad.padBits(-1, 0, held()), 4, 'stick left maps to L');
+  assert.equal(pad.padBits(1, 0, held()), 8, 'stick right maps to R');
+  assert.equal(pad.padBits(0, 0, held(12, 13, 14, 15)), 1 | 2 | 4 | 8, 'd-pad maps to the same direction bits');
+  assert.equal(pad.padBits(0, 0, held(14, 15)), 4 | 8, 'held axes and d-pad combine');
+  assert.equal(pad.padBits(0, 0, held(0, 1, 2, 3)), 16 | 32 | 128 | 256, 'face buttons map to kicks and punches');
+  assert.equal(pad.padBits(0, 0, held(4, 6, 5, 7)), 524288 | 1048576 | 2097152 | 4194304, 'shoulders map to the four shortcut slots');
+  assert.equal(pad.padBits(0, 0, held(9)), 2048, 'Start is Special');
+  assert.equal(pad.padBits(0, 0, held(8)), 16384, 'Select is Awaken / Tag');
+  assert.equal(pad.padBits(0, 0, held(8, 9)), 2048 | 4096, 'Start + Select is Super');
+  assert.equal(pad.padBits(0, 0, held(10, 11)), 16384, 'L3 + R3 is Awaken');
+  assert.equal(pad.padBits(0, 0, held(11)), 1024, 'R3 is Charge');
+  assert.equal(pad.padBits(0, 0, held(10)), 0, 'L3 alone does nothing');
+});
+
 function fakeImportWasm(pushed, { begin, end, onPush } = {}) {
   const wasm = {
     cancels: 0,

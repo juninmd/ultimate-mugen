@@ -178,9 +178,9 @@ Captura de evidências: `UME_TOUR=storymode ultimate-mugen --shots <dir> --res 1
 
 - **Oponentes.** Depois de escolher seu lutador, o jogo sorteia o adversário a cada rodada (nunca o chefe oculto, nunca um pacote quebrado). O cenário gira a cada rodada.
 - **Escalada.** O nível da CPU sobe a cada duas lutas, partindo da sua dificuldade e com teto 8.
-- **A vida continua.** A barra com que você termina uma luta é a mesma com que começa a próxima, mais a recuperação configurada em Jogabilidade › *Vida recuperada (Sobrevivência)* (0 / 20 / 35 / 50 / 100 %). Um KO encerra a sequência.
+- **A vida continua.** A barra com que você termina uma luta é a mesma com que começa a próxima, mais a recuperação configurada em Jogabilidade › *Vida recuperada (Sobrevivência)* (0 / 20 / 35 / 50 / 100 %), com piso de 5 % para uma vitória no limite nunca começar com 0. A faixa da luta mostra a vida atual (`VIDA 70%`). Um KO encerra a sequência.
 - **Pontuação.** Cada vitória soma o `Score`/`ScoreTotal` da engine para o seu lado mais um bônus de `1000 × rodada`, então o número é determinístico e vem da própria simulação.
-- **Fim de jogo.** A tela final mostra a pontuação, quantas lutas você venceu e o recorde local; o recorde fica salvo em `ultimate-mugen.cfg` (`survival_best`) e um novo recorde é destacado.
+- **Fim de jogo.** A tela final mostra a pontuação, quantas lutas você venceu e o recorde local; o recorde fica salvo em `ultimate-mugen.cfg` (`survival_best`) e só uma pontuação estritamente maior é destacada como novo recorde.
 - **Replays.** A última luta é arquivada como qualquer outra e pode ser assistida pela tela de fim de jogo (botão R) ou pelo navegador de Replays; o replay guarda a vida inicial para a re-simulação bater exatamente.
 
 Estatísticas de pontuação usadas: `Fighter::score` e `Fighter::score_total`, preenchidas por `HitDef.score` e pelos controladores `ScoreAdd`/`TargetScoreAdd` e lidas pelos triggers `Score`/`ScoreTotal`.
@@ -195,7 +195,7 @@ jogadores humanos **no mesmo lado**:
 - O lado só perde o round/sequência quando **os dois** lutadores caem (regra de KO `team_simul`).
 - As entradas são independentes: P1 usa as teclas/controle do jogador 1, P2 as do jogador 2 (sem precisar de `Tab`).
   O HUD marca cada lutador como `P1` / `P2` pelo slot do piloto, não pelo lado.
-- O Arcade mantém os dois lutadores pela escada e troca o oponente a cada rodada; a Sobrevivência faz o mesmo a cada onda.
+- O Arcade mantém os dois lutadores pela escada e troca o oponente a cada rodada; a Sobrevivência faz o mesmo a cada onda e leva a barra de vida do primeiro lutador do lado 0 para a luta seguinte.
 - Replays gravam os dois slots, então uma luta cooperativa se repete exatamente.
 
 Chaves da engine: `Match::team_simul`. Os slots entram intercalados (`P1`, oponente, `P2`), então `roots()[0]` e

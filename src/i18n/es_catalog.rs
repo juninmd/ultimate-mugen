@@ -149,6 +149,7 @@ pub(super) const ES: &[(&str, &str)] = &[
     ("survival.retry", "Intentar de nuevo"),
     ("survival.watch", "Ver repetición"),
     ("survival.hud", "SUPERVIVENCIA · RONDA {round} · {score} PTS"),
+    ("survival.life", "VIDA {pct}%"),
     ("controls.title", "CONTROLES"),
     ("controls.back", "Volver"),
     ("controls.customize", "Personalizar teclado (Tab)"),

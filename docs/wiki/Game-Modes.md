@@ -184,9 +184,9 @@ Any fighter of the roster, 3D or sprite, on a round ring with free movement and 
 
 - **Opponents.** After you pick your fighter, the game picks the opponent each round (never the hidden boss, never a broken pack). The stage rotates every round.
 - **Escalation.** The CPU level climbs every two fights, starting from your difficulty setting and capped at 8.
-- **Life carries over.** The bar you end a fight with is the bar you start the next one with, plus the recovery configured under Gameplay › *Life recovered (Survival)* (0 / 20 / 35 / 50 / 100 %). A KO ends the run.
+- **Life carries over.** The bar you end a fight with is the bar you start the next one with, plus the recovery configured under Gameplay › *Life recovered (Survival)* (0 / 20 / 35 / 50 / 100 %), with a 5 % floor so a razor-thin win never starts at 0. The in-fight banner shows the current life (`LIFE 70%`). A KO ends the run.
 - **Score.** Each win banks the engine's own `Score`/`ScoreTotal` for your side plus a `1000 × round` clear bonus, so the number is deterministic and comes from the simulation itself.
-- **Game over.** The end screen shows the score, how many fights you won and the local best; the best is persisted in `ultimate-mugen.cfg` (`survival_best`) and a new record is highlighted.
+- **Game over.** The end screen shows the score, how many fights you won and the local best; the best is persisted in `ultimate-mugen.cfg` (`survival_best`) and only a strictly higher score is highlighted as a new record.
 - **Replays.** The last fight is archived like any other and can be watched from the game-over screen (R button) or the Replays browser; the replay keeps the starting life so the re-simulation matches exactly.
 
 Engine score stats used: `Fighter::score` and `Fighter::score_total`, filled by `HitDef.score` and the `ScoreAdd`/`TargetScoreAdd` controllers and read by the `Score`/`ScoreTotal` triggers.
@@ -201,7 +201,7 @@ human players **on the same side**:
 - The side only loses the round/run when **both** fighters are KO'd (`team_simul` KO rule).
 - Inputs are independent: P1 uses the player-1 keys/pad, P2 the player-2 ones (`Tab` is not needed). The HUD tags
   each fighter `P1` / `P2` by its pilot slot instead of by side.
-- Arcade keeps both fighters across the ladder and swaps the opponent each round; Survival does the same each wave.
+- Arcade keeps both fighters across the ladder and swaps the opponent each round; Survival does the same each wave and carries the first side-0 fighter's life bar into the next fight.
 - Replays record both slots, so a co-op fight replays exactly.
 
 Engine switches: `Match::team_simul`. Slots are added interleaved (`P1`, opponent, `P2`), so `roots()[0]` and

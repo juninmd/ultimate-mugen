@@ -162,6 +162,7 @@ catalog! {
     "survival.retry" => "Try again", "Tentar de novo";
     "survival.watch" => "Watch replay", "Ver replay";
     "survival.hud" => "SURVIVAL · ROUND {round} · {score} PTS", "SOBREVIVÊNCIA · RODADA {round} · {score} PTS";
+    "survival.life" => "LIFE {pct}%", "VIDA {pct}%";
 
     "controls.title" => "CONTROLS", "CONTROLES";
     "controls.back" => "Back", "Voltar";

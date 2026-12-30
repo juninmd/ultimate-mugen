@@ -43,6 +43,7 @@ pub enum Screen {
         score: i64,
         rounds: usize,
         cur: usize,
+        new_record: bool,
     },
     Controls,
     CharTuning {

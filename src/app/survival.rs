@@ -43,11 +43,15 @@ impl Survival {
         self.round.saturating_sub(1)
     }
 
-    /// Advance to the next opponent after a win.
-    pub fn advance(&mut self, fight_score: i64, recovery: u32) {
+    pub fn is_new_record(score: i64, previous_best: u64) -> bool {
+        score > 0 && score as u64 > previous_best
+    }
+
+    /// Advance to the next opponent after a win, carrying the life left from the fight.
+    pub fn advance(&mut self, fight_score: i64, recovery: u32, remaining: f32) {
         self.score += self.payout(fight_score);
         self.round += 1;
-        self.recover(recovery);
+        self.life = (remaining.clamp(0.0, 1.0) + recovery as f32 / 100.0).clamp(0.05, 1.0);
     }
 }
 
@@ -111,14 +115,27 @@ impl App {
             .unwrap_or(0)
     }
 
-    /// Won a fight: bank the score, heal a little and queue the next opponent.
+    pub(crate) fn survival_remaining_life(&self) -> f32 {
+        self.session
+            .as_ref()
+            .and_then(|s| s.m.fighters.iter().find(|f| !f.is_helper && f.side == 0))
+            .map(|f| if f.life_max > 0.0 { (f.life / f.life_max).clamp(0.0, 1.0) } else { 1.0 })
+            .unwrap_or(1.0)
+    }
+
+    pub(crate) fn survival_snapshot(&self) -> Option<(usize, f32)> {
+        self.survival.map(|s| (s.round, s.life))
+    }
+
+    /// Won a fight: bank the score, carry the remaining life and queue the next opponent.
     pub(crate) fn survival_win(&mut self) {
         let gained = self.survival_fight_score();
         let recovery = self.survival_recovery();
+        let remaining = self.survival_remaining_life();
         let Some(s) = self.survival.as_mut() else {
             return;
         };
-        s.advance(gained, recovery);
+        s.advance(gained, recovery, remaining);
         let round = s.round;
         let avoid = [self.survival_mates(), vec![self.sel.1]].concat();
         self.sel.1 = self.survival_opponent(self.sel.0, &avoid);
@@ -138,17 +155,18 @@ impl App {
             return;
         };
         s.score += gained.max(0);
-        if s.score as u64 > self.settings.survival_best {
+        let new_record = Survival::is_new_record(s.score, self.settings.survival_best);
+        if new_record {
             self.settings.survival_best = s.score as u64;
             self.settings.save();
         }
-        self.survival_over(0);
+        self.survival_over(0, new_record);
     }
 
-    pub(crate) fn survival_over(&mut self, cur: usize) {
+    pub(crate) fn survival_over(&mut self, cur: usize, new_record: bool) {
         let Some(s) = self.survival else { return };
         self.session = None;
-        self.screen = Screen::SurvivalOver { score: s.score, rounds: s.fights_won(), cur };
+        self.screen = Screen::SurvivalOver { score: s.score, rounds: s.fights_won(), cur, new_record };
     }
 
     fn survival_mates(&self) -> Vec<usize> {
@@ -156,7 +174,7 @@ impl App {
     }
 
     pub(crate) async fn survival_over_screen(&mut self) {
-        let Screen::SurvivalOver { score, rounds, cur: start } = self.screen else {
+        let Screen::SurvivalOver { score, rounds, cur: start, new_record } = self.screen else {
             return;
         };
         crate::screen_art::ScreenArt::Results.background(&self.ui);
@@ -171,7 +189,7 @@ impl App {
             Align::Center,
         );
         let best = self.settings.survival_best as i64;
-        let record = score >= best && score > 0;
+        let record = new_record;
         self.ui.text(
             &crate::i18n::tf("survival.points", &[("{score}", &score.to_string())]),
             VW / 2.0,
@@ -283,15 +301,16 @@ impl App {
             self.screen = Screen::Menu { cur: crate::app::menu_return::slot() };
             return;
         }
-        self.screen = Screen::SurvivalOver { score, rounds, cur };
+        self.screen = Screen::SurvivalOver { score, rounds, cur, new_record };
     }
 
-    /// Top banner during a Survival fight (round, score and best).
+    /// Top banner during a Survival fight (round, score, life and best).
     pub(crate) fn survival_hud(&self) {
         let Some(s) = self.survival else { return };
         let best = self.settings.survival_best;
+        let life = (self.survival_remaining_life() * 100.0).round() as i32;
         self.ui
-            .adapted_glass(VW / 2.0 - 210.0, 652.0, 420.0, 44.0, hex("#ffcc33"), 1.0);
+            .adapted_glass(VW / 2.0 - 240.0, 638.0, 480.0, 62.0, hex("#ffcc33"), 1.0);
         self.ui.text(
             &crate::i18n::tf(
                 "survival.hud",
@@ -301,17 +320,26 @@ impl App {
                 ],
             ),
             VW / 2.0,
-            674.0,
+            659.0,
             17.0,
             hex("#ffcc33"),
             Align::Center,
             true,
         );
         self.ui.text(
+            &crate::i18n::tf("survival.life", &[("{pct}", &life.to_string())]),
+            VW / 2.0,
+            677.0,
+            13.0,
+            hex("#f2eeff"),
+            Align::Center,
+            true,
+        );
+        self.ui.text(
             &crate::i18n::tf("survival.record", &[("{best}", &best.to_string())]),
             VW / 2.0,
-            690.0,
-            12.0,
+            694.0,
+            11.0,
             hex("#a49cc0"),
             Align::Center,
             false,

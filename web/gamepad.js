@@ -41,15 +41,20 @@
       return [];
     }
   }
-  function state(i) {
-    const p = pads()[i]; if (!p || !pageActive || document.hidden) return 0;
-    const pr = (n) => !!(p.buttons[n] && p.buttons[n].pressed);
-    const ax = p.axes[0] || 0, ay = p.axes[1] || 0; let b = 0;
+  function padBits(ax, ay, pr) {
+    let b = 0;
     if (ay < -0.5 || pr(12)) b |= K.U; if (ay > 0.5 || pr(13)) b |= K.D; if (ax < -0.5 || pr(14)) b |= K.L; if (ax > 0.5 || pr(15)) b |= K.R;
     if (pr(2)) b |= K.x; if (pr(3)) b |= K.y; if (pr(0)) b |= K.a; if (pr(1)) b |= K.b;
     if (pr(4)) b |= K.s1; if (pr(6)) b |= K.s2; if (pr(5)) b |= K.s3; if (pr(7)) b |= K.s4;
-    if (pr(9)) b |= K.s; if (pr(10) && pr(11)) b |= K.t; else if (pr(11)) b |= K.s;
+    const start = pr(9), select = pr(8);
+    if (start && select) b |= K.d | K.w; else if (start) b |= K.d; else if (select) b |= K.t;
+    if (pr(10) && pr(11)) b |= K.t; else if (pr(11)) b |= K.s;
     return b;
+  }
+  function state(i) {
+    const p = pads()[i]; if (!p || !pageActive || document.hidden) return 0;
+    const pr = (n) => !!(p.buttons[n] && p.buttons[n].pressed);
+    return padBits(p.axes[0] || 0, p.axes[1] || 0, pr);
   }
   async function rumble(i, strong, weak, ms) {
     const p = pads()[i]; if (!p) return;
@@ -59,6 +64,7 @@
       else if (a && a.pulse) await a.pulse(Math.max(strong, weak), ms);
     } catch {}
   }
+  window.__gamepad = { state, padBits };
   window.ume_gp_count = () => pads().length;
   window.ume_gp_state = (i) => state(i);
   window.ume_gp_name = (i) => { const p = pads()[i]; return p ? p.id : ''; };

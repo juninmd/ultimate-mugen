@@ -45,6 +45,14 @@
       ]
     },
     {
+      "name": "web-pad-map",
+      "shard": "ui",
+      "script": "web-pad-map-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
       "name": "ghost-sparring",
       "shard": "ui",
       "script": "ghost-smoke.js",

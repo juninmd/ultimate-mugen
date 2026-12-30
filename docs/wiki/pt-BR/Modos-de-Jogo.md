@@ -258,7 +258,9 @@ O cartão compacto **COMANDOS** à esquerda do HUD do Treino mostra os últimos 
 
 ## Vida e barra infinitas no Treino
 
-O menu de pausa do Treino (aba Jogo) tem a linha **Vida e barra infinitas**. Quando ligada, os dois lutadores (sem contar ajudantes) recuperam vida e barra de poder cheias a cada quadro, permitindo praticar combos, supers e transformações sem parar para reiniciar. O painel do HUD do treino mostra **INFINITO** enquanto está ativo e a linha da pausa mostra **ON**; a opção permanece ao reiniciar a luta dentro do Treino e nunca se aplica fora dele. A recarga pura fica em `src/session/training_refill.rs` e é chamada por `Session::step` apenas em lutas de treino. Evidência: `UME_SHOTS_ONLY=training` grava `training-infinite-before.png`, `training-infinite-after.png` e `pause-training-infinite.png`.
+O Treino começa com a barra de poder cheia, mas não a recarrega a cada quadro: gastar um super esvazia a barra, então os desafios de combo que pedem acertos com super ou proíbem gastar barra, a lição de super do tutorial guiado e o retorno de gasto do HUD de energia veem o custo real. Segure o botão de carga para encher a barra de novo ou aperte **Backspace** para reiniciar posições e recuperar vida e barra.
+
+O menu de pausa do Treino (aba Jogo) tem a linha **Vida e barra infinitas**. Quando ligada, os dois lutadores (sem contar ajudantes) recuperam vida e barra de poder cheias a cada quadro, permitindo praticar combos, supers e transformações sem parar para reiniciar. O painel do HUD do treino mostra **INFINITO** enquanto está ativo e a linha da pausa mostra **ON**; a opção permanece ao reiniciar a luta dentro do Treino e nunca se aplica fora dele. A recarga pura fica em `src/session/training_refill.rs` e é chamada por `Session::step` apenas em lutas de treino. Evidência: `UME_SHOTS_ONLY=training` grava `training-infinite-before.png`, `training-infinite-after.png` e `pause-training-infinite.png`; testes em `crates/engine/tests/training_mode.rs` cobrem a barra gasta permanecendo gasta e `src/session/training_refill.rs` cobre a recarga da opção.
 
 ## Avançar um quadro no Treino
 

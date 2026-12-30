@@ -137,8 +137,10 @@ impl Session {
             }
         }
         m.start_round();
-        for f in m.fighters.iter_mut().filter(|f| !f.is_helper && f.def.boss) {
-            f.power = 2000.0;
+        if !training {
+            for f in m.fighters.iter_mut().filter(|f| !f.is_helper && f.def.boss) {
+                f.power = 2000.0;
+            }
         }
         for side in 0..2 {
             if life[side] < 0.999 {

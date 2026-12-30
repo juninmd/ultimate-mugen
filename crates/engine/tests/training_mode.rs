@@ -51,6 +51,43 @@ fn dummy_already_stuck_in_the_dead_state_is_revived() {
 }
 
 #[test]
+fn training_starts_with_full_meter() {
+    let cd = dummy();
+    let mut m = Match::new(cd.clone(), None, StageInfo::default());
+    let a = m.add_player(cd.clone(), 0, 0, 1);
+    let b = m.add_player(cd.clone(), 1, 0, 2);
+    m.training = true;
+    m.start_round();
+    assert_eq!(m.fighters[a].power, m.fighters[a].power_max);
+    assert_eq!(m.fighters[b].power, m.fighters[b].power_max);
+}
+
+#[test]
+fn training_meter_stays_spent_instead_of_refilling_every_tick() {
+    let cd = dummy();
+    let mut m = Match::new(cd.clone(), None, StageInfo::default());
+    let a = m.add_player(cd.clone(), 0, 0, 1);
+    let b = m.add_player(cd.clone(), 1, 0, 2);
+    m.training = true;
+    m.round_state = 2;
+    m.fighters[a].power = 120.0;
+    m.fighters[b].power = 250.0;
+    m.tick(&[0, 0]);
+    assert_eq!(m.fighters[a].power, 120.0);
+    assert_eq!(m.fighters[b].power, 250.0);
+    assert!(m.fighters[a].power < m.fighters[a].power_max);
+}
+
+#[test]
+fn normal_match_keeps_first_round_meter_empty() {
+    let cd = dummy();
+    let mut m = Match::new(cd.clone(), None, StageInfo::default());
+    let a = m.add_player(cd.clone(), 0, 0, 1);
+    m.start_round();
+    assert_eq!(m.fighters[a].power, 0.0);
+}
+
+#[test]
 fn training_reset_centers_fighters_with_full_life_and_meter() {
     let cd = dummy();
     let mut m = Match::new(cd.clone(), None, StageInfo::default());

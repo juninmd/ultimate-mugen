@@ -114,3 +114,38 @@ fn tagged_in_partner_keeps_human_control_and_inputs() {
     assert!(!pilot_bits::write_slot(&mut bits, 0, 0, false));
     assert_eq!(bits[0], k::L | k::PILOT);
 }
+
+#[test]
+fn hero_and_boss_start_training_with_free_meter_but_the_boss_keeps_its_normal_override() {
+    let mut boss = kfm_def();
+    boss.boss = true;
+    let boss = Arc::new(boss);
+    let hero = named(HERO);
+    let training = Session::new(
+        [vec![hero.clone()], vec![boss.clone()]],
+        flat_stage(),
+        vec![Pilot::Human(0), Pilot::Dummy(super::dummy::DummyPlan::Stand)],
+        true,
+        false,
+        false,
+        false,
+        false,
+        [1.0, 1.0],
+    );
+    for f in training.m.roots() {
+        assert_eq!(f.power, f.power_max, "training starts every root at full meter");
+    }
+    let normal = Session::new(
+        [vec![hero], vec![boss]],
+        flat_stage(),
+        vec![Pilot::Human(0), Pilot::Cpu(Ai::new(4, 1))],
+        false,
+        false,
+        false,
+        false,
+        false,
+        [1.0, 1.0],
+    );
+    let boss_f = normal.m.roots().find(|f| f.side == 1).unwrap();
+    assert_eq!(boss_f.power, 2000.0);
+}

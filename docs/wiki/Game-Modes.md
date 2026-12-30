@@ -264,7 +264,9 @@ The compact **INPUTS** card on the left of the Training HUD shows the last 14 hu
 
 ## Infinite life and meter in Training
 
-Training's pause menu (Game tab) has an **Infinite life and meter** row. When turned on, both non-helper fighters refill to full life and full power meter on every tick, so combos, supers and transformations can be practised without stopping to reset. The training HUD panel shows **INFINITE** while it is active and the pause row shows **ON**; the toggle stays across restarts inside Training and never applies outside it. The pure refill lives in `src/session/training_refill.rs` and runs from `Session::step` only in training matches. Evidence: `UME_SHOTS_ONLY=training` writes `training-infinite-before.png`, `training-infinite-after.png` and `pause-training-infinite.png`.
+Training starts with a full power meter but does not refill it on every tick: spending a super depletes the gauge, so the combo trials that ask for super hits or forbid meter use, the guided tutorial's super lesson and the energy HUD's spend feedback all see the real cost. Hold the charge button to build meter again or press **Backspace** to reset positions and refill life and meter.
+
+Training's pause menu (Game tab) has an **Infinite life and meter** row. When turned on, both non-helper fighters refill to full life and full power meter on every tick, so combos, supers and transformations can be practised without stopping to reset. The training HUD panel shows **INFINITE** while it is active and the pause row shows **ON**; the toggle stays across restarts inside Training and never applies outside it. The pure refill lives in `src/session/training_refill.rs` and runs from `Session::step` only in training matches. Evidence: `UME_SHOTS_ONLY=training` writes `training-infinite-before.png`, `training-infinite-after.png` and `pause-training-infinite.png`; tests in `crates/engine/tests/training_mode.rs` cover the spent meter staying spent and `src/session/training_refill.rs` covers the toggle refill.
 
 ## Step one frame in Training
 

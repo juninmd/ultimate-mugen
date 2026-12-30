@@ -159,11 +159,22 @@ async fn training_infinite_shots(app: &mut App, dir: &str) {
         }
     }
     screen(app, dir, "training-infinite-before", 4).await;
+    if let Some(s) = app.session.as_ref() {
+        for &i in &s.m.root_indices() {
+            let f = &s.m.fighters[i];
+            assert!(f.power >= 120.0 && f.power < 500.0, "training meter must stay spent with infinite off, got {}", f.power);
+        }
+    }
     app.training_infinite = true;
     if let Some(s) = app.session.as_mut() {
         s.set_training_infinite(true);
     }
     screen(app, dir, "training-infinite-after", 8).await;
+    if let Some(s) = app.session.as_ref() {
+        for &i in &s.m.root_indices() {
+            assert_eq!(s.m.fighters[i].power, s.m.fighters[i].power_max, "infinite refills training meter");
+        }
+    }
     if let Some(s) = app.session.as_mut() {
         s.paused = true;
     }

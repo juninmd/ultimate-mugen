@@ -35,7 +35,7 @@ A connected normal (jab through heavy, standing or crouching) can be cancelled i
 
 ## Perfect guard
 
-Pressing back within 6 ticks before a hit lands, with the guard not already held, makes the block perfect: no chip damage and the guard stun is a third shorter. Holding back early is a normal guard, and releasing back locks the window for 12 ticks, so mashing back does not work. It applies to grounded native fighters only and gives no meter (meter from guarding fed Shion's flight indefinitely). Code: `crates/engine/src/rush/perfect.rs`.
+Pressing back within 6 ticks before a hit lands, with the guard not already held, makes the block perfect: no chip damage, the guard stun is a third shorter, the defender heals 1.5 % of max life and gains 120 meter. Holding back early is a normal guard, and both releasing back and landing a perfect guard lock the window for 12 ticks, so mashing back or holding back through a blockstring only perfects the first hit. It applies to grounded fighters only. The event `Event::PerfectGuard` drives a gold "JUST DEFEND" callout, rings, sparks and the `+HP` / `+meter` floats (`src/fight/vfx/perfect_guard.rs`). Code: `crates/engine/src/rush/perfect.rs`.
 
 ## Chase
 

@@ -35,7 +35,7 @@ Um golpe normal que conectou (fraco a forte, em pé ou agachado) pode ser cancel
 
 ## Defesa perfeita
 
-Apertar para trás até 6 ticks antes do golpe acertar, sem já estar segurando a guarda, torna o bloqueio perfeito: sem dano de chip e com o atordoamento da guarda um terço menor. Segurar cedo é guarda normal, e soltar trava a janela por 12 ticks, então martelar o botão não funciona. Vale só para nativos no chão e não dá barra (barra por guarda sustentava o voo da Shion sem fim). Código: `crates/engine/src/rush/perfect.rs`.
+Apertar para trás até 6 ticks antes do golpe acertar, sem já estar segurando a guarda, torna o bloqueio perfeito: sem dano de chip, com o atordoamento da guarda um terço menor, cura de 1,5 % da vida máxima e 120 de barra. Segurar cedo é guarda normal, e tanto soltar quanto acertar uma defesa perfeita travam a janela por 12 ticks, então martelar o botão ou segurar para trás durante uma sequência de bloqueios só deixa a primeira defesa perfeita. Vale só para lutadores no chão. O evento `Event::PerfectGuard` dispara o aviso dourado "DEFESA PERFEITA", anéis, faíscas e os números de `+vida` / `+barra` (`src/fight/vfx/perfect_guard.rs`). Código: `crates/engine/src/rush/perfect.rs`.
 
 ## Chase
 

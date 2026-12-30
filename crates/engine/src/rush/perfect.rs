@@ -29,7 +29,7 @@ impl Match {
         if perfect {
             let r = &mut self.fighters[d].rush;
             r.perfect = PERFECT_FLASH;
-            r.guard_hold = 0;
+            r.guard_hold = -PERFECT_LOCKOUT;
         }
         perfect
     }

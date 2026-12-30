@@ -21,6 +21,7 @@ mod cost_tests;
 mod impact;
 mod ko;
 mod rush;
+mod perfect_guard;
 mod shock;
 mod sheet;
 mod speed_lines; mod spark; mod stage_objects; mod story_juice; mod street_danger; mod cinema; mod cutin; mod banner_stack; mod round_reset; mod super_jump; mod team_focus; mod technique; #[cfg(test)] mod priority_tests;
@@ -335,6 +336,7 @@ impl Vfx {
             | Event::BossPhase { fighter, .. }
             | Event::BossStun { fighter } | Event::Oath { fighter } | Event::Grudge { fighter, .. }
             | Event::Rush { fighter, .. }
+            | Event::PerfectGuard { fighter, .. }
             | Event::Cinema { fighter, .. } => hot(*fighter),
             _ => false,
         }
@@ -651,6 +653,7 @@ impl Vfx {
             Event::BossPhase { fighter, phase } => self.on_boss_phase(*fighter, *phase, m),
             Event::BossStun { fighter } => self.on_boss_stun(*fighter, m), Event::Ordeal(ordeal) => self.on_ordeal(ordeal, m), Event::Oath { fighter } => self.on_oath(*fighter, m), Event::Grudge { fighter, technique, moment } => self.on_grudge(*fighter, *technique, *moment, m),
             Event::Rush { fighter, guarded, .. } => self.on_rush(*fighter, *guarded, m),
+            Event::PerfectGuard { fighter, healed, meter, .. } => perfect_guard::on_perfect_guard(self, *fighter, *healed, *meter, m),
             Event::Cinema { fighter, bars, slow, invert, lines, flash } => self.on_cinema_event(*fighter, *bars, *slow, *invert, *lines, *flash, m),
             Event::Fight => {
                 if let Some(b) = m.roots().find(|f| f.def.boss) {

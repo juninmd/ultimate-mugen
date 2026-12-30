@@ -44,7 +44,7 @@ impl App {
         self.sel_filter = 0;
     }
 
-    pub(crate) fn category_matches(&self, i: usize) -> bool {
+    pub(crate) fn category_scope(&self, i: usize) -> bool {
         let e = &self.reg.chars[i];
         let kind = CharKind {
             mugen: e.mugen,
@@ -53,7 +53,11 @@ impl App {
             favorite: self.is_favorite(i),
             recent: self.recent_rank(i).is_some(),
         };
-        category_admits(self.sel_filter, kind) && self.author_matches(i) && self.search_matches(i)
+        category_admits(self.sel_filter, kind) && self.author_matches(i)
+    }
+
+    pub(crate) fn category_matches(&self, i: usize) -> bool {
+        self.category_scope(i) && self.search_matches(i)
     }
 
     pub(crate) fn category_label(&self) -> &'static str {

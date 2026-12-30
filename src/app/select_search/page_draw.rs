@@ -26,7 +26,7 @@ impl App {
         let shown = format!("{}{}", QUERY.with(|q| q.borrow().clone()), blink);
         self.ui
             .text(&shown, 56.0, 119.0, 26.0, WHITE, Align::Left, true);
-        let count = format!("{} / {}", hits.len(), self.playable().len());
+        let count = format!("{} / {}", hits.len(), self.search_scope_len());
         self.ui.text(
             &count,
             1240.0,
@@ -77,6 +77,50 @@ impl App {
         if !self.osk_shown() {
             self.ui
                 .text(tip, 156.0, 700.0, 15.0, hex("#a79fc4"), Align::Left, false);
+        }
+    }
+
+    pub(crate) fn draw_empty_search(&mut self, x: f32, y: f32, w: f32, h: f32) {
+        self.ui.text(
+            tr3(
+                "Nenhum lutador encontrado",
+                "No fighters found",
+                "Ningún luchador encontrado",
+            ),
+            x + w / 2.0,
+            y + h * 0.42,
+            24.0,
+            hex("#ff4d6d"),
+            Align::Center,
+            true,
+        );
+        self.ui.text(
+            tr3(
+                "Ajuste a busca ou o filtro — [Esc] limpa a busca",
+                "Change the search or filter — [Esc] clears the search",
+                "Cambia la búsqueda o el filtro — [Esc] limpia la búsqueda",
+            ),
+            x + w / 2.0,
+            y + h * 0.42 + 30.0,
+            15.0,
+            hex("#a79fc4"),
+            Align::Center,
+            false,
+        );
+        let (bw, bh) = (230.0, 42.0);
+        let (bx, by) = (x + (w - bw) / 2.0, y + h * 0.42 + 54.0);
+        self.ui.adapted_button(
+            bx,
+            by,
+            bw,
+            bh,
+            tr3("LIMPAR BUSCA", "CLEAR SEARCH", "LIMPIAR BÚSQUEDA"),
+            true,
+        );
+        if self.clicked_rect(bx, by, bw, bh) {
+            clear_query();
+            self.sel_row = 0;
+            self.audio.sfx("select");
         }
     }
 

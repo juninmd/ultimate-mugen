@@ -1,7 +1,7 @@
 importScripts('offline-data.js');
-const CACHE = 'ume-v7';
+const CACHE = 'ume-v8';
 const SHELL = /(\/|\.html|\.css|\.js|\.webmanifest|\.svg|\/icon-\d+\.png|\.menu\.pack)$/;
-const PRECACHE = ['./', './index.html', './ui.css', './manifest.webmanifest', './icon.svg'];
+const PRECACHE = ['./', './index.html', './ui.css', './motion.css', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const cache = await caches.open(CACHE).catch(() => null);

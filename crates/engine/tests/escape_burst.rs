@@ -1,14 +1,46 @@
 //! Escape Burst (x+a+b, 500 meter) must break out of hitstun while airborne and crouching.
-use crate::support::fighters::compiled;
 use crate::support::*;
+use std::sync::{Arc, OnceLock};
+use ume_engine::chardef::CharDef;
 use ume_engine::input::k;
 use ume_engine::matchs::Match;
+use ume_native::{compile_native, NativeChar};
+
+fn burst_def() -> Arc<CharDef> {
+    static DEF: OnceLock<Arc<CharDef>> = OnceLock::new();
+    DEF.get_or_init(|| {
+        let raw = serde_json::json!({
+            "format": "umf/2",
+            "art": {"type": "sprites"},
+            "anims": {"idle": {"frames": [{"ticks": 10}]}},
+            "id": "burst_tester",
+            "name": "Burst Tester",
+            "series": "test",
+            "author": "test",
+            "color": "#808080",
+            "moves": [{
+                "id": "escape_burst",
+                "name": "Escape Burst",
+                "input": "x+a+b",
+                "kind": "special",
+                "when": "stand",
+                "anim": "idle",
+                "cost": 500,
+                "burst": true,
+                "invuln": [1, 4]
+            }]
+        });
+        let nc: NativeChar = serde_json::from_value(raw).expect("minimal native char");
+        Arc::new(compile_native(&nc, 1, false))
+    })
+    .clone()
+}
 
 const BURST_COST: f32 = 500.0;
 const ESCAPE_INPUT: u32 = k::X | k::A | k::B;
 
 fn burst_state() -> i32 {
-    compiled("kaito")
+    burst_def()
         .movelist
         .iter()
         .find(|m| m.command == "m_escape_burst")
@@ -17,7 +49,7 @@ fn burst_state() -> i32 {
 }
 
 fn duel_ready() -> Match {
-    let mut m = duel(compiled("kaito"), mugen_char("dummy", ""));
+    let mut m = duel(burst_def(), mugen_char("dummy", ""));
     face_off(&mut m, 70.0);
     enter(&mut m, 0, 0);
     ticks(&mut m, 2);

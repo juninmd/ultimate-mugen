@@ -633,7 +633,7 @@ impl Session {
         let cpu = self.cpu_ids();
         let dummy = self.dummy_plan();
         self.hud.draw(ui, g, &self.m, ui.t, self.team.as_ref(), &human, &cpu, dummy, self.training_infinite);
-        crate::power_arena::minimap(ui, &self.m, &human);
+        crate::hud::opacity::hud(|| crate::power_arena::minimap(ui, &self.m, &human));
         self.hud.draw_kill_feed(ui, &self.m);
         if !self.paused && !self.vfx.draw_scene(ui, g) { self.vfx.draw_cutin(ui, g, &self.m); self.vfx.draw_banners(ui); }
     }

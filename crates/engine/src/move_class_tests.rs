@@ -23,6 +23,7 @@ fn def_with(text: &str) -> CharDef {
                 angle: 0.0,
                 clsn1: vec![],
                 clsn2: vec![],
+                interp: None,
             }],
             loop_start: 0,
             total_time: 2,

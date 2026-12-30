@@ -183,6 +183,7 @@ fn add(d: &mut CharDef, with_images: bool, no: i32, size: f32, n: usize, ticks: 
             angle: 0.0,
             clsn1: vec![],
             clsn2: vec![],
+            interp: None,
         });
     }
     let mut a = Animation { id: no, frames, loop_start: 0, total_time: 0 };

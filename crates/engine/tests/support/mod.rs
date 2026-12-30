@@ -31,6 +31,7 @@ pub fn frame(time: i32, clsn1: Vec<Box4>, clsn2: Vec<Box4>) -> AnimFrame {
         angle: 0.0,
         clsn1,
         clsn2,
+        interp: None,
     }
 }
 

@@ -8,7 +8,16 @@ impl Fighter {
     }
 
     pub fn sprite_frame(&self) -> Option<Cow<'_, AnimFrame>> {
-        self.frame().map(|fr| self.own_sprite(fr))
+        let fr = self.frame()?;
+        let own = self.own_sprite(fr);
+        if self.elem > 0 && own.interp.is_some() {
+            if let Some(prev) = self.anim().and_then(|anim| anim.frames.get(self.elem - 1)) {
+                if let Some(blended) = super::interpolate::frame(prev, &own, self.elem_time, fr.time) {
+                    return Some(Cow::Owned(blended));
+                }
+            }
+        }
+        Some(own)
     }
 
     pub fn own_sprite<'a>(&self, fr: &'a AnimFrame) -> Cow<'a, AnimFrame> {

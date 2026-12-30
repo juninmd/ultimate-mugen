@@ -8,6 +8,7 @@ mod ai_stance;
 #[cfg(fighters)] mod ai_tactics;
 #[cfg(fighters)] mod air_dash;
 mod air_hits;
+mod air_interpolate;
 mod air_recovery_landing;
 mod angle_draw;
 mod arena_elixir;

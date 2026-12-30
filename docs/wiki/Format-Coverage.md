@@ -44,7 +44,7 @@ Status by file format, checked against the decoders in `crates/formats` (reading
 | `Clsn1` / `Clsn2` and `Clsn1Default` / `Clsn2Default` | Implemented | |
 | `xscale`, `yscale`, `angle` per frame | Implemented | |
 | `Loopstart` | Implemented | |
-| `Interpolate` (blend, offset, angle, scale) | Missing | Line accepted and ignored (`air.rs`); no interpolation between frames |
+| `Interpolate` (blend, offset, angle, scale) | Implemented | Keyword lines (`Interpolate Offset`, `Blend`, `Scale`, `Angle`) and numeric flags (`Interpolate <blend> <offset> [<offset2>] <scale> <angle>`) attach to the next frame. Render-side tween between the previous and target frame; fallbacks at `elem 0`, `time <= 1`, and on malformed lines |
 
 ## ACT (palettes)
 
@@ -84,10 +84,9 @@ Status by file format, checked against the decoders in `crates/formats` (reading
 
 Small PRs, in order:
 
-1. AIR `Interpolate` (keyword currently ignored).
-2. Stage `resetbg`.
-3. SFF v1 low bit depth (1 and 4-bit PCX). Needs a header palette path in `sff/`; `sff.rs` is on the file-size baseline, so move the v1 code into its own module first.
-4. Verify WAV codecs beyond PCM 8/16-bit with real packs.
-5. Screenpack keys without a dedicated renderer (victory and versus screens).
+1. Stage `resetbg`.
+2. SFF v1 low bit depth (1 and 4-bit PCX). Needs a header palette path in `sff/`; `sff.rs` is on the file-size baseline, so move the v1 code into its own module first.
+3. Verify WAV codecs beyond PCM 8/16-bit with real packs.
+4. Screenpack keys without a dedicated renderer (victory and versus screens).
 
 This list is what the audit found; it is not yet proven complete against a large pack collection.

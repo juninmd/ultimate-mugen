@@ -55,6 +55,7 @@ pub fn anim_frame(f: &ExactFrame) -> AnimFrame {
         angle: f.angle,
         clsn1: f.clsn1.clone(),
         clsn2: f.clsn2.clone(),
+        interp: None,
     }
 }
 

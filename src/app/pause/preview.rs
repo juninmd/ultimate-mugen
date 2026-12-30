@@ -185,6 +185,7 @@ mod tests {
             group: 0, index: 0, x: 0.0, y: 0.0, time, flip_h: false, flip_v: false,
             blend: ume_engine::chardef::Blend::None, alpha: None, xscale: 1.0, yscale: 1.0, angle: 0.0,
             clsn1: if hit { vec![[0.0, 0.0, 1.0, 1.0]] } else { vec![] }, clsn2: vec![],
+            interp: None,
         };
         let hit = Animation { id: 1, frames: vec![mk(2, false), mk(3, true), mk(4, false)], loop_start: 0, total_time: 9 };
         assert_eq!(frame_line(&hit), "S 3 · A 3 · R 4 · T 9");

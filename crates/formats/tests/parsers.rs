@@ -2,7 +2,7 @@
 
 use crate::common;
 use common::*;
-use ume_formats::air::{parse_air, Blend};
+use ume_formats::air::{parse_air, Blend, Interp};
 use ume_formats::ini::{find_section, nums, parse_float, parse_ini, parse_int, split_top, strip_comment, unquote};
 use ume_formats::stage::load_stage;
 use ume_formats::vfs::{add_zip, find_char_defs, find_stage_defs, norm_path, resolve, text, Vfs};
@@ -109,6 +109,7 @@ fn air_parse() {
     assert_eq!(a20.frames[0].blend, Blend::Add1);
     assert_eq!(a20.frames[0].clsn2.len(), 1);
     assert!(a20.frames[1].clsn2.is_empty());
+    assert_eq!((a20.frames[0].interp, a20.frames[1].interp), (None, Some(Interp { blend: false, offset: true, scale: false, angle: false })));
 
     let a5 = &a[&-5];
     assert_eq!(a5.frames[0].time, 1); // NaN time -> 1
@@ -123,7 +124,6 @@ fn air_loopstart_past_end_resets() {
 }
 
 // ---------------------------------------------------------------- vfs / zip
-
 #[test]
 fn vfs_norm_and_text() {
     assert_eq!(norm_path(".\\Chars\\\\KFM//Kfm.DEF"), "chars/kfm/kfm.def");

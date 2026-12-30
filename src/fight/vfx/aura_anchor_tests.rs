@@ -4,7 +4,7 @@ use ume_engine::chardef::{CharDef, Sprite};
 use ume_formats::air::{AnimFrame, Animation, Blend};
 
 fn frame(group: i32, x: f32) -> AnimFrame {
-    AnimFrame { group, index: 0, x, y: 0.0, time: 2, flip_h: false, flip_v: false, blend: Blend::None, alpha: None, xscale: 1.0, yscale: 1.0, angle: 0.0, clsn1: vec![], clsn2: vec![] }
+    AnimFrame { group, index: 0, x, y: 0.0, time: 2, flip_h: false, flip_v: false, blend: Blend::None, alpha: None, xscale: 1.0, yscale: 1.0, angle: 0.0, clsn1: vec![], clsn2: vec![], interp: None }
 }
 
 fn winner(frames: Vec<AnimFrame>) -> Fighter {

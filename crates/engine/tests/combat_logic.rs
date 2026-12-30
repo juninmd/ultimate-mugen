@@ -33,8 +33,8 @@ fn make_dummy_chardef(name: &str) -> Arc<CharDef> {
                 angle: 0.0,
                 clsn1: vec![[10.0, -50.0, 40.0, -20.0]], // attack box
                 clsn2: vec![[-15.0, -70.0, 15.0, 0.0]],  // hurt box
-            }
-        ],
+                interp: None,
+            }],
     };
     cd.anims.insert(0, anim0);
 

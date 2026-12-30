@@ -80,9 +80,9 @@ impl App {
             Lesson::Charge => {
                 let key = self.tutorial_key(15, "CHG");
                 (
-                    format!("Segure {key}: a barra enche (no treino já vem cheia)"),
-                    format!("Hold {key}: the meter fills (training starts full)"),
-                    format!("Mantén {key}: la barra se llena (en entrenamiento ya viene llena)"),
+                    format!("Segure {key}: a barra enche (o treino começa cheio; recarregue assim)"),
+                    format!("Hold {key}: the meter fills (training starts full; refill like this)"),
+                    format!("Mantén {key}: la barra se llena (el entrenamiento empieza lleno; recarga así)"),
                 )
             }
             Lesson::Transform => {

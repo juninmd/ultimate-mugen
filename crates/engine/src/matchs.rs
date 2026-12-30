@@ -518,6 +518,7 @@ impl Match {
             if let Some(&(x, face)) = spawns.as_ref().map(|v| &v[rn]) { pos.x = x; facing = face; }
             self.reset_fighter_for_round(i, pos, facing, first);
         }
+        if self.training { for f in self.fighters.iter_mut().filter(|f| !f.is_helper) { f.power = f.power_max; } }
         if self.team_tag { self.reset_tag_round(); }
         if self.opening_form > 0 { self.awaken_boss_phase(self.opening_form); } self.wake_final_boss_fury(); self.calm_ordeal();
         self.frame_round_opening();
@@ -560,7 +561,6 @@ impl Match {
                 let roots = &root_buf[..root_len];
                 if self.training {
                     for &i in roots { if !self.fighters[i].alive || self.fighters[i].state_no == 5150 { self.fighters[i].alive = true; self.fighters[i].life = self.fighters[i].life_max; self.fighters[i].move_type = 'I'; self.fighters[i].ctrl = true; let d = self.fighters[i].def.clone(); self.change_state(i, 0, d); } if self.fighters[i].life <= 0.0 { self.fighters[i].life = 1.0; } if self.fighters[i].move_type != 'H' && self.fighters[i].state_time > 90 && self.fighters[i].life < self.fighters[i].life_max { self.fighters[i].life = self.fighters[i].life_max; } }
-                    for &i in roots { self.fighters[i].power = self.fighters[i].power_max; }
                     return;
                 }
                 let ko_disabled = self.global_asserts & gsf::GLOBALNOKO != 0 || self.ring_out;

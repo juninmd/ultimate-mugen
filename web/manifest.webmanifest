@@ -1,10 +1,15 @@
 {
+  "id": "./",
   "name": "Ultimate MUGEN",
   "short_name": "U-MUGEN",
-  "description": "Engine de luta 2D moderna, compatível com personagens M.U.G.E.N",
+  "description": "Open-source 2D fighting game engine compatible with M.U.G.E.N fighters.",
+  "lang": "en",
   "start_url": "./",
+  "scope": "./",
   "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
   "orientation": "landscape",
+  "categories": ["games", "action"],
   "background_color": "#0b0716",
   "theme_color": "#0b0716",
   "icons": [

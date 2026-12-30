@@ -13,7 +13,28 @@
   let pill = null;
   let timer = 0;
 
-  const hide = () => { clearTimeout(timer); if (pill) pill.remove(); pill = null; };
+  const removeNow = (node) => {
+    if (node && node.parentNode) node.remove();
+  };
+
+  const hide = () => {
+    clearTimeout(timer);
+    if (!pill) return;
+    const node = pill;
+    pill = null;
+    node.classList.remove('on');
+    const animations = node.getAnimations ? node.getAnimations() : [];
+    if (!animations.length) {
+      removeNow(node);
+      return;
+    }
+    const fallback = setTimeout(() => removeNow(node), 320);
+    node.addEventListener('transitionend', () => {
+      clearTimeout(fallback);
+      removeNow(node);
+    }, { once: true });
+  };
+
   const dismiss = () => { hide(); try { localStorage.setItem(DISMISSED, '1'); } catch (e) {} };
 
   const show = () => {
@@ -22,18 +43,17 @@
     pill.id = 'install';
     pill.setAttribute('role', 'dialog');
     pill.setAttribute('aria-label', tx.install);
-    pill.style.cssText = 'position:fixed;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:9;display:flex;align-items:center;gap:10px;max-width:min(420px,calc(100% - 24px));padding:8px 8px 8px 14px;border-radius:12px;background:rgba(11,7,22,.9);color:#e9e4ff;font:600 13px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.45)';
     const text = document.createElement('span');
     text.textContent = tx.hint;
     const go = document.createElement('button');
     go.type = 'button';
+    go.className = 'ume-install-go';
     go.textContent = tx.install;
-    go.style.cssText = 'border:0;border-radius:8px;padding:8px 14px;background:#22e8ff;color:#0b0716;font:700 13px system-ui,sans-serif;cursor:pointer;white-space:nowrap';
     const close = document.createElement('button');
     close.type = 'button';
+    close.className = 'ume-install-close';
     close.textContent = '×';
     close.setAttribute('aria-label', tx.close);
-    close.style.cssText = 'border:0;background:none;color:#e9e4ff;font:700 18px system-ui,sans-serif;padding:2px 6px;cursor:pointer';
     go.addEventListener('click', async () => {
       const prompt = deferred;
       deferred = null;
@@ -46,6 +66,7 @@
     close.addEventListener('click', dismiss);
     pill.append(text, go, close);
     document.body.appendChild(pill);
+    requestAnimationFrame(() => { if (pill) pill.classList.add('on'); });
     timer = setTimeout(hide, VISIBLE_MS);
   };
 

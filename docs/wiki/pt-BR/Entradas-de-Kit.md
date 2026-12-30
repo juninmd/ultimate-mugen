@@ -21,6 +21,12 @@ O toque duplo (`F, F`, `B, B` ou `U, U` com `"kind": "movement"`) exige que o di
 
 Personagens MUGEN importados que definem os próprios estados 110 ou 115 (os antigos `RUN_UP`/`RUN_DOWN` do eixo z em algumas cópias de `common1.cns`) nunca recebem o air dash embutido, então um toque duplo no ar não toca uma animação que não tem nada a ver.
 
+## Velocidade do dash
+
+O dash percorre o dobro do chão que o próprio script pede: para frente, para trás e no ar, tanto nos lutadores nativos quanto nos importados. Só o deslocamento horizontal dobra; o script continua lendo a velocidade que escreveu, então a altura, a duração e a animação do dash não mudam, e a caminhada e os golpes ficam como estavam.
+
+A engine descobre o dash de cada lutador quando ele entra na luta: os estados que o `Statedef -1` inicia com `FF` e `BB` e os que vêm em seguida, ou `100` e `105` quando não há essa rota, mais o air dash embutido. Estados que atacam ficam de fora. Um dash rápido nunca atravessa um rival em que antes esbarraria. Um dash feito de passos de `PosAdd`, como um teletransporte, mantém o alcance. Código: `crates/engine/src/dash_pace.rs`. Para conferir um conjunto de pacotes: `cargo run --release -p ume-native --example dash_audit -- <zip>...`.
+
 ## Continuações rekka
 
 Um golpe só começa a partir de outro declarando `rekka` no JSON do personagem:

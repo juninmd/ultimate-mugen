@@ -98,7 +98,7 @@ impl Match {
     pub fn add_player(&mut self, def: Arc<CharDef>, side: usize, ai_level: i32, pal_no: i32) -> usize {
         let id = self.next_id; self.next_id += 1;
         let n = self.roots().count() + 1;
-        let mut f = Fighter::new(id, def, side, n);
+        def.dash_states(); let mut f = Fighter::new(id, def, side, n);
         f.ai_level = ai_level; f.pal_no = pal_no;
         self.fighters.push(f);
         self.fighters.len() - 1
@@ -420,9 +420,10 @@ impl Match {
         if self.fighters[i].bind.is_some() { self.update_bind(i); return; }
         let mut land = false;
         let gravity = self.mutators.gravity;
+        self.fighters[i].soar(gravity); let lead = self.dash_lead(i);
         {
-            let f = &mut self.fighters[i]; f.soar(gravity);
-            f.pos.x += f.vel.x * f.facing * f.passive_speed();
+            let f = &mut self.fighters[i];
+            f.pos.x += f.vel.x * f.facing * f.passive_speed() + lead;
             if self.power_arena { f.ground_level = power_arena::platform_floor(arena_layout::of(self.boss.is_some(), self.ordeal.is_some()), f.pos.x, f.pos.y, f.vel.y, self.arena_half); }
             f.pos.y += f.vel.y;
             match f.effective_physics() {

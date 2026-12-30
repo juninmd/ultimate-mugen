@@ -1,7 +1,7 @@
 const fs = require('fs'), path = require('path');
 const { staticServer } = require('./smoke-server');
 const { chromium } = require('playwright');
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.zip': 'application/zip', '.png': 'image/png' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.zip': 'application/zip', '.png': 'image/png' };
 const ignoredConsole = /favicon|sw\.js|GPU stall|GroupMarker|WebGL: INVALID_OPERATION: texSubImage|\[perf\]/;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const settingsText = s => Object.entries(s).map(([k, v]) => `${k}=${v}`).join('\n') + '\n';

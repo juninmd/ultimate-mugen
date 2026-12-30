@@ -57,6 +57,7 @@ impl App {
         self.team = None;
         self.arcade = None;
         self.replaying = None;
+        self.ghost = None;
         self.desync_reported = false;
         self.sel = sel;
         let saved = self.settings;
@@ -131,6 +132,7 @@ impl App {
         self.pal = r.pal;
         self.team_pal = r.team_pal.clone();
         self.replaying = Some(r);
+        self.ghost = None;
         self.start_fight().await;
     }
 }

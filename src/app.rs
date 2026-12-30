@@ -74,7 +74,7 @@ mod player_card_card; mod player_card_daily; mod player_card_progress; pub(crate
 mod title_screen; mod title_epic;
 #[cfg(target_arch = "wasm32")]
 mod web_import;
-mod mugen_roster; mod mugen_roster_nav; mod mugen_sheet; mod mugen_sheet_compat; mod mugen_sheet_moves; mod mugen_sheet_preview; mod online_lobby; #[cfg(target_arch = "wasm32")] mod online_match; #[cfg(any(target_arch = "wasm32", test))] mod online_note; #[cfg(target_arch = "wasm32")] mod online_pick; #[cfg(target_arch = "wasm32")] mod online_wait; mod replay_link; mod controls_screen; mod controls_guide; mod holo_loading; mod market_holo; mod boot_holo;
+mod mugen_roster; mod mugen_roster_nav; mod mugen_sheet; mod mugen_sheet_compat; mod mugen_sheet_moves; mod mugen_sheet_preview; mod online_lobby; #[cfg(target_arch = "wasm32")] mod online_match; #[cfg(any(target_arch = "wasm32", test))] mod online_note; #[cfg(target_arch = "wasm32")] mod online_pick; #[cfg(target_arch = "wasm32")] mod online_wait; mod replay_link; mod ghost; mod controls_screen; mod controls_guide; mod holo_loading; mod market_holo; mod boot_holo;
 pub(crate) mod arena3d; mod empty_art; mod menu_bgm; mod music_pick; mod key_hint; mod mugen_only; mod more_fighters; mod team_repeat; mod replay_transport; pub(crate) mod replay_seek;
 pub(crate) use keyedit::KeyEdit;
 
@@ -162,7 +162,7 @@ pub struct App {
     pub team_pal: Vec<i32>,
     /// last finished fight (replayable) and the replay being played now
     last_fight: Option<Replay>,
-    pub replaying: Option<Replay>, pub(crate) photo: Option<crate::photo::Photo>, pub(crate) trials: Option<(String, crate::trials::Tracker)>, pub(crate) tutorial: Option<crate::tutorial::Tracker>,
+    pub replaying: Option<Replay>, pub(super) ghost: Option<Replay>, pub(crate) photo: Option<crate::photo::Photo>, pub(crate) trials: Option<(String, crate::trials::Tracker)>, pub(crate) tutorial: Option<crate::tutorial::Tracker>,
     /// web deep link waiting for the imported packs to land in the registry
     #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
     deep: Option<(Option<String>, Option<String>, Option<usize>, Mode, bool, Option<String>, f32)>,
@@ -357,7 +357,7 @@ impl App {
             window_pinned: false,
             team: None,
             last_fight: None,
-            replaying: None, photo: None, trials: None, tutorial: None,
+            replaying: None, ghost: None, photo: None, trials: None, tutorial: None,
             team_n: 3,
             team_pick: vec![], arena: Default::default(), boss: Default::default(), last_reward: None, ring_side_view: false,
             sel_filter: 0,
@@ -705,6 +705,7 @@ impl App {
         self.team_pick.clear();
         self.last_fight = None;
         self.replaying = None;
+        self.ghost = None;
         self.sel_last = [usize::MAX; 2];
         self.sel_cur = [(-1.0, 0.0); 2];
         self.sel_row = 0;
@@ -1632,6 +1633,7 @@ impl App {
             };
             let mut pilots = vec![];
             let replay = self.replaying.clone();
+            let ghost = self.ghost.clone();
             let coop = self.coop && matches!(self.mode, Mode::Arcade | Mode::Survival);
             for k in 0..teams[0].len().max(teams[1].len()) {
                 for side in 0..2 {
@@ -1646,6 +1648,11 @@ impl App {
             }
             if coop && teams[0].len() > 1 && pilots.len() > 2 {
                 pilots[2] = Pilot::Human(1);
+            }
+            if let Some(r) = &ghost {
+                if let Some(p) = pilots.get_mut(1) {
+                    *p = Pilot::Replay(ghost::tape_for(&r.rec, 1), 0);
+                }
             }
             if let Some(r) = &replay {
                 for (slot, p) in pilots.iter_mut().enumerate() {
@@ -1663,7 +1670,8 @@ impl App {
                 self.team.as_ref().is_some_and(|t| t.tag),
                 self.team.as_ref().is_some_and(|t| !t.whole_squad()),
             );
-            let life = if let Some(r) = &replay {
+            let source = replay.as_ref().or(ghost.as_ref());
+            let life = if let Some(r) = source {
                 r.life
             } else if matches!(self.mode, Mode::Survival | Mode::Story) {
                 self.run_life()
@@ -1727,11 +1735,10 @@ impl App {
             sess.is_replay = replay.is_some();
             sess.auto_skip_intro = self.settings.skip_intros;
             sess.set_training_infinite(self.mode == Mode::Training && self.training_infinite);
-            let seed = replay.as_ref().map_or_else(crate::app::fight_seed::fresh_seed, |r| r.seed);
+            let seed = source.map_or_else(crate::app::fight_seed::fresh_seed, |r| r.seed);
             sess.m.rng = seed;
             sess.seed = seed;
-            self.fight_rules = replay
-                .as_ref()
+            self.fight_rules = source
                 .map(|r| r.rules)
                 .unwrap_or_else(|| self.arcade_rules(self.settings.rules()));
             sess.apply_rules(self.fight_rules); self.arena_session(&mut sess);

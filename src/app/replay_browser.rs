@@ -2,6 +2,7 @@
 use crate::app::{App, Replay, Screen, Team};
 use crate::controls::nav;
 use crate::gfx::*;
+use crate::data::replay_store as store;
 use crate::replays::{self, StoredReplay, StoredRules};
 use crate::settings::Rules;
 use crate::ui::*;
@@ -40,9 +41,8 @@ fn stored_rules(r: Rules) -> StoredRules {
 
 impl App {
     pub(crate) fn refresh_replays(&mut self) {
-        let dir = replays::dir();
-        self.replay_list = replays::list(&dir);
-        self.replay_problems = replays::problems(&dir)
+        self.replay_list = store::list(&store::dir());
+        self.replay_problems = store::problems(&store::dir())
             .into_iter()
             .map(|(p, e)| {
                 format!(
@@ -157,22 +157,19 @@ impl App {
 
     /// Write the just-finished fight to `replays/` (desktop). Older files are pruned so the folder stays small.
     pub(crate) fn archive_last_fight(&mut self) {
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            let Some(r) = self.last_fight.clone() else {
-                return;
-            };
-            let label = self.fight_label(&r);
-            let Some(stored) = self.stored_replay(&r, label) else {
-                return;
-            };
-            let dir = replays::dir();
-            if let Err(e) = replays::save(&dir, &stored) {
-                self.msg = e;
-                return;
-            }
-            replays::prune(&dir, KEEP);
+        let Some(r) = self.last_fight.clone() else {
+            return;
+        };
+        let label = self.fight_label(&r);
+        let Some(stored) = self.stored_replay(&r, label) else {
+            return;
+        };
+        let dir = store::dir();
+        if let Err(e) = store::save(&dir, &stored) {
+            self.msg = e;
+            return;
         }
+        store::prune(&dir, KEEP);
     }
 
     pub(crate) fn leave_replay(&mut self) {
@@ -293,7 +290,7 @@ impl App {
                             .get(cur)
                             .and_then(|&i| self.replay_list.get(i))
                         {
-                            match replays::rename(&e.path, &label) {
+                            match store::rename(&e.path, &label) {
                                 Ok(_) => {
                                     self.refresh_replays();
                                     self.msg = crate::i18n::t("replays.renamed").into();
@@ -403,10 +400,11 @@ impl App {
             (crate::i18n::t("replays.rename"), "R"),
             (crate::i18n::t("replays.delete"), "Del"),
             (crate::i18n::t("replays.sort"), "S"),
+            (crate::i18n::t("replays.spar_ghost"), "G"),
         ];
         let mut action = None;
         for (i, (label, key)) in buttons.iter().enumerate() {
-            let x = 156.0 + i as f32 * 216.0;
+            let x = 150.0 + i as f32 * 212.0;
             let hover = count > 0 && self.hover_rect(x, 668.0, 200.0, 44.0);
             self.ui.adapted_plate(x, 668.0, 200.0, 44.0, hover.then(|| crate::tweaks::accent(0.9)));
             self.ui
@@ -453,6 +451,9 @@ impl App {
             if is_key_pressed(KeyCode::S) {
                 action = Some(3);
             }
+            if is_key_pressed(KeyCode::G) && count > 0 {
+                action = Some(4);
+            }
             if self.c.pressed(nav::OK | nav::START) && count > 0 {
                 action = Some(0);
             }
@@ -480,7 +481,7 @@ impl App {
                         .and_then(|&i| self.replay_list.get(i))
                         .map(|e| e.path.clone());
                     if let Some(path) = path {
-                        match replays::delete(&path) {
+                        match store::delete(&path) {
                             Ok(_) => {
                                 self.refresh_replays();
                                 self.msg = crate::i18n::t("replays.deleted").into();
@@ -503,6 +504,13 @@ impl App {
                     self.refresh_replays();
                 }
                 self.replay_confirm = false;
+            }
+            Some(4) if count > 0 => {
+                if let Some(&i) = visible.get(cur) {
+                    if self.play_ghost(i) {
+                        return;
+                    }
+                }
             }
             _ => {}
         }

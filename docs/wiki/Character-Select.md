@@ -67,6 +67,10 @@ Where the grades show:
 
 Press `O` on the select screen to cycle the order: roster, overall, life, speed, name. The choice is saved as `sort=` in the config. The numbers come from the data of the character, without loading its preview, and are computed once.
 
+### Match rules before the fight
+
+Press `T` or click the RULES chip above COMPARE CARDS to tune the next fight without leaving character select (`src/app/select_rules.rs`). The sheet lists round time (99, 60, 30 seconds or infinite), rounds to win (best of 1, 3 or 5), fighter life (50% to 200%), game speed (75% to 130%), single round and knockdowns on hit. Up and down choose a row, left and right cycle its value, Enter or Esc closes the sheet, and tapping the left or right half of a value cycles it on touch. Every change is saved immediately to `ultimate-mugen.cfg` and read when the next fight starts, updating the timer ring and life bars; the chip shows a compact `99s·2R·100%` summary. When `[rules]` in `tweaks.toml` overrides a value, the chip shows an asterisk and the sheet notes that the file is in control. The sheet fits above the footer and stays clear of the ratings, fighter card, chips and grid.
+
 ### Commands before the fight
 
 Press `L` or click the COMMANDS chip beside COMPARE CARDS to open the comic-styled command card for the fighter under the cursor, without starting a fight. It lists the physical and energy moves in two sections, drawn with the player's current keyboard, gamepad or touch glyphs (`ui.input_icons`), meter cost badges and the startup/active/recovery/total frame line. Up and down, the wheel or a click/tap choose a move; the right side plays an animated preview of the highlighted move and falls back to the cached portrait while the preview streams in. `L`, `Esc` or the X chip closes the card; `Enter` moves the select cursor to the shown fighter. Fighters with an empty move list show the localized "No move list available" line and keep the chip usable. The screen lives in `src/app/select_commands.rs`, `src/app/select_commands/card.rs` and `src/app/select_commands/preview.rs`; no simulation, replay, config or save format changes.

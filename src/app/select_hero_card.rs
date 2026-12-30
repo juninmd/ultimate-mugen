@@ -106,4 +106,37 @@ mod tests {
         assert!(compare.1 + select_chips::H <= commands.1);
         assert!(commands.1 + select_chips::H <= CARD.1);
     }
+
+    #[test]
+    fn the_rules_chip_stays_clear_of_the_other_chips_card_rating_and_footer() {
+        let (x, y, w) = select_rules::CHIP;
+        let h = select_chips::H;
+        let rules = (x, y, w, h);
+        let compare = {
+            let (x, y, w) = select_compare::CHIP;
+            (x, y, w, h)
+        };
+        let commands = {
+            let (x, y, w) = select_commands::CHIP;
+            (x, y, w, h)
+        };
+        let overlap = |a: (f32, f32, f32, f32), b: (f32, f32, f32, f32)| {
+            a.0 < b.0 + b.2 && b.0 < a.0 + a.2 && a.1 < b.1 + b.3 && b.1 < a.1 + a.3
+        };
+        for other in [compare, commands, CARD, select_hero::RATING, (0.0, 652.0, VW, 68.0)] {
+            assert!(!overlap(rules, other), "{rules:?} overlaps {other:?}");
+        }
+        assert!(rules.1 + rules.3 <= compare.1);
+    }
+
+    #[test]
+    fn the_rules_sheet_fits_above_the_footer() {
+        let (x, y, w, h) = select_rules::PANEL;
+        assert!(x >= 0.0 && y >= 0.0 && x + w <= VW && y + h <= 652.0);
+        for row in 0..select_rules::ROWS {
+            let (rx, ry, rw, rh) = select_rules::row_rect(row);
+            assert!(rx >= x && rx + rw <= x + w);
+            assert!(ry >= y && ry + rh <= y + h);
+        }
+    }
 }

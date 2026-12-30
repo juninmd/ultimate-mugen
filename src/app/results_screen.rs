@@ -106,16 +106,21 @@ impl App {
         }
         self.results_record_settle(winner); self.draw_results_stats(); self.results_record_draw(); self.draw_bout_reward();
         let can_replay = self.last_fight.is_some();
+        let rematch = if self.ghost.is_some() {
+            crate::i18n::t("ghost.spar_again")
+        } else {
+            crate::i18n::t("results.rematch")
+        };
         let items: Vec<&str> = if can_replay {
             vec![
-                crate::i18n::t("results.rematch"),
+                rematch,
                 crate::i18n::t("results.replay"),
                 crate::i18n::t("results.characters"),
                 crate::i18n::t("results.menu"),
             ]
         } else {
             vec![
-                crate::i18n::t("results.rematch"),
+                rematch,
                 crate::i18n::t("results.characters"),
                 crate::i18n::t("results.menu"),
             ]
@@ -168,6 +173,7 @@ impl App {
                 }
                 2 => {
                     self.replaying = None;
+                    self.ghost = None;
                     self.session = None;
                     self.team = None;
                     self.team_pick.clear();
@@ -180,6 +186,7 @@ impl App {
                 }
                 _ => {
                     self.replaying = None;
+                    self.ghost = None;
                     self.session = None;
                     self.team = None;
                     if self.mode == Mode::Arcade { self.arcade_end_run(); }

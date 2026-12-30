@@ -15,6 +15,10 @@ impl App {
             self.leave_replay();
             return;
         }
+        if self.ghost.is_some() && self.session.as_ref().is_some_and(|s| !s.paused) && self.c.pressed(nav::BACK) {
+            self.leave_ghost();
+            return;
+        }
         if replaying && crate::app::replay_transport::keys(self) {
             return;
         }
@@ -88,6 +92,7 @@ impl App {
             s.update(dt, &mut self.c, &mut self.audio);
         }
         self.trials_step(dt); self.tutorial_step(dt); self.journey_watch();
+        self.sync_ghost_hud();
         let s = self.session.as_mut().unwrap();
         let scene = !s.paused && s.vfx.scenes.playing();
         if !s.paused && !scene {

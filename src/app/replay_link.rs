@@ -28,6 +28,7 @@ impl App {
         self.team_pal = r.team_pal.clone();
         self.arcade = None;
         self.replaying = Some(r);
+        self.ghost = None;
         self.audio.stop_music();
         self.screen = Screen::Vs { t: 0.0, step: 0 };
     }

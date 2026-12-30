@@ -147,6 +147,12 @@ catalog! {
     "replays.pause" => "pause", "pausa";
     "replays.search" => "Search replay…", "Buscar replay…";
     "replays.search_empty" => "No replay matches the search.", "Nenhum replay corresponde à busca.";
+    "replays.spar_ghost" => "Spar ghost", "Sparring fantasma";
+    "ghost.badge" => "GHOST", "FANTASMA";
+    "ghost.tag" => "GHOST", "GHOST";
+    "ghost.tape" => "{frame}/{total}", "{frame}/{total}";
+    "ghost.tape_end" => "GHOST TAPE ENDED", "FITA DO FANTASMA TERMINOU";
+    "ghost.spar_again" => "Spar again", "Sparring de novo";
 
     "survival.over" => "GAME OVER", "FIM DE JOGO";
     "survival.points" => "{score} POINTS", "{score} PONTOS";

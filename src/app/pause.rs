@@ -187,6 +187,7 @@ impl App {
             Action::Change => {
                 self.audio.stop_music();
                 self.session = None;
+                self.ghost = None;
                 self.team = None;
                 self.team_pick.clear();
                 if self.mode == Mode::Arcade { self.arcade_end_run(); }
@@ -206,6 +207,7 @@ impl App {
             Action::MainMenu => {
                 self.audio.stop_music();
                 self.session = None;
+                self.ghost = None;
                 self.team = None;
                 if self.mode == Mode::Arcade { self.arcade_end_run(); }
                 self.screen = Screen::Menu { cur: menu_return::slot() };

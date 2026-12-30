@@ -128,6 +128,7 @@ Browser keys:
 | R | rename (Enter confirms, Esc cancels) |
 | Delete (twice) | delete the selected file |
 | S | toggle sorting between date and name |
+| G | spar the selected replay as a ghost |
 | Esc | back to the menu |
 
 Playback keys:
@@ -154,4 +155,16 @@ and Exit buttons instead of feeding neutral inputs. Gamepad and touch parity: `S
 `Back` leaves the replay. Code: `src/app/replay_transport.rs` and `src/app/replay_seek.rs`.
 
 The folder keeps the newest 64 files; older ones are pruned when a new replay is saved. Files that cannot be read
-(for example, recorded by another build) are listed with the reason instead of failing silently.
+(for example, recorded by another build) are listed with the reason instead of failing silently. On the web build the
+same list is kept in `localStorage` (`ume.ultimate-mugen.replays`).
+
+## Ghost sparring
+
+Select any 1v1 replay (CPU or Versus) in the **Replays** screen and press **G** (or click **Spar ghost**) to fight the
+recording live instead of watching it. The match keeps the replay's fighters, stage, seed and rules; you control P1
+while the recorded P2 plays its exact inputs back through `Pilot::Replay`. A **GHOST** badge on P2's HUD panel shows
+the tape progress (`frame/total`) and the P2 tag reads **GHOST**; when the tape ends the ghost stays neutral and the HUD
+announces **GHOST TAPE ENDED**. The spar is a normal live match and is archived as a new replay when it finishes, and
+**Results** offers **Spar again** to retry against the same tape. Team, training, watch and networked replays are
+rejected with a message. `Esc` from a ghost fight returns to the Replays screen. Code: `src/app/ghost.rs`,
+`src/fight/hud/ghost.rs`, `src/session/pilot_bits.rs`.

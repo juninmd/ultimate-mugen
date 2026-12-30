@@ -64,6 +64,7 @@ Teclas do navegador:
 | R | renomear (Enter confirma, Esc cancela) |
 | Delete (duas vezes) | apagar o arquivo selecionado |
 | S | alternar ordenação entre data e nome |
+| G | lutar contra o replay selecionado como fantasma |
 | Esc | voltar ao menu |
 
 Teclas durante a reprodução:
@@ -91,7 +92,19 @@ com gamepad e toque: `Start`/`OK` alterna pausa e `Voltar` sai do replay. Códig
 `src/app/replay_seek.rs`.
 
 A pasta guarda os 64 arquivos mais novos; os antigos são removidos quando um novo replay é gravado. Arquivos que não
-podem ser lidos (por exemplo, gravados por outra build) aparecem com o motivo em vez de falharem em silêncio.
+podem ser lidos (por exemplo, gravados por outra build) aparecem com o motivo em vez de falharem em silêncio. No build
+web a mesma lista fica no `localStorage` (`ume.ultimate-mugen.replays`).
+
+## Sparring com fantasma
+
+Escolha qualquer replay 1v1 (CPU ou Versus) na tela **Replays** e aperte **G** (ou clique em **Sparring fantasma**) para
+lutar contra a gravação ao vivo em vez de só assistir. A luta mantém os lutadores, o cenário, a semente e as regras do
+replay; você controla o P1 e o P2 gravado repete suas entradas exatas via `Pilot::Replay`. Um selo **FANTASMA** no painel
+do P2 mostra o progresso da fita (`quadro/total`) e a tag do P2 vira **GHOST**; quando a fita termina o fantasma fica
+neutro e o HUD avisa **FITA DO FANTASMA TERMINOU**. O sparring é uma luta normal e vira um novo replay ao terminar; a
+tela **Results** oferece **Sparring de novo** para repetir contra a mesma fita. Replays de equipe, treino, observação ou
+rede são recusados com uma mensagem. `Esc` numa luta contra fantasma volta para a tela Replays. Código:
+`src/app/ghost.rs`, `src/fight/hud/ghost.rs`, `src/session/pilot_bits.rs`.
 
 Os detalhes do netplay por rollback continuam em [Netplay-and-Replays](../Netplay-and-Replays.md).
 

@@ -191,12 +191,13 @@ mod web {
         let import = format!("{{\"busy\":{},\"queued\":{}}}", crate::webimport::busy(), crate::webimport::queued_imports());
         let (query, filtered, unfiltered) = app.market_search_snapshot();
         let market = format!("{{\"query\":{},\"filtered\":{filtered},\"unfiltered\":{unfiltered}}}", serde_json::to_string(query).unwrap_or_else(|_| "\"\"".into()));
+        let ghost = app.ghost_state_json();
         let net = app.session.as_ref().and_then(|s| s.net.as_ref().map(|n| (n, s.rec.len()))).map_or_else(|| "null".into(), |(n, ticks)| format!("{{\"side\":{},\"ticks\":{ticks},\"rollbacks\":{},\"desyncs\":{},\"lost\":{}}}", n.local, n.rollbacks, n.desyncs, n.lost.is_some()));
         let wasm_mb = core::arch::wasm32::memory_size(0) * 65536 / (1024 * 1024);
         let st = ume_shell::quad::stats();
         let gpu = format!("{{\"v\":{},\"dc\":{},\"up\":{},\"kb\":{},\"rf\":{:.3},\"if\":{:.3},\"resets\":{},\"tresets\":{}}}", st.vertices, st.draw_calls, st.uploads, st.upload_kb, st.rgba_fill, st.index_fill, st.rgba_resets, st.transient_resets);
         let json = format!(
-            "{{\"gpu\":{gpu},\"loop_frames\":{},\"menu_cur\":{},\"screen\":\"{}\",\"epilogue\":{epilogue},\"arcade\":{arcade},\"fate\":{fate},\"story_mode\":{},\"over\":{},\"paused\":{},\"clock\":{},\"roster\":{roster},\"arena3d\":{},\"net\":{net},\"import\":{import},\"market\":{market},\"wasm_mb\":{wasm_mb},\"story\":{},\"objects\":{},\"fighters\":[{}]}}",
+            "{{\"gpu\":{gpu},\"loop_frames\":{},\"menu_cur\":{},\"screen\":\"{}\",\"ghost\":{ghost},\"epilogue\":{epilogue},\"arcade\":{arcade},\"fate\":{fate},\"story_mode\":{},\"over\":{},\"paused\":{},\"clock\":{},\"roster\":{roster},\"arena3d\":{},\"net\":{net},\"import\":{import},\"market\":{market},\"wasm_mb\":{wasm_mb},\"story\":{},\"objects\":{},\"fighters\":[{}]}}",
             app.session.as_ref().map_or(0, |s| s.stage.loop_frames()), match &app.screen { Screen::Menu { cur } => *cur as i64, _ => -1 },
             screen_name(&app.screen),
             app.mode == Mode::Story,

@@ -8,10 +8,11 @@ use ume_engine::fighter::Fighter;
 use ume_engine::flags::{asf, gsf}; mod form_wheel;
 use ume_engine::matchs::{Match, BASE_H, BASE_W};
 
-mod alert_plate; mod elements; mod face; mod face_off; mod face_off_box; mod form_label; mod round_pips; mod side_panel; mod slant; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod callout; mod ordeal_alert; mod combo_tier; mod comic; mod danger; mod team_info; pub(crate) use team_info::crowds_center; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod beam_clash; mod boss_bar; mod kill_feed; mod portrait_thumb; mod timer_ring; mod training_panel; mod training_stats; mod training_stats_panel; pub(crate) mod training_data; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use comic::{speech, Heads}; pub(crate) use palette::{side_tint, team_tint}; use palette::{poly_pt, side_color};
+mod alert_plate; mod elements; mod ghost; pub use ghost::GhostHud; mod face; mod face_off; mod face_off_box; mod form_label; mod round_pips; mod side_panel; mod slant; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod callout; mod ordeal_alert; mod combo_tier; mod comic; mod danger; mod team_info; pub(crate) use team_info::crowds_center; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod beam_clash; mod boss_bar; mod kill_feed; mod portrait_thumb; mod timer_ring; mod training_panel; mod training_stats; mod training_stats_panel; pub(crate) mod training_data; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use comic::{speech, Heads}; pub(crate) use palette::{side_tint, team_tint}; use palette::{poly_pt, side_color};
 
 pub struct Hud {
     pub replay: bool,
+    pub ghost: Option<GhostHud>,
     pub hidden: bool,
     pub paused: bool,
     pub inputs: Vec<(u32, u16)>,
@@ -35,6 +36,7 @@ impl Hud {
     pub fn new() -> Self {
         Hud {
             replay: false,
+            ghost: None,
             hidden: false,
             paused: false,
             inputs: vec![],
@@ -187,7 +189,7 @@ impl Hud {
             side_panel::scrim(&p);
             let pen = side_panel::Pen { ui, p: &p, text: &text, outlined: &outlined, s, gt };
             for (side, fighter) in roots.into_iter().enumerate().take(if m.lanes.active { 1 } else { 2 }) {
-                let seat = side_panel::Seat { side, fighter, tag: side_tag(fighter.id, side, human, cpu), mine: human.contains(&fighter.id) };
+                let seat = side_panel::Seat { side, fighter, tag: side_tag(fighter.id, side, human, cpu, self.ghost.is_some()), mine: human.contains(&fighter.id) };
                 self.draw_side(&pen, g, m, &seat);
             }
             let strip_y = 30.5;
@@ -371,6 +373,7 @@ impl Hud {
                 &team_info::Panel { text: &text, outlined: &outlined, w, solo: human.len() == 1, paused, tiles: [strip_n(0), strip_n(1)], leads: [team_label(m, team, 0), team_label(m, team, 1)] },
                 m,
             );
+            if let Some(g) = &self.ghost { ghost::draw(&p, &text, s, w, gt, g); }
             let (cx, cy) = (w / 2.0, 13.0);
             if show_timer {
                 let t = if m.training || m.round_ticks == 0 {
@@ -631,7 +634,10 @@ impl Hud {
 const TILE_W: f32 = 10.5;
 const TILE_GAP: f32 = 2.5;
 
-fn side_tag(id: u32, side: usize, human: &[u32], cpu: &[u32]) -> Option<(&'static str, bool)> {
+fn side_tag(id: u32, side: usize, human: &[u32], cpu: &[u32], ghost: bool) -> Option<(&'static str, bool)> {
+    if ghost && side == 1 {
+        return Some((crate::i18n::t("ghost.tag"), false));
+    }
     if let Some(k) = human.iter().position(|&h| h == id) {
         return Some((if k == 0 { "P1" } else { "P2" }, true));
     }

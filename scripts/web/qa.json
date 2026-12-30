@@ -435,6 +435,14 @@
       "args": [
         "{dist}"
       ]
+    },
+    {
+      "name": "survival-carryover",
+      "shard": "ui",
+      "script": "survival-smoke.js",
+      "args": [
+        "{dist}"
+      ]
     }
   ]
 }

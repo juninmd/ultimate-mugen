@@ -5,6 +5,9 @@ mod arcade;
 #[path = "e2e_fate.rs"]
 mod fate;
 #[cfg(target_arch = "wasm32")]
+#[path = "e2e_survival.rs"]
+mod survival;
+#[cfg(target_arch = "wasm32")]
 mod web {
     use crate::app::{App, Mode, Screen};
     use js_sys::Reflect;
@@ -130,6 +133,7 @@ mod web {
         super::arcade::skip_first_round(app);
         super::arcade::break_boss_bars(app);
         super::arcade::drop_rivals(app);
+        super::survival::force(app);
         let god = god_requested();
         let mut fighters = String::new();
         let mut over = -1i64;
@@ -180,6 +184,7 @@ mod web {
         });
         let epilogue = app.story_epilogue_page().map_or("null".to_string(), |page| page.to_string());
         let (arcade, fate) = (super::arcade::state(app), super::fate::state(app));
+        let survival = super::survival::state(app);
         let roster = format!(
             "{{\"chars\":{},\"stages\":{},\"errors\":{},\"sheet_frames\":{},\"tail\":[{}]}}",
             app.reg.chars.len(),
@@ -197,7 +202,7 @@ mod web {
         let st = ume_shell::quad::stats();
         let gpu = format!("{{\"v\":{},\"dc\":{},\"up\":{},\"kb\":{},\"rf\":{:.3},\"if\":{:.3},\"resets\":{},\"tresets\":{}}}", st.vertices, st.draw_calls, st.uploads, st.upload_kb, st.rgba_fill, st.index_fill, st.rgba_resets, st.transient_resets);
         let json = format!(
-            "{{\"gpu\":{gpu},\"loop_frames\":{},\"menu_cur\":{},\"screen\":\"{}\",\"ghost\":{ghost},\"epilogue\":{epilogue},\"arcade\":{arcade},\"fate\":{fate},\"story_mode\":{},\"over\":{},\"paused\":{},\"clock\":{},\"roster\":{roster},\"arena3d\":{},\"net\":{net},\"import\":{import},\"market\":{market},\"wasm_mb\":{wasm_mb},\"story\":{},\"objects\":{},\"fighters\":[{}]}}",
+            "{{\"gpu\":{gpu},\"loop_frames\":{},\"menu_cur\":{},\"screen\":\"{}\",\"survival\":{survival},\"ghost\":{ghost},\"epilogue\":{epilogue},\"arcade\":{arcade},\"fate\":{fate},\"story_mode\":{},\"over\":{},\"paused\":{},\"clock\":{},\"roster\":{roster},\"arena3d\":{},\"net\":{net},\"import\":{import},\"market\":{market},\"wasm_mb\":{wasm_mb},\"story\":{},\"objects\":{},\"fighters\":[{}]}}",
             app.session.as_ref().map_or(0, |s| s.stage.loop_frames()), match &app.screen { Screen::Menu { cur } => *cur as i64, _ => -1 },
             screen_name(&app.screen),
             app.mode == Mode::Story,

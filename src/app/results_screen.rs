@@ -15,7 +15,7 @@ impl App {
             s.draw(&mut self.g, &self.ui);
         }
         if self.mode == Mode::Survival && self.replaying.take().is_some() {
-            self.survival_over(1);
+            self.survival_over(1, false);
             return;
         }
         // survival: win advances to the next opponent, loss ends the run

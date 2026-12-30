@@ -1,11 +1,14 @@
 use super::*;
-use crate::data::search_text;
 use crate::i18n::tr3;
 use std::cell::{Cell, RefCell};
 
 mod keyboard;
 mod page_draw;
 mod pill;
+mod rank;
+
+#[cfg(test)]
+mod tests;
 
 pub(crate) use keyboard::Osk;
 
@@ -26,7 +29,11 @@ pub(super) fn query() -> String {
     QUERY.with(|q| q.borrow().to_lowercase())
 }
 
-fn clear_query() {
+fn pick_target(hits: &[usize], pick: usize, view: &[usize]) -> Option<usize> {
+    hits.get(pick).copied().filter(|i| view.contains(i))
+}
+
+pub(super) fn clear_query() {
     QUERY.with(|q| q.borrow_mut().clear());
 }
 
@@ -37,6 +44,16 @@ impl App {
         PICK.with(|p| p.set(0));
     }
 
+    fn search_entry(&self, i: usize) -> rank::Entry<'_> {
+        let e = &self.reg.chars[i];
+        rank::Entry {
+            name: &e.name,
+            id: &e.id,
+            author: &e.author,
+            series: &e.series,
+        }
+    }
+
     pub(crate) fn search_matches(&self, i: usize) -> bool {
         let q = query();
         if q.is_empty() {
@@ -44,10 +61,32 @@ impl App {
         }
         let e = &self.reg.chars[i];
         let profile = crate::profile::of(e);
-        search_text::matches(
-            &[&e.name, search_text::own_id(&e.id), &e.author, &e.series],
-            &q,
-            |word| profile.is_some_and(|p| crate::profile::matches_query(p, word)),
+        rank::matches(self.search_entry(i), &q, |word| {
+            profile.is_some_and(|p| crate::profile::matches_query(p, word))
+        })
+    }
+
+    pub(crate) fn search_scope_len(&self) -> usize {
+        (0..self.reg.chars.len())
+            .filter(|&i| self.category_scope(i))
+            .count()
+    }
+
+    pub(crate) fn search_snapshot(&self) -> (String, usize, usize, bool) {
+        let q = QUERY.with(|q| q.borrow().clone());
+        let hits = self.search_hits().len();
+        let scope = self.search_scope_len();
+        (q, hits, scope, OPEN.with(|o| o.get()))
+    }
+
+    #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+    pub(crate) fn select_state_json(&self) -> String {
+        let (q, hits, scope, open) = self.search_snapshot();
+        let filter = self.sel_filter;
+        let view = self.cached_char_view().len();
+        format!(
+            "{{\"query\":{},\"hits\":{hits},\"scope\":{scope},\"open\":{open},\"view\":{view},\"filter\":{filter}}}",
+            serde_json::to_string(&q).unwrap_or_else(|_| "\"\"".into())
         )
     }
 
@@ -61,16 +100,17 @@ impl App {
     }
 
     fn search_hits(&self) -> Vec<usize> {
-        let mut hits: Vec<usize> = self
-            .playable()
-            .into_iter()
-            .filter(|&i| self.category_matches(i))
-            .collect();
         let q = query();
-        if !q.is_empty() {
-            hits.sort_by_cached_key(|&i| search_text::rank(&self.reg.chars[i].name, &q));
-        }
-        hits
+        rank::ranked_hits(
+            self.reg.chars.len(),
+            &q,
+            |i| self.search_entry(i),
+            |i| self.category_scope(i),
+            |i, word| {
+                crate::profile::of(&self.reg.chars[i])
+                    .is_some_and(|p| crate::profile::matches_query(p, word))
+            },
+        )
     }
 
     fn open_search(&mut self) {
@@ -146,10 +186,8 @@ impl App {
     }
 
     fn apply_search_pick(&mut self, hits: &[usize]) {
-        OPEN.with(|o| o.set(false));
-        self.audio.sfx("confirm");
-        self.sel_row = 0;
-        let chosen = hits.get(PICK.with(|p| p.get())).copied();
+        let pick = PICK.with(|p| p.get());
+        let chosen = pick_target(hits, pick, &self.char_view());
         let Screen::Select {
             mut cur,
             picking,
@@ -158,15 +196,18 @@ impl App {
         else {
             return;
         };
-        let view = self.char_view();
-        if let Some(first) = chosen.filter(|i| view.contains(i)) {
-            cur[picking.min(1)] = first;
-            self.screen = Screen::Select {
-                cur,
-                picking,
-                picked,
-            };
-        }
+        let Some(first) = chosen else {
+            return;
+        };
+        OPEN.with(|o| o.set(false));
+        self.audio.sfx("confirm");
+        self.sel_row = 0;
+        cur[picking.min(1)] = first;
+        self.screen = Screen::Select {
+            cur,
+            picking,
+            picked,
+        };
     }
 
     fn search_rows(&self) -> usize {

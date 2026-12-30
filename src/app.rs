@@ -825,58 +825,74 @@ impl App {
         let coop_mode = self.coop && matches!(self.mode, Mode::Arcade | Mode::Survival);
         let mut confirm = false;
         let p = picking;
-        let mut pos = pos_of(&view, cur[p]);
-        let old = if view.contains(&cur[p]) { pos } else { usize::MAX };
-        if self.c.pressed(nav::RIGHT) {
-            pos = (pos + 1) % m;
-        }
-        if self.c.pressed(nav::LEFT) {
-            pos = (pos + m - 1) % m;
-        }
-        if self.c.pressed(nav::DOWN) {
-            let (row, col) = (pos / cols, pos % cols);
-            pos = if row + 1 < total_rows {
-                ((row + 1) * cols + col).min(m - 1)
-            } else {
-                col
-            };
-        }
-        if self.c.pressed(nav::UP) {
-            let (row, col) = (pos / cols, pos % cols);
-            pos = if row > 0 {
-                pos - cols
-            } else {
-                ((total_rows - 1) * cols + col).min(m - 1)
-            };
-        }
-        if is_key_pressed(KeyCode::PageDown) {
-            pos = (pos + cols * self.grid_rows()).min(m - 1);
-        }
-        if is_key_pressed(KeyCode::PageUp) {
-            pos = pos.saturating_sub(cols * self.grid_rows());
+        let mut pos = if m == 0 { 0 } else { pos_of(&view, cur[p]) };
+        let old = if m > 0 && view.contains(&cur[p]) {
+            pos
+        } else {
+            usize::MAX
+        };
+        if m > 0 {
+            if self.c.pressed(nav::RIGHT) {
+                pos = (pos + 1) % m;
+            }
+            if self.c.pressed(nav::LEFT) {
+                pos = (pos + m - 1) % m;
+            }
+            if self.c.pressed(nav::DOWN) {
+                let (row, col) = (pos / cols, pos % cols);
+                pos = if row + 1 < total_rows {
+                    ((row + 1) * cols + col).min(m - 1)
+                } else {
+                    col
+                };
+            }
+            if self.c.pressed(nav::UP) {
+                let (row, col) = (pos / cols, pos % cols);
+                pos = if row > 0 {
+                    pos - cols
+                } else {
+                    ((total_rows - 1) * cols + col).min(m - 1)
+                };
+            }
+            if is_key_pressed(KeyCode::PageDown) {
+                pos = (pos + cols * self.grid_rows()).min(m - 1);
+            }
+            if is_key_pressed(KeyCode::PageUp) {
+                pos = pos.saturating_sub(cols * self.grid_rows());
+            }
         }
         if self.handle_select_keys() { return; }
-        if is_key_pressed(KeyCode::Home) {
-            pos = 0;
-        }
-        if is_key_pressed(KeyCode::End) {
-            pos = m - 1;
-        }
-        let wheel = mouse_wheel().1;
-        if wheel > 0.0 {
-            pos = pos.saturating_sub(cols);
-        } else if wheel < 0.0 {
-            pos = (pos + cols).min(m - 1);
-        }
-        if is_key_pressed(KeyCode::R) {
-            pos = (get_time() * 1000.0) as usize % m;
+        if m > 0 {
+            if is_key_pressed(KeyCode::Home) {
+                pos = 0;
+            }
+            if is_key_pressed(KeyCode::End) {
+                pos = m - 1;
+            }
+            let wheel = mouse_wheel().1;
+            if wheel > 0.0 {
+                pos = pos.saturating_sub(cols);
+            } else if wheel < 0.0 {
+                pos = (pos + cols).min(m - 1);
+            }
+            if is_key_pressed(KeyCode::R) {
+                pos = (get_time() * 1000.0) as usize % m;
+            }
         }
         if is_key_pressed(KeyCode::Tab) {
             self.next_filter();
             view = self.char_view();
-            pos = pos_of(&view, cur[p]).min(view.len() - 1);
             self.sel_row = 0;
             self.audio.sfx("select");
+            if view.is_empty() {
+                self.screen = Screen::Select {
+                    cur,
+                    picking,
+                    picked,
+                };
+                return;
+            }
+            pos = pos_of(&view, cur[p]).min(view.len() - 1);
             // re-enter with the new view next frame (geometry depends on it)
             cur[p] = view[pos];
             self.screen = Screen::Select {
@@ -886,7 +902,7 @@ impl App {
             };
             return;
         }
-        if pos != old {
+        if m > 0 && pos != old {
             cur[p] = view[pos];
             self.audio.sfx("select");
         }
@@ -894,7 +910,7 @@ impl App {
             self.coop = !self.coop;
             self.audio.sfx("select");
         }
-        if self.c.pressed(nav::OK | nav::START) {
+        if m > 0 && self.c.pressed(nav::OK | nav::START) {
             confirm = true;
         }
         let back = self.c.pressed(nav::BACK);
@@ -1026,7 +1042,7 @@ impl App {
             Align::Right,
             false,
         );
-        if self.select_chips() || self.select_team_chips() || self.offer_more_fighters() { return; }
+        if self.select_chips() || self.select_team_chips() || (m > 0 && self.offer_more_fighters()) { return; }
 
         let focus = cur[picking];
         if self.sel_last[picking] != focus {
@@ -1067,11 +1083,23 @@ impl App {
 
         let gap = 6.0;
         let (cw, ch) = self.grid_tile_size();
-        let gw = cols as f32 * cw + (cols as f32 - 1.0) * gap;
-        let gx = (VW - gw) / 2.0;
+        let (gw, gx) = if m == 0 {
+            let gw = 620.0;
+            (gw, (VW - gw) / 2.0)
+        } else {
+            let gw = cols as f32 * cw + (cols as f32 - 1.0) * gap;
+            (gw, (VW - gw) / 2.0)
+        };
         let gy = select_grid::GRID_Y;
-        let gh = m.div_ceil(cols).saturating_sub(self.sel_row).clamp(1, self.grid_rows()) as f32 * (ch + gap) - gap;
+        let gh = if m == 0 {
+            self.grid_rows() as f32 * (ch + gap) - gap
+        } else {
+            m.div_ceil(cols).saturating_sub(self.sel_row).clamp(1, self.grid_rows()) as f32 * (ch + gap) - gap
+        };
         self.draw_roster_panel(gx, gy, gw, gh, picking);
+        if m == 0 {
+            self.draw_empty_search(gx, gy, gw, gh);
+        }
         self.select_fx_frame();
         let fx_cursor = [0, 1].map(|sd| { let kp = pos_of(&view, cur[sd]); self.select_fx_note_cursor(sd, kp); ((kp / cols).wrapping_sub(self.sel_row), kp % cols) });
         let mut click = None;
@@ -1327,10 +1355,11 @@ impl App {
         self.draw_select_profile(cur[picking], accents[picking.min(1)]);
         let flabel = self.category_label();
         self.sel_buf.clear();
+        let shown_pos = if m == 0 { 0 } else { pos + 1 };
         let _ = write!(
             self.sel_buf,
             "{}{flabel} · {}/{m} · {}{} · {}{} · {}{} · {}",
-            self.key_tag("Tab"), pos + 1,
+            self.key_tag("Tab"), shown_pos,
             self.key_tag("R"), crate::i18n::t("select.random").to_lowercase(),
             self.key_tag("G"), self.grid_label(), self.key_tag("O"), self.sort_label(), self.select_tail()
         );
@@ -1348,7 +1377,7 @@ impl App {
         let mut keep: Vec<usize> = cur.to_vec();
         keep.extend(picked.iter().flatten());
         self.reg.trim_cache(&keep);
-        if confirm {
+        if confirm && m > 0 {
             if self.reg.chars[cur[picking]].broken.get() {
                 self.msg = crate::i18n::tr3("Este personagem não pôde ser carregado.", "This character could not be loaded.", "No se pudo cargar este personaje.").into();
                 self.screen = Screen::Select {

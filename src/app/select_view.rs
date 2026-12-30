@@ -51,14 +51,13 @@ impl App {
     }
 
     pub(crate) fn compute_char_view(&self, base: &[usize]) -> Vec<usize> {
-        let mut v: Vec<usize> = base
+        let searching = !super::select_search::query().trim().is_empty();
+        let filtered: Vec<usize> = base
             .iter()
             .copied()
             .filter(|&i| self.category_matches(i))
             .collect();
-        if v.is_empty() {
-            v = base.to_vec();
-        }
+        let mut v = filtered_or_fallback(base, filtered, searching);
         if let Some(sp) = &self.sp {
             v.sort_by_key(|&i| {
                 match &self.reg.chars[i].src {
@@ -78,4 +77,24 @@ impl App {
 
 pub(crate) fn last_view_len() -> usize {
     VIEW.with(|c| c.borrow().as_ref().map_or(1, |(_, v)| v.len().max(1)))
+}
+
+fn filtered_or_fallback(base: &[usize], mut filtered: Vec<usize>, searching: bool) -> Vec<usize> {
+    if filtered.is_empty() && !searching {
+        filtered = base.to_vec();
+    }
+    filtered
+}
+
+#[cfg(test)]
+mod tests {
+    use super::filtered_or_fallback;
+
+    #[test]
+    fn an_empty_filter_falls_back_to_everyone_only_without_a_search() {
+        let base = [0, 1, 2];
+        assert_eq!(filtered_or_fallback(&base, Vec::new(), false), base);
+        assert!(filtered_or_fallback(&base, Vec::new(), true).is_empty());
+        assert_eq!(filtered_or_fallback(&base, vec![2], true), vec![2]);
+    }
 }

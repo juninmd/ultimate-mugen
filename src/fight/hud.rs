@@ -8,7 +8,7 @@ use ume_engine::fighter::Fighter;
 use ume_engine::flags::{asf, gsf}; mod form_wheel;
 use ume_engine::matchs::{Match, BASE_H, BASE_W};
 
-mod alert_plate; mod elements; mod ghost; pub use ghost::GhostHud; mod face; mod face_off; mod face_off_box; mod form_label; mod round_pips; mod side_panel; mod slant; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod callout; mod ordeal_alert; mod combo_tier; mod comic; mod danger; mod team_info; pub(crate) use team_info::crowds_center; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod beam_clash; mod boss_bar; mod kill_feed; mod portrait_thumb; mod timer_ring; mod training_panel; mod training_stats; mod training_stats_panel; pub(crate) mod training_data; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use comic::{speech, Heads}; pub(crate) use palette::{side_tint, team_tint}; use palette::{poly_pt, side_color};
+mod alert_plate; mod elements; mod ghost; pub use ghost::GhostHud; mod face; mod face_off; mod face_off_box; mod form_label; mod round_pips; mod side_panel; mod slant; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod callout; mod ordeal_alert; mod combo_tier; mod comic; mod danger; mod team_info; pub(crate) use team_info::crowds_center; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; pub(crate) mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod beam_clash; mod boss_bar; mod kill_feed; mod portrait_thumb; mod timer_ring; mod training_panel; mod training_stats; mod training_stats_panel; pub(crate) mod training_data; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use comic::{speech, Heads}; pub(crate) use palette::{side_tint, team_tint}; use palette::{poly_pt, side_color};
 
 pub struct Hud {
     pub replay: bool,
@@ -88,11 +88,21 @@ impl Hud {
         dummy: Option<crate::session::dummy::DummyPlan>,
         training_infinite: bool,
     ) {
-        // the world may be zoomed out (big teams) — the HUD always lays out on the base 426×240 view
-        g.fit(BASE_W / crate::tweaks::current().hud_scale, BASE_H / crate::tweaks::current().hud_scale);
-        let s = g.view_scale;
-        let (gox, goy) = (g.ox, g.oy);
-        let p = |x: f32, y: f32| vec2(gox + x * s, goy + y * s);
+        opacity::hud(|| self.draw_inner(ui, g, m, gt, team, human, cpu, dummy, training_infinite));
+    }
+
+    fn draw_inner(
+        &mut self,
+        ui: &Ui,
+        g: &mut Gfx,
+        m: &Match,
+        gt: f32,
+        team: Option<&TeamInfo>,
+        human: &[u32],
+        cpu: &[u32],
+        dummy: Option<crate::session::dummy::DummyPlan>,
+        training_infinite: bool,
+    ) {
         // team leaders (first fighter of each side); partners get compact bars
         // Main bar per side: the fighter you control (side 0) / the front-line fighter still standing (side 1); everyone else gets a portrait tile.
         let main_of = |sd: usize| -> Option<&Fighter> {
@@ -116,6 +126,11 @@ impl Hud {
         };
         let Some(r0) = main_of(0) else { return; };
         let Some(r1) = main_of(1).or(m.lanes.active.then_some(r0)) else { return; };
+        // the world may be zoomed out (big teams) — the HUD always lays out on the base 426×240 view
+        g.fit(BASE_W / crate::tweaks::current().hud_scale, BASE_H / crate::tweaks::current().hud_scale);
+        let s = g.view_scale;
+        let (gox, goy) = (g.ox, g.oy);
+        let p = |x: f32, y: f32| vec2(gox + x * s, goy + y * s);
         let roots = [r0, r1];
         let partners: Vec<&Fighter> = if m.fighters.len() > 2 {
             m.roots()

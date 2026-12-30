@@ -158,13 +158,15 @@ impl super::Hud {
     }
 
     pub fn draw_kill_feed(&mut self, ui: &Ui, m: &Match) {
-        self.feed.observe(m);
-        let now = m.game_time;
-        for (row, e) in self.feed.entries().iter().enumerate() {
-            let left = SHOW_TICKS - (now - e.at);
-            let a = (left as f32 / FADE_TICKS as f32).clamp(0.0, 1.0);
-            draw_entry(ui, e, TOP + row as f32 * ROW, a, self.comic.is_some());
-        }
+        super::opacity::hud(|| {
+            self.feed.observe(m);
+            let now = m.game_time;
+            for (row, e) in self.feed.entries().iter().enumerate() {
+                let left = SHOW_TICKS - (now - e.at);
+                let a = (left as f32 / FADE_TICKS as f32).clamp(0.0, 1.0);
+                draw_entry(ui, e, TOP + row as f32 * ROW, a, self.comic.is_some());
+            }
+        });
     }
 }
 

@@ -45,6 +45,14 @@
       ]
     },
     {
+      "name": "hud-opacity",
+      "shard": "ui",
+      "script": "hud-opacity-smoke.js",
+      "args": [
+        "{dist}"
+      ]
+    },
+    {
       "name": "web-pad-map",
       "shard": "ui",
       "script": "web-pad-map-smoke.js",

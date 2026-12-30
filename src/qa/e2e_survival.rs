@@ -26,10 +26,9 @@ pub(super) fn force(app: &mut App) {
     for f in session.m.fighters.iter_mut().filter(|f| !f.is_helper) {
         if f.side == 0 {
             f.life = (f.life_max * 0.35).max(1.0);
-        } else {
-            f.life = 0.0;
         }
     }
+    app.survival_win();
 }
 
 pub(super) fn state(app: &App) -> String {

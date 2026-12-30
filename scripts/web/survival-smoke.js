@@ -54,10 +54,12 @@ const server = staticServer(dir, types);
   if (!await until(async () => (await state())?.screen === 'stages', 5000, 'stage select')) { await browser.close(); server.close(); console.error(`SURVIVAL SMOKE FAILED\n${problems.join('\n')}`); process.exit(1); }
   await snap('survival-stages');
   await key('Enter', 1200);
-  const reached = await until(async () => {
+  const round2 = async () => {
     const s = await state();
+    if (s?.screen === 'vs') await key('Enter', 300);
     return s?.screen === 'fight' && s.survival?.round === 2 && Array.isArray(s.fighters) && s.fighters.some(f => f.side === 0);
-  }, 90000, 'round 2 fight after the round 1 win');
+  };
+  const reached = await until(round2, 90000, 'round 2 fight after the round 1 win');
   if (reached) {
     await snap('survival-round2');
     const s = await state();

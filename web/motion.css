@@ -1,0 +1,182 @@
+:root {
+  --ume-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ume-snap: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+#offline-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#offline-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ume-gold);
+  box-shadow: 0 0 8px rgba(255, 204, 51, 0.75);
+}
+
+#install {
+  transition: opacity 0.26s var(--ume-snap), transform 0.36s var(--ume-spring);
+}
+
+#install .ume-install-go {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.16s var(--ume-spring), box-shadow 0.2s var(--ume-snap);
+}
+
+#install .ume-install-go::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: translateX(-150%);
+  pointer-events: none;
+}
+
+#install .ume-install-go:hover {
+  transform: translateY(-1px);
+}
+
+#install .ume-install-close {
+  transition: transform 0.2s var(--ume-spring), background-color 0.16s ease;
+}
+
+#install .ume-install-close:hover,
+#rot button:hover {
+  transform: rotate(90deg);
+}
+
+#fatal button {
+  transition: transform 0.16s var(--ume-spring), box-shadow 0.2s var(--ume-snap), background-color 0.18s ease;
+}
+
+#fatal button:hover {
+  transform: translateY(-1px);
+}
+
+#fatal #fatalcopy.is-copied {
+  background: rgba(34, 232, 255, 0.16);
+  box-shadow: inset 0 0 0 1px var(--ume-accent), 0 0 16px rgba(34, 232, 255, 0.35);
+}
+
+#market-ask {
+  transform-origin: center;
+  transition: opacity 0.2s var(--ume-snap), transform 0.28s var(--ume-spring);
+}
+
+#market-ask button {
+  transition: transform 0.14s var(--ume-spring), filter 0.16s ease, box-shadow 0.18s var(--ume-snap);
+}
+
+#market-ask button:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+#market-ask button:active {
+  transform: scale(0.95);
+}
+
+#market-ask input {
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+#market-ask input:focus {
+  border-color: var(--ume-accent);
+  box-shadow: 0 0 0 3px rgba(34, 232, 255, 0.18);
+}
+
+#vpad #vp-stick:not(.on) #vp-knob {
+  transition: transform 0.18s var(--ume-spring), background-color 0.14s ease;
+}
+
+#vpad #vp-stick.on #vp-base {
+  border-color: rgba(34, 232, 255, 0.9);
+  box-shadow: 0 0 18px rgba(34, 232, 255, 0.32), inset 0 0 14px rgba(34, 232, 255, 0.14);
+}
+
+#vpad #vp-base {
+  transition: border-color 0.14s ease, box-shadow 0.16s var(--ume-snap);
+}
+
+#vpad .vp-hit {
+  transition: transform 0.09s var(--ume-snap), filter 0.09s ease, border-color 0.12s ease, box-shadow 0.14s var(--ume-snap);
+}
+
+#vpad .vp-punch.on { box-shadow: 0 0 16px rgba(58, 140, 255, 0.72); }
+#vpad .vp-kick.on { box-shadow: 0 0 16px rgba(255, 77, 109, 0.72); }
+#vpad .vp-special.on { box-shadow: 0 0 18px rgba(255, 183, 3, 0.78); }
+#vpad .vp-ok.on, #vpad .vp-move.on { box-shadow: 0 0 16px rgba(61, 220, 151, 0.72); }
+#vpad .vp-awake.on { box-shadow: 0 0 18px rgba(160, 90, 255, 0.8); }
+#vpad .vp-start.on { box-shadow: 0 0 16px rgba(255, 204, 51, 0.72); }
+
+@keyframes ume-sheen {
+  0% { transform: translateX(-140%); }
+  100% { transform: translateX(260%); }
+}
+
+@keyframes ume-title-in {
+  from { opacity: 0.92; transform: translateY(-6px) scale(0.97); letter-spacing: 0.16em; }
+  to { opacity: 1; transform: translateY(0) scale(1); letter-spacing: 0.1em; }
+}
+
+@keyframes ume-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+@keyframes ume-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.75); }
+}
+
+@keyframes ume-dialog-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes ume-vpad-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #boot b { animation: ume-title-in 0.45s var(--ume-snap) both, ume-pulse 2.2s 0.45s ease-in-out infinite; }
+  #boot #bar { animation: ume-rise 0.36s 0.08s var(--ume-snap) both; }
+  #boot #bootmsg { animation: ume-rise 0.36s 0.16s var(--ume-snap) both; }
+  #bar:not(.ind)::after { animation: ume-sheen 2.1s ease-in-out infinite; }
+  #install.on .ume-install-go::after { animation: ume-sheen 3.2s 0.6s ease-in-out infinite; }
+  #offline-badge.on::before { animation: ume-dot 1.8s ease-in-out infinite; }
+  #fatal #fatalcopy.is-copied { animation: ume-pop 0.28s var(--ume-spring) both; }
+  #fatal.on > :nth-child(1) { animation-delay: 0ms; }
+  #fatal.on > :nth-child(2) { animation-delay: 50ms; }
+  #fatal.on > :nth-child(3) { animation-delay: 95ms; }
+  #fatal.on > :nth-child(4) { animation-delay: 140ms; }
+  #market-ask[open] { animation: ume-dialog-in 0.28s var(--ume-spring) both; }
+  #vpad.on #vp-stick, #vpad.on #vp-right .vp-hit { animation: ume-vpad-in 0.26s var(--ume-snap) both; }
+  #vpad.on #vp-right .vp-hit:nth-child(2) { animation-delay: 25ms; }
+  #vpad.on #vp-right .vp-hit:nth-child(3) { animation-delay: 50ms; }
+  #vpad.on #vp-right .vp-hit:nth-child(4) { animation-delay: 75ms; }
+  #vpad.on #vp-right .vp-hit:nth-child(n+5) { animation-delay: 100ms; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #bar::after, #install .ume-install-go::after { display: none; }
+  #vpad #vp-stick:not(.on) #vp-knob, #vpad .vp-hit, #vpad #vp-base, #market-ask, #market-ask button { transition: none; }
+}

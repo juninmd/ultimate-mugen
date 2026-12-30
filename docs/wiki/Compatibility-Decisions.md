@@ -40,6 +40,7 @@ Ikemen GO ships basic glTF (`.glb`/`.gltf`) stage support. It is credited as the
 
 | Behaviour | M.U.G.E.N | Ultimate MUGEN | Reason |
 |---|---|---|---|
+| `guard.dist` when resolving a block | A defender can only block while the attacker or projectile is within `guard.dist` (default `size.attack.dist`, 160) | Same: the resolved hit uses the attacker's (or projectile's) position and scale; `guard.dist = 0` keeps the no-limit behaviour | Only guard-state entry checked the distance, so long-range pokes and projectiles were blocked from anywhere on the stage (`crates/engine/src/matchs.rs`). |
 | Airborne get-hit state (5000-5099) with `physics = N` | No gravity: a fighter hit by repeated `yvel = 0` attacks stays in mid-air | The fighter falls, as if its state had ground-or-air gravity | Stops fighters from hovering while a projectile keeps hitting them. Attack states with `physics = N` (hover and flight moves) and the custom states a throw puts its victim in keep their scripted height. |
 
 | Duplicate `[Begin Action N]` in an AIR file | First definition wins | First definition wins | Later copies used to overwrite the first and dropped its hitboxes. |

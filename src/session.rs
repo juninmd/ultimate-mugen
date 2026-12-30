@@ -415,6 +415,11 @@ impl Session {
                     let hit_id = self.m.fighters[defender].id;
                     Self::stop_flagged(&mut self.flag_sounds, audio, hit_id, true);
                 }
+                Event::PerfectGuard { side, .. } => {
+                    if let Some(Pilot::Human(sl)) = self.pilots.get(side) {
+                        c.rumble(*sl, 0.0, 0.45, 90);
+                    }
+                }
                 Event::Super { side, .. } => {
                     audio.sfx("super");
                     for (s, p) in self.pilots.iter().enumerate() {

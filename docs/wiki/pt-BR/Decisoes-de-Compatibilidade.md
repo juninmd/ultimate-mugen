@@ -40,6 +40,7 @@ Música `xm`, `it`, `mod` e `s3m` é **rejeitada por decisão** por enquanto. O 
 
 | Comportamento | M.U.G.E.N | Ultimate MUGEN | Motivo |
 |---|---|---|---|
+| `guard.dist` na resolução do bloqueio | O defensor só bloqueia enquanto o atacante ou projétil estiver dentro de `guard.dist` (padrão `size.attack.dist`, 160) | Igual: o golpe resolvido usa a posição e a escala do atacante (ou do projétil); `guard.dist = 0` mantém o comportamento sem limite | Só a entrada no estado de guarda checava a distância, então golpes e projéteis de longe eram bloqueados de qualquer ponto do cenário (`crates/engine/src/matchs.rs`). |
 | Estado de hit aéreo (5000-5099) com `physics = N` | Sem gravidade: um lutador atingido por golpes repetidos com `yvel = 0` fica suspenso no ar | O lutador cai, como se o estado tivesse gravidade | Impede que lutadores flutuem enquanto um projétil continua acertando. Estados de ataque com `physics = N` (golpes de voo e pairar) e os estados próprios em que um agarrão coloca a vítima mantêm a altura programada. |
 | `AnimElem = N` | Verdadeiro no primeiro quadro do elemento; o quadro em que a animação volta no laço não conta | Igual | Golpes de voo e mergulho com laço reiniciavam a velocidade a cada volta e nunca desciam. Um elemento que dura para sempre (`-1`) repetia sons e velocidades a cada quadro. |
 | `ScreenBound value = 0` | O lutador pode sair da tela enquanto o controlador roda | Igual; a última escolha também vale durante a pausa de impacto | Golpes que saem voando da tela ficavam presos na borda e não terminavam. |

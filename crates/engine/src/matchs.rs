@@ -1010,9 +1010,10 @@ impl Match {
         if f.hit_by.iter().flatten().any(|(a, t)| *t > 0 && !Self::attr_match(hd, a)) { return false; }
         true
     }
-    fn is_guarding(&self, d: usize, hd: &HitDefData) -> bool {
+    fn is_guarding(&self, d: usize, hd: &HitDefData, attacker_x: f32, guard_dist: f32) -> bool {
         let f = &self.fighters[d];
         if hd.guardflag.is_empty() { return false; }
+        if guard_dist > 0.0 && (attacker_x - f.pos.x).abs() > guard_dist { return false; }
         let gf = &hd.guardflag; let st = f.state_type;
         let blocked = match st { 'S' => asf::NOSTANDGUARD, 'C' => asf::NOCROUCHGUARD, 'A' => asf::NOAIRGUARD, _ => 0 }; if f.has_assert(blocked) { return false; }
         let ok = (st == 'S' && (gf.contains('H') || gf.contains('M'))) || (st == 'C' && (gf.contains('L') || gf.contains('M'))) || (st == 'A' && gf.contains('A'));
@@ -1158,7 +1159,13 @@ impl Match {
     }
 
     pub fn apply_hit(&mut self, a: usize, d: usize, hd: &HitDefData, at: (f32, f32), proj: Option<(i32, f32)>) {
-        let guarded = !self.fighters[a].has_assert(asf::UNGUARDABLE) && self.is_guarding(d, hd);
+        let attacker_x = self.fighters[a].pos.x;
+        let guard_dist = hd.guard_dist * self.fighters[a].lscl;
+        self.apply_hit_from(a, d, hd, at, proj, attacker_x, guard_dist);
+    }
+
+    pub fn apply_hit_from(&mut self, a: usize, d: usize, hd: &HitDefData, at: (f32, f32), proj: Option<(i32, f32)>, attacker_x: f32, guard_dist: f32) {
+        let guarded = !self.fighters[a].has_assert(asf::UNGUARDABLE) && self.is_guarding(d, hd, attacker_x, guard_dist);
         let overridden = if guarded { None } else { self.hit_override(d, hd) };
         if self.ordeal_refuses(a, d, hd, at, proj, guarded) || self.absorb_guard_hit(a, d, hd, at, proj, guarded) || self.absorb_boss_hit(a, d, hd, at, proj, guarded) || (!guarded && self.absorb_armored_hit(a, d, hd, at, proj)) { return; }
         let from_proj = proj.is_some();
@@ -1696,7 +1703,8 @@ impl Match {
                 self.fighters[d].fill_boxes(2, &mut c2);
                 let Some(at) = Self::overlap(&c1, &c2) else { continue };
                 let (hd, pid, pf) = (p.hitdef.clone(), p.id, p.facing);
-                self.apply_hit(oi, d, &hd, at, Some((pid, pf)));
+                let (proj_x, proj_guard_dist) = (p.pos.x, p.guard_dist);
+                self.apply_hit_from(oi, d, &hd, at, Some((pid, pf)), proj_x, proj_guard_dist);
                 let gt = self.game_time;
                 self.fighters[oi].proj_contacts.push(('c', pid, gt));
                 let p = &mut self.projectiles[pi];

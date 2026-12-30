@@ -97,8 +97,8 @@ pub(super) fn draw_value(
             act,
             Act::Keys | Act::CharTuning | Act::StoryStudio | Act::Guide | Act::CheckUpdate | Act::Reset | Act::ExportSettings | Act::ImportSettings
         );
-        let fits_controls =
-            measure_text(value, Some(&ui.display), (22.0 * ui.s).max(9.0) as u16, 1.0).width
+        let fits_controls = matches!(act, Act::Theme(_))
+            || measure_text(value, Some(&ui.display), (22.0 * ui.s).max(9.0) as u16, 1.0).width
                 <= 140.0 * ui.s;
         let show_controls = interactive && !plain && fits_controls;
         let shown_x = if show_controls {
@@ -110,6 +110,17 @@ pub(super) fn draw_value(
             let alpha = if focused { 1.0 } else { 0.75 };
             step(ui, x + w - 234.0, y + 16.0, false, alpha);
             step(ui, x + w - 53.0, y + 16.0, true, alpha);
+            if matches!(act, Act::Theme(_)) {
+                if let Some(rgb) = crate::tweaks::parse_color(value) {
+                    let chip = Color::new(
+                        rgb[0] as f32 / 255.0,
+                        rgb[1] as f32 / 255.0,
+                        rgb[2] as f32 / 255.0,
+                        1.0,
+                    );
+                    ui.rect(x + w - 302.0, y + 16.0, 24.0, 22.0, chip);
+                }
+            }
         }
         ui.text(
             value,

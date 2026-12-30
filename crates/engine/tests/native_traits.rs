@@ -194,12 +194,13 @@ fn test_trait_compilation_and_cns_generation() {
     assert!(found_burst_inv, "Burst trait emitted NotHitBy invulnerability");
     assert!(found_flight_hover, "Flight trait emitted 8-way hover controller");
 
-    // Verify -1 burst trigger allows activation during hitstun
     let burst_state = def.states.get(&-1).expect("statedef -1 exists");
-    let has_hitstun_escape = burst_state.controllers.iter().any(|sc| {
-        sc.label.contains("Defensive Burst") && sc.triggers.len() >= 2
-    });
-    assert!(has_hitstun_escape, "Burst trait registered trigger2 for combo break");
+    let burst_entries: Vec<_> = burst_state.controllers.iter().filter(|sc| sc.label.contains("Defensive Burst")).collect();
+    assert_eq!(burst_entries.len(), 2, "Burst trait emits grounded and hitstun entries");
+    let escape = burst_entries.iter().find(|sc| sc.label.ends_with(" burst")).expect("hitstun escape entry");
+    let grounded = burst_entries.iter().find(|sc| !sc.label.ends_with(" burst")).expect("grounded entry");
+    assert_eq!((escape.kind.as_str(), escape.triggers.len()), ("changestate", 1), "hitstun escape has a single trigger group");
+    assert!(escape.trigger_all.len() < grounded.trigger_all.len(), "hitstun escape drops the stance gates");
 }
 
 #[test]

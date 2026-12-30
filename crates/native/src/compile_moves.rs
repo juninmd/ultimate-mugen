@@ -51,7 +51,12 @@ pub(super) fn compile_moves(nc: &NativeChar, anim_no: &HashMap<String, i32>, blo
         let cancel = super::rekka::lead(m, &plan, index);
         let form_line = form_cond.as_ref().map(|fc| format!("triggerall = {fc}\n")).unwrap_or_default();
         let cost_line = if cost > 0.0 { format!("triggerall = power >= {cost}\n") } else { String::new() } + &super::requires::trigger_lines(m);
-        if listed { minus1 += &format!("[State -1, {}]\ntype = ChangeState\nvalue = {sid}\ntriggerall = !IsHelper && (command = \"{cname}\"{simple_cmd})\ntriggerall = {state_cond}{crouch_ok}\n{form_line}{cost_line}{cancel}{}\n\n", m.name, if m.burst == Some(true) { "\ntrigger2 = movetype = H && stateno != [5100, 5150]" } else { "" }); }
+        if listed {
+            minus1 += &format!("[State -1, {}]\ntype = ChangeState\nvalue = {sid}\ntriggerall = !IsHelper && (command = \"{cname}\"{simple_cmd})\ntriggerall = {state_cond}{crouch_ok}\n{form_line}{cost_line}{cancel}\n\n", m.name);
+            if m.burst == Some(true) {
+                minus1 += &format!("[State -1, {} burst]\ntype = ChangeState\nvalue = {sid}\ntriggerall = !IsHelper && (command = \"{cname}\"{simple_cmd})\n{form_line}{cost_line}trigger1 = movetype = H && stateno != [5100, 5150]\n\n", m.name);
+            }
+        }
         let anim = anim_no.get(&m.anim).copied().unwrap_or(0);
         let st = match when { "air" | "fly" => 'A', "crouch" => 'C', _ => 'S' };
         let jumps = m.moves.iter().any(|v| v.vel[1].is_some_and(|y| y != 0.0));
@@ -132,5 +137,18 @@ mod tests {
     fn a_fighter_with_no_normal_keeps_its_abilities() {
         let text = entries(json!([{"id": "dance", "name": "Dance", "input": "~D, DF, F, x", "kind": "special", "anim": "a"}]));
         assert_eq!(text.matches(ABILITY).count(), 1);
+    }
+
+    #[test]
+    fn a_burst_move_gets_a_hitstun_escape_entry_without_the_stance_gate() {
+        let text = entries(json!([{"id": "escape_burst", "name": "Escape Burst", "input": "x+a+b", "kind": "special", "anim": "a", "cost": 500, "burst": true}]));
+        let blocks: Vec<&str> = text.split("\n\n").filter(|block| block.contains("Escape Burst")).collect();
+        assert_eq!(blocks.len(), 2, "{text}");
+        assert!(blocks[0].contains("triggerall = statetype = S") && blocks[0].contains("trigger1 = ctrl"));
+        assert!(!blocks[0].contains("movetype = H"));
+        assert!(!blocks[1].contains("statetype"), "the escape entry has no stance gate: {}", blocks[1]);
+        assert!(blocks[1].contains("triggerall = power >= 500"));
+        assert!(blocks[1].starts_with("[State -1, Escape Burst burst]\n"));
+        assert!(blocks[1].contains("trigger1 = movetype = H && stateno != [5100, 5150]"));
     }
 }

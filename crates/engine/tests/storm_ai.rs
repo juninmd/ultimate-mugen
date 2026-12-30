@@ -6,15 +6,17 @@ use ume_engine::matchs::OrdealEvent;
 #[test]
 fn a_cpu_ally_dodges_at_least_half_of_the_storm() {
     let struck = |think: bool| {
-        let mut m = storm_match();
-        let mut ai = Ai::new(6, 7);
         let (mut hits, mut thrown) = (0, 0);
-        for _ in 0..6000 {
-            let bits = if think { ai.poll(&m, HERO) } else { 0 };
-            m.tick(&[bits, 0]);
-            for event in storm_events(&mut m) {
-                hits += usize::from(matches!(event, OrdealEvent::Struck { .. }));
-                thrown += usize::from(matches!(event, OrdealEvent::Loosed { .. }));
+        for seed in 1..=6 {
+            let mut m = storm_match();
+            let mut ai = Ai::new(6, seed);
+            for _ in 0..6000 {
+                let bits = if think { ai.poll(&m, HERO) } else { 0 };
+                m.tick(&[bits, 0]);
+                for event in storm_events(&mut m) {
+                    hits += usize::from(matches!(event, OrdealEvent::Struck { .. }));
+                    thrown += usize::from(matches!(event, OrdealEvent::Loosed { .. }));
+                }
             }
         }
         hits as f32 / thrown as f32

@@ -31,6 +31,12 @@ A double tap (`F, F`, `B, B` or `U, U` with `"kind": "movement"`) needs the stic
 
 Imported MUGEN characters that define their own states 110 or 115 (old `RUN_UP`/`RUN_DOWN` z-axis states in some `common1.cns` copies) never get the built-in air dash, so a double tap in the air cannot play an unrelated animation.
 
+## Dash speed
+
+A dash covers twice the ground its own script asks for: forward, back and in the air, for native and imported fighters alike. Only the movement across the floor doubles; the script still reads the speed it wrote, so the height, the duration and the animation of the dash stay the same, and walking and attacks do not change.
+
+The engine finds the dash of each fighter when it enters the fight: the states that `Statedef -1` starts from `FF` and `BB` and the ones they continue into, or `100` and `105` when there is no such route, plus the built-in air dash. States that attack are left out. A fast dash never carries the fighter through a rival it would otherwise have bumped into. A dash made of `PosAdd` steps, such as a teleport, keeps its reach. Code: `crates/engine/src/dash_pace.rs`. Check a set of packs: `cargo run --release -p ume-native --example dash_audit -- <zip>...`.
+
 ## Rekka follow-ups
 
 A move can only start from another move by declaring `rekka` in the character JSON:

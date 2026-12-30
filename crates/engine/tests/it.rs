@@ -43,6 +43,7 @@ mod diagnostics;
 mod distance_localcoord;
 mod edge_triggers;
 mod enemy_selection;
+mod escape_burst;
 mod explod_layerno;
 mod explods;
 mod modify_explod;

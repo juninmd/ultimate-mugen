@@ -32,6 +32,7 @@ fn draw(nc: &NativeChar, no: i32, anim: &NativeAnim, with_images: bool, d: &mut 
             angle: 0.0,
             clsn1: art.hit.clone(),
             clsn2: art.hit,
+            interp: None,
         });
     }
     let mut anim = Animation { id: no, frames, loop_start: anim.loop_start.unwrap_or(0), total_time: 0 };

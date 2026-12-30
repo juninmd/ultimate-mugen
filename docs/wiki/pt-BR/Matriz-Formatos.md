@@ -44,7 +44,7 @@ Status por formato de arquivo, conferido com os decodificadores em `crates/forma
 | `Clsn1` / `Clsn2` e `Clsn1Default` / `Clsn2Default` | Implementado | |
 | `xscale`, `yscale`, `angle` por quadro | Implementado | |
 | `Loopstart` | Implementado | |
-| `Interpolate` | Ausente | A linha é aceita e ignorada (`air.rs`); sem interpolação entre quadros |
+| `Interpolate` (blend, offset, scale, angle) | Implementado | Linhas por palavra-chave (`Interpolate Offset`, `Blend`, `Scale`, `Angle`) e por flags numéricas (`Interpolate <blend> <offset> [<offset2>] <scale> <angle>`) anexam-se ao quadro seguinte. Interpolação no render entre o quadro anterior e o alvo; fallback em `elem 0`, `time <= 1` e linhas malformadas |
 
 ## ACT (paletas)
 
@@ -84,10 +84,9 @@ Status por formato de arquivo, conferido com os decodificadores em `crates/forma
 
 Pequenos PRs, nesta ordem:
 
-1. AIR `Interpolate` (palavra-chave hoje ignorada).
-2. Stage `resetbg`.
-3. SFF v1 com profundidade baixa (PCX de 1 e 4 bits). Precisa de um caminho de paleta do cabeçalho; `sff.rs` está na linha de base do tamanho de arquivo, então o código v1 deve ir antes para um módulo próprio.
-4. Verificar codecs WAV além de PCM 8/16 bits com packs reais.
-5. Chaves de screenpack sem renderizador próprio (telas de versus e de vitória).
+1. Stage `resetbg`.
+2. SFF v1 com profundidade baixa (PCX de 1 e 4 bits). Precisa de um caminho de paleta do cabeçalho; `sff.rs` está na linha de base do tamanho de arquivo, então o código v1 deve ir antes para um módulo próprio.
+3. Verificar codecs WAV além de PCM 8/16 bits com packs reais.
+4. Chaves de screenpack sem renderizador próprio (telas de versus e de vitória).
 
 Esta lista é o que a auditoria encontrou; ainda não está provado que seja completa numa coleção grande de packs.

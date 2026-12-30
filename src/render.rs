@@ -812,6 +812,7 @@ impl MatchRenderer {
                     angle: 0.0,
                     clsn1: vec![],
                     clsn2: vec![],
+                    interp: None,
                 };
                 let tr = ai.params.trans;
                 let o = DrawOpts {

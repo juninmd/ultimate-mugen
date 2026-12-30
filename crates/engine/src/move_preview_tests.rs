@@ -28,6 +28,7 @@ fn def_with(states_text: &str, anims: &[i32]) -> CharDef {
             angle: 0.0,
             clsn1: vec![],
             clsn2: vec![],
+            interp: None,
         };
         def.anims.insert(
             id,
@@ -156,6 +157,7 @@ fn frames_loop_by_their_tick_durations() {
         angle: 0.0,
         clsn1: vec![],
         clsn2: vec![],
+        interp: None,
     };
     let a = Animation {
         id: 1,

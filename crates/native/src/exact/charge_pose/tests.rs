@@ -7,7 +7,7 @@ const IDLE: (f32, f32) = (50.0, 100.0);
 
 fn drawing(d: &mut CharDef, no: i32, (width, height): (f32, f32), clsn1: Vec<[f32; 4]>) {
     d.sprites.insert((no, 0), Sprite { width, height, axis_x: width / 2.0, axis_y: height, scale: 1.0, image: None });
-    let mut anim = Animation { id: no, frames: vec![AnimFrame { group: no, index: 0, x: 0.0, y: 0.0, time: 5, flip_h: false, flip_v: false, blend: ume_formats::air::Blend::None, alpha: None, xscale: 1.0, yscale: 1.0, angle: 0.0, clsn1, clsn2: vec![] }], loop_start: 0, total_time: 0 };
+    let mut anim = Animation { id: no, frames: vec![AnimFrame { group: no, index: 0, x: 0.0, y: 0.0, time: 5, flip_h: false, flip_v: false, blend: ume_formats::air::Blend::None, alpha: None, xscale: 1.0, yscale: 1.0, angle: 0.0, clsn1, clsn2: vec![], interp: None}], loop_start: 0, total_time: 0 };
     anim.compute_total();
     d.anims.insert(no, anim);
 }

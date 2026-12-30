@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
-pub use ume_formats::air::{AnimFrame, Animation, Blend, Box4};
+pub use ume_formats::air::{AnimFrame, Animation, Blend, Box4, Interp};
 
 mod constants; mod force; mod stature;
 pub use constants::default_constants; pub use force::FORCE; pub use stature::STANDING_HEIGHT;

@@ -101,6 +101,7 @@ pub fn compile_native_with(nc: &NativeChar, pal_no: i32, with_images: bool, only
                 group: entry.0 .0, index: entry.0 .1, x: fr.offset.map(|o| o[0]).unwrap_or(0.0), y: fr.offset.map(|o| o[1]).unwrap_or(0.0), time: if fr.ticks > 0 && nc.speed.is_some_and(|k| k > 1.0 && (k > BOSS_SPEED || !PACE_LOCKED.contains(&no))) { ((fr.ticks as f32 / nc.speed.unwrap_or(1.0)).round() as i32).max(1) } else { fr.ticks },
                 flip_h: false, flip_v: false, blend: if fr.effect.as_ref().is_some_and(|effect| !matches!(effect.get("type").and_then(Value::as_str), Some("dragon" | "getsuga" | "pixel"))) { Blend::Add } else { Blend::None }, alpha: None, xscale: 1.0, yscale: 1.0, angle: 0.0,
                 clsn2: if fr.effect.is_some() { hit.clone() } else { hurt }, clsn1: hit,
+                interp: None,
             });
         }
         let mut an = Animation { id: no, frames, loop_start: a.loop_start.unwrap_or(0), total_time: 0 };

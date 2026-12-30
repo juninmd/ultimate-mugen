@@ -73,6 +73,7 @@ mod tests {
             angle: 0.0,
             clsn1: vec![],
             clsn2: vec![],
+            interp: None,
         };
         def.anims.insert(
             0,

@@ -4,7 +4,9 @@ use crate::ini::{parse_float, parse_i32, split_lines, starts_with_number, strip_
 use std::collections::HashMap;
 
 mod scan;
+mod interp;
 use scan::{skip_digits, skip_ws};
+pub use interp::{parse_interpolate, Interp};
 
 /// Collision box `x1, y1, x2, y2`, normalized so that `x1 <= x2`, `y1 <= y2`.
 pub type Box4 = [f32; 4];
@@ -35,6 +37,7 @@ pub struct AnimFrame {
     pub angle: f32,
     pub clsn1: Vec<Box4>,
     pub clsn2: Vec<Box4>,
+    pub interp: Option<Interp>,
 }
 
 #[derive(Clone, Debug)]
@@ -59,13 +62,11 @@ impl Animation {
         self.total_time = t;
     }
 }
-
 fn norm_box(a: &[f32]) -> Box4 {
     let g = |i: usize| a.get(i).copied().unwrap_or(0.0);
     let (x1, y1, x2, y2) = (g(0), g(1), g(2), g(3));
     [x1.min(x2), y1.min(y2), x1.max(x2), y1.max(y2)]
 }
-
 /// `/begin\s+action\s+(-?\d+)/i` anywhere in the line.
 fn parse_begin_action(line: &str) -> Option<i32> {
     let b = line.as_bytes();
@@ -92,7 +93,6 @@ fn parse_begin_action(line: &str) -> Option<i32> {
     }
     None
 }
-
 fn parse_clsn_header(line: &str) -> Option<(u8, bool)> {
     let b = line.as_bytes();
     if b.len() < 5 || !b[..4].eq_ignore_ascii_case(b"clsn") {
@@ -153,7 +153,6 @@ fn parse_clsn_box(line: &str) -> Option<(u8, usize)> {
     }
     Some((kind, i))
 }
-
 fn parse_as_d(bl: &str) -> Option<(i32, i32)> {
     let b = bl.as_bytes();
     let mut from = 0;
@@ -172,7 +171,6 @@ fn parse_as_d(bl: &str) -> Option<(i32, i32)> {
     }
     None
 }
-
 fn finish(cur: &mut Option<Animation>, anims: &mut HashMap<i32, Animation>) {
     if let Some(mut a) = cur.take() {
         a.compute_total();
@@ -188,6 +186,7 @@ pub fn parse_air(text: &str) -> HashMap<i32, Animation> {
     let mut next1: Option<Vec<Box4>> = None;
     let mut next2: Option<Vec<Box4>> = None;
     let mut pending: Option<(u8, bool)> = None;
+    let mut pending_interp: Option<Interp> = None;
 
     for raw in split_lines(text) {
         let line = strip_comment(raw).trim();
@@ -241,6 +240,7 @@ pub fn parse_air(text: &str) -> HashMap<i32, Animation> {
                     angle: opt(9, 0.0),
                     clsn1: next1.take().unwrap_or_else(|| def1.clone()),
                     clsn2: next2.take().unwrap_or_else(|| def2.clone()),
+                    interp: pending_interp.take(),
                 };
                 anim.frames.push(frame);
                 pending = None;
@@ -257,6 +257,7 @@ pub fn parse_air(text: &str) -> HashMap<i32, Animation> {
             next1 = None;
             next2 = None;
             pending = None;
+            pending_interp = None;
             continue;
         }
         let Some(anim) = cur.as_mut() else { continue };
@@ -299,7 +300,7 @@ pub fn parse_air(text: &str) -> HashMap<i32, Animation> {
             continue;
         }
         if lb.len() >= 11 && lb[..11].eq_ignore_ascii_case(b"interpolate") {
-            continue;
+            if let Some(p) = parse_interpolate(line) { pending_interp.get_or_insert_with(Interp::none).merge(p); }
         }
     }
     finish(&mut cur, &mut anims);

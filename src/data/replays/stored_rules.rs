@@ -68,14 +68,14 @@ fn edge_numbers(edge: Edge) -> [i32; 4] {
 
 fn fate_numbers(fate: FateRule) -> Vec<i32> {
     let own = [i32::from(fate.oaths), i32::from(fate.shade)];
-    own.into_iter().chain(edge_numbers(fate.hero)).chain(edge_numbers(fate.rival)).collect()
+    own.into_iter().chain(edge_numbers(fate.hero)).chain(edge_numbers(fate.rival)).chain([fate.nightmare.into()]).collect()
 }
 
 fn fate_of(stored: Option<&Value>) -> FateRule {
     let at = |index: usize| stored.and_then(|list| list.get(index)).and_then(Value::as_i64).unwrap_or(0);
     let percent = |index: usize| at(index).clamp(-90, 100) as i8;
     let edge = |first: usize| Edge { attack: percent(first), life: percent(first + 1), guard: percent(first + 2), charged: at(first + 3) == 1 };
-    FateRule { oaths: at(0).clamp(0, 8) as u8, shade: at(1) == 1, hero: edge(2), rival: edge(6) }
+    FateRule { oaths: at(0).clamp(0, 8) as u8, shade: at(1) == 1, hero: edge(2), rival: edge(6), nightmare: at(10) == 1 }
 }
 
 impl StoredRules {
@@ -151,7 +151,7 @@ mod tests {
     fn the_choices_of_an_arcade_climb_replay_with_the_same_numbers() {
         let hero = Edge { attack: 24, life: -25, guard: 0, charged: true };
         let rival = Edge { attack: 15, life: 20, guard: -20, charged: false };
-        let rules = StoredRules { fate: FateRule { oaths: 2, hero, rival, shade: true }, ..StoredRules::from_json(None) };
+        let rules = StoredRules { fate: FateRule { oaths: 2, hero, rival, shade: true, nightmare: true }, ..StoredRules::from_json(None) };
         assert_eq!(StoredRules::from_json(rules.to_json().as_object()).fate, rules.fate);
         assert_eq!(StoredRules::from_json(json!({ "rounds_to_win": 2 }).as_object()).fate, FateRule::default());
         assert_eq!(StoredRules::from_json(json!({ "fate": [900, 1, 5000, "x"] }).as_object()).fate.hero.attack, 100);

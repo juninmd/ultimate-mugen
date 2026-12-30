@@ -7,14 +7,14 @@ use crate::shots::{find, stage};
 const PLAYED_TICKS: usize = 420;
 const FALL_TICKS: usize = 900;
 
-fn kind(app: &App) -> u8 {
+pub(super) fn kind(app: &App) -> u8 {
     match app.screen {
         Screen::Cutscene { kind, .. } => kind,
         _ => 0,
     }
 }
 
-async fn shoot(app: &mut App, dir: &str, name: &str) {
+pub(super) async fn shoot(app: &mut App, dir: &str, name: &str) {
     app.trans = 0.0;
     app.frame().await;
     get_screen_data().export_png(&format!("{dir}/{name}.png"));
@@ -22,7 +22,7 @@ async fn shoot(app: &mut App, dir: &str, name: &str) {
     next_frame().await;
 }
 
-async fn scene(app: &mut App, dir: &str, expected: u8, pages: usize) {
+pub(super) async fn scene(app: &mut App, dir: &str, expected: u8, pages: usize) {
     assert_eq!(kind(app), expected, "the arcade reached another scene");
     frames(app, 45).await;
     for page in 0..pages {
@@ -32,12 +32,12 @@ async fn scene(app: &mut App, dir: &str, expected: u8, pages: usize) {
     app.cutscene_done(expected);
 }
 
-async fn win(app: &mut App, dir: &str, name: &str) {
+pub(super) async fn win(app: &mut App, dir: &str, name: &str, ticks: usize) {
     app.start_fight().await;
     let App { session, c, audio, .. } = app;
     let Some(s) = session.as_mut() else { return };
     s.auto_skip_intro = true;
-    for _ in 0..PLAYED_TICKS {
+    for _ in 0..ticks {
         s.step_visual(c, audio);
     }
     let roster: Vec<_> = s.m.fighters.iter().filter(|f| !f.is_helper).map(|f| format!("{}{} life {} bars {} form {}", f.def.id, if f.possessed { "*" } else { "" }, f.life_max, f.life_bars, f.form)).collect();
@@ -80,9 +80,9 @@ pub async fn run(app: &mut App, dir: &str) {
     scene(app, dir, 18, 3).await;
     frames(app, 40).await;
     shoot(app, dir, "versus").await;
-    win(app, dir, "puppet").await;
+    win(app, dir, "puppet", PLAYED_TICKS).await;
     scene(app, dir, 19, 5).await;
-    win(app, dir, "together").await;
+    win(app, dir, "together", PLAYED_TICKS).await;
     scene(app, dir, 20, 3).await;
     assert_eq!((app.sel.0, app.team.is_some(), kind(app)), (hero, std::env::var("UME_ALLY").is_ok(), 4), "the hero is back for the last phase");
 }

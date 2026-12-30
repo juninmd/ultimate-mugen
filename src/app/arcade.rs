@@ -21,6 +21,7 @@ pub(crate) use run::{Ally, ArcadeRun, Hunt};
 mod ally;
 mod boss_choice;
 mod court;
+mod dream;
 mod finale;
 mod interlude;
 pub(crate) mod fate;

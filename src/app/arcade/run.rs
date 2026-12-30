@@ -24,6 +24,7 @@ pub(crate) struct ArcadeRun {
     pub(crate) ally: Ally,
     pub(crate) possession: Possession,
     pub(crate) rose: bool,
+    pub(crate) dreaming: bool,
     pub(crate) told: u8,
     pub(crate) hunt: Option<Hunt>,
     pub(crate) throne: Option<GrudgeRule>,
@@ -48,6 +49,7 @@ impl ArcadeRun {
             ally: Ally::Unasked,
             possession: Possession::Unseen,
             rose: false,
+            dreaming: false,
             told: 0,
             hunt: None,
             throne: None,
@@ -93,7 +95,7 @@ impl ArcadeRun {
     }
 
     pub(crate) fn hunted(&self) -> bool {
-        self.hunt.is_some_and(|hunt| !hunt.waiting && self.index == hunt.at && self.ladder.get(self.index) == Some(&hunt.foe))
+        !self.dreaming && self.hunt.is_some_and(|hunt| !hunt.waiting && self.index == hunt.at && self.ladder.get(self.index) == Some(&hunt.foe))
     }
 
     fn throned(&self) -> bool {

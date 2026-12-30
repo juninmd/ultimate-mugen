@@ -156,7 +156,7 @@ mod tests {
         let interludes = interlude::Names { hero: "A", boss: "B", rival: "C" };
         let stolen = possession::Names { hero_id: "kfm", hero: "A", boss: "B", puppet: "C", eclipse: true };
         for boss in crate::boss::FINAL_BOSSES {
-            let scenes = (interlude::WATCH..=interlude::AFTER).map(|kind| (kind, interlude::script(kind, &interludes, boss, "")));
+            let scenes = (interlude::WATCH..=interlude::AFTER).chain([interlude::DAWN]).map(|kind| (kind, interlude::script(kind, &interludes, boss, "")));
             let arc = [possession::POSSESSION, possession::CHALLENGER, possession::TOGETHER, possession::FREED].map(|kind| (kind, possession::script(kind, &stolen)));
             for (kind, pages) in scenes.chain(arc) {
                 for (page, said) in pages.iter().enumerate().filter(|(_, said)| said.who != 0) {

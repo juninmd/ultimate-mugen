@@ -7,6 +7,7 @@ pub(crate) const NIGHTMARE: u8 = 12;
 pub(crate) const EVE: u8 = 13;
 pub(crate) const RISE: u8 = 14;
 pub(crate) const AFTER: u8 = 15;
+pub(crate) const DAWN: u8 = 23;
 pub(super) const RIVAL: u8 = 4;
 pub(super) const SHADE: u8 = 5;
 
@@ -23,11 +24,11 @@ impl Names<'_> {
 }
 
 pub(super) fn is(kind: u8) -> bool {
-    (WATCH..=AFTER).contains(&kind)
+    (WATCH..=AFTER).contains(&kind) || kind == DAWN
 }
 
 pub(super) fn previewed(kind: u8) -> bool {
-    [WATCH, NIGHTMARE, EVE, AFTER].contains(&kind)
+    [WATCH, NIGHTMARE, DAWN, EVE, AFTER].contains(&kind)
 }
 
 pub(super) fn script(kind: u8, names: &Names, boss_id: &str, quote: &str) -> Vec<Page> {
@@ -44,6 +45,10 @@ pub(super) fn script(kind: u8, names: &Names, boss_id: &str, quote: &str) -> Vec
             shade_line(names, quote),
             names.say(1, tr3("Se você sou eu, já sabe como isto termina.", "If you are me, you already know how this ends.", "Si tú eres yo, ya sabes cómo termina esto.")),
             names.say(0, tr3("O mesmo golpe, no mesmo instante. Só um dos dois está acordado.", "The same blow, at the same instant. Only one of the two is awake.", "El mismo golpe, en el mismo instante. Solo uno de los dos está despierto.")),
+        ],
+        DAWN => vec![
+            names.say(0, tr3("O reflexo de {hero} baixa a guarda. O chão do sonho começa a rachar.", "The reflection of {hero} lowers its guard. The floor of the dream begins to crack.", "El reflejo de {hero} baja la guardia. El suelo del sueño empieza a agrietarse.")),
+            names.say(SHADE, tr3("Você venceu o seu pior medo. Agora falta quem está no trono.", "You beat your worst fear. Now only the one on the throne is left.", "Venciste tu peor miedo. Ahora falta quien está en el trono.")),
             names.say(0, tr3("Amanhece. O punho de {hero} ainda está fechado.", "Dawn breaks. The fist of {hero} is still clenched.", "Amanece. El puño de {hero} sigue cerrado.")),
         ],
         EVE => vec![
@@ -82,6 +87,7 @@ pub(super) fn chapter(kind: u8, names: &Names) -> (String, String) {
     let (act, scene) = match kind {
         WATCH => (tr3("INTERLÚDIO · O TRONO", "INTERLUDE · THE THRONE", "INTERLUDIO · EL TRONO"), tr3("OS OLHOS DE {boss}", "THE EYES OF {boss}", "LOS OJOS DE {boss}")),
         NIGHTMARE => (tr3("INTERLÚDIO · SONHO", "INTERLUDE · DREAM", "INTERLUDIO · SUEÑO"), tr3("O PESADELO DE {hero}", "THE NIGHTMARE OF {hero}", "LA PESADILLA DE {hero}")),
+        DAWN => (tr3("INTERLÚDIO · SONHO", "INTERLUDE · DREAM", "INTERLUDIO · SUEÑO"), tr3("{hero} ACORDA", "{hero} WAKES UP", "{hero} DESPIERTA")),
         EVE => (tr3("INTERLÚDIO · VÉSPERA", "INTERLUDE · THE EVE", "INTERLUDIO · VÍSPERA"), tr3("UM CONSELHO SOBRE {boss}", "ADVICE ABOUT {boss}", "UN CONSEJO SOBRE {boss}")),
         RISE => (tr3("ATO FINAL · A CONTAGEM", "FINAL ACT · THE COUNT", "ACTO FINAL · LA CUENTA"), tr3("{hero} NÃO FICA NO CHÃO", "{hero} DOES NOT STAY DOWN", "{hero} NO SE QUEDA EN EL SUELO")),
         _ => (tr3("PÓS-CRÉDITOS", "AFTER THE CREDITS", "POSCRÉDITOS"), tr3("EM OUTRO LUGAR", "SOMEWHERE ELSE", "EN OTRO LUGAR")),
@@ -93,6 +99,7 @@ pub(super) fn card(kind: u8, &Names { hero, boss, rival }: &Names) -> (String, S
     let (title, sub) = match kind {
         WATCH => (tr3("O TRONO OBSERVA", "THE THRONE WATCHES", "EL TRONO OBSERVA"), boss),
         NIGHTMARE => (tr3("O PESADELO", "THE NIGHTMARE", "LA PESADILLA"), hero),
+        DAWN => (tr3("O DESPERTAR", "THE AWAKENING", "EL DESPERTAR"), hero),
         EVE => (tr3("A VÉSPERA", "THE EVE", "LA VÍSPERA"), rival),
         RISE => (tr3("DE PÉ OUTRA VEZ", "STANDING AGAIN", "DE PIE OTRA VEZ"), hero),
         _ => (tr3("O PRÓXIMO TRONO", "THE NEXT THRONE", "EL PRÓXIMO TRONO"), boss),
@@ -109,7 +116,7 @@ mod tests {
     #[test]
     fn every_interlude_speaks_with_all_names_filled() {
         for boss in crate::boss::FINAL_BOSSES.into_iter().chain(["kfm"]) {
-            for kind in WATCH..=AFTER {
+            for kind in (WATCH..=AFTER).chain([DAWN]) {
                 let pages = script(kind, &NAMES, boss, "");
                 assert!((3..=5).contains(&pages.len()));
                 assert!(pages.iter().all(|page| !page.text.contains(['{', '}'])), "{boss} {kind}");

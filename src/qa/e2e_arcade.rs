@@ -81,5 +81,5 @@ pub(super) fn state(app: &App) -> String {
     let puppet = app.puppet().map_or("null".into(), |index| quoted(&app.reg.chars[index].id));
     let scene = if kind == 6 { page.to_string() } else { "null".into() };
     let ordeal = app.session.as_ref().and_then(|session| session.m.ordeal.as_ref()).map_or("null".into(), |ordeal| format!("\"{:?}\"", ordeal.rite));
-    format!("{{\"ordeal\":{ordeal},\"fight\":{},\"stage\":{stage},\"arena\":{arena},\"ally\":{ally},\"boss\":{boss},\"hero\":{hero},\"puppet\":{puppet},\"kind\":{kind},\"page\":{page},\"storyboard\":{},\"scene\":{scene}}}", run.index + 1, kind == 6)
+    format!("{{\"ordeal\":{ordeal},\"fight\":{},\"stage\":{stage},\"arena\":{arena},\"ally\":{ally},\"boss\":{boss},\"hero\":{hero},\"puppet\":{puppet},\"dream\":{},\"kind\":{kind},\"page\":{page},\"storyboard\":{},\"scene\":{scene}}}", run.index + 1, app.dreaming(), kind == 6)
 }

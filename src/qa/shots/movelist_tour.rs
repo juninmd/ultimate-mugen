@@ -1,7 +1,7 @@
 use super::{screen, stage};
 use crate::app::{App, Mode};
 
-fn import(app: &mut App) {
+pub(super) fn import(app: &mut App) {
     for path in std::env::var("UME_ROSTER_ZIPS")
         .unwrap_or_default()
         .split(':')

@@ -4,7 +4,7 @@ use crate::app::{App, Mode, Screen};
 use crate::gfx::*;
 use crate::shots::{find, stage};
 
-const CUTS: [(&str, u8, usize, usize, &[f32]); 45] = [
+const CUTS: [(&str, u8, usize, usize, &[f32]); 47] = [
     ("arrival", 1, 0, 0, &[0.6, 4.0]),
     ("throne", 1, 1, 0, &[0.1, 0.25, 2.5]),
     ("face-off", 1, 4, 0, &[0.5, 1.0, 1.72, 3.0]),
@@ -21,7 +21,9 @@ const CUTS: [(&str, u8, usize, usize, &[f32]); 45] = [
     ("nightmare-2", 12, 1, 0, &[3.0]),
     ("nightmare-3", 12, 2, 0, &[3.0]),
     ("nightmare-4", 12, 3, 0, &[0.46, 1.3]),
-    ("nightmare-5", 12, 4, 0, &[3.0]),
+    ("dawn-1", 23, 0, 0, &[3.0]),
+    ("dawn-2", 23, 1, 0, &[3.0]),
+    ("dawn-3", 23, 2, 0, &[3.0]),
     ("eve-1", 13, 0, 0, &[3.0]),
     ("eve-2", 13, 1, 0, &[3.0]),
     ("eve-3", 13, 2, 0, &[3.0]),

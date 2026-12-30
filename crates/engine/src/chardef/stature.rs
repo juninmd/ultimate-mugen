@@ -7,6 +7,9 @@ const CLOSE_ENOUGH: f32 = 0.02;
 const FIT_RANGE: [f32; 2] = [0.4, 2.2];
 const STATURE_RANGE: [f32; 2] = [0.5, 1.6];
 const WHOLE_VIEW: [f32; 2] = [300.0, 200.0];
+const SCREEN_SHAPE: f32 = 4.0 / 3.0;
+const TALLER_THAN_ANY_BEAM: f32 = 480.0;
+const MIDDLE: std::ops::Range<f32> = 0.1..0.9;
 const STRIDES: [&str; 4] = ["velocity.walk.fwd.x", "velocity.walk.back.x", "velocity.run.fwd.x", "velocity.run.back.x"];
 const LEAPS: [&str; 18] = [
     "velocity.run.fwd.y",
@@ -66,6 +69,9 @@ impl CharDef {
 
     pub fn fills_view(&self, sprite: &Sprite, scale: [f32; 2]) -> bool {
         let k = sprite.scale * self.units() / self.fit;
+        if starts_at_the_body(sprite, k) {
+            return false;
+        }
         sprite.width * k * self.scale_x * scale[0].abs() >= WHOLE_VIEW[0] && sprite.height * k * self.scale_y * scale[1].abs() >= WHOLE_VIEW[1]
     }
 
@@ -82,4 +88,9 @@ impl CharDef {
             }
         }
     }
+}
+
+fn starts_at_the_body(sprite: &Sprite, k: f32) -> bool {
+    let screen = (sprite.width / sprite.height - SCREEN_SHAPE).abs() < 0.01 || sprite.height * k >= TALLER_THAN_ANY_BEAM;
+    !screen && !MIDDLE.contains(&(sprite.axis_x / sprite.width)) && MIDDLE.contains(&(sprite.axis_y / sprite.height))
 }

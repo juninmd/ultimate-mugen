@@ -411,7 +411,7 @@ Todo lutador fica em pé com a mesma altura: `STANDING_HEIGHT`, 76 unidades (`cr
 - **Lutador nativo**: `stats.height` 100 é a altura padrão, e um valor maior ou menor mantém a proporção.
 - **Ritmo**: andar, correr e pular mantêm a velocidade e o alcance que tinham na tela. Os golpes acompanham o corpo.
 - **Scripts entre dois tamanhos**: um script lê e escreve distâncias na própria unidade. `EnemyNear, Pos X` vem na unidade de quem pergunta, e um inimigo arremessado se move na unidade do script que o arremessou.
-- **Imagens de tela cheia**: fundos de super e tudo o que é preso à tela mantêm o tamanho.
+- **Imagens de tela cheia**: fundos de super e tudo o que é preso à tela mantêm o tamanho. Uma imagem grande que sai do corpo, como um pedaço de um raio grosso (o eixo fica numa lateral e à meia altura), acompanha o lutador.
 - **Gigantes e baixinhos**: `mugen.stature` (0.5 a 1.6, padrão 1) é a altura em relação à padrão, por exemplo `1.3` para um gigante. Ela conta a pose em pé inteira, então uma arma erguida acima da cabeça entra no número.
 
 ## Elemento do lutador

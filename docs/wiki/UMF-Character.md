@@ -437,7 +437,7 @@ Every fighter stands at the same height: `STANDING_HEIGHT`, 76 units (`crates/en
 - **Native fighter**: `stats.height` 100 is the standard height, and a taller or shorter value keeps its proportion.
 - **Pace**: walking, running and jumping keep the speed and the reach they had on screen. Moves shrink or grow with the body.
 - **Scripts between two sizes**: a script reads and writes distances in its own units. `EnemyNear, Pos X` comes in the units of the fighter who asks, and a thrown foe moves in the units of the script that threw it.
-- **Full screen pictures**: super backdrops and anything anchored to the screen keep their size.
+- **Full screen pictures**: super backdrops and anything anchored to the screen keep their size. A large picture that starts at the body, such as a piece of a thick beam (its axis is at a side and halfway up), scales with the fighter.
 - **Giants and short fighters**: `mugen.stature` (0.5 to 1.6, default 1) is the height next to the standard one, for example `1.3` for a giant. It counts the whole standing pose, so a weapon held above the head goes into the number.
 
 ## Fighter element

@@ -104,6 +104,18 @@ fn a_picture_that_fills_the_view_is_told_from_a_body() {
     assert!(backdrop && !beam);
 }
 
+#[test]
+fn the_pieces_of_a_thick_beam_shrink_with_the_fighter_who_fires_it() {
+    let def = settled(112.0, 1.0);
+    let fills = |[width, height]: [f32; 2], [axis_x, axis_y]: [f32; 2]| def.fills_view(&Sprite { image: None, width, height, axis_x, axis_y, scale: 1.0 }, [1.0, 1.0]);
+    for (piece, size, axis) in [("muzzle", [440.0, 253.0], [590.0, 118.0]), ("stream", [512.0, 378.0], [0.0, 178.0]), ("ray", [691.0, 201.0], [-128.0, 162.0])] {
+        assert!(!fills(size, axis), "the {piece} keeps its size while its place moves, which opens a gap");
+    }
+    for (backdrop, size, axis) in [("corner", [331.0, 244.0], [0.0, 0.0]), ("centre", [400.0, 300.0], [200.0, 150.0]), ("mirrored", [320.0, 240.0], [319.0, 140.0]), ("curtain", [306.0, 480.0], [0.0, 240.0])] {
+        assert!(fills(size, axis), "the {backdrop} backdrop leaves the edges of the view bare");
+    }
+}
+
 fn scaled(id: &str, states: &str, fit: f32) -> Arc<CharDef> {
     let mut def = Arc::into_inner(mugen_char(id, states)).expect("a fresh fighter has one owner");
     def.fit = fit;

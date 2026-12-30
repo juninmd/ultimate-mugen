@@ -44,7 +44,7 @@ pub struct GetHitVars {
     pub priority: i32, pub facing: i32, pub power: f32, pub attr: i32, pub guardflag: i32,
     pub hit_damage: f32, pub guard_damage: f32, pub hit_power: f32, pub guard_power: f32,
     pub dizzy_points: f32, pub guard_points: f32, pub red_life: f32, pub score: f32,
-    pub team_side: i32, pub proj_id: i32, pub p1stateno: i32, pub p2stateno: i32, pub down_recover: bool,
+    pub team_side: i32, pub proj_id: i32, pub p1stateno: i32, pub p2stateno: i32, pub down_recover: bool, pub damage_once: bool,
 }
 impl GetHitVars {
     pub fn record_hitdef(&mut self, hd: &HitDefData, guarded: bool, attacker: (u32, usize, usize), attacker_facing: f32, proj_id: Option<i32>) {
@@ -66,7 +66,7 @@ impl Default for GetHitVars {
             fall_recover: true, fall_recover_time: 4, fall_kill: true, kill: true, attacker_id: 0, attacker_no: 0,
             hit_id: -1, fall_env_shake: Shake::default(), down_bounce: false, wall_bounce: false, wall_bounced: false,
             priority: 0, facing: 0, power: 0.0, attr: 0, guardflag: 0, hit_damage: 0.0, guard_damage: 0.0, hit_power: 0.0, guard_power: 0.0,
-            dizzy_points: 0.0, guard_points: 0.0, red_life: 0.0, score: 0.0, team_side: 0, proj_id: -1, p1stateno: -1, p2stateno: -1, down_recover: true }
+            dizzy_points: 0.0, guard_points: 0.0, red_life: 0.0, score: 0.0, team_side: 0, proj_id: -1, p1stateno: -1, p2stateno: -1, down_recover: true, damage_once: false }
     }
 }
 

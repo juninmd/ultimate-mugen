@@ -1,7 +1,7 @@
 use crate::i18n::tr3;
 use ume_engine::matchs::{KnockdownScope, KNOCKDOWN_PRESETS};
 
-pub(super) fn knockdown_label(index: usize) -> String {
+pub(crate) fn knockdown_label(index: usize) -> String {
     let rule = KNOCKDOWN_PRESETS[index.min(KNOCKDOWN_PRESETS.len() - 1)];
     let scope = match rule.scope {
         KnockdownScope::Off => return tr3("Clássico", "Classic", "Clásico").to_string(),

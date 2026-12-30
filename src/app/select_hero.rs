@@ -5,9 +5,10 @@ const HERO_CX: f32 = 250.0;
 const HERO_FEET: f32 = 408.0;
 const HERO_W: f32 = 440.0;
 const HERO_H: f32 = 318.0;
-const INFO_RIGHT: f32 = VW - 40.0;
-const INFO_W: f32 = 700.0;
-const NAME_Y: f32 = 196.0;
+pub(super) const INFO_RIGHT: f32 = VW - 40.0;
+pub(super) const INFO_W: f32 = 700.0;
+pub(super) const NAME_Y: f32 = 196.0;
+pub(super) const RATING: (f32, f32, f32, f32) = (INFO_RIGHT - 420.0, NAME_Y + 50.0, 420.0, 40.0);
 const NAME_MAX: f32 = 70.0;
 
 pub(super) fn side_accent(side: usize) -> Color {
@@ -155,8 +156,9 @@ impl App {
         } else if e.mugen {
             tag("MUGEN", hex("#22e8ff"));
         }
-        self.rating_strip(INFO_RIGHT - 420.0, NAME_Y + 50.0, 420.0, i);
+        self.rating_strip(RATING.0, RATING.1, RATING.2, i);
         self.select_author(&e.author, INFO_RIGHT - 190.0, NAME_Y + 104.0);
+        self.rules_chip();
         self.compare_chip();
         self.commands_chip();
     }

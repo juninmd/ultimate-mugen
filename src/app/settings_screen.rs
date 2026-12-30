@@ -7,7 +7,7 @@ use crate::settings::{
 
 mod pixel_controls;
 mod knockdown_label;
-use knockdown_label::knockdown_label;
+pub(crate) use knockdown_label::knockdown_label;
 mod row_scroll;
 mod gameplay_rows;
 mod accessibility_rows; use accessibility_rows::AccessAct;

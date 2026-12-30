@@ -22,7 +22,7 @@ async function withServer(run) {
   const server = staticServer(root, types);
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   try {
-    await run(server.address().port);
+    await run(server.address().port, root);
   } finally {
     await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
     fs.rmSync(temporary, { recursive: true, force: true });
@@ -43,6 +43,14 @@ test('serves web build files from the local smoke server', async () => {
   await withServer(async port => {
     assert.deepEqual(await request(port, '/'), { status: 200, body: 'game' });
     assert.deepEqual(await request(port, '/assets/'), { status: 200, body: 'assets' });
+  });
+});
+
+test('names the type of a style sheet even when the caller forgets it, or the browser would drop it', async () => {
+  await withServer(async (port, root) => {
+    fs.writeFileSync(path.join(root, 'ui.css'), 'body{}');
+    const type = await new Promise((resolve, reject) => http.get({ hostname: '127.0.0.1', port, path: '/ui.css?v=1' }, response => { response.resume(); resolve(response.headers['content-type']); }).on('error', reject));
+    assert.equal(type, 'text/css');
   });
 });
 

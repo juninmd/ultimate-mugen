@@ -19,6 +19,7 @@ pub struct FateRule {
     pub hero: Edge,
     pub rival: Edge,
     pub shade: bool,
+    pub nightmare: bool,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -52,7 +53,10 @@ impl Match {
                 edge.give(f);
             }
         }
-        if rule.shade {
+        if rule.nightmare {
+            self.grant_arcade_boss_life();
+        }
+        if rule.shade || rule.nightmare {
             self.possess(0, 1.0);
         }
         self.oaths = Oaths { left: rule.oaths, ..Oaths::default() };

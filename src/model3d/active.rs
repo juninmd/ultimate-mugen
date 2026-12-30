@@ -1,10 +1,12 @@
 use super::canvas::{self, Placement};
 use super::{aura, bindings, live, trail};
-use crate::gfx::WHITE;
+use crate::gfx::{Color, WHITE};
 use crate::render::Gfx;
 use ume_engine::fighter::Fighter;
 use ume_engine::matchs::Match;
 use ume_model3d::Facing;
+
+const POSSESSED: Color = Color::new(0.62, 0.42, 1.0, 1.0);
 
 pub(super) fn draw(g: &mut Gfx, m: &Match, f: &Fighter, shx: f32, shy: f32) -> bool {
     let id = f.def.id.trim_start_matches("umf:");
@@ -41,7 +43,7 @@ pub(super) fn draw(g: &mut Gfx, m: &Match, f: &Fighter, shx: f32, shy: f32) -> b
             let (clip, ticks) = live::stance(b, m, f);
             trail::draw(b, &drawn, &clip, ticks, height);
         }
-        drawn.draw([0.0, 0.0], WHITE);
+        drawn.draw([0.0, 0.0], if f.possessed { POSSESSED } else { WHITE });
         aura::guard(f, feet_px, height, awakened);
     })
     .is_some()

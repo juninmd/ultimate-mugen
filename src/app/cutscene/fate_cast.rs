@@ -68,7 +68,7 @@ impl App {
             fate::SHATTERED => self.screen = Screen::Cutscene { kind: 2, page: 0, t: 0.0 },
             DOWNFALL if self.offers_the_throne() => self.screen = Screen::Cutscene { kind: fate::THRONE, page: 0, t: 0.0 },
             RIVAL_SCENE => return self.asks_for_an_answer(),
-            super::interlude::WATCH | super::interlude::NIGHTMARE | super::interlude::EVE => return !self.rival_waits() && self.asks_for_an_answer(),
+            super::interlude::WATCH | super::interlude::DAWN | super::interlude::EVE => return !self.rival_waits() && self.asks_for_an_answer(),
             _ => return false,
         }
         true

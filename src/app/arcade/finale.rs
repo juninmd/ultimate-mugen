@@ -35,12 +35,15 @@ impl App {
 
     pub(crate) fn arcade_boss_phase(&self) -> usize {
         match &self.arcade {
-            Some(run) if self.mode == Mode::Arcade => boss_rungs(&run.ladder, run.index, self.boss_idx()),
+            Some(run) if self.mode == Mode::Arcade && !run.dreaming => boss_rungs(&run.ladder, run.index, self.boss_idx()),
             _ => 0,
         }
     }
 
     pub(crate) fn final_arena(&self) -> Option<Arena> {
+        if self.dreaming() && cfg!(feature = "builtin-stages") {
+            return Some(crate::boss::dream_arena(&self.reg.chars[self.boss_idx()?].id));
+        }
         let phase = if self.faces_the_puppet_alone() || self.meets_the_usurper() { 1 } else { self.arcade_boss_phase() };
         let run = self.arcade.as_ref()?;
         if !cfg!(feature = "builtin-stages") || phase == 0 || run.stage_override(run.index).is_some() {
@@ -95,7 +98,7 @@ impl App {
             session.m.open_every_round_in_form(phase.min(3) as u8);
         }
         if phase == 0 {
-            if self.meets_flagged_boss() && !ambushed(&self.fight_rules) {
+            if self.meets_flagged_boss() && !ambushed(&self.fight_rules) && !self.fight_rules.fate.nightmare {
                 session.m.grant_arcade_boss_life();
             }
             return;

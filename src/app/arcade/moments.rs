@@ -24,7 +24,8 @@ impl App {
     pub(crate) fn fate_rule(&self) -> FateRule {
         let boss = self.arcade_boss_phase() > 0;
         let waiting = self.waiting_allies().len();
-        self.fated().map_or(FateRule::default(), |run| run.fate.rule(run.index, boss, waiting, self.meets_the_usurper()))
+        let rule = self.fated().map_or(FateRule::default(), |run| run.fate.rule(run.index, boss, waiting, self.meets_the_usurper()));
+        FateRule { nightmare: self.dreaming(), ..rule }
     }
 
     pub(crate) fn fate_tune(&self, session: &mut Session) {

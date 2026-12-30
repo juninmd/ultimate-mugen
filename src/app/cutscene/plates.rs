@@ -177,6 +177,13 @@ mod tests {
     use crate::app::arcade::AUDIENCE;
 
     #[test]
+    fn the_nightmare_is_fought_in_the_hall_the_dream_showed() {
+        for boss in crate::boss::FINAL_BOSSES.into_iter().chain(["someone_else"]) {
+            assert_eq!(set(boss).arena[2], format!("{}.png", crate::boss::dream_arena(boss).id), "{boss}");
+        }
+    }
+
+    #[test]
     fn every_camera_angle_of_every_boss_is_shipped() {
         for boss in ["oboro", "umf:garan", "valdric", "suzume", "sylene", "kaname", "marlow", "byakuren", "shion", "someone_else"] {
             for file in set(boss).files().into_iter().chain(for_scene(boss, 5).files()).chain(for_scene(boss, AUDIENCE).files()) {

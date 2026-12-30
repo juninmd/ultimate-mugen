@@ -129,9 +129,10 @@ As opções de reduzir clarões e *Reduzir movimento* pulam os quadros de nanqui
   4. A `20` liberta o seu lutador, que volta para as suas mãos nas fases que faltam e no final. O ajudante da CPU ou o parceiro do cooperativo continua ao seu lado o tempo todo.
 
   Perder uma dessas lutas e escolher a revanche repete a mesma luta. O arco não acontece com um [arquivo de rota](Arquivos-de-Rota.md) nem quando não há outro lutador para escolher; aí a fase 2 abre com a cena `3`. Código: `src/app/arcade/possession.rs`, `src/app/cutscene/possession.rs`, `Match::possess` na engine. Teste no navegador: `node scripts/web/possession-smoke.js web/dist`. Capturas do arco inteiro: `UME_TOUR=possession ultimate-mugen --shots <pasta>`.
-- **Interlúdios (`Cutscene kind: 11` a `15`).** Cinco cenas curtas preenchem a subida, e cada chefe tem falas próprias (`src/modes/boss/voices.rs`):
+- **Interlúdios (`Cutscene kind: 11` a `15` e `23`).** Seis cenas curtas preenchem a subida, e cada chefe tem falas próprias (`src/modes/boss/voices.rs`):
   - `11` **O trono observa**, a um quarto da subida: o rival que você acabou de vencer se ajoelha e conta ao chefe o que viu.
-  - `12` **O pesadelo**, na metade: o seu lutador encara a própria sombra, que responde com a frase de vitória dele.
+  - `12` **O pesadelo**, na metade: o seu lutador encara a própria sombra, que responde com a frase de vitória dele. Depois a sombra **luta**: um pré-chefe com o seu próprio lutador, os mesmos golpes e a mesma paleta em violeta, **5x de vida** (cinco barras empilhadas e relógio 5x maior), um round, no salão que o sonho mostrou. O sonho não ocupa degrau da escada, então a subida, as escolhas e o rival que espera continuam como estavam. Perder e escolher a revanche repete o sonho, ele nunca cria um [nêmesis](Nemesis.md), e o parceiro do cooperativo luta ao seu lado. A regra vai no replay (`FateRule::nightmare`). Código: `src/app/arcade/dream.rs`. Teste no navegador: `node scripts/web/nightmare-smoke.js web/dist`. Capturas: `UME_TOUR=dream ultimate-mugen --shots <pasta>`; no navegador, `?e2e=1&e2e_arcade_beaten=4&e2e_dream=1` e *Arcade* abre direto no sonho.
+  - `23` **O despertar**, depois dessa vitória: a sombra cai e o dia amanhece.
   - `13` **A véspera**, antes do último rival: um rival vencido alcança você e dá uma dica sobre aquele chefe.
   - `14` **De pé outra vez**: na primeira derrota para o chefe final em que você escolhe a revanche, uma vez por campanha.
   - `15` **Pós-créditos**: quem lê o final até a última página vê o próximo vilão da fila.

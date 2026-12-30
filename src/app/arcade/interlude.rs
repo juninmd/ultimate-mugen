@@ -1,6 +1,6 @@
 use crate::app::cutscene::fate;
 use crate::app::cutscene::possession::{CHALLENGER, FREED, POSSESSION, TOGETHER};
-use crate::app::cutscene::interlude::{AFTER, EVE, NIGHTMARE, RISE, WATCH};
+use crate::app::cutscene::interlude::{AFTER, DAWN, EVE, NIGHTMARE, RISE, WATCH};
 use crate::app::{App, Mode, Screen};
 
 const FEWEST_RIVALS: usize = 3;
@@ -55,7 +55,7 @@ impl App {
 
     pub(crate) fn scene_boss(&self, kind: u8) -> Option<usize> {
         match kind {
-            0 | WATCH | NIGHTMARE | EVE | CHALLENGER => self.boss_idx(),
+            0 | WATCH | NIGHTMARE | DAWN | EVE | CHALLENGER => self.boss_idx(),
             AFTER => self.next_boss(),
             kind if fate::foretold(kind) => self.boss_idx(),
             _ => Some(self.sel.1),
@@ -65,7 +65,7 @@ impl App {
     pub(crate) fn scene_guests(&self, kind: u8) -> [Option<usize>; 2] {
         match kind {
             WATCH | EVE => [self.beaten_rival(), None],
-            NIGHTMARE | POSSESSION => [None, Some(self.sel.0)],
+            NIGHTMARE | DAWN | POSSESSION => [None, Some(self.sel.0)],
             CHALLENGER | TOGETHER => [None, self.puppet()],
             FREED => [self.champion(), None],
             kind if fate::is(kind) => self.fate_guests(kind),

@@ -28,6 +28,9 @@ impl App {
             return;
         }
         // arcade progression
+        if advances && self.wakes_up() {
+            return;
+        }
         if advances {
             let boss = self.boss_idx();
             self.nemesis_cuts_in();

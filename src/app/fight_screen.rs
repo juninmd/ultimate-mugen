@@ -72,7 +72,25 @@ impl App {
             s.paused = false;
         }
         if is_key_pressed(KeyCode::Tab) && !s.paused && !replaying {
-            s.switch_control();
+            if self.mode == Mode::Watch {
+                let human = s.toggle_watch_control(self.ai_level);
+                let msg = if human {
+                    crate::i18n::tr3(
+                        "Você assumiu o controle (Tab para voltar à CPU)",
+                        "You took control (Tab to return to CPU)",
+                        "Tomaste el control (Tab para volver a la CPU)",
+                    )
+                } else {
+                    crate::i18n::tr3(
+                        "CPU retomou o controle",
+                        "CPU took back control",
+                        "La CPU retomó el control",
+                    )
+                };
+                self.pause.toast = Some((msg.to_string(), 2.0));
+            } else {
+                s.switch_control();
+            }
         }
         if is_key_pressed(KeyCode::V) && !s.paused && !replaying { s.r.pov = !s.r.pov; }
         s.vfx.banner_top = if crate::hud::crowds_center(&s.m) { 178.0 } else if self.c.touch.enabled { 170.0 } else if s.m.training { 214.0 } else { 124.0 };
@@ -114,7 +132,7 @@ impl App {
             crate::app::replay_transport::draw(self);
         }
         if !scene {
-            self.trials_draw(); self.tutorial_draw(); self.simple_controls_draw();
+            self.trials_draw(); self.tutorial_draw(); self.simple_controls_draw(); self.watch_control_hint_draw();
             if self.survival_is_playing() {
                 self.survival_hud();
             }

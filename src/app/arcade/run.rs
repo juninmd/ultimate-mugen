@@ -1,3 +1,4 @@
+use super::chronicle::RunLog;
 use super::possession::Possession;
 use ume_engine::matchs::GrudgeRule;
 
@@ -29,7 +30,7 @@ pub(crate) struct ArcadeRun {
     pub(crate) told: u8,
     pub(crate) hunt: Option<Hunt>,
     pub(crate) throne: Option<GrudgeRule>,
-    pub(crate) fate: super::fate::Fate,
+    pub(crate) fate: super::fate::Fate, pub(crate) chronicle: RunLog,
     pub(super) route_stages: Option<Vec<Option<usize>>>,
     route_storyboards: Option<Vec<Vec<String>>>,
     storyboard_cursors: Option<Vec<usize>>,
@@ -57,7 +58,7 @@ impl ArcadeRun {
             told: 0,
             hunt: None,
             throne: None,
-            fate: Default::default(),
+            fate: Default::default(), chronicle: RunLog::default(),
             route_stages,
             storyboard_cursors: route_storyboards
                 .as_ref()

@@ -17,6 +17,7 @@ pub struct Hud {
     pub paused: bool,
     pub inputs: Vec<(u32, u16)>,
     pub show_inputs: bool,
+    pub training_speed_label: &'static str,
     life: life_bar::LifeFx,
     combo: [(i32, f32, i32, f32); 2],
     pop: [f32; 2],
@@ -41,6 +42,7 @@ impl Hud {
             paused: false,
             inputs: vec![],
             show_inputs: true,
+            training_speed_label: "100%",
             life: Default::default(),
             combo: [(0, 0.0, 0, 0.0); 2],
             pop: [0.0; 2],
@@ -578,7 +580,8 @@ impl Hud {
             self.training.observe_data(training_data::from_fighter(roots[0]));
         }
         if m.training && !self.paused {
-            training_panel::draw(&p, &text, s, w, dummy.unwrap_or_default(), training_infinite);
+            let speed = if self.training_speed_label == "100%" { None } else { Some(self.training_speed_label) };
+            training_panel::draw(&p, &text, s, w, dummy.unwrap_or_default(), training_infinite, speed);
             training_stats_panel::draw(&self.training_stats, &p, &text, s, w);
             if let Some(ref res) = self.advantage.result {
                 opacity::scope(opacity::ADVANTAGE, || advantage_draw::draw(res, &p, &text, s, w));

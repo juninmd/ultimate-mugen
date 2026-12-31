@@ -35,6 +35,8 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     training_step_shots(app, dir).await;
     training_input_history_shots(app, dir).await;
     training_stats_shots(app, dir).await;
+    training_dummy_guard_shots(app, dir).await;
+    training_speed_shots(app, dir).await;
 }
 
 fn live_training_combo(s: &mut crate::session::Session, hits: i32, damage: f32, on: bool) {
@@ -113,7 +115,7 @@ async fn training_step_shots(app: &mut App, dir: &str) {
     if let Some(s) = app.session.as_mut() {
         s.paused = true;
     }
-    app.pause_preview(0, 6, &[]);
+    app.pause_preview(0, 9, &[]);
     screen(app, dir, "pause-training-frame-step", 30).await;
     let before = app.session.as_ref().map_or(0, |s| s.m.game_time);
     app.training_step_frame();
@@ -143,7 +145,7 @@ async fn training_reset_shots(app: &mut App, dir: &str) {
     if let Some(s) = app.session.as_mut() {
         s.paused = true;
     }
-    app.pause_preview(0, 5, &[]);
+    app.pause_preview(0, 6, &[]);
     screen(app, dir, "pause-training-reset", 30).await;
 }
 
@@ -180,4 +182,41 @@ async fn training_infinite_shots(app: &mut App, dir: &str) {
     }
     app.pause_preview(0, 4, &[]);
     screen(app, dir, "pause-training-infinite", 30).await;
+}
+
+async fn training_speed_shots(app: &mut App, dir: &str) {
+    if let Some(s) = app.session.as_mut() {
+        s.paused = false;
+    }
+    app.training_speed = 2; // 50%
+    app.apply_training_speed();
+    frames(app, 10).await;
+    screen(app, dir, "training-speed-50-hud", 4).await;
+    if let Some(s) = app.session.as_mut() {
+        s.paused = true;
+    }
+    app.pause_preview(0, 5, &[]);
+    screen(app, dir, "pause-training-speed", 30).await;
+    app.training_speed = 0;
+    app.apply_training_speed();
+}
+
+async fn training_dummy_guard_shots(app: &mut App, dir: &str) {
+    app.dummy_plan = DummyPlan::GuardRandom;
+    if let Some(s) = app.session.as_mut() {
+        s.set_dummy_plan(DummyPlan::GuardRandom);
+        s.paused = false;
+    }
+    frames(app, 12).await;
+    screen(app, dir, "training-dummy-random-guard-hud", 4).await;
+    if let Some(s) = app.session.as_mut() {
+        s.paused = true;
+    }
+    app.pause_preview(0, 3, &[]);
+    screen(app, dir, "pause-dummy-random-guard", 30).await;
+    app.dummy_plan = DummyPlan::Stand;
+    if let Some(s) = app.session.as_mut() {
+        s.set_dummy_plan(DummyPlan::Stand);
+        s.paused = false;
+    }
 }

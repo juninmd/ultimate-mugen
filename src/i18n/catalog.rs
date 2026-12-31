@@ -124,6 +124,7 @@ catalog! {
     "dummy.jump" => "JUMP", "PULANDO";
     "dummy.guard" => "GUARD", "DEFENDENDO";
     "dummy.crouch_guard" => "LOW GUARD", "DEFESA BAIXA";
+    "dummy.guard_random" => "RANDOM GUARD", "GUARDA ALEATÓRIA";
     "dummy.record" => "RECORD MY INPUTS", "GRAVAR MEUS COMANDOS";
     "dummy.playback" => "PLAY RECORDING", "REPRODUZIR GRAVAÇÃO";
     "dummy.learn" => "AI LEARNS YOU", "IA APRENDE VOCÊ";

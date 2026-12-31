@@ -56,6 +56,11 @@ impl App {
                 let pr = super::layout::Rect::new(r.right() - 90.0, mid - pill_h * 0.5, 66.0, pill_h);
                 pill(ui, pr, 7.0, fade(Color::new(0.0, 0.0, 0.0, 0.35), a), fade(Color::new(0.0, 0.0, 0.0, 0.2), a), Some(fade(col, 0.8 * a)));
                 ui.text(txt, pr.x + pr.w / 2.0, mid + 6.0 * f, 17.0 * f, fade(col, a), Align::Center, true);
+            } else if *act == Action::TrainingSpeed {
+                let label = crate::app::fight_screen::training_speed::label(self.training_speed);
+                let pr = super::layout::Rect::new(r.right() - 104.0, mid - pill_h * 0.5, 80.0, pill_h);
+                pill(ui, pr, 7.0, fade(Color::new(0.0, 0.0, 0.0, 0.35), a), fade(Color::new(0.0, 0.0, 0.0, 0.2), a), Some(fade(hex("#ffcc33"), 0.8 * a)));
+                ui.text(label, pr.x + pr.w / 2.0, mid + 5.5 * f, 15.0 * f, fade(hex("#ffcc33"), a), Align::Center, true);
             } else if *act == Action::FrameStep {
                 let frame = self.session.as_ref().map_or(0, |s| s.m.game_time);
                 let pr = super::layout::Rect::new(r.right() - 104.0, mid - pill_h * 0.5, 80.0, pill_h);
@@ -77,6 +82,10 @@ impl App {
             Action::InfiniteTraining => (
                 crate::i18n::tr3("Vida e barra infinitas", "Infinite life and meter", "Vida y barra infinitas").to_string(),
                 crate::i18n::tr3("Mantém os dois lutadores sempre com vida e barra de poder cheias", "Keeps both fighters at full life and power meter", "Mantiene a ambos luchadores con vida y barra de poder llenas"),
+            ),
+            Action::TrainingSpeed => (
+                crate::i18n::tr3("Velocidade do treino", "Training speed", "Velocidad de entrenamiento").to_string(),
+                crate::i18n::tr3("Câmera lenta para estudar golpes (F6)", "Slow motion to study moves (F6)", "Cámara lenta para estudiar golpes (F6)"),
             ),
             Action::ResetPositions => (
                 crate::i18n::tr3("Reiniciar posições", "Reset positions", "Reiniciar posiciones").to_string(),

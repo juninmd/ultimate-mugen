@@ -113,6 +113,7 @@ pub(super) const ES: &[(&str, &str)] = &[
     ("dummy.jump", "SALTANDO"),
     ("dummy.guard", "DEFENSA"),
     ("dummy.crouch_guard", "DEFENSA BAJA"),
+    ("dummy.guard_random", "DEFENSA ALEATORIA"),
     ("dummy.record", "GRABAR MIS COMANDOS"),
     ("dummy.playback", "REPRODUCIR GRABACIÓN"),
     ("dummy.learn", "LA IA TE APRENDE"),

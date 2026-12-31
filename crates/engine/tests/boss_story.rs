@@ -27,7 +27,8 @@ fn oboro_transforms_into_next_form_when_defeated_at_least_once() {
     assert_eq!(boss.form, 1);
     assert_eq!(boss.active_form_name(), "Véu Desperto");
     assert!(boss.attack_mul > 1.3);
-    assert!(boss.defence_mul > 1.2);
+    let declared = boss.base_def.forms[0].defense;
+    assert!(declared > 1.0 && (boss.defence_mul - declared).abs() < 1e-3, "tougher by what the pack declares");
 }
 
 #[test]

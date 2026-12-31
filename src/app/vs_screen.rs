@@ -115,7 +115,12 @@ impl App {
         self.c.pads.set_light(0, [30, 90, 255]);
         self.c.pads.set_light(1, [255, 40, 60]);
         if self.mode == Mode::TimeAttack {
-            let name = sess.m.fighters.first().map(|f| f.def.display_name.clone()).unwrap_or_default();
+            let name = self
+                .reg
+                .chars
+                .get(self.sel.0)
+                .map(|c| c.name.clone())
+                .unwrap_or_default();
             self.time_attack_best_ms = crate::modes::time_attack::load_best_ms(&name);
             self.time_attack_last_ms = None;
         } else {
@@ -123,6 +128,7 @@ impl App {
             self.time_attack_last_ms = None;
         }
         self.session = Some(sess);
+        self.apply_training_speed();
         self.screen = Screen::Fight;
         self.audio.reset_bgm();
         if let Some(b) = bgm.as_ref() {

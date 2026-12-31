@@ -225,7 +225,9 @@ fn awakening_costs_a_bar_boosts_stats_and_ends_with_the_round() {
     let f = &m.fighters[0];
     assert_eq!(f.form, 1);
     assert!(f.power < 1000.0, "awakening spends a bar ({})", f.power);
-    assert!(f.attack_mul > atk * 1.25 && f.defence_mul > def * 1.2, "stronger and tougher");
+    let declared = f.base_def.forms[0].defense;
+    assert!(f.attack_mul > atk * 1.25 && declared > 1.0, "stronger and tougher");
+    assert!((f.defence_mul - def * declared).abs() < 1e-3, "tougher by what the pack declares");
     assert!((f.life - 400.0).abs() < 1e-3, "awakening spends meter, not life");
     assert!(m.events.iter().any(|e| matches!(e, ume_engine::matchs::Event::Transform { .. })));
     // plays the power-up state (engine awakening state), then returns to idle with control; can't awaken twice

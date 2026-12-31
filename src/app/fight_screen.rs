@@ -74,6 +74,7 @@ impl App {
         if is_key_pressed(KeyCode::Tab) && !s.paused && !replaying {
             s.switch_control();
         }
+        if is_key_pressed(KeyCode::V) && !s.paused && !replaying { s.r.pov = !s.r.pov; }
         s.vfx.banner_top = if crate::hud::crowds_center(&s.m) { 178.0 } else if self.c.touch.enabled { 170.0 } else if s.m.training { 214.0 } else { 124.0 };
         if replaying {
             let remaining = replay_total.saturating_sub(s.rec.len());

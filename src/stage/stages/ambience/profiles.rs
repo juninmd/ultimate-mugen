@@ -7,6 +7,7 @@ mod frontiers;
 mod frontiers_props;
 mod frontiers_props_b;
 mod paris;
+mod sanctuary;
 mod streets;
 mod wonders;
 mod wonders_b;
@@ -28,6 +29,7 @@ pub fn profile_for(id: &str) -> &'static Profile {
         .or_else(|| frontiers::profile(id))
         .or_else(|| streets::profile(id))
         .or_else(|| finale::profile(id))
+        .or_else(|| sanctuary::profile(id))
         .or_else(|| challengers::profile(id))
         .unwrap_or(&DEFAULT)
 }

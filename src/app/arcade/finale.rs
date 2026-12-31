@@ -46,7 +46,19 @@ impl App {
         }
         let phase = if self.faces_the_puppet_alone() || self.meets_the_usurper() { 1 } else { self.arcade_boss_phase() };
         let run = self.arcade.as_ref()?;
-        if !cfg!(feature = "builtin-stages") || phase == 0 || run.stage_override(run.index).is_some() {
+        if !cfg!(feature = "builtin-stages") || run.stage_override(run.index).is_some() {
+            return None;
+        }
+        if run.gauntlet {
+            if phase == 0 {
+                let opponent = *run.ladder.get(run.index)?;
+                return Some(crate::boss::saga::house_arena(&self.reg.chars[opponent].id));
+            }
+            if phase == 1 {
+                return Some(crate::stages::finale::HOUSE_ECLIPSE);
+            }
+        }
+        if phase == 0 {
             return None;
         }
         Some(crate::boss::final_arena(&self.reg.chars[self.boss_idx()?].id, phase))

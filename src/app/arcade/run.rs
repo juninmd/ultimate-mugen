@@ -21,6 +21,7 @@ pub(crate) struct ArcadeRun {
     pub(crate) ladder: Vec<usize>,
     pub(crate) index: usize,
     pub(crate) boss: Option<usize>,
+    pub(crate) gauntlet: bool,
     pub(crate) ally: Ally,
     pub(crate) possession: Possession,
     pub(crate) rose: bool,
@@ -46,6 +47,7 @@ impl ArcadeRun {
             ladder,
             index: 0,
             boss: None,
+            gauntlet: false,
             ally: Ally::Unasked,
             possession: Possession::Unseen,
             rose: false,
@@ -73,6 +75,10 @@ impl ArcadeRun {
 
     pub(crate) fn facing(self, boss: Option<usize>) -> Self {
         Self { boss, ..self }
+    }
+
+    pub(crate) fn as_gauntlet(self, gauntlet: bool) -> Self {
+        Self { gauntlet, ..self }
     }
 
     pub(crate) fn routed(&self) -> bool {

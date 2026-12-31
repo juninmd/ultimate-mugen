@@ -47,6 +47,7 @@ pub struct StoryRun {
     pub briefing: u8,
     pub approach: u8,
     pub chapter_seen: u8,
+    pub campfire: u8,
 }
 
 impl Default for StoryRun {
@@ -71,6 +72,7 @@ impl Default for StoryRun {
             briefing: 0,
             approach: 0,
             chapter_seen: 0,
+            campfire: 0,
         }
     }
 }
@@ -183,6 +185,7 @@ impl StoryRun {
         self.briefing = 0;
         self.approach = 0;
         self.prefight = 0;
+        self.campfire = 0;
         let total = self.stage_count();
         if self.stage >= total {
             self.stage = total - 1;

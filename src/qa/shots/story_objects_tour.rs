@@ -185,6 +185,7 @@ pub async fn run(app: &mut App, dir: &str) {
     cap(app, dir, "objects-10-bonus-perfect").await;
     step_until(app, STEP_LIMIT, |s| s.over.is_some());
     app.story_win();
+    if app.story.as_ref().is_some_and(crate::story::pact::pending) { app.decide_pact(0); }
     println!("story after bonus: {:?}", app.story_snapshot());
     for _ in 0..30 {
         app.frame().await;

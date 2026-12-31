@@ -194,6 +194,8 @@ pub async fn run(app: &mut App, dir: &str) {
             }
         }
         if index + 1 < STAGES.len() {
+            let pacting = app.story.as_ref().is_some_and(crate::story::pact::pending);
+            if pacting { app.decide_pact((index % 2) as u8); }
             cap_screen(app, dir, &format!("story-s{}-cleared", index + 1)).await;
         }
     }

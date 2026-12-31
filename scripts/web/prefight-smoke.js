@@ -54,6 +54,10 @@ const server = staticServer(dir, types);
   await p.waitForTimeout(800);
   await shot('prefight-helper.png');
   await key('Enter', 800);
+  const saved = await p.evaluate(() => JSON.parse(localStorage.getItem('ume.story-checkpoint.json') || 'null'));
+  if (!saved || saved.mercy !== false || saved.prefight !== 4 || saved.wave < 1 || saved.helper !== 'Declined' || !Array.isArray(saved.pacts)) {
+    problems.push(`final-boss decisions did not reach the checkpoint (${JSON.stringify(saved && { mercy: saved.mercy, prefight: saved.prefight, wave: saved.wave, helper: saved.helper })}`);
+  }
   await key('Enter', 800);
   await p.waitForFunction(() => ['vs', 'fight'].includes(JSON.parse(globalThis.__ume_state || 'null')?.screen), null, { timeout: 90000 });
   await b.close(); server.close();

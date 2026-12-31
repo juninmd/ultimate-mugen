@@ -1,7 +1,7 @@
 use crate::app::{App, Screen};
 use crate::controls::nav;
 use crate::gfx::*;
-use crate::story::{choice, helper, prefight, text, Phase, StoryRun};
+use crate::story::{choice, helper, pact, prefight, text, Phase, StoryRun};
 use crate::ui::*;
 
 impl App {
@@ -12,6 +12,17 @@ impl App {
         }
         if self.c.pressed(nav::RIGHT) {
             return Some(false);
+        }
+        tapped
+    }
+
+    fn story_pact_choice(&mut self, run: &StoryRun, t: f32) -> Option<u8> {
+        let tapped = self.story_pact_page(run, t);
+        if self.c.pressed(nav::LEFT) {
+            return Some(0);
+        }
+        if self.c.pressed(nav::RIGHT) {
+            return Some(1);
         }
         tapped
     }
@@ -39,16 +50,24 @@ impl App {
             return;
         }
         let talking = prefight::pending(&run);
+        let pacting = !talking && pact::pending(&run);
         let choosing_helper = !talking && helper::pending(&run);
-        let deciding = !talking && (choice::pending(&run) || choosing_helper);
+        let deciding = !talking && (choice::pending(&run) || pacting || choosing_helper);
         if choosing_helper {
             let confirmed = self.c.pressed(nav::OK | nav::START) && t > 0.35;
-            self.story_helper_input(&run, confirmed);
+            if self.story_helper_input(&run, confirmed) {
+                self.save_story_progress();
+            }
         }
         let [r, g, b] = run.stage_accent();
         let accent = Color::new(r, g, b, 1.0);
         if choosing_helper {
             self.story_helper_backdrop(&run, accent, t);
+        } else if pacting {
+            if let Some(side) = self.story_pact_choice(&run, t) {
+                self.decide_pact(side);
+                return;
+            }
         } else if deciding {
             if let Some(mercy) = self.story_mercy_choice(&run, accent, t) {
                 self.decide_mercy(mercy);
@@ -77,6 +96,7 @@ impl App {
             if let Some(run) = self.story.as_mut() {
                 run.prefight += 1;
             }
+            self.save_story_progress();
             self.screen = Screen::Story { t: 0.0 };
             return;
         }
@@ -92,10 +112,28 @@ impl App {
         self.screen = Screen::Story { t: t + dt };
     }
 
+    fn save_story_progress(&self) {
+        let Some(run) = self.story.as_ref() else { return };
+        let Some(entry) = self.reg.chars.get(self.sel.0) else { return };
+        crate::story::checkpoint::record(crate::story::Next::StageCleared, run, &entry.key, self.pal[0]);
+    }
+
+    pub(crate) fn decide_pact(&mut self, side: u8) {
+        let Some(run) = self.story.as_mut() else { return };
+        let stage = run.stage.saturating_sub(1);
+        let Some(consequence) = pact::choose(&mut run.pacts, stage, side) else { return };
+        run.life = (run.life + consequence.life_delta).clamp(0.0, 1.0);
+        run.score += consequence.score_bonus;
+        self.save_story_progress();
+        self.audio.sfx("confirm");
+        self.screen = Screen::Story { t: 0.0 };
+    }
+
     fn decide_mercy(&mut self, mercy: bool) {
         if let Some(run) = self.story.as_mut() {
             run.mercy = Some(mercy);
         }
+        self.save_story_progress();
         self.audio.sfx("select");
     }
 }

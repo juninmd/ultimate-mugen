@@ -65,7 +65,7 @@ impl App {
         let names = [Some(hero), boss].map(|who| who.map_or(String::new(), |who| self.reg.chars[who].name.clone()));
         for (page, frame) in FRAMES.iter().enumerate().take(run.prefight + 1) {
             let since = settled(if page == run.prefight { t } else { 99.0 });
-            let (speaker, line) = prefight::line(page);
+            let (speaker, line) = prefight::line(run, page);
             let who = if speaker == Speaker::Boss { boss } else { Some(hero) };
             self.story_talk_panel(run, frame, (who, speaker == Speaker::Hero), page >= 2, since);
             let line = prefight::fill(line, &names[0], &names[1]);

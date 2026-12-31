@@ -16,6 +16,7 @@ mod pages;
 mod helper;
 #[path = "story/hud.rs"]
 mod hud;
+#[path = "story/pact_witness.rs"] mod pact_witness;
 #[path = "story/stage_card.rs"]
 mod stage_card;
 #[path = "story/street_hint.rs"]
@@ -200,7 +201,7 @@ impl App {
             return;
         }
         for fighter in sess.m.fighters.iter_mut().filter(|f| !f.is_helper && f.side == 1) {
-            fighter.life_max *= meta.boss_life_factor;
+            fighter.life_max *= crate::story::pact::boss_life(run, meta.boss_life_factor);
             fighter.life = fighter.life_max;
             fighter.attack_mul *= meta.boss_attack_factor;
         }
@@ -236,11 +237,8 @@ impl App {
         let Some(run) = self.story.as_mut() else { return };
         match run.phase {
             Phase::Defeated if run.can_continue() => run.continue_fight(),
-            Phase::Defeated | Phase::Victory => {
-                self.story_quit();
-                return;
-            }
-            Phase::Cleared => run.phase = Phase::Intro,
+            Phase::Defeated | Phase::Victory => { self.story_quit(); return; }
+            Phase::Cleared => { run.phase = Phase::Intro; self.screen = Screen::Story { t: 0.0 }; return; }
             Phase::Intro => {}
         }
         self.story_prepare_fight();

@@ -1,8 +1,9 @@
 use super::{Phase, StoryRun, STAGES};
 use crate::i18n::tr3;
+use serde::{Deserialize, Serialize};
 use ume_native::LocalText;
 
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum HelperPick {
     #[default]
     Pending,
@@ -19,12 +20,12 @@ pub fn pending(run: &StoryRun) -> bool {
 }
 
 pub fn active(run: &StoryRun) -> Option<&str> {
-    match &run.helper {
-        HelperPick::Chosen(id) if run.stage + 1 == STAGES.len() && run.is_boss_fight() => {
-            Some(id.as_str())
+    if run.stage + 1 == STAGES.len() && run.is_boss_fight() {
+        if let HelperPick::Chosen(id) = &run.helper {
+            return Some(id.as_str());
         }
-        _ => None,
     }
+    super::pact::helper_for(&run.pacts, run.stage, run.wave)
 }
 
 pub fn ally_page(name: &str) -> LocalText {

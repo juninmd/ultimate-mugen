@@ -5,6 +5,7 @@ pub mod epilogue;
 pub mod epilogue_edit;
 pub mod epilogue_store;
 pub mod helper;
+pub mod pact;
 pub mod prefight;
 pub mod rank;
 pub mod tips;

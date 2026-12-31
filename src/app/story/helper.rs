@@ -22,8 +22,31 @@ impl App {
             .collect()
     }
 
+    fn story_ally_eligible(&self, run: &StoryRun, i: usize) -> bool {
+        let entry = &self.reg.chars[i];
+        let id = entry.id.strip_prefix("umf:").unwrap_or(&entry.id);
+        let boss = run.stage_boss_id(&self.player_char_id());
+        i != self.sel.0 && id != boss && !entry.broken.get() && !id.starts_with("npc_")
+    }
+
+    pub(crate) fn story_ally(&self, run: &StoryRun) -> Option<usize> {
+        if let Some(pool) = crate::story::pact::helper_pool(&run.pacts, run.stage, run.wave) {
+            for want in pool {
+                if let Some(i) = self.story_char(want) {
+                    let entry = &self.reg.chars[i];
+                    let id = entry.id.strip_prefix("umf:").unwrap_or(&entry.id);
+                    if id == *want && self.story_ally_eligible(run, i) {
+                        return Some(i);
+                    }
+                }
+            }
+            return self.story_helper_candidates(run).into_iter().find(|&i| self.story_ally_eligible(run, i));
+        }
+        helper::active(run).and_then(|id| self.story_char(id)).filter(|&i| self.story_ally_eligible(run, i))
+    }
+
     pub(super) fn story_assemble_team(&mut self, run: &StoryRun, hero: usize, foes: Vec<usize>) {
-        let helper = helper::active(run).and_then(|id| self.story_char(id));
+        let helper = self.story_ally(run);
         let squad: Vec<usize> = std::iter::once(hero).chain(helper).collect();
         self.team_pal = squad.iter().enumerate().map(|(k, _)| if k == 0 { self.side_pal(0) } else { 1 }).collect();
         self.team = Some(Team::new(squad, foes, true));
@@ -31,16 +54,14 @@ impl App {
 
     pub(super) fn story_boss_sub(&self, run: &StoryRun) -> String {
         let title = text::stage_title(run.stage).to_string();
-        let ally = helper::active(run)
-            .and_then(|id| self.story_char(id))
-            .map(|i| self.reg.chars[i].name.as_str());
+        let ally = self.story_ally(run).map(|i| self.reg.chars[i].name.as_str());
         match ally {
             Some(name) => format!("{title} · {}", helper::joins(name)),
             None => title,
         }
     }
 
-    pub(crate) fn story_helper_input(&mut self, run: &StoryRun, confirmed: bool) {
+    pub(crate) fn story_helper_input(&mut self, run: &StoryRun, confirmed: bool) -> bool {
         let candidates = self.story_helper_candidates(run);
         let mut cursor = run.helper_cursor.min(candidates.len());
         let mut moved = false;
@@ -60,10 +81,11 @@ impl App {
         let accept = confirmed
             || self.clicked_rect(VW * 0.3, 440.0, VW * 0.4, 120.0)
             || self.tapped_in(VW * 0.3, 440.0, VW * 0.4, 120.0);
-        let Some(run) = self.story.as_mut() else { return };
+        let Some(run) = self.story.as_mut() else { return false };
         run.helper_cursor = cursor;
         if moved {
             self.audio.sfx("select");
+            false
         } else if accept {
             run.helper = match cursor.checked_sub(1).and_then(|k| candidates.get(k)) {
                 Some(&i) => {
@@ -73,6 +95,9 @@ impl App {
                 None => HelperPick::Declined,
             };
             self.audio.sfx("confirm");
+            true
+        } else {
+            false
         }
     }
 

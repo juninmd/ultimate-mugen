@@ -180,7 +180,8 @@ mod web {
             let (mercy, helper_pending, helper_cursor, helper_chosen) = app.story_decision_snapshot().unwrap_or((None, false, 0, false));
             let mercy = match mercy { Some(true) => "true", Some(false) => "false", None => "null" };
             let mercy_pending = app.story_mercy_pending();
-            format!("{{\"stage\":{stage},\"wave\":{wave},\"credits\":{credits},\"score\":{score},\"phase\":\"{phase}\",\"mercy\":{mercy},\"mercy_pending\":{mercy_pending},\"helper_pending\":{helper_pending},\"helper_cursor\":{helper_cursor},\"helper_chosen\":{helper_chosen},\"street\":{}}}", app.session.as_ref().and_then(|s| s.events.as_ref().map(|e| e.report(&s.m))).unwrap_or_else(|| "null".into()))
+            let pact_pending = app.story_pact_pending();
+            format!("{{\"stage\":{stage},\"wave\":{wave},\"credits\":{credits},\"score\":{score},\"phase\":\"{phase}\",\"pact_pending\":{pact_pending},\"mercy\":{mercy},\"mercy_pending\":{mercy_pending},\"helper_pending\":{helper_pending},\"helper_cursor\":{helper_cursor},\"helper_chosen\":{helper_chosen},\"street\":{}}}", app.session.as_ref().and_then(|s| s.events.as_ref().map(|e| e.report(&s.m))).unwrap_or_else(|| "null".into()))
         });
         let epilogue = app.story_epilogue_page().map_or("null".to_string(), |page| page.to_string());
         let (arcade, fate) = (super::arcade::state(app), super::fate::state(app));

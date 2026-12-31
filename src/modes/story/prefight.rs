@@ -16,7 +16,7 @@ pub fn pending(run: &StoryRun) -> bool {
         && run.prefight < PAGES
 }
 
-pub fn line(page: usize) -> (Speaker, &'static str) {
+pub fn line(run: &StoryRun, page: usize) -> (Speaker, &'static str) {
     match page {
         0 => (
             Speaker::Boss,
@@ -26,14 +26,7 @@ pub fn line(page: usize) -> (Speaker, &'static str) {
                 "Cinco pisos de matones, {hero}. Y sigues respirando.",
             ),
         ),
-        1 => (
-            Speaker::Hero,
-            tr3(
-                "Cada andar foi mais um motivo para chegar aqui, {boss}.",
-                "Every floor was one more reason to reach you, {boss}.",
-                "Cada piso fue un motivo más para llegar hasta ti, {boss}.",
-            ),
-        ),
+        1 => (Speaker::Hero, super::pact::rooftop_template(run)),
         2 => (
             Speaker::Boss,
             tr3(
@@ -74,8 +67,9 @@ mod tests {
 
     #[test]
     fn names_fill_every_slot() {
+        let run = StoryRun::default();
         for page in 0..PAGES {
-            let text = fill(line(page).1, "Kaito", "Valdric");
+            let text = fill(line(&run, page).1, "Kaito", "Valdric");
             assert!(!text.contains('{'));
         }
     }

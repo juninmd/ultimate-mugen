@@ -72,6 +72,7 @@ pub fn builtin() -> Vec<StageEntry> {
     ];
     stages.extend(wonders::builtin());
     stages.extend(frontiers::builtin());
+    stages.extend(streets::builtin());
     #[cfg(feature = "model3d")]
     stages.push(super::airport::entry());
     stages

@@ -1,20 +1,20 @@
 use super::*;
 
 #[test]
-fn builtin_catalog_has_twenty_eight_unique_native_stages() {
+fn builtin_catalog_has_thirty_three_unique_native_stages() {
     let entries = builtin();
-    let expected = 28 + usize::from(cfg!(feature = "model3d"));
+    let expected = 33 + usize::from(cfg!(feature = "model3d"));
     assert_eq!(
         entries.len(),
         expected,
-        "7 core + 15 wonders + 6 frontier stages (+ airport3d)"
+        "7 core + 15 wonders + 6 frontier + 5 street stages (+ airport3d)"
     );
     let mut ids: Vec<_> = entries.iter().map(|entry| entry.id.clone()).collect();
     ids.sort();
     ids.dedup();
     assert_eq!(ids.len(), expected);
-    for id in frontiers::FRONTIER_IDS {
-        assert!(entries.iter().any(|entry| entry.id == id), "missing {id}");
+    for id in frontiers::FRONTIER_IDS.iter().chain(streets::STREET_IDS.iter()) {
+        assert!(entries.iter().any(|entry| entry.id == *id), "missing {id}");
     }
     for entry in &entries {
         let stage = (entry.build)();

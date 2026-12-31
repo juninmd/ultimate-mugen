@@ -1,4 +1,9 @@
 pub fn upsert(text: &str, key: &str, value: &str) -> String {
+    upsert_in(text, "accessibility", key, value)
+}
+
+pub fn upsert_in(text: &str, section: &str, key: &str, value: &str) -> String {
+    let header = format!("[{section}]");
     let line = format!("{key} = {value}");
     let mut out: Vec<String> = Vec::new();
     let mut in_section = false;
@@ -11,7 +16,7 @@ pub fn upsert(text: &str, key: &str, value: &str) -> String {
                 out.push(line.clone());
                 replaced = true;
             }
-            in_section = trimmed == "[accessibility]";
+            in_section = trimmed == header;
             seen_section |= in_section;
             out.push(raw.to_string());
             continue;
@@ -35,10 +40,35 @@ pub fn upsert(text: &str, key: &str, value: &str) -> String {
         if !out.is_empty() && !out.last().is_some_and(|last| last.trim().is_empty()) {
             out.push(String::new());
         }
-        out.push("[accessibility]".to_string());
+        out.push(header);
         out.push(line);
     } else if !replaced {
         out.push(line);
+    }
+    let mut joined = out.join("\n");
+    joined.push('\n');
+    joined
+}
+
+pub fn remove_keys_in(text: &str, section: &str, keys: &[&str]) -> String {
+    let header = format!("[{section}]");
+    let mut out: Vec<String> = Vec::new();
+    let mut in_section = false;
+    for raw in text.lines() {
+        let trimmed = raw.trim();
+        if trimmed.starts_with('[') {
+            in_section = trimmed == header;
+            out.push(raw.to_string());
+            continue;
+        }
+        if in_section {
+            if let Some((name, _)) = trimmed.split_once('=') {
+                if keys.contains(&name.trim()) {
+                    continue;
+                }
+            }
+        }
+        out.push(raw.to_string());
     }
     let mut joined = out.join("\n");
     joined.push('\n');

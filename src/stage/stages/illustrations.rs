@@ -5,7 +5,7 @@ pub(super) const ILLUSTRATION_IDS: [&str; 7] = [
 ];
 
 pub fn scene_ids() -> Vec<&'static str> {
-    ILLUSTRATION_IDS.iter().chain(wonders::WONDER_IDS.iter()).chain(frontiers::FRONTIER_IDS.iter()).copied().collect()
+    ILLUSTRATION_IDS.iter().chain(wonders::WONDER_IDS.iter()).chain(frontiers::FRONTIER_IDS.iter()).chain(streets::STREET_IDS.iter()).copied().collect()
 }
 
 pub(crate) fn decode_illustration(bytes: &[u8]) -> Result<Arc<ImageData>, String> {
@@ -24,7 +24,7 @@ pub fn illustration_preview(id: &str) -> Option<Arc<ImageData>> {
     if id == super::airport::ID {
         return Some(super::airport::preview());
     }
-    if wonders::WONDER_IDS.contains(&id) || ILLUSTRATION_IDS.contains(&id) || frontiers::FRONTIER_IDS.contains(&id) || id == "example" {
+    if wonders::WONDER_IDS.contains(&id) || ILLUSTRATION_IDS.contains(&id) || frontiers::FRONTIER_IDS.contains(&id) || streets::STREET_IDS.contains(&id) || id == "example" {
         return super::web_preview::get(id);
     }
     None
@@ -36,7 +36,7 @@ pub fn illustration_preview(id: &str) -> Option<Arc<ImageData>> {
     if id == super::airport::ID {
         return Some(super::airport::preview());
     }
-    if let Some(image) = wonders::illustration_preview(id).or_else(|| frontiers::illustration_preview(id)) {
+    if let Some(image) = wonders::illustration_preview(id).or_else(|| frontiers::illustration_preview(id)).or_else(|| streets::illustration_preview(id)) {
         return Some(image);
     }
     if id == "example" {
@@ -60,7 +60,7 @@ pub fn illustration_preview(id: &str) -> Option<Arc<ImageData>> {
 
 #[cfg(not(target_arch = "wasm32"))]
 pub fn illustration(id: &str) -> Option<Arc<ImageData>> {
-    if let Some(image) = wonders::illustration(id).or_else(|| frontiers::illustration(id)).or_else(|| finale::illustration(id)) {
+    if let Some(image) = wonders::illustration(id).or_else(|| frontiers::illustration(id)).or_else(|| streets::illustration(id)).or_else(|| finale::illustration(id)) {
         return Some(image);
     }
     use std::sync::OnceLock;
@@ -101,7 +101,7 @@ pub async fn prepare_illustration(id: &str) -> Result<(), String> {
     extern "C" {
         fn ume_fetch_asset(path: &str) -> js_sys::Promise;
     }
-    let known = ILLUSTRATION_IDS.contains(&id) || wonders::WONDER_IDS.contains(&id) || frontiers::FRONTIER_IDS.contains(&id) || finale::known(id) || id == "example";
+    let known = ILLUSTRATION_IDS.contains(&id) || wonders::WONDER_IDS.contains(&id) || frontiers::FRONTIER_IDS.contains(&id) || streets::STREET_IDS.contains(&id) || finale::known(id) || id == "example";
     if !known && illustration(id).is_none() {
         return Err(format!("Unknown stage: {id}"));
     }

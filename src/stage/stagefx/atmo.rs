@@ -43,6 +43,11 @@ fn atmo_for(id: &str, kind: StageKind) -> AtmoSpec {
         "steampunk_foundry" => s(0xffa050, 0x0c0808, 3.0, 0),
         "haunted_hollow" => s(0xb090ff, 0x080410, 2.4, 1),
         "orbital_station" => s(0x70e8ff, 0x02040c, 2.0, 2),
+        "junkyard" => s(0xffc478, 0x2a1820, 3.6, 1),
+        "street_bar" => s(0xffcc80, 0x1e1430, 3.0, 0),
+        "street_restaurant" => s(0xffd088, 0x0c1028, 2.4, 0),
+        "barbershop" => s(0xffc88a, 0x281834, 3.2, 1),
+        "football_pitch" => s(0xd8f0ff, 0x0a1830, 3.8, 2),
         _ => match kind {
             StageKind::Dojo => s(0xffc080, 0x2a1430, 3.0, 2),
             StageKind::Neon => s(0x50d8ff, 0x0c0a24, 4.2, 0),

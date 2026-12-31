@@ -174,6 +174,10 @@ dojo = "music/dojo.ogg"
 
 Screenshots of every preset are in `screenshots/themes/` (`UME_TOUR=themes`). Plan and comparison with other engines: `docs/research/customization-comparison.md`.
 
+## Theme tab
+
+Settings > **Theme** exposes the `tweaks.toml` palette live: cycle the four presets (`default`, `emerald`, `sunset`, `mono`), pick a swatch for accent, title, info, muted, text or life-bar colour, or reset the theme. Choosing a preset rewrites `[theme]` and `[hud]` without the explicit colour overrides that would mask it, while keeping `[rules]`, `[accessibility]`, `[menu]` and `[music]` untouched. Every change is saved to `tweaks.toml` (localStorage on web) and applies to menus, glows, HUD and side colours on the next frame, with no restart.
+
 ## Simple controls (optional, offline only)
 
 Settings > Controls has **Simple controls P1/P2** (`simple_p1` / `simple_p2` in the config: `-1` auto, `0` off, `1` on). Auto means on for P1 when a touch pad is in use, off otherwise; the classic scheme is byte-for-byte unchanged while off. While on, a chip under the timer marks the player (`P1 SIMPLE`).

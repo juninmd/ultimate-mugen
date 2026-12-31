@@ -38,9 +38,14 @@ impl App {
         match villain {
             Some(boss) if bosses.len() > 1 && !routed => {
                 self.team = mate.map(|mate| Team::new(vec![me, mate], vec![boss], true));
-                let page = bosses.iter().position(|&i| i == boss).unwrap_or(0);
+                let page = if self.boss_progression.is_final_gauntlet() {
+                    bosses.len()
+                } else {
+                    bosses.iter().position(|&i| i == boss).unwrap_or(0)
+                };
                 self.screen = Screen::Cutscene { kind: BOSS_PICK, page, t: 0.0 };
             }
+            _ if self.boss_progression.is_final_gauntlet() && !routed => self.arcade_gauntlet(me, mate),
             _ => self.arcade_climb(me, mate, villain),
         }
     }

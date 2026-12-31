@@ -15,6 +15,7 @@ pub enum Mode {
     TeamSeq,
     TeamSimul,
     TeamTag,
+    TimeAttack,
 }
 impl Mode {
     pub(super) fn label(self) -> &'static str {
@@ -34,6 +35,7 @@ impl Mode {
             Mode::TeamSeq => "mode.team_seq",
             Mode::TeamSimul => "mode.team_simul",
             Mode::TeamTag => "mode.team_tag",
+            Mode::TimeAttack => "mode.time_attack",
         })
     }
     /// Team size (1 for the regular modes).
@@ -44,7 +46,7 @@ impl Mode {
         matches!(self, Mode::Arcade | Mode::Story | Mode::PowerArena | Mode::Boss)
     }
     pub fn arena_props(self) -> bool {
-        !matches!(self, Mode::Cpu | Mode::Versus | Mode::Arena3d | Mode::Watch | Mode::TeamSeq | Mode::TeamSimul | Mode::TeamTag)
+        !matches!(self, Mode::Cpu | Mode::Versus | Mode::Arena3d | Mode::Watch | Mode::TeamSeq | Mode::TeamSimul | Mode::TeamTag | Mode::TimeAttack)
     }
     /// Stable key used by replay files.
     pub fn key(self) -> &'static str {
@@ -64,6 +66,7 @@ impl Mode {
             Mode::TeamSeq => "TeamSeq",
             Mode::TeamSimul => "TeamSimul",
             Mode::TeamTag => "TeamTag",
+            Mode::TimeAttack => "TimeAttack",
         }
     }
     pub fn from_key(key: &str) -> Mode {
@@ -82,6 +85,7 @@ impl Mode {
             "TeamSeq" => Mode::TeamSeq,
             "TeamSimul" => Mode::TeamSimul,
             "TeamTag" => Mode::TeamTag,
+            "TimeAttack" => Mode::TimeAttack,
             _ => Mode::Cpu,
         }
     }
@@ -93,7 +97,7 @@ mod tests {
 
     #[test]
     fn versus_family_fights_on_a_clean_stage_while_campaigns_keep_their_props() {
-        for mode in [Mode::Cpu, Mode::Versus, Mode::Watch, Mode::TeamSeq, Mode::TeamSimul, Mode::TeamTag] {
+        for mode in [Mode::Cpu, Mode::Versus, Mode::Watch, Mode::TeamSeq, Mode::TeamSimul, Mode::TeamTag, Mode::TimeAttack] {
             assert!(!mode.arena_props(), "{mode:?}");
         }
         for mode in [Mode::Arcade, Mode::Story, Mode::Survival, Mode::Tower, Mode::Tournament] {

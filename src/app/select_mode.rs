@@ -4,7 +4,7 @@ use crate::i18n::tr3;
 pub(crate) const TEAM_MAX: usize = if cfg!(any(target_os = "android", target_os = "ios")) { 5 } else { 7 };
 const TAG_MAX: usize = 3;
 
-const FAMILY: [Mode; 6] = [Mode::Cpu, Mode::Versus, Mode::Watch, Mode::TeamSeq, Mode::TeamSimul, Mode::TeamTag];
+const FAMILY: [Mode; 7] = [Mode::Cpu, Mode::TimeAttack, Mode::Versus, Mode::Watch, Mode::TeamSeq, Mode::TeamSimul, Mode::TeamTag];
 
 pub(crate) fn in_family(mode: Mode) -> bool {
     FAMILY.contains(&mode)

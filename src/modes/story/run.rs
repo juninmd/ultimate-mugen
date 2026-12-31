@@ -180,6 +180,7 @@ impl StoryRun {
         self.recover(meta.stage_recovery);
         self.briefing = 0;
         self.approach = 0;
+        self.prefight = 0;
         let total = self.stage_count();
         if self.stage >= total {
             self.stage = total - 1;

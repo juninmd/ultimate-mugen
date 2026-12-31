@@ -483,6 +483,14 @@
       "args": [
         "{dist}"
       ]
+    },
+    {
+      "name": "theme-studio",
+      "shard": "ui",
+      "script": "web-theme-smoke.js",
+      "args": [
+        "{dist}"
+      ]
     }
   ]
 }

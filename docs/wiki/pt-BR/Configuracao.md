@@ -169,3 +169,7 @@ dojo = "music/dojo.ogg"
 ```
 
 Capturas de todos os presets ficam em `screenshots/themes/` (`UME_TOUR=themes`). Plano e comparação com outras engines: `docs/research/customization-comparison.pt-BR.md`.
+
+## Aba Tema
+
+Configurações > **Tema** expõe a paleta do `tweaks.toml` ao vivo: percorra os quatro presets (`default`, `emerald`, `sunset`, `mono`), escolha uma amostra para destaque, título, informação, texto secundário, texto ou barra de vida, ou restaure o tema. Ao escolher um preset, `[theme]` e `[hud]` são reescritos sem as cores explícitas que o mascarariam, preservando `[rules]`, `[accessibility]`, `[menu]` e `[music]`. Cada mudança é salva no `tweaks.toml` (localStorage na web) e vale para menus, brilhos, HUD e cores dos lados no quadro seguinte, sem reiniciar.

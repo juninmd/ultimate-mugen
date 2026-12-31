@@ -1,4 +1,5 @@
 pub(crate) mod checkpoint;
+pub mod aftermath;
 pub mod beats;
 pub mod briefing;
 pub mod choice;

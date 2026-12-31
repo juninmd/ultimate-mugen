@@ -34,6 +34,8 @@ pub(crate) struct ArcadeRun {
     storyboard_cursors: Option<Vec<usize>>,
     pub(crate) storyboard_player: Option<super::storyboard::Playback>,
     pub(crate) storyboard_after: Option<super::storyboard::After>,
+    pub(crate) rivalry_after: Option<super::rivalry::RivalAfter>,
+    pub(crate) rivalry_done: Option<usize>,
 }
 
 impl ArcadeRun {
@@ -61,6 +63,8 @@ impl ArcadeRun {
             route_storyboards,
             storyboard_player: None,
             storyboard_after: None,
+            rivalry_after: None,
+            rivalry_done: None,
         }
     }
 

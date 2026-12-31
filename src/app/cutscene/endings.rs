@@ -112,7 +112,7 @@ pub fn ending_script(hero_id: &str, hero: &str, hero_quote: &str) -> Vec<Page> {
             "Quando o sol finalmente nasce sobre a arena silenciosa, o mundo inteiro celebra o triunfo de uma nova lenda.",
         ),
     };
-    vec![
+    let mut pages = vec![
         pg(2, boss_fall),
         pg(1, reply),
         pg(0, epilogue_1),
@@ -121,5 +121,9 @@ pub fn ending_script(hero_id: &str, hero: &str, hero_quote: &str) -> Vec<Page> {
             0,
             crate::i18n::cutscene_lines::fill("FIM DA JORNADA DE {hero} — O ECLIPSE FOI SUPERADO.", &first.to_uppercase(), ""),
         ),
-    ]
+    ];
+    if let Some(line) = crate::modes::rivalry::ending_line(id, hero) {
+        pages.push(pg(0, line));
+    }
+    pages
 }

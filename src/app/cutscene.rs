@@ -131,6 +131,7 @@ impl App {
         if kind == arcade::BOSS_PICK { self.boss_pick_screen(page, t); return; }
         if kind == possession::CHAMPION_PICK { self.champion_pick_screen(page, t); return; }
         if fate::is_choice(kind) { self.choice_screen(kind, page, t); return; }
+        if kind == crate::app::arcade::rivalry::RIVAL_AFTER { self.rivalry_choice_screen(kind, page, t); return; }
         let hero = self.sel.0;
         let Some(boss) = self.scene_boss(kind) else { self.cutscene_done(kind); return; };
         let boss_id = self.reg.chars[boss].id.trim_start_matches("umf:").to_string();
@@ -215,6 +216,11 @@ impl App {
         }
         if kind == possession::POSSESSION { self.choose_champion(); return; }
         if ![5, possession::FREED].contains(&kind) && !fate::is(kind) { plates::release(); }
+        if kind == 10 {
+            let hero = crate::boss::clean_id(&self.reg.chars[self.sel.0].id);
+            let rival = crate::boss::clean_id(&self.reg.chars[self.sel.1].id);
+            let _ = crate::modes::rivalry::note_pre(&hero, &rival);
+        }
         if self.falls_asleep(kind) || self.fate_moves_on(kind) { return; }
         self.screen = match kind {
             interlude::WATCH | interlude::DAWN | interlude::EVE if self.rival_waits() => Screen::Cutscene { kind: 10, page: 0, t: 0.0 },

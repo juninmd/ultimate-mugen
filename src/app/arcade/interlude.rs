@@ -58,6 +58,7 @@ impl App {
             0 | WATCH | NIGHTMARE | DAWN | EVE | CHALLENGER => self.boss_idx(),
             AFTER => self.next_boss(),
             kind if fate::foretold(kind) => self.boss_idx(),
+            kind if super::boss_intro::is(kind) => self.boss_idx().or(Some(self.sel.1)),
             _ => Some(self.sel.1),
         }
     }

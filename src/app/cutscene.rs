@@ -52,6 +52,8 @@ mod mirage;
 mod toll;
 mod bloom;
 mod skip;
+#[path = "cutscene/boss_intro.rs"]
+mod boss_intro;
 #[path = "cutscene/stagecraft.rs"]
 mod stagecraft;
 #[path = "cutscene/story.rs"]
@@ -131,6 +133,7 @@ impl App {
         if kind == arcade::BOSS_PICK { self.boss_pick_screen(page, t); return; }
         if kind == possession::CHAMPION_PICK { self.champion_pick_screen(page, t); return; }
         if fate::is_choice(kind) { self.choice_screen(kind, page, t); return; }
+        if arcade::boss_intro::is(kind) { self.boss_intro_card(t); return; }
         let hero = self.sel.0;
         let Some(boss) = self.scene_boss(kind) else { self.cutscene_done(kind); return; };
         let boss_id = self.reg.chars[boss].id.trim_start_matches("umf:").to_string();

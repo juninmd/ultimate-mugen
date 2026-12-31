@@ -5,7 +5,7 @@ use crate::hud::Hud;
 use crate::render::{Gfx, MatchRenderer};
 #[path = "session/awakening.rs"] mod awakening;
 #[path = "session/tension.rs"] mod tension;
-mod shortcut; mod scene_hold; mod grudge; mod street_events; mod ring_input; mod street_input; mod replay_cursor; mod intro_skip; mod training_refill; mod driver; mod pilot_bits; #[cfg(test)] mod arena_tests; #[cfg(test)] mod driver_tests; pub mod debug_ctrl; pub mod dummy; pub mod dummy_tape; pub mod dummy_learn;
+mod shortcut; mod scene_hold; mod grudge; mod street_events; mod ring_input; mod street_input; mod replay_cursor; mod intro_skip; mod training_refill; mod driver; mod pilot_bits; #[cfg(test)] mod arena_tests; #[cfg(test)] mod driver_tests; pub mod debug_ctrl; pub mod dummy; pub mod dummy_tape; pub mod dummy_learn; mod training_snapshot; pub use training_snapshot::TrainingSnapshot;
 use crate::stages::Stage;
 use crate::ui::Ui;
 use crate::vfx::Vfx;
@@ -54,6 +54,7 @@ pub struct Session {
     /// initial RNG seed of the match (stored in replays so a recorded fight rebuilds identically)
     pub seed: u32,
     tag_last: [Option<usize>; 2], tension_tick: u32, learner: dummy_learn::PlayerModel,
+    pub training_snap: Option<TrainingSnapshot>,
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     pub net: Option<crate::netlink::NetLink>,
 }
@@ -179,6 +180,7 @@ impl Session {
             speed: 1.0,
             seed,
             tag_last: [None; 2], tension_tick: 0, learner: Default::default(),
+            training_snap: None,
             #[cfg(not(any(target_os = "android", target_os = "ios")))]
             net: None,
         }

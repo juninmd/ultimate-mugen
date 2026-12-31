@@ -7,7 +7,7 @@ pub(super) const EDGE: f32 = 6.0;
 const ROW_H: f32 = 6.8;
 
 fn rows_for(tape: usize, recording: bool, infinite: bool) -> usize {
-    1 + usize::from(infinite) + usize::from(recording || tape > 0)
+    2 + usize::from(infinite) + usize::from(recording || tape > 0)
 }
 
 fn plan_color(plan: DummyPlan) -> Color {
@@ -73,6 +73,16 @@ pub(super) fn draw<P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Color, Al
         );
         row += 1;
     }
+    text(
+        crate::i18n::tr3("F5 salva  F9 carrega", "F5 save  F9 load", "F5 guarda  F9 carga"),
+        x + 4.0,
+        row_y(row),
+        3.8,
+        Color::new(1.0, 1.0, 1.0, 0.58),
+        Align::Left,
+        false,
+    );
+    row += 1;
     if recording || tape > 0 {
         let label = if recording { "REC" } else { "TAPE" };
         let color = if recording {
@@ -98,10 +108,10 @@ mod tests {
 
     #[test]
     fn the_dummy_panel_counts_plan_infinite_and_tape_rows() {
-        assert_eq!(rows_for(0, false, false), 1);
-        assert_eq!(rows_for(0, false, true), 2);
-        assert_eq!(rows_for(120, false, false), 2);
-        assert_eq!(rows_for(0, true, false), 2);
-        assert_eq!(rows_for(120, true, true), 3);
+        assert_eq!(rows_for(0, false, false), 2);
+        assert_eq!(rows_for(0, false, true), 3);
+        assert_eq!(rows_for(120, false, false), 3);
+        assert_eq!(rows_for(0, true, false), 3);
+        assert_eq!(rows_for(120, true, true), 4);
     }
 }

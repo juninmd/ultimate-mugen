@@ -1,14 +1,51 @@
-use std::{env, fs, path::{Path, PathBuf}};
+use std::{env, fs, path::{Path, PathBuf}, sync::OnceLock};
+
+fn repo_root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
 
 fn root() -> PathBuf {
-    println!("cargo:rerun-if-env-changed=UME_CONTENT_ROOT");
-    env::var_os("UME_CONTENT_ROOT")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
+    static ROOT: OnceLock<PathBuf> = OnceLock::new();
+    ROOT.get_or_init(resolve_root).clone()
+}
+
+fn resolve_root() -> PathBuf {
+    let Some(explicit) = env::var_os("UME_CONTENT_ROOT").map(PathBuf::from) else {
+        return repo_root();
+    };
+    if has_stage_art(&explicit) {
+        return explicit;
+    }
+    let fallback = repo_root();
+    println!(
+        "cargo:warning=UME_CONTENT_ROOT={} has no assets/stages directory; expected a content root containing assets/stages (and assets/chars). Falling back to repository root {}. Unset UME_CONTENT_ROOT or point it at a valid content root to silence this warning.",
+        explicit.display(),
+        fallback.display()
+    );
+    fallback
+}
+
+fn has_stage_art(root: &Path) -> bool {
+    root.join("assets").join("stages").is_dir()
 }
 
 fn main() {
+    println!("cargo:rerun-if-env-changed=UME_CONTENT_ROOT");
     let stages = env::var_os("CARGO_FEATURE_STAGES").is_some();
+    let content_root = root();
+    if stages && !has_stage_art(&content_root) {
+        eprintln!(
+            "ume-content build error: stage art directory not found: {}/assets/stages\n\
+             The `stages` feature generates the ume_content::art constants from the PNGs in that tree.\n\
+             UME_CONTENT_ROOT={:?}; resolved content root={}.\n\
+             Fix: unset UME_CONTENT_ROOT, point it at a content root that contains assets/stages,\n\
+             or build without the stages feature (--no-default-features and omit builtin-stages).",
+            content_root.display(),
+            env::var_os("UME_CONTENT_ROOT"),
+            content_root.display()
+        );
+        std::process::exit(1);
+    }
     let mut generated = if env::var_os("CARGO_FEATURE_FIGHTERS").is_some() { fighters() } else { no_fighters() };
     generated += &if stages { stage_data() + &stage_loops() } else { no_stages() };
     generated += &art(stages);

@@ -1,5 +1,6 @@
 pub mod arena_rules;
 pub mod boss;
+pub mod destiny;
 pub mod nemesis;
 pub mod route;
 pub mod rivalry;

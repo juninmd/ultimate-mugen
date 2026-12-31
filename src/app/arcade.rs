@@ -34,6 +34,7 @@ pub(crate) mod possession;
 pub(crate) mod rivalry;
 pub(crate) mod boss_intro;
 pub(crate) mod chronicle;
+pub(crate) mod destiny;
 
 impl App {
     pub(crate) fn player_char_id(&self) -> String {

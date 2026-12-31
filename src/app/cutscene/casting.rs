@@ -55,7 +55,13 @@ impl App {
             return fate::script(kind, &self.fate_names(kind, hero, boss));
         }
         let boss_id = self.reg.chars[boss].id.clone();
-        let mut script = script_for_boss(kind, hero_id, hero_name, &self.native_quote(hero, false), &boss_id, &self.reg.chars[boss].name, &self.native_quote(boss, true));
+        let mut script = if kind == 2 {
+            self.destiny_ending_script().unwrap_or_else(|| {
+                script_for_boss(kind, hero_id, hero_name, &self.native_quote(hero, false), &boss_id, &self.reg.chars[boss].name, &self.native_quote(boss, true))
+            })
+        } else {
+            script_for_boss(kind, hero_id, hero_name, &self.native_quote(hero, false), &boss_id, &self.reg.chars[boss].name, &self.native_quote(boss, true))
+        };
         if let (2, Some(ally)) = (kind, ally) {
             script.insert(script.len() - 1, ally::farewell_page(hero_name, &ally.name));
         }

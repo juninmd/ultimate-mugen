@@ -19,6 +19,7 @@ mod flat_color;
 mod floor_scroll;
 mod high_sky;
 mod layers; mod mirages;
+mod pov;
 mod mugen_layers;
 mod off_screen;
 pub(crate) mod placed; mod inked; mod placement; pub(crate) mod still; pub use placed::PlacedSprite;
@@ -209,6 +210,8 @@ pub struct MatchRenderer {
     sky: sky::SkyCache, pub ring: crate::ring3d::Stage,
     flash_guard: flash_guard::FlashGuard,
     high_sky: high_sky::HighSky,
+    /// cosmetic first-person POV illusion (render-only, off by default)
+    pub pov: bool,
 }
 
 impl MatchRenderer {
@@ -232,6 +235,7 @@ impl MatchRenderer {
             sky: Default::default(), ring: Default::default(),
             flash_guard: Default::default(),
             high_sky: Default::default(),
+            pov: false,
         }
     }
     pub(super) fn sx(m: &Match, x: f32) -> f32 {
@@ -356,7 +360,8 @@ impl MatchRenderer {
             })
             .collect();
         let camera_gain = if reduce_motion { 0.0 } else { gain };
-        let (zoom, focus) = vfx.camera(m, camera_gain);
+        let (mut zoom, mut focus) = vfx.camera(m, camera_gain);
+        if self.pov { (zoom, focus) = pov::camera(m, &self.human, zoom, focus); }
         let (fvx, fvy) = (
             focus.0 - m.camera.x + m.view_w / 2.0,
             focus.1 - m.view_top() + m.stage.zoffset,
@@ -384,6 +389,7 @@ impl MatchRenderer {
             self.high_sky.draw(g, m, stage, shy);
             crate::story::objects_art::draw(g, m, false, shx, shy);
         }
+        if self.pov { pov::draw_floor(g, m, shx, shy); }
         if m.pause.as_ref().is_some_and(|p| p.darken) {
             draw_rectangle(
                 g.ox,
@@ -675,6 +681,7 @@ impl MatchRenderer {
                 ),
             );
         }
+        if self.pov { pov::draw_limbs(g, m, &self.human); }
         // letterbox bars
         let (w, h) = (screen_width(), screen_height());
         if g.ox > 0.0 {

@@ -30,7 +30,12 @@
     "haunted_hollow": "Use case: stylized-concept. Asset: production background for a side-view 2D fighting game, one single wide 16:9 landscape image. Haunted hollow under an autumn full moon in modern high-quality pixel art. Huge pale full moon with halo and tattered indigo clouds, bare forest silhouette, crooked Victorian manor with lit windows, iron cemetery fence, glowing jack-o'-lanterns, twisted foreground branches. Arena floor of wet moonlit cobblestones with puddles, fallen autumn leaves and subtle glowing runes near the edges. Drifting purple fog banks, bat flocks, will-o'-wisps and candle smoke; midnight violet, pumpkin orange, toxic green and bone palette, violet-orange rim, calm center lane. Orthographic side view, no characters, no UI, no lettering, no watermark.",
     "orbital_station": "Use case: stylized-concept. Asset: production background for a side-view 2D fighting game, one single wide 16:9 landscape image. Orbital station star dock above Earth in modern high-quality pixel art. Deep space navy with dense twinkling starfield and nebulae, large blue-green Earth horizon with city lights and a bright atmosphere rim, moon and rotating station ring, docking bay with mech arms, cargo crates and passing shuttles. Arena floor of metallic deck panels with anti-slip grid, glowing cyan lane strips and polished reflections of Earth and reactor lights. Space navy, hull white, solar gold and reactor cyan palette with warning magenta accents, Earthshine from below and warm solar rim, calm center lane. Orthographic side view, no characters, no UI, no lettering, no watermark.",
     "example": "Use case: stylized-concept. Asset: data-only built-in stage example for a side-view 2D fighting game. Procedural pixel-art aurora harbor dock at twilight: layered aurora sky, distant hills and parallax ridge, timber dock floor. No characters, no UI, no lettering, no watermark.",
-    "airport3d": "Use case: stylized-concept. Asset: 3D airport terminal backdrop for a side-view 2D fighting game at sunset. Sunset sky gradient with clouds, runway edge lights, jet bridge, glass terminal reflections and landing-light beams; clean flat fallback backdrop. No characters, no UI, no lettering, no watermark."
+    "airport3d": "Use case: stylized-concept. Asset: 3D airport terminal backdrop for a side-view 2D fighting game at sunset. Sunset sky gradient with clouds, runway edge lights, jet bridge, glass terminal reflections and landing-light beams; clean flat fallback backdrop. No characters, no UI, no lettering, no watermark.",
+    "junkyard": "Brazilian industrial scrapyard at sunset with stacked crushed cars, yellow crane, corrugated fence, and packed earth fighting floor in bottom 22 percent.",
+    "street_bar": "Traditional Brazilian corner bar (boteco) at warm evening twilight with blue-white ceramic tiles, striped awning, festive string lights, and cobblestone street floor in bottom 22 percent.",
+    "street_restaurant": "Cosmopolitan avenue restaurant at night with tall glowing arched windows, burgundy awning, brass lanterns, and paved sidewalk fighting floor in bottom 22 percent.",
+    "barbershop": "Classic downtown vintage barbershop at golden hour with red-white-blue barber poles, brick facade, leather chairs in display windows, and sidewalk floor in bottom 22 percent.",
+    "football_pitch": "Packed Brazilian football stadium under night floodlights with roaring crowd waving flags, miniature background players on the distant pitch, and striped green grass fighting floor in bottom 22 percent."
   },
   "animations": {
     "dojo": {
@@ -332,6 +337,31 @@
       "event": "animated sunset clouds, runway lights and airport ambience",
       "frame_strategy": "Backdrop is rendered live by the 3D scene; flat fallback is static.",
       "prompt_summary": "3D airport terminal at sunset with runway lights, jet bridge, glass reflections and warm atmospheric rim."
+    },
+    "junkyard": {
+      "size": "1672x941",
+      "event": "drifting sunset dust and workshop embers",
+      "prompt_summary": "Golden-hour scrapyard with piled cars, crane silhouette, and oil-stained earth floor"
+    },
+    "street_bar": {
+      "size": "1672x941",
+      "event": "warm string-light glow and twilight fireflies",
+      "prompt_summary": "Lively Brazilian corner boteco with glowing open doors and cobblestone street"
+    },
+    "street_restaurant": {
+      "size": "1672x941",
+      "event": "shimmering window light pools and evening lantern glow",
+      "prompt_summary": "Night-time avenue restaurant facade with warm dining windows and paved street"
+    },
+    "barbershop": {
+      "size": "1672x941",
+      "event": "sunset breeze leaves and glowing barber pole sheen",
+      "prompt_summary": "Classic brick barbershop storefront with spinning barber poles and warm sunset sky"
+    },
+    "football_pitch": {
+      "size": "1672x941",
+      "event": "sweeping floodlight beams and stadium confetti sparks",
+      "prompt_summary": "Vibrant Brazilian football stadium with cheering stands, distant players, and striped grass pitch"
     }
   }
 }

@@ -1,6 +1,6 @@
 use super::{get, Lang};
 
-const NAMES: [(&str, &str, &str); 53] = [
+const NAMES: [(&str, &str, &str); 58] = [
     ("Telhado do Dojo — Pôr do Sol", "Dojo Rooftop — Sunset", "Tejado del Dojo — Atardecer"),
     ("Neo-Metrópole 2099", "Neo-Metropolis 2099", "Neo-Metrópolis 2099"),
     ("Bambuzal ao Luar", "Moonlit Bamboo Grove", "Bambú a la Luz de la Luna"),
@@ -54,6 +54,11 @@ const NAMES: [(&str, &str, &str); 53] = [
     ("Fundição a Vapor — Distrito das Engrenagens", "Steampunk Foundry — Gear District", "Fundición a Vapor — Distrito de los Engranajes"),
     ("Vale Assombrado — Lua de Outono", "Haunted Hollow — Autumn Moon", "Valle Embrujado — Luna de Otoño"),
     ("Estação Orbital — Cais Estelar", "Orbital Station — Star Dock", "Estación Orbital — Muelle Estelar"),
+    ("Ferro-Velho — Pátio das Sucatas", "Scrapyard — Iron Graveyard", "Desguace — Patio de Chatarra"),
+    ("Boteco da Esquina — Brasil", "Corner Bar — Brazil", "Bar de la Esquina — Brasil"),
+    ("Restaurante da Avenida — Noite", "Avenue Restaurant — Night", "Restaurante de la Avenida — Noche"),
+    ("Barbearia Clássica — Rua do Centro", "Classic Barbershop — Downtown", "Barbería Clásica — Calle del Centro"),
+    ("Estádio de Futebol — Arquibancada Lotada", "Football Stadium — Packed Stands", "Estadio de Fútbol — Gradas Llenas"),
 ];
 
 pub fn shown(name: &str) -> &str {

@@ -63,6 +63,11 @@ fn spec_for(id: &str, kind: StageKind) -> GroundSpec {
         "steampunk_foundry" => s(Pattern::Metal, 0xff8a2a, 0x3fb8a8, 0.85, 0xffc060),
         "haunted_hollow" => s(Pattern::Cobble, 0x9c8ce0, 0xff8a2a, 0.80, 0x8cff5a),
         "orbital_station" => s(Pattern::Metal, 0x3ce8ff, 0x8ad8ff, 0.65, 0xffb84a),
+        "junkyard" => s(Pattern::Sand, 0xffb868, 0xd87c42, 0.72, 0xffd088),
+        "street_bar" => s(Pattern::Cobble, 0xffc472, 0xff9452, 0.68, 0xffe29c),
+        "street_restaurant" => s(Pattern::Cobble, 0xffc878, 0xffa058, 0.74, 0xffe6a8),
+        "barbershop" => s(Pattern::Stone, 0xffc888, 0xff9478, 0.64, 0xffe4b0),
+        "football_pitch" => s(Pattern::Plaza, 0x8aff94, 0x46d868, 0.58, 0xf2fff4),
         _ => match kind {
             StageKind::Dojo => s(Pattern::Wood, 0xffb060, 0xff8a48, 0.70, 0xffd090),
             StageKind::Neon => s(Pattern::WetMetal, 0xff40d0, 0x30e8ff, 0.85, 0xff60d8),

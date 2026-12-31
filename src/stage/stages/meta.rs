@@ -24,11 +24,13 @@ const fn m(
 
 mod meta_data_a;
 mod meta_data_b;
+mod meta_data_c;
 
 pub fn meta(id: &str) -> Option<&'static StageMeta> {
     meta_data_a::META_A
         .iter()
         .chain(meta_data_b::META_B.iter())
+        .chain(meta_data_c::META_C.iter())
         .find(|entry| entry.id == id)
 }
 

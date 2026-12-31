@@ -99,7 +99,6 @@ impl App {
         sess.m.won_by_ko = false;
         sess.m.slow_mo = 0;
         sess.m.announce = None;
-        sess.m.explods.clear();
         sess.m.projectiles.clear();
         sess.m.pause = None;
         sess.m.fighters.retain(|f| !f.is_helper && f.side == 0);
@@ -121,31 +120,31 @@ impl App {
             hero.score_total = 0.0;
             hero.received_damage = 0.0;
             hero.received_hits = 0;
-            hero.combo_count = 0;
-            hero.combo_damage = 0.0;
-            hero.combo_target = None;
-            hero.combo_timer = 0;
+            if hero.combo_count > 0 {
+                hero.combo_timer = hero.combo_timer.max(120);
+            }
             hero.no_ctrl_ticks = 0;
             hero.pos.x = hero.pos.x.clamp(
                 prev_center - crate::story::FIGHT_HALF_RANGE - 140.0,
-                center + sess.stage.info.p1x - 160.0,
+                center + sess.stage.info.p1x - 120.0,
             );
-            hero.pos.y = 0.0;
-            hero.vel = V2::default();
-            hero.ground_level = 0.0;
-            hero.facing = 1.0;
             hero.hit_pause = 0;
             hero.hit_shake = 0;
             hero.juggle_ledger.clear();
             hero.targets.clear();
             hero.bind = None;
             hero.hitdef_active = false;
-            hero.move_type = 'I';
-            hero.state_type = 'S';
-            hero.ctrl = true;
             hero.reset_passive_for_round();
-            let hd = hero.def.clone();
-            sess.m.change_state(0, 0, hd);
+            let recover_hit = hero.move_type == 'H';
+            if recover_hit {
+                hero.vel = V2::default();
+                hero.pos.y = 0.0;
+                hero.ground_level = 0.0;
+                hero.move_type = 'I';
+                hero.state_type = 'S';
+                let hd = hero.def.clone();
+                sess.m.change_state(0, 0, hd);
+            }
             ume_engine::ikemen::life::reset_for_round(&mut sess.m, 0);
             sess.m.fighters[0].ctrl = true;
         }

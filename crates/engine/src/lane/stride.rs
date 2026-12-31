@@ -3,13 +3,13 @@ use crate::fighter::Fighter;
 use crate::input::k;
 use crate::matchs::StageInfo;
 
-pub const WALK: f32 = 1.4;
+pub const WALK: f32 = 1.95;
 pub const STEP: f32 = 8.0;
-const AIR_SHARE: f32 = 0.7;
-const HOP: f32 = 2.6;
-const HOP_TICKS: i32 = 11;
-const HOP_SAFE: i32 = 11;
-const HOP_REST: i32 = 24;
+const AIR_SHARE: f32 = 0.78;
+const HOP: f32 = 3.2;
+const HOP_TICKS: i32 = 10;
+const HOP_SAFE: i32 = 12;
+const HOP_REST: i32 = 18;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Stride {
@@ -75,11 +75,16 @@ impl Fighter {
         self.stride.steering = *bits & k::MOTION != 0;
         self.stride.rest = (self.stride.rest - 1).max(0);
         if rules.is_scrolling(stage) {
-            self.stride.halt();
             if self.side == 0 {
+                self.stride.read(*bits);
+                let reach = self.stride.advance() * f32::from(self.stride.toward) * self.passive_speed();
+                let before = self.lane;
+                self.lane = crate::clamp::ordered(before + reach, rules.far, rules.near);
+                self.stride.ticks = if self.lane == before { 0 } else { self.stride.ticks + 1 };
                 *bits = k::R;
                 self.facing = 1.0;
             } else {
+                self.stride.halt();
                 *bits = 0;
                 self.ctrl = false;
             }
@@ -98,13 +103,23 @@ impl Fighter {
             self.stride.halt();
             return;
         }
+        if self.side == 0 && self.free_feet() {
+            let left = *bits & k::L != 0;
+            let right = *bits & k::R != 0;
+            if left && !right {
+                self.facing = -1.0;
+            } else if right && !left {
+                self.facing = 1.0;
+            }
+        }
         if fresh_dodge && self.stride.rest == 0 && self.free_feet() {
             let roomier = if self.lane - rules.far > rules.near - self.lane { -1 } else { 1 };
             self.stride.begin_hop(roomier);
             self.unhittable = self.unhittable.max(HOP_SAFE);
         }
         let share = if airborne { AIR_SHARE } else { 1.0 };
-        let reach = self.stride.advance() * share * f32::from(self.stride.toward);
+        let pace = self.stride.advance() * share * self.passive_speed();
+        let reach = pace * f32::from(self.stride.toward);
         let before = self.lane;
         self.lane = crate::clamp::ordered(before + reach, rules.far, rules.near);
         self.stride.ticks = if self.lane == before { 0 } else { self.stride.ticks + 1 };

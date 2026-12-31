@@ -140,7 +140,7 @@ impl Hud {
             Vec::new()
         };
         let w = BASE_W;
-        if m.lanes.active && m.lanes.show_foe_hud { story_hud::draw_boss_bar(ui, g, r1); }
+        if m.lanes.active { if m.lanes.show_foe_hud { story_hud::draw_boss_bar(ui, g, r1); } else { story_hud::draw_target_bar(ui, g, m); } }
         let text = |t: &str, x: f32, y: f32, size: f32, c: Color, al: Align, disp: bool| {
             let font = if disp { &ui.display } else { &ui.body };
             let fs = (size * s).max(9.0) as u16;

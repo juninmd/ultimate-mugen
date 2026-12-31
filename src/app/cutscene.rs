@@ -65,7 +65,7 @@ pub struct Page {
     pub who: u8,
     pub text: String,
 }
-pub(self) fn pg(who: u8, text: impl Into<String>) -> Page {
+pub(crate) fn pg(who: u8, text: impl Into<String>) -> Page {
     Page { who, text: crate::i18n::cutscene_lines::shown(&text.into()).to_string() }
 }
 
@@ -136,6 +136,7 @@ impl App {
         if kind == crate::app::arcade::rivalry::RIVAL_AFTER { self.rivalry_choice_screen(kind, page, t); return; }
         if arcade::boss_intro::is(kind) { self.boss_intro_card(t); return; }
         if kind == arcade::chronicle::ARCADE_CHRONICLE { self.arcade_chronicle_screen(t); return; }
+        if arcade::destiny::is(kind) { self.destiny_pick_screen(page, t); return; }
         let hero = self.sel.0;
         let Some(boss) = self.scene_boss(kind) else { self.cutscene_done(kind); return; };
         let boss_id = self.reg.chars[boss].id.trim_start_matches("umf:").to_string();
@@ -232,7 +233,7 @@ impl App {
             1 | 3 | 4 | 7 | 10 | 21 | arcade::AUDIENCE | arcade::ALLY_PICK => Screen::Vs { t: 0.0, step: 0 },
             interlude::WATCH..=interlude::RISE | interlude::DAWN | possession::CHALLENGER | possession::TOGETHER => Screen::Vs { t: 0.0, step: 0 },
             possession::FREED => Screen::Cutscene { kind: self.phase_scene(self.arcade_boss_phase()), page: 0, t: 0.0 },
-            5 => Screen::Cutscene { kind: 2, page: 0, t: 0.0 },
+            5 => { self.start_arcade_destiny_or(2); return; }
             _ => {
                 if self.arcade_show_chronicle(crate::app::arcade::chronicle::ChronicleNext::Menu) {
                     return;

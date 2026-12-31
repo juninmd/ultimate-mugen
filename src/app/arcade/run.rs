@@ -31,6 +31,7 @@ pub(crate) struct ArcadeRun {
     pub(crate) hunt: Option<Hunt>,
     pub(crate) throne: Option<GrudgeRule>,
     pub(crate) fate: super::fate::Fate, pub(crate) chronicle: RunLog,
+    pub(crate) destiny: u8,
     pub(super) route_stages: Option<Vec<Option<usize>>>,
     route_storyboards: Option<Vec<Vec<String>>>,
     storyboard_cursors: Option<Vec<usize>>,
@@ -59,6 +60,7 @@ impl ArcadeRun {
             hunt: None,
             throne: None,
             fate: Default::default(), chronicle: RunLog::default(),
+            destiny: 0,
             route_stages,
             storyboard_cursors: route_storyboards
                 .as_ref()

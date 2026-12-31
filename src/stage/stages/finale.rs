@@ -24,7 +24,16 @@ pub const MIRROR_GARDEN: Arena = Arena { id: "finale/mirror_garden", name: "Jard
 pub const BELL_FIELD: Arena = Arena { id: "finale/bell_field", name: "Campo do Último Sino", music: 6 };
 pub const PETAL_EYE: Arena = Arena { id: "finale/petal_eye", name: "Olho das Mil Pétalas", music: 9 };
 pub const IRON_COURT: Arena = Arena { id: "finale/iron_court", name: "Corte de Ferro", music: 4 };
-pub const ARENAS: [Arena; 23] = [
+pub const HOUSE_ASHES: Arena = Arena { id: "finale/house_ashes", name: "I Casa — Templo das Cinzas", music: 2 };
+pub const HOUSE_CROWN: Arena = Arena { id: "finale/house_crown", name: "II Casa — Templo da Coroa Escarlate", music: 4 };
+pub const HOUSE_MIRRORS: Arena = Arena { id: "finale/house_mirrors", name: "III Casa — Templo dos Espelhos", music: 5 };
+pub const HOUSE_FROST: Arena = Arena { id: "finale/house_frost", name: "IV Casa — Templo do Gelo Eterno", music: 5 };
+pub const HOUSE_BLADE: Arena = Arena { id: "finale/house_blade", name: "V Casa — Templo da Lâmina Silenciosa", music: 6 };
+pub const HOUSE_TEMPEST: Arena = Arena { id: "finale/house_tempest", name: "VI Casa — Templo da Tempestade", music: 8 };
+pub const HOUSE_PETALS: Arena = Arena { id: "finale/house_petals", name: "VII Casa — Templo das Mil Pétalas", music: 9 };
+pub const HOUSE_BLACK_MOON: Arena = Arena { id: "finale/house_black_moon", name: "VIII Casa — Templo da Lua Negra", music: 10 };
+pub const HOUSE_ECLIPSE: Arena = Arena { id: "finale/house_eclipse", name: "Casa Suprema — Santuário do Eclipse", music: 0 };
+pub const ARENAS: [Arena; 32] = [
     MOON, SUN, VOID, ASH, CROWN, LOTUS, LOTUS_CRIMSON, LOTUS_SPECTRAL, FROZEN_CROWN, FROST_SANCTUM,
     TEMPEST_DECK, PETAL_SANCTUM, BLACK_MOON_ALTAR, STORM_EYE, CALDERA, GHOST_DECK, CROWN_FALL,
     WHITE_COURT,
@@ -33,6 +42,15 @@ pub const ARENAS: [Arena; 23] = [
     BELL_FIELD,
     PETAL_EYE,
     IRON_COURT,
+    HOUSE_ASHES,
+    HOUSE_CROWN,
+    HOUSE_MIRRORS,
+    HOUSE_FROST,
+    HOUSE_BLADE,
+    HOUSE_TEMPEST,
+    HOUSE_PETALS,
+    HOUSE_BLACK_MOON,
+    HOUSE_ECLIPSE,
 ];
 
 const REACH: f32 = 300.0;
@@ -84,7 +102,16 @@ pub(super) fn illustration(id: &str) -> Option<std::sync::Arc<ume_engine::charde
         19 => art::FINALE_MIRROR_GARDEN,
         20 => art::FINALE_BELL_FIELD,
         21 => art::FINALE_PETAL_EYE,
-        _ => art::FINALE_IRON_COURT,
+        22 => art::FINALE_IRON_COURT,
+        23 => art::FINALE_HOUSE_ASHES,
+        24 => art::FINALE_HOUSE_CROWN,
+        25 => art::FINALE_HOUSE_MIRRORS,
+        26 => art::FINALE_HOUSE_FROST,
+        27 => art::FINALE_HOUSE_BLADE,
+        28 => art::FINALE_HOUSE_TEMPEST,
+        29 => art::FINALE_HOUSE_PETALS,
+        30 => art::FINALE_HOUSE_BLACK_MOON,
+        _ => art::FINALE_HOUSE_ECLIPSE,
     };
     super::decode_illustration(bytes).ok()
 }

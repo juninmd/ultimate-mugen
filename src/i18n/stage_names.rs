@@ -1,6 +1,6 @@
 use super::{get, Lang};
 
-const NAMES: [(&str, &str, &str); 58] = [
+const NAMES: [(&str, &str, &str); 67] = [
     ("Telhado do Dojo — Pôr do Sol", "Dojo Rooftop — Sunset", "Tejado del Dojo — Atardecer"),
     ("Neo-Metrópole 2099", "Neo-Metropolis 2099", "Neo-Metrópolis 2099"),
     ("Bambuzal ao Luar", "Moonlit Bamboo Grove", "Bambú a la Luz de la Luna"),
@@ -59,6 +59,15 @@ const NAMES: [(&str, &str, &str); 58] = [
     ("Restaurante da Avenida — Noite", "Avenue Restaurant — Night", "Restaurante de la Avenida — Noche"),
     ("Barbearia Clássica — Rua do Centro", "Classic Barbershop — Downtown", "Barbería Clásica — Calle del Centro"),
     ("Estádio de Futebol — Arquibancada Lotada", "Football Stadium — Packed Stands", "Estadio de Fútbol — Gradas Llenas"),
+    ("I Casa — Templo das Cinzas", "House I — Temple of Ashes", "Casa I — Templo de las Cenizas"),
+    ("II Casa — Templo da Coroa Escarlate", "House II — Temple of the Scarlet Crown", "Casa II — Templo de la Corona Escarlata"),
+    ("III Casa — Templo dos Espelhos", "House III — Temple of Mirrors", "Casa III — Templo de los Espejos"),
+    ("IV Casa — Templo do Gelo Eterno", "House IV — Temple of Eternal Frost", "Casa IV — Templo del Hielo Eterno"),
+    ("V Casa — Templo da Lâmina Silenciosa", "House V — Temple of the Silent Blade", "Casa V — Templo de la Hoja Silenciosa"),
+    ("VI Casa — Templo da Tempestade", "House VI — Temple of the Tempest", "Casa VI — Templo de la Tempestad"),
+    ("VII Casa — Templo das Mil Pétalas", "House VII — Temple of a Thousand Petals", "Casa VII — Templo de los Mil Pétalos"),
+    ("VIII Casa — Templo da Lua Negra", "House VIII — Temple of the Black Moon", "Casa VIII — Templo de la Luna Negra"),
+    ("Casa Suprema — Santuário do Eclipse", "Supreme House — Sanctuary of the Eclipse", "Casa Suprema — Santuario del Eclipse"),
 ];
 
 pub fn shown(name: &str) -> &str {

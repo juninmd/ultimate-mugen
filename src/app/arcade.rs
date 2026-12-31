@@ -23,6 +23,7 @@ mod boss_choice;
 mod court;
 mod dream;
 mod finale;
+mod gauntlet;
 mod interlude;
 pub(crate) mod fate;
 mod moments;
@@ -87,37 +88,44 @@ impl App {
     }
 
     pub(crate) fn arcade_climb(&mut self, me: usize, mate: Option<usize>, boss: Option<usize>) {
-        let n = self.reg.chars.len();
-        let mut ladder: Vec<usize> = (0..n)
-            .filter(|&i| {
-                i != me
-                    && Some(i) != mate
-                    && !self.reg.chars[i].broken.get()
-                    && Some(i) != boss
-                    && (!self.reg.chars[i].boss || self.boss_progression.is_unlocked(
-                        self.reg.chars[i].id.strip_prefix("umf:").unwrap_or(&self.reg.chars[i].id)
-                    ))
-            })
-            .collect();
-        let seed = (get_time() * 1000.0) as usize;
-        let ll = ladder.len().max(1);
-        ladder.rotate_left(seed % ll);
-        ladder.sort_by_key(|&i| self.reg.chars[i].mugen as u8);
-        let story = self.story_ladder(me, mate, boss, &ladder);
+        self.arcade_climb_inner(me, mate, boss, false);
+    }
+
+    pub(crate) fn arcade_climb_inner(&mut self, me: usize, mate: Option<usize>, boss: Option<usize>, gauntlet: bool) {
         let mut story_stages = None;
-        if let Some((story_ladder, stages)) = story {
-            ladder = story_ladder;
-            story_stages = Some(stages);
+        let mut ladder = if gauntlet {
+            gauntlet::villain_ladder(&self.reg.chars, me, mate, boss.unwrap_or(me))
         } else {
-            ladder.truncate(8);
-        }
+            let mut pool: Vec<usize> = (0..self.reg.chars.len())
+                .filter(|&i| {
+                    i != me
+                        && Some(i) != mate
+                        && !self.reg.chars[i].broken.get()
+                        && Some(i) != boss
+                        && (!self.reg.chars[i].boss || self.boss_progression.is_unlocked(
+                            self.reg.chars[i].id.strip_prefix("umf:").unwrap_or(&self.reg.chars[i].id)
+                        ))
+                })
+                .collect();
+            let seed = (get_time() * 1000.0) as usize;
+            let ll = pool.len().max(1);
+            pool.rotate_left(seed % ll);
+            pool.sort_by_key(|&i| self.reg.chars[i].mugen as u8);
+            if let Some((story_ladder, stages)) = self.story_ladder(me, mate, boss, &pool) {
+                story_stages = Some(stages);
+                story_ladder
+            } else {
+                pool.truncate(8);
+                pool
+            }
+        };
         if ladder.is_empty() {
             ladder.push(me);
         }
         if let Some(b) = boss {
             ladder.extend(std::iter::repeat_n(b, crate::boss::phases(&self.reg.chars[b].id)));
         }
-        let routed = self.route_ladder(me, mate, &ladder, boss);
+        let routed = (!gauntlet).then(|| self.route_ladder(me, mate, &ladder, boss)).flatten();
         let mut route_stages = story_stages;
         let mut route_storyboards = None;
         let has_boss = boss.is_some() && routed.is_none();
@@ -136,22 +144,17 @@ impl App {
         } else {
             vec![]
         };
-        self.arcade = Some(ArcadeRun::new(ladder, route_stages, route_storyboards).facing(boss));
-        self.nemesis_plans_an_ambush();
-        self.usurper_takes_the_last_rung();
+        self.arcade = Some(ArcadeRun::new(ladder, route_stages, route_storyboards).facing(boss).as_gauntlet(gauntlet));
+        if !gauntlet {
+            self.nemesis_plans_an_ambush();
+            self.usurper_takes_the_last_rung();
+        }
         self.survival = None;
         self.ending_shown = false;
         if has_boss {
-            self.screen = Screen::Cutscene {
-                kind: 0,
-                page: 0,
-                t: 0.0,
-            };
-        } else {
-            let first_story = self.start_route_storyboard_slot(0, storyboard::After::FirstFight);
-            if !first_story {
-                self.begin_arcade_first_fight();
-            }
+            self.screen = Screen::Cutscene { kind: 0, page: 0, t: 0.0 };
+        } else if !self.start_route_storyboard_slot(0, storyboard::After::FirstFight) {
+            self.begin_arcade_first_fight();
         }
     }
 

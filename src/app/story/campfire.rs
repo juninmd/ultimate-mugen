@@ -33,7 +33,7 @@ impl App {
     }
 
     pub(crate) fn story_campfire_page(&mut self, t: f32, dt: f32) -> bool {
-        let Some(run) = self.story.clone() else { return; };
+        let Some(run) = self.story.clone() else { return false; };
         let accent = run.stage_accent();
         let accent = Color::new(accent[0], accent[1], accent[2], 1.0);
         let hero = &self.reg.chars[self.sel.0];

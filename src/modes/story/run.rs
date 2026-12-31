@@ -44,6 +44,8 @@ pub struct StoryRun {
     pub tally: Option<StageTally>,
     pub seed: u32,
     pub pacts: Pacts,
+    pub briefing: u8,
+    pub approach: u8,
 }
 
 impl Default for StoryRun {
@@ -65,6 +67,8 @@ impl Default for StoryRun {
             tally: None,
             seed: 0,
             pacts: Pacts::default(),
+            briefing: 0,
+            approach: 0,
         }
     }
 }
@@ -174,6 +178,8 @@ impl StoryRun {
         self.bonus = false;
         self.stage += 1;
         self.recover(meta.stage_recovery);
+        self.briefing = 0;
+        self.approach = 0;
         let total = self.stage_count();
         if self.stage >= total {
             self.stage = total - 1;

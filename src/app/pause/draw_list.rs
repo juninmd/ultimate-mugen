@@ -82,6 +82,14 @@ impl App {
                 crate::i18n::tr3("Reiniciar posições", "Reset positions", "Reiniciar posiciones").to_string(),
                 crate::i18n::tr3("Centraliza os lutadores com vida e barra cheias (Backspace)", "Centers both fighters with full life and meter (Backspace)", "Centra a los luchadores con vida y barra llenas (Backspace)"),
             ),
+            Action::SaveState => (
+                crate::i18n::tr3("Salvar estado", "Save state", "Guardar estado").to_string(),
+                crate::i18n::tr3("Guarda posição, vida e barra para voltar depois (F5)", "Saves position, life and meter to reload later (F5)", "Guarda posición, vida y barra para volver luego (F5)"),
+            ),
+            Action::LoadState => (
+                crate::i18n::tr3("Carregar estado", "Load state", "Cargar estado").to_string(),
+                crate::i18n::tr3("Volta ao snapshot salvo do treino (F9)", "Returns to the saved training snapshot (F9)", "Vuelve a la captura guardada del entrenamiento (F9)"),
+            ),
             Action::ResetStats => (
                 crate::i18n::tr3("Zerar estatísticas do treino", "Reset training stats", "Borrar estadísticas de entrenamiento").to_string(),
                 crate::i18n::tr3("Zera o combo atual e o maior combo da sessão", "Clears the current combo and the session's best combo", "Borra el combo actual y el mejor combo de la sesión"),

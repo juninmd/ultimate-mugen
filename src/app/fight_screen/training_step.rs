@@ -3,6 +3,7 @@ use crate::audio::Audio;
 use crate::controls::Controls;
 use crate::i18n::tr3;
 use crate::session::Session;
+use crate::gfx::{is_key_pressed, KeyCode};
 
 pub(crate) const TOAST_SECONDS: f32 = 2.0;
 
@@ -25,6 +26,19 @@ impl App {
         let Some(s) = session.as_mut() else { return };
         let label = step(s, c, audio);
         pause.toast = Some((label, TOAST_SECONDS));
+    }
+
+    pub(crate) fn training_snapshot_hotkeys(&mut self) {
+        let training = self.session.as_ref().is_some_and(|s| s.m.training);
+        if !training || self.replaying.is_some() {
+            return;
+        }
+        if is_key_pressed(KeyCode::F5) {
+            self.training_save_state();
+        }
+        if is_key_pressed(KeyCode::F9) {
+            self.training_load_state();
+        }
     }
 }
 

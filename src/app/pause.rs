@@ -143,6 +143,37 @@ impl App {
         ));
     }
 
+    pub(crate) fn training_save_state(&mut self) {
+        let ok = self.session.as_mut().is_some_and(|s| s.save_training_snapshot());
+        self.pause.toast = Some((
+            if ok {
+                crate::i18n::tr3("Estado do treino salvo", "Training state saved", "Estado de entrenamiento guardado")
+            } else {
+                crate::i18n::tr3("Não foi possível salvar o estado", "Could not save state", "No se pudo guardar el estado")
+            }
+            .to_string(),
+            2.0,
+        ));
+    }
+
+    pub(crate) fn training_load_state(&mut self) {
+        let ok = self.session.as_mut().is_some_and(|s| s.load_training_snapshot());
+        if ok {
+            if let Some(s) = self.session.as_mut() {
+                s.paused = false;
+            }
+        }
+        self.pause.toast = Some((
+            if ok {
+                crate::i18n::tr3("Estado do treino carregado", "Training state loaded", "Estado de entrenamiento cargado")
+            } else {
+                crate::i18n::tr3("Nenhum estado salvo ainda", "No saved state yet", "Aún no hay estado guardado")
+            }
+            .to_string(),
+            2.0,
+        ));
+    }
+
     pub(crate) fn set_input_history(&mut self, on: bool) {
         self.settings.input_history = on;
         self.settings.save();
@@ -168,6 +199,8 @@ impl App {
                     s.paused = false;
                 }
             }
+            Action::SaveState => self.training_save_state(),
+            Action::LoadState => self.training_load_state(),
             Action::ResetStats => self.reset_training_stats(),
             Action::FrameStep => self.training_step_frame(),
             Action::Tutorial => {

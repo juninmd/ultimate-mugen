@@ -66,6 +66,13 @@ catalog! {
     "mode.team_seq" => "TEAM · SEQUENCE", "EQUIPE · SEQUÊNCIA";
     "mode.team_simul" => "TEAM · PARALLEL", "EQUIPE · PARALELO";
     "mode.team_tag" => "TEAM · TAG", "EQUIPE · TAG";
+    "mode.time_attack" => "TIME ATTACK", "CONTRA O TEMPO";
+    "time_attack.label" => "TIME ATTACK", "CONTRA O TEMPO";
+    "time_attack.time" => "TIME", "TEMPO";
+    "time_attack.best" => "BEST", "RECORDE";
+    "time_attack.new_record" => "NEW RECORD!", "NOVO RECORDE!";
+    "time_attack.no_record" => "NO RECORD", "SEM RECORDE";
+    "time_attack.clear" => "CLEAR TIME", "TEMPO FINAL";
 
     "select.p1" => "PLAYER 1: choose your fighter", "JOGADOR 1: escolha seu lutador";
     "select.p2" => "PLAYER 2: choose", "JOGADOR 2: escolha";

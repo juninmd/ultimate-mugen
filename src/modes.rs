@@ -9,3 +9,4 @@ pub mod tower;
 pub mod trials;
 pub mod tutorial;
 pub mod usurper;
+pub mod time_attack;

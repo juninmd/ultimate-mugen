@@ -117,7 +117,7 @@ impl App {
         } else {
             self.results_hall(winner, w, &title, accent);
         }
-        self.results_record_settle(winner); self.draw_results_stats(); self.results_record_draw(); self.draw_bout_reward();
+        self.results_record_settle(winner); self.time_attack_record(winner); self.draw_results_stats(); self.results_record_draw(); self.draw_bout_reward(); self.time_attack_results_draw();
         let can_replay = self.last_fight.is_some();
         let rematch = if self.ghost.is_some() {
             crate::i18n::t("ghost.spar_again")

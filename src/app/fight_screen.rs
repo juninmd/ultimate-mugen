@@ -121,6 +121,7 @@ impl App {
             if self.story_is_playing() {
                 self.story_hud();
             }
+            self.time_attack_draw();
             self.nemesis_overlay(); self.fate_overlay();
         }
         #[cfg(not(any(target_os = "android", target_os = "ios")))]

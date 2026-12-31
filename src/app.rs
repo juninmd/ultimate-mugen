@@ -18,7 +18,7 @@ pub(crate) mod cutscene;
 mod fight_seed;
 mod keyedit; pub(crate) mod keyedit_note;
 mod loading; mod opaque_box; pub(crate) use opaque_box::{opaque_box, opaque_box_above};
-mod pause; mod photo_mode; mod photo_overlay; mod trials_hud; mod tutorial_hud; mod simple_hud;
+mod pause; mod photo_mode; mod photo_overlay; mod trials_hud; mod tutorial_hud; mod simple_hud; mod time_attack_hud;
 mod market;
 mod market_text; mod market_links;
 mod menu_fighters;
@@ -164,6 +164,8 @@ pub struct App {
     /// last finished fight (replayable) and the replay being played now
     last_fight: Option<Replay>,
     pub replaying: Option<Replay>, pub(super) ghost: Option<Replay>, pub(crate) photo: Option<crate::photo::Photo>, pub(crate) trials: Option<(String, crate::trials::Tracker)>, pub(crate) tutorial: Option<crate::tutorial::Tracker>,
+    pub(crate) time_attack_best_ms: Option<u64>,
+    pub(crate) time_attack_last_ms: Option<u64>,
     /// web deep link waiting for the imported packs to land in the registry
     #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
     deep: Option<(Option<String>, Option<String>, Option<usize>, Mode, bool, Option<String>, f32)>,
@@ -358,7 +360,7 @@ impl App {
             window_pinned: false,
             team: None,
             last_fight: None,
-            replaying: None, ghost: None, photo: None, trials: None, tutorial: None,
+            replaying: None, ghost: None, photo: None, trials: None, tutorial: None, time_attack_best_ms: None, time_attack_last_ms: None,
             team_n: 3,
             team_pick: vec![], arena: Default::default(), boss: Default::default(), last_reward: None, ring_side_view: false,
             sel_filter: 0,

@@ -114,6 +114,14 @@ impl App {
         // DualShock/DualSense lightbars: P1 blue, P2 red
         self.c.pads.set_light(0, [30, 90, 255]);
         self.c.pads.set_light(1, [255, 40, 60]);
+        if self.mode == Mode::TimeAttack {
+            let name = sess.m.fighters.first().map(|f| f.def.display_name.clone()).unwrap_or_default();
+            self.time_attack_best_ms = crate::modes::time_attack::load_best_ms(&name);
+            self.time_attack_last_ms = None;
+        } else {
+            self.time_attack_best_ms = None;
+            self.time_attack_last_ms = None;
+        }
         self.session = Some(sess);
         self.screen = Screen::Fight;
         self.audio.reset_bgm();

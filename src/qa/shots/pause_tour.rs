@@ -46,8 +46,8 @@ async fn training_dummy(app: &mut App, dir: &str) {
     }
     app.pause_preview(0, 3, &[]);
     screen(app, dir, "pause-training-dummy", 30).await;
-    app.pause_preview(0, 6, &[]);
-    screen(app, dir, "pause-training-save-state", 30).await;
     app.pause_preview(0, 7, &[]);
+    screen(app, dir, "pause-training-save-state", 30).await;
+    app.pause_preview(0, 8, &[]);
     screen(app, dir, "pause-training-load-state", 30).await;
 }

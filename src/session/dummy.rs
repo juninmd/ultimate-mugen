@@ -11,18 +11,20 @@ pub enum DummyPlan {
     Jump,
     Guard,
     CrouchGuard,
+    GuardRandom,
     Record,
     Playback,
     Learn,
 }
 
 impl DummyPlan {
-    pub const ALL: [DummyPlan; 8] = [
+    pub const ALL: [DummyPlan; 9] = [
         DummyPlan::Stand,
         DummyPlan::Crouch,
         DummyPlan::Jump,
         DummyPlan::Guard,
         DummyPlan::CrouchGuard,
+        DummyPlan::GuardRandom,
         DummyPlan::Record,
         DummyPlan::Playback,
         DummyPlan::Learn,
@@ -40,6 +42,7 @@ impl DummyPlan {
             DummyPlan::Jump => "dummy.jump",
             DummyPlan::Guard => "dummy.guard",
             DummyPlan::CrouchGuard => "dummy.crouch_guard",
+            DummyPlan::GuardRandom => "dummy.guard_random",
             DummyPlan::Record => "dummy.record",
             DummyPlan::Playback => "dummy.playback",
             DummyPlan::Learn => "dummy.learn",
@@ -53,6 +56,7 @@ impl DummyPlan {
             DummyPlan::Jump => crate::i18n::tr3("PULANDO", "JUMP", "SALTANDO"),
             DummyPlan::Guard => crate::i18n::tr3("GUARDA", "GUARD", "DEFENSA"),
             DummyPlan::CrouchGuard => crate::i18n::tr3("GUARDA BAIXA", "LOW GUARD", "DEFENSA BAJA"),
+            DummyPlan::GuardRandom => crate::i18n::tr3("GUARDA RAND.", "RANDOM GUARD", "DEFENSA AZAR"),
             DummyPlan::Record => crate::i18n::tr3("GRAVANDO", "RECORDING", "GRABANDO"),
             DummyPlan::Playback => crate::i18n::tr3("REPLAY", "REPLAY", "REPETIR"),
             DummyPlan::Learn => crate::i18n::tr3("ADAPTATIVO", "ADAPTIVE", "ADAPTATIVO"),
@@ -63,7 +67,11 @@ impl DummyPlan {
         let away = if facing >= 0.0 { k::L } else { k::R };
         let block = if threatened { away } else { 0 };
         match self {
-            DummyPlan::Stand | DummyPlan::Record | DummyPlan::Playback | DummyPlan::Learn => 0,
+            DummyPlan::Stand
+            | DummyPlan::Record
+            | DummyPlan::Playback
+            | DummyPlan::Learn
+            | DummyPlan::GuardRandom => 0,
             DummyPlan::Crouch => k::D,
             DummyPlan::Jump => {
                 if airborne {
@@ -90,7 +98,27 @@ impl DummyPlan {
         if self == DummyPlan::Learn {
             return learner.counter_bits(me.facing);
         }
+        if self == DummyPlan::GuardRandom {
+            return DummyPlan::random_guard_bits(m.game_time, fighter, me.facing, threatened);
+        }
         self.held_bits(me.facing, me.state_type == 'A', threatened)
+    }
+
+    // Deterministic pseudo-random guard: ~3/4 of threatened frames hold away,
+    // the rest drop guard so the dummy leaves openings to punish.
+    fn random_guard_bits(game_time: i64, fighter: usize, facing: f32, threatened: bool) -> u32 {
+        if !threatened {
+            return 0;
+        }
+        let away = if facing >= 0.0 { k::L } else { k::R };
+        let roll = (game_time as u32)
+            .wrapping_mul(1103515245)
+            .wrapping_add(fighter as u32 * 12345);
+        if (roll / 65536) % 4 != 0 {
+            away
+        } else {
+            0
+        }
     }
 }
 
@@ -141,6 +169,40 @@ mod tests {
             k::D | k::R
         );
         assert_eq!(DummyPlan::CrouchGuard.held_bits(1.0, false, false), k::D);
+    }
+
+    #[test]
+    fn random_guard_is_idle_when_safe() {
+        for t in 0..512i64 {
+            assert_eq!(DummyPlan::random_guard_bits(t, 1, 1.0, false), 0);
+            assert_eq!(DummyPlan::random_guard_bits(t, 1, -1.0, false), 0);
+        }
+    }
+
+    #[test]
+    fn random_guard_only_holds_away_from_the_rival() {
+        for t in 0..512i64 {
+            let right = DummyPlan::random_guard_bits(t, 1, 1.0, true);
+            assert!(right == 0 || right == k::L, "facing right holds left: {right}");
+            let left = DummyPlan::random_guard_bits(t, 1, -1.0, true);
+            assert!(left == 0 || left == k::R, "facing left holds right: {left}");
+        }
+    }
+
+    #[test]
+    fn random_guard_mixes_guarded_and_open_frames_deterministically() {
+        let (mut guarded, mut open) = (0u32, 0u32);
+        for t in 0..1024i64 {
+            let bits = DummyPlan::random_guard_bits(t, 1, 1.0, true);
+            assert_eq!(bits, DummyPlan::random_guard_bits(t, 1, 1.0, true));
+            if bits == k::L {
+                guarded += 1;
+            } else {
+                open += 1;
+            }
+        }
+        assert!(guarded > 0 && open > 0, "needs guard frames and openings");
+        assert!(guarded > open, "guard should dominate: {guarded} vs {open}");
     }
 
     #[test]

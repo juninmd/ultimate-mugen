@@ -30,6 +30,7 @@ mod moments;
 mod fate_overlay;
 mod usurper;
 pub(crate) mod possession;
+pub(crate) mod rivalry;
 pub(crate) mod boss_intro;
 
 impl App {
@@ -176,6 +177,12 @@ impl App {
     }
 
     pub(crate) fn continue_arcade_fight(&mut self, index: usize, is_boss: bool, boss_count: usize) {
+        let finished = index.saturating_sub(1);
+        if index > 0 && self.arcade.as_ref().is_some_and(|r| self.mode == crate::app::Mode::Arcade && r.rivalry_done != Some(finished))
+            && self.start_rival_after(finished, true, crate::app::arcade::rivalry::RivalNext::Continue { index, is_boss, boss_count })
+        {
+            return;
+        }
         if self.fate_calls(index, is_boss) {
             return;
         }

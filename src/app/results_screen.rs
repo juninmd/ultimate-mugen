@@ -31,6 +31,12 @@ impl App {
         if advances && self.wakes_up() {
             return;
         }
+        if !advances && self.mode == Mode::Arcade && self.replaying.is_none() {
+            let idx = self.arcade.as_ref().map(|r| r.index).unwrap_or(0);
+            if self.start_rival_after(idx, false, crate::app::arcade::rivalry::RivalNext::Results { winner, cur }) {
+                return;
+            }
+        }
         if advances {
             let boss = self.boss_idx();
             self.nemesis_cuts_in();

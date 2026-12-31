@@ -16,6 +16,12 @@ impl App {
         ))
     }
 
+    pub(crate) fn story_pact_pending(&self) -> bool {
+        self.story
+            .as_ref()
+            .is_some_and(|run| crate::story::pact::pending(run) && !crate::story::prefight::pending(run))
+    }
+
     pub(crate) fn story_mercy_pending(&self) -> bool {
         self.story
             .as_ref()

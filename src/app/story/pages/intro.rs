@@ -26,6 +26,7 @@ impl App {
         self.story_gang_panel(run, since(1));
         self.story_boss_panel(run, accent, since(2));
         self.story_hero_panel(run, accent, since(3));
+        self.story_pact_witness(run, accent, since(4));
     }
 
     fn story_place_panel(&mut self, run: &StoryRun, accent: Color, t: f32) {

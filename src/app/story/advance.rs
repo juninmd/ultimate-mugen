@@ -186,7 +186,7 @@ impl App {
                 f.lane =
                     FOE_START_LANES[k % FOE_START_LANES.len()].clamp(def.lane_far, def.lane_near);
                 if run.is_boss_fight() {
-                    f.life_max = f.life_max * life_k * BOSS_LIFE_FACTOR;
+                    f.life_max = f.life_max * life_k * crate::story::pact::boss_life(&run, BOSS_LIFE_FACTOR);
                     f.life = f.life_max;
                     f.attack_mul *= BOSS_ATTACK_FACTOR;
                 } else {

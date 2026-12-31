@@ -1,4 +1,5 @@
 use super::helper::HelperPick;
+use super::pact::{self, Pacts};
 use super::script::{self, ScriptStage, StoryScript};
 use super::stages::{StageDef, STAGES};
 use super::tally::StageTally;
@@ -42,6 +43,7 @@ pub struct StoryRun {
     pub helper_cursor: usize,
     pub tally: Option<StageTally>,
     pub seed: u32,
+    pub pacts: Pacts,
 }
 
 impl Default for StoryRun {
@@ -62,6 +64,7 @@ impl Default for StoryRun {
             helper_cursor: 0,
             tally: None,
             seed: 0,
+            pacts: Pacts::default(),
         }
     }
 }
@@ -128,12 +131,20 @@ impl StoryRun {
         if self.is_boss_fight() {
             return vec![self.stage_boss_id(player_id)];
         }
-        if let Some(st) = self.script_stage() {
-            if let Some(wave) = st.waves.get(self.wave) {
-                return wave.iter().map(|s| s.as_str()).collect();
+        let mut list: Vec<&'static str> = if let Some(st) = self.script_stage() {
+            match st.waves.get(self.wave) {
+                Some(wave) => wave.iter().map(|s| s.as_str()).collect(),
+                None => self.stage_def().waves[self.wave].to_vec(),
+            }
+        } else {
+            self.stage_def().waves[self.wave].to_vec()
+        };
+        if self.wave == 0 {
+            if let Some(extra) = pact::extra_foe_for(&self.pacts, self.stage) {
+                list.push(extra);
             }
         }
-        self.stage_def().waves[self.wave].to_vec()
+        list
     }
 
     pub fn ai_level(&self, base: i32) -> i32 {

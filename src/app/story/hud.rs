@@ -53,6 +53,7 @@ impl App {
         }
         self.story_go_cue();
         self.story_street_hud();
+        self.story_pact_ribbon();
     }
 
     fn story_go_cue(&self) {

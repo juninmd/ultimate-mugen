@@ -54,6 +54,9 @@ const server = staticServer(process.argv[2] || 'web/dist', {
     assert.ok(saved.fighter);
     await shot('01-stage-cleared');
 
+    assert.equal(saved.version, 2);
+    assert.deepEqual(saved.pacts, []);
+
     await boot();
     await wait('story_checkpoint');
     await shot('02-checkpoint-menu');
@@ -61,10 +64,25 @@ const server = staticServer(process.argv[2] || 'web/dist', {
     await wait('story');
     const restored = (await state()).story;
     assert.deepEqual(restored, {
-      stage: saved.stage, wave: 0, street: null, credits: saved.credits, score: saved.score, phase: 'Intro',
+      stage: saved.stage, wave: 0, street: null, credits: saved.credits, score: saved.score, phase: 'Cleared', pact_pending: true,
       mercy: null, mercy_pending: false, helper_pending: false, helper_cursor: 0, helper_chosen: false,
     });
-    await shot('03-resumed-stage');
+    await shot('03-resumed-pact');
+
+    await key('ArrowRight');
+    await page.waitForFunction(key => {
+      const data = JSON.parse(localStorage.getItem(key) || 'null');
+      return Array.isArray(data?.pacts) && data.pacts.length === 1;
+    }, saveKey, { timeout: 90000 });
+    const chosen = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), saveKey);
+    assert.equal(chosen.version, 2);
+    assert.deepEqual(chosen.pacts, [1]);
+    await shot('04-pact-outcome');
+
+    await page.waitForTimeout(500);
+    await key('Enter');
+    await page.waitForFunction(() => JSON.parse(window.__ume_state || 'null')?.story?.phase === 'Intro', null, { timeout: 90000 });
+    await shot('05-next-stage-intro');
 
     await key('Escape');
     await wait('menu');
@@ -73,7 +91,7 @@ const server = staticServer(process.argv[2] || 'web/dist', {
     await key('ArrowRight');
     await key('Enter');
     await wait('select');
-    assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), saveKey), saved);
+    assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), saveKey), chosen);
     assert.deepEqual(errors, []);
     console.log('WEB STORY CHECKPOINT OK', saved);
   } finally {

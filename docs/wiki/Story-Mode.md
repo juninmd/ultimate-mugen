@@ -95,6 +95,12 @@ The knockout pictures come from the **journey** (`src/app/journey.rs`): when a f
 
 *Reduce motion* shows each page already settled. Code: the drawing kit in `src/toolkit/comic/` (`panel`, `tone`, `lettering`, `balloon`), the actors in `src/app/comic_cast.rs`, one file per page in `src/app/story/pages/`. Panels are cut by a convex clip on the CPU (`crates/render/src/clip.rs`), so a slanted panel adds no draw call. Capture with `UME_TOUR=comic ultimate-mugen --shots <dir> --res 1280x720 --mute`; `UME_COMIC=intro,talk,defeat,cover` picks pages and `UME_HERO=<name>` the fighter.
 
+## Pacts of the Streets
+
+The end of each of the first three stages (Back Alleys, Subway, Bamboo Grove) opens a two-panel comic decision before the stage-clear page: the player answers a named street witness with left/right, a tap on either panel, and the answer is kept for the rest of the run. The three decisions (Tereza's captured lookout, Otávio's train, Nina's word for the rooftops) change the next stage's crowd, extra wave foe, helper cameo, street happenings, carried life, score and rooftop boss life; the tally picks one of three Pact endings (**Lantern**, **Iron**, **Shadow**) appended to every fighter's epilogue, and the rooftop prefight line follows the same tally. Witnesses return on the next stage opening and the fight HUD shows a three-sigil ribbon of the choices made so far.
+
+Texts live in `assets/story/pacts.json` (English, Portuguese and Spanish, with `{boss}` placeholders on the rooftop lines; a test checks every field and placeholder parity). Rules are pure data in `src/modes/story/pact.rs`, the page is `src/app/story/pages/pact.rs`, witness and HUD drawing in `src/app/story/pact_witness.rs`. Checkpoints are version 2: `pacts`, the mercy choice, the chosen helper and the prefight page survive Resume; a version 1 save loads, fills any earlier stages with the left choice and reopens the pending decision for its stage. Capture with `UME_SHOTS_ONLY=story-pacts ultimate-mugen --shots <dir> --res 1280x720 --mute`.
+
 ## Final boss and epilogues
 
 Before the final fight, after the spare-or-finish choice, the player may call a **helper**: left and right cycle the native roster (or `GO SOLO`), confirm accepts. The helper fights beside the hero as a CPU teammate in that fight only (`src/modes/story/helper.rs`, `src/app/story/helper.rs`); if the hero falls, control passes to the helper. Web hook: `?e2e=1&e2e_helper=1` jumps to this screen, smoke script `scripts/web/helper-smoke.js`.

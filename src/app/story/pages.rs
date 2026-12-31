@@ -4,6 +4,8 @@ mod cover;
 mod intro;
 #[path = "pages/mercy.rs"]
 mod mercy;
+#[path = "pages/pact.rs"]
+mod pact;
 #[path = "pages/outcome.rs"]
 mod outcome;
 #[path = "pages/talk.rs"]

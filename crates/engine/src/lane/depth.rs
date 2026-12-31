@@ -25,11 +25,30 @@ impl Match {
             return;
         }
         for i in 0..self.fighters.len() {
-            let f = &self.fighters[i];
+            let f = &mut self.fighters[i];
             if !f.is_helper {
+                if f.state_no == 0 && f.free_feet() && f.stride.walking() {
+                    if let Some(a) = f.def.anims.get(&20) {
+                        let total: i32 = a.frames.iter().map(|fr| fr.time.max(1)).sum();
+                        if total > 0 {
+                            let mut rem = (f.stride.ticks - 1).rem_euclid(total);
+                            let mut elem = 0usize;
+                            for (idx, fr) in a.frames.iter().enumerate() {
+                                let dt = fr.time.max(1);
+                                if rem < dt {
+                                    elem = idx;
+                                    break;
+                                }
+                                rem -= dt;
+                            }
+                            f.change_anim_own(20, (elem + 1) as i32);
+                        }
+                    }
+                }
                 continue;
             }
-            let Some(owner) = self.idx(f.root) else { continue };
+            let root = f.root;
+            let Some(owner) = self.idx(root) else { continue };
             let (x, lane) = (self.fighters[owner].pos.x, self.fighters[owner].lane);
             let f = &mut self.fighters[i];
             if !f.drift.loose || f.bind.is_some() || (f.pos.x - x).abs() < LEASH {

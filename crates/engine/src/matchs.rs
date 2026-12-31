@@ -362,7 +362,7 @@ impl Match {
         let st = self.fighters[i].state_type;
         if let Some(e) = self.enemy(i, 0) {
             let ex = self.fighters[e].pos.x;
-            let auto_turn = self.stage.auto_turn;
+            let auto_turn = self.stage.auto_turn && !(self.lanes.active && self.fighters[i].side == 0);
             let f = &mut self.fighters[i];
             if auto_turn && !f.has_assert(asf::NOAUTOTURN) && matches!(s, 0 | 11 | 20 | 52) && st != 'A' {
                 let should = if ex >= f.pos.x { 1.0 } else { -1.0 };
@@ -736,7 +736,7 @@ impl Match {
         self.push_and_bound();
         self.rebind();
         self.free_captives(); self.dismiss_lost_helpers();
-        self.boss_step(); self.grudge_step(); self.detect_hits(); self.ordeal_step(); self.ring_out_step(); self.stage_objects_step(); self.power_arena_ring_outs(); self.swarm_step(); self.elixir_step();
+        self.boss_step(); self.grudge_step(); self.detect_hits(); self.lane_bowling_step(); self.ordeal_step(); self.ring_out_step(); self.stage_objects_step(); self.power_arena_ring_outs(); self.swarm_step(); self.elixir_step();
         self.bound_fighters();
         crate::ikemen::life::maintain(self);
         let paused = paused_by.is_some();
@@ -1081,7 +1081,8 @@ impl Match {
             for d in 0..self.fighters.len() {
                 let fd = &self.fighters[d];
                 if d == a || fd.root == fa.root || fa.hitdef_targets.contains(&fd.id) || !self.same_lane(a, d) || self.ring_misses(a, d) { continue; }
-                if hd.hit_once && !fa.hitdef_targets.is_empty() { continue; }
+                let cleave = self.lanes.active && hd.p1stateno < 0 && hd.p2stateno < 0;
+                if hd.hit_once && !cleave && !fa.hitdef_targets.is_empty() { continue; }
                 if hd.p2clsncheck && fd.frame().is_none_or(|f| f.clsn2.is_empty()) { continue; }
                 if !self.can_be_hit(d, hd, fa.faction, juggle_key) { continue; }
                 fd.fill_boxes(2, &mut self.scratch_c2);
@@ -1113,10 +1114,11 @@ impl Match {
         for (idx, &(a, d, at)) in pending[..pending_len].iter().enumerate() {
             if !keep[idx] { continue; }
             let Some(hd) = self.fighters[a].hitdef.clone() else { continue };
-            if hd.hit_once && struck[..struck_len].contains(&a) { continue; }
+            let cleave = self.lanes.active && hd.p1stateno < 0 && hd.p2stateno < 0;
+            if hd.hit_once && !cleave && struck[..struck_len].contains(&a) { continue; }
             let did = self.fighters[d].id;
             self.fighters[a].hitdef_targets.push(did);
-            if hd.hit_once { self.fighters[a].targets.retain(|t| t.0 == did); }
+            if hd.hit_once && !cleave { self.fighters[a].targets.retain(|t| t.0 == did); }
             let projectile_helper = self.fighters[a].helper_projectile;
             let contacts_before = self.fighters[a].proj_contacts.len();
             let as_projectile = projectile_helper.then(|| (self.fighters[a].helper_id, self.fighters[a].facing));
@@ -1127,7 +1129,7 @@ impl Match {
                 struck_len += 1;
             }
         }
-        for &a in &struck[..struck_len] { if self.fighters.get(a).is_some_and(|f| f.def.rules().clears_hitdef_on_strike) { self.fighters[a].hitdef_active = false; } }
+        for &a in &struck[..struck_len] { if self.fighters.get(a).is_some_and(|f| f.def.rules().clears_hitdef_on_strike && !(self.lanes.active && f.hitdef.as_ref().is_some_and(|hd| hd.p1stateno < 0 && hd.p2stateno < 0))) { self.fighters[a].hitdef_active = false; } }
     }
 
     fn share_projectile_helper_contacts(&mut self, a: usize, from: usize) {
@@ -1361,7 +1363,7 @@ impl Match {
     }
 
     // ---------------------------------------------------------------- effects
-    fn sound(&mut self, i: usize, g: i32, n: i32, own: bool, builtin: Option<&'static str>) {
+    pub(crate) fn sound(&mut self, i: usize, g: i32, n: i32, own: bool, builtin: Option<&'static str>) {
         let pan = crate::sctrl::sound_pan(self, i, 0.0, false);
         let f = &self.fighters[i];
         self.events.push(Event::Sound { def: if own { Some(f.def.clone()) } else { None }, group: g, index: n, own, volume: 1.0, channel: -1, owner: f.id, builtin, pan, looping: false, freq_mul: 1.0, low_priority: false, stop_on_get_hit: false, stop_on_change_state: false, loop_start: 0, loop_end: 0, loop_count: 0 });

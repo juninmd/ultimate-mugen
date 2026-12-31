@@ -137,6 +137,7 @@ pub async fn run(app: &mut App, dir: &str) {
             run.wave = 0;
             run.phase = Phase::Cleared;
             run.tally = Some(StageTally::new(stage, 2000, 0.8));
+            run.pacts.choices = vec![0; (stage + 1).min(3)];
         }
         if stage + 1 < STAGES.len() {
             shot(app, dir, &format!("comic-cleared-{}", stage + 1), READ).await;

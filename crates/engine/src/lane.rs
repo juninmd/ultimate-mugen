@@ -1,18 +1,19 @@
 use crate::fighter::V2;
 use crate::matchs::{Event, Match, StageInfo};
 
+mod bowling;
 mod depth;
 mod stride;
 mod tactics;
 
 pub use stride::{Stride, STEP};
-pub use tactics::ai_lane_bits;
+pub use tactics::{ai_brawler_step, ai_lane_bits};
 
 pub const LANE_REACH: f32 = 14.0;
 pub const LANE_ALIGN: f32 = 6.0;
-pub const SCROLL_SPEED: f32 = 12.0;
-pub const EXIT_REACH: f32 = 4.0;
-const CENTRING: f32 = 1.4;
+pub const SCROLL_SPEED: f32 = 14.0;
+pub const EXIT_REACH: f32 = 28.0;
+const FOE_JOG: f32 = 2.6;
 
 #[derive(Clone, Debug)]
 pub struct LaneRules {
@@ -77,16 +78,16 @@ impl Match {
     pub(crate) fn lane_scroll_step(&mut self) -> bool {
         if self.lanes.active && !self.lanes.show_foe_hud && self.round_state == 3 && self.winner_side == 0 {
             self.announce = None;
-            self.slow_mo = self.slow_mo.min(18);
+            self.slow_mo = self.slow_mo.min(5);
             let settled = self.roots().all(|f| {
                 f.ikemen.standby
                     || if f.alive {
-                        f.move_type != 'H' && (f.ctrl || f.state_no == 0)
+                        f.move_type != 'H' && (f.ctrl || f.state_no == 0 || f.state_no == 20)
                     } else {
                         f.state_no == 5150 || f.state_no == 5110
                     }
             });
-            if (settled && self.round_time > 25) || self.round_time > 240 {
+            if (settled && self.round_time > 10) || self.round_time > 85 {
                 if !self.match_over {
                     self.match_over = true;
                     self.events.push(Event::MatchOver(0));
@@ -104,22 +105,28 @@ impl Match {
         let center = self.lanes.target_x;
         let target_left = center - self.lanes.bound_span;
         let hero_target_x = self.stage.p1x;
-        let center_lane = crate::clamp::ordered(0.0, self.lanes.far, self.lanes.near);
-        let next_left = (self.stage.bound_left + SCROLL_SPEED).min(target_left);
-        let next_cam = (self.camera.x + SCROLL_SPEED).min(center);
+        let remaining = (center - self.camera.x).max(0.0);
+        let pace = (remaining * 0.18).clamp(4.5, SCROLL_SPEED);
+        let next_left = (self.stage.bound_left + pace).min(target_left);
+        let next_cam = (self.camera.x + pace).min(center);
+        let foe_entry = center + self.view_w * 0.36;
         let mut hero_arrived = true;
+        let mut foe_slot = 0usize;
         for f in self.fighters.iter_mut().filter(|f| !f.is_helper && !f.destroyed) {
             if f.side == 0 {
-                f.pos.x = (f.pos.x + SCROLL_SPEED * 0.75).min(hero_target_x);
-                f.pos.y = 0.0;
-                f.vel.y = 0.0;
+                if f.pos.x < hero_target_x {
+                    f.pos.x = (f.pos.x + pace * 0.85).min(hero_target_x);
+                }
                 f.facing = 1.0;
-                let dl = center_lane - f.lane;
-                f.lane = if dl.abs() <= CENTRING { center_lane } else { f.lane + dl.signum() * CENTRING };
-                if f.pos.x < hero_target_x - 0.5 {
+                if f.pos.x < hero_target_x - 1.0 {
                     hero_arrived = false;
                 }
             } else {
+                let goal = foe_entry + foe_slot as f32 * 26.0;
+                foe_slot += 1;
+                if remaining < self.view_w * 0.85 && f.pos.x > goal {
+                    f.pos.x = (f.pos.x - FOE_JOG).max(goal);
+                }
                 f.vel = V2::default();
                 f.facing = -1.0;
                 f.ctrl = false;
@@ -134,14 +141,10 @@ impl Match {
                 if self.fighters[i].is_helper || self.fighters[i].destroyed {
                     continue;
                 }
-                if self.fighters[i].side == 0 {
-                    self.fighters[i].pos.x = hero_target_x;
-                    self.fighters[i].lane = center_lane;
-                    let d = self.fighters[i].def.clone();
-                    self.change_state(i, 0, d);
+                if self.fighters[i].side != 0 {
+                    self.fighters[i].cmd.active.clear();
+                    self.fighters[i].vel = V2::default();
                 }
-                self.fighters[i].cmd.active.clear();
-                self.fighters[i].vel = V2::default();
                 self.fighters[i].ctrl = true;
             }
         } else {

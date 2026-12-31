@@ -38,6 +38,7 @@ impl App {
         let guest = self.story_guest_slot(run).is_some();
         let roads = match forced() {
             _ if run.is_boss_fight() => [None, None],
+            _ if crate::story::pact::calms_street(&run.pacts, run.stage) => [None, None],
             Some(kind) => [Some(kind), None],
             None => fork(&deal(run.seed, run.stage, guest), run.wave),
         };

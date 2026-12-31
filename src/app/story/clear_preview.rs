@@ -8,6 +8,7 @@ impl App {
         run.score = 12000;
         run.phase = Phase::Cleared;
         run.tally = Some(StageTally::new(0, 2000, 0.8));
+        run.pacts.choices = vec![0; run.stage.min(crate::story::pact::PACT_STAGES)];
     }
 
     pub(crate) fn story_defeat_preview(&mut self) {

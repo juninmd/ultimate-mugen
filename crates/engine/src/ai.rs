@@ -89,6 +89,9 @@ impl InputSource for Ai {
         if m.is_lane_scrolling() || m.lanes.gate {
             return 0;
         }
+        if let Some(bits) = crate::lane::ai_brawler_step(m, me) {
+            return bits;
+        }
         self.poll_fight(m, me) | crate::lane::ai_lane_bits(m, me) | crate::ring3d::ring_bits(m, me, self.level)
     }
 }
@@ -180,10 +183,11 @@ impl Ai {
         let r = self.r();
         self.profile.observe(e);
         let threat = self.sees_attack(e) || m.projectiles.iter().any(|p| p.faction == e.faction);
+        let guard_rate = (0.25 + skill * 0.6).min(if primordial { 0.75 } else if final_boss { 0.68 } else if boss { 0.55 } else { 1.0 }) * if m.lanes.active && !boss { 0.25 } else { 1.0 };
         if threat
             && dist < 140.0
             && self.guard.can_guard()
-            && r < (0.25 + skill * 0.6).min(if primordial { 0.75 } else if final_boss { 0.68 } else if boss { 0.55 } else { 1.0 })
+            && r < guard_rate
             && f.move_type != 'H'
         {
             self.hold = self.block_hold(e, back);

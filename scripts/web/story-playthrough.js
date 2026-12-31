@@ -60,7 +60,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const s = await state();
     if (!s) { await wait(200); continue; }
     const st = s.story;
-    const decision = st ? `${st.mercy}.${st.mercy_pending}.${st.helper_pending}.${st.helper_cursor}.${st.helper_chosen}` : '-';
+    const decision = st ? `${st.mercy}.${st.mercy_pending}.${st.helper_pending}.${st.helper_cursor}.${st.helper_chosen}.${st.pact_pending}` : '-';
     const sig = `${s.screen}|${st ? `${st.stage}.${st.wave}.${st.phase}.${st.credits}.${decision}` : '-'}`;
     if (sig !== last) {
       note(`${sig} score=${st ? st.score : '-'} fighters=${s.fighters.map(f => `s${f.side}:${f.life.toFixed(0)}/${f.max.toFixed(0)}`).join(' ')}`);
@@ -88,7 +88,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     } else {
       await setKeys(new Set());
       if (s.screen === 'story' && st && (st.phase === 'Victory' || st.phase === 'Defeated')) { await wait(2500); await shot(`end-${st.phase}-${s.screen}-${Date.now() - t0}`); }
-      if (s.screen === 'story' && st && st.phase === 'Intro' && st.stage === finalStage) {
+      if (s.screen === 'story' && st && st.phase === 'Cleared' && st.pact_pending) {
+        await tap(st.stage % 2 === 0 ? 'ArrowRight' : 'ArrowLeft');
+      } else if (s.screen === 'story' && st && st.phase === 'Intro' && st.stage === finalStage) {
         if (st.helper_pending) {
           if (chooseHelper && st.helper_cursor === 0 && !helperCursorMoved) {
             helperCursorMoved = true;

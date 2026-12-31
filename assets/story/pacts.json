@@ -1,0 +1,140 @@
+{
+  "stages": [
+    {
+      "witness": { "en": "Dona Tereza", "pt": "Dona Tereza", "es": "Doña Tereza" },
+      "title": { "en": "The Alley's Debt", "pt": "A Dívida do Beco", "es": "La Deuda del Callejón" },
+      "prompt": {
+        "en": "The lookout is tied at your feet and Dona Tereza's stall still smokes. What do you do with him?",
+        "pt": "O vigia está amarrado aos seus pés e a barraca da Dona Tereza ainda solta fumaça. O que você faz com ele?",
+        "es": "El vigía está atado a tus pies y el puesto de Doña Tereza aún humea. ¿Qué haces con él?"
+      },
+      "left_label": { "en": "HAND HIM OVER", "pt": "ENTREGAR À JUSTIÇA", "es": "ENTREGARLO A LA JUSTICIA" },
+      "left_blurb": {
+        "en": "Shutters open across the Subway; the motorman Otávio tips you off and the ambushes thin out.",
+        "pt": "As portas se abrem no Metrô; o maquinista Otávio avisa você e as emboscadas rareiam.",
+        "es": "Se abren las persianas en el Metro; el maquinista Otávio te avisa y las emboscadas disminuyen."
+      },
+      "left_witness": {
+        "en": "The shutters opened because you did the right thing. Otávio the motorman waits at the Subway with a tip.",
+        "pt": "As portas se abriram porque você fez a coisa certa. Seu Otávio, o maquinista, espera no Metrô com um aviso.",
+        "es": "Las persianas se abrieron porque hiciste lo correcto. Don Otávio, el maquinista, espera en el Metro con un aviso."
+      },
+      "right_label": { "en": "LET THE BLOCK DECIDE", "pt": "DEIXAR O BAIRRO DECIDIR", "es": "QUE DECIDA EL BARRIO" },
+      "right_blurb": {
+        "en": "The alley kids meet you in the Subway with one extra body in the first wave. The block's thanks heal you.",
+        "pt": "Os meninos do beco aparecem no Metrô somando um corpo extra na primeira onda. A gratidão do bairro cura você.",
+        "es": "Los niños del callejón aparecen en el Metro sumando un cuerpo extra en la primera ola. La gratitud del barrio te cura."
+      },
+      "right_witness": {
+        "en": "The whole block walked out behind you. The alley kids remember who stood up for them.",
+        "pt": "O bairro inteiro saiu atrás de você. Os meninos do beco lembram quem ficou do lado deles.",
+        "es": "Todo el barrio salió detrás de ti. Los niños del callejón recuerdan quién estuvo de su lado."
+      }
+    },
+    {
+      "witness": { "en": "Seu Otávio", "pt": "Seu Otávio", "es": "Don Otávio" },
+      "title": { "en": "The Last Train", "pt": "O Último Trem", "es": "El Último Tren" },
+      "prompt": {
+        "en": "Otávio grips the brake lever: the gang wired the last train to derail. Stop the line, or chase Marlow while the trail is hot?",
+        "pt": "Otávio segura a alavanca de freio: a gangue armou o último trem para descarrilhar. Parar a linha ou caçar Marlow enquanto o rastro está quente?",
+        "es": "Otávio sujeta la palanca de freno: la banda preparó el último tren para descarrilar. ¿Detener la línea o perseguir a Marlow mientras el rastro está caliente?"
+      },
+      "left_label": { "en": "STOP THE DERAILMENT", "pt": "PARAR O DESCARILHAMENTO", "es": "DETENER EL DESCARRILE" },
+      "left_blurb": {
+        "en": "The Bamboo Grove greets you with quiet whispers, and a guide falls in beside you.",
+        "pt": "O Bambuzal recebe você em sussurros mansos, e um guia caminha ao seu lado.",
+        "es": "El Bosque de Bambú te recibe con susurros serenos, y un guía camina a tu lado."
+      },
+      "left_witness": {
+        "en": "You stopped the train before anyone screamed. A guide from the bamboo saw it and will lead your first step.",
+        "pt": "Você parou o trem antes de qualquer grito. Um guia do bambuzal viu e vai guiar seu primeiro passo.",
+        "es": "Detuviste el tren antes de cualquier grito. Un guía del bambú lo vio y guiará tu primer paso."
+      },
+      "right_label": { "en": "CHASE THE BOSS", "pt": "CAÇAR O CHEFE", "es": "PERSIGUIR AL JEFE" },
+      "right_blurb": {
+        "en": "The trail stays hot for a heavy score bonus, but the Bamboo Grove hears you coming with an extra ambush.",
+        "pt": "O rastro rende um bom bônus de pontos, mas o Bambuzal ouve você chegar com uma emboscada extra.",
+        "es": "El rastro paga una buena bonificación, pero el Bosque de Bambú te oye llegar con una emboscada extra."
+      },
+      "right_witness": {
+        "en": "You ran down the tracks after the boss. The trail is hot, and the bamboo already heard your steps.",
+        "pt": "Você correu pelos trilhos atrás do chefe. O rastro está quente, e o bambu já ouviu seus passos.",
+        "es": "Corriste por las vías tras el jefe. El rastro está caliente, y el bambú ya oyó tus pasos."
+      }
+    },
+    {
+      "witness": { "en": "Nina", "pt": "Nina", "es": "Nina" },
+      "title": { "en": "The Name You Carried", "pt": "O Nome Que Você Carregou", "es": "El Nombre Que Llevaste" },
+      "prompt": {
+        "en": "Nina holds a folded note for the rooftops. Send word ahead with her, or keep your arrival a secret?",
+        "pt": "Nina segura um bilhete dobrado para os telhados. Mandar a palavra adiante com ela ou guardar sua chegada em segredo?",
+        "es": "Nina sostiene una nota doblada para las azoteas. ¿Mandar la palabra con ella o guardar tu llegada en secreto?"
+      },
+      "left_label": { "en": "SEND THE WORD", "pt": "MANDAR A PALAVRA", "es": "MANDAR LA PALABRA" },
+      "left_blurb": {
+        "en": "Industrial guards stand down, a courier fights one wave beside you, and Garan learns your name.",
+        "pt": "Os vigias da Industrial abaixam as armas, um mensageiro luta uma onda ao seu lado e Garan descobre seu nome.",
+        "es": "Los guardias de la Industrial bajan las armas, un mensajero lucha una ola a tu lado y Garan conoce tu nombre."
+      },
+      "left_witness": {
+        "en": "Your word arrived before you. The guards stepped back, and a courier ran ahead to fight at your side.",
+        "pt": "Sua palavra chegou antes de você. Os vigias recuaram, e um mensageiro correu para lutar ao seu lado.",
+        "es": "Tu palabra llegó antes que tú. Los guardias retrocedieron y un mensajero corrió a luchar a tu lado."
+      },
+      "right_label": { "en": "KEEP IT QUIET", "pt": "FICAR EM SILÊNCIO", "es": "GUARDAR SILENCIO" },
+      "right_blurb": {
+        "en": "A steel colossus ambushes the Industrial floor, but the rooftop boss never sees you coming.",
+        "pt": "Um colosso de aço embosca o chão da Industrial, mas o chefão da cobertura nunca vê você chegar.",
+        "es": "Un coloso de acero embosca el suelo de la Industrial, pero el jefe de la azotea nunca te ve llegar."
+      },
+      "right_witness": {
+        "en": "Nobody knows you are here. The steel giant never saw you arrive, and neither will the man on the roof.",
+        "pt": "Ninguém sabe que você está aqui. O gigante de aço não viu você chegar, e o homem no telhado também não vai.",
+        "es": "Nadie sabe que estás aquí. El gigante de acero no te vio llegar, y el hombre de la azotea tampoco."
+      }
+    }
+  ],
+  "rooftop": {
+    "lantern": {
+      "en": "The whole neighbourhood sent word ahead, {boss}. I did not climb alone.",
+      "pt": "A vizinhança inteira mandou recado, {boss}. Eu não subi sozinho.",
+      "es": "Todo el barrio mandó aviso, {boss}. No subí solo."
+    },
+    "iron": {
+      "en": "Every alley, track and furnace in this city led me to you, {boss}.",
+      "pt": "Cada beco, trilho e fornalha desta cidade me trouxe até você, {boss}.",
+      "es": "Cada callejón, vía y horno de esta ciudad me trajo hasta ti, {boss}."
+    },
+    "shadow": {
+      "en": "Nobody saw me climb, {boss}. Only you will remember my name.",
+      "pt": "Ninguém me viu subir, {boss}. Só você vai lembrar do meu nome.",
+      "es": "Nadie me vio subir, {boss}. Solo tú recordarás mi nombre."
+    }
+  },
+  "endings": {
+    "lantern": {
+      "title": { "en": "The Lantern Pact", "pt": "O Pacto da Lanterna", "es": "El Pacto de la Linterna" },
+      "page": {
+        "en": "In the morning Tereza hung a lantern over her rebuilt stall, Otávio left the Subway gate open for the children, and Nina wrote your name on the wall of the block. A city does not rise from one punch: it rises from the hands that choose to stay.",
+        "pt": "Pela manhã Tereza pendurou uma lanterna sobre a barraca reconstruída, Otávio deixou o portão do Metrô aberto para as crianças e Nina escreveu seu nome no muro do bairro. Uma cidade não se levanta com um soco: ela se levanta com as mãos que decidem ficar.",
+        "es": "Por la mañana Tereza colgó una linterna sobre su puesto reconstruido, Otávio dejó abierta la reja del Metro para los niños y Nina escribió tu nombre en el muro del barrio. Una ciudad no se levanta de un golpe: se levanta con las manos que deciden quedarse."
+      }
+    },
+    "iron": {
+      "title": { "en": "The Iron Pact", "pt": "O Pacto de Ferro", "es": "El Pacto de Hierro" },
+      "page": {
+        "en": "You left a trail of open doors and broken chains. The alley keeps its market, the subway runs on time, and the furnaces burn for the people who work them. Nobody agrees on who you were, but everyone agrees the streets bend a little differently now.",
+        "pt": "Você deixou um rastro de portas abertas e correntes quebradas. O beco mantém sua feira, o metrô corre no horário e as fornalhas queimam para quem trabalha nelas. Ninguém concorda sobre quem você foi, mas todos concordam que as ruas agora entortam um pouco diferente.",
+        "es": "Dejaste un rastro de puertas abiertas y cadenas rotas. El callejón conserva su mercado, el metro corre puntual y los hornos arden para quienes trabajan en ellos. Nadie coincide en quién fuiste, pero todos coinciden en que las calles ahora se doblan distinto."
+      }
+    },
+    "shadow": {
+      "title": { "en": "The Shadow Pact", "pt": "O Pacto da Sombra", "es": "El Pacto de la Sombra" },
+      "page": {
+        "en": "The city woke lighter and never learned why. Tereza still leaves a bowl out at closing, Otávio swears the last train was saved by a ghost, and Nina tells the alley kids about the fighter who climbed without a sound. Some victories are signed in silence.",
+        "pt": "A cidade acordou mais leve e nunca soube por quê. Tereza ainda deixa uma tigela na porta ao fechar, Otávio jura que um fantasma salvou o último trem e Nina conta aos meninos do beco sobre o lutador que subiu sem fazer barulho. Algumas vitórias são assinadas em silêncio.",
+        "es": "La ciudad despertó más ligera y nunca supo por qué. Tereza aún deja un cuenco en la puerta al cerrar, Otávio jura que un fantasma salvó el último tren y Nina cuenta a los niños del callejón sobre el luchador que subió sin hacer ruido. Algunas victorias se firman en silencio."
+      }
+    }
+  }
+}

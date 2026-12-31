@@ -60,7 +60,7 @@ fn box_reaches(a: Option<Box4>, d: Option<Box4>, margin: f32) -> bool {
 
 impl Match {
     pub(crate) fn guards_by_button(&self, i: usize) -> bool {
-        self.swarm.is_some() && self.fighters[i].piloted
+        (self.swarm.is_some() || self.lanes.active) && self.fighters[i].piloted
     }
 
     pub(crate) fn wants_guard(&self, i: usize, back: bool) -> bool {

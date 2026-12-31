@@ -62,12 +62,18 @@ impl App {
                 (beat.text.clone(), lines)
             }
         };
+        let rows = wrapped.1.len().max(1);
+        let (size, top, row_h) = match rows {
+            1 | 2 => (22.0, 34.0, 28.0),
+            3 => (20.0, 27.0, 22.0),
+            _ => (16.0, 20.0, (BOX_H - 40.0) / (rows - 1) as f32),
+        };
         for (row, line) in crate::story::typewriter::reveal(&wrapped.1, shown).into_iter().enumerate() {
             self.ui.text(
                 line,
                 116.0,
-                BOX_Y + 34.0 + row as f32 * 28.0,
-                22.0,
+                BOX_Y + top + row as f32 * row_h,
+                size,
                 ink,
                 Align::Left,
                 false,

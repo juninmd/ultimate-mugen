@@ -1,8 +1,9 @@
-use super::{Next, StoryRun};
+use super::{pact, HelperPick, Next, Phase, StoryRun};
 use serde::{Deserialize, Serialize};
 
 const FILE: &str = "story-checkpoint.json";
-const VERSION: u8 = 1;
+const VERSION: u8 = 2;
+const LEGACY_VERSION: u8 = 1;
 
 #[derive(Serialize, Deserialize)]
 pub(crate) struct Checkpoint {
@@ -17,6 +18,16 @@ pub(crate) struct Checkpoint {
     credits: u8,
     #[serde(default)]
     seed: u32,
+    #[serde(default)]
+    pacts: Vec<u8>,
+    #[serde(default)]
+    mercy: Option<bool>,
+    #[serde(default)]
+    wave: usize,
+    #[serde(default)]
+    prefight: usize,
+    #[serde(default)]
+    helper: HelperPick,
 }
 
 impl Checkpoint {
@@ -32,6 +43,11 @@ impl Checkpoint {
             life: run.life,
             credits: run.credits,
             seed: run.seed,
+            pacts: run.pacts.choices.clone(),
+            mercy: run.mercy,
+            wave: run.wave,
+            prefight: run.prefight,
+            helper: run.helper.clone(),
         };
         if let Ok(json) = serde_json::to_string(&checkpoint) {
             crate::storage::write(FILE, &json);
@@ -45,15 +61,35 @@ impl Checkpoint {
     }
 
     pub(crate) fn restore(&self) -> Option<StoryRun> {
-        let run = StoryRun {
+        let mut run = StoryRun {
             stage: self.stage,
             score: self.score,
             life: self.life,
             credits: self.credits,
             seed: self.seed,
+            wave: self.wave,
+            prefight: self.prefight,
+            mercy: self.mercy,
+            helper: self.helper.clone(),
+            pacts: pact::Pacts { choices: self.pacts.clone() },
             ..StoryRun::default()
         };
-        (self.version == VERSION
+        let expected = self.stage.min(pact::PACT_STAGES);
+        let pacts_ok = if self.version == LEGACY_VERSION {
+            self.pacts.is_empty()
+        } else {
+            self.pacts.len() <= expected && pact::valid_choices(&self.pacts)
+        };
+        let helper_ok = match &self.helper {
+            HelperPick::Chosen(id) => !id.is_empty() && id.len() <= 64,
+            _ => true,
+        };
+        let progress_ok = self.wave <= run.stage_wave_count()
+            && self.prefight <= super::prefight::PAGES
+            && helper_ok;
+        let valid = (self.version == VERSION || self.version == LEGACY_VERSION)
+            && pacts_ok
+            && progress_ok
             && self.campaign == run.script().campaign.id
             && !self.fighter.is_empty()
             && (1..=crate::settings::PALETTE_COUNT as i32).contains(&self.palette)
@@ -62,8 +98,18 @@ impl Checkpoint {
             && (0.0..=1.0).contains(&run.life)
             && run.life > 0.0
             && run.score >= 0
-            && run.credits <= run.script().campaign.credits)
-            .then_some(run)
+            && run.credits <= run.script().campaign.credits;
+        if !valid {
+            return None;
+        }
+        let floor = self.stage.saturating_sub(1).min(pact::PACT_STAGES);
+        while run.pacts.choices.len() < floor {
+            run.pacts.choices.push(0);
+        }
+        if self.stage <= pact::PACT_STAGES && run.pacts.choices.len() < run.stage {
+            run.phase = Phase::Cleared;
+        }
+        Some(run)
     }
 
     pub(crate) fn clear() {

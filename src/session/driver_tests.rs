@@ -149,3 +149,27 @@ fn hero_and_boss_start_training_with_free_meter_but_the_boss_keeps_its_normal_ov
     let boss_f = normal.m.roots().find(|f| f.side == 1).unwrap();
     assert_eq!(boss_f.power, 2000.0);
 }
+
+#[test]
+fn watch_toggle_hands_p1_to_human_and_back_to_cpu() {
+    let mut sess = Session::new(
+        [vec![named(HERO)], vec![named(MATE)]],
+        flat_stage(),
+        vec![Pilot::Cpu(Ai::new(4, 11)), Pilot::Cpu(Ai::new(4, 77))],
+        false,
+        false,
+        false,
+        false,
+        false,
+        [1.0, 1.0],
+    );
+    assert!(sess.human_ids().is_empty());
+    assert!(sess.toggle_watch_control(4));
+    assert_eq!(sess.human_ids().len(), 1);
+    let roots = sess.m.root_indices();
+    let p1 = sess.m.fighters[roots[0]].id;
+    assert_eq!(sess.human_ids(), vec![p1]);
+    assert!(!sess.toggle_watch_control(4));
+    assert!(sess.human_ids().is_empty());
+    assert!(matches!(sess.pilots[0], Pilot::Cpu(_)));
+}

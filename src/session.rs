@@ -577,6 +577,32 @@ impl Session {
         }
     }
 
+    /// Watch mode: let the player jump in as P1, or hand control back to the CPU.
+    /// Returns `true` when P1 is now human-controlled.
+    pub fn toggle_watch_control(&mut self, level: i32) -> bool {
+        if self.pilots.len() != 2 || self.m.team_simul || self.m.team_tag {
+            return self.pilots.iter().any(|p| matches!(p, Pilot::Human(0)));
+        }
+        let roots = self.m.root_indices();
+        let Some(p1_slot) = roots
+            .iter()
+            .position(|&fi| self.m.fighters[fi].side == 0)
+        else {
+            return false;
+        };
+        match &self.pilots[p1_slot] {
+            Pilot::Human(0) => {
+                self.pilots[p1_slot] = Pilot::Cpu(Ai::new(level, 11));
+                false
+            }
+            Pilot::Cpu(_) => {
+                self.pilots[p1_slot] = Pilot::Human(0);
+                true
+            }
+            _ => self.pilots.iter().any(|p| matches!(p, Pilot::Human(0))),
+        }
+    }
+
     /// One simulation tick plus its visual effects update (used by the screenshot tour).
     pub fn step_visual(&mut self, c: &mut Controls, audio: &mut Audio) {
         self.step(c, audio);

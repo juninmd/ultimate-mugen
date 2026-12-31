@@ -39,4 +39,37 @@ impl App {
             true,
         );
     }
+
+    pub(super) fn watch_control_hint_draw(&self) {
+        if self.mode != super::mode::Mode::Watch || self.replaying.is_some() {
+            return;
+        }
+        let Some(s) = self.session.as_ref() else {
+            return;
+        };
+        if s.paused {
+            return;
+        }
+        let human = s.pilots.iter().any(|p| matches!(p, crate::session::Pilot::Human(0)));
+        let line = if human {
+            tr3("TAB: devolver para CPU", "TAB: return to CPU", "TAB: devolver a CPU")
+        } else {
+            tr3("TAB: assumir o controle", "TAB: take control", "TAB: tomar el control")
+        };
+        let w = self.ui.measure(line, 15.0, true) + 34.0;
+        let x = (VW - w) / 2.0;
+        let y = 676.0;
+        let accent = if human { hex("#6dff9e") } else { hex("#ffcc33") };
+        self.ui.hud_card((x, y, w, 30.0), accent, 0.9);
+        self.ui.text(line, VW / 2.0, y + 20.0, 15.0, WHITE, Align::Center, true);
+    }
+}
+
+pub(super) fn watch_takeover_toast(human: bool) -> String {
+    if human {
+        tr3("Você assumiu o controle (Tab para voltar à CPU)", "You took control (Tab to return to CPU)", "Tomaste el control (Tab para volver a la CPU)")
+    } else {
+        tr3("CPU retomou o controle", "CPU took back control", "La CPU retomó el control")
+    }
+    .to_string()
 }

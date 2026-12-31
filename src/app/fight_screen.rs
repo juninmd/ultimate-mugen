@@ -72,7 +72,8 @@ impl App {
             s.paused = false;
         }
         if is_key_pressed(KeyCode::Tab) && !s.paused && !replaying {
-            s.switch_control();
+            if self.mode == Mode::Watch { self.pause.toast = Some((super::simple_hud::watch_takeover_toast(s.toggle_watch_control(self.ai_level)), 2.0)); }
+            else { s.switch_control(); }
         }
         if is_key_pressed(KeyCode::V) && !s.paused && !replaying { s.r.pov = !s.r.pov; }
         s.vfx.banner_top = if crate::hud::crowds_center(&s.m) { 178.0 } else if self.c.touch.enabled { 170.0 } else if s.m.training { 214.0 } else { 124.0 };
@@ -114,7 +115,7 @@ impl App {
             crate::app::replay_transport::draw(self);
         }
         if !scene {
-            self.trials_draw(); self.tutorial_draw(); self.simple_controls_draw();
+            self.trials_draw(); self.tutorial_draw(); self.simple_controls_draw(); self.watch_control_hint_draw();
             if self.survival_is_playing() {
                 self.survival_hud();
             }

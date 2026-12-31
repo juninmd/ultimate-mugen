@@ -1,11 +1,23 @@
-use super::{App, ArcadeBout, Screen};
+use super::{App, Screen};
 use crate::app::menu_return;
 use crate::gfx::*;
 use crate::ui::*;
 
 pub(crate) const ARCADE_CHRONICLE: u8 = 220;
-
 const HOLD: f32 = 0.35;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct ArcadeBout {
+    pub foe: usize,
+    pub won: bool,
+    pub boss: bool,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct RunLog {
+    pub bouts: Vec<ArcadeBout>,
+    pub next_menu: bool,
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum ChronicleNext {
@@ -28,21 +40,18 @@ impl App {
         let Some(run) = self.arcade.as_mut() else { return };
         let Some(&foe) = run.ladder.get(run.index) else { return };
         let boss = run.boss == Some(foe);
-        if run.record.last().is_some_and(|b| b.foe == foe && b.won == won && b.boss == boss) {
+        if run.chronicle.bouts.last().is_some_and(|b| b.foe == foe && b.won == won && b.boss == boss) {
             return;
         }
-        run.record.push(ArcadeBout { foe, won, boss });
+        run.chronicle.bouts.push(ArcadeBout { foe, won, boss });
     }
 
     pub(crate) fn arcade_show_chronicle(&mut self, next: ChronicleNext) -> bool {
         let Some(run) = self.arcade.as_mut() else { return false };
-        if run.record.is_empty() {
+        if run.chronicle.bouts.is_empty() {
             return false;
         }
-        run.chronicle_next = match next {
-            ChronicleNext::Select => 0,
-            ChronicleNext::Menu => 1,
-        };
+        run.chronicle.next_menu = matches!(next, ChronicleNext::Menu);
         self.screen = Screen::Cutscene { kind: ARCADE_CHRONICLE, page: 0, t: 0.0 };
         true
     }
@@ -52,7 +61,7 @@ impl App {
             self.arcade_chronicle_done();
             return;
         };
-        let record = run.record.clone();
+        let record = run.chronicle.bouts.clone();
         let (wins, losses) = rows(&record);
         let won = cleared(&record);
         let hero = self.sel.0;
@@ -125,8 +134,8 @@ impl App {
     }
 
     pub(crate) fn arcade_chronicle_done(&mut self) {
-        let next = self.arcade.as_ref().map(|r| r.chronicle_next).unwrap_or(0);
-        if next == 1 {
+        let next_menu = self.arcade.as_ref().is_some_and(|r| r.chronicle.next_menu);
+        if next_menu {
             self.arcade_end_run();
             self.screen = Screen::Menu { cur: menu_return::slot() };
         } else {
@@ -138,8 +147,7 @@ impl App {
 
 #[cfg(test)]
 mod tests {
-    use super::super::ArcadeBout;
-    use super::{cleared, rows};
+    use super::{cleared, rows, ArcadeBout};
 
     fn bout(foe: usize, won: bool, boss: bool) -> ArcadeBout {
         ArcadeBout { foe, won, boss }

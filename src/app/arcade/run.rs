@@ -1,3 +1,4 @@
+use super::chronicle::RunLog;
 use super::possession::Possession;
 use ume_engine::matchs::GrudgeRule;
 
@@ -17,13 +18,6 @@ pub(crate) struct Hunt {
     pub waiting: bool,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) struct ArcadeBout {
-    pub foe: usize,
-    pub won: bool,
-    pub boss: bool,
-}
-
 pub(crate) struct ArcadeRun {
     pub(crate) ladder: Vec<usize>,
     pub(crate) index: usize,
@@ -36,9 +30,7 @@ pub(crate) struct ArcadeRun {
     pub(crate) told: u8,
     pub(crate) hunt: Option<Hunt>,
     pub(crate) throne: Option<GrudgeRule>,
-    pub(crate) fate: super::fate::Fate,
-    pub(crate) record: Vec<ArcadeBout>,
-    pub(crate) chronicle_next: u8,
+    pub(crate) fate: super::fate::Fate, pub(crate) chronicle: RunLog,
     pub(super) route_stages: Option<Vec<Option<usize>>>,
     route_storyboards: Option<Vec<Vec<String>>>,
     storyboard_cursors: Option<Vec<usize>>,
@@ -64,9 +56,7 @@ impl ArcadeRun {
             told: 0,
             hunt: None,
             throne: None,
-            fate: Default::default(),
-            record: Vec::new(),
-            chronicle_next: 0,
+            fate: Default::default(), chronicle: RunLog::default(),
             route_stages,
             storyboard_cursors: route_storyboards
                 .as_ref()

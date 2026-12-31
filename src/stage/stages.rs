@@ -24,6 +24,7 @@ mod web_preview;
 pub use story_strip::*;
 mod wonders;
 pub mod frontiers;
+pub mod streets;
 pub mod meta;
 pub mod finale; pub(crate) mod floor_scroll; pub(crate) mod looping; pub(crate) mod story_loop; pub(crate) mod scenery;
 mod types;

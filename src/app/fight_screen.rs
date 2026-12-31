@@ -2,6 +2,7 @@ use super::*;
 
 mod focus_pause;
 pub(crate) mod training_step;
+pub(crate) mod training_speed;
 
 impl App {
     pub(super) async fn fight(&mut self, dt: f32) {
@@ -24,10 +25,12 @@ impl App {
         }
         let replay_total = if replaying { self.replaying.as_ref().map(|r| r.rec.len()).unwrap_or(0) } else { 0 };
         self.training_snapshot_hotkeys();
+        self.training_speed_hotkey();
         let Some(s) = self.session.as_mut() else {
             self.screen = Screen::Menu { cur: menu_return::slot() };
             return;
         };
+        s.hud.training_speed_label = training_speed::label(self.training_speed);
         if self.c.pressed(nav::AUX) {
             s.r.debug = !s.r.debug;
             self.debug_boxes = s.r.debug; crate::hud::debug_panel::set(s.r.debug);

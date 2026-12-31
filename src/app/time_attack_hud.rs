@@ -32,7 +32,12 @@ impl App {
         let elapsed = ticks_to_ms(sess.m.game_time);
         self.time_attack_last_ms = Some(elapsed);
         if winner == 0 {
-            let name = sess.m.fighters.first().map(|f| f.def.display_name.clone()).unwrap_or_default();
+            let name = self
+                .reg
+                .chars
+                .get(self.sel.0)
+                .map(|c| c.name.clone())
+                .unwrap_or_default();
             let best = load_best_ms(&name);
             if is_new_record(elapsed, best) {
                 save_best_ms(&name, elapsed);

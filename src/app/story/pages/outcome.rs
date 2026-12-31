@@ -28,6 +28,7 @@ impl App {
         let color = Color::new(STAGES[done.min(STAGES.len() - 1)].accent[0], STAGES[done.min(STAGES.len() - 1)].accent[1], STAGES[done.min(STAGES.len() - 1)].accent[2], 1.0);
         self.story_feat_panel(&FEAT.arriving(t, (-880.0, 0.0)), done, color);
         sfx(&self.ui, &Sfx { text: "K.O.!", x: 56.0, y: 610.0, size: 104.0, slope: -0.06, fill: GOLD, edge: INK }, t - 0.3);
+        self.story_aftermath_dispatch(run, done, t);
         let shown = TALLY.arriving(t - 0.25, (560.0, 0.0));
         if t > 0.25 {
             self.story_panel(&shown, (GOLD, deep(GOLD, 0.65)), |app| {
@@ -69,6 +70,24 @@ impl App {
         });
     }
 
+    fn story_aftermath_dispatch(&mut self, run: &StoryRun, done: usize, t: f32) {
+        if t < 0.8 {
+            return;
+        }
+        let lang = crate::i18n::get();
+        let title = crate::story::aftermath::title(lang);
+        let words = crate::story::aftermath::boss_last_words(done, lang);
+        let reaction = crate::story::aftermath::street_reaction(done, run.pacts.choice(done), run.mercy, lang);
+        let x = 56.0;
+        let y = 392.0;
+        let w = 660.0;
+        self.ui.rect(x - 10.0, y - 28.0, w, 118.0, alpha(INK, 0.72));
+        self.ui.rect_lines(x - 10.0, y - 28.0, w, 118.0, 2.0, alpha(WHITE, 0.25));
+        self.ui.text_bold(title, x + 8.0, y, 18.0, hex("#ffdd77"), INK, Align::Left);
+        Caption { text: words, x: x + 8.0, y: y + 14.0, wide: w - 24.0, size: 16.0 }.draw(&self.ui, t - 0.9);
+        self.ui.text(reaction, x + 8.0, y + 76.0, 15.0, alpha(WHITE, 0.82), Align::Left, false);
+    }
+
     pub(crate) fn story_defeat_page(&mut self, run: &StoryRun, accent: Color, t: f32) {
         let t = settled(t);
         self.story_paper(accent, text::stage_title(run.stage), &format!("{}/{}", run.stage + 1, run.stage_count()));
@@ -92,6 +111,11 @@ impl App {
         sfx(&self.ui, &Sfx { text: headline, x: 58.0, y: 190.0, size, slope: -0.03, fill: WHITE, edge: INK }, t - 0.15);
         let credits = if run.can_continue() { format!("{} · {}", text::score_line(run.score), text::credits_line(run.credits)) } else { text::score_line(run.score) };
         Caption { text: &credits, x: 62.0, y: 232.0, wide: 560.0, size: 22.0 }.draw(&self.ui, t - 0.6);
+        let lang = crate::i18n::get();
+        let taunt = crate::story::aftermath::defeat_taunt(run.stage, lang);
+        let taunt_title = crate::story::aftermath::title(lang);
+        self.ui.text_bold(taunt_title, 64.0, 520.0, 18.0, hex("#ff8a80"), INK, Align::Left);
+        Caption { text: taunt, x: 62.0, y: 532.0, wide: 560.0, size: 20.0 }.draw(&self.ui, t - 0.7);
         Caption { text: crate::story::tips::of(run.stage), x: 700.0, y: 566.0, wide: 520.0, size: 20.0 }.draw(&self.ui, t - 0.9);
     }
 }

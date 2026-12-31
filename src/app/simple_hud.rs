@@ -64,3 +64,12 @@ impl App {
         self.ui.text(line, VW / 2.0, y + 20.0, 15.0, WHITE, Align::Center, true);
     }
 }
+
+pub(super) fn watch_takeover_toast(human: bool) -> String {
+    if human {
+        tr3("Você assumiu o controle (Tab para voltar à CPU)", "You took control (Tab to return to CPU)", "Tomaste el control (Tab para volver a la CPU)")
+    } else {
+        tr3("CPU retomou o controle", "CPU took back control", "La CPU retomó el control")
+    }
+    .to_string()
+}

@@ -10,6 +10,8 @@ mod pact;
 mod outcome;
 #[path = "pages/talk.rs"]
 mod talk;
+#[path = "pages/briefing.rs"]
+mod briefing;
 
 use crate::app::App;
 use crate::comic::{panel::Panel, tone, INK, PAPER};

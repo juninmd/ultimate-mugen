@@ -50,9 +50,11 @@ impl App {
             return;
         }
         let talking = prefight::pending(&run);
-        let pacting = !talking && pact::pending(&run);
-        let choosing_helper = !talking && helper::pending(&run);
-        let deciding = !talking && (choice::pending(&run) || pacting || choosing_helper);
+        let briefing = !talking && crate::story::briefing::pending(&run);
+        let briefing_choice = briefing && crate::story::briefing::choosing(&run);
+        let pacting = !talking && !briefing && pact::pending(&run);
+        let choosing_helper = !talking && !briefing && helper::pending(&run);
+        let deciding = !talking && (choice::pending(&run) || pacting || choosing_helper || briefing_choice);
         if choosing_helper {
             let confirmed = self.c.pressed(nav::OK | nav::START) && t > 0.35;
             if self.story_helper_input(&run, confirmed) {
@@ -67,6 +69,26 @@ impl App {
             if let Some(side) = self.story_pact_choice(&run, t) {
                 self.decide_pact(side);
                 return;
+            }
+        } else if briefing {
+            let picked = self.story_briefing_page(&run, accent, t);
+            if briefing_choice {
+                let choice = picked
+                    .or_else(|| if self.c.pressed(nav::LEFT) { Some(1) } else { None })
+                    .or_else(|| if self.c.pressed(nav::UP) { Some(2) } else { None })
+                    .or_else(|| if self.c.pressed(nav::RIGHT) { Some(3) } else { None });
+                if let Some(side) = choice {
+                    if let Some(run) = self.story.as_mut() {
+                        if let Some(a) = crate::story::briefing::Approach::from_u8(side) {
+                            crate::story::briefing::apply(run, a);
+                        }
+                        run.briefing = crate::story::briefing::PAGES;
+                    }
+                    self.save_story_progress();
+                    self.audio.sfx("confirm");
+                    self.screen = Screen::Story { t: 0.0 };
+                    return;
+                }
             }
         } else if deciding {
             if let Some(mercy) = self.story_mercy_choice(&run, accent, t) {
@@ -85,6 +107,7 @@ impl App {
         }
         let prompt = match run.phase {
             _ if talking => crate::i18n::tr3("OK para avançar", "OK to advance", "OK para avanzar"),
+            _ if briefing && !briefing_choice => crate::i18n::tr3("OK para avançar", "OK to advance", "OK para avanzar"),
             Phase::Defeated if run.can_continue() => text::continue_with_credit(),
             Phase::Defeated | Phase::Victory => text::quit_label(),
             _ => text::press_start(),
@@ -100,7 +123,16 @@ impl App {
             self.screen = Screen::Story { t: 0.0 };
             return;
         }
-        if !talking && advances {
+        if briefing && !briefing_choice && advances {
+            self.audio.sfx("select");
+            if let Some(run) = self.story.as_mut() {
+                run.briefing = (run.briefing + 1).min(crate::story::briefing::PAGES - 1);
+            }
+            self.save_story_progress();
+            self.screen = Screen::Story { t: 0.0 };
+            return;
+        }
+        if !talking && !briefing && advances {
             self.audio.sfx("confirm");
             self.story_resume();
             return;

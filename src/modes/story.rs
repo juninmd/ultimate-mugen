@@ -1,5 +1,6 @@
 pub(crate) mod checkpoint;
 pub mod beats;
+pub mod briefing;
 pub mod choice;
 pub mod epilogue;
 pub mod epilogue_edit;

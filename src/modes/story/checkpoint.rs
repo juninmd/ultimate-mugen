@@ -28,6 +28,10 @@ pub(crate) struct Checkpoint {
     prefight: usize,
     #[serde(default)]
     helper: HelperPick,
+    #[serde(default)]
+    briefing: u8,
+    #[serde(default)]
+    approach: u8,
 }
 
 impl Checkpoint {
@@ -48,6 +52,8 @@ impl Checkpoint {
             wave: run.wave,
             prefight: run.prefight,
             helper: run.helper.clone(),
+            briefing: run.briefing,
+            approach: run.approach,
         };
         if let Ok(json) = serde_json::to_string(&checkpoint) {
             crate::storage::write(FILE, &json);
@@ -72,6 +78,8 @@ impl Checkpoint {
             mercy: self.mercy,
             helper: self.helper.clone(),
             pacts: pact::Pacts { choices: self.pacts.clone() },
+            briefing: self.briefing,
+            approach: self.approach,
             ..StoryRun::default()
         };
         let expected = self.stage.min(pact::PACT_STAGES);
@@ -98,7 +106,9 @@ impl Checkpoint {
             && (0.0..=1.0).contains(&run.life)
             && run.life > 0.0
             && run.score >= 0
-            && run.credits <= run.script().campaign.credits;
+            && run.credits <= run.script().campaign.credits
+            && self.briefing <= super::briefing::PAGES as u8
+            && self.approach <= 3;
         if !valid {
             return None;
         }

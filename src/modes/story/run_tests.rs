@@ -118,6 +118,18 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn briefing_choice_resets_when_advancing_to_next_stage() {
+        let mut run = StoryRun::default();
+        run.briefing = crate::story::briefing::PAGES;
+        run.approach = 2;
+        run.wave = run.stage_def().waves.len();
+        assert_eq!(run.won_fight(0, 1.0), Next::StageCleared);
+        assert_eq!(run.stage, 1);
+        assert_eq!(run.briefing, 0);
+        assert_eq!(run.approach, 0);
+    }
 }
 
 #[cfg(test)]

@@ -17,7 +17,7 @@ pub(crate) use boss_choice::BOSS_PICK;
 pub(crate) use finale::AUDIENCE;
 use finale::boss_rungs;
 pub(crate) use flow::{intro_back_returns_to_select, stage_select_for_mode, versus_back_cancels_arcade};
-pub(crate) use run::{Ally, ArcadeRun, Hunt};
+pub(crate) use run::{Ally, ArcadeBout, ArcadeRun, Hunt};
 mod ally;
 mod boss_choice;
 mod court;
@@ -31,6 +31,7 @@ mod fate_overlay;
 mod usurper;
 pub(crate) mod possession;
 pub(crate) mod boss_intro;
+pub(crate) mod chronicle;
 
 impl App {
     pub(crate) fn player_char_id(&self) -> String {

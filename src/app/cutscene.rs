@@ -134,6 +134,7 @@ impl App {
         if kind == possession::CHAMPION_PICK { self.champion_pick_screen(page, t); return; }
         if fate::is_choice(kind) { self.choice_screen(kind, page, t); return; }
         if arcade::boss_intro::is(kind) { self.boss_intro_card(t); return; }
+        if kind == arcade::chronicle::ARCADE_CHRONICLE { self.arcade_chronicle_screen(t); return; }
         let hero = self.sel.0;
         let Some(boss) = self.scene_boss(kind) else { self.cutscene_done(kind); return; };
         let boss_id = self.reg.chars[boss].id.trim_start_matches("umf:").to_string();
@@ -208,6 +209,7 @@ impl App {
 
     pub(crate) fn cutscene_done(&mut self, kind: u8) {
         if kind == 6 { self.route_storyboard_done(); return; }
+        if kind == arcade::chronicle::ARCADE_CHRONICLE { self.arcade_chronicle_done(); return; }
         if kind == 0 {
             self.begin_arcade_first_fight();
             return;
@@ -226,6 +228,9 @@ impl App {
             possession::FREED => Screen::Cutscene { kind: self.phase_scene(self.arcade_boss_phase()), page: 0, t: 0.0 },
             5 => Screen::Cutscene { kind: 2, page: 0, t: 0.0 },
             _ => {
+                if self.arcade_show_chronicle(crate::app::arcade::chronicle::ChronicleNext::Menu) {
+                    return;
+                }
                 self.replaying = None;
                 self.session = None;
                 self.team = None;

@@ -27,12 +27,16 @@ impl App {
             self.run_loss();
             return;
         }
+        if self.mode == Mode::Arcade && winner != 0 && self.replaying.is_none() {
+            self.arcade_record_bout(false);
+        }
         // arcade progression
         if advances && self.wakes_up() {
             return;
         }
         if advances {
             let boss = self.boss_idx();
+            self.arcade_record_bout(true);
             self.nemesis_cuts_in();
             let mut next_action = None;
             if let Some(run) = self.arcade.as_mut() {
@@ -180,6 +184,9 @@ impl App {
                     self.session = None;
                     self.team = None;
                     self.team_pick.clear();
+                    if self.mode == Mode::Arcade && self.arcade_show_chronicle(crate::app::arcade::chronicle::ChronicleNext::Select) {
+                        return;
+                    }
                     if self.mode == Mode::Arcade { self.arcade_end_run(); }
                     self.screen = Screen::Select {
                         cur: [self.sel.0, self.sel.1],
@@ -192,6 +199,9 @@ impl App {
                     self.ghost = None;
                     self.session = None;
                     self.team = None;
+                    if self.mode == Mode::Arcade && self.arcade_show_chronicle(crate::app::arcade::chronicle::ChronicleNext::Menu) {
+                        return;
+                    }
                     if self.mode == Mode::Arcade { self.arcade_end_run(); }
                     self.screen = Screen::Menu { cur: menu_return::slot() };
                 }

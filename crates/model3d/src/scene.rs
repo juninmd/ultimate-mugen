@@ -103,8 +103,7 @@ impl Model {
                     points: [at.flat(a), at.flat(b), at.flat(d)],
                     depth: (a[2] + b[2] + d[2]) / 3.0,
                     z: [a[2], b[2], d[2]],
-                    colors: [tri[0], tri[1], tri[2]]
-                        .map(|i| shade(normals[i as usize], prim.tone(i as usize))),
+                    colors: [tri[0], tri[1], tri[2]].map(|i| shade(normals[i as usize], prim.tone(i as usize))),
                     uv: wrapped_uv(
                         [tri[0], tri[1], tri[2]]
                             .map(|i| prim.uvs.get(i as usize).copied().unwrap_or([0.0; 2])),

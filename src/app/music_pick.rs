@@ -8,9 +8,7 @@ thread_local! {
 fn order() -> Vec<Option<u32>> {
     let epic = crate::audio::score::first_epic();
     let total = crate::audio::score::theme_count();
-    std::iter::once(None)
-        .chain((epic..total).chain(0..epic).map(Some))
-        .collect()
+    std::iter::once(None).chain((epic..total).chain(0..epic).map(Some)).collect()
 }
 
 pub(super) fn picked() -> Option<u32> {
@@ -28,12 +26,7 @@ pub(super) fn cycle(step: isize) {
 
 pub(super) fn label() -> String {
     let Some(id) = picked() else {
-        return tr3(
-            "Automática (do cenário)",
-            "Auto (stage track)",
-            "Automática (del escenario)",
-        )
-        .to_string();
+        return tr3("Automática (do cenário)", "Auto (stage track)", "Automática (del escenario)").to_string();
     };
     let epic = crate::audio::score::first_epic();
     if id >= epic {

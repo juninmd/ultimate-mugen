@@ -46,15 +46,7 @@ mod tests {
 impl crate::app::App {
     pub(crate) fn select_author(&self, author: &str, cx: f32, y: f32) {
         if let Some(by) = by_author(author, 30) {
-            self.ui.text(
-                &by,
-                cx,
-                y,
-                13.0,
-                crate::ui::hex("#22e8ff"),
-                crate::ui::Align::Center,
-                false,
-            );
+            self.ui.text(&by, cx, y, 13.0, crate::ui::hex("#22e8ff"), crate::ui::Align::Center, false);
         }
     }
 }

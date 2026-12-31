@@ -15,8 +15,8 @@ mod sfx_filter;
 pub mod state;
 pub mod tokens;
 pub mod version;
-pub mod view;
 pub mod zipdir;
+pub mod view;
 
 #[cfg(not(target_arch = "wasm32"))]
 mod fs_persist;
@@ -34,16 +34,13 @@ pub use client::{MarketError, RateLimit, Request, Response};
 pub use persist::{MemPersist, Persist};
 pub use repo::RepoRef;
 pub use secret::Secret;
-pub use state::{Installed, MarketState, RepoRecord};
 pub use tokens::{Source, Tokens};
+pub use state::{Installed, MarketState, RepoRecord};
 
 pub fn now_secs() -> u64 {
     #[cfg(not(target_arch = "wasm32"))]
     {
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_secs())
-            .unwrap_or(0)
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
     }
     #[cfg(target_arch = "wasm32")]
     {

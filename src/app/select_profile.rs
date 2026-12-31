@@ -100,14 +100,8 @@ impl App {
             alpha(accent, 0.0),
         );
         self.ui.rect(0.0, STRIP_Y, 4.0, STRIP_H, accent);
-        let has_flag = self
-            .ui
-            .flag(&profile.country, LEFT_EDGE, FLAG_Y, FLAG_W, 1.0);
-        let label_x = if has_flag {
-            LEFT_EDGE + FLAG_W + 12.0
-        } else {
-            LEFT_EDGE
-        };
+        let has_flag = self.ui.flag(&profile.country, LEFT_EDGE, FLAG_Y, FLAG_W, 1.0);
+        let label_x = if has_flag { LEFT_EDGE + FLAG_W + 12.0 } else { LEFT_EDGE };
         let label = crate::profile::nationality_label().to_uppercase();
         self.ui.text(
             &label,
@@ -143,11 +137,7 @@ impl App {
         WRAPPED.with(|cell| {
             let mut wrapped = cell.borrow_mut();
             if wrapped.key != entry.key || wrapped.lang != lang || wrapped.motive != motive {
-                let shown = if motive {
-                    &profile.motive
-                } else {
-                    &profile.bio
-                };
+                let shown = if motive { &profile.motive } else { &profile.bio };
                 let (size, lines) = self.fit_bio(shown.pick(lang), VW - EDGE - bio_x);
                 wrapped.motive = motive;
                 wrapped.size = size;

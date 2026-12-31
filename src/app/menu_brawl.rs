@@ -8,14 +8,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use ume_engine::chardef::CharDef;
 
-pub(super) const ROSTER: [&str; 6] = [
-    "npc_brute",
-    "npc_razor",
-    "npc_spitfire",
-    "npc_brute",
-    "npc_colossus",
-    "npc_phantom",
-];
+pub(super) const ROSTER: [&str; 6] = ["npc_brute", "npc_razor", "npc_spitfire", "npc_brute", "npc_colossus", "npc_phantom"];
 pub(super) const BASE_ANIMS: [i32; 7] = [0, 20, 5000, 5001, 5050, 5110, 5120];
 pub(super) const STRIKES: [&str; 3] = ["jab", "strong", "lkick"];
 pub(super) const X_MIN: f32 = 660.0;
@@ -88,12 +81,7 @@ impl Default for MenuBrawl {
                 taken: 0,
             })
             .collect();
-        MenuBrawl {
-            loaded: HashMap::new(),
-            fighters,
-            sparks: Vec::new(),
-            seed: 0x9e37_79b9,
-        }
+        MenuBrawl { loaded: HashMap::new(), fighters, sparks: Vec::new(), seed: 0x9e37_79b9 }
     }
 }
 
@@ -103,37 +91,17 @@ impl App {
             if self.menu_brawl.loaded.contains_key(id) {
                 continue;
             }
-            let Some(i) = self
-                .reg
-                .chars
-                .iter()
-                .position(|c| !c.mugen && c.id.ends_with(id))
-            else {
-                self.menu_brawl.loaded.insert(
-                    id,
-                    Loaded {
-                        def: Arc::new(CharDef::empty(id)),
-                        strikes: Vec::new(),
-                    },
-                );
+            let Some(i) = self.reg.chars.iter().position(|c| !c.mugen && c.id.ends_with(id)) else {
+                self.menu_brawl.loaded.insert(id, Loaded { def: Arc::new(CharDef::empty(id)), strikes: Vec::new() });
                 continue;
             };
-            let crate::registry::Src::Native(nc) = self.reg.chars[i].src.clone() else {
-                continue;
-            };
+            let crate::registry::Src::Native(nc) = self.reg.chars[i].src.clone() else { continue };
             if cfg!(target_arch = "wasm32") && !ume_native::has_sprite_pack(&nc.id) {
                 continue;
             }
             let numbers = ume_native::anim_numbers(&nc);
-            let strikes: Vec<i32> = STRIKES
-                .iter()
-                .filter_map(|n| numbers.get(*n).copied())
-                .collect();
-            let wanted: Vec<i32> = BASE_ANIMS
-                .iter()
-                .copied()
-                .chain(strikes.iter().copied())
-                .collect();
+            let strikes: Vec<i32> = STRIKES.iter().filter_map(|n| numbers.get(*n).copied()).collect();
+            let wanted: Vec<i32> = BASE_ANIMS.iter().copied().chain(strikes.iter().copied()).collect();
             let def = Arc::new(ume_native::compile_native_with(&nc, 1, true, Some(&wanted)));
             self.menu_brawl.loaded.insert(id, Loaded { def, strikes });
             return;
@@ -148,19 +116,13 @@ impl App {
         self.menu_brawl.step(get_frame_time().min(0.05));
         let clock = self.preview_t;
         let mut order: Vec<usize> = (0..self.menu_brawl.fighters.len()).collect();
-        order.sort_by(|&a, &b| {
-            self.menu_brawl.fighters[a]
-                .lane
-                .total_cmp(&self.menu_brawl.fighters[b].lane)
-        });
+        order.sort_by(|&a, &b| self.menu_brawl.fighters[a].lane.total_cmp(&self.menu_brawl.fighters[b].lane));
         for i in order {
             let (id, x, lane, face, phase, t, strike) = {
                 let f = &self.menu_brawl.fighters[i];
                 (f.id, f.x, f.lane, f.face, f.phase, f.t, f.strike)
             };
-            let Some(def) = self.menu_brawl.loaded.get(id).map(|l| l.def.clone()) else {
-                continue;
-            };
+            let Some(def) = self.menu_brawl.loaded.get(id).map(|l| l.def.clone()) else { continue };
             if def.anims.is_empty() {
                 continue;
             }
@@ -180,35 +142,15 @@ impl App {
             let mirror = face < 0.0;
             let sgn = if mirror { -1.0 } else { 1.0 };
             let s = self.ui.s;
-            draw_ellipse(
-                self.ui.x(x),
-                self.ui.y(ground + 4.0),
-                52.0 * s,
-                8.0 * s,
-                0.0,
-                Color::new(0.0, 0.0, 0.0, 0.4),
-            );
+            draw_ellipse(self.ui.x(x), self.ui.y(ground + 4.0), 52.0 * s, 8.0 * s, 0.0, Color::new(0.0, 0.0, 0.0, 0.4));
             let shade = 0.72 + 0.2 * lane;
             self.char_tint = Color::new(shade, shade * 0.92, shade * 1.05, 0.92);
-            self.draw_char_k(
-                &def,
-                anim,
-                at,
-                x - sgn * (e[2] + e[3]) * 0.5 * k,
-                ground - e[1] * k,
-                k,
-                mirror,
-            );
+            self.draw_char_k(&def, anim, at, x - sgn * (e[2] + e[3]) * 0.5 * k, ground - e[1] * k, k, mirror);
         }
         self.char_tint = WHITE;
         for sp in &self.menu_brawl.sparks {
             let a = 1.0 - sp.t / 0.2;
-            glow(
-                self.ui.x(sp.x),
-                self.ui.y(sp.y),
-                46.0 * self.ui.s * (0.6 + sp.t * 4.0),
-                Color::new(1.0, 0.82, 0.4, 0.8 * a),
-            );
+            glow(self.ui.x(sp.x), self.ui.y(sp.y), 46.0 * self.ui.s * (0.6 + sp.t * 4.0), Color::new(1.0, 0.82, 0.4, 0.8 * a));
         }
     }
 }

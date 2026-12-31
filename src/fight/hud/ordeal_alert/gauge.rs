@@ -215,13 +215,7 @@ where
     } else {
         let whole = slant::quad(p, 1, left, y, GAUGE.0, GAUGE.1);
         poly::grad_v(&whole, hex(words.cold.0), hex(words.cold.1));
-        let broken = GAUGE.0
-            * ordeal
-                .shrine
-                .broken()
-                .max(ordeal.hearth.melted())
-                .max(ordeal.mirage.shattered())
-                .max(ordeal.bloom.stripped());
+        let broken = GAUGE.0 * ordeal.shrine.broken().max(ordeal.hearth.melted()).max(ordeal.mirage.shattered()).max(ordeal.bloom.stripped());
         if broken > 0.0 {
             let part = slant::quad(p, 1, right - broken, y, broken, GAUGE.1);
             poly::grad_v(&part, hex(words.hot.0), hex(words.hot.1));

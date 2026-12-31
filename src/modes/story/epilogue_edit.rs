@@ -35,9 +35,7 @@ pub fn read(epilogue: &Epilogue, field: Field, lang: &str) -> String {
         return epilogue.scene.clone();
     }
     let mut copy = epilogue.clone();
-    slot(&mut copy, field)
-        .map(|text| text.pick(lang).to_string())
-        .unwrap_or_default()
+    slot(&mut copy, field).map(|text| text.pick(lang).to_string()).unwrap_or_default()
 }
 
 pub fn write(epilogue: &mut Epilogue, field: Field, lang: &str, text: &str) {
@@ -54,19 +52,13 @@ pub fn next_scene(current: &str, dir: i32) -> String {
 }
 
 pub fn commit_scene(id: &str, dir: i32) -> Result<(), String> {
-    let mut epilogue = epilogue_store::table()
-        .get(id)
-        .cloned()
-        .ok_or_else(|| format!("unknown epilogue {id}"))?;
+    let mut epilogue = epilogue_store::table().get(id).cloned().ok_or_else(|| format!("unknown epilogue {id}"))?;
     epilogue.scene = next_scene(&epilogue.scene, dir);
     epilogue_store::save_override(id, epilogue)
 }
 
 pub fn commit(id: &str, field: Field, lang: &str, text: &str) -> Result<(), String> {
-    let mut epilogue = epilogue_store::table()
-        .get(id)
-        .cloned()
-        .ok_or_else(|| format!("unknown epilogue {id}"))?;
+    let mut epilogue = epilogue_store::table().get(id).cloned().ok_or_else(|| format!("unknown epilogue {id}"))?;
     write(&mut epilogue, field, lang, text);
     epilogue_store::save_override(id, epilogue)
 }

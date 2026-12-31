@@ -38,10 +38,7 @@ mod tests {
         crate::register_native(Arc::new(crate::parse_char(json).unwrap()));
         let preview = compile_native_preview(&shifter, 1);
         let full = compile_native_with(&shifter, 1, false, None);
-        assert!(
-            preview.forms.iter().all(|form| form.target.is_none()),
-            "the menu draws no other fighter"
-        );
+        assert!(preview.forms.iter().all(|form| form.target.is_none()), "the menu draws no other fighter");
         assert_eq!(preview.forms.len(), full.forms.len());
         assert!(full.forms.iter().any(|form| form.target.is_some()));
     }

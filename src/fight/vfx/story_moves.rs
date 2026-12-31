@@ -21,13 +21,7 @@ impl Vfx {
             let known = state.held.contains(&f.id);
             if held && !known {
                 state.held.push(f.id);
-                self.float(
-                    f.pos.x,
-                    f.lane - 60.0,
-                    crate::i18n::tr("AGARRÃO!", "GRAB!").to_string(),
-                    14.0,
-                    GRAB_COLOR,
-                );
+                self.float(f.pos.x, f.lane - 60.0, crate::i18n::tr("AGARRÃO!", "GRAB!").to_string(), 14.0, GRAB_COLOR);
                 self.ring(f.pos.x, f.lane - 30.0, 60.0, 0.4, 2.0, GRAB_COLOR);
                 self.sfx.push("guardbreak");
             } else if !held && known {
@@ -44,12 +38,7 @@ impl Vfx {
             state.combo_mark = 0;
             return;
         }
-        let mark = COMBO_MARKS
-            .iter()
-            .rev()
-            .copied()
-            .find(|&c| hero.combo_count >= c)
-            .unwrap_or(0);
+        let mark = COMBO_MARKS.iter().rev().copied().find(|&c| hero.combo_count >= c).unwrap_or(0);
         if mark <= state.combo_mark {
             return;
         }

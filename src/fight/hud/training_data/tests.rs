@@ -39,24 +39,9 @@ fn analyze_matches_devtools_convention() {
 #[test]
 fn anim_frame_data_reads_hitboxes_from_the_animation() {
     let mk = |time, hit| ume_engine::chardef::AnimFrame {
-        group: 0,
-        index: 0,
-        x: 0.0,
-        y: 0.0,
-        time,
-        flip_h: false,
-        flip_v: false,
-        blend: ume_engine::chardef::Blend::None,
-        alpha: None,
-        xscale: 1.0,
-        yscale: 1.0,
-        angle: 0.0,
-        clsn1: if hit {
-            vec![[0.0, 0.0, 1.0, 1.0]]
-        } else {
-            vec![]
-        },
-        clsn2: vec![],
+        group: 0, index: 0, x: 0.0, y: 0.0, time, flip_h: false, flip_v: false,
+        blend: ume_engine::chardef::Blend::None, alpha: None, xscale: 1.0, yscale: 1.0, angle: 0.0,
+        clsn1: if hit { vec![[0.0, 0.0, 1.0, 1.0]] } else { vec![] }, clsn2: vec![],
         interp: None,
     };
     let anim = ume_engine::chardef::Animation {
@@ -66,10 +51,7 @@ fn anim_frame_data_reads_hitboxes_from_the_animation() {
         total_time: 9,
     };
     let fd = anim_frame_data(&anim);
-    assert_eq!(
-        (fd.anim, fd.startup, fd.active, fd.recovery, fd.total),
-        (210, 3, 3, 4, 9)
-    );
+    assert_eq!((fd.anim, fd.startup, fd.active, fd.recovery, fd.total), (210, 3, 3, 4, 9));
 }
 
 #[test]

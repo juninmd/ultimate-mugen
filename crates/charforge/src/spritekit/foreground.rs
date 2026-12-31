@@ -11,12 +11,7 @@ pub struct MaskOptions {
 
 impl Default for MaskOptions {
     fn default() -> Self {
-        MaskOptions {
-            background: None,
-            tolerance: 8,
-            ignore: Vec::new(),
-            alpha_threshold: 16,
-        }
+        MaskOptions { background: None, tolerance: 8, ignore: Vec::new(), alpha_threshold: 16 }
     }
 }
 
@@ -25,16 +20,12 @@ pub fn parse_color(text: &str) -> Result<[u8; 3], String> {
     if hex.len() != 6 {
         return Err(format!("color must be #rrggbb, got {text}"));
     }
-    let channel =
-        |i: usize| u8::from_str_radix(&hex[i..i + 2], 16).map_err(|e| format!("{text}: {e}"));
+    let channel = |i: usize| u8::from_str_radix(&hex[i..i + 2], 16).map_err(|e| format!("{text}: {e}"));
     Ok([channel(0)?, channel(2)?, channel(4)?])
 }
 
 fn distance(pixel: [u8; 4], color: [u8; 3]) -> i32 {
-    (0..3)
-        .map(|i| (pixel[i] as i32 - color[i] as i32).abs())
-        .max()
-        .unwrap_or(0)
+    (0..3).map(|i| (pixel[i] as i32 - color[i] as i32).abs()).max().unwrap_or(0)
 }
 
 fn border_color(image: &Rgba) -> [u8; 3] {
@@ -51,11 +42,7 @@ fn border_color(image: &Rgba) -> [u8; 3] {
         count(0, y);
         count(image.width - 1, y);
     }
-    counts
-        .into_iter()
-        .max_by_key(|(color, n)| (*n, std::cmp::Reverse(*color)))
-        .map(|(c, _)| c)
-        .unwrap_or([0, 0, 0])
+    counts.into_iter().max_by_key(|(color, n)| (*n, std::cmp::Reverse(*color))).map(|(c, _)| c).unwrap_or([0, 0, 0])
 }
 
 pub fn foreground_mask(image: &Rgba, options: &MaskOptions) -> Mask {
@@ -69,13 +56,9 @@ pub fn foreground_mask(image: &Rgba, options: &MaskOptions) -> Mask {
             let solid = if use_alpha {
                 pixel[3] > options.alpha_threshold
             } else {
-                distance(pixel, background) > options.tolerance
-                    && pixel[3] > options.alpha_threshold
+                distance(pixel, background) > options.tolerance && pixel[3] > options.alpha_threshold
             };
-            let ignored = options
-                .ignore
-                .iter()
-                .any(|c| distance(pixel, *c) <= options.tolerance);
+            let ignored = options.ignore.iter().any(|c| distance(pixel, *c) <= options.tolerance);
             mask.set(x, y, solid && !ignored);
         }
     }

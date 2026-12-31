@@ -1,5 +1,5 @@
-use super::story::clean_id;
 use super::{pg, Page};
+use super::story::clean_id;
 use crate::i18n::cutscene_lines::fill;
 
 pub fn climax_script(hero_id: &str, hero: &str, boss: &str) -> Vec<Page> {
@@ -51,9 +51,7 @@ pub fn defeat_script(hero_id: &str, hero: &str, boss: &str) -> Vec<Page> {
         "daichi" => "A terra firme protegeu a todos. O sol finalmente voltou a brilhar.",
         "valdric" => "O eclipse pereceu... e a verdadeira lenda da noite perdura.",
         "haruki" => "Vitória limpa e incontestável! Essa luta entra para a história!",
-        "byakuren" => {
-            "As mil pétalas caem em silêncio. Seu eclipse foi cortado pela lâmina da primavera."
-        }
+        "byakuren" => "As mil pétalas caem em silêncio. Seu eclipse foi cortado pela lâmina da primavera.",
         _ => "A sua era de tirania acabou! O eclipse finalmente encontrou o seu fim!",
     };
     vec![

@@ -97,11 +97,7 @@ pub(super) fn draw<P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Color, Al
         row += 1;
     }
     text(
-        crate::i18n::tr3(
-            "F5 salva  F9 carrega  F6 vel.",
-            "F5 save  F9 load  F6 speed",
-            "F5 guarda  F9 carga  F6 vel.",
-        ),
+        crate::i18n::tr3("F5 salva  F9 carrega  F6 vel.", "F5 save  F9 load  F6 speed", "F5 guarda  F9 carga  F6 vel."),
         x + 4.0,
         row_y(row),
         3.8,

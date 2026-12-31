@@ -20,36 +20,19 @@ fn target(route: &Controller) -> Option<i32> {
 }
 
 pub fn is_taunt(route: &Controller) -> bool {
-    let named = || {
-        route
-            .label
-            .as_bytes()
-            .windows(LABEL.len())
-            .any(|part| part.eq_ignore_ascii_case(LABEL))
-    };
-    route.kind.eq_ignore_ascii_case("changestate")
-        && (target(route).is_some_and(|state| TAUNT_STATES.contains(&state)) || named())
+    let named = || route.label.as_bytes().windows(LABEL.len()).any(|part| part.eq_ignore_ascii_case(LABEL));
+    route.kind.eq_ignore_ascii_case("changestate") && (target(route).is_some_and(|state| TAUNT_STATES.contains(&state)) || named())
 }
 
 pub fn own_taunt(def: &CharDef) -> Option<i32> {
-    let routes = def
-        .states
-        .get(&-1)
-        .map_or(&[][..], |state| &state.controllers);
-    routes
-        .iter()
-        .filter(|route| is_taunt(route))
-        .filter_map(target)
-        .find(|state| def.states.contains_key(state))
+    let routes = def.states.get(&-1).map_or(&[][..], |state| &state.controllers);
+    routes.iter().filter(|route| is_taunt(route)).filter_map(target).find(|state| def.states.contains_key(state))
 }
 
 impl Fighter {
     pub(crate) fn sense_taunt(&mut self, bits: u32) -> u32 {
         let held = bits & k::TAUNT != 0;
-        self.taunt = TauntButton {
-            held,
-            asked: held && !self.taunt.held,
-        };
+        self.taunt = TauntButton { held, asked: held && !self.taunt.held };
         bits & !k::TAUNT
     }
 
@@ -58,12 +41,7 @@ impl Fighter {
     }
 
     fn may_taunt(&self) -> bool {
-        self.taunt.asked
-            && self.alive
-            && self.ctrl
-            && self.state_type == 'S'
-            && self.move_type == 'I'
-            && self.hit_pause == 0
+        self.taunt.asked && self.alive && self.ctrl && self.state_type == 'S' && self.move_type == 'I' && self.hit_pause == 0
     }
 }
 

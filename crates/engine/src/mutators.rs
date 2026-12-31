@@ -14,8 +14,7 @@ impl Default for Mutators {
 
 impl Mutators {
     pub fn with_gravity(gravity: f32) -> Option<Self> {
-        (gravity.is_finite() && (GRAVITY_MIN..=GRAVITY_MAX).contains(&gravity))
-            .then_some(Self { gravity })
+        (gravity.is_finite() && (GRAVITY_MIN..=GRAVITY_MAX).contains(&gravity)).then_some(Self { gravity })
     }
 
     pub fn is_default(&self) -> bool {

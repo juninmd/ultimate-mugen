@@ -30,11 +30,7 @@ impl App {
     }
 
     pub(crate) fn offers_filter(&self, filter: u8) -> bool {
-        !self.reg.only_mugen_fighters()
-            || matches!(
-                filter,
-                0 | super::select_marks::FILTER_FAVORITES | super::select_marks::FILTER_RECENT
-            )
+        !self.reg.only_mugen_fighters() || matches!(filter, 0 | super::select_marks::FILTER_FAVORITES | super::select_marks::FILTER_RECENT)
     }
 
     pub(crate) fn next_filter(&mut self) {
@@ -86,13 +82,7 @@ mod tests {
     use super::*;
 
     const fn kind(mugen: bool, boss: bool, three_d: bool) -> CharKind {
-        CharKind {
-            mugen,
-            boss,
-            three_d,
-            favorite: false,
-            recent: false,
-        }
+        CharKind { mugen, boss, three_d, favorite: false, recent: false }
     }
 
     fn registry() -> [CharKind; 6] {
@@ -109,18 +99,14 @@ mod tests {
     #[test]
     fn all_filter_lists_every_registry_char_including_bosses_npcs_and_3d() {
         let roster = registry();
-        let shown = (0..roster.len())
-            .filter(|&i| category_admits(0, roster[i]))
-            .count();
+        let shown = (0..roster.len()).filter(|&i| category_admits(0, roster[i])).count();
         assert_eq!(shown, roster.len());
     }
 
     #[test]
     fn bosses_filter_keeps_bosses_and_npcs_visible() {
         let roster = registry();
-        let shown: Vec<usize> = (0..roster.len())
-            .filter(|&i| category_admits(3, roster[i]))
-            .collect();
+        let shown: Vec<usize> = (0..roster.len()).filter(|&i| category_admits(3, roster[i])).collect();
         assert_eq!(shown, vec![2, 3]);
     }
 

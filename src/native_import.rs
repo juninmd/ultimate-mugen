@@ -5,10 +5,7 @@ static PICKED: Mutex<Vec<Vec<u8>>> = Mutex::new(Vec::new());
 static NOTICE: Mutex<Option<String>> = Mutex::new(None);
 
 pub fn take() -> Vec<Vec<u8>> {
-    PICKED
-        .lock()
-        .map(|mut p| std::mem::take(&mut *p))
-        .unwrap_or_default()
+    PICKED.lock().map(|mut p| std::mem::take(&mut *p)).unwrap_or_default()
 }
 
 pub fn take_notice() -> Option<String> {
@@ -29,19 +26,11 @@ fn dialog_command() -> Vec<Command> {
         commands.push(c);
     } else if cfg!(target_os = "macos") {
         let mut c = Command::new("osascript");
-        c.args([
-            "-e",
-            "POSIX path of (choose file of type {\"public.zip-archive\"})",
-        ]);
+        c.args(["-e", "POSIX path of (choose file of type {\"public.zip-archive\"})"]);
         commands.push(c);
     } else {
         let mut zenity = Command::new("zenity");
-        zenity.args([
-            "--file-selection",
-            "--multiple",
-            "--separator=\n",
-            "--file-filter=*.zip",
-        ]);
+        zenity.args(["--file-selection", "--multiple", "--separator=\n", "--file-filter=*.zip"]);
         commands.push(zenity);
         let mut kdialog = Command::new("kdialog");
         kdialog.args(["--getopenfilename", ".", "*.zip"]);
@@ -52,16 +41,9 @@ fn dialog_command() -> Vec<Command> {
 
 fn run_dialog() -> Result<Vec<String>, String> {
     for mut command in dialog_command() {
-        let Ok(output) = command.output() else {
-            continue;
-        };
+        let Ok(output) = command.output() else { continue };
         let text = String::from_utf8_lossy(&output.stdout).into_owned();
-        return Ok(text
-            .lines()
-            .map(str::trim)
-            .filter(|l| !l.is_empty())
-            .map(String::from)
-            .collect());
+        return Ok(text.lines().map(str::trim).filter(|l| !l.is_empty()).map(String::from).collect());
     }
     Err("no-dialog".into())
 }

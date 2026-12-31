@@ -2,8 +2,7 @@ use crate::support;
 use support::*;
 
 fn cns(extra: &str) -> String {
-    format!(
-        "
+    format!("
 [Statedef 700]
 type = S
 movetype = I
@@ -17,8 +16,7 @@ trigger1 = Time = 0
 anim = 0
 id = 5
 {extra}
-"
-    )
+")
 }
 
 fn on_top(extra: &str) -> bool {

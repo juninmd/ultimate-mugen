@@ -58,9 +58,7 @@ impl App {
         let wrapped = match self.epi_wrap.take() {
             Some(cached) if cached.0 == beat.text => cached,
             _ => {
-                let lines = crate::profile::wrap(&beat.text, 1040.0, |line| {
-                    self.ui.measure(line, 22.0, false)
-                });
+                let lines = crate::profile::wrap(&beat.text, 1040.0, |line| self.ui.measure(line, 22.0, false));
                 (beat.text.clone(), lines)
             }
         };
@@ -70,10 +68,7 @@ impl App {
             3 => (20.0, 27.0, 22.0),
             _ => (16.0, 20.0, (BOX_H - 40.0) / (rows - 1) as f32),
         };
-        for (row, line) in crate::story::typewriter::reveal(&wrapped.1, shown)
-            .into_iter()
-            .enumerate()
-        {
+        for (row, line) in crate::story::typewriter::reveal(&wrapped.1, shown).into_iter().enumerate() {
             self.ui.text(
                 line,
                 116.0,

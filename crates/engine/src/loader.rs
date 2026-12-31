@@ -12,26 +12,13 @@ mod menu;
 mod movelist;
 mod portrait;
 mod sff_cache;
-#[cfg(target_arch = "wasm32")]
-mod sff_slice;
+#[cfg(target_arch = "wasm32")] mod sff_slice;
 mod sources;
 mod sprites;
 mod stats;
-pub use {
-    assemble::assemble_mugen_char,
-    format::local_size,
-    menu::{load_mugen_menu, mugen_sprite_key, without_states},
-    portrait::{load_mugen_portrait, portrait_from},
-    sources::{MugenSources, MugenText},
-    stats::load_mugen_stats,
-};
+pub use {assemble::assemble_mugen_char, format::local_size, menu::{load_mugen_menu, mugen_sprite_key, without_states}, portrait::{load_mugen_portrait, portrait_from}, sources::{MugenSources, MugenText}, stats::load_mugen_stats};
 
-pub fn load_mugen_char(
-    vfs: &Vfs,
-    def_path: &str,
-    pal_no: i32,
-    with_images: bool,
-) -> Result<CharDef, String> {
+pub fn load_mugen_char(vfs: &Vfs, def_path: &str, pal_no: i32, with_images: bool) -> Result<CharDef, String> {
     let def_path = norm_path(def_path);
     let src = read_mugen_sources(vfs, &def_path)?;
     let mut d = assemble_mugen_char(src, pal_no, with_images);
@@ -41,41 +28,28 @@ pub fn load_mugen_char(
 }
 
 fn info_text(info: Option<&ume_formats::ini::Section>, key: &str) -> Option<String> {
-    info.and_then(|s| s.get(key))
-        .map(|v| unquote_str(v).to_string())
+    info.and_then(|s| s.get(key)).map(|v| unquote_str(v).to_string())
 }
 
 pub fn read_mugen_sources(vfs: &Vfs, def_path: &str) -> Result<MugenSources, String> {
     let def_path = norm_path(def_path);
-    let base = def_path
-        .rsplit_once('/')
-        .map(|(b, _)| b.to_string())
-        .unwrap_or_default();
+    let base = def_path.rsplit_once('/').map(|(b, _)| b.to_string()).unwrap_or_default();
     let dt = text(vfs.get(&def_path).ok_or("def not found")?);
     let secs = parse_ini_no_lines(&dt);
     let info = find_section(&secs, "info");
     let files = find_section(&secs, "files");
     let fget = |k: &str| files.and_then(|s| s.get(k));
     let read = |name: &str| resolve(vfs, &base, name).map(text).unwrap_or_default();
-    let name = info_text(info, "name")
-        .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| def_path.clone());
-    let display_name = info_text(info, "displayname")
-        .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| name.clone());
+    let name = info_text(info, "name").filter(|s| !s.is_empty()).unwrap_or_else(|| def_path.clone());
+    let display_name = info_text(info, "displayname").filter(|s| !s.is_empty()).unwrap_or_else(|| name.clone());
     let common_name = unquote_str(fget("stcommon").unwrap_or_default()).to_string();
     let stcommon = (!common_name.is_empty() && !common_name.contains(".."))
-        .then(|| {
-            resolve(vfs, &base, &common_name)
-                .map(|b| sources::MugenText::new(common_name.clone(), text(b)))
-        })
+        .then(|| resolve(vfs, &base, &common_name).map(|b| sources::MugenText::new(common_name.clone(), text(b))))
         .flatten();
     let cns_name = fget("cns").unwrap_or_default();
     let cns_text = crate::perf::time("cns:read", || fget("cns").map(&read).unwrap_or_default());
     let mut st = vec![];
-    for k in [
-        "st", "st0", "st1", "st2", "st3", "st4", "st5", "st6", "st7", "st8", "st9",
-    ] {
+    for k in ["st", "st0", "st1", "st2", "st3", "st4", "st5", "st6", "st7", "st8", "st9"] {
         let Some(fname) = fget(k) else { continue };
         if norm_path(unquote_str(fname)) == norm_path(unquote_str(cns_name)) {
             continue;
@@ -90,13 +64,7 @@ pub fn read_mugen_sources(vfs: &Vfs, def_path: &str) -> Result<MugenSources, Str
     let anim_buf = fget("anim").and_then(|p| resolve(vfs, &base, p));
     let snd_buf = fget("sound").and_then(|p| resolve(vfs, &base, p));
     let (sff, anims, sounds) = decode_binaries(sprite_buf, anim_buf, snd_buf);
-    let pal_files = (1..=12)
-        .map(|k| {
-            fget(&format!("pal{k}"))
-                .and_then(|p| resolve(vfs, &base, p))
-                .map(|b| b.to_vec())
-        })
-        .collect();
+    let pal_files = (1..=12).map(|k| fget(&format!("pal{k}")).and_then(|p| resolve(vfs, &base, p)).map(|b| b.to_vec())).collect();
     Ok(MugenSources {
         id: format!("mugen:{def_path}"),
         author: info_text(info, "author").unwrap_or_default(),
@@ -117,65 +85,23 @@ pub fn read_mugen_sources(vfs: &Vfs, def_path: &str) -> Result<MugenSources, Str
     })
 }
 
-type Binaries = (
-    Option<Result<ume_formats::sff::DecodedSff, String>>,
-    HashMap<i32, crate::chardef::Animation>,
-    HashMap<(i32, i32), Vec<u8>>,
-);
+type Binaries = (Option<Result<ume_formats::sff::DecodedSff, String>>, HashMap<i32, crate::chardef::Animation>, HashMap<(i32, i32), Vec<u8>>);
 
 #[cfg(not(target_arch = "wasm32"))]
-fn decode_binaries(
-    sprite_buf: Option<impl AsRef<[u8]> + Send>,
-    anim_buf: Option<impl AsRef<[u8]> + Send>,
-    snd_buf: Option<impl AsRef<[u8]> + Send>,
-) -> Binaries {
+fn decode_binaries(sprite_buf: Option<impl AsRef<[u8]> + Send>, anim_buf: Option<impl AsRef<[u8]> + Send>, snd_buf: Option<impl AsRef<[u8]> + Send>) -> Binaries {
     std::thread::scope(|sc| {
-        let h_sff = sc.spawn(move || {
-            sprite_buf.map(|buf| {
-                crate::perf::time("sff:decode", || {
-                    sff_cache::decode_cached(buf.as_ref(), &std::collections::HashSet::new())
-                })
-            })
-        });
-        let h_anim = sc.spawn(move || {
-            crate::perf::time("air:parse", || {
-                anim_buf
-                    .map(|b| parse_air(&text(b.as_ref())))
-                    .unwrap_or_default()
-            })
-        });
-        let h_snd = sc.spawn(move || {
-            crate::perf::time("snd:decode", || {
-                snd_buf.map(|b| decode_snd(b.as_ref())).unwrap_or_default()
-            })
-        });
-        (
-            h_sff.join().unwrap(),
-            h_anim.join().unwrap(),
-            h_snd.join().unwrap(),
-        )
+        let h_sff = sc.spawn(move || sprite_buf.map(|buf| crate::perf::time("sff:decode", || sff_cache::decode_cached(buf.as_ref(), &std::collections::HashSet::new()))));
+        let h_anim = sc.spawn(move || crate::perf::time("air:parse", || anim_buf.map(|b| parse_air(&text(b.as_ref()))).unwrap_or_default()));
+        let h_snd = sc.spawn(move || crate::perf::time("snd:decode", || snd_buf.map(|b| decode_snd(b.as_ref())).unwrap_or_default()));
+        (h_sff.join().unwrap(), h_anim.join().unwrap(), h_snd.join().unwrap())
     })
 }
 
 #[cfg(target_arch = "wasm32")]
-fn decode_binaries(
-    sprite_buf: Option<impl AsRef<[u8]>>,
-    anim_buf: Option<impl AsRef<[u8]>>,
-    snd_buf: Option<impl AsRef<[u8]>>,
-) -> Binaries {
-    let anims = crate::perf::time("air:parse", || {
-        anim_buf
-            .map(|b| parse_air(&text(b.as_ref())))
-            .unwrap_or_default()
-    });
-    let sff = sprite_buf.map(|buf| {
-        crate::perf::time("sff:decode", || {
-            sff_slice::decode_for_anims(buf.as_ref(), &anims)
-        })
-    });
-    let sounds = crate::perf::time("snd:decode", || {
-        snd_buf.map(|b| decode_snd(b.as_ref())).unwrap_or_default()
-    });
+fn decode_binaries(sprite_buf: Option<impl AsRef<[u8]>>, anim_buf: Option<impl AsRef<[u8]>>, snd_buf: Option<impl AsRef<[u8]>>) -> Binaries {
+    let anims = crate::perf::time("air:parse", || anim_buf.map(|b| parse_air(&text(b.as_ref()))).unwrap_or_default());
+    let sff = sprite_buf.map(|buf| crate::perf::time("sff:decode", || sff_slice::decode_for_anims(buf.as_ref(), &anims)));
+    let sounds = crate::perf::time("snd:decode", || snd_buf.map(|b| decode_snd(b.as_ref())).unwrap_or_default());
     (sff, anims, sounds)
 }
 

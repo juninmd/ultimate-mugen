@@ -7,17 +7,9 @@ use std::collections::HashMap;
 use std::f32::consts::PI;
 use ume_engine::matchs::BgmAction;
 
-mod aura_sfx;
-mod easter_sfx;
-mod form_sfx;
+pub mod score; mod form_sfx; mod aura_sfx; mod synth_kit; mod wav; mod voice; mod ui_sfx; mod easter_sfx; mod street_sfx;
 mod preload;
-pub mod score;
 mod sfx_bank;
-mod street_sfx;
-mod synth_kit;
-mod ui_sfx;
-mod voice;
-mod wav;
 use score::music;
 use wav::wav;
 
@@ -324,23 +316,9 @@ fn synth(kind: &str, v: u32) -> Vec<f32> {
             tone(&mut out, 0.0, f, f, 0.1, 0.18, 0);
             tone(&mut out, 0.0, f * 2.0, f * 2.0, 0.07, 0.07, 0);
         }
-        _ => {
-            out = if kind.starts_with("easter_") {
-                easter_sfx::render(kind)
-            } else if kind.starts_with("aura_") {
-                aura_sfx::render(kind)
-            } else if form_sfx::KINDS.iter().any(|(k, _)| *k == kind) {
-                form_sfx::render(kind)
-            } else if street_sfx::KINDS.iter().any(|(k, _)| *k == kind) {
-                street_sfx::render(kind)
-            } else {
-                ui_sfx::render(kind)
-            }
-        }
+        _ => out = if kind.starts_with("easter_") { easter_sfx::render(kind) } else if kind.starts_with("aura_") { aura_sfx::render(kind) } else if form_sfx::KINDS.iter().any(|(k, _)| *k == kind) { form_sfx::render(kind) } else if street_sfx::KINDS.iter().any(|(k, _)| *k == kind) { street_sfx::render(kind) } else { ui_sfx::render(kind) },
     }
-    for x in out.iter_mut() {
-        *x = (*x * 0.9).tanh();
-    }
+    for x in out.iter_mut() { *x = (*x * 0.9).tanh(); }
     out
 }
 
@@ -397,11 +375,7 @@ fn loop_expired(opts: &SoundOpts, elapsed: usize, start: usize, end: usize) -> b
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct MusicLoop {
-    pub start: usize,
-    pub end: usize,
-    pub gain: Option<f32>,
-}
+pub struct MusicLoop { pub start: usize, pub end: usize, pub gain: Option<f32> }
 
 type SampleKey = (String, i32, i32);
 type VoiceKey = (SampleKey, i8, u16);
@@ -611,10 +585,8 @@ impl Audio {
                 return preload::drain(&mut self.sources, &mut self.preload_queue);
             }
         }
-        self.sources
-            .retain(|k, _| chars.iter().any(|(id, _)| *id == k.0));
-        self.voices
-            .retain(|k, _| chars.iter().any(|(id, _)| *id == k.0 .0));
+        self.sources.retain(|k, _| chars.iter().any(|(id, _)| *id == k.0));
+        self.voices.retain(|k, _| chars.iter().any(|(id, _)| *id == k.0 .0));
         let todo = preload::missing(chars, &self.sources);
         if todo.is_empty() {
             return true;
@@ -835,11 +807,7 @@ impl Audio {
     }
     /// Synthesizes the track off the render thread (inline on wasm). Returns true once `prepare_music` is cheap.
     pub fn music_ready(&mut self, id: u32) -> bool {
-        if !self.enabled
-            || self.silent
-            || self.music.contains_key(&id)
-            || self.music_wav.contains_key(&id)
-        {
+        if !self.enabled || self.silent || self.music.contains_key(&id) || self.music_wav.contains_key(&id) {
             return true;
         }
         #[cfg(not(target_arch = "wasm32"))]
@@ -1119,10 +1087,7 @@ mod tests {
             for b in a + 1..tracks.len() {
                 let n = tracks[a].len().min(tracks[b].len()).min(20000);
                 assert!(
-                    tracks[a][..n]
-                        .iter()
-                        .zip(&tracks[b][..n])
-                        .any(|(x, y)| (x - y).abs() > 1e-3),
+                    tracks[a][..n].iter().zip(&tracks[b][..n]).any(|(x, y)| (x - y).abs() > 1e-3),
                     "themes {a} and {b} differ"
                 );
             }

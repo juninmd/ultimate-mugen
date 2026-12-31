@@ -13,9 +13,7 @@ impl ArcadeRun {
 
     pub(super) fn usurper_rung(&self) -> Option<usize> {
         let who = self.fate.usurper?;
-        self.ladder[..self.before_the_boss()]
-            .iter()
-            .rposition(|&rung| rung == who)
+        self.ladder[..self.before_the_boss()].iter().rposition(|&rung| rung == who)
     }
 
     pub(super) fn climb(&self) -> usize {
@@ -41,8 +39,7 @@ impl ArcadeRun {
 
 impl App {
     pub(crate) fn meets_the_usurper(&self) -> bool {
-        self.fated()
-            .is_some_and(|run| !run.dreaming && run.usurper_rung() == Some(run.index))
+        self.fated().is_some_and(|run| !run.dreaming && run.usurper_rung() == Some(run.index))
     }
 
     pub(crate) fn usurper_grudge(&self) -> Option<GrudgeRule> {
@@ -50,32 +47,15 @@ impl App {
     }
 
     pub(crate) fn usurper_takes_the_last_rung(&mut self) {
-        let Some(usurper) = Usurper::load() else {
-            return;
-        };
-        let who = (0..self.reg.chars.len()).find(|&i| {
-            crate::boss::clean_id(&self.reg.chars[i].id) == usurper.id
-                && !self.reg.chars[i].broken.get()
-        });
-        let mates = self
-            .team
-            .as_ref()
-            .map(|team| team.members[0].clone())
-            .unwrap_or_default();
-        let Some(who) = who.filter(|who| *who == self.sel.0 || !mates.contains(who)) else {
-            return;
-        };
-        let able = |run: &ArcadeRun| {
-            run.boss != Some(who)
-                && run.before_the_boss() >= FEWEST_BEFORE_A_USURPER
-                && run.hunt.is_none_or(|hunt| hunt.foe != who)
-        };
+        let Some(usurper) = Usurper::load() else { return };
+        let who = (0..self.reg.chars.len()).find(|&i| crate::boss::clean_id(&self.reg.chars[i].id) == usurper.id && !self.reg.chars[i].broken.get());
+        let mates = self.team.as_ref().map(|team| team.members[0].clone()).unwrap_or_default();
+        let Some(who) = who.filter(|who| *who == self.sel.0 || !mates.contains(who)) else { return };
+        let able = |run: &ArcadeRun| run.boss != Some(who) && run.before_the_boss() >= FEWEST_BEFORE_A_USURPER && run.hunt.is_none_or(|hunt| hunt.foe != who);
         if !self.fated().is_some_and(able) {
             return;
         }
-        let Some(run) = self.arcade.as_mut() else {
-            return;
-        };
+        let Some(run) = self.arcade.as_mut() else { return };
         run.keep_the_last_rung_for(who);
         run.fate.usurper = Some(who);
         let first = run.ladder[0];
@@ -92,27 +72,14 @@ mod tests {
 
     #[test]
     fn the_usurper_waits_right_before_the_boss_and_fights_only_once() {
-        let mut run = ArcadeRun::new(
-            vec![1, 7, 3, 9, 9],
-            Some(vec![Some(4), Some(5), None, None, None]),
-            None,
-        )
-        .facing(Some(9));
+        let mut run = ArcadeRun::new(vec![1, 7, 3, 9, 9], Some(vec![Some(4), Some(5), None, None, None]), None).facing(Some(9));
         run.keep_the_last_rung_for(7);
         run.fate.usurper = Some(7);
         assert_eq!(run.ladder, [1, 3, 7, 9, 9]);
-        assert_eq!(
-            (0..5)
-                .map(|fight| run.stage_override(fight))
-                .collect::<Vec<_>>(),
-            [Some(4), None, None, None, None]
-        );
+        assert_eq!((0..5).map(|fight| run.stage_override(fight)).collect::<Vec<_>>(), [Some(4), None, None, None, None]);
         assert_eq!((run.usurper_rung(), run.climb()), (Some(2), 2));
         let mut stranger = ArcadeRun::new(vec![1, 3, 9], None, None).facing(Some(9));
         stranger.keep_the_last_rung_for(7);
-        assert_eq!(
-            (stranger.ladder.clone(), stranger.usurper_rung()),
-            (vec![1, 3, 7, 9], None)
-        );
+        assert_eq!((stranger.ladder.clone(), stranger.usurper_rung()), (vec![1, 3, 7, 9], None));
     }
 }

@@ -2,11 +2,7 @@ use super::screen;
 use crate::app::{App, Screen};
 
 pub(super) async fn run(app: &mut App, dir: &str) {
-    for zip in std::env::var("UME_ROSTER_ZIPS")
-        .unwrap_or_default()
-        .split(':')
-        .filter(|z| !z.is_empty())
-    {
+    for zip in std::env::var("UME_ROSTER_ZIPS").unwrap_or_default().split(':').filter(|z| !z.is_empty()) {
         if let Ok(bytes) = std::fs::read(zip) {
             let _ = app.reg.import_zip(&bytes);
         }

@@ -2,10 +2,8 @@ use super::quality;
 use super::Vfx;
 use crate::i18n::tr3;
 use std::f32::consts::PI;
-use tones::{aura, color, CROWN, EMBER, GOLD, ICE, ROSE, SAKURA, STAR, STONE, VIOLET, WIND};
-use ume_engine::matchs::{
-    Match, OrdealEvent, PerilKind, Rite, GLOBE_REACH, PILLAR_STEP, SHOT_HIGH,
-};
+use tones::{aura, color, SAKURA, GOLD, CROWN, EMBER, ICE, ROSE, STAR, STONE, VIOLET, WIND};
+use ume_engine::matchs::{Match, OrdealEvent, PerilKind, Rite, GLOBE_REACH, PILLAR_STEP, SHOT_HIGH};
 
 mod blossom;
 mod bronze;
@@ -67,9 +65,7 @@ impl Vfx {
             OrdealEvent::Loosened { x } => self.rope_snaps(x),
             OrdealEvent::Crashed { x } => self.chandelier_crashes(x),
             OrdealEvent::Raised => self.pillars_rise(),
-            OrdealEvent::Struck { kind, fighter, x } => {
-                self.peril_strikes(rite, kind, fighter, x, m)
-            }
+            OrdealEvent::Struck { kind, fighter, x } => self.peril_strikes(rite, kind, fighter, x, m),
         }
     }
 
@@ -115,38 +111,14 @@ impl Vfx {
             .find(|f| f.id == fighter)
             .map_or(-50.0, |f| Self::chest_of(f).1);
         let (call, chips) = match rite {
-            Rite::Deck => (
-                tr3("EM CHEIO!", "DIRECT HIT!", "¡DE LLENO!"),
-                [0.36, 0.24, 0.15],
-            ),
-            Rite::Throne => (
-                tr3("ESCUDO CAIU!", "SHIELD DOWN!", "¡ESCUDO CAÍDO!"),
-                [0.62, 0.45, 0.30],
-            ),
-            Rite::Whiteout => (
-                tr3("DERRETEU!", "MELTED!", "¡DERRETIDO!"),
-                [0.62, 0.86, 1.0],
-            ),
-            Rite::Moonless => (
-                tr3("SOMBRA PRESA!", "SHADOW PINNED!", "¡SOMBRA ATRAPADA!"),
-                [0.42, 0.28, 0.80],
-            ),
-            Rite::Mirage => (
-                tr3("É ELA!", "THAT IS HER!", "¡ES ELLA!"),
-                [1.0, 0.72, 0.82],
-            ),
-            Rite::Toll => (
-                tr3("ABRIU A GUARDA!", "GUARD BROKEN!", "¡GUARDIA ABIERTA!"),
-                [1.0, 0.86, 0.56],
-            ),
-            Rite::Bloom => (
-                tr3("SEM PÉTALAS!", "NO PETALS!", "¡SIN PÉTALOS!"),
-                [1.0, 0.80, 0.90],
-            ),
-            _ => (
-                tr3("RACHOU!", "CRACKED!", "¡SE AGRIETÓ!"),
-                [0.20, 0.13, 0.15],
-            ),
+            Rite::Deck => (tr3("EM CHEIO!", "DIRECT HIT!", "¡DE LLENO!"), [0.36, 0.24, 0.15]),
+            Rite::Throne => (tr3("ESCUDO CAIU!", "SHIELD DOWN!", "¡ESCUDO CAÍDO!"), [0.62, 0.45, 0.30]),
+            Rite::Whiteout => (tr3("DERRETEU!", "MELTED!", "¡DERRETIDO!"), [0.62, 0.86, 1.0]),
+            Rite::Moonless => (tr3("SOMBRA PRESA!", "SHADOW PINNED!", "¡SOMBRA ATRAPADA!"), [0.42, 0.28, 0.80]),
+            Rite::Mirage => (tr3("É ELA!", "THAT IS HER!", "¡ES ELLA!"), [1.0, 0.72, 0.82]),
+            Rite::Toll => (tr3("ABRIU A GUARDA!", "GUARD BROKEN!", "¡GUARDIA ABIERTA!"), [1.0, 0.86, 0.56]),
+            Rite::Bloom => (tr3("SEM PÉTALAS!", "NO PETALS!", "¡SIN PÉTALOS!"), [1.0, 0.80, 0.90]),
+            _ => (tr3("RACHOU!", "CRACKED!", "¡SE AGRIETÓ!"), [0.20, 0.13, 0.15]),
         };
         self.ring(x, y, 150.0, 0.5, 5.0, EMBER);
         self.light(x, y, 260.0, 0.5, aura(rite));
@@ -167,14 +139,7 @@ impl Vfx {
         let muzzle = x + dir * 54.0;
         self.light(muzzle, SHOT_AT, 240.0, 0.35, EMBER);
         self.ring(muzzle, SHOT_AT, 60.0, 0.3, 3.0, EMBER);
-        self.dust(
-            muzzle,
-            SHOT_AT,
-            quality::count(12),
-            50.0,
-            3.0,
-            [0.7, 0.78, 0.76],
-        );
+        self.dust(muzzle, SHOT_AT, quality::count(12), 50.0, 3.0, [0.7, 0.78, 0.76]);
         self.spark_burst(muzzle, SHOT_AT, dir, quality::count(16), 10.0, EMBER, 0.7);
         self.trauma = self.trauma.max(0.5);
         self.sfx.extend(["thunder", "hitheavy"]);
@@ -190,12 +155,7 @@ impl Vfx {
         if gone {
             self.light(x, -90.0, 280.0, 0.5, STAR);
             self.dust(x, 0.0, quality::count(16), 60.0, 3.0, [0.72, 0.62, 0.74]);
-            self.tag(
-                x,
-                -150.0,
-                tr3("PILAR CAIU!", "PILLAR DOWN!", "¡PILAR CAÍDO!"),
-                CROWN,
-            );
+            self.tag(x, -150.0, tr3("PILAR CAIU!", "PILLAR DOWN!", "¡PILAR CAÍDO!"), CROWN);
             self.trauma = self.trauma.max(0.55);
         }
     }

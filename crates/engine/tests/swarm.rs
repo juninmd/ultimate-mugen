@@ -5,11 +5,7 @@ use ume_engine::matchs::{arena_tiles, Match, ARENA_HALF_WIDTH, ARENA_MAP_SCALE, 
 
 pub(crate) fn swarm_match(team: usize, slots: usize, total: u32) -> Match {
     let fighter = mugen_char("swarm fighter", "");
-    let mut m = Match::new(
-        ume_engine::common::common_def(),
-        None,
-        ume_engine::common::flat_stage(),
-    );
+    let mut m = Match::new(ume_engine::common::common_def(), None, ume_engine::common::flat_stage());
     for k in 0..team.max(slots) {
         if k < team {
             m.add_player(fighter.clone(), 0, 0, 1);
@@ -29,22 +25,14 @@ pub(crate) fn swarm_match(team: usize, slots: usize, total: u32) -> Match {
 }
 
 fn knock_out(m: &mut Match, side: usize, count: usize) {
-    for f in m
-        .fighters
-        .iter_mut()
-        .filter(|f| !f.is_helper && f.side == side && f.alive)
-        .take(count)
-    {
+    for f in m.fighters.iter_mut().filter(|f| !f.is_helper && f.side == side && f.alive).take(count) {
         f.life = 0.0;
     }
 }
 
 #[test]
 fn map_grows_with_the_crowd_and_stays_a_whole_number_of_tiles() {
-    assert_eq!(
-        ARENA_MAP_SCALE, 5,
-        "the arena is five times wider than one tile per crowd step"
-    );
+    assert_eq!(ARENA_MAP_SCALE, 5, "the arena is five times wider than one tile per crowd step");
     assert_eq!(arena_tiles(2), 5);
     assert_eq!(arena_tiles(7), 15);
     assert_eq!(arena_tiles(60), 35);
@@ -64,10 +52,7 @@ fn foes_spawn_apart_from_the_squad_inside_the_map() {
     for foe in m.roots().filter(|f| f.side == 1) {
         assert!(foe.pos.x.abs() < m.arena_half);
     }
-    let far = m
-        .roots()
-        .filter(|f| f.side == 1 && f.pos.x.abs() > 150.0)
-        .count();
+    let far = m.roots().filter(|f| f.side == 1 && f.pos.x.abs() > 150.0).count();
     assert!(far >= 8, "most foes start away from the squad, got {far}");
 }
 
@@ -79,10 +64,7 @@ fn fallen_foes_are_replaced_until_the_total_is_spent_then_the_squad_wins() {
         knock_out(&mut m, 1, 1);
         ticks(&mut m, 1);
         guard += 1;
-        let alive = m
-            .roots()
-            .filter(|f| f.side == 1 && f.alive && f.life > 0.0)
-            .count();
+        let alive = m.roots().filter(|f| f.side == 1 && f.alive && f.life > 0.0).count();
         assert!(alive <= 3);
     }
     let swarm = m.swarm.as_ref().unwrap();
@@ -107,10 +89,7 @@ fn camera_follows_the_squad_not_the_distant_crowd() {
         m.update_camera();
     }
     let team_x: Vec<f32> = m.roots().filter(|f| f.side == 0).map(|f| f.pos.x).collect();
-    let (lo, hi) = (
-        team_x.iter().cloned().fold(f32::MAX, f32::min),
-        team_x.iter().cloned().fold(f32::MIN, f32::max),
-    );
+    let (lo, hi) = (team_x.iter().cloned().fold(f32::MAX, f32::min), team_x.iter().cloned().fold(f32::MIN, f32::max));
     assert!(m.camera.x - m.view_w / 2.0 <= lo && m.camera.x + m.view_w / 2.0 >= hi);
     assert!(m.view_w < 1000.0, "zoom must not stretch to show every foe");
 }
@@ -137,10 +116,7 @@ fn mass_knockout_respawns_every_slot_without_double_counting() {
     let swarm = m.swarm.as_ref().unwrap();
     assert_eq!(swarm.kills, 16);
     assert_eq!(swarm.spawned, 32);
-    let alive = m
-        .roots()
-        .filter(|f| f.side == 1 && f.alive && f.life > 0.0)
-        .count();
+    let alive = m.roots().filter(|f| f.side == 1 && f.alive && f.life > 0.0).count();
     assert_eq!(alive, 16);
 }
 

@@ -28,8 +28,7 @@ const OTHER_USE_OF_195: &str = "[Statedef 195]\ntype = S\nctrl = 0\nanim = 0\n";
 fn teaser(cns: &str, poses: &[i32], pose_ticks: i32) -> Arc<CharDef> {
     let mut d = Arc::try_unwrap(mugen_char("teaser", cns)).ok().unwrap();
     for &no in poses {
-        d.anims
-            .insert(no, anim(no, vec![frame(pose_ticks, vec![], vec![HURT])]));
+        d.anims.insert(no, anim(no, vec![frame(pose_ticks, vec![], vec![HURT])]));
     }
     Arc::new(d)
 }
@@ -47,10 +46,7 @@ fn taunted(def: Arc<CharDef>) -> (i32, i32) {
     m.tick(&[k::TAUNT, 0]);
     let shown = (m.fighters[0].state_no, m.fighters[0].anim_no);
     ticks(&mut m, 200);
-    assert!(
-        m.fighters[0].ctrl && m.fighters[0].state_no == 0,
-        "the taunt never gave control back"
-    );
+    assert!(m.fighters[0].ctrl && m.fighters[0].state_no == 0, "the taunt never gave control back");
     shown
 }
 
@@ -61,14 +57,8 @@ fn the_button_plays_the_taunt_the_author_wrote() {
 
 #[test]
 fn a_fighter_without_a_taunt_strikes_the_best_pose_it_has() {
-    assert_eq!(
-        taunted(teaser("", &[180, 195], 30)),
-        (ENGINE_STATE_TAUNT, 195)
-    );
-    assert_eq!(
-        taunted(teaser("", &[180, 181], -1)),
-        (ENGINE_STATE_TAUNT, 181)
-    );
+    assert_eq!(taunted(teaser("", &[180, 195], 30)), (ENGINE_STATE_TAUNT, 195));
+    assert_eq!(taunted(teaser("", &[180, 181], -1)), (ENGINE_STATE_TAUNT, 181));
 }
 
 #[test]
@@ -92,10 +82,7 @@ fn holding_the_button_taunts_once_and_a_busy_fighter_never_does() {
     for _ in 0..60 {
         m.tick(&[k::TAUNT, 0]);
     }
-    assert_eq!(
-        m.fighters[0].state_no, 0,
-        "a held button must not loop the taunt"
-    );
+    assert_eq!(m.fighters[0].state_no, 0, "a held button must not loop the taunt");
     m.tick(&[0, 0]);
     m.fighters[0].ctrl = false;
     m.tick(&[k::TAUNT, 0]);

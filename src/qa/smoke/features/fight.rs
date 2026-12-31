@@ -18,9 +18,7 @@ pub async fn run(ctx: &mut Ctx, app: &mut App) {
         return;
     }
     let (ready, damaged) = {
-        let App {
-            session, c, audio, ..
-        } = app;
+        let App { session, c, audio, .. } = app;
         let Some(s) = session.as_mut() else { return };
         let ready = (0..INTRO_TICKS).any(|_| {
             s.step_visual(c, audio);
@@ -29,22 +27,12 @@ pub async fn run(ctx: &mut Ctx, app: &mut App) {
         let damaged = ready
             && (0..COMBAT_TICKS).any(|_| {
                 s.step_visual(c, audio);
-                s.m.fighters
-                    .iter()
-                    .any(|f| !f.is_helper && f.life < f.life_max)
+                s.m.fighters.iter().any(|f| !f.is_helper && f.life < f.life_max)
             });
         (ready, damaged)
     };
-    ctx.check(
-        "round intro reaches fighting state",
-        ready,
-        format!("within {INTRO_TICKS} ticks"),
-    );
-    ctx.check(
-        "combat deals damage",
-        damaged,
-        format!("within {COMBAT_TICKS} ticks"),
-    );
+    ctx.check("round intro reaches fighting state", ready, format!("within {INTRO_TICKS} ticks"));
+    ctx.check("combat deals damage", damaged, format!("within {COMBAT_TICKS} ticks"));
     ctx.shot(app, "fight", 2).await;
     let over = knock_out(app);
     ctx.check("match ends on KO", over, format!("within {KO_TICKS} ticks"));
@@ -56,11 +44,7 @@ pub async fn run(ctx: &mut Ctx, app: &mut App) {
             break;
         }
     }
-    ctx.check(
-        "results screen follows the KO",
-        reached,
-        format!("within {RESULTS_FRAMES} frames"),
-    );
+    ctx.check("results screen follows the KO", reached, format!("within {RESULTS_FRAMES} frames"));
     if reached {
         ctx.shot(app, "results", 30).await;
     }
@@ -68,18 +52,10 @@ pub async fn run(ctx: &mut Ctx, app: &mut App) {
 }
 
 fn knock_out(app: &mut App) -> bool {
-    let App {
-        session, c, audio, ..
-    } = app;
-    let Some(s) = session.as_mut() else {
-        return false;
-    };
+    let App { session, c, audio, .. } = app;
+    let Some(s) = session.as_mut() else { return false };
     s.m.wins = [1, 0];
-    if let Some(foe) =
-        s.m.fighters
-            .iter_mut()
-            .find(|f| !f.is_helper && f.side == 1)
-    {
+    if let Some(foe) = s.m.fighters.iter_mut().find(|f| !f.is_helper && f.side == 1) {
         foe.life = 0.0;
     }
     (0..KO_TICKS).any(|_| {

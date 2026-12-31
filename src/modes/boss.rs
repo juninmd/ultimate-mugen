@@ -8,8 +8,8 @@ pub mod text;
 pub mod voices;
 
 pub use catalog::{
-    challenge_line, clean_id, dream_arena, final_arena, is_final_boss, phase_name, phases, profile,
-    rite, rites, theft_rank, BossProfile, COURT_GUARD, FINAL_BOSSES,
+    challenge_line, clean_id, dream_arena, final_arena, is_final_boss, phase_name, phases, profile, rite, rites, theft_rank,
+    BossProfile, COURT_GUARD, FINAL_BOSSES,
 };
 pub use progression::BossProgression;
 pub use text::LocalText;

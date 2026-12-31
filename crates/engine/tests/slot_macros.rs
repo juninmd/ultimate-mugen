@@ -18,12 +18,7 @@ fn every_listed_move_has_a_playable_macro_for_both_facings() {
             }
         }
     }
-    assert!(
-        broken.is_empty(),
-        "{} unplayable shortcuts:\n{}",
-        broken.len(),
-        broken.join("\n")
-    );
+    assert!(broken.is_empty(), "{} unplayable shortcuts:\n{}", broken.len(), broken.join("\n"));
 }
 
 #[test]
@@ -33,11 +28,7 @@ fn a_shortcut_macro_triggers_the_move() {
     let d = compiled("kaito");
     let dummy = d.clone();
     let mut fired = 0;
-    let free: Vec<_> = d
-        .movelist
-        .iter()
-        .filter(|m| m.cost == 0.0 && !m.drain)
-        .collect();
+    let free: Vec<_> = d.movelist.iter().filter(|m| m.cost == 0.0 && !m.drain).collect();
     assert!(!free.is_empty());
     for mv in free {
         let cmd = d.commands.iter().find(|c| c.name == mv.command).unwrap();

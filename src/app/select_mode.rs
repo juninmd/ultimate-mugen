@@ -1,22 +1,10 @@
 use super::*;
 use crate::i18n::tr3;
 
-pub(crate) const TEAM_MAX: usize = if cfg!(any(target_os = "android", target_os = "ios")) {
-    5
-} else {
-    7
-};
+pub(crate) const TEAM_MAX: usize = if cfg!(any(target_os = "android", target_os = "ios")) { 5 } else { 7 };
 const TAG_MAX: usize = 3;
 
-const FAMILY: [Mode; 7] = [
-    Mode::Cpu,
-    Mode::TimeAttack,
-    Mode::Versus,
-    Mode::Watch,
-    Mode::TeamSeq,
-    Mode::TeamSimul,
-    Mode::TeamTag,
-];
+const FAMILY: [Mode; 7] = [Mode::Cpu, Mode::TimeAttack, Mode::Versus, Mode::Watch, Mode::TeamSeq, Mode::TeamSimul, Mode::TeamTag];
 
 pub(crate) fn in_family(mode: Mode) -> bool {
     FAMILY.contains(&mode)
@@ -39,11 +27,7 @@ impl App {
         if matches!(self.mode, Mode::PowerArena | Mode::Boss) {
             return;
         }
-        let cap = if self.mode == Mode::TeamTag {
-            TAG_MAX
-        } else {
-            TEAM_MAX
-        };
+        let cap = if self.mode == Mode::TeamTag { TAG_MAX } else { TEAM_MAX };
         let next = (self.team_n as isize + delta).clamp(2, cap as isize) as usize;
         self.team_n = next.max(self.team_pick.len() + 1).min(cap);
         self.audio.sfx("select");
@@ -70,22 +54,13 @@ impl App {
 
     pub(crate) fn select_tail(&self) -> String {
         let rows = self.grid_rows().max(1);
-        let total_rows = super::select_view::last_view_len()
-            .div_ceil(self.grid_cols(super::select_view::last_view_len()));
+        let total_rows = super::select_view::last_view_len().div_ceil(self.grid_cols(super::select_view::last_view_len()));
         let pages = total_rows.div_ceil(rows).max(1);
         let page = (self.sel_row.div_ceil(rows)).min(pages - 1) + 1;
-        let search = format!(
-            "{} {page}/{pages} · {}",
-            tr3("pág", "page", "pág"),
-            self.search_label()
-        );
+        let search = format!("{} {page}/{pages} · {}", tr3("pág", "page", "pág"), self.search_label());
         let slash = self.key_tag("/");
         if FAMILY.contains(&self.mode) {
-            format!(
-                "{slash}{search} · {}{}",
-                self.key_tag("M"),
-                tr3("modo", "mode", "modo")
-            )
+            format!("{slash}{search} · {}{}", self.key_tag("M"), tr3("modo", "mode", "modo"))
         } else {
             format!("{slash}{search}")
         }

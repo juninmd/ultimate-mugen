@@ -14,12 +14,7 @@ pub fn qinv(q: [f32; 4]) -> [f32; 4] {
 }
 
 fn normalize(q: [f32; 4]) -> [f32; 4] {
-    let len = q
-        .iter()
-        .map(|v| v * v)
-        .sum::<f32>()
-        .sqrt()
-        .max(f32::EPSILON);
+    let len = q.iter().map(|v| v * v).sum::<f32>().sqrt().max(f32::EPSILON);
     q.map(|v| v / len)
 }
 
@@ -34,20 +29,14 @@ pub fn between(from: [f32; 3], to: [f32; 3]) -> [f32; 4] {
     if dot < -0.9999 {
         return [0.0, 0.0, 0.0, 1.0];
     }
-    let c = [
-        u[1] * v[2] - u[2] * v[1],
-        u[2] * v[0] - u[0] * v[2],
-        u[0] * v[1] - u[1] * v[0],
-    ];
+    let c = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
     normalize([c[0], c[1], c[2], 1.0 + dot])
 }
 
 pub fn mat_rotation(m: &Mat4) -> [f32; 4] {
     let col = |c: usize| {
         let v = [m[c * 4], m[c * 4 + 1], m[c * 4 + 2]];
-        let l = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
-            .sqrt()
-            .max(f32::EPSILON);
+        let l = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt().max(f32::EPSILON);
         v.map(|x| x / l)
     };
     let (x, y, z) = (col(0), col(1), col(2));
@@ -55,36 +44,16 @@ pub fn mat_rotation(m: &Mat4) -> [f32; 4] {
     let trace = m00 + m11 + m22;
     let q = if trace > 0.0 {
         let s = (trace + 1.0).sqrt() * 2.0;
-        [
-            (y[2] - z[1]) / s,
-            (z[0] - x[2]) / s,
-            (x[1] - y[0]) / s,
-            0.25 * s,
-        ]
+        [(y[2] - z[1]) / s, (z[0] - x[2]) / s, (x[1] - y[0]) / s, 0.25 * s]
     } else if m00 > m11 && m00 > m22 {
         let s = (1.0 + m00 - m11 - m22).sqrt() * 2.0;
-        [
-            0.25 * s,
-            (y[0] + x[1]) / s,
-            (z[0] + x[2]) / s,
-            (y[2] - z[1]) / s,
-        ]
+        [0.25 * s, (y[0] + x[1]) / s, (z[0] + x[2]) / s, (y[2] - z[1]) / s]
     } else if m11 > m22 {
         let s = (1.0 + m11 - m00 - m22).sqrt() * 2.0;
-        [
-            (y[0] + x[1]) / s,
-            0.25 * s,
-            (z[1] + y[2]) / s,
-            (z[0] - x[2]) / s,
-        ]
+        [(y[0] + x[1]) / s, 0.25 * s, (z[1] + y[2]) / s, (z[0] - x[2]) / s]
     } else {
         let s = (1.0 + m22 - m00 - m11).sqrt() * 2.0;
-        [
-            (z[0] + x[2]) / s,
-            (z[1] + y[2]) / s,
-            0.25 * s,
-            (x[1] - y[0]) / s,
-        ]
+        [(z[0] + x[2]) / s, (z[1] + y[2]) / s, 0.25 * s, (x[1] - y[0]) / s]
     };
     normalize(q)
 }

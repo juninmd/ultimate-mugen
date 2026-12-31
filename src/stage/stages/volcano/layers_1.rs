@@ -119,6 +119,7 @@ pub(super) fn layers(cracks: &[Vec<(f32, f32)>]) -> Vec<Layer> {
                 rect(pm, t, 0.0, 28.5, w, 1.4, &solid(rgba("#ff7a30", 0.8)));
             },
         ),
+
         // 5 front: basalt silhouettes rimmed with lava light
         lay(
             3.5,

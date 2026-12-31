@@ -135,21 +135,12 @@ impl Ai {
         if m.round_state != 2 {
             return None;
         }
-        if self.level < MINIMUM_LEVEL
-            && self.r()
-                >= self.level.max(0) as f32 / MINIMUM_LEVEL as f32 * LOW_LEVEL_REACTION_SHARE
-        {
+        if self.level < MINIMUM_LEVEL && self.r() >= self.level.max(0) as f32 / MINIMUM_LEVEL as f32 * LOW_LEVEL_REACTION_SHARE {
             return None;
         }
         let (f, e) = (&m.fighters[me], &m.fighters[ei]);
         let dist = (e.pos.x - f.pos.x).abs();
-        let chance = 0.35
-            + skill * 0.6
-            + if e.state_type == 'A' {
-                self.profile.anti_air_bonus()
-            } else {
-                0.0
-            };
+        let chance = 0.35 + skill * 0.6 + if e.state_type == 'A' { self.profile.anti_air_bonus() } else { 0.0 };
         let roll = self.r();
         let pool = self.attack.clone();
         if f.move_type == 'A' && f.move_hit > 0 && !f.ctrl {

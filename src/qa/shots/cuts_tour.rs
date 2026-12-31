@@ -67,30 +67,17 @@ fn place(app: &mut App, boss: usize, rung: usize, kind: u8) {
     app.boss_progression.clears = 1;
     app.session = None;
     app.team = None;
-    app.sel = (
-        super::comic_tour::chosen_hero(app),
-        boss,
-        stage(app, "volcano"),
-    );
-    let foe = (0..app.reg.chars.len())
-        .find(|&i| i != app.sel.0 && !app.reg.chars[i].boss)
-        .unwrap_or(boss);
+    app.sel = (super::comic_tour::chosen_hero(app), boss, stage(app, "volcano"));
+    let foe = (0..app.reg.chars.len()).find(|&i| i != app.sel.0 && !app.reg.chars[i].boss).unwrap_or(boss);
     let ladder = [vec![foe], vec![boss; rungs]].concat();
     let mut run = ArcadeRun::at(ladder, 1 + rung.min(rungs - 1)).facing(Some(boss));
     run.ally = Ally::Unasked;
-    run.possession = if kind == 20 {
-        Possession::Freed(foe)
-    } else {
-        Possession::Held(foe)
-    };
+    run.possession = if kind == 20 { Possession::Freed(foe) } else { Possession::Held(foe) };
     app.arcade = Some(run);
 }
 
 async fn climb(app: &mut App, boss: usize) {
-    let foes: Vec<usize> = (0..app.reg.chars.len())
-        .filter(|&i| i != app.sel.0 && !app.reg.chars[i].boss)
-        .take(8)
-        .collect();
+    let foes: Vec<usize> = (0..app.reg.chars.len()).filter(|&i| i != app.sel.0 && !app.reg.chars[i].boss).take(8).collect();
     for (rung, foe) in foes.iter().enumerate() {
         app.sel.1 = *foe;
         app.sel.2 = (rung * 3) % app.reg.stages.len().max(1);
@@ -108,32 +95,20 @@ pub(super) fn speak(app: &mut App) {
 
 pub async fn run(app: &mut App, dir: &str) {
     speak(app);
-    let bosses =
-        std::env::var("UME_FINALE").unwrap_or_else(|_| crate::boss::FINAL_BOSSES[0].to_string());
+    let bosses = std::env::var("UME_FINALE").unwrap_or_else(|_| crate::boss::FINAL_BOSSES[0].to_string());
     let only = std::env::var("UME_CUTS").unwrap_or_default();
     for boss in bosses.split(',') {
         let index = find(app, boss);
-        for (name, kind, page, rung, times) in CUTS
-            .iter()
-            .filter(|cut| only.is_empty() || only.split(',').any(|name| name == cut.0))
-        {
+        for (name, kind, page, rung, times) in CUTS.iter().filter(|cut| only.is_empty() || only.split(',').any(|name| name == cut.0)) {
             place(app, index, *rung, *kind);
             if ["arrival", "ending"].contains(name) {
                 climb(app, index).await;
                 place(app, index, *rung, *kind);
             }
-            app.screen = Screen::Cutscene {
-                kind: *kind,
-                page: page.saturating_sub(1),
-                t: 3.0,
-            };
+            app.screen = Screen::Cutscene { kind: *kind, page: page.saturating_sub(1), t: 3.0 };
             frames(app, 40).await;
             for at in *times {
-                app.screen = Screen::Cutscene {
-                    kind: *kind,
-                    page: *page,
-                    t: *at,
-                };
+                app.screen = Screen::Cutscene { kind: *kind, page: *page, t: *at };
                 app.trans = 0.0;
                 app.frame().await;
                 get_screen_data().export_png(&format!("{dir}/{boss}-{name}-{at:.2}.png"));

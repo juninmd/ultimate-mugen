@@ -26,52 +26,26 @@ impl App {
             return;
         };
         let lang = crate::profile::lang();
-        let plate = [(28.0, 492.0), (396.0, 492.0), (430.0, 646.0), (28.0, 646.0)]
-            .map(|(x, y)| vec2(self.ui.x(x), self.ui.y(y)));
+        let plate = [(28.0, 492.0), (396.0, 492.0), (430.0, 646.0), (28.0, 646.0)].map(|(x, y)| vec2(self.ui.x(x), self.ui.y(y)));
         poly::solid(&plate, alpha(INK, 0.86 * reveal));
         let title = crate::i18n::tr3("CHEFE", "BOSS", "JEFE");
         let name = format!("{title} · {}", entry.name.to_uppercase());
         let size = self.fit_size(&name, 24.0, 15.0, BIO_WIDTH);
-        self.ui.text(
-            &name,
-            X,
-            NAME_Y,
-            size,
-            alpha(CREAM, reveal),
-            Align::Left,
-            true,
-        );
+        self.ui.text(&name, X, NAME_Y, size, alpha(CREAM, reveal), Align::Left, true);
         let nationality = format!(
             "{}: {}",
             crate::profile::nationality_label(),
             profile.nationality.pick(lang)
         )
         .to_uppercase();
-        self.ui
-            .flag(&profile.country, X, NATIONALITY_Y - 14.0, FLAG_W, reveal);
-        self.ui.text(
-            &nationality,
-            X + FLAG_W + 8.0,
-            NATIONALITY_Y,
-            13.0,
-            alpha(WHITE, 0.8 * reveal),
-            Align::Left,
-            true,
-        );
+        self.ui.flag(&profile.country, X, NATIONALITY_Y - 14.0, FLAG_W, reveal);
+        self.ui.text(&nationality, X + FLAG_W + 8.0, NATIONALITY_Y, 13.0, alpha(WHITE, 0.8 * reveal), Align::Left, true);
         let lines = crate::profile::wrap(profile.bio.pick(lang), BIO_WIDTH, |s| {
             self.ui.measure(s, BIO_SIZE, false)
         });
         for (n, line) in lines.iter().take(BIO_LINES).enumerate() {
             let y = BIO_Y + n as f32 * BIO_LINE;
-            self.ui.text(
-                line,
-                X,
-                y,
-                BIO_SIZE,
-                alpha(WHITE, 0.92 * reveal),
-                Align::Left,
-                false,
-            );
+            self.ui.text(line, X, y, BIO_SIZE, alpha(WHITE, 0.92 * reveal), Align::Left, false);
         }
     }
 }

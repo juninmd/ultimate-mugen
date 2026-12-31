@@ -5,19 +5,15 @@ use crate::settings::{
     VOLUME_STEPS,
 };
 
-mod knockdown_label;
 mod pixel_controls;
+mod knockdown_label;
 pub(crate) use knockdown_label::knockdown_label;
-mod accessibility_rows;
-mod gameplay_rows;
 mod row_scroll;
-use accessibility_rows::AccessAct;
-mod backup_rows;
-use backup_rows::backup_rows;
-mod lite_rows;
-use lite_rows::LiteAct;
-mod theme_rows;
-use crate::tweaks::theme_edit::ThemeAct;
+mod gameplay_rows;
+mod accessibility_rows; use accessibility_rows::AccessAct;
+mod backup_rows; use backup_rows::backup_rows;
+mod lite_rows; use lite_rows::LiteAct;
+mod theme_rows; use crate::tweaks::theme_edit::ThemeAct;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Act {
@@ -193,35 +189,15 @@ impl App {
                 }
                 r.push(row(
                     Act::KeepAspect,
-                    tr3(
-                        "Manter proporção 16:9",
-                        "Keep 16:9 aspect",
-                        "Mantener aspecto 16:9",
-                    ),
+                    tr3("Manter proporção 16:9", "Keep 16:9 aspect", "Mantener aspecto 16:9"),
                     on_off(s.keep_aspect),
-                    tr3(
-                        "Evita esticar a imagem em monitores ultrawide",
-                        "Prevents stretching on ultrawide displays",
-                        "Evita estirar la imagen en pantallas ultrawide",
-                    ),
+                    tr3("Evita esticar a imagem em monitores ultrawide", "Prevents stretching on ultrawide displays", "Evita estirar la imagen en pantallas ultrawide"),
                 ));
                 r.push(row(
                     Act::LinearFilter,
                     tr3("Filtro de pixels", "Pixel filter", "Filtro de píxeles"),
-                    if s.linear {
-                        tr3("Suave (Linear)", "Smooth (Linear)", "Suave (Lineal)")
-                    } else {
-                        tr3(
-                            "Nítido (Pixel Art)",
-                            "Crisp (Pixel Art)",
-                            "Nítido (Pixel Art)",
-                        )
-                    },
-                    tr3(
-                        "Nítido preserva os pixels; Suave suaviza a escala",
-                        "Crisp preserves pixel clusters; Smooth applies bilinear filtering",
-                        "Nítido preserva píxeles; Suave aplica filtro bilineal",
-                    ),
+                    if s.linear { tr3("Suave (Linear)", "Smooth (Linear)", "Suave (Lineal)") } else { tr3("Nítido (Pixel Art)", "Crisp (Pixel Art)", "Nítido (Pixel Art)") },
+                    tr3("Nítido preserva os pixels; Suave suaviza a escala", "Crisp preserves pixel clusters; Smooth applies bilinear filtering", "Nítido preserva píxeles; Suave aplica filtro bilineal"),
                 ));
                 r.push(row(
                     Act::FpsCounter,
@@ -232,45 +208,11 @@ impl App {
                 r
             }
             1 => vec![
-                level(
-                    Act::Master,
-                    tr("Volume geral", "Master volume"),
-                    s.master,
-                    tr(
-                        "Controla música e efeitos juntos",
-                        "Scales music and effects together",
-                    ),
-                ),
-                level(
-                    Act::Music,
-                    tr("Música", "Music"),
-                    s.music,
-                    tr("Trilha dos cenários", "Stage soundtrack"),
-                ),
-                level(
-                    Act::Sfx,
-                    tr("Efeitos", "Effects"),
-                    s.sfx,
-                    tr("Golpes, impactos e menus", "Hits, impacts and menus"),
-                ),
-                level(
-                    Act::Voice,
-                    tr("Vozes dos golpes", "Move voices"),
-                    s.voice,
-                    tr(
-                        "Grito de cada habilidade · 0% desliga",
-                        "Each ability's shout · 0% turns it off",
-                    ),
-                ),
-                row(
-                    Act::Mute,
-                    tr("Mudo", "Mute"),
-                    on_off(s.mute),
-                    tr(
-                        "Silencia tudo sem perder os níveis",
-                        "Silences everything without losing the levels",
-                    ),
-                ),
+                level(Act::Master, tr("Volume geral", "Master volume"), s.master, tr("Controla música e efeitos juntos", "Scales music and effects together")),
+                level(Act::Music, tr("Música", "Music"), s.music, tr("Trilha dos cenários", "Stage soundtrack")),
+                level(Act::Sfx, tr("Efeitos", "Effects"), s.sfx, tr("Golpes, impactos e menus", "Hits, impacts and menus")),
+                level(Act::Voice, tr("Vozes dos golpes", "Move voices"), s.voice, tr("Grito de cada habilidade · 0% desliga", "Each ability's shout · 0% turns it off")),
+                row(Act::Mute, tr("Mudo", "Mute"), on_off(s.mute), tr("Silencia tudo sem perder os níveis", "Silences everything without losing the levels")),
             ],
             2 => {
                 let pads = &self.c.pad_info;
@@ -337,22 +279,14 @@ impl App {
                     .find(|(l, _)| *l == s.lang)
                     .map(|(_, n)| *n)
                     .unwrap_or(""),
-                tr3(
-                    "Idioma de toda a interface",
-                    "Language of the whole interface",
-                    "Idioma de toda la interfaz",
-                ),
+                tr3("Idioma de toda a interface", "Language of the whole interface", "Idioma de toda la interfaz"),
             )],
             _ => {
                 let mut r = vec![];
                 if !web && !mobile {
                     r.push(row(
                         Act::CheckUpdate,
-                        tr3(
-                            "Verificar atualizações",
-                            "Check for updates",
-                            "Buscar actualizaciones",
-                        ),
+                        tr3("Verificar atualizações", "Check for updates", "Buscar actualizaciones"),
                         self.update_settings_value(),
                         tr3(
                             "Consulta o GitHub Releases e instala se você confirmar",
@@ -362,11 +296,7 @@ impl App {
                     ));
                     r.push(row(
                         Act::AutoUpdate,
-                        tr3(
-                            "Avisos de atualização",
-                            "Update prompts",
-                            "Avisos de actualización",
-                        ),
+                        tr3("Avisos de atualização", "Update prompts", "Avisos de actualización"),
                         on_off(s.auto_update),
                         tr3(
                             "Exibe o aviso na tela inicial quando houver versão nova",
@@ -427,16 +357,10 @@ impl App {
             Act::LinearFilter if go => s.linear = !s.linear,
             Act::Vsync if go => s.vsync = !s.vsync,
             Act::FpsCap if go => s.fps_cap = cycle(s.fps_cap, step, FPS_CAPS.len()),
-            Act::Master if go => {
-                s.master = cycle(s.master as usize, step, VOLUME_STEPS as usize + 1) as u8
-            }
-            Act::Music if go => {
-                s.music = cycle(s.music as usize, step, VOLUME_STEPS as usize + 1) as u8
-            }
+            Act::Master if go => s.master = cycle(s.master as usize, step, VOLUME_STEPS as usize + 1) as u8,
+            Act::Music if go => s.music = cycle(s.music as usize, step, VOLUME_STEPS as usize + 1) as u8,
             Act::Sfx if go => s.sfx = cycle(s.sfx as usize, step, VOLUME_STEPS as usize + 1) as u8,
-            Act::Voice if go => {
-                s.voice = cycle(s.voice as usize, step, VOLUME_STEPS as usize + 1) as u8
-            }
+            Act::Voice if go => s.voice = cycle(s.voice as usize, step, VOLUME_STEPS as usize + 1) as u8,
             Act::Mute if go => s.mute = !s.mute,
             Act::Rumble if go => s.rumble = !s.rumble,
             Act::Difficulty if go => {
@@ -448,13 +372,7 @@ impl App {
             Act::Life if go => s.life = cycle(s.life, step, LIFE_PERCENT.len()),
             Act::SingleRound if go => s.single_round = !s.single_round,
             Act::ClassicPushbox if go => s.classic_pushbox = !s.classic_pushbox,
-            Act::Knockdown if go => {
-                s.knockdown = cycle(
-                    s.knockdown,
-                    step,
-                    ume_engine::matchs::KNOCKDOWN_PRESETS.len(),
-                )
-            }
+            Act::Knockdown if go => s.knockdown = cycle(s.knockdown, step, ume_engine::matchs::KNOCKDOWN_PRESETS.len()),
             Act::TeamLifeShare if go => s.team_life_share = !s.team_life_share,
             Act::GameSpeed if go => s.game_speed = cycle(s.game_speed, step, GAME_SPEEDS.len()),
             Act::SurvivalRecovery if go => {
@@ -467,8 +385,7 @@ impl App {
             Act::Language if go => s.lang = s.lang.next(step),
             Act::AutoUpdate if go => s.auto_update = !s.auto_update,
             Act::CheckUpdate if ok => {
-                if matches!(self.updater.state(), crate::update::State::Available(u) if u.binary.is_some())
-                {
+                if matches!(self.updater.state(), crate::update::State::Available(u) if u.binary.is_some()) {
                     self.updater.accept();
                 } else {
                     self.updater.check_now();
@@ -476,12 +393,7 @@ impl App {
                 changed = false;
             }
             Act::Reset if ok => {
-                *s = Settings {
-                    survival_best: s.survival_best,
-                    lang: s.lang,
-                    mugen_only: s.mugen_only,
-                    ..Settings::default()
-                };
+                *s = Settings { survival_best: s.survival_best, lang: s.lang, mugen_only: s.mugen_only, ..Settings::default() };
                 self.ai_level = s.difficulty;
                 self.msg = tr("Configurações restauradas", "Settings restored").into();
             }
@@ -573,8 +485,7 @@ impl App {
             }
             self.ui.adapted_tab(x, 80.0, tab_w - 4.0, 38.0, active);
             if focused {
-                self.ui
-                    .adapted_highlight(("set.tab.x", "set.tab.y"), x, 80.0, tab_w - 4.0, 38.0);
+                self.ui.adapted_highlight(("set.tab.x", "set.tab.y"), x, 80.0, tab_w - 4.0, 38.0);
             }
             self.ui.text(
                 tr3(pt, en, es),
@@ -609,8 +520,7 @@ impl App {
         let (x, w, h) = (88.0, VW - 176.0, 54.0);
         let mut y = row_scroll::TOP - row_scroll::offset(rows.len(), focused_row, h + 8.0);
         let mut new_cur = cur;
-        let scrolls =
-            row_scroll::offset(rows.len(), Some(rows.len().saturating_sub(1)), h + 8.0) > 0.0;
+        let scrolls = row_scroll::offset(rows.len(), Some(rows.len().saturating_sub(1)), h + 8.0) > 0.0;
         for (i, r) in rows.iter().enumerate() {
             if !row_scroll::visible(y, h) {
                 y += h + 8.0;
@@ -641,8 +551,7 @@ impl App {
             }
             self.ui.adapted_row(x, y, w, h, interactive);
             if f {
-                self.ui
-                    .adapted_highlight(("set.row.x", "set.row.y"), x, y, w, h);
+                self.ui.adapted_highlight(("set.row.x", "set.row.y"), x, y, w, h);
             }
             self.ui.text(
                 &r.label,
@@ -680,20 +589,8 @@ impl App {
             let total = rows.len() as f32 * (h + 8.0) - 8.0;
             let off = row_scroll::offset(rows.len(), focused_row, h + 8.0);
             let bar_h = row_scroll::VIEW_H * row_scroll::VIEW_H / total;
-            self.ui.rect(
-                x + w + 10.0,
-                row_scroll::TOP,
-                4.0,
-                row_scroll::VIEW_H,
-                Color::new(1.0, 1.0, 1.0, 0.1),
-            );
-            self.ui.rect(
-                x + w + 10.0,
-                row_scroll::TOP + (row_scroll::VIEW_H - bar_h) * off / (total - row_scroll::VIEW_H),
-                4.0,
-                bar_h,
-                hex("#ffcc33"),
-            );
+            self.ui.rect(x + w + 10.0, row_scroll::TOP, 4.0, row_scroll::VIEW_H, Color::new(1.0, 1.0, 1.0, 0.1));
+            self.ui.rect(x + w + 10.0, row_scroll::TOP + (row_scroll::VIEW_H - bar_h) * off / (total - row_scroll::VIEW_H), 4.0, bar_h, hex("#ffcc33"));
         }
 
         if tab == 6 {
@@ -757,10 +654,7 @@ impl App {
             }
         }
 
-        if matches!(
-            self.screen,
-            Screen::CharTuning { .. } | Screen::StoryStudio { .. } | Screen::EpilogueStudio { .. }
-        ) {
+        if matches!(self.screen, Screen::CharTuning { .. } | Screen::StoryStudio { .. } | Screen::EpilogueStudio { .. }) {
             return;
         }
         if matches!(self.screen, Screen::Controls) {

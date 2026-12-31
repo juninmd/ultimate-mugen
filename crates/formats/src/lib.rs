@@ -15,8 +15,8 @@
 //! * [`stage`] – stage .def loader (data only, no rendering)
 
 pub mod act;
-pub mod air;
 pub mod audit;
+pub mod air;
 pub mod fnt;
 pub mod health;
 pub mod ini;
@@ -24,14 +24,14 @@ pub mod lz4_sprite;
 pub mod num;
 pub mod par;
 pub mod pcx;
-pub mod perf;
 pub mod png;
 pub mod png_encode;
 pub mod png_palette;
 mod png_unfilter;
+pub mod perf;
+pub mod sff;
 pub mod screenpack;
 pub mod select_roster;
-pub mod sff;
 pub mod snd;
 pub mod sprite_border;
 pub mod stage;

@@ -114,13 +114,7 @@ mod tests {
                 _ => {
                     let pp = a + b - c;
                     let (pa, pb, pc) = ((pp - a).abs(), (pp - b).abs(), (pp - c).abs());
-                    if pa <= pb && pa <= pc {
-                        a
-                    } else if pb <= pc {
-                        b
-                    } else {
-                        c
-                    }
+                    if pa <= pb && pa <= pc { a } else if pb <= pc { b } else { c }
                 }
             };
             line[x] = line[x].wrapping_add(add as u8);

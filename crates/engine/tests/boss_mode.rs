@@ -3,10 +3,7 @@ use crate::support;
 use support::mugen_char;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::fighter::HitDefData;
-use ume_engine::matchs::{
-    Match, ARENA_HALF_WIDTH, BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_MIN_TILES, BOSS_SQUAD_MAX,
-    ENGINE_STATE_ARENA_EXIT,
-};
+use ume_engine::matchs::{Match, ARENA_HALF_WIDTH, BOSS_ATTACK_FACTOR, BOSS_LIFE_FACTOR, BOSS_MIN_TILES, BOSS_SQUAD_MAX, ENGINE_STATE_ARENA_EXIT};
 
 fn boss_match(squad: usize) -> Match {
     let mut m = Match::new(common_def(), None, flat_stage());
@@ -32,15 +29,7 @@ fn run(m: &mut Match, players: usize, n: usize) {
 }
 
 fn strike(damage: f32) -> HitDefData {
-    HitDefData {
-        damage,
-        hitflag: "MAFD".into(),
-        attr_state: "S".into(),
-        fall: true,
-        kill: true,
-        ground_hit_time: 20,
-        ..Default::default()
-    }
+    HitDefData { damage, hitflag: "MAFD".into(), attr_state: "S".into(), fall: true, kill: true, ground_hit_time: 20, ..Default::default() }
 }
 
 fn boss(m: &Match) -> usize {
@@ -77,10 +66,7 @@ fn hits_on_the_boss_take_life_but_never_stun_or_knock_it_down() {
     assert_ne!(f.move_type, 'H');
     assert!(!f.ghv.fall);
     assert_eq!(f.hit_shake, 0, "no hit freeze on the boss");
-    assert_eq!(
-        m.fighters[0].move_hit, 1,
-        "the attacker still registers the hit"
-    );
+    assert_eq!(m.fighters[0].move_hit, 1, "the attacker still registers the hit");
 }
 
 #[test]
@@ -122,10 +108,7 @@ fn twenty_fighters_face_the_boss_on_a_wide_map_with_the_squad_on_the_left() {
     assert!(m.arena_half >= ARENA_HALF_WIDTH * BOSS_MIN_TILES as f32);
     let b = boss(&m);
     let boss_x = m.fighters[b].pos.x;
-    assert!(m
-        .roots()
-        .filter(|f| f.side == 0)
-        .all(|f| f.pos.x < boss_x && f.pos.x > -m.arena_half));
+    assert!(m.roots().filter(|f| f.side == 0).all(|f| f.pos.x < boss_x && f.pos.x > -m.arena_half));
     run(&mut m, BOSS_SQUAD_MAX + 1, 600);
     assert_eq!(m.round_state, 2);
     assert_eq!(m.roots().count(), BOSS_SQUAD_MAX + 1);
@@ -142,11 +125,7 @@ fn the_boss_cannot_run_off_the_map_but_a_squad_fighter_can() {
     }
     run(&mut m, 3, 5);
     let f = &m.fighters[b];
-    assert!(
-        f.alive && f.pos.x.abs() < half,
-        "the boss stays on the map, got x = {}",
-        f.pos.x
-    );
+    assert!(f.alive && f.pos.x.abs() < half, "the boss stays on the map, got x = {}", f.pos.x);
     assert_ne!(f.state_no, ENGINE_STATE_ARENA_EXIT);
     assert_eq!(m.fighters[0].state_no, ENGINE_STATE_ARENA_EXIT);
     assert_eq!(m.round_state, 2);

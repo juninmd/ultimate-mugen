@@ -16,10 +16,7 @@ pub fn get_text(table: &Table, key: &str) -> Option<String> {
 }
 
 pub fn get_int(table: &Table, key: &str, default: i64) -> i64 {
-    table
-        .get(key)
-        .and_then(Value::as_integer)
-        .unwrap_or(default)
+    table.get(key).and_then(Value::as_integer).unwrap_or(default)
 }
 
 pub fn get_bool(table: &Table, key: &str) -> Option<bool> {
@@ -39,10 +36,7 @@ pub fn list<'a>(table: &'a Table, key: &str) -> Vec<&'a Value> {
 }
 
 pub fn tables<'a>(table: &'a Table, key: &str) -> Vec<&'a Table> {
-    list(table, key)
-        .into_iter()
-        .filter_map(Value::as_table)
-        .collect()
+    list(table, key).into_iter().filter_map(Value::as_table).collect()
 }
 
 pub fn pair(value: Option<&Value>, default: &str) -> String {

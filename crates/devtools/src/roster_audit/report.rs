@@ -17,25 +17,10 @@ pub fn perf_note(char: &CharResult) -> Option<Issue> {
         ));
     }
     if char.sprite_pixels > WASM_ATLAS_PIXELS / 2 {
-        return Some(Issue::new(
-            Severity::Minor,
-            "perf",
-            "char-wasm-atlas-pressure",
-            &char.name,
-            format!(
-                "{:.2} M sprite pixels is more than half of the 2048 web atlas",
-                char.sprite_pixels as f64 / 1e6
-            ),
-        ));
+        return Some(Issue::new(Severity::Minor, "perf", "char-wasm-atlas-pressure", &char.name, format!("{:.2} M sprite pixels is more than half of the 2048 web atlas", char.sprite_pixels as f64 / 1e6)));
     }
     if char.load_ms > LOAD_SLOW_MS {
-        return Some(Issue::new(
-            Severity::Minor,
-            "perf",
-            "char-load-slow",
-            &char.name,
-            format!("loading took {} ms", char.load_ms),
-        ));
+        return Some(Issue::new(Severity::Minor, "perf", "char-load-slow", &char.name, format!("loading took {} ms", char.load_ms)));
     }
     None
 }
@@ -139,23 +124,11 @@ pub fn write_reports(report: &Report, out: &Path) -> Result<(), String> {
         }
     }
     let summary = json!({ "summary": tally(report), "worst_by_code": top });
-    std::fs::write(
-        out.join("summary.json"),
-        serde_json::to_string_pretty(&summary).map_err(|e| e.to_string())? + "\n",
-    )
-    .map_err(|e| e.to_string())?;
+    std::fs::write(out.join("summary.json"), serde_json::to_string_pretty(&summary).map_err(|e| e.to_string())? + "\n").map_err(|e| e.to_string())?;
 
     let mut csv = String::from("severity,category,code,subject,detail\n");
     for issue in report.issues() {
-        let _ = writeln!(
-            csv,
-            "{},{},{},\"{}\",\"{}\"",
-            issue.severity.label(),
-            issue.category,
-            issue.code,
-            issue.subject.replace('"', "'"),
-            issue.detail.replace('"', "'")
-        );
+        let _ = writeln!(csv, "{},{},{},\"{}\",\"{}\"", issue.severity.label(), issue.category, issue.code, issue.subject.replace('"', "'"), issue.detail.replace('"', "'"));
     }
     std::fs::write(out.join("issues.csv"), csv).map_err(|e| e.to_string())?;
 
@@ -198,64 +171,21 @@ fn markdown(report: &Report) -> String {
     let _ = writeln!(md, "\n## Characters with the most problems\n");
     let _ = writeln!(md, "| character | severity | issues | fights | hits |");
     let _ = writeln!(md, "|---|---|---|---|---|");
-    let mut ranked: Vec<&CharResult> = report
-        .chars
-        .iter()
-        .filter(|c| !c.issues.is_empty())
-        .collect();
-    ranked.sort_by_key(|c| {
-        (
-            c.issues.iter().map(|i| i.severity as u8).min().unwrap_or(9),
-            usize::MAX - c.issues.len(),
-        )
-    });
+    let mut ranked: Vec<&CharResult> = report.chars.iter().filter(|c| !c.issues.is_empty()).collect();
+    ranked.sort_by_key(|c| (c.issues.iter().map(|i| i.severity as u8).min().unwrap_or(9), usize::MAX - c.issues.len()));
     for char in ranked.iter().take(40) {
         let hits: u32 = char.fights.iter().map(|f| f.hits).sum();
-        let worst = char
-            .issues
-            .iter()
-            .map(|i| i.severity)
-            .min()
-            .unwrap_or(Severity::Info);
-        let _ = writeln!(
-            md,
-            "| {} | {} | {} | {} | {} |",
-            char.name,
-            worst.label(),
-            char.issues.len(),
-            char.fights.len(),
-            hits
-        );
+        let worst = char.issues.iter().map(|i| i.severity).min().unwrap_or(Severity::Info);
+        let _ = writeln!(md, "| {} | {} | {} | {} | {} |", char.name, worst.label(), char.issues.len(), char.fights.len(), hits);
     }
     let _ = writeln!(md, "\n## Stage problems\n");
     let _ = writeln!(md, "| stage | severity | issues | layers |");
     let _ = writeln!(md, "|---|---|---|---|");
-    let mut stages: Vec<&StageResult> = report
-        .stages
-        .iter()
-        .filter(|s| !s.issues.is_empty())
-        .collect();
-    stages.sort_by_key(|s| {
-        (
-            s.issues.iter().map(|i| i.severity as u8).min().unwrap_or(9),
-            usize::MAX - s.issues.len(),
-        )
-    });
+    let mut stages: Vec<&StageResult> = report.stages.iter().filter(|s| !s.issues.is_empty()).collect();
+    stages.sort_by_key(|s| (s.issues.iter().map(|i| i.severity as u8).min().unwrap_or(9), usize::MAX - s.issues.len()));
     for stage in stages {
-        let worst = stage
-            .issues
-            .iter()
-            .map(|i| i.severity)
-            .min()
-            .unwrap_or(Severity::Info);
-        let _ = writeln!(
-            md,
-            "| {} | {} | {} | {} |",
-            stage.name,
-            worst.label(),
-            stage.issues.len(),
-            stage.layers
-        );
+        let worst = stage.issues.iter().map(|i| i.severity).min().unwrap_or(Severity::Info);
+        let _ = writeln!(md, "| {} | {} | {} | {} |", stage.name, worst.label(), stage.issues.len(), stage.layers);
     }
     let _ = writeln!(md, "\n## Slowest loading packs\n");
     let _ = writeln!(md, "| character | load ms | sprite MiB | states |");
@@ -263,34 +193,15 @@ fn markdown(report: &Report) -> String {
     let mut slow: Vec<&CharResult> = report.chars.iter().collect();
     slow.sort_by_key(|c| u128::MAX - c.load_ms);
     for char in slow.iter().take(12) {
-        let _ = writeln!(
-            md,
-            "| {} | {} | {:.1} | {} |",
-            char.name,
-            char.load_ms,
-            mib(char.sprite_bytes),
-            char.states
-        );
+        let _ = writeln!(md, "| {} | {} | {:.1} | {} |", char.name, char.load_ms, mib(char.sprite_bytes), char.states);
     }
     let _ = writeln!(md, "\n## Slowest simulation ticks\n");
     let _ = writeln!(md, "| character | opponent | stage | us/tick | hits |");
     let _ = writeln!(md, "|---|---|---|---|---|");
-    let mut ticks: Vec<(&CharResult, &super::FightResult)> = report
-        .chars
-        .iter()
-        .flat_map(|c| c.fights.iter().map(move |f| (c, f)))
-        .collect();
-    ticks.sort_by(|a, b| {
-        b.1.tick_us
-            .partial_cmp(&a.1.tick_us)
-            .unwrap_or(std::cmp::Ordering::Equal)
-    });
+    let mut ticks: Vec<(&CharResult, &super::FightResult)> = report.chars.iter().flat_map(|c| c.fights.iter().map(move |f| (c, f))).collect();
+    ticks.sort_by(|a, b| b.1.tick_us.partial_cmp(&a.1.tick_us).unwrap_or(std::cmp::Ordering::Equal));
     for (char, fight) in ticks.iter().take(12) {
-        let _ = writeln!(
-            md,
-            "| {} | {} | {} | {:.0} | {} |",
-            char.name, fight.opponent, fight.stage, fight.tick_us, fight.hits
-        );
+        let _ = writeln!(md, "| {} | {} | {} | {:.0} | {} |", char.name, fight.opponent, fight.stage, fight.tick_us, fight.hits);
     }
     md
 }

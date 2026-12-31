@@ -1,5 +1,5 @@
-use serde_json::{json, Value};
 use std::collections::BTreeMap;
+use serde_json::{json, Value};
 use ume_engine::ai::Ai;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::input::InputSource;
@@ -24,16 +24,7 @@ struct Tally {
     wins: BTreeMap<String, (u32, u32)>,
 }
 
-fn fight(
-    roster: &[String],
-    a: usize,
-    b: usize,
-    level: i32,
-    level_b: i32,
-    frames: usize,
-    seed: u32,
-    t: &mut Tally,
-) -> Result<(), String> {
+fn fight(roster: &[String], a: usize, b: usize, level: i32, level_b: i32, frames: usize, seed: u32, t: &mut Tally) -> Result<(), String> {
     let p1 = crate::debug_fight::load_fighter(&roster[a])?;
     let p2 = crate::debug_fight::load_fighter(&roster[b])?;
     let mut m = Match::new(common_def(), None, flat_stage());
@@ -79,11 +70,7 @@ fn fight(
             t.longest_stall = t.longest_stall.max(quiet);
         }
         if m.fighters.iter().any(|f| f.life <= 0.0) {
-            let winner = if m.fighters[0].life >= m.fighters[1].life {
-                a
-            } else {
-                b
-            };
+            let winner = if m.fighters[0].life >= m.fighters[1].life { a } else { b };
             let loser = if winner == a { b } else { a };
             t.wins.entry(roster[winner].clone()).or_default().0 += 1;
             t.wins.entry(roster[loser].clone()).or_default().1 += 1;
@@ -105,23 +92,10 @@ pub fn run(roster: &[String], level: i32, level_b: i32, frames: usize) -> Result
     let n = roster.len();
     for i in 0..n {
         for j in (0..n).filter(|&j| j != i) {
-            fight(
-                roster,
-                i,
-                j,
-                level,
-                level_b,
-                frames,
-                11 + (i * n + j) as u32,
-                &mut t,
-            )?;
+            fight(roster, i, j, level, level_b, frames, 11 + (i * n + j) as u32, &mut t)?;
         }
     }
-    let avg_ko = if t.kos == 0 {
-        0.0
-    } else {
-        t.ko_frames as f64 / t.kos as f64 / 60.0
-    };
+    let avg_ko = if t.kos == 0 { 0.0 } else { t.ko_frames as f64 / t.kos as f64 / 60.0 };
     let stall_pct = t.stall_ticks as f64 / t.total_ticks.max(1) as f64 * 100.0;
     Ok(json!({
         "level": level,

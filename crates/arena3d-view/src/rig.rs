@@ -33,24 +33,13 @@ pub struct Rig {
 
 impl Place {
     fn root(&self) -> Mat4 {
-        Mat4::from_translation(self.at)
-            * Mat4::from_rotation_y(self.yaw)
-            * Mat4::from_scale(Vec3::splat(self.scale))
-            * Mat4::from_translation(Vec3::NEG_Y * self.sole)
+        Mat4::from_translation(self.at) * Mat4::from_rotation_y(self.yaw) * Mat4::from_scale(Vec3::splat(self.scale)) * Mat4::from_translation(Vec3::NEG_Y * self.sole)
     }
 }
 
 impl Rig {
     pub fn new(cast: &Cast) -> Rig {
-        Rig {
-            cloths: cast
-                .sockets
-                .hems
-                .iter()
-                .map(|&hem| Cloth::new(hem))
-                .collect(),
-            trail: Trail::default(),
-        }
+        Rig { cloths: cast.sockets.hems.iter().map(|&hem| Cloth::new(hem)).collect(), trail: Trail::default() }
     }
 
     pub fn settle(&mut self) {
@@ -63,16 +52,11 @@ impl Rig {
         if let Some(hips) = &sockets.hips {
             let core = root.transform_point3(Vec3::from(hips.origin(actor.skeleton)));
             let bone = root * Mat4::from_cols_array(&hips.matrix(actor.skeleton));
-            self.cloths
-                .iter_mut()
-                .for_each(|cloth| cloth.update(dt, &bone, core));
+            self.cloths.iter_mut().for_each(|cloth| cloth.update(dt, &bone, core));
         }
         if let Some((hand, ends)) = &sockets.blade {
             let hand = root * Mat4::from_cols_array(&hand.matrix(actor.skeleton));
-            self.trail.update(
-                dt,
-                (actor.striking && dt > 0.0).then(|| ends.map(|p| hand.transform_point3(p))),
-            );
+            self.trail.update(dt, (actor.striking && dt > 0.0).then(|| ends.map(|p| hand.transform_point3(p))));
         }
     }
 }

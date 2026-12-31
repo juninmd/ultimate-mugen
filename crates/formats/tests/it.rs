@@ -1,7 +1,7 @@
+mod common;
 mod air_duplicates;
 mod air_interpolate;
 mod audit;
-mod common;
 mod content_key;
 mod decoders;
 mod font_width;

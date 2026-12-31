@@ -87,161 +87,47 @@ fn stage_boss(stage: usize, page: usize) -> &'static str {
 
 fn pick(hero_id: &str, n: usize) -> usize {
     let id = clean_id(hero_id);
-    let hash = id
-        .bytes()
-        .fold(7u32, |a, b| a.wrapping_mul(31).wrapping_add(b as u32));
+    let hash = id.bytes().fold(7u32, |a, b| a.wrapping_mul(31).wrapping_add(b as u32));
     (hash as usize) % n.max(1)
 }
 
 fn hero_reply(stage: usize, hero_id: &str) -> &'static str {
     let v = pick(hero_id, 3);
     match (stage, v) {
-        (0, 0) => tr3(
-            "Medo não governa rua nenhuma quando eu estou nela.",
-            "Fear rules no street while I'm standing on it.",
-            "El miedo no gobierna ninguna calle mientras yo esté en ella.",
-        ),
-        (0, 1) => tr3(
-            "Então abre espaço. Eu vim cobrar a taxa de volta.",
-            "Then make room. I came to collect that toll back.",
-            "Entonces haz espacio. Vine a cobrar ese peaje de vuelta.",
-        ),
-        (0, _) => tr3(
-            "Se este beco é seu, veio a hora de despejar o dono.",
-            "If this alley is yours, it's time to evict the owner.",
-            "Si este callejón es tuyo, es hora de desalojar al dueño.",
-        ),
-        (1, 0) => tr3(
-            "Trilho ou não, eu te encontro em qualquer túnel.",
-            "Tracks or not, I'll find you in any tunnel.",
-            "Vías o no, te encontraré en cualquier túnel.",
-        ),
-        (1, 1) => tr3(
-            "Sem volta? Ótimo. Assim eu não preciso segurar nada.",
-            "No way back? Good. Then I don't have to hold anything back.",
-            "¿Sin vuelta? Bien. Así no tengo que contenerme.",
-        ),
-        (1, _) => tr3(
-            "Se não há volta, então só existe avançar por cima de você.",
-            "If there's no way back, then the only way is through you.",
-            "Si no hay vuelta, entonces solo queda pasar por encima de ti.",
-        ),
-        (2, 0) => tr3(
-            "A floresta tem dentes, mas eu sei por onde passar.",
-            "The forest has teeth, but I know where to step.",
-            "El bosque tiene colmillos, pero yo sé por dónde pasar.",
-        ),
-        (2, 1) => tr3(
-            "Eu já ouvi o seu segundo golpe antes de você pensar nele.",
-            "I heard your second strike before you even thought of it.",
-            "Oí tu segundo golpe antes de que lo pensaras.",
-        ),
-        (2, _) => tr3(
-            "Então me mostra esse golpe. Eu não vim aqui para desviar para sempre.",
-            "Then show me that strike. I didn't come here to dodge forever.",
-            "Entonces muéstrame ese golpe. No vine aquí a esquivar para siempre.",
-        ),
-        (3, 0) => tr3(
-            "Faísca? Eu sou a sobrecarga que vai apagar essa usina.",
-            "A spark? I'm the overload that's going to shut this plant down.",
-            "¿Una chispa? Soy la sobrecarga que va a apagar esta planta.",
-        ),
-        (3, 1) => tr3(
-            "Império nenhum fica de pé quando o chão decide tremer.",
-            "No empire stands when the ground decides to shake.",
-            "Ningún imperio se mantiene cuando el suelo decide temblar.",
-        ),
-        (3, _) => tr3(
-            "Máquinas não me assustam. Quem puxa as alavancas sangra igual.",
-            "Machines don't scare me. Whoever pulls the levers bleeds the same.",
-            "Las máquinas no me asustan. Quien mueve las palancas sangra igual.",
-        ),
-        _ => tr3(
-            "Então vamos resolver isso agora.",
-            "Then let's settle this now.",
-            "Entonces vamos a resolver esto ahora.",
-        ),
+        (0, 0) => tr3("Medo não governa rua nenhuma quando eu estou nela.", "Fear rules no street while I'm standing on it.", "El miedo no gobierna ninguna calle mientras yo esté en ella."),
+        (0, 1) => tr3("Então abre espaço. Eu vim cobrar a taxa de volta.", "Then make room. I came to collect that toll back.", "Entonces haz espacio. Vine a cobrar ese peaje de vuelta."),
+        (0, _) => tr3("Se este beco é seu, veio a hora de despejar o dono.", "If this alley is yours, it's time to evict the owner.", "Si este callejón es tuyo, es hora de desalojar al dueño."),
+        (1, 0) => tr3("Trilho ou não, eu te encontro em qualquer túnel.", "Tracks or not, I'll find you in any tunnel.", "Vías o no, te encontraré en cualquier túnel."),
+        (1, 1) => tr3("Sem volta? Ótimo. Assim eu não preciso segurar nada.", "No way back? Good. Then I don't have to hold anything back.", "¿Sin vuelta? Bien. Así no tengo que contenerme."),
+        (1, _) => tr3("Se não há volta, então só existe avançar por cima de você.", "If there's no way back, then the only way is through you.", "Si no hay vuelta, entonces solo queda pasar por encima de ti."),
+        (2, 0) => tr3("A floresta tem dentes, mas eu sei por onde passar.", "The forest has teeth, but I know where to step.", "El bosque tiene colmillos, pero yo sé por dónde pasar."),
+        (2, 1) => tr3("Eu já ouvi o seu segundo golpe antes de você pensar nele.", "I heard your second strike before you even thought of it.", "Oí tu segundo golpe antes de que lo pensaras."),
+        (2, _) => tr3("Então me mostra esse golpe. Eu não vim aqui para desviar para sempre.", "Then show me that strike. I didn't come here to dodge forever.", "Entonces muéstrame ese golpe. No vine aquí a esquivar para siempre."),
+        (3, 0) => tr3("Faísca? Eu sou a sobrecarga que vai apagar essa usina.", "A spark? I'm the overload that's going to shut this plant down.", "¿Una chispa? Soy la sobrecarga que va a apagar esta planta."),
+        (3, 1) => tr3("Império nenhum fica de pé quando o chão decide tremer.", "No empire stands when the ground decides to shake.", "Ningún imperio se mantiene cuando el suelo decide temblar."),
+        (3, _) => tr3("Máquinas não me assustam. Quem puxa as alavancas sangra igual.", "Machines don't scare me. Whoever pulls the levers bleeds the same.", "Las máquinas no me asustan. Quien mueve las palancas sangra igual."),
+        _ => tr3("Então vamos resolver isso agora.", "Then let's settle this now.", "Entonces vamos a resolver esto ahora."),
     }
 }
 
 fn hero_resolve(stage: usize, hero_id: &str) -> &'static str {
     let v = pick(hero_id, 3);
     match (stage, v) {
-        (0, 0) => tr3(
-            "Uma boa direita resolve conversa de dono de rua.",
-            "One good right hand settles any street-owner talk.",
-            "Una buena derecha arregla cualquier charla de dueño de calle.",
-        ),
-        (0, 1) => tr3(
-            "Preço alto demais. Vou renegociar no soco.",
-            "Price is too steep. I'll renegotiate with my fists.",
-            "Precio demasiado alto. Voy a renegociar a golpes.",
-        ),
-        (0, _) => tr3(
-            "Primeiro você. Depois eu subo.",
-            "You first. Then I climb.",
-            "Primero tú. Después subo yo.",
-        ),
-        (1, 0) => tr3(
-            "Então segura: o próximo impacto cai no seu peito.",
-            "Then brace yourself: the next hit lands on your chest.",
-            "Entonces prepárate: el próximo impacto cae en tu pecho.",
-        ),
-        (1, 1) => tr3(
-            "Seu reino de ferro vai cair antes de me parar.",
-            "Your iron kingdom will fall before it stops me.",
-            "Tu reino de hierro caerá antes de detenerme.",
-        ),
-        (1, _) => tr3(
-            "Eu faço meu nome ecoar na marra.",
-            "I'll make my name echo the hard way.",
-            "Haré que mi nombre resuene por las malas.",
-        ),
-        (2, 0) => tr3(
-            "Nenhuma emboscada escapa de quem enxerga o céu.",
-            "No ambush escapes someone who can see the sky.",
-            "Ninguna emboscada escapa a quien puede ver el cielo.",
-        ),
-        (2, 1) => tr3(
-            "Um golpe calmo basta quando acerta o lugar certo.",
-            "One calm strike is enough when it lands in the right place.",
-            "Un golpe calmado basta cuando acierta en el lugar correcto.",
-        ),
-        (2, _) => tr3(
-            "Então olha bem. O primeiro já vai ser o último.",
-            "Then watch closely. The first one will be the last.",
-            "Entonces mira bien. El primero ya será el último.",
-        ),
-        (3, 0) => tr3(
-            "Pode trazer a usina inteira. Eu seguro.",
-            "Bring the whole plant. I can hold it.",
-            "Trae toda la planta. Yo la aguanto.",
-        ),
-        (3, 1) => tr3(
-            "Hora de desligar você da tomada.",
-            "Time to unplug you.",
-            "Hora de desconectarte.",
-        ),
-        (3, _) => tr3(
-            "Então apaga essa fumaça. Eu estou passando.",
-            "Then clear that smoke. I'm coming through.",
-            "Entonces despeja ese humo. Voy pasando.",
-        ),
-        (4, 0) => tr3(
-            "Então desça desse trono. A noite não pertence a você.",
-            "Then come down from that throne. The night is not yours.",
-            "Entonces baja de ese trono. La noche no te pertenece.",
-        ),
-        (4, 1) => tr3(
-            "Cidade pequena demais para dois monstros. Some você.",
-            "City's too small for two monsters. You're the one who goes.",
-            "Ciudad demasiado pequeña para dos monstruos. Tú desapareces.",
-        ),
-        (4, _) => tr3(
-            "Então vamos ver quem faz mais barulho.",
-            "Then let's see who makes more noise.",
-            "Entonces veamos quién hace más ruido.",
-        ),
+        (0, 0) => tr3("Uma boa direita resolve conversa de dono de rua.", "One good right hand settles any street-owner talk.", "Una buena derecha arregla cualquier charla de dueño de calle."),
+        (0, 1) => tr3("Preço alto demais. Vou renegociar no soco.", "Price is too steep. I'll renegotiate with my fists.", "Precio demasiado alto. Voy a renegociar a golpes."),
+        (0, _) => tr3("Primeiro você. Depois eu subo.", "You first. Then I climb.", "Primero tú. Después subo yo."),
+        (1, 0) => tr3("Então segura: o próximo impacto cai no seu peito.", "Then brace yourself: the next hit lands on your chest.", "Entonces prepárate: el próximo impacto cae en tu pecho."),
+        (1, 1) => tr3("Seu reino de ferro vai cair antes de me parar.", "Your iron kingdom will fall before it stops me.", "Tu reino de hierro caerá antes de detenerme."),
+        (1, _) => tr3("Eu faço meu nome ecoar na marra.", "I'll make my name echo the hard way.", "Haré que mi nombre resuene por las malas."),
+        (2, 0) => tr3("Nenhuma emboscada escapa de quem enxerga o céu.", "No ambush escapes someone who can see the sky.", "Ninguna emboscada escapa a quien puede ver el cielo."),
+        (2, 1) => tr3("Um golpe calmo basta quando acerta o lugar certo.", "One calm strike is enough when it lands in the right place.", "Un golpe calmado basta cuando acierta en el lugar correcto."),
+        (2, _) => tr3("Então olha bem. O primeiro já vai ser o último.", "Then watch closely. The first one will be the last.", "Entonces mira bien. El primero ya será el último."),
+        (3, 0) => tr3("Pode trazer a usina inteira. Eu seguro.", "Bring the whole plant. I can hold it.", "Trae toda la planta. Yo la aguanto."),
+        (3, 1) => tr3("Hora de desligar você da tomada.", "Time to unplug you.", "Hora de desconectarte."),
+        (3, _) => tr3("Então apaga essa fumaça. Eu estou passando.", "Then clear that smoke. I'm coming through.", "Entonces despeja ese humo. Voy pasando."),
+        (4, 0) => tr3("Então desça desse trono. A noite não pertence a você.", "Then come down from that throne. The night is not yours.", "Entonces baja de ese trono. La noche no te pertenece."),
+        (4, 1) => tr3("Cidade pequena demais para dois monstros. Some você.", "City's too small for two monsters. You're the one who goes.", "Ciudad demasiado pequeña para dos monstruos. Tú desapareces."),
+        (4, _) => tr3("Então vamos ver quem faz mais barulho.", "Then let's see who makes more noise.", "Entonces veamos quién hace más ruido."),
         (_, _) => tr3("Acabou a conversa.", "Talk is over.", "Se acabó la charla."),
     }
 }
@@ -252,10 +138,7 @@ pub fn line_for(run: &StoryRun, hero_id: &str, page: usize) -> (Speaker, String)
         0 | 2 => (Speaker::Boss, stage_boss(stage, page).to_string()),
         1 => {
             if stage >= STAGES.len().saturating_sub(1) {
-                (
-                    Speaker::Hero,
-                    super::pact::rooftop_template(run).to_string(),
-                )
+                (Speaker::Hero, super::pact::rooftop_template(run).to_string())
             } else {
                 (Speaker::Hero, hero_reply(stage, hero_id).to_string())
             }
@@ -302,11 +185,7 @@ mod tests {
             run.wave = run.stage_wave_count();
             for page in 0..PAGES {
                 let (speaker, text) = line(&run, page);
-                let expected = if page == 0 || page == 2 {
-                    Speaker::Boss
-                } else {
-                    Speaker::Hero
-                };
+                let expected = if page == 0 || page == 2 { Speaker::Boss } else { Speaker::Hero };
                 assert_eq!(speaker, expected);
                 let filled = fill(&text, "Hero", "Boss");
                 assert!(!filled.is_empty());
@@ -321,17 +200,11 @@ mod tests {
         let mut run = StoryRun::default();
         run.stage = 0;
         run.wave = run.stage_wave_count();
-        let samples = [
-            "alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf",
-        ];
+        let samples = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf"];
         let lines: Vec<String> = samples.iter().map(|id| line_for(&run, id, 1).1).collect();
         assert!(lines.iter().all(|l| !l.is_empty()));
         let unique: std::collections::BTreeSet<&str> = lines.iter().map(String::as_str).collect();
-        assert!(
-            unique.len() >= 2,
-            "expected hero-specific variation, got {:?}",
-            unique
-        );
+        assert!(unique.len() >= 2, "expected hero-specific variation, got {:?}", unique);
     }
 
     #[test]

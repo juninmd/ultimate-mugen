@@ -32,12 +32,7 @@ const FRAMES: [Frame; prefight::PAGES] = [
         look_at: Focus::on(360.0, 420.0, 1.6),
     },
     Frame {
-        panel: Panel::new([
-            (762.0, 58.0),
-            (1252.0, 58.0),
-            (1252.0, 346.0),
-            (670.0, 346.0),
-        ]),
+        panel: Panel::new([(762.0, 58.0), (1252.0, 58.0), (1252.0, 346.0), (670.0, 346.0)]),
         from: (620.0, 0.0),
         figure: (1130.0, 510.0, 420.0),
         balloon: (890.0, 156.0),
@@ -53,12 +48,7 @@ const FRAMES: [Frame; prefight::PAGES] = [
         look_at: Focus::on(300.0, 300.0, 2.2),
     },
     Frame {
-        panel: Panel::new([
-            (664.0, 364.0),
-            (1252.0, 364.0),
-            (1252.0, 648.0),
-            (572.0, 648.0),
-        ]),
+        panel: Panel::new([(664.0, 364.0), (1252.0, 364.0), (1252.0, 648.0), (572.0, 648.0)]),
         from: (740.0, 40.0),
         figure: (1098.0, 930.0, 620.0),
         balloon: (800.0, 470.0),
@@ -69,55 +59,24 @@ const FRAMES: [Frame; prefight::PAGES] = [
 
 impl App {
     pub(crate) fn story_talk_page(&mut self, run: &StoryRun, accent: Color, t: f32) {
-        self.story_paper(
-            accent,
-            text::stage_title(run.stage),
-            &format!("{}/{}", run.prefight + 1, prefight::PAGES),
-        );
+        self.story_paper(accent, text::stage_title(run.stage), &format!("{}/{}", run.prefight + 1, prefight::PAGES));
         let hero = self.sel.0;
         let hero_id = self.player_char_id();
         let boss = self.story_char(run.stage_boss_id(&hero_id));
-        let names = [Some(hero), boss]
-            .map(|who| who.map_or(String::new(), |who| self.reg.chars[who].name.clone()));
+        let names = [Some(hero), boss].map(|who| who.map_or(String::new(), |who| self.reg.chars[who].name.clone()));
         for (page, frame) in FRAMES.iter().enumerate().take(run.prefight + 1) {
             let since = settled(if page == run.prefight { t } else { 99.0 });
             let (speaker, line) = prefight::line_for(run, &hero_id, page);
-            let who = if speaker == Speaker::Boss {
-                boss
-            } else {
-                Some(hero)
-            };
-            self.story_talk_panel(
-                run,
-                frame,
-                (who, speaker == Speaker::Hero),
-                page >= 2,
-                since,
-            );
+            let who = if speaker == Speaker::Boss { boss } else { Some(hero) };
+            self.story_talk_panel(run, frame, (who, speaker == Speaker::Hero), page >= 2, since);
             let line = prefight::fill(&line, &names[0], &names[1]);
             let tint = who.map_or(accent, |who| rgb(self.reg.chars[who].color));
             let (x, y) = frame.balloon;
-            Balloon {
-                text: &line,
-                x,
-                y,
-                wide: 250.0,
-                size: 21.0,
-                tail: frame.tail,
-                accent: deep(tint, 0.7),
-            }
-            .draw(&self.ui, since - 0.2);
+            Balloon { text: &line, x, y, wide: 250.0, size: 21.0, tail: frame.tail, accent: deep(tint, 0.7) }.draw(&self.ui, since - 0.2);
         }
     }
 
-    fn story_talk_panel(
-        &mut self,
-        run: &StoryRun,
-        frame: &Frame,
-        (who, hero): (Option<usize>, bool),
-        tense: bool,
-        t: f32,
-    ) {
+    fn story_talk_panel(&mut self, run: &StoryRun, frame: &Frame, (who, hero): (Option<usize>, bool), tense: bool, t: f32) {
         let color = who.map_or(NIGHT, |who| rgb(self.reg.chars[who].color));
         let shown = frame.panel.arriving(t, frame.from);
         self.story_panel(&shown, (color, deep(color, 0.2)), |_| ());
@@ -129,35 +88,13 @@ impl App {
             let area = shown.bounds();
             let (x, bottom, tall) = frame.figure;
             if tense {
-                let step = if calm() {
-                    0.0
-                } else {
-                    (app.ui.t * 8.0).floor() % 3.0
-                };
-                tone::focus_lines(
-                    &app.ui,
-                    (x, area.y + area.h * 0.45),
-                    150.0,
-                    54,
-                    step,
-                    alpha(INK, 0.6),
-                );
+                let step = if calm() { 0.0 } else { (app.ui.t * 8.0).floor() % 3.0 };
+                tone::focus_lines(&app.ui, (x, area.y + area.h * 0.45), 150.0, 54, step, alpha(INK, 0.6));
             }
             tone::halftone(&app.ui, area, tone::Dense::Bottom, alpha(INK, 0.5));
             if let Some(who) = who {
                 let pose = if hero { GUARD } else { TAUNT };
-                app.comic_figure(
-                    &Figure {
-                        who,
-                        pose,
-                        x,
-                        bottom,
-                        tall,
-                        mirror: hero,
-                        look: Look::Inked(WHITE),
-                    },
-                    clock,
-                );
+                app.comic_figure(&Figure { who, pose, x, bottom, tall, mirror: hero, look: Look::Inked(WHITE) }, clock);
             }
         });
     }

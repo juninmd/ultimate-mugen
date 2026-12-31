@@ -43,12 +43,7 @@ fn stands(view: &View, x: f32, tree: &Tree, beat: f32) {
     let crown = view.y(FEET - CROWN);
     additive(|| {
         if ready {
-            glow(
-                x,
-                crown,
-                (88.0 + 8.0 * beat) * s,
-                faded(SAKURA, 0.08 + 0.08 * beat),
-            );
+            glow(x, crown, (88.0 + 8.0 * beat) * s, faded(SAKURA, 0.08 + 0.08 * beat));
             glow(x, view.y(4.0), 62.0 * s, faded(PEARL, 0.06));
         } else {
             let back = since / TREE_REST as f32;

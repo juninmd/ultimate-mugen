@@ -82,31 +82,16 @@ impl App {
         )
         .to_string();
         let shown = self.fit_line(&line, 18.0, w - 190.0);
-        self.ui
-            .text(&shown, x + 16.0, y + 28.0, 18.0, WHITE, Align::Left, false);
+        self.ui.text(&shown, x + 16.0, y + 28.0, 18.0, WHITE, Align::Left, false);
         let yes = (x + w - 176.0, y + 7.0, 80.0, 30.0);
         let no = (x + w - 88.0, y + 7.0, 72.0, 30.0);
         for (rect, text, hot) in [
             (yes, tr3("1 · Sim", "1 · Yes", "1 · Sí"), true),
             (no, tr3("2 · Não", "2 · No", "2 · No"), false),
         ] {
-            self.ui.rect(
-                rect.0,
-                rect.1,
-                rect.2,
-                rect.3,
-                if hot { hex("#ffcc33") } else { hex("#3b3552") },
-            );
+            self.ui.rect(rect.0, rect.1, rect.2, rect.3, if hot { hex("#ffcc33") } else { hex("#3b3552") });
             let ink = if hot { hex("#12051f") } else { WHITE };
-            self.ui.text(
-                text,
-                rect.0 + rect.2 / 2.0,
-                rect.1 + 21.0,
-                17.0,
-                ink,
-                Align::Center,
-                true,
-            );
+            self.ui.text(text, rect.0 + rect.2 / 2.0, rect.1 + 21.0, 17.0, ink, Align::Center, true);
         }
         if is_key_pressed(KeyCode::Key1) || self.tapped_in(yes.0, yes.1, yes.2, yes.3) {
             self.ai_level = lower;

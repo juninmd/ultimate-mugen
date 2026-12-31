@@ -30,18 +30,10 @@ impl App {
     fn daily_line(&self) -> Option<(f32, String, Goal, Option<String>)> {
         let list = self.daily_challenges();
         let (progress, done) = self.daily_progress();
-        let rows: Vec<(u32, u32, bool)> = list
-            .iter()
-            .enumerate()
-            .map(|(i, c)| (progress[i], c.need, done[i]))
-            .collect();
+        let rows: Vec<(u32, u32, bool)> = list.iter().enumerate().map(|(i, c)| (progress[i], c.need, done[i])).collect();
         let at = nearest(&rows)?;
         let challenge = &list[at];
-        let name = challenge
-            .fighter
-            .as_deref()
-            .map(|id| self.fighter_name(id))
-            .unwrap_or_default();
+        let name = challenge.fighter.as_deref().map(|id| self.fighter_name(id)).unwrap_or_default();
         let (have, need) = (progress[at], challenge.need);
         let label = challenge.label(&name);
         let line = tr3(
@@ -50,25 +42,14 @@ impl App {
             &format!("Desafío de hoy: {label} · {have}/{need}"),
         )
         .to_string();
-        Some((
-            ratio(have, need),
-            line,
-            challenge.goal,
-            challenge.fighter.clone(),
-        ))
+        Some((ratio(have, need), line, challenge.goal, challenge.fighter.clone()))
     }
 
     fn achievement_line(&self) -> Option<(f32, String)> {
         let all = crate::player_card::achievements(&self.player);
         let rows: Vec<(u32, u32, bool)> = all
             .iter()
-            .map(|a| {
-                (
-                    a.value,
-                    a.next_tier().unwrap_or(a.value),
-                    a.next_tier().is_none(),
-                )
-            })
+            .map(|a| (a.value, a.next_tier().unwrap_or(a.value), a.next_tier().is_none()))
             .collect();
         let at = nearest(&rows)?;
         let found = &all[at];
@@ -85,9 +66,7 @@ impl App {
 
     fn next_action(&self, winner: usize, goal: Option<(Goal, Option<String>)>) -> String {
         let line = match goal {
-            Some((Goal::WinWith, Some(fighter)))
-                if self.fighter_index(&fighter) != Some(self.sel.0) =>
-            {
+            Some((Goal::WinWith, Some(fighter))) if self.fighter_index(&fighter) != Some(self.sel.0) => {
                 let name = self.fighter_name(&fighter);
                 return tr3(
                     &format!("Próxima ação: troque para {name} em Personagens"),
@@ -127,9 +106,7 @@ impl App {
         let daily = self.daily_line();
         let achievement = self.achievement_line();
         let (line, goal) = match (daily, achievement) {
-            (Some((dr, line, goal, fighter)), Some((ar, _))) if dr >= ar => {
-                (line, Some((goal, fighter)))
-            }
+            (Some((dr, line, goal, fighter)), Some((ar, _))) if dr >= ar => (line, Some((goal, fighter))),
             (Some((_, line, goal, fighter)), None) => (line, Some((goal, fighter))),
             (_, Some((_, line))) => (line, None),
             (None, None) => (
@@ -148,15 +125,7 @@ impl App {
         for (i, text) in [line, action].iter().enumerate() {
             let shown = self.fit_line(text, 17.0, w - 32.0);
             let ink = if i == 0 { WHITE } else { hex("#ffcc33") };
-            self.ui.text(
-                &shown,
-                x + 16.0,
-                y + 19.0 + i as f32 * 19.0,
-                17.0,
-                ink,
-                Align::Left,
-                i == 0,
-            );
+            self.ui.text(&shown, x + 16.0, y + 19.0 + i as f32 * 19.0, 17.0, ink, Align::Left, i == 0);
         }
     }
 }

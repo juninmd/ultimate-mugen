@@ -39,18 +39,12 @@ async fn cap_fight(app: &mut App, dir: &str, name: &str) {
 }
 
 fn automate_player(app: &mut App, strong: bool) {
-    let Some(s) = app.session.as_mut() else {
-        return;
-    };
+    let Some(s) = app.session.as_mut() else { return };
     s.pilots[0] = Pilot::Cpu(Ai::new(7, 5));
     if !strong {
         return;
     }
-    for f in
-        s.m.fighters
-            .iter_mut()
-            .filter(|f| !f.is_helper && f.side == 0)
-    {
+    for f in s.m.fighters.iter_mut().filter(|f| !f.is_helper && f.side == 0) {
         f.life_max *= PLAYER_LIFE_FACTOR;
         f.life *= PLAYER_LIFE_FACTOR;
         f.attack_mul *= PLAYER_ATTACK_FACTOR;
@@ -58,9 +52,7 @@ fn automate_player(app: &mut App, strong: bool) {
 }
 
 fn step(app: &mut App, ticks: usize, until_over: bool) -> Option<usize> {
-    let App {
-        session, c, audio, ..
-    } = app;
+    let App { session, c, audio, .. } = app;
     let s = session.as_mut()?;
     for _ in 0..ticks {
         s.step_visual(c, audio);
@@ -74,22 +66,13 @@ fn step(app: &mut App, ticks: usize, until_over: bool) -> Option<usize> {
 fn foes_alive(app: &App) -> usize {
     app.session
         .as_ref()
-        .map(|s| {
-            s.m.fighters
-                .iter()
-                .filter(|f| !f.is_helper && f.side == 1 && f.alive)
-                .count()
-        })
+        .map(|s| s.m.fighters.iter().filter(|f| !f.is_helper && f.side == 1 && f.alive).count())
         .unwrap_or(0)
 }
 
 fn place_hero(app: &mut App, lane: f32) {
     if let Some(s) = app.session.as_mut() {
-        if let Some(hero) =
-            s.m.fighters
-                .iter_mut()
-                .find(|f| !f.is_helper && f.side == 0)
-        {
+        if let Some(hero) = s.m.fighters.iter_mut().find(|f| !f.is_helper && f.side == 0) {
             hero.lane = lane;
         }
     }
@@ -110,9 +93,7 @@ async fn cap_guard(app: &mut App, dir: &str, name: &str) {
     for _ in 0..FIGHT_LIMIT_TICKS {
         step(app, 1, false);
         let guarding = app.session.as_ref().is_some_and(|s| {
-            s.m.fighters
-                .iter()
-                .any(|f| !f.is_helper && f.side == 0 && (120..=155).contains(&f.state_no))
+            s.m.fighters.iter().any(|f| !f.is_helper && f.side == 0 && (120..=155).contains(&f.state_no))
         });
         if guarding {
             break;
@@ -134,13 +115,7 @@ fn wait_ready(app: &mut App) {
     }
 }
 
-async fn play_fight(
-    app: &mut App,
-    dir: &str,
-    name: &str,
-    strong: bool,
-    band: Option<(f32, f32)>,
-) -> bool {
+async fn play_fight(app: &mut App, dir: &str, name: &str, strong: bool, band: Option<(f32, f32)>) -> bool {
     if app.session.is_none() {
         app.start_fight().await;
         automate_player(app, strong);
@@ -156,11 +131,7 @@ async fn play_fight(
         automate_player(app, strong);
     }
     wait_ready(app);
-    let warmup = if name.ends_with("-boss") {
-        FIGHT_WARMUP_TICKS
-    } else {
-        15
-    };
+    let warmup = if name.ends_with("-boss") { FIGHT_WARMUP_TICKS } else { 15 };
     step(app, warmup, true);
     println!("{name}: {} foe(s) alive at capture", foes_alive(app));
     cap_fight(app, dir, name).await;
@@ -174,13 +145,7 @@ async fn play_fight(
 
 async fn npc_lineup(app: &mut App, dir: &str) {
     let hero = find(app, "kaito");
-    let ids = [
-        "npc_brute",
-        "npc_razor",
-        "npc_spitfire",
-        "npc_colossus",
-        "npc_phantom",
-    ];
+    let ids = ["npc_brute", "npc_razor", "npc_spitfire", "npc_colossus", "npc_phantom"];
     let foes: Vec<usize> = ids.iter().map(|id| find(app, id)).collect();
     app.mode = Mode::Watch;
     app.sel = (hero, foes[0], stage(app, "brazil"));
@@ -209,11 +174,7 @@ pub async fn run(app: &mut App, dir: &str) {
         app.story_resume();
         let waves = def.waves.len();
         for wave in 0..=waves {
-            let label = if wave == waves {
-                "boss".to_string()
-            } else {
-                format!("wave{}", wave + 1)
-            };
+            let label = if wave == waves { "boss".to_string() } else { format!("wave{}", wave + 1) };
             let name = format!("story-s{}-{label}", index + 1);
             let band = (wave == 0).then_some((def.lane_far, def.lane_near));
             let won = play_fight(app, dir, &name, true, band).await;
@@ -234,9 +195,7 @@ pub async fn run(app: &mut App, dir: &str) {
         }
         if index + 1 < STAGES.len() {
             let pacting = app.story.as_ref().is_some_and(crate::story::pact::pending);
-            if pacting {
-                app.decide_pact((index % 2) as u8);
-            }
+            if pacting { app.decide_pact((index % 2) as u8); }
             cap_screen(app, dir, &format!("story-s{}-cleared", index + 1)).await;
         }
     }
@@ -248,11 +207,7 @@ pub async fn run(app: &mut App, dir: &str) {
     app.start_fight().await;
     automate_player(app, false);
     if let Some(s) = app.session.as_mut() {
-        for f in
-            s.m.fighters
-                .iter_mut()
-                .filter(|f| !f.is_helper && f.side == 0)
-        {
+        for f in s.m.fighters.iter_mut().filter(|f| !f.is_helper && f.side == 0) {
             f.life = 1.0;
         }
     }

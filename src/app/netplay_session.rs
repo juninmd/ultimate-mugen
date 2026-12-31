@@ -52,16 +52,8 @@ impl App {
     }
 
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
-    pub(super) async fn begin_net_fight(
-        &mut self,
-        sel: (usize, usize, usize),
-        link: crate::netlink::NetLink,
-    ) {
-        self.mode = if link.spectate {
-            Mode::Watch
-        } else {
-            Mode::Versus
-        };
+    pub(super) async fn begin_net_fight(&mut self, sel: (usize, usize, usize), link: crate::netlink::NetLink) {
+        self.mode = if link.spectate { Mode::Watch } else { Mode::Versus };
         self.team = None;
         self.arcade = None;
         self.replaying = None;
@@ -91,26 +83,9 @@ impl App {
     pub(super) fn net_overlay(&self, n: &crate::netlink::NetLink) {
         use crate::netlink::NetStatus;
         let (text, color) = match n.status() {
-            NetStatus::Connecting => (
-                crate::i18n::tr3(
-                    "CONECTANDO AO ADVERSÁRIO…",
-                    "CONNECTING TO OPPONENT…",
-                    "CONECTANDO CON EL RIVAL…",
-                )
-                .to_string(),
-                hex("#ffcc33"),
-            ),
-            NetStatus::Waiting => (
-                crate::i18n::tr3("SINCRONIZANDO…", "SYNCING…", "SINCRONIZANDO…").to_string(),
-                hex("#ffcc33"),
-            ),
-            NetStatus::Lost(e) => (
-                format!(
-                    "{}: {e}",
-                    crate::i18n::tr3("CONEXÃO PERDIDA", "CONNECTION LOST", "CONEXIÓN PERDIDA")
-                ),
-                hex("#ff4d6d"),
-            ),
+            NetStatus::Connecting => (crate::i18n::tr3("CONECTANDO AO ADVERSÁRIO…", "CONNECTING TO OPPONENT…", "CONECTANDO CON EL RIVAL…").to_string(), hex("#ffcc33")),
+            NetStatus::Waiting => (crate::i18n::tr3("SINCRONIZANDO…", "SYNCING…", "SINCRONIZANDO…").to_string(), hex("#ffcc33")),
+            NetStatus::Lost(e) => (format!("{}: {e}", crate::i18n::tr3("CONEXÃO PERDIDA", "CONNECTION LOST", "CONEXIÓN PERDIDA")), hex("#ff4d6d")),
             NetStatus::Running => {
                 if n.spectate {
                     (

@@ -35,13 +35,7 @@ pub(crate) fn check(m: &Match, _stage_name: &str, tr: &mut FightTracker, audio: 
                 tr.trigger(5, true, catalog::taunt_bodied(), audio, "easter_toasty");
             }
             if tr.corner_ticks[1 - side] >= 90 && took_dmg >= 70.0 {
-                tr.trigger(
-                    17,
-                    true,
-                    catalog::corner_escape(1 - side),
-                    audio,
-                    "easter_crown",
-                );
+                tr.trigger(17, true, catalog::corner_escape(1 - side), audio, "easter_crown");
             }
         }
 
@@ -70,39 +64,21 @@ pub(crate) fn check(m: &Match, _stage_name: &str, tr: &mut FightTracker, audio: 
             tr.crouch_count[side] = tr.crouch_count[side].saturating_add(1);
             if tr.crouch_count[side] >= 4 {
                 tr.crouch_count[side] = 0;
-                tr.trigger(
-                    8,
-                    true,
-                    catalog::crouch_party(side),
-                    audio,
-                    "easter_capybara",
-                );
+                tr.trigger(8, true, catalog::crouch_party(side), audio, "easter_capybara");
             }
         }
 
         if (150..=155).contains(&f.state_no) && !(150..=155).contains(&tr.prev_state[side]) {
             tr.guard_streak[side] = tr.guard_streak[side].saturating_add(1);
             if tr.guard_streak[side] >= 6 {
-                tr.trigger(
-                    12,
-                    true,
-                    catalog::guard_fortress(side),
-                    audio,
-                    "easter_clash",
-                );
+                tr.trigger(12, true, catalog::guard_fortress(side), audio, "easter_clash");
             }
         } else if f.move_type == 'H' && !(120..=155).contains(&f.state_no) {
             tr.guard_streak[side] = 0;
         }
 
         if f.state_no == 5300 && tr.prev_state[side] != 5300 {
-            tr.trigger(
-                13,
-                true,
-                catalog::guard_shatter(side),
-                audio,
-                "easter_clash",
-            );
+            tr.trigger(13, true, catalog::guard_shatter(side), audio, "easter_clash");
         }
 
         if f.combo_count >= 5 && opp.state_type == 'A' {
@@ -113,25 +89,13 @@ pub(crate) fn check(m: &Match, _stage_name: &str, tr: &mut FightTracker, audio: 
         }
 
         if f.power >= f.power_max.max(1.0) && tr.prev_power[side] < f.power_max.max(1.0) {
-            tr.trigger(
-                19,
-                true,
-                catalog::max_meter_coin(side),
-                audio,
-                "easter_coin",
-            );
+            tr.trigger(19, true, catalog::max_meter_coin(side), audio, "easter_coin");
         }
 
         if tr.prev_power[side] - f.power >= 950.0 {
             tr.super_tick[side] = now;
             if tr.super_tick[1 - side] > 0 && now - tr.super_tick[1 - side] <= 90 {
-                tr.trigger(
-                    14,
-                    true,
-                    catalog::double_super_clash(),
-                    audio,
-                    "easter_clash",
-                );
+                tr.trigger(14, true, catalog::double_super_clash(), audio, "easter_clash");
             }
             if f.life_max > 0.0 && f.life / f.life_max <= 0.06 && f.alive {
                 tr.trigger(2, true, catalog::magic_pixel(side), audio, "easter_crown");
@@ -145,8 +109,7 @@ pub(crate) fn check(m: &Match, _stage_name: &str, tr: &mut FightTracker, audio: 
             }
         }
 
-        let near_edge = (f.pos.x - m.stage.bound_left).abs() < 36.0
-            || (m.stage.bound_right - f.pos.x).abs() < 36.0;
+        let near_edge = (f.pos.x - m.stage.bound_left).abs() < 36.0 || (m.stage.bound_right - f.pos.x).abs() < 36.0;
         if near_edge && f.alive {
             tr.corner_ticks[side] += 1;
         } else {
@@ -154,10 +117,7 @@ pub(crate) fn check(m: &Match, _stage_name: &str, tr: &mut FightTracker, audio: 
         }
     }
 
-    if tr.last_hit_tick[0] > 0
-        && (tr.last_hit_tick[0] - tr.last_hit_tick[1]).abs() <= 3
-        && now - tr.last_hit_tick[0] <= 2
-    {
+    if tr.last_hit_tick[0] > 0 && (tr.last_hit_tick[0] - tr.last_hit_tick[1]).abs() <= 3 && now - tr.last_hit_tick[0] <= 2 {
         tr.trigger(4, true, catalog::mutual_clash(), audio, "easter_clash");
     }
 
@@ -178,12 +138,7 @@ pub(crate) fn check(m: &Match, _stage_name: &str, tr: &mut FightTracker, audio: 
     }
 }
 
-fn check_round_outcomes(
-    m: &Match,
-    fighters: [&Fighter; 2],
-    tr: &mut FightTracker,
-    audio: &mut Audio,
-) {
+fn check_round_outcomes(m: &Match, fighters: [&Fighter; 2], tr: &mut FightTracker, audio: &mut Audio) {
     if m.round_state < 3 {
         return;
     }
@@ -197,13 +152,7 @@ fn check_round_outcomes(
         let opp = fighters[1 - side];
         if f.alive && !opp.alive {
             if f.life >= f.life_max - 0.5 && f.life_max > 0.0 {
-                tr.trigger(
-                    3,
-                    true,
-                    catalog::flawless_perfect(side),
-                    audio,
-                    "easter_crown",
-                );
+                tr.trigger(3, true, catalog::flawless_perfect(side), audio, "easter_crown");
             } else if f.life_max > 0.0 && f.life / f.life_max <= 0.05 {
                 tr.trigger(2, true, catalog::magic_pixel(side), audio, "easter_crown");
             }

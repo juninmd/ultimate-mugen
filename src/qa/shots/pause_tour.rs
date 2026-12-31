@@ -32,10 +32,7 @@ async fn training_dummy(app: &mut App, dir: &str) {
     app.sel = (find(app, "kaito"), find(app, "suzume"), stage(app, "dojo"));
     app.team = None;
     app.start_fight().await;
-    for (plan, name, frames) in [
-        (DummyPlan::Crouch, "training-dummy-crouch", 260),
-        (DummyPlan::Jump, "training-dummy-jump", 50),
-    ] {
+    for (plan, name, frames) in [(DummyPlan::Crouch, "training-dummy-crouch", 260), (DummyPlan::Jump, "training-dummy-jump", 50)] {
         app.dummy_plan = plan;
         if let Some(s) = app.session.as_mut() {
             s.set_dummy_plan(plan);

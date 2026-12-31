@@ -20,9 +20,7 @@ fn escape(text: &str, ascii: bool, out: &mut String) {
             c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
             c if ascii && !c.is_ascii() => {
                 let mut units = [0u16; 2];
-                c.encode_utf16(&mut units)
-                    .iter()
-                    .for_each(|u| out.push_str(&format!("\\u{u:04x}")));
+                c.encode_utf16(&mut units).iter().for_each(|u| out.push_str(&format!("\\u{u:04x}")));
             }
             c => out.push(c),
         }
@@ -38,36 +36,12 @@ fn write(value: &Json, style: Style, ascii: bool, depth: usize, out: &mut String
         Json::Str(text) => escape(text, ascii, out),
         Json::Arr(items) if items.is_empty() => out.push_str("[]"),
         Json::Obj(items) if items.is_empty() => out.push_str("{}"),
-        Json::Arr(items) => container(
-            out,
-            style,
-            ascii,
-            depth,
-            '[',
-            ']',
-            items.iter().map(|v| (None, v)),
-        ),
-        Json::Obj(items) => container(
-            out,
-            style,
-            ascii,
-            depth,
-            '{',
-            '}',
-            items.iter().map(|(k, v)| (Some(k.as_str()), v)),
-        ),
+        Json::Arr(items) => container(out, style, ascii, depth, '[', ']', items.iter().map(|v| (None, v))),
+        Json::Obj(items) => container(out, style, ascii, depth, '{', '}', items.iter().map(|(k, v)| (Some(k.as_str()), v))),
     }
 }
 
-fn container<'a>(
-    out: &mut String,
-    style: Style,
-    ascii: bool,
-    depth: usize,
-    open: char,
-    close: char,
-    items: impl Iterator<Item = (Option<&'a str>, &'a Json)>,
-) {
+fn container<'a>(out: &mut String, style: Style, ascii: bool, depth: usize, open: char, close: char, items: impl Iterator<Item = (Option<&'a str>, &'a Json)>) {
     out.push(open);
     let items: Vec<_> = items.collect();
     for (index, (key, value)) in items.iter().enumerate() {

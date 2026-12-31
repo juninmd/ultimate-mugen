@@ -52,11 +52,6 @@ pub(super) fn draw(view: &View, m: &Match) {
     additive(|| {
         let at = x + villain.facing * 5.0 * s;
         let y = foot - EYES * s;
-        glow(
-            at,
-            y,
-            13.0 * s,
-            faded(BLOOD, 0.65 + 0.3 * wave(m, 0.09, 0.0)),
-        );
+        glow(at, y, 13.0 * s, faded(BLOOD, 0.65 + 0.3 * wave(m, 0.09, 0.0)));
     });
 }

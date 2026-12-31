@@ -68,10 +68,7 @@ struct Live {
 
 impl Tracker {
     pub fn with_progress(cleared: usize) -> Self {
-        Tracker {
-            cleared: cleared.min(LADDER.len()),
-            ..Default::default()
-        }
+        Tracker { cleared: cleared.min(LADDER.len()), ..Default::default() }
     }
 
     pub fn goal(&self) -> Option<Goal> {
@@ -83,13 +80,7 @@ impl Tracker {
     }
 
     pub fn live_share(&self) -> f32 {
-        self.live.map_or(0.0, |l| {
-            if l.life_max > 0.0 {
-                l.damage / l.life_max
-            } else {
-                0.0
-            }
-        })
+        self.live.map_or(0.0, |l| if l.life_max > 0.0 { l.damage / l.life_max } else { 0.0 })
     }
 
     pub fn tick(&mut self, dt: f32) {
@@ -105,13 +96,7 @@ impl Tracker {
             return self.finish();
         }
         let start = self.idle_power;
-        let live = self.live.get_or_insert(Live {
-            hits: 0,
-            damage: 0.0,
-            life_max: s.life_max,
-            start_power: start,
-            min_power: start,
-        });
+        let live = self.live.get_or_insert(Live { hits: 0, damage: 0.0, life_max: s.life_max, start_power: start, min_power: start });
         live.hits = live.hits.max(s.hits);
         live.damage = s.damage.max(live.damage);
         live.min_power = live.min_power.min(s.power);
@@ -122,11 +107,7 @@ impl Tracker {
         let l = self.live.take()?;
         let done = Finished {
             hits: l.hits,
-            damage_share: if l.life_max > 0.0 {
-                l.damage / l.life_max
-            } else {
-                0.0
-            },
+            damage_share: if l.life_max > 0.0 { l.damage / l.life_max } else { 0.0 },
             meter_spent: (l.start_power - l.min_power).max(0.0),
         };
         self.last = Some(done);
@@ -145,46 +126,17 @@ mod tests {
     use super::*;
 
     fn feed(t: &mut Tracker, hits: i32, damage: f32, power: [f32; 2]) -> Option<usize> {
-        t.observe(Sample {
-            hits: 0,
-            damage: 0.0,
-            life_max: 1000.0,
-            power: power[0],
-        });
-        t.observe(Sample {
-            hits,
-            damage,
-            life_max: 1000.0,
-            power: power[1],
-        });
-        t.observe(Sample {
-            hits: 0,
-            damage: 0.0,
-            life_max: 1000.0,
-            power: power[1],
-        })
+        t.observe(Sample { hits: 0, damage: 0.0, life_max: 1000.0, power: power[0] });
+        t.observe(Sample { hits, damage, life_max: 1000.0, power: power[1] });
+        t.observe(Sample { hits: 0, damage: 0.0, life_max: 1000.0, power: power[1] })
     }
 
     #[test]
     fn a_combo_only_counts_once_it_ends() {
         let mut t = Tracker::default();
-        assert_eq!(
-            t.observe(Sample {
-                hits: 4,
-                damage: 100.0,
-                life_max: 1000.0,
-                power: 0.0
-            }),
-            None
-        );
+        assert_eq!(t.observe(Sample { hits: 4, damage: 100.0, life_max: 1000.0, power: 0.0 }), None);
         assert_eq!(t.cleared, 0);
-        assert_eq!(
-            t.observe(Sample {
-                hits: 0,
-                ..Default::default()
-            }),
-            Some(0)
-        );
+        assert_eq!(t.observe(Sample { hits: 0, ..Default::default() }), Some(0));
         assert_eq!(t.cleared, 1);
     }
 
@@ -207,25 +159,10 @@ mod tests {
     fn the_super_trial_needs_meter_and_the_clean_trial_forbids_it() {
         let super_goal = Goal::SuperHits(6);
         let clean_goal = Goal::CleanHits(10);
-        let spent = Finished {
-            hits: 9,
-            damage_share: 0.3,
-            meter_spent: 1000.0,
-        };
-        let kept = Finished {
-            hits: 12,
-            damage_share: 0.3,
-            meter_spent: 0.0,
-        };
+        let spent = Finished { hits: 9, damage_share: 0.3, meter_spent: 1000.0 };
+        let kept = Finished { hits: 12, damage_share: 0.3, meter_spent: 0.0 };
         assert!(super_goal.met(&spent) && !super_goal.met(&kept));
-        assert!(
-            clean_goal.met(&kept)
-                && !clean_goal.met(&Finished {
-                    hits: 12,
-                    damage_share: 0.3,
-                    meter_spent: 500.0
-                })
-        );
+        assert!(clean_goal.met(&kept) && !clean_goal.met(&Finished { hits: 12, damage_share: 0.3, meter_spent: 500.0 }));
     }
 
     #[test]
@@ -246,15 +183,7 @@ mod tests {
     #[test]
     fn non_finite_samples_are_ignored() {
         let mut t = Tracker::default();
-        assert_eq!(
-            t.observe(Sample {
-                hits: 5,
-                damage: f32::NAN,
-                life_max: 1000.0,
-                power: 0.0
-            }),
-            None
-        );
+        assert_eq!(t.observe(Sample { hits: 5, damage: f32::NAN, life_max: 1000.0, power: 0.0 }), None);
         assert_eq!(t.live_hits(), 0);
     }
 }

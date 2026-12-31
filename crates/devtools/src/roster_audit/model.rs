@@ -39,20 +39,8 @@ pub struct Issue {
 }
 
 impl Issue {
-    pub fn new(
-        severity: Severity,
-        category: &'static str,
-        code: &'static str,
-        subject: impl Into<String>,
-        detail: impl Into<String>,
-    ) -> Self {
-        Issue {
-            severity,
-            category,
-            code,
-            subject: subject.into(),
-            detail: detail.into(),
-        }
+    pub fn new(severity: Severity, category: &'static str, code: &'static str, subject: impl Into<String>, detail: impl Into<String>) -> Self {
+        Issue { severity, category, code, subject: subject.into(), detail: detail.into() }
     }
 }
 
@@ -105,10 +93,7 @@ pub struct Report {
 
 impl Report {
     pub fn issues(&self) -> impl Iterator<Item = &Issue> {
-        self.chars
-            .iter()
-            .flat_map(|c| c.issues.iter())
-            .chain(self.stages.iter().flat_map(|s| s.issues.iter()))
+        self.chars.iter().flat_map(|c| c.issues.iter()).chain(self.stages.iter().flat_map(|s| s.issues.iter()))
     }
 
     pub fn count(&self, severity: Severity) -> usize {
@@ -161,9 +146,6 @@ pub struct Job {
 
 impl Clone for Job {
     fn clone(&self) -> Self {
-        Job {
-            def: self.def.clone(),
-            dir: self.dir.clone(),
-        }
+        Job { def: self.def.clone(), dir: self.dir.clone() }
     }
 }

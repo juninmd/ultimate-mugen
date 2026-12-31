@@ -12,21 +12,13 @@ pub fn assemble_mugen_char(src: MugenSources, pal_no: i32, with_images: bool) ->
     let mut states = HashMap::new();
     let mut spans = crate::diagnostics::SourceSpans::default();
     if let Some(common) = &src.stcommon {
-        spans.track(&common.name, || {
-            crate::zss::parse_state_file(&common.name, &common.text, &mut states, false)
-        });
+        spans.track(&common.name, || crate::zss::parse_state_file(&common.name, &common.text, &mut states, false));
     }
     parse_constants(&src.cns.text, &mut constants, &mut provided);
     scale_default_constants(&mut constants, &provided, local_w as f64 / 320.0);
-    crate::perf::time("cns:parse", || {
-        spans.track(&src.cns.name, || {
-            parse_states(&src.cns.text, &mut states, true)
-        })
-    });
+    crate::perf::time("cns:parse", || spans.track(&src.cns.name, || parse_states(&src.cns.text, &mut states, true)));
     for st in &src.st {
-        spans.track(&st.name, || {
-            crate::zss::parse_state_file(&st.name, &st.text, &mut states, true)
-        });
+        spans.track(&st.name, || crate::zss::parse_state_file(&st.name, &st.text, &mut states, true));
     }
     let (mut commands, cmd_states) = spans.track(&src.cmd.name, || parse_cmd(&src.cmd.text));
     for (id, sd) in cmd_states {
@@ -38,19 +30,12 @@ pub fn assemble_mugen_char(src: MugenSources, pal_no: i32, with_images: bool) ->
             states.insert(id, sd);
         }
     }
-    for (n, c) in [
-        ("holdfwd", "/$F"),
-        ("holdback", "/$B"),
-        ("holdup", "/$U"),
-        ("holddown", "/$D"),
-    ] {
+    for (n, c) in [("holdfwd", "/$F"), ("holdback", "/$B"), ("holdup", "/$U"), ("holddown", "/$D")] {
         if !commands.iter().any(|x| x.name == n) {
             commands.push(parse_command(n, c, 1, 1));
         }
     }
-    let tables = src.sff.as_ref().map(|sff| {
-        super::sprites::sprite_tables(sff, &src.packed, &src.pal_files, pal_no, with_images)
-    });
+    let tables = src.sff.as_ref().map(|sff| super::sprites::sprite_tables(sff, &src.packed, &src.pal_files, pal_no, with_images));
     let movelist = super::movelist::movelist(&commands, &states);
     let ai_commands = super::movelist::ai_commands(&commands);
     let mut d = CharDef::empty(&src.id);

@@ -2,81 +2,7 @@
 use crate::app::{App, Mode, Screen, Team};
 use crate::gfx::*;
 use crate::shots::replay::replay_determinism;
-mod announce_tour;
-#[cfg(feature = "model3d")]
-mod arena3d_tour;
-mod arena_rule_tour;
-mod arena_teams_tour;
-mod arena_tour;
-mod awakening_tour;
-mod boss_intro_tour;
-mod boss_tour;
-mod choices_tour;
-mod comic_fight_tour;
-mod comic_tour;
-mod commands_tour;
-mod cuts_tour;
-mod dream_tour;
-mod epilogue_tour;
-mod escape_burst_tour;
-mod events_tour;
-mod finale_tour;
-mod flag_tour;
-mod guard_dist_tour;
-mod hud_opacity_tour;
-mod i18n_tour;
-mod input_script_tour;
-mod just_defend_tour;
-mod keys_tour;
-mod ki_tour;
-mod life_tour;
-mod loading_tour;
-mod market_view_tour;
-mod menu_motion_tour;
-mod movelist_tour;
-mod mugen_roster_tour;
-mod nemesis_tour;
-mod ordeal_tour;
-mod passive_tour;
-mod pause_tour;
-mod photo_tour;
-mod player_card_tour;
-mod possession_tour;
-mod pov_tour;
-mod replay;
-mod replay_filter_tour;
-mod replay_transport_tour;
-mod results_record_tour;
-mod results_tour;
-mod rivalry_tour;
-mod roster_tour;
-mod rush_tour;
-mod scenes_tour;
-mod search_tour;
-mod select_rules_tour;
-mod settings_tour;
-mod solo_tour;
-mod speech_tour;
-mod stage_filter_tour;
-mod story_loop_tour;
-mod story_objects_tour;
-mod story_pacts_tour;
-mod story_tour;
-mod storymode_tour;
-mod street_tour;
-mod studio_tour;
-mod survival_tour;
-mod suzume_tour;
-mod tag_tour;
-mod team7_tour;
-mod theme_studio_tour;
-mod theme_tour;
-mod tournament_tour;
-mod training_tour;
-mod transform_tour;
-mod trials_tour;
-mod umf_kit_tour;
-mod vs_tour;
+mod announce_tour; mod awakening_tour; mod scenes_tour; mod vs_tour; mod speech_tour; mod mugen_roster_tour; mod market_view_tour; mod solo_tour; mod loading_tour; mod stage_filter_tour; mod epilogue_tour; mod flag_tour; mod i18n_tour; mod ki_tour; mod menu_motion_tour; mod passive_tour; mod transform_tour; mod pause_tour; mod settings_tour; mod movelist_tour; mod photo_tour; mod trials_tour; mod replay; mod results_tour; mod story_tour; mod story_loop_tour; mod theme_tour; mod umf_kit_tour; mod story_objects_tour; mod storymode_tour; mod suzume_tour; mod training_tour; mod rush_tour; mod arena_tour; mod keys_tour; mod roster_tour; mod player_card_tour; mod studio_tour; mod team7_tour; mod tournament_tour; mod boss_tour; mod nemesis_tour; #[cfg(feature = "model3d")] mod arena3d_tour; mod finale_tour; mod ordeal_tour; mod comic_tour; mod comic_fight_tour; mod street_tour; mod events_tour; mod life_tour; mod cuts_tour; mod boss_intro_tour; mod possession_tour; mod dream_tour; mod choices_tour; mod arena_rule_tour; mod arena_teams_tour; mod input_script_tour; mod replay_filter_tour; mod commands_tour; mod select_rules_tour; mod results_record_tour; mod replay_transport_tour; mod tag_tour; mod survival_tour; mod escape_burst_tour; mod just_defend_tour; mod hud_opacity_tour; mod pov_tour; mod search_tour; mod theme_studio_tour; mod guard_dist_tour; mod story_pacts_tour; mod rivalry_tour;
 async fn frames(app: &mut App, n: usize) {
     for _ in 0..n {
         app.frame().await;
@@ -240,8 +166,7 @@ pub(crate) async fn fight(
             let ev = ume_engine::matchs::Event::Hit {
                 attacker_side: 0,
                 defender_side: 1,
-                damage: [60.0, 120.0, 200.0]
-                    [(want == "heavy") as usize + 2 * (want == "hyper") as usize],
+                damage: [60.0, 120.0, 200.0][(want == "heavy") as usize + 2 * (want == "hyper") as usize],
                 guarded: want == "guard",
                 heavy: want == "heavy",
                 attacker: 0,
@@ -680,11 +605,7 @@ async fn story(app: &mut App, dir: &str) {
         app.session = None;
     }
     app.sel = (find(app, "kaito"), find(app, "oboro"), 0);
-    app.arcade = Some(crate::app::arcade::ArcadeRun::new(
-        vec![find(app, "oboro")],
-        None,
-        None,
-    ));
+    app.arcade = Some(crate::app::arcade::ArcadeRun::new(vec![find(app, "oboro")], None, None));
     for (kind, page, name) in [
         (0u8, 1usize, "62-cutscene-opening"),
         (1, 3, "63-cutscene-boss"),
@@ -729,9 +650,7 @@ async fn native_coverage(app: &mut App, dir: &str) {
                 fighter.vel.x = 0.0;
                 fighter.vel.y = 0.0;
                 fighter.change_anim(0, &fighter.def.clone(), 1);
-                if index == 0 && std::env::var("UME_AWAKENED").as_deref() == Ok("1") {
-                    fighter.form = 1;
-                }
+                if index == 0 && std::env::var("UME_AWAKENED").as_deref() == Ok("1") { fighter.form = 1; }
             }
         }
         snap(app, dir, &format!("height-{id}"), |app| {
@@ -770,10 +689,7 @@ pub async fn run(app: &mut App, dir: &str) {
         native_coverage(app, dir).await;
         return;
     }
-    if matches!(
-        std::env::var("UME_TOUR").as_deref(),
-        Ok("mugen" | "moves" | "duel" | "clips")
-    ) {
+    if matches!(std::env::var("UME_TOUR").as_deref(), Ok("mugen" | "moves" | "duel" | "clips")) {
         crate::mugen_tour::run(app, dir).await;
         return;
     }
@@ -785,108 +701,17 @@ pub async fn run(app: &mut App, dir: &str) {
         story(app, dir).await;
         return;
     }
-    if std::env::var("UME_TOUR").as_deref() == Ok("scenes") {
-        return scenes_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_TOUR").as_deref() == Ok("nemesis") {
-        return nemesis_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_TOUR").as_deref() == Ok("comicfight") {
-        return comic_fight_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_TOUR").as_deref() == Ok("comic") {
-        return comic_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_TOUR").as_deref() == Ok("street") {
-        return street_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_TOUR").as_deref() == Ok("events") {
-        return events_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_TOUR").as_deref() == Ok("life") {
-        return life_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_TOUR").as_deref() == Ok("dream") {
-        return dream_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_TOUR").as_deref() == Ok("possession") {
-        return possession_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_TOUR").as_deref() == Ok("choices") {
-        return choices_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_TOUR").as_deref() == Ok("cuts") {
-        return cuts_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_TOUR").as_deref() == Ok("bossintro") {
-        return boss_intro_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_TOUR").as_deref() == Ok("storymode") {
-        storymode_tour::run(app, dir).await;
-        return;
-    }
-    if std::env::var("UME_TOUR").as_deref() == Ok("awakening") {
-        awakening_tour::run(app, dir).await;
-        return;
-    }
-    if std::env::var("UME_TOUR").as_deref() == Ok("storyobjects") {
-        story_objects_tour::run(app, dir).await;
-        return;
-    }
-    if std::env::var("UME_TOUR").as_deref() == Ok("storyloop") {
-        story_loop_tour::run(app, dir).await;
-        return;
-    }
-    if std::env::var("UME_TOUR").as_deref() == Ok("umfkit") {
-        umf_kit_tour::run(app, dir).await;
-        return;
-    }
-    if std::env::var("UME_TOUR").as_deref() == Ok("epilogue") {
-        epilogue_tour::run(app, dir).await;
-        return;
-    }
-    if std::env::var("UME_TOUR").as_deref() == Ok("themes") {
-        theme_tour::run(app, dir).await;
-        return;
-    }
-    if std::env::var("UME_TOUR").as_deref() == Ok("passives") {
-        passive_tour::run(app, dir).await;
-        return;
-    }
-    if std::env::var("UME_TOUR").as_deref() == Ok("transform") {
-        transform_tour::run(app, dir).await;
-        return;
-    }
-    if std::env::var("UME_TOUR").as_deref() == Ok("speech") {
-        speech_tour::run(app, dir).await;
-        return;
-    }
-    if std::env::var("UME_TOUR").as_deref() == Ok("script") {
-        input_script_tour::run(app, dir).await;
-        return;
-    }
+    if std::env::var("UME_TOUR").as_deref() == Ok("scenes") { return scenes_tour::run(app, dir).await; } if std::env::var("UME_TOUR").as_deref() == Ok("nemesis") { return nemesis_tour::run(app, dir).await; } if std::env::var("UME_TOUR").as_deref() == Ok("comicfight") { return comic_fight_tour::run(app, dir).await; } if std::env::var("UME_TOUR").as_deref() == Ok("comic") { return comic_tour::run(app, dir).await; } if std::env::var("UME_TOUR").as_deref() == Ok("street") { return street_tour::run(app, dir).await; } if std::env::var("UME_TOUR").as_deref() == Ok("events") { return events_tour::run(app, dir).await; } if std::env::var("UME_TOUR").as_deref() == Ok("life") { return life_tour::run(app, dir).await; } if std::env::var("UME_TOUR").as_deref() == Ok("dream") { return dream_tour::run(app, dir).await; } if std::env::var("UME_TOUR").as_deref() == Ok("possession") { return possession_tour::run(app, dir).await; } if std::env::var("UME_TOUR").as_deref() == Ok("choices") { return choices_tour::run(app, dir).await; } if std::env::var("UME_TOUR").as_deref() == Ok("cuts") { return cuts_tour::run(app, dir).await; } if std::env::var("UME_TOUR").as_deref() == Ok("bossintro") { return boss_intro_tour::run(app, dir).await; } if std::env::var("UME_TOUR").as_deref() == Ok("storymode") { storymode_tour::run(app, dir).await; return; } if std::env::var("UME_TOUR").as_deref() == Ok("awakening") { awakening_tour::run(app, dir).await; return; } if std::env::var("UME_TOUR").as_deref() == Ok("storyobjects") { story_objects_tour::run(app, dir).await; return; } if std::env::var("UME_TOUR").as_deref() == Ok("storyloop") { story_loop_tour::run(app, dir).await; return; } if std::env::var("UME_TOUR").as_deref() == Ok("umfkit") { umf_kit_tour::run(app, dir).await; return; } if std::env::var("UME_TOUR").as_deref() == Ok("epilogue") { epilogue_tour::run(app, dir).await; return; } if std::env::var("UME_TOUR").as_deref() == Ok("themes") { theme_tour::run(app, dir).await; return; }
+    if std::env::var("UME_TOUR").as_deref() == Ok("passives") { passive_tour::run(app, dir).await; return; } if std::env::var("UME_TOUR").as_deref() == Ok("transform") { transform_tour::run(app, dir).await; return; } if std::env::var("UME_TOUR").as_deref() == Ok("speech") { speech_tour::run(app, dir).await; return; } if std::env::var("UME_TOUR").as_deref() == Ok("script") { input_script_tour::run(app, dir).await; return; }
     if std::env::var("UME_TOUR").as_deref() == Ok("story_plus") {
         story_tour::run(app, dir).await;
         return;
     }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("tournament") {
-        return tournament_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("team7") {
-        return team7_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("stage-select") {
-        return stage_filter_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("replay-filter") {
-        return replay_filter_tour::run(app, dir).await;
-    }
+    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("tournament") { return tournament_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("team7") { return team7_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("stage-select") { return stage_filter_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("replay-filter") { return replay_filter_tour::run(app, dir).await; }
     if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("select") {
         app.mode = Mode::Cpu;
         let ids = ["kaname", "valdric", "akio", "kaito"];
-        let cur = [find(app, ids[0]), find(app, ids[1])];
-        let seeded = app.reg.chars[cur[0]].id.clone();
-        app.player.fighter_xp.insert(seeded, 260);
+        let cur = [find(app, ids[0]), find(app, ids[1])]; let seeded = app.reg.chars[cur[0]].id.clone(); app.player.fighter_xp.insert(seeded, 260);
         app.screen = Screen::Select {
             cur,
             picking: 0,
@@ -908,45 +733,12 @@ pub async fn run(app: &mut App, dir: &str) {
             picked: [None, None],
         };
         screen(app, dir, "select-team5", 60).await;
-        app.team_n = 7;
-        app.team_pick = ["kaito", "lian", "kaname", "akio", "jin", "sylene"]
-            .iter()
-            .map(|c| find(app, c))
-            .collect();
-        app.screen = Screen::Select {
-            cur: [find(app, ids[3]), 0],
-            picking: 0,
-            picked: [None, None],
-        };
-        screen(app, dir, "select-team7", 60).await;
+        app.team_n = 7; app.team_pick = ["kaito", "lian", "kaname", "akio", "jin", "sylene"].iter().map(|c| find(app, c)).collect();
+        app.screen = Screen::Select { cur: [find(app, ids[3]), 0], picking: 0, picked: [None, None] }; screen(app, dir, "select-team7", 60).await;
         return;
     }
-    if let Ok(code) = std::env::var("UME_LANG") {
-        app.settings.lang = crate::i18n::Lang::from_code(&code);
-        crate::i18n::set(app.settings.lang);
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("vs") {
-        return vs_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("mugenroster") {
-        return mugen_roster_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("marketview") {
-        return market_view_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("loading") {
-        return loading_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("fx") {
-        fx_tour(app, dir).await;
-        return;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("flags") {
-        return flag_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("roster") {
-        return roster_tour::run(app, dir).await;
-    }
+    if let Ok(code) = std::env::var("UME_LANG") { app.settings.lang = crate::i18n::Lang::from_code(&code); crate::i18n::set(app.settings.lang); }
+    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("vs") { return vs_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("mugenroster") { return mugen_roster_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("marketview") { return market_view_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("loading") { return loading_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("fx") { fx_tour(app, dir).await; return; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("flags") { return flag_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("roster") { return roster_tour::run(app, dir).await; }
     if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("menu") {
         app.screen = Screen::Title;
         screen(app, dir, "menu-title", 30).await;
@@ -954,123 +746,15 @@ pub async fn run(app: &mut App, dir: &str) {
             app.screen = Screen::Menu { cur };
             screen(app, dir, &format!("menu-{n}"), 40).await;
         }
-        app.screen = Screen::Mugen { view: 0, page: 0 };
-        screen(app, dir, "mugen-import", 20).await;
+        app.screen = Screen::Mugen { view: 0, page: 0 }; screen(app, dir, "mugen-import", 20).await;
         return menu_motion_tour::run(app, dir).await;
     }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("i18n") {
-        i18n_tour::run(app, dir).await;
-        return;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("settings-backup") {
-        settings_tour::run(app, dir).await;
-        return;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("theme-studio") {
-        theme_studio_tour::run(app, dir).await;
-        return;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("movelist") {
-        return movelist_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("pause") {
-        return pause_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("training") {
-        return training_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("rush") {
-        return rush_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("keys") {
-        return keys_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("commands") {
-        return commands_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("select-rules") {
-        return select_rules_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("replay-transport") {
-        return replay_transport_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("tag-pilot") {
-        return tag_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("survival") {
-        return survival_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("escape-burst") {
-        return escape_burst_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("just-defend") {
-        return just_defend_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("guard-dist") {
-        return guard_dist_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("hud-opacity") {
-        return hud_opacity_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("pov") {
-        return pov_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("results") {
-        return results_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("search") {
-        return search_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("results-record") {
-        return results_record_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("ficha") {
-        return player_card_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("studio") {
-        return studio_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("story-pacts") {
-        return story_pacts_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("hud") {
-        return hud_tour(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("photo") {
-        return photo_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("trials") {
-        return trials_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("arena") {
-        return arena_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("arena-queda") {
-        return arena_rule_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("arena-times") {
-        return arena_teams_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("boss") {
-        return boss_tour::run(app, dir).await;
-    }
-    #[cfg(feature = "model3d")]
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("arena3d") {
-        return arena3d_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("rivalry") {
-        return rivalry_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("finale") {
-        return finale_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("announce") {
-        return announce_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("solo") {
-        return solo_tour::run(app, dir).await;
-    }
-    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("market") {
+    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("i18n") { i18n_tour::run(app, dir).await; return; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("settings-backup") { settings_tour::run(app, dir).await; return; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("theme-studio") { theme_studio_tour::run(app, dir).await; return; }
+    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("movelist") { return movelist_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("pause") { return pause_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("training") { return training_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("rush") { return rush_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("keys") { return keys_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("commands") { return commands_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("select-rules") { return select_rules_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("replay-transport") { return replay_transport_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("tag-pilot") { return tag_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("survival") { return survival_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("escape-burst") { return escape_burst_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("just-defend") { return just_defend_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("guard-dist") { return guard_dist_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("hud-opacity") { return hud_opacity_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("pov") { return pov_tour::run(app, dir).await; }
+    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("results") { return results_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("search") { return search_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("results-record") { return results_record_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("ficha") { return player_card_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("studio") { return studio_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("story-pacts") { return story_pacts_tour::run(app, dir).await; }
+    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("hud") { return hud_tour(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("photo") { return photo_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("trials") { return trials_tour::run(app, dir).await; }
+    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("arena") { return arena_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("arena-queda") { return arena_rule_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("arena-times") { return arena_teams_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("boss") { return boss_tour::run(app, dir).await; } #[cfg(feature = "model3d")] if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("arena3d") { return arena3d_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("rivalry") { return rivalry_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("finale") { return finale_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("announce") { return announce_tour::run(app, dir).await; }
+    if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("solo") { return solo_tour::run(app, dir).await; } if std::env::var("UME_SHOTS_ONLY").as_deref() == Ok("market") {
         market_tour(app, dir).await;
         return;
     }
@@ -1538,11 +1222,7 @@ async fn market_tour(app: &mut App, dir: &str) {
     let tree = Tree {
         entries: files
             .into_iter()
-            .map(|(path, size)| TreeEntry {
-                path,
-                size,
-                ..Default::default()
-            })
+            .map(|(path, size)| TreeEntry { path, size, ..Default::default() })
             .collect(),
         truncated: false,
     };
@@ -1590,18 +1270,7 @@ async fn market_tour(app: &mut App, dir: &str) {
     }
     screen(app, dir, "market-marked", 3).await;
     app.market_ui_view_installed();
-    screen(app, dir, "market-installed", 3).await;
-    loading_tour::market_download(
-        app,
-        dir,
-        &repo.key(),
-        &catalog
-            .items
-            .iter()
-            .map(|i| i.id.clone())
-            .collect::<Vec<_>>(),
-    )
-    .await;
+    screen(app, dir, "market-installed", 3).await; loading_tour::market_download(app, dir, &repo.key(), &catalog.items.iter().map(|i| i.id.clone()).collect::<Vec<_>>()).await;
 }
 async fn ui_tour(app: &mut App, dir: &str) {
     for tab in 0..9 {

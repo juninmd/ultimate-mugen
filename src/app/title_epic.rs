@@ -4,9 +4,7 @@ const RAY_COUNT: usize = 10;
 const EMBER_COUNT: usize = 48;
 
 fn hash(i: f32, k: f32) -> f32 {
-    ((i * 12.9898 + k * 78.233).sin() * 43_758.547)
-        .fract()
-        .abs()
+    ((i * 12.9898 + k * 78.233).sin() * 43_758.547).fract().abs()
 }
 
 impl App {
@@ -51,50 +49,19 @@ impl App {
         let ui = &self.ui;
         let cx = VW * 0.5;
         let pulse = 0.85 + 0.15 * (ui.t * 1.8).sin();
-        crate::glow::glow(
-            ui.x(cx),
-            ui.y(52.0),
-            220.0 * ui.s,
-            alpha(hex("#ffb844"), 0.24 * pulse),
-        );
+        crate::glow::glow(ui.x(cx), ui.y(52.0), 220.0 * ui.s, alpha(hex("#ffb844"), 0.24 * pulse));
         let reveal = ((self.screen_t - 0.25) / 1.1).clamp(0.0, 1.0);
         let reveal = 1.0 - (1.0 - reveal).powi(3);
         let (span, edge) = (560.0, cx - 280.0 + 560.0 * reveal);
         if reveal < 1.0 {
-            set_scissor(Some((
-                ui.x(cx - span * 0.5) as i32,
-                ui.y(0.0) as i32,
-                ((span * reveal) * ui.s) as i32,
-                (96.0 * ui.s) as i32,
-            )));
+            set_scissor(Some((ui.x(cx - span * 0.5) as i32, ui.y(0.0) as i32, ((span * reveal) * ui.s) as i32, (96.0 * ui.s) as i32)));
         }
-        ui.text_bold(
-            "ULTIMATE MUGEN",
-            cx,
-            64.0,
-            52.0,
-            hex("#fff2c4"),
-            hex("#140e29"),
-            Align::Center,
-        );
+        ui.text_bold("ULTIMATE MUGEN", cx, 64.0, 52.0, hex("#fff2c4"), hex("#140e29"), Align::Center);
         if reveal < 1.0 {
             set_scissor(None);
             let flare = (1.0 - reveal) * reveal * 4.0;
-            ui.quad(
-                [
-                    vec2(edge - 3.0, 6.0),
-                    vec2(edge + 3.0, 6.0),
-                    vec2(edge + 3.0, 90.0),
-                    vec2(edge - 3.0, 90.0),
-                ],
-                Color::new(1.0, 1.0, 1.0, flare),
-            );
-            crate::glow::glow(
-                ui.x(edge),
-                ui.y(48.0),
-                120.0 * ui.s,
-                alpha(hex("#ffe9b0"), 0.6 * flare),
-            );
+            ui.quad([vec2(edge - 3.0, 6.0), vec2(edge + 3.0, 6.0), vec2(edge + 3.0, 90.0), vec2(edge - 3.0, 90.0)], Color::new(1.0, 1.0, 1.0, flare));
+            crate::glow::glow(ui.x(edge), ui.y(48.0), 120.0 * ui.s, alpha(hex("#ffe9b0"), 0.6 * flare));
             return;
         }
         let period = (ui.t % 3.8) / 0.85;
@@ -102,21 +69,8 @@ impl App {
             let span = 520.0;
             let band = 46.0;
             let left = cx - span * 0.5 + span * period - band * 0.5;
-            set_scissor(Some((
-                ui.x(left) as i32,
-                ui.y(14.0) as i32,
-                (band * ui.s) as i32,
-                (64.0 * ui.s) as i32,
-            )));
-            ui.text_bold(
-                "ULTIMATE MUGEN",
-                cx,
-                64.0,
-                52.0,
-                Color::new(1.0, 1.0, 1.0, 0.95),
-                hex("#140e29"),
-                Align::Center,
-            );
+            set_scissor(Some((ui.x(left) as i32, ui.y(14.0) as i32, (band * ui.s) as i32, (64.0 * ui.s) as i32)));
+            ui.text_bold("ULTIMATE MUGEN", cx, 64.0, 52.0, Color::new(1.0, 1.0, 1.0, 0.95), hex("#140e29"), Align::Center);
             set_scissor(None);
         }
     }
@@ -125,46 +79,18 @@ impl App {
         let ui = &self.ui;
         let (bx, by, bw, bh) = (VW * 0.5 - 126.0, 612.0, 252.0, 52.0);
         let pulse = 0.82 + 0.18 * (ui.t * 4.0).sin();
-        let accent = if hovered {
-            hex("#ffe077")
-        } else {
-            hex("#ffaa33")
-        };
+        let accent = if hovered { hex("#ffe077") } else { hex("#ffaa33") };
         ui.quad(
-            [
-                vec2(bx + 14.0, by - 4.0),
-                vec2(bx + bw + 4.0, by - 4.0),
-                vec2(bx + bw - 14.0, by + bh + 4.0),
-                vec2(bx - 4.0, by + bh + 4.0),
-            ],
+            [vec2(bx + 14.0, by - 4.0), vec2(bx + bw + 4.0, by - 4.0), vec2(bx + bw - 14.0, by + bh + 4.0), vec2(bx - 4.0, by + bh + 4.0)],
             alpha(accent, 0.22 * pulse),
         );
         ui.quad(
-            [
-                vec2(bx + 12.0, by),
-                vec2(bx + bw, by),
-                vec2(bx + bw - 12.0, by + bh),
-                vec2(bx, by + bh),
-            ],
+            [vec2(bx + 12.0, by), vec2(bx + bw, by), vec2(bx + bw - 12.0, by + bh), vec2(bx, by + bh)],
             Color::new(0.06, 0.03, 0.11, 0.94),
         );
-        let gloss = [
-            vec2(bx + 12.0, by + 2.0),
-            vec2(bx + bw - 2.0, by + 2.0),
-            vec2(bx + bw - 8.0, by + bh * 0.45),
-            vec2(bx + 6.0, by + bh * 0.45),
-        ]
-        .map(|q| vec2(ui.x(q.x), ui.y(q.y)));
+        let gloss = [vec2(bx + 12.0, by + 2.0), vec2(bx + bw - 2.0, by + 2.0), vec2(bx + bw - 8.0, by + bh * 0.45), vec2(bx + 6.0, by + bh * 0.45)].map(|q| vec2(ui.x(q.x), ui.y(q.y)));
         crate::poly::grad_v(&gloss, alpha(accent, 0.30 * pulse), alpha(accent, 0.0));
         self.menu_epic_sweep(bx, by, bw, bh, pulse);
-        ui.text_bold(
-            crate::i18n::tr3("INICIAR", "START", "INICIAR"),
-            VW * 0.5,
-            646.0,
-            25.0,
-            WHITE,
-            hex("#12051f"),
-            Align::Center,
-        );
+        ui.text_bold(crate::i18n::tr3("INICIAR", "START", "INICIAR"), VW * 0.5, 646.0, 25.0, WHITE, hex("#12051f"), Align::Center);
     }
 }

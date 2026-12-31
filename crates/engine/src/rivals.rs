@@ -70,15 +70,8 @@ impl Rivals {
     }
 
     pub fn line_in(&self, opponent_id: &str, answer: bool, lang: &str) -> Option<&str> {
-        let translated = self
-            .against(opponent_id)?
-            .translations
-            .get(lang)
-            .map(|text| if answer { &text.taunt } else { &text.intro });
-        translated
-            .map(String::as_str)
-            .filter(|t| !t.is_empty())
-            .or_else(|| self.line_against(opponent_id, answer))
+        let translated = self.against(opponent_id)?.translations.get(lang).map(|text| if answer { &text.taunt } else { &text.intro });
+        translated.map(String::as_str).filter(|t| !t.is_empty()).or_else(|| self.line_against(opponent_id, answer))
     }
 
     pub fn is_empty(&self) -> bool {

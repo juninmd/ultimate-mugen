@@ -22,21 +22,14 @@ struct Canvas {
 
 impl Canvas {
     fn picture(&mut self, b: &mut Binding) -> Texture2D {
-        if let Some(texture) = self
-            .texture
-            .as_ref()
-            .filter(|t| t.is_resident() && self.shown == b.triangles)
-        {
+        if let Some(texture) = self.texture.as_ref().filter(|t| t.is_resident() && self.shown == b.triangles) {
             return texture.clone();
         }
         self.raster.draw(&b.triangles, &b.model.images);
         self.raster.resolve(&mut self.pixels);
         let Some(texture) = self.texture.clone() else {
             let edge = self.edge as u16;
-            return self
-                .texture
-                .insert(Texture2D::from_rgba8(edge, edge, &self.pixels))
-                .clone();
+            return self.texture.insert(Texture2D::from_rgba8(edge, edge, &self.pixels)).clone();
         };
         texture.rewrite(&self.pixels);
         self.shown.clear();
@@ -73,10 +66,7 @@ pub(super) struct Drawn {
 impl Drawn {
     pub fn screen(&self, p: [f32; 3]) -> [f32; 2] {
         let [x, y] = self.view.point(p);
-        [
-            self.corner[0] + x * self.ratio,
-            self.corner[1] + y * self.ratio,
-        ]
+        [self.corner[0] + x * self.ratio, self.corner[1] + y * self.ratio]
     }
 
     pub fn draw(&self, offset: [f32; 2], tint: Color) {
@@ -112,10 +102,7 @@ pub(super) fn present(b: &mut Binding, key: (&str, bool, usize), at: Placement) 
     camera.pitch = at.pitch;
     camera.lens = at.lens;
     let origin = if close {
-        [
-            edge as f32 / 2.0,
-            edge as f32 / 2.0 + at.aim * b.height * render_scale,
-        ]
+        [edge as f32 / 2.0, edge as f32 / 2.0 + at.aim * b.height * render_scale]
     } else {
         [edge as f32 / 2.0, edge as f32 * FEET]
     };
@@ -150,10 +137,7 @@ pub(super) fn present(b: &mut Binding, key: (&str, bool, usize), at: Placement) 
         let ratio = dest / canvas.edge as f32;
         Drawn {
             texture,
-            corner: [
-                at.feet[0] - origin[0] * ratio,
-                at.feet[1] - origin[1] * ratio,
-            ],
+            corner: [at.feet[0] - origin[0] * ratio, at.feet[1] - origin[1] * ratio],
             size: dest,
             view: View::new(camera, at.facing, origin),
             ratio,
@@ -172,10 +156,6 @@ mod tests {
             let drawn = CLOSE_EDGE as f32 * screen_scale / close_scale(screen_scale, height);
             assert!(drawn >= height * 1.1, "{drawn}px for a {height}px screen");
         }
-        assert_eq!(
-            close_scale(3.0, 360.0),
-            3.0,
-            "small screens keep one texel per pixel"
-        );
+        assert_eq!(close_scale(3.0, 360.0), 3.0, "small screens keep one texel per pixel");
     }
 }

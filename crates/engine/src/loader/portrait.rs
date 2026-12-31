@@ -69,3 +69,4 @@ pub fn portrait_from(sff: &DecodedSff, act: Option<&[u8]>, keys: &[(i32, i32)]) 
         })
     })
 }
+

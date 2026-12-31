@@ -19,12 +19,7 @@ impl App {
                 v.push((1, 0, self.sel.1));
             }
         }
-        v.extend(
-            self.court_guards()
-                .into_iter()
-                .enumerate()
-                .map(|(k, guard)| (1, k + 1, guard)),
-        );
+        v.extend(self.court_guards().into_iter().enumerate().map(|(k, guard)| (1, k + 1, guard)));
         v
     }
 
@@ -44,11 +39,7 @@ impl App {
             return p.clamp(1, crate::settings::PALETTE_COUNT as i32);
         }
         let mut pal = self.side_pal(side);
-        let dup = wants_other_palette(
-            plan,
-            st,
-            self.mode == Mode::PowerArena || self.holds_audience(),
-        );
+        let dup = wants_other_palette(plan, st, self.mode == Mode::PowerArena || self.holds_audience());
         if dup && pal == self.side_pal(0) {
             pal = (pal % crate::settings::PALETTE_COUNT as i32) + 1;
         }
@@ -80,19 +71,12 @@ fn wants_other_palette(plan: &[(usize, usize, usize)], st: usize, horde: bool) -
 mod tests {
     use super::wants_other_palette;
 
-    const PLAN: [(usize, usize, usize); 5] =
-        [(0, 0, 7), (1, 0, 3), (1, 1, 7), (1, 2, 3), (1, 3, 7)];
+    const PLAN: [(usize, usize, usize); 5] = [(0, 0, 7), (1, 0, 3), (1, 1, 7), (1, 2, 3), (1, 3, 7)];
 
     #[test]
     fn copies_in_a_horde_share_one_palette_so_each_fighter_is_loaded_once() {
-        let picks: Vec<bool> = (1..PLAN.len())
-            .map(|st| wants_other_palette(&PLAN, st, true))
-            .collect();
-        assert_eq!(
-            picks,
-            [false, true, false, true],
-            "only the copies of the player's own fighter change color"
-        );
+        let picks: Vec<bool> = (1..PLAN.len()).map(|st| wants_other_palette(&PLAN, st, true)).collect();
+        assert_eq!(picks, [false, true, false, true], "only the copies of the player's own fighter change color");
     }
 
     #[test]

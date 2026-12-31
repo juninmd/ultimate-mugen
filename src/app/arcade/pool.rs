@@ -15,10 +15,7 @@ impl App {
                 } else if !self.reg.chars[i].boss {
                     true
                 } else {
-                    let id = self.reg.chars[i]
-                        .id
-                        .strip_prefix("umf:")
-                        .unwrap_or(&self.reg.chars[i].id);
+                    let id = self.reg.chars[i].id.strip_prefix("umf:").unwrap_or(&self.reg.chars[i].id);
                     self.boss_progression.is_unlocked(id)
                 }
             })

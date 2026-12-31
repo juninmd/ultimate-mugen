@@ -22,19 +22,8 @@ pub(super) fn keys_by_use(def: &CharDef) -> Vec<Key> {
     let mut seen = HashSet::new();
     PORTRAITS
         .into_iter()
-        .chain(
-            anims
-                .into_iter()
-                .flat_map(|(_, anim)| anim.frames.iter().map(|f| (f.group, f.index))),
-        )
-        .filter(|key| {
-            def.sprites.get(key).is_some_and(|sprite| {
-                !sprite
-                    .image
-                    .as_ref()
-                    .is_some_and(|image| image.is_pending())
-            })
-        })
+        .chain(anims.into_iter().flat_map(|(_, anim)| anim.frames.iter().map(|f| (f.group, f.index))))
+        .filter(|key| def.sprites.get(key).is_some_and(|sprite| !sprite.image.as_ref().is_some_and(|image| image.is_pending())))
         .filter(|key| seen.insert(*key))
         .collect()
 }
@@ -53,35 +42,20 @@ pub struct Warm {
 
 impl Warm {
     pub fn new(fighters: Vec<Arc<CharDef>>) -> Self {
-        let jobs = fighters
-            .into_iter()
-            .map(|def| WarmJob {
-                keys: keys_by_use(&def),
-                def,
-                at: 0,
-            })
-            .collect();
+        let jobs = fighters.into_iter().map(|def| WarmJob { keys: keys_by_use(&def), def, at: 0 }).collect();
         Warm { jobs, turn: 0 }
     }
 
     pub fn next_turn(&mut self) -> Option<&mut WarmJob> {
         let count = self.jobs.len();
-        let pick = (0..count)
-            .map(|k| (self.turn + k) % count)
-            .find(|&k| self.jobs[k].at < self.jobs[k].keys.len())?;
+        let pick = (0..count).map(|k| (self.turn + k) % count).find(|&k| self.jobs[k].at < self.jobs[k].keys.len())?;
         self.turn = pick + 1;
         self.jobs.get_mut(pick)
     }
 
     pub fn progress(&self) -> f32 {
-        let (done, total) = self.jobs.iter().fold((0, 0), |(done, total), job| {
-            (done + job.at, total + job.keys.len())
-        });
-        if total == 0 {
-            1.0
-        } else {
-            (done as f32 / total as f32).clamp(0.0, 1.0)
-        }
+        let (done, total) = self.jobs.iter().fold((0, 0), |(done, total), job| (done + job.at, total + job.keys.len()));
+        if total == 0 { 1.0 } else { (done as f32 / total as f32).clamp(0.0, 1.0) }
     }
 }
 
@@ -95,17 +69,7 @@ mod tests {
         let mut def = CharDef::empty(id);
         def.anims = parse_air(air);
         for key in [(0, 0), (200, 0), (3000, 0), (5000, 0), (7777, 0), (9000, 1)] {
-            def.sprites.insert(
-                key,
-                Sprite {
-                    image: None,
-                    width: 1.0,
-                    height: 1.0,
-                    axis_x: 0.0,
-                    axis_y: 0.0,
-                    scale: 1.0,
-                },
-            );
+            def.sprites.insert(key, Sprite { image: None, width: 1.0, height: 1.0, axis_x: 0.0, axis_y: 0.0, scale: 1.0 });
         }
         Arc::new(def)
     }

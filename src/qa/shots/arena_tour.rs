@@ -4,10 +4,7 @@ use crate::gfx::*;
 use std::time::Instant;
 
 fn env_n(key: &str, default: usize) -> usize {
-    std::env::var(key)
-        .ok()
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(default)
+    std::env::var(key).ok().and_then(|v| v.parse().ok()).unwrap_or(default)
 }
 
 pub(crate) async fn run(app: &mut App, dir: &str) {
@@ -18,10 +15,7 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     app.screen = Screen::ArenaSetup { row: 3 };
     screen(app, dir, "arena-setup", 2).await;
 
-    let squad: Vec<usize> = ["kaito", "lian", "suzume"]
-        .iter()
-        .map(|id| find(app, id))
-        .collect();
+    let squad: Vec<usize> = ["kaito", "lian", "suzume"].iter().map(|id| find(app, id)).collect();
     let slots = env_n("UME_ARENA_SLOTS", arena_limits::active_cap());
     let pool_n = env_n("UME_ARENA_POOL", arena_limits::pool_cap(squad.len()));
     let pool: Vec<usize> = (0..app.reg.chars.len())
@@ -35,17 +29,9 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     app.sel = (squad[0], foes[0], stage(app, "dojo"));
     let load = Instant::now();
     app.start_fight().await;
-    println!(
-        "arena: load {:.0} ms · squad {} · slots {} · pool {}",
-        load.elapsed().as_secs_f64() * 1000.0,
-        squad.len(),
-        slots,
-        pool_n
-    );
+    println!("arena: load {:.0} ms · squad {} · slots {} · pool {}", load.elapsed().as_secs_f64() * 1000.0, squad.len(), slots, pool_n);
     {
-        let App {
-            session, c, audio, ..
-        } = app;
+        let App { session, c, audio, .. } = app;
         let s = session.as_mut().unwrap();
         for _ in 0..900 {
             if s.m.round_state == 2 && s.m.fighters[0].ctrl {
@@ -61,17 +47,10 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     for i in 0..frames {
         let t = Instant::now();
         {
-            let App {
-                session, c, audio, ..
-            } = app;
+            let App { session, c, audio, .. } = app;
             let s = session.as_mut().unwrap();
             if i % 45 == 0 {
-                for f in
-                    s.m.fighters
-                        .iter_mut()
-                        .filter(|f| !f.is_helper && f.side == 1 && f.alive)
-                        .take(3)
-                {
+                for f in s.m.fighters.iter_mut().filter(|f| !f.is_helper && f.side == 1 && f.alive).take(3) {
                     f.life = 0.0;
                 }
             }
@@ -114,11 +93,7 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         let App { session, .. } = app;
         let s = session.as_mut().unwrap();
         let far = s.m.arena_half * 0.8;
-        for f in
-            s.m.fighters
-                .iter_mut()
-                .filter(|f| !f.is_helper && f.side == 0)
-        {
+        for f in s.m.fighters.iter_mut().filter(|f| !f.is_helper && f.side == 0) {
             f.pos.x = far;
         }
     }
@@ -136,18 +111,12 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     {
         let App { session, .. } = app;
         let s = session.as_mut().unwrap();
-        let (x, y) = {
-            let e = s.m.elixir.as_ref().unwrap();
-            (e.x, e.y)
-        };
+        let (x, y) = { let e = s.m.elixir.as_ref().unwrap(); (e.x, e.y) };
         let f = &mut s.m.fighters[0];
         f.pos.x = x;
         f.pos.y = y;
         println!("arena: life_max before {}", f.life_max);
     }
     screen(app, dir, "arena-elixir-taken", 6).await;
-    println!(
-        "arena: life_max after {}",
-        app.session.as_ref().unwrap().m.fighters[0].life_max
-    );
+    println!("arena: life_max after {}", app.session.as_ref().unwrap().m.fighters[0].life_max);
 }

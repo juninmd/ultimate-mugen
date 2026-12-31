@@ -58,14 +58,8 @@ fn strip<P: Fn(f32, f32) -> Vec2>(
     colors: ([f32; 3], [f32; 3]),
 ) {
     let (span_x, span_w) = (bar.x, bar.w);
-    poly::solid(
-        &slant::grown(p, bar.side, span_x, y, span_w, STRIP_HEIGHT, 0.6),
-        Color::new(0.03, 0.02, 0.09, 0.85),
-    );
-    poly::solid(
-        &slant::quad(p, bar.side, span_x, y, span_w, STRIP_HEIGHT),
-        Color::new(1.0, 1.0, 1.0, 0.12),
-    );
+    poly::solid(&slant::grown(p, bar.side, span_x, y, span_w, STRIP_HEIGHT, 0.6), Color::new(0.03, 0.02, 0.09, 0.85));
+    poly::solid(&slant::quad(p, bar.side, span_x, y, span_w, STRIP_HEIGHT), Color::new(1.0, 1.0, 1.0, 0.12));
     let filled = span_w * progress;
     if filled > 0.2 {
         let x = if bar.side == 1 {
@@ -75,10 +69,7 @@ fn strip<P: Fn(f32, f32) -> Vec2>(
         };
         let pulse = 0.8 + 0.2 * (gt * (4.0 + progress * 8.0)).sin();
         let hot = mix(colors.0, colors.1, progress);
-        poly::solid(
-            &slant::quad(p, bar.side, x, y, filled, STRIP_HEIGHT),
-            poly::with_a(hot, pulse),
-        );
+        poly::solid(&slant::quad(p, bar.side, x, y, filled, STRIP_HEIGHT), poly::with_a(hot, pulse));
     }
 }
 
@@ -89,22 +80,11 @@ pub(super) fn draw<P: Fn(f32, f32) -> Vec2>(p: &P, s: f32, gt: f32, f: &Fighter,
     let mut y = bar.y;
     let forms = f.form_count();
     if f.form > 0 && forms > 0 {
-        strip(
-            p,
-            gt,
-            bar,
-            y,
-            f.form as f32 / forms as f32,
-            (FORM_LOW, FORM_HIGH),
-        );
+        strip(p, gt, bar, y, f.form as f32 / forms as f32, (FORM_LOW, FORM_HIGH));
         y += ROW_PITCH;
     }
     if f.potential.level != PotentialLevel::Idle {
-        let colors = if f.potential.level == PotentialLevel::Fury {
-            (FURY_LOW, FURY_HIGH)
-        } else {
-            (POTENTIAL_LOW, POTENTIAL_HIGH)
-        };
+        let colors = if f.potential.level == PotentialLevel::Fury { (FURY_LOW, FURY_HIGH) } else { (POTENTIAL_LOW, POTENTIAL_HIGH) };
         strip(p, gt, bar, y, f.potential.remaining_ratio(), colors);
         y += ROW_PITCH;
     }
@@ -160,13 +140,7 @@ pub(super) fn draw<P: Fn(f32, f32) -> Vec2>(p: &P, s: f32, gt: f32, f: &Fighter,
             } else {
                 1.0
             };
-            let state = if !on {
-                0
-            } else if maxed {
-                2
-            } else {
-                1
-            };
+            let state = if !on { 0 } else if maxed { 2 } else { 1 };
             let center = p(x + width * 0.5, y + STRIP_HEIGHT * 0.58);
             if !super::passive_art::draw_gem(center, (width.max(2.8) * 1.15) * s, state, flash) {
                 let color = if on {

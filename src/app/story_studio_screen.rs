@@ -44,12 +44,7 @@ impl StudioState {
 }
 
 fn saved_note() -> String {
-    tr3(
-        "Salvo e aplicado na hora",
-        "Saved and applied right away",
-        "Guardado y aplicado al instante",
-    )
-    .into()
+    tr3("Salvo e aplicado na hora", "Saved and applied right away", "Guardado y aplicado al instante").into()
 }
 
 impl App {
@@ -63,9 +58,7 @@ impl App {
     }
 
     pub(super) fn story_studio_screen(&mut self) {
-        let Screen::StoryStudio { mut cur } = self.screen else {
-            return;
-        };
+        let Screen::StoryStudio { mut cur } = self.screen else { return };
         let mut st = self.studio.take().unwrap_or_else(StudioState::open);
         cur = cur.min(ROWS - 1);
         let lang = crate::i18n::get();
@@ -92,13 +85,7 @@ impl App {
     fn studio_type(&mut self, st: &mut StudioState, cur: usize, lang: Lang) {
         let Some(buf) = st.edit.as_mut() else { return };
         for ch in typed_text().chars().filter(|c| !c.is_control()) {
-            if buf.chars().count()
-                < if cur == TITLE_ROW {
-                    studio::TITLE_MAX_CHARS
-                } else {
-                    studio::BEAT_MAX_CHARS
-                }
-            {
+            if buf.chars().count() < if cur == TITLE_ROW { studio::TITLE_MAX_CHARS } else { studio::BEAT_MAX_CHARS } {
                 buf.push(ch);
             }
         }
@@ -130,11 +117,7 @@ impl App {
         let dir = (self.c.pressed(nav::RIGHT) as i32) - (self.c.pressed(nav::LEFT) as i32);
         let ok = self.c.pressed(nav::OK | nav::START);
         if self.c.pressed(nav::BACK) {
-            self.screen = Screen::Settings {
-                tab: 3,
-                cur: 0,
-                from_fight: false,
-            };
+            self.screen = Screen::Settings { tab: 3, cur: 0, from_fight: false };
             return cur;
         }
         let stages = st.script.stages.len().max(1);
@@ -167,21 +150,12 @@ impl App {
                 self.studio_commit(st);
             }
             c if (BEAT_ROW..RESET_ROW).contains(&c) && ok => {
-                st.edit = Some(
-                    st.script
-                        .stage_beat(st.stage, c - BEAT_ROW, lang)
-                        .to_string(),
-                );
+                st.edit = Some(st.script.stage_beat(st.stage, c - BEAT_ROW, lang).to_string());
                 self.audio.sfx("confirm");
             }
             RESET_ROW if ok => {
                 st.script = studio::reset();
-                st.note = tr3(
-                    "Roteiro original restaurado",
-                    "Original script restored",
-                    "Guion original restaurado",
-                )
-                .into();
+                st.note = tr3("Roteiro original restaurado", "Original script restored", "Guion original restaurado").into();
                 self.audio.sfx("cancel");
             }
             EPILOGUE_ROW if ok => {
@@ -196,46 +170,22 @@ impl App {
     fn draw_story_studio(&mut self, st: &StudioState, cur: usize, lang: Lang) {
         crate::screen_art::ScreenArt::Lab.background(&self.ui);
         let title = st.script.title(lang).to_string();
-        self.ui.adapted_header(
-            tr3("EDITOR DA HISTÓRIA", "STORY STUDIO", "EDITOR DE HISTORIA"),
-            &title,
-            VW,
-        );
+        self.ui.adapted_header(tr3("EDITOR DA HISTÓRIA", "STORY STUDIO", "EDITOR DE HISTORIA"), &title, VW);
         for i in 0..ROWS {
             let y = ROW_TOP + i as f32 * ROW_H;
             let focused = i == cur;
-            self.ui
-                .adapted_row(48.0, y - 28.0, VW - 96.0, ROW_H - 4.0, true);
+            self.ui.adapted_row(48.0, y - 28.0, VW - 96.0, ROW_H - 4.0, true);
             if focused {
-                self.ui.adapted_highlight(
-                    ("studio.x", "studio.y"),
-                    48.0,
-                    y - 28.0,
-                    VW - 96.0,
-                    ROW_H - 4.0,
-                );
+                self.ui.adapted_highlight(("studio.x", "studio.y"), 48.0, y - 28.0, VW - 96.0, ROW_H - 4.0);
             }
             let (label, value) = self.studio_row(st, i, cur, lang);
             let ink = if focused { WHITE } else { hex("#d8d0f0") };
-            self.ui
-                .text(&label, 72.0, y, 22.0, ink, Align::Left, focused);
+            self.ui.text(&label, 72.0, y, 22.0, ink, Align::Left, focused);
             let value = self.fit_label(&value, 22.0, VALUE_W);
-            self.ui.text(
-                &value,
-                VW - 72.0,
-                y,
-                22.0,
-                if focused { WHITE } else { hex("#22e8ff") },
-                Align::Right,
-                focused,
-            );
+            self.ui.text(&value, VW - 72.0, y, 22.0, if focused { WHITE } else { hex("#22e8ff") }, Align::Right, focused);
         }
         let footer = if st.edit.is_some() {
-            tr3(
-                "Digite · Enter: salvar · Esc: cancelar",
-                "Type · Enter: save · Esc: cancel",
-                "Escribe · Enter: guardar · Esc: cancelar",
-            )
+            tr3("Digite · Enter: salvar · Esc: cancelar", "Type · Enter: save · Esc: cancel", "Escribe · Enter: guardar · Esc: cancelar")
         } else {
             tr3(
                 "Cima/Baixo: navegar · Esq/Dir: ajustar · Enter: editar fala · Esc: voltar",
@@ -243,92 +193,38 @@ impl App {
                 "Arriba/Abajo: navegar · Izq/Der: ajustar · Enter: editar línea · Esc: volver",
             )
         };
-        self.ui.text(
-            &st.note,
-            VW / 2.0,
-            VH - 46.0,
-            18.0,
-            hex("#7dffb0"),
-            Align::Center,
-            false,
-        );
-        self.ui.text(
-            footer,
-            VW / 2.0,
-            VH - 18.0,
-            18.0,
-            hex("#a49cc0"),
-            Align::Center,
-            false,
-        );
+        self.ui.text(&st.note, VW / 2.0, VH - 46.0, 18.0, hex("#7dffb0"), Align::Center, false);
+        self.ui.text(footer, VW / 2.0, VH - 18.0, 18.0, hex("#a49cc0"), Align::Center, false);
     }
 
     fn studio_row(&self, st: &StudioState, i: usize, cur: usize, lang: Lang) -> (String, String) {
         match i {
             c if c < RULE_ROWS => {
                 let (pt, en, es) = RULES[c].label();
-                (
-                    tr3(pt, en, es).into(),
-                    format!("‹ {} ›", RULES[c].display(&st.script.campaign)),
-                )
+                (tr3(pt, en, es).into(), format!("‹ {} ›", RULES[c].display(&st.script.campaign)))
             }
             STAGE_ROW => {
                 let name = st.script.stage_title(st.stage, lang);
-                (
-                    tr3("Fase", "Stage", "Fase").into(),
-                    format!(
-                        "‹ {}/{} · {} ›",
-                        st.stage + 1,
-                        st.script.stages.len().max(1),
-                        name
-                    ),
-                )
+                (tr3("Fase", "Stage", "Fase").into(), format!("‹ {}/{} · {} ›", st.stage + 1, st.script.stages.len().max(1), name))
             }
             TITLE_ROW => {
                 let text = match &st.edit {
                     Some(buf) if i == cur => format!("{buf}_"),
                     _ => st.script.stage_title(st.stage, lang).to_string(),
                 };
-                (
-                    tr3("Nome da fase", "Stage name", "Nombre de la fase").into(),
-                    text,
-                )
+                (tr3("Nome da fase", "Stage name", "Nombre de la fase").into(), text)
             }
             BOSS_ROW => {
-                let boss = st.script.stage(st.stage).map_or("-", |s| {
-                    self.story_char(&s.boss)
-                        .map_or(s.boss.as_str(), |i| self.reg.chars[i].name.as_str())
-                });
-                (
-                    tr3("Chefe da fase", "Stage boss", "Jefe de la fase").into(),
-                    format!("‹ {boss} ›"),
-                )
+                let boss = st.script.stage(st.stage).map_or("-", |s| self.story_char(&s.boss).map_or(s.boss.as_str(), |i| self.reg.chars[i].name.as_str()));
+                (tr3("Chefe da fase", "Stage boss", "Jefe de la fase").into(), format!("‹ {boss} ›"))
             }
             FOES_ROW => {
                 let (lo, hi) = studio::foe_range(&st.script, st.stage);
-                let shown = if lo == hi {
-                    lo.to_string()
-                } else {
-                    format!("{lo}-{hi}")
-                };
-                (
-                    tr3("Inimigos por onda", "Foes per wave", "Enemigos por oleada").into(),
-                    format!("‹ {shown} ›"),
-                )
+                let shown = if lo == hi { lo.to_string() } else { format!("{lo}-{hi}") };
+                (tr3("Inimigos por onda", "Foes per wave", "Enemigos por oleada").into(), format!("‹ {shown} ›"))
             }
-            EPILOGUE_ROW => (
-                tr3("Epílogos…", "Epilogues…", "Epílogos…").into(),
-                "›".into(),
-            ),
-            RESET_ROW => (
-                tr3(
-                    "Restaurar roteiro original",
-                    "Restore original script",
-                    "Restaurar guion original",
-                )
-                .into(),
-                String::new(),
-            ),
+            EPILOGUE_ROW => (tr3("Epílogos…", "Epilogues…", "Epílogos…").into(), "›".into()),
+            RESET_ROW => (tr3("Restaurar roteiro original", "Restore original script", "Restaurar guion original").into(), String::new()),
             c => {
                 let n = c - BEAT_ROW;
                 let text = match &st.edit {

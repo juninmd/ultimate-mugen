@@ -12,13 +12,7 @@ pub(super) enum Outcome {
 }
 
 impl App {
-    pub(super) fn pause_input(
-        &mut self,
-        lay: &Layout,
-        name: &str,
-        menu: &MenuRows,
-        accept_nav: bool,
-    ) -> Outcome {
+    pub(super) fn pause_input(&mut self, lay: &Layout, name: &str, menu: &MenuRows, accept_nav: bool) -> Outcome {
         if self.pause.confirm.is_some() {
             return self.pause_confirm_input(accept_nav);
         }
@@ -70,9 +64,7 @@ impl App {
     }
 
     fn pause_confirm_input(&mut self, accept_nav: bool) -> Outcome {
-        let Some(action) = self.pause.confirm else {
-            return Outcome::None;
-        };
+        let Some(action) = self.pause.confirm else { return Outcome::None };
         if !accept_nav {
             return Outcome::None;
         }

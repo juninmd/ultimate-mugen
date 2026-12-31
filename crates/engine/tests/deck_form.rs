@@ -59,9 +59,7 @@ fn the_guns_stand_along_the_whole_deck_and_only_there() {
     let m = deck();
     let guns = m.ordeal.as_ref().unwrap().battery.guns();
     assert!(guns.iter().all(|gun| gun.x.abs() < m.arena_half));
-    assert!(guns
-        .windows(2)
-        .all(|pair| (pair[1].x - pair[0].x - GUN_STEP).abs() < 0.1));
+    assert!(guns.windows(2).all(|pair| (pair[1].x - pair[0].x - GUN_STEP).abs() < 0.1));
     for rite in [Rite::Tempest, Rite::Caldera] {
         assert!(ordeal_match(rite).ordeal.unwrap().battery.guns().is_empty());
     }
@@ -171,8 +169,5 @@ fn a_cpu_ally_finds_the_guns_and_hits_with_them() {
         }
     }
     println!("{openings} openings in {fired} shots");
-    assert!(
-        openings >= 12 && openings * 2 >= fired,
-        "{openings} openings in {fired} shots"
-    );
+    assert!(openings >= 12 && openings * 2 >= fired, "{openings} openings in {fired} shots");
 }

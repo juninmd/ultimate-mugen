@@ -7,31 +7,13 @@ use ume_engine::fighter::HitDefData;
 use ume_engine::matchs::{Match, StageInfo};
 
 fn state(id: i32, ty: &str, mv: &str, phys: &str) -> StateDef {
-    StateDef {
-        id,
-        params: vec![
-            ("type".into(), Param::new(ty)),
-            ("movetype".into(), Param::new(mv)),
-            ("physics".into(), Param::new(phys)),
-        ],
-        controllers: vec![],
-    }
+    StateDef { id, params: vec![("type".into(), Param::new(ty)), ("movetype".into(), Param::new(mv)), ("physics".into(), Param::new(phys))], controllers: vec![] }
 }
 
 fn dummy() -> Arc<CharDef> {
     let mut cd = CharDef::empty("dummy");
-    cd.local_w = 320.0;
-    cd.local_h = 240.0;
-    for s in [
-        state(0, "S", "I", "S"),
-        state(5000, "S", "H", "S"),
-        state(5020, "A", "H", "N"),
-        state(5110, "L", "H", "N"),
-        state(5120, "L", "I", "N"),
-        state(5050, "A", "H", "N"),
-    ] {
-        cd.states.insert(s.id, s);
-    }
+    cd.local_w = 320.0; cd.local_h = 240.0;
+    for s in [state(0, "S", "I", "S"), state(5000, "S", "H", "S"), state(5020, "A", "H", "N"), state(5110, "L", "H", "N"), state(5120, "L", "I", "N"), state(5050, "A", "H", "N")] { cd.states.insert(s.id, s); }
     Arc::new(cd)
 }
 
@@ -44,25 +26,11 @@ fn duel() -> (Match, usize, usize) {
     (m, a, b)
 }
 
-fn hit(juggle: i32) -> HitDefData {
-    HitDefData {
-        damage: 10.0,
-        p2stateno: -1,
-        hitflag: "MAF".into(),
-        attr_state: "S".into(),
-        attr_kind: vec!["NA".into()],
-        airjuggle: 15,
-        juggle,
-        ..Default::default()
-    }
-}
+fn hit(juggle: i32) -> HitDefData { HitDefData { damage: 10.0, p2stateno: -1, hitflag: "MAF".into(), attr_state: "S".into(), attr_kind: vec!["NA".into()], airjuggle: 15, juggle, ..Default::default() } }
 
 fn make_falling(m: &mut Match, b: usize) {
     let f = &mut m.fighters[b];
-    f.state_type = 'A';
-    f.move_type = 'H';
-    f.ghv.fall = true;
-    f.pos.y = -50.0;
+    f.state_type = 'A'; f.move_type = 'H'; f.ghv.fall = true; f.pos.y = -50.0;
 }
 
 #[test]
@@ -82,10 +50,7 @@ fn a_different_attacker_does_not_share_the_budget() {
     m.fighters[b].add_juggle(key, 10);
     let other = m.fighters[a].id + 1000;
     assert_eq!(m.fighters[b].juggle_spent(other), 0);
-    assert!(
-        m.can_be_hit(b, &hit(10), 0, other),
-        "a fresh source has its full 15-point budget"
-    );
+    assert!(m.can_be_hit(b, &hit(10), 0, other), "a fresh source has its full 15-point budget");
 }
 
 fn add_helper(m: &mut Match, parent: usize, inherit: u8) -> usize {
@@ -107,10 +72,7 @@ fn inherit_parent_helper_spends_the_parents_points() {
     let pid = m.fighters[a].id;
     m.fighters[b].add_juggle(pid, 10);
     assert_eq!(m.juggle_source(h), m.fighters[a].id);
-    assert!(
-        !m.can_be_hit(b, &hit(6), 0, m.juggle_source(h)),
-        "10 spent by the parent + 6 > 15"
-    );
+    assert!(!m.can_be_hit(b, &hit(6), 0, m.juggle_source(h)), "10 spent by the parent + 6 > 15");
 }
 
 #[test]

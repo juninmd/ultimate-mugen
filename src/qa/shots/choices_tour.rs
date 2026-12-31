@@ -31,16 +31,11 @@ async fn shoot(app: &mut App, dir: &str, name: &str) {
 async fn told(app: &mut App, dir: &str, name: &str, kind: u8) -> bool {
     frames(app, SETTLE).await;
     for page in 0..4 {
-        app.screen = Screen::Cutscene {
-            kind,
-            page,
-            t: READ,
-        };
+        app.screen = Screen::Cutscene { kind, page, t: READ };
         app.trans = 0.0;
         app.frame().await;
         if scene(app) != Some((kind, page)) {
-            return scene(app).is_some_and(|(now, _)| now != kind)
-                || !matches!(app.screen, Screen::Cutscene { .. });
+            return scene(app).is_some_and(|(now, _)| now != kind) || !matches!(app.screen, Screen::Cutscene { .. });
         }
         get_screen_data().export_png(&format!("{dir}/{name}-{kind}-{page}.png"));
         println!("shot {name}-{kind}-{page}");
@@ -52,9 +47,7 @@ async fn told(app: &mut App, dir: &str, name: &str, kind: u8) -> bool {
 fn answer(kind: u8, turn: usize, sits: bool) -> Option<Pick> {
     match kind {
         fate::VERDICT => Some(if turn == 1 { Pick::Seize } else { Pick::Spare }),
-        fate::ANSWER => Some(Pick::Answer(
-            [Mood::Provoked, Mood::Silent, Mood::Respected][turn % 3],
-        )),
+        fate::ANSWER => Some(Pick::Answer([Mood::Provoked, Mood::Silent, Mood::Respected][turn % 3])),
         fate::FORK => Some(Pick::Road(1)),
         fate::PACT => Some(Pick::Pact(sits)),
         fate::THRONE => Some(Pick::Throne(sits)),
@@ -69,22 +62,10 @@ async fn between_fights(app: &mut App, dir: &str, run: &str, turns: &mut [usize;
         let name = format!("{run}-{rung}");
         println!("{name}: scene {kind}");
         if fate::is(kind) || kind == 10 {
-            if let Some(pick) = answer(
-                kind,
-                if kind == fate::VERDICT {
-                    turns[0]
-                } else {
-                    turns[1]
-                },
-                sits,
-            ) {
+            if let Some(pick) = answer(kind, if kind == fate::VERDICT { turns[0] } else { turns[1] }, sits) {
                 frames(app, SETTLE).await;
                 for page in 0..2 {
-                    app.screen = Screen::Cutscene {
-                        kind,
-                        page,
-                        t: READ,
-                    };
+                    app.screen = Screen::Cutscene { kind, page, t: READ };
                     shoot(app, dir, &format!("{name}-{kind}-{page}")).await;
                 }
                 turns[usize::from(kind != fate::VERDICT)] += 1;
@@ -107,9 +88,7 @@ async fn between_fights(app: &mut App, dir: &str, run: &str, turns: &mut [usize;
 }
 
 fn advance(app: &mut App, ticks: usize) {
-    let App {
-        session, c, audio, ..
-    } = app;
+    let App { session, c, audio, .. } = app;
     let Some(s) = session.as_mut() else { return };
     s.auto_skip_intro = true;
     (0..ticks).for_each(|_| s.step_visual(c, audio));
@@ -134,19 +113,7 @@ async fn opening(app: &mut App, dir: &str, name: &str) {
     frames(app, 20).await;
     shoot(app, dir, &format!("{name}-vs")).await;
     app.start_fight().await;
-    let told = app.session.as_ref().map(|s| {
-        s.m.fighters
-            .iter()
-            .filter(|f| !f.is_helper)
-            .map(|f| {
-                format!(
-                    "{} life {:.0} attack {:.2} guard {:.2} power {:.0} shade {}",
-                    f.def.id, f.life_max, f.attack_mul, f.defence_mul, f.power, f.possessed
-                )
-            })
-            .collect::<Vec<_>>()
-            .join(" | ")
-    });
+    let told = app.session.as_ref().map(|s| s.m.fighters.iter().filter(|f| !f.is_helper).map(|f| format!("{} life {:.0} attack {:.2} guard {:.2} power {:.0} shade {}", f.def.id, f.life_max, f.attack_mul, f.defence_mul, f.power, f.possessed)).collect::<Vec<_>>().join(" | "));
     println!("{name}: {}", told.unwrap_or_default());
     for ticks in OPENING_TICKS {
         advance(app, ticks);
@@ -170,25 +137,16 @@ async fn rescue(app: &mut App, dir: &str) {
 }
 
 fn few_faces(app: &mut App, hero: usize) {
-    let Some(rival) = (0..app.reg.chars.len()).find(|&i| i != hero) else {
-        return;
-    };
+    let Some(rival) = (0..app.reg.chars.len()).find(|&i| i != hero) else { return };
     app.ending_shown = false;
-    app.arcade =
-        Some(ArcadeRun::at([vec![rival; 8], vec![hero; 3]].concat(), 0).facing(Some(hero)));
+    app.arcade = Some(ArcadeRun::at([vec![rival; 8], vec![hero; 3]].concat(), 0).facing(Some(hero)));
 }
 
 async fn climb(app: &mut App, dir: &str, name: &str, sits: bool) {
     if std::env::var("UME_CHOICES").is_ok_and(|only| !only.split(',').any(|run| run == name)) {
         return;
     }
-    let (hero, boss) = (
-        app.sel.0,
-        find(
-            app,
-            &std::env::var("UME_FINALE").unwrap_or_else(|_| "garan".into()),
-        ),
-    );
+    let (hero, boss) = (app.sel.0, find(app, &std::env::var("UME_FINALE").unwrap_or_else(|_| "garan".into())));
     if app.reg.chars.len() < CROWD {
         few_faces(app, hero);
     } else {
@@ -201,10 +159,7 @@ async fn climb(app: &mut App, dir: &str, name: &str, sits: bool) {
     for rung in 0..rungs {
         app.team = None;
         app.session = None;
-        let mood = app
-            .arcade
-            .as_ref()
-            .is_some_and(|run| run.fate.mood.is_some_and(|(at, _)| at == rung));
+        let mood = app.arcade.as_ref().is_some_and(|run| run.fate.mood.is_some_and(|(at, _)| at == rung));
         let first_boss = app.arcade_boss_phase() == 1;
         if mood || first_boss || app.meets_the_usurper() {
             opening(app, dir, &format!("{name}-{rung}")).await;

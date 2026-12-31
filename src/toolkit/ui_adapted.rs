@@ -110,19 +110,9 @@ impl Ui {
         let shape = self.pts(poly::chamfer(x, y, w, h, h * 0.35));
         match tint {
             Some(c) => poly::grad_v(&shape, c, poly::shade(c, 0.6)),
-            None => poly::grad_v(
-                &shape,
-                Color::new(0.24, 0.20, 0.38, 0.92),
-                Color::new(0.10, 0.08, 0.20, 0.92),
-            ),
+            None => poly::grad_v(&shape, Color::new(0.24, 0.20, 0.38, 0.92), Color::new(0.10, 0.08, 0.20, 0.92)),
         }
-        let gloss = self.pts(poly::chamfer(
-            x + 2.0,
-            y + 1.0,
-            (w - 4.0).max(0.0),
-            h * 0.42,
-            h * 0.2,
-        ));
+        let gloss = self.pts(poly::chamfer(x + 2.0, y + 1.0, (w - 4.0).max(0.0), h * 0.42, h * 0.2));
         poly::grad_v(&gloss, alpha(WHITE, 0.18), alpha(WHITE, 0.02));
         poly::outline(&shape, 0.8 * self.s, alpha(WHITE, 0.25));
     }

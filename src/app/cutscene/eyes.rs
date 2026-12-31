@@ -1,6 +1,6 @@
+use super::direction::{Beat, Shot, IDLE};
 use super::actors::Cast;
 use super::bust;
-use super::direction::{Beat, Shot, IDLE};
 use super::possession::TOGETHER;
 use crate::app::arcade::AUDIENCE;
 use crate::app::App;
@@ -19,27 +19,16 @@ const CONTOUR: f32 = 5.0;
 const EDGE: f32 = 6.0;
 const MODEL_VIEW: f32 = 0.36;
 const MODEL_CROWN: f32 = 0.86;
-const HERO: Panel = Panel::new([
-    (-60.0, 106.0),
-    (1340.0, 60.0),
-    (1340.0, 252.0),
-    (-60.0, 298.0),
-]);
-const BOSS: Panel = Panel::new([
-    (-60.0, 316.0),
-    (1340.0, 270.0),
-    (1340.0, 462.0),
-    (-60.0, 508.0),
-]);
+const HERO: Panel = Panel::new([(-60.0, 106.0), (1340.0, 60.0), (1340.0, 252.0), (-60.0, 298.0)]);
+const BOSS: Panel = Panel::new([(-60.0, 316.0), (1340.0, 270.0), (1340.0, 462.0), (-60.0, 508.0)]);
 
 pub(super) fn stares(beat: &Beat, shot: &Shot) -> bool {
     let rivals = shot.cast.iter().filter(|actor| !actor.shadow).count() >= 2;
-    rivals
-        && match beat.kind {
-            1 | 3 | 4 | 21 | AUDIENCE | TOGETHER => beat.page > 0 && beat.page + 1 == beat.pages,
-            10 => beat.page == 0,
-            _ => false,
-        }
+    rivals && match beat.kind {
+        1 | 3 | 4 | 21 | AUDIENCE | TOGETHER => beat.page > 0 && beat.page + 1 == beat.pages,
+        10 => beat.page == 0,
+        _ => false,
+    }
 }
 
 pub(super) fn slide(t: f32) -> Option<f32> {
@@ -48,19 +37,13 @@ pub(super) fn slide(t: f32) -> Option<f32> {
         return None;
     }
     let left = LASTS - since;
-    let away = if left < LEAVES {
-        -(1.0 - left / LEAVES).powi(2)
-    } else {
-        1.0 - ease_out(since / 0.26)
-    };
+    let away = if left < LEAVES { -(1.0 - left / LEAVES).powi(2) } else { 1.0 - ease_out(since / 0.26) };
     Some(away * (VW + 160.0))
 }
 
 fn inside(band: &Panel, x: f32) -> (f32, f32) {
     let [a, b, c, d] = band.corners;
-    let at = |from: (f32, f32), to: (f32, f32)| {
-        from.1 + (to.1 - from.1) * (x - from.0) / (to.0 - from.0)
-    };
+    let at = |from: (f32, f32), to: (f32, f32)| from.1 + (to.1 - from.1) * (x - from.0) / (to.0 - from.0);
     (at(a, b) + EDGE, at(d, c) - EDGE)
 }
 
@@ -68,37 +51,15 @@ impl App {
     pub(super) fn stare_down(&mut self, beat: &Beat, cast: &Cast, t: f32) {
         let Some(offset) = slide(t) else { return };
         let form = beat.form;
-        for (panel, fighter, who, side) in [
-            (HERO, &cast.hero, self.sel.0, 1.0),
-            (BOSS, &cast.boss, self.sel.1, -1.0),
-        ] {
-            let Some(fighter) = fighter.clone() else {
-                continue;
-            };
-            let pose = if side < 0.0 && form >= 2 {
-                -1000 * (form as i32 - 1) - IDLE
-            } else {
-                IDLE
-            };
+        for (panel, fighter, who, side) in [(HERO, &cast.hero, self.sel.0, 1.0), (BOSS, &cast.boss, self.sel.1, -1.0)] {
+            let Some(fighter) = fighter.clone() else { continue };
+            let pose = if side < 0.0 && form >= 2 { -1000 * (form as i32 - 1) - IDLE } else { IDLE };
             let color = rgb(self.reg.chars[who].color);
-            self.stare_band(
-                &panel.moved(-offset * side, 0.0, 1.0),
-                &fighter,
-                pose,
-                color,
-                (side, t),
-            );
+            self.stare_band(&panel.moved(-offset * side, 0.0, 1.0), &fighter, pose, color, (side, t));
         }
     }
 
-    fn stare_band(
-        &mut self,
-        band: &Panel,
-        fighter: &Arc<CharDef>,
-        pose: i32,
-        color: Color,
-        (side, t): (f32, f32),
-    ) {
+    fn stare_band(&mut self, band: &Panel, fighter: &Arc<CharDef>, pose: i32, color: Color, (side, t): (f32, f32)) {
         let area = band.bounds();
         band.fill(&self.ui, color, crate::poly::lerp_c(INK, color, 0.25));
         set_clip(Some(&band.screen(&self.ui)));
@@ -108,29 +69,10 @@ impl App {
         let (top, bottom) = inside(band, x);
         if crate::model3d::is_3d(&fighter.id) {
             let tall = (bottom - top) / MODEL_VIEW;
-            crate::model3d::draw_tinted(
-                &fighter.id,
-                pose,
-                0,
-                [
-                    self.ui.x(x),
-                    self.ui.y(top + tall * MODEL_CROWN),
-                    tall * self.ui.s,
-                ],
-                side < 0.0,
-                WHITE,
-            );
+            crate::model3d::draw_tinted(&fighter.id, pose, 0, [self.ui.x(x), self.ui.y(top + tall * MODEL_CROWN), tall * self.ui.s], side < 0.0, WHITE);
         } else if let Some(bust) = bust::of(fighter, pose) {
             let k = (bottom - top) / bust.tall;
-            if let Some(sprite) = self.place_char_k(
-                fighter,
-                pose,
-                bust.clock,
-                x - side * bust.x * k,
-                top - bust.top * k,
-                k,
-                side < 0.0,
-            ) {
+            if let Some(sprite) = self.place_char_k(fighter, pose, bust.clock, x - side * bust.x * k, top - bust.top * k, k, side < 0.0) {
                 sprite.contour(CONTOUR * self.ui.s, INK);
                 sprite.draw(WHITE);
             }

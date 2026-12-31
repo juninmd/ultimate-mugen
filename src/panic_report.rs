@@ -8,22 +8,12 @@ pub fn install() {
     use wasm_bindgen::{JsCast, JsValue};
 
     std::panic::set_hook(Box::new(|info| {
-        let location = info
-            .location()
-            .map(|l| format!("{}:{}", l.file(), l.line()))
-            .unwrap_or_else(|| "?".into());
-        let payload = info
-            .payload()
-            .downcast_ref::<&str>()
-            .map(|s| (*s).to_string())
-            .or_else(|| info.payload().downcast_ref::<String>().cloned())
-            .unwrap_or_else(|| "panic".into());
+        let location = info.location().map(|l| format!("{}:{}", l.file(), l.line())).unwrap_or_else(|| "?".into());
+        let payload = info.payload().downcast_ref::<&str>().map(|s| (*s).to_string()).or_else(|| info.payload().downcast_ref::<String>().cloned()).unwrap_or_else(|| "panic".into());
         let text = format!("panicked at {location}: {payload}");
         let global = js_sys::global();
         let call = |owner: &JsValue, name: &str, arg: &JsValue| {
-            let Ok(function) = js_sys::Reflect::get(owner, &name.into()) else {
-                return;
-            };
+            let Ok(function) = js_sys::Reflect::get(owner, &name.into()) else { return };
             if let Some(function) = function.dyn_ref::<js_sys::Function>() {
                 let _ = function.call1(owner, arg);
             }
@@ -39,10 +29,7 @@ pub fn install() {
 /// `?panic=1` aborts on purpose so the reporter can be exercised end to end (test hook only).
 #[cfg(target_arch = "wasm32")]
 pub fn debug_trigger() {
-    if crate::query_params()
-        .iter()
-        .any(|(k, v)| k == "panic" && v == "1")
-    {
+    if crate::query_params().iter().any(|(k, v)| k == "panic" && v == "1") {
         panic!("panic reporter probe");
     }
 }
@@ -52,9 +39,7 @@ pub fn frame_trigger() {
     thread_local!(static ASKED: Option<String> = crate::query_params().into_iter().find(|(key, _)| key == "panic").map(|(_, kind)| kind));
     ASKED.with(|kind| match kind.as_deref() {
         Some("frame") => panic!("panic reporter probe in a frame"),
-        Some("memory") => {
-            std::mem::forget(std::hint::black_box(Vec::<u8>::with_capacity(512 << 20)))
-        }
+        Some("memory") => std::mem::forget(std::hint::black_box(Vec::<u8>::with_capacity(512 << 20))),
         _ => {}
     });
 }

@@ -24,8 +24,7 @@ fn texture_for(key: &str, art: &Art) -> Texture2D {
                 return tex.clone();
             }
         }
-        let tex =
-            Texture2D::from_rgba_shared(art.width as u16, art.height as u16, art.rgba.clone());
+        let tex = Texture2D::from_rgba_shared(art.width as u16, art.height as u16, art.rgba.clone());
         cache.insert(key.to_string(), (stamp, tex.clone()));
         tex
     })
@@ -64,15 +63,7 @@ impl App {
             None => {
                 let tint = alpha(kind_color(row.kind), 0.5);
                 self.ui.rect(x, y + h - 4.0, w, 4.0, tint);
-                self.ui.text(
-                    &kind_initials(&row.name),
-                    x + w / 2.0,
-                    y + h / 2.0 + 14.0,
-                    42.0,
-                    tint,
-                    Align::Center,
-                    true,
-                );
+                self.ui.text(&kind_initials(&row.name), x + w / 2.0, y + h / 2.0 + 14.0, 42.0, tint, Align::Center, true);
             }
         }
     }

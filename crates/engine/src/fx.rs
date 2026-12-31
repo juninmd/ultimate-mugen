@@ -165,21 +165,9 @@ fn add(d: &mut CharDef, with_images: bool, no: i32, size: f32, n: usize, ticks: 
         let px = size * S;
         let image = with_images.then(|| {
             let art = art.clone();
-            ImageData::lazy(px as u32, px as u32, move || {
-                pixmap_to_image(&art(size, t)).rgba().clone()
-            })
+            ImageData::lazy(px as u32, px as u32, move || pixmap_to_image(&art(size, t)).rgba().clone())
         });
-        d.sprites.insert(
-            (no, i as i32),
-            Sprite {
-                image,
-                width: px,
-                height: px,
-                axis_x: px / 2.0,
-                axis_y: px / 2.0,
-                scale: 1.0 / S,
-            },
-        );
+        d.sprites.insert((no, i as i32), Sprite { image, width: px, height: px, axis_x: px / 2.0, axis_y: px / 2.0, scale: 1.0 / S });
         frames.push(AnimFrame {
             group: no,
             index: i as i32,
@@ -198,12 +186,7 @@ fn add(d: &mut CharDef, with_images: bool, no: i32, size: f32, n: usize, ticks: 
             interp: None,
         });
     }
-    let mut a = Animation {
-        id: no,
-        frames,
-        loop_start: 0,
-        total_time: 0,
-    };
+    let mut a = Animation { id: no, frames, loop_start: 0, total_time: 0 };
     a.compute_total();
     d.anims.insert(no, a);
 }
@@ -212,41 +195,11 @@ pub fn build_fx(with_images: bool) -> Arc<CharDef> {
     let mut d = CharDef::empty("fx");
     let w = |h| rgba(h, 1.0);
     let mut add = |no, size, n, ticks, art: Art| add(&mut d, with_images, no, size, n, ticks, art);
-    add(
-        0,
-        40.0,
-        5,
-        2,
-        Box::new(move |s, t| spark(s, t, w("#ffffff"), w("#ffe08a"), w("#ffb347"), 0.8)),
-    );
-    add(
-        1,
-        56.0,
-        6,
-        2,
-        Box::new(move |s, t| spark(s, t, w("#ffffff"), w("#ffd06a"), w("#ff8c2a"), 0.9)),
-    );
-    add(
-        2,
-        84.0,
-        7,
-        2,
-        Box::new(move |s, t| spark(s, t, w("#ffffff"), w("#ffb84a"), w("#ff5a1f"), 1.0)),
-    );
-    add(
-        3,
-        84.0,
-        7,
-        2,
-        Box::new(move |s, t| spark(s, t, w("#ffffff"), w("#b8e0ff"), w("#5aa8ff"), 1.0)),
-    );
-    add(
-        40,
-        50.0,
-        5,
-        2,
-        Box::new(move |s, t| spark(s, t, w("#ffffff"), w("#8fd3ff"), w("#2d7dff"), 0.85)),
-    );
+    add(0, 40.0, 5, 2, Box::new(move |s, t| spark(s, t, w("#ffffff"), w("#ffe08a"), w("#ffb347"), 0.8)));
+    add(1, 56.0, 6, 2, Box::new(move |s, t| spark(s, t, w("#ffffff"), w("#ffd06a"), w("#ff8c2a"), 0.9)));
+    add(2, 84.0, 7, 2, Box::new(move |s, t| spark(s, t, w("#ffffff"), w("#ffb84a"), w("#ff5a1f"), 1.0)));
+    add(3, 84.0, 7, 2, Box::new(move |s, t| spark(s, t, w("#ffffff"), w("#b8e0ff"), w("#5aa8ff"), 1.0)));
+    add(40, 50.0, 5, 2, Box::new(move |s, t| spark(s, t, w("#ffffff"), w("#8fd3ff"), w("#2d7dff"), 0.85)));
     add(30, 130.0, 8, 3, Box::new(super_flash));
     add(120, 60.0, 6, 3, Box::new(dust));
     for (from, to) in [
@@ -274,35 +227,19 @@ mod tests {
     #[test]
     fn effect_art_is_drawn_on_first_read_at_the_declared_size() {
         let fx = build_fx(true);
-        assert!(fx.sprites.values().all(|sprite| sprite
-            .image
-            .as_ref()
-            .is_some_and(|image| image.is_pending())));
+        assert!(fx.sprites.values().all(|sprite| sprite.image.as_ref().is_some_and(|image| image.is_pending())));
         for (key, sprite) in &fx.sprites {
             let image = sprite.image.as_ref().unwrap();
-            assert_eq!(
-                image.rgba().len(),
-                image.w as usize * image.h as usize * 4,
-                "sprite {key:?}"
-            );
+            assert_eq!(image.rgba().len(), image.w as usize * image.h as usize * 4, "sprite {key:?}");
         }
         for group in fx.sprites.keys().map(|key| key.0) {
-            let drawn = fx.sprites.iter().any(|(key, sprite)| {
-                key.0 == group
-                    && sprite
-                        .image
-                        .as_ref()
-                        .is_some_and(|image| image.rgba().iter().any(|byte| *byte != 0))
-            });
+            let drawn = fx.sprites.iter().any(|(key, sprite)| key.0 == group && sprite.image.as_ref().is_some_and(|image| image.rgba().iter().any(|byte| *byte != 0)));
             assert!(drawn, "effect {group} draws something");
         }
     }
 
     #[test]
     fn imageless_effects_have_no_art() {
-        assert!(build_fx(false)
-            .sprites
-            .values()
-            .all(|sprite| sprite.image.is_none()));
+        assert!(build_fx(false).sprites.values().all(|sprite| sprite.image.is_none()));
     }
 }

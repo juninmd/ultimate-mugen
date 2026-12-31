@@ -6,42 +6,15 @@ const CAST: i32 = 3000;
 
 fn drawn(id: &str) -> CharDef {
     let mut def = CharDef::empty(id);
-    def.sprites.insert(
-        (0, 0),
-        Sprite {
-            image: None,
-            width: 40.0,
-            height: 90.0,
-            axis_x: 20.0,
-            axis_y: 90.0,
-            scale: 1.0,
-        },
-    );
+    def.sprites.insert((0, 0), Sprite { image: None, width: 40.0, height: 90.0, axis_x: 20.0, axis_y: 90.0, scale: 1.0 });
     def.anims = ume_formats::air::parse_air("[Begin Action 0]\n0,0,0,0,5\n");
     def
 }
 
 fn caster(id: &str) -> CharDef {
     let mut def = drawn(id);
-    def.movelist.push(MoveInfo {
-        name: "Kamehameha".into(),
-        input: String::new(),
-        command: String::new(),
-        cost: 1000.0,
-        drain: false,
-        forms: 0,
-        state: CAST,
-        description: String::new(),
-    });
-    def.forms.push(FormInfo {
-        name: "Super Saiyan".into(),
-        cost: 0.0,
-        attack: 1.0,
-        defense: 1.0,
-        target: None,
-        target_form: 0,
-        look: None,
-    });
+    def.movelist.push(MoveInfo { name: "Kamehameha".into(), input: String::new(), command: String::new(), cost: 1000.0, drain: false, forms: 0, state: CAST, description: String::new() });
+    def.forms.push(FormInfo { name: "Super Saiyan".into(), cost: 0.0, attack: 1.0, defense: 1.0, target: None, target_form: 0, look: None });
     def
 }
 
@@ -56,10 +29,7 @@ fn bout(hero: CharDef, players: usize) -> Match {
 }
 
 fn house(m: &Match) -> Theater {
-    let mut theater = Theater {
-        open: true,
-        ..Default::default()
-    };
+    let mut theater = Theater { open: true, ..Default::default() };
     theater.tick(m);
     theater
 }
@@ -78,10 +48,7 @@ fn a_technique_plays_its_scene_once_a_round() {
     let mut m = bout(caster("hero"), 2);
     let mut theater = house(&m);
     assert!(casts(&mut m, &mut theater));
-    assert!(
-        !casts(&mut m, &mut theater),
-        "a second cast would stop the fight again"
-    );
+    assert!(!casts(&mut m, &mut theater), "a second cast would stop the fight again");
     theater.clear();
     theater.tick(&m);
     assert!(casts(&mut m, &mut theater), "a new round plays it again");
@@ -123,10 +90,7 @@ fn a_transformation_waits_for_the_new_body_and_keeps_the_old_one() {
     for _ in 0..SETTLING {
         theater.tick(&m);
     }
-    assert!(theater
-        .playing
-        .as_ref()
-        .is_some_and(|playing| playing.before.is_some() && playing.name == "SUPER SAIYAN"));
+    assert!(theater.playing.as_ref().is_some_and(|playing| playing.before.is_some() && playing.name == "SUPER SAIYAN"));
 }
 
 #[test]
@@ -137,19 +101,12 @@ fn a_scene_ends_alone_and_can_only_be_skipped_after_its_opening() {
     theater.tick(&m);
     let mut sfx = vec![];
     theater.skip();
-    assert!(
-        theater.playing(),
-        "the button that fired the move must not close its scene"
-    );
+    assert!(theater.playing(), "the button that fired the move must not close its scene");
     let mut frames = 0;
     while theater.playing() && frames < 600 {
         theater.update(1.0 / 60.0, &mut sfx);
         frames += 1;
     }
     assert!((90..200).contains(&frames), "{frames} frames");
-    assert_eq!(
-        sfx.len(),
-        stage::cues(Technique::Wave).len(),
-        "each cue sounds once"
-    );
+    assert_eq!(sfx.len(), stage::cues(Technique::Wave).len(), "each cue sounds once");
 }

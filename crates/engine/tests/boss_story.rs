@@ -22,9 +22,7 @@ fn oboro_transforms_into_next_form_when_defeated_at_least_once() {
     }
     assert_eq!(m.round_state, 2);
     assert_eq!(m.fighters[1].form, 0);
-    for _ in 0..60 {
-        m.tick(&[0, 0]);
-    }
+    for _ in 0..60 { m.tick(&[0, 0]); }
     let boss = &m.fighters[1];
     assert_eq!(boss.form, 1);
     assert_eq!(boss.active_form_name(), "Véu Desperto");
@@ -78,15 +76,9 @@ fn a_final_boss_phase_keeps_its_form_in_every_round() {
         m.wins = wins;
         m.start_round();
         let boss = &m.fighters[1];
-        assert_eq!(
-            boss.form, 3,
-            "round {round} opened without the transformation"
-        );
+        assert_eq!(boss.form, 3, "round {round} opened without the transformation");
         assert_eq!((boss.life_max, boss.life), (life, life));
-        assert!(
-            (boss.attack_mul - attack).abs() < 0.001,
-            "round {round} stacked the attack bonus"
-        );
+        assert!((boss.attack_mul - attack).abs() < 0.001, "round {round} stacked the attack bonus");
         assert_eq!(m.fighters[0].form, 0);
     }
 }

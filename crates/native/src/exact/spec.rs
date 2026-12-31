@@ -12,11 +12,7 @@ pub struct MugenFile {
 pub struct MugenSpec {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub info: BTreeMap<String, String>,
-    #[serde(
-        default,
-        rename = "mugenVersion",
-        skip_serializing_if = "Option::is_none"
-    )]
+    #[serde(default, rename = "mugenVersion", skip_serializing_if = "Option::is_none")]
     pub mugen_version: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub localcoord: Option<String>,
@@ -53,25 +49,17 @@ pub struct AddedArt {
 
 impl MugenSpec {
     pub fn drawing_size(&self) -> Option<String> {
-        let Some(scale) = self.scale.filter(|scale| *scale > 0.0) else {
-            return self.localcoord.clone();
-        };
+        let Some(scale) = self.scale.filter(|scale| *scale > 0.0) else { return self.localcoord.clone() };
         let (width, height) = local_size(self.localcoord.as_deref());
         Some(format!("{},{}", width / scale, height / scale))
     }
 
     pub fn is_retired(&self, command: &str) -> bool {
-        self.retired
-            .iter()
-            .any(|name| name.eq_ignore_ascii_case(command))
+        self.retired.iter().any(|name| name.eq_ignore_ascii_case(command))
     }
 
     pub fn credit(&self, key: &str) -> Option<&str> {
-        self.info
-            .iter()
-            .find(|(k, _)| k.eq_ignore_ascii_case(key))
-            .map(|(_, v)| v.trim())
-            .filter(|v| !v.is_empty())
+        self.info.iter().find(|(k, _)| k.eq_ignore_ascii_case(key)).map(|(_, v)| v.trim()).filter(|v| !v.is_empty())
     }
 }
 

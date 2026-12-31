@@ -56,23 +56,8 @@ fn pane(view: &View, foot: Vec2, shown: f32) {
     poly::outline(&hull, 1.6 * s, faded(WHITE, 0.95 * shown));
     let heart = at(CRACK.x, CRACK.y);
     for (k, corner) in hull.iter().enumerate() {
-        let bend =
-            heart + (*corner - heart) * 0.5 + vec2(0.0, if k % 2 == 0 { 5.0 } else { -5.0 }) * s;
-        draw_line(
-            heart.x,
-            heart.y,
-            bend.x,
-            bend.y,
-            1.5 * s,
-            faded(WHITE, 0.9 * shown),
-        );
-        draw_line(
-            bend.x,
-            bend.y,
-            corner.x,
-            corner.y,
-            1.0 * s,
-            faded(WHITE, 0.7 * shown),
-        );
+        let bend = heart + (*corner - heart) * 0.5 + vec2(0.0, if k % 2 == 0 { 5.0 } else { -5.0 }) * s;
+        draw_line(heart.x, heart.y, bend.x, bend.y, 1.5 * s, faded(WHITE, 0.9 * shown));
+        draw_line(bend.x, bend.y, corner.x, corner.y, 1.0 * s, faded(WHITE, 0.7 * shown));
     }
 }

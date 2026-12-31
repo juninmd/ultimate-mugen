@@ -112,8 +112,7 @@ impl FightTracker {
     }
 
     pub(crate) fn say_over(&mut self, egg: ActiveEgg, audio: &mut Audio, sfx: &'static str) {
-        self.active
-            .retain(|other| other.side != egg.side || other.style != EggStyle::SpeechBubble);
+        self.active.retain(|other| other.side != egg.side || other.style != EggStyle::SpeechBubble);
         self.cooldown_until = self.last_tick + GLOBAL_COOLDOWN_TICKS;
         self.push_now(egg, audio, sfx);
     }
@@ -139,14 +138,7 @@ impl FightTracker {
         }
     }
 
-    pub(crate) fn trigger(
-        &mut self,
-        bit: u8,
-        per_round: bool,
-        egg: ActiveEgg,
-        audio: &mut Audio,
-        sfx: &'static str,
-    ) -> bool {
+    pub(crate) fn trigger(&mut self, bit: u8, per_round: bool, egg: ActiveEgg, audio: &mut Audio, sfx: &'static str) -> bool {
         if self.has_fired(bit, per_round) || self.last_tick < self.cooldown_until {
             return false;
         }

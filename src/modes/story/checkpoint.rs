@@ -77,9 +77,7 @@ impl Checkpoint {
             prefight: self.prefight,
             mercy: self.mercy,
             helper: self.helper.clone(),
-            pacts: pact::Pacts {
-                choices: self.pacts.clone(),
-            },
+            pacts: pact::Pacts { choices: self.pacts.clone() },
             briefing: self.briefing,
             approach: self.approach,
             ..StoryRun::default()

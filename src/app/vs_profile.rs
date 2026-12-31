@@ -50,10 +50,7 @@ impl App {
             (x + PILL_W - pad, Align::Right)
         };
         let nationality = profile.nationality.pick(lang).to_uppercase();
-        let alignment = profile
-            .alignment
-            .as_deref()
-            .and_then(crate::profile::alignment_label);
+        let alignment = profile.alignment.as_deref().and_then(crate::profile::alignment_label);
         let taken = alignment.map_or(0.0, |(label, _)| self.ui.measure(label, 13.0, true) + 14.0);
         let room = PILL_W - pad - 12.0 - taken;
         let size = (15.0 * room / self.ui.measure(&nationality, 15.0, true).max(1.0)).min(15.0);

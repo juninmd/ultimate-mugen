@@ -67,15 +67,7 @@ fn check_matchups(
         };
         let title = pick_text(&entry.title_pt, &entry.title_en, &entry.title_es);
         let sub = pick_text(&entry.sub_pt, &entry.sub_en, &entry.sub_es);
-        let egg = build_egg(
-            &entry.style,
-            &entry.sprite,
-            speaker,
-            title,
-            sub,
-            entry.color,
-            side,
-        );
+        let egg = build_egg(&entry.style, &entry.sprite, speaker, title, sub, entry.color, side);
         if tr.trigger(slot_bit(40, idx), false, egg, audio, parse_sfx(&entry.sfx)) {
             return true;
         }
@@ -91,11 +83,7 @@ fn check_stage_interactions(
     cfg: &super::toml_config::InteractionsConfig,
 ) {
     for (idx, entry) in cfg.stage_interaction.iter().enumerate() {
-        if !entry
-            .stage_contains
-            .iter()
-            .any(|k| stage.contains(&k.to_lowercase()))
-        {
+        if !entry.stage_contains.iter().any(|k| stage.contains(&k.to_lowercase())) {
             continue;
         }
         for side in 0..2 {
@@ -104,15 +92,7 @@ fn check_stage_interactions(
             }
             let title = pick_text(&entry.title_pt, &entry.title_en, &entry.title_es);
             let sub = pick_text(&entry.sub_pt, &entry.sub_en, &entry.sub_es);
-            let egg = build_egg(
-                &entry.style,
-                &entry.sprite,
-                &entry.speaker,
-                title,
-                sub,
-                entry.color,
-                side,
-            );
+            let egg = build_egg(&entry.style, &entry.sprite, &entry.speaker, title, sub, entry.color, side);
             if tr.trigger(slot_bit(64, idx), false, egg, audio, parse_sfx(&entry.sfx)) {
                 return;
             }
@@ -134,10 +114,7 @@ fn check_fighter_triggers(
             let fighter_match = if !entry.fighter.is_empty() {
                 id_is(f, &entry.fighter)
             } else if !entry.fighter_prefix.is_empty() {
-                f.def
-                    .id
-                    .to_lowercase()
-                    .starts_with(&entry.fighter_prefix.to_lowercase())
+                f.def.id.to_lowercase().starts_with(&entry.fighter_prefix.to_lowercase())
             } else {
                 true
             };
@@ -145,11 +122,7 @@ fn check_fighter_triggers(
                 continue;
             }
             let super_fired = tr.prev_power[side] - f.power >= 950.0;
-            let hp_ratio = if f.life_max > 0.0 {
-                f.life / f.life_max
-            } else {
-                1.0
-            };
+            let hp_ratio = if f.life_max > 0.0 { f.life / f.life_max } else { 1.0 };
             let taunted = f.taunts_in(f.state_no) && !f.taunts_in(tr.prev_state[side]);
             let transformed = f.form > tr.prev_form[side];
             let won_round = m.round_state >= 3 && f.alive && !opp.alive;
@@ -157,14 +130,9 @@ fn check_fighter_triggers(
             let fired = match entry.trigger.as_str() {
                 "low_hp" => m.round_state == 2 && f.alive && hp_ratio <= entry.threshold.max(0.05),
                 "combo" => m.round_state == 2 && f.combo_count as f32 >= entry.threshold.max(1.0),
-                "opp_combo" => {
-                    m.round_state == 2 && opp.combo_count as f32 >= entry.threshold.max(1.0)
-                }
+                "opp_combo" => m.round_state == 2 && opp.combo_count as f32 >= entry.threshold.max(1.0),
                 "super" => m.round_state == 2 && super_fired,
-                "super_or_combo" => {
-                    m.round_state == 2
-                        && (super_fired || f.combo_count as f32 >= entry.threshold.max(1.0))
-                }
+                "super_or_combo" => m.round_state == 2 && (super_fired || f.combo_count as f32 >= entry.threshold.max(1.0)),
                 "taunt" => m.round_state == 2 && taunted,
                 "transform" => m.round_state == 2 && transformed,
                 "first_attack" => first_hit,
@@ -181,22 +149,8 @@ fn check_fighter_triggers(
             };
             let title = pick_text(&entry.title_pt, &entry.title_en, &entry.title_es);
             let sub = pick_text(&entry.sub_pt, &entry.sub_en, &entry.sub_es);
-            let egg = build_egg(
-                &entry.style,
-                &entry.sprite,
-                speaker,
-                title,
-                sub,
-                entry.color,
-                side,
-            );
-            tr.trigger(
-                slot_bit(88, idx),
-                entry.per_round,
-                egg,
-                audio,
-                parse_sfx(&entry.sfx),
-            );
+            let egg = build_egg(&entry.style, &entry.sprite, speaker, title, sub, entry.color, side);
+            tr.trigger(slot_bit(88, idx), entry.per_round, egg, audio, parse_sfx(&entry.sfx));
         }
     }
 }

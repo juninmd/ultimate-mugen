@@ -16,12 +16,5 @@ pub fn arrival_script(ally_id: &str, hero: &str) -> Vec<Page> {
 }
 
 pub fn farewell_page(hero: &str, ally: &str) -> Page {
-    pg(
-        0,
-        fill(
-            "{hero} e {boss} deixam a arena lado a lado, e o mundo aprende os dois nomes.",
-            hero,
-            ally,
-        ),
-    )
+    pg(0, fill("{hero} e {boss} deixam a arena lado a lado, e o mundo aprende os dois nomes.", hero, ally))
 }

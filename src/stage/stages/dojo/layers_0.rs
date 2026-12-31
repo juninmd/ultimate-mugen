@@ -107,6 +107,7 @@ pub(super) fn layers() -> Vec<Layer> {
                 );
             },
         ),
+
         // 1 far mountains in haze
         lay(
             2.0,
@@ -138,6 +139,7 @@ pub(super) fn layers() -> Vec<Layer> {
                 );
             },
         ),
+
         // 2 village of pagodas and pines
         lay(
             3.5,

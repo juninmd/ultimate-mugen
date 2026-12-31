@@ -1,10 +1,6 @@
 use super::*;
 
-pub(super) const QUIT_DESC: &str = if cfg!(target_arch = "wasm32") {
-    "desc.quit_web"
-} else {
-    "desc.quit"
-};
+pub(super) const QUIT_DESC: &str = if cfg!(target_arch = "wasm32") { "desc.quit_web" } else { "desc.quit" };
 
 impl App {
     pub(super) fn menu(&mut self) {
@@ -70,13 +66,7 @@ impl App {
         }
         if let Some(i) = chosen {
             super::menu_return::remember(i);
-            let mode = [
-                Mode::Story,
-                Mode::Arcade,
-                Mode::Survival,
-                Mode::Cpu,
-                Mode::Training,
-            ];
+            let mode = [Mode::Story, Mode::Arcade, Mode::Survival, Mode::Cpu, Mode::Training];
             match i {
                 0 if !self.story_enabled() => {
                     self.audio.sfx("cancel");
@@ -102,10 +92,7 @@ impl App {
                         picked: [None, None],
                     });
                 }
-                5 => {
-                    super::mugen_roster::filter::reset();
-                    self.go(Screen::Mugen { view: 0, page: 0 })
-                }
+                5 => { super::mugen_roster::filter::reset(); self.go(Screen::Mugen { view: 0, page: 0 }) }
                 6 => self.go(Screen::Market),
                 7 => {
                     self.settings_back = None;

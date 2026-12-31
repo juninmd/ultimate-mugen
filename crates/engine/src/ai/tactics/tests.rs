@@ -1,35 +1,22 @@
 use super::{affordable, is_anti_air_motion};
-use crate::chardef::{CharDef, MoveInfo};
-use crate::commands::parse_command;
 use crate::commands::CommandDef;
 use crate::common::{common_def, flat_stage};
 use crate::fighter::Fighter;
 use crate::matchs::Match;
+use crate::chardef::{CharDef, MoveInfo};
+use crate::commands::parse_command;
 use std::sync::Arc;
 
 fn listed(name: &str, cost: f32) -> MoveInfo {
-    MoveInfo {
-        name: name.into(),
-        input: String::new(),
-        command: name.into(),
-        cost,
-        drain: false,
-        forms: 0,
-        state: 0,
-        description: String::new(),
-    }
+    MoveInfo { name: name.into(), input: String::new(), command: name.into(), cost, drain: false, forms: 0, state: 0, description: String::new() }
 }
 
 fn arena() -> Match {
     let mut cd = CharDef::empty("tactician");
-    cd.commands
-        .push(parse_command("m_typhoon", "~D, DF, F, x", 1, 1));
-    cd.commands
-        .push(parse_command("m_ex_gale", "~D, DF, F, y", 1, 1));
-    cd.commands
-        .push(parse_command("m_rise", "~F, D, DF, x", 1, 1));
-    cd.commands
-        .push(parse_command("m_gale", "~D, DF, F, z", 1, 1));
+    cd.commands.push(parse_command("m_typhoon", "~D, DF, F, x", 1, 1));
+    cd.commands.push(parse_command("m_ex_gale", "~D, DF, F, y", 1, 1));
+    cd.commands.push(parse_command("m_rise", "~F, D, DF, x", 1, 1));
+    cd.commands.push(parse_command("m_gale", "~D, DF, F, z", 1, 1));
     cd.movelist.push(listed("m_typhoon", 1000.0));
     cd.movelist.push(listed("m_ex_gale", 300.0));
     let def = Arc::new(cd);

@@ -14,9 +14,7 @@ pub struct Tool {
 }
 
 fn arg<'a>(a: &'a Args, k: &str) -> Result<&'a str, String> {
-    a.get(k)
-        .map(String::as_str)
-        .ok_or_else(|| format!("missing argument: {k}"))
+    a.get(k).map(String::as_str).ok_or_else(|| format!("missing argument: {k}"))
 }
 
 fn pretty(v: &Value) -> String {
@@ -27,19 +25,12 @@ fn run_parity(src: &source::Source, out: &Path) -> Result<parity::Parity, String
     let sources = ume_engine::loader::read_mugen_sources(&src.vfs, &src.def)?;
     let orig = Arc::new(bundle::original(sources.clone()));
     let loaded = bundle::load(out)?;
-    let (base, full) = (
-        Arc::new(bundle::compile_base(&loaded, 1, true)?),
-        Arc::new(bundle::compile(&loaded, 1, true)?),
-    );
+    let (base, full) = (Arc::new(bundle::compile_base(&loaded, 1, true)?), Arc::new(bundle::compile(&loaded, 1, true)?));
     let routes = routes::routes(&sources, &orig.commands);
     let report = parity::parity(&loaded.fighter.name, &orig, &base, &full, &routes);
     let dir = loaded.json_path.parent().unwrap_or(Path::new("."));
     std::fs::write(dir.join("parity.md"), report.markdown()).map_err(|e| e.to_string())?;
-    std::fs::write(
-        dir.join("routes.json"),
-        serde_json::to_string_pretty(&routes).unwrap_or_default(),
-    )
-    .map_err(|e| e.to_string())?;
+    std::fs::write(dir.join("routes.json"), serde_json::to_string_pretty(&routes).unwrap_or_default()).map_err(|e| e.to_string())?;
     Ok(report)
 }
 
@@ -52,61 +43,25 @@ fn convert_tool(a: &Args) -> Result<String, String> {
         applied = extra::layer(&mut b, Path::new(path))?;
     }
     convert::write(&b, out, id)?;
-    ume_native::parse_char(
-        &std::fs::read_to_string(out.join(format!("{id}.json"))).map_err(|e| e.to_string())?,
-    )?;
+    ume_native::parse_char(&std::fs::read_to_string(out.join(format!("{id}.json"))).map_err(|e| e.to_string())?)?;
     let info = inspect::inspect(&src)?;
-    std::fs::write(
-        out.join("report.md"),
-        format!(
-            "# {id}\n\nSource: `{}`\n\n```json\n{}\n```\n",
-            src.def,
-            pretty(&info)
-        ),
-    )
-    .map_err(|e| e.to_string())?;
+    std::fs::write(out.join("report.md"), format!("# {id}\n\nSource: `{}`\n\n```json\n{}\n```\n", src.def, pretty(&info))).map_err(|e| e.to_string())?;
     let report = run_parity(&src, out)?;
-    Ok(format!(
-        "wrote {} ({} files, extras: {})\n{}",
-        out.display(),
-        b.files.len() + 1,
-        if applied.is_empty() {
-            "none".into()
-        } else {
-            applied.join(", ")
-        },
-        report.summary()
-    ))
+    Ok(format!("wrote {} ({} files, extras: {})\n{}", out.display(), b.files.len() + 1, if applied.is_empty() { "none".into() } else { applied.join(", ") }, report.summary()))
 }
 
 fn parity_tool(a: &Args) -> Result<String, String> {
     let src = source::open(Path::new(arg(a, "src")?))?;
     let report = run_parity(&src, Path::new(arg(a, "out")?))?;
-    Ok(if a.get("full").is_some() {
-        report.markdown()
-    } else {
-        report.summary()
-    })
+    Ok(if a.get("full").is_some() { report.markdown() } else { report.summary() })
 }
 
 fn evidence_tool(a: &Args) -> Result<String, String> {
     let src = source::open(Path::new(arg(a, "src")?))?;
     let out = Path::new(arg(a, "out")?);
     let report = run_parity(&src, out)?;
-    let wanted: Vec<String> = a
-        .get("moves")
-        .map(|m| {
-            m.split(',')
-                .map(|s| s.trim().to_ascii_lowercase())
-                .filter(|s| !s.is_empty())
-                .collect()
-        })
-        .unwrap_or_default();
-    let mut picked: Vec<&parity::MoveParity> = report
-        .moves
-        .iter()
-        .filter(|m| m.original.states.contains(&m.route.state))
-        .collect();
+    let wanted: Vec<String> = a.get("moves").map(|m| m.split(',').map(|s| s.trim().to_ascii_lowercase()).filter(|s| !s.is_empty()).collect()).unwrap_or_default();
+    let mut picked: Vec<&parity::MoveParity> = report.moves.iter().filter(|m| m.original.states.contains(&m.route.state)).collect();
     if wanted.is_empty() {
         picked.sort_by(|x, y| y.original.damage.total_cmp(&x.original.damage));
         picked.truncate(6);
@@ -114,58 +69,30 @@ fn evidence_tool(a: &Args) -> Result<String, String> {
         picked.retain(|m| wanted.contains(&m.route.command.to_ascii_lowercase()));
     }
     let mut routes: Vec<routes::Route> = picked.iter().map(|m| m.route.clone()).collect();
-    routes.extend(
-        report
-            .added
-            .iter()
-            .filter(|m| {
-                m.reached
-                    && (wanted.is_empty() || wanted.contains(&m.route.command.to_ascii_lowercase()))
-            })
-            .map(|m| m.route.clone()),
-    );
+    routes.extend(report.added.iter().filter(|m| m.reached && (wanted.is_empty() || wanted.contains(&m.route.command.to_ascii_lowercase()))).map(|m| m.route.clone()));
     let sources = ume_engine::loader::read_mugen_sources(&src.vfs, &src.def)?;
     let orig = Arc::new(bundle::original(sources));
     let umf = Arc::new(bundle::compile(&bundle::load(out)?, 1, true)?);
     let dir = bundle::find_json(out)?.with_file_name("evidence");
     let written = parity::evidence(&orig, &umf, &routes, &dir)?;
-    Ok(format!(
-        "{}\n{} sheets (top row original, bottom row UMF; added_* = UMF-only moves):\n{}",
-        report.summary(),
-        written.len(),
-        written
-            .iter()
-            .map(|p| p.display().to_string())
-            .collect::<Vec<_>>()
-            .join("\n")
-    ))
+    Ok(format!("{}\n{} sheets (top row original, bottom row UMF; added_* = UMF-only moves):\n{}", report.summary(), written.len(), written.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join("\n")))
 }
 
 fn validate_tool(a: &Args) -> Result<String, String> {
     let loaded = bundle::load(Path::new(arg(a, "out")?))?;
     let d = bundle::compile(&loaded, 1, true)?;
-    Ok(format!(
-        "{}: valid UMF ({} states, {} animations, {} sprites, {} sounds, {} commands)",
-        loaded.json_path.display(),
-        d.states.len(),
-        d.anims.len(),
-        d.sprites.len(),
-        d.sounds.len(),
-        d.commands.len()
-    ))
+    Ok(format!("{}: valid UMF ({} states, {} animations, {} sprites, {} sounds, {} commands)", loaded.json_path.display(), d.states.len(), d.anims.len(), d.sprites.len(), d.sounds.len(), d.commands.len()))
 }
 
 fn set_profile_tool(a: &Args) -> Result<String, String> {
     let json_path = bundle::find_json(Path::new(arg(a, "out")?))?;
-    let patch: Value =
-        serde_json::from_str(arg(a, "profile")?).map_err(|e| format!("profile: {e}"))?;
+    let patch: Value = serde_json::from_str(arg(a, "profile")?).map_err(|e| format!("profile: {e}"))?;
     profile::apply(&json_path, &patch)
 }
 
 fn read_report(a: &Args) -> Result<String, String> {
     let json_path = bundle::find_json(Path::new(arg(a, "out")?))?;
-    std::fs::read_to_string(json_path.with_file_name("parity.md"))
-        .map_err(|e| format!("no parity.md yet: {e}"))
+    std::fs::read_to_string(json_path.with_file_name("parity.md")).map_err(|e| format!("no parity.md yet: {e}"))
 }
 
 pub const TOOLS: &[Tool] = &[

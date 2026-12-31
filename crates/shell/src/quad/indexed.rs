@@ -19,12 +19,7 @@ pub struct IndexedTexture(Rc<IndexedInner>);
 
 impl IndexedTexture {
     pub fn new(w: u32, h: u32, source: impl Fn() -> Arc<Vec<u8>> + 'static) -> IndexedTexture {
-        IndexedTexture(Rc::new(IndexedInner {
-            slot: Cell::new(None),
-            source: Box::new(source),
-            w,
-            h,
-        }))
+        IndexedTexture(Rc::new(IndexedInner { slot: Cell::new(None), source: Box::new(source), w, h }))
     }
 
     fn pixels(&self) -> Arc<Vec<u8>> {
@@ -44,9 +39,7 @@ impl IndexedTexture {
                     INDEX_FULL.with(|a| a.set(true));
                     return None;
                 };
-                f.gpu
-                    .renderer
-                    .upload_indexed(&f.gpu.queue, r, &cut.take(&pixels, w));
+                f.gpu.renderer.upload_indexed(&f.gpu.queue, r, &cut.take(&pixels, w));
                 note_upload(cut.w as u64 * cut.h as u64);
                 Slot::At(r, cut)
             }
@@ -56,10 +49,7 @@ impl IndexedTexture {
     }
 
     pub fn is_resident(&self) -> bool {
-        self.0
-            .slot
-            .get()
-            .is_some_and(|(g, _)| g == index_generation())
+        self.0.slot.get().is_some_and(|(g, _)| g == index_generation())
     }
 
     pub fn pixels_len(&self) -> u64 {
@@ -67,10 +57,7 @@ impl IndexedTexture {
     }
 
     pub fn prefetch(&self, max_occupancy: f32) -> bool {
-        with(|f| {
-            self.is_resident()
-                || (f.gpu.index_atlas.occupancy() < max_occupancy && self.slot(f).is_some())
-        })
+        with(|f| self.is_resident() || (f.gpu.index_atlas.occupancy() < max_occupancy && self.slot(f).is_some()))
     }
 }
 
@@ -87,43 +74,15 @@ fn painted(pixels: &[u8], colors: &[[u8; 4]; 256]) -> Vec<u8> {
     pixels.iter().flat_map(|&p| colors[p as usize]).collect()
 }
 
-fn draw_painted(
-    f: &mut Frame,
-    t: &IndexedTexture,
-    palette: &Palette,
-    x: f32,
-    y: f32,
-    c: Color,
-    p: DrawTextureParams,
-) {
+fn draw_painted(f: &mut Frame, t: &IndexedTexture, palette: &Palette, x: f32, y: f32, c: Color, p: DrawTextureParams) {
     let inner = &t.0;
-    let copy = Texture2D::from_rgba_transient(
-        inner.w as u16,
-        inner.h as u16,
-        Arc::new(painted(&t.pixels(), palette.colors())),
-    );
+    let copy = Texture2D::from_rgba_transient(inner.w as u16, inner.h as u16, Arc::new(painted(&t.pixels(), palette.colors())));
     if let Some(r) = copy.rect(f) {
-        push_textured(
-            f,
-            r,
-            RGBA_SPRITE,
-            [inner.w as f32, inner.h as f32],
-            x,
-            y,
-            c,
-            p,
-        );
+        push_textured(f, r, RGBA_SPRITE, [inner.w as f32, inner.h as f32], x, y, c, p);
     }
 }
 
-pub fn draw_indexed_ex(
-    t: &IndexedTexture,
-    palette: &Palette,
-    x: f32,
-    y: f32,
-    c: Color,
-    p: DrawTextureParams,
-) {
+pub fn draw_indexed_ex(t: &IndexedTexture, palette: &Palette, x: f32, y: f32, c: Color, p: DrawTextureParams) {
     with(|f| match (t.slot(f), palette.row(f)) {
         (Some(Slot::Blank), _) => {}
         (Some(Slot::At(r, cut)), Some(row)) => {

@@ -4,9 +4,9 @@
 //! hundred. Decoding every PCX/PNG subfile in one frame cost 0.5–1.2 s of frozen loading screen on the browser
 //! (the desktop decodes in parallel threads and does not care). The animations are plain text and cheap to parse,
 //! so they go first and tell the decoder which sprite keys are worth decoding.
-use crate::chardef::Animation;
 use std::collections::{HashMap, HashSet};
 use ume_formats::sff::DecodedSff;
+use crate::chardef::Animation;
 
 /// Sprite keys the character draws, plus the 9000,0 icon every pack carries.
 pub fn wanted_keys(anims: &HashMap<i32, Animation>) -> HashSet<(i32, i32)> {

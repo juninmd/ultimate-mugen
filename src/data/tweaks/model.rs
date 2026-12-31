@@ -79,15 +79,7 @@ impl Tweaks {
     }
 
     pub fn tint(&self, side: usize) -> [f32; 3] {
-        let c = if side == 0 {
-            self.p1_tint
-        } else {
-            self.p2_tint
-        };
-        [
-            c[0] as f32 / 255.0,
-            c[1] as f32 / 255.0,
-            c[2] as f32 / 255.0,
-        ]
+        let c = if side == 0 { self.p1_tint } else { self.p2_tint };
+        [c[0] as f32 / 255.0, c[1] as f32 / 255.0, c[2] as f32 / 255.0]
     }
 }

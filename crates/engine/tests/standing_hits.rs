@@ -4,15 +4,7 @@ use ume_engine::fighter::HitDefData;
 use ume_engine::matchs::{KnockdownRule, KnockdownScope, Match, StageInfo};
 
 fn state(id: i32, ty: &str, mv: &str, phys: &str) -> StateDef {
-    StateDef {
-        id,
-        params: vec![
-            ("type".into(), Param::new(ty)),
-            ("movetype".into(), Param::new(mv)),
-            ("physics".into(), Param::new(phys)),
-        ],
-        controllers: vec![],
-    }
+    StateDef { id, params: vec![("type".into(), Param::new(ty)), ("movetype".into(), Param::new(mv)), ("physics".into(), Param::new(phys))], controllers: vec![] }
 }
 
 fn dummy(source: Source) -> Arc<CharDef> {
@@ -20,13 +12,7 @@ fn dummy(source: Source) -> Arc<CharDef> {
     cd.source = source;
     cd.local_w = 320.0;
     cd.local_h = 240.0;
-    for s in [
-        state(0, "S", "I", "S"),
-        state(5000, "S", "H", "S"),
-        state(5020, "A", "H", "N"),
-        state(5030, "A", "H", "N"),
-        state(5110, "L", "H", "N"),
-    ] {
+    for s in [state(0, "S", "I", "S"), state(5000, "S", "H", "S"), state(5020, "A", "H", "N"), state(5030, "A", "H", "N"), state(5110, "L", "H", "N")] {
         cd.states.insert(s.id, s);
     }
     Arc::new(cd)
@@ -56,10 +42,7 @@ fn launcher(damage_percent_of_life: f32, life: f32) -> HitDefData {
 }
 
 fn native_rule() -> KnockdownRule {
-    KnockdownRule {
-        scope: KnockdownScope::Native,
-        threshold_percent: 16.0,
-    }
+    KnockdownRule { scope: KnockdownScope::Native, threshold_percent: 16.0 }
 }
 
 #[test]
@@ -70,11 +53,7 @@ fn a_light_launcher_pushes_the_defender_back_but_keeps_them_standing() {
     let f = &m.fighters[b];
     assert!(!f.ghv.fall, "5% of life must not knock down");
     assert_eq!(f.ghv.yvel, 0.0, "a standing hit has no lift");
-    assert!(
-        f.ghv.xvel.abs() > 5.0,
-        "the push is stronger than the authored velocity: {}",
-        f.ghv.xvel
-    );
+    assert!(f.ghv.xvel.abs() > 5.0, "the push is stronger than the authored velocity: {}", f.ghv.xvel);
     assert_eq!(f.state_no, 5000);
 }
 
@@ -99,11 +78,7 @@ fn hyper_hits_always_keep_their_explicit_fall() {
 
 #[test]
 fn bounces_and_trips_are_never_softened() {
-    for tweak in [
-        |h: &mut HitDefData| h.down_bounce = true,
-        |h: &mut HitDefData| h.wall_bounce = true,
-        |h: &mut HitDefData| h.ground_type = 3,
-    ] {
+    for tweak in [|h: &mut HitDefData| h.down_bounce = true, |h: &mut HitDefData| h.wall_bounce = true, |h: &mut HitDefData| h.ground_type = 3] {
         let (mut m, a, b) = duel(Source::Native, native_rule());
         let life = m.fighters[b].life_max;
         let mut hd = launcher(3.0, life);
@@ -136,10 +111,7 @@ fn a_long_combo_ends_in_a_knockdown() {
             m.fighters[b].ghv.fall
         })
         .collect();
-    assert!(
-        !falls[0] && falls.iter().any(|f| *f),
-        "combo of 10% hits must end in a fall: {falls:?}"
-    );
+    assert!(!falls[0] && falls.iter().any(|f| *f), "combo of 10% hits must end in a fall: {falls:?}");
 }
 
 #[test]
@@ -158,10 +130,7 @@ fn mugen_attackers_keep_their_authored_falls_unless_the_scope_is_everyone() {
     let life = m.fighters[b].life_max;
     m.apply_hit(a, b, &launcher(3.0, life), (0.0, 0.0), None);
     assert!(m.fighters[b].ghv.fall, "M.U.G.E.N hitdefs are deliberate");
-    let everyone = KnockdownRule {
-        scope: KnockdownScope::All,
-        threshold_percent: 16.0,
-    };
+    let everyone = KnockdownRule { scope: KnockdownScope::All, threshold_percent: 16.0 };
     let (mut m, a, b) = duel(Source::Mugen, everyone);
     m.apply_hit(a, b, &launcher(3.0, life), (0.0, 0.0), None);
     assert!(!m.fighters[b].ghv.fall);

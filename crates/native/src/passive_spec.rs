@@ -1,9 +1,7 @@
-use serde::{Deserialize, Serialize};
 use ume_engine::passive_time::TimeRule;
+use ume_engine::signature::{risk_per_tick, SignatureRule, SignatureTier, SIGNATURE_METER_CAP, TIER_LIMIT};
 use ume_engine::passives::{PassiveRules, RageRule, StackRule, RAGE_MULTIPLIER_CAP, STACK_LIMIT};
-use ume_engine::signature::{
-    risk_per_tick, SignatureRule, SignatureTier, SIGNATURE_METER_CAP, TIER_LIMIT,
-};
+use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct RageSpec {

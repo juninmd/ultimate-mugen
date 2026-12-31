@@ -19,17 +19,7 @@ pub(super) struct Names<'a> {
 
 impl Names<'_> {
     fn say(&self, who: u8, text: &str) -> Page {
-        pg(
-            who,
-            fill(
-                text,
-                &[
-                    ("hero", self.hero),
-                    ("boss", self.boss),
-                    ("rival", self.rival),
-                ],
-            ),
-        )
+        pg(who, fill(text, &[("hero", self.hero), ("boss", self.boss), ("rival", self.rival)]))
     }
 }
 
@@ -85,20 +75,9 @@ pub(super) fn script(kind: u8, names: &Names, boss_id: &str, quote: &str) -> Vec
 fn shade_line(names: &Names, quote: &str) -> Page {
     let quote = quote.trim();
     if quote.is_empty() || quote.chars().count() > 90 {
-        return names.say(
-            SHADE,
-            tr3(
-                "Eu conheço cada golpe seu. Fui eu que errei todos eles primeiro.",
-                "I know every blow of yours. I was the one who missed them all first.",
-                "Conozco cada golpe tuyo. Fui yo quien los falló todos primero.",
-            ),
-        );
+        return names.say(SHADE, tr3("Eu conheço cada golpe seu. Fui eu que errei todos eles primeiro.", "I know every blow of yours. I was the one who missed them all first.", "Conozco cada golpe tuyo. Fui yo quien los falló todos primero."));
     }
-    let line = tr3(
-        "\"{quote}\" É o que você diz a quem cai. E quem diz isso a você?",
-        "\"{quote}\" That is what you tell the fallen. And who tells it to you?",
-        "\"{quote}\" Eso le dices a quien cae. ¿Y quién te lo dice a ti?",
-    );
+    let line = tr3("\"{quote}\" É o que você diz a quem cai. E quem diz isso a você?", "\"{quote}\" That is what you tell the fallen. And who tells it to you?", "\"{quote}\" Eso le dices a quien cae. ¿Y quién te lo dice a ti?");
     pg(SHADE, fill(line, &[("quote", quote)]))
 }
 
@@ -106,87 +85,24 @@ pub(super) fn chapter(kind: u8, names: &Names) -> (String, String) {
     let upper = [names.hero, names.boss].map(str::to_uppercase);
     let filled = |text: &str| fill(text, &[("hero", &upper[0]), ("boss", &upper[1])]);
     let (act, scene) = match kind {
-        WATCH => (
-            tr3(
-                "INTERLÚDIO · O TRONO",
-                "INTERLUDE · THE THRONE",
-                "INTERLUDIO · EL TRONO",
-            ),
-            tr3(
-                "OS OLHOS DE {boss}",
-                "THE EYES OF {boss}",
-                "LOS OJOS DE {boss}",
-            ),
-        ),
-        NIGHTMARE => (
-            tr3(
-                "INTERLÚDIO · SONHO",
-                "INTERLUDE · DREAM",
-                "INTERLUDIO · SUEÑO",
-            ),
-            tr3(
-                "O PESADELO DE {hero}",
-                "THE NIGHTMARE OF {hero}",
-                "LA PESADILLA DE {hero}",
-            ),
-        ),
-        DAWN => (
-            tr3(
-                "INTERLÚDIO · SONHO",
-                "INTERLUDE · DREAM",
-                "INTERLUDIO · SUEÑO",
-            ),
-            tr3("{hero} ACORDA", "{hero} WAKES UP", "{hero} DESPIERTA"),
-        ),
-        EVE => (
-            tr3(
-                "INTERLÚDIO · VÉSPERA",
-                "INTERLUDE · THE EVE",
-                "INTERLUDIO · VÍSPERA",
-            ),
-            tr3(
-                "UM CONSELHO SOBRE {boss}",
-                "ADVICE ABOUT {boss}",
-                "UN CONSEJO SOBRE {boss}",
-            ),
-        ),
-        RISE => (
-            tr3(
-                "ATO FINAL · A CONTAGEM",
-                "FINAL ACT · THE COUNT",
-                "ACTO FINAL · LA CUENTA",
-            ),
-            tr3(
-                "{hero} NÃO FICA NO CHÃO",
-                "{hero} DOES NOT STAY DOWN",
-                "{hero} NO SE QUEDA EN EL SUELO",
-            ),
-        ),
-        _ => (
-            tr3("PÓS-CRÉDITOS", "AFTER THE CREDITS", "POSCRÉDITOS"),
-            tr3("EM OUTRO LUGAR", "SOMEWHERE ELSE", "EN OTRO LUGAR"),
-        ),
+        WATCH => (tr3("INTERLÚDIO · O TRONO", "INTERLUDE · THE THRONE", "INTERLUDIO · EL TRONO"), tr3("OS OLHOS DE {boss}", "THE EYES OF {boss}", "LOS OJOS DE {boss}")),
+        NIGHTMARE => (tr3("INTERLÚDIO · SONHO", "INTERLUDE · DREAM", "INTERLUDIO · SUEÑO"), tr3("O PESADELO DE {hero}", "THE NIGHTMARE OF {hero}", "LA PESADILLA DE {hero}")),
+        DAWN => (tr3("INTERLÚDIO · SONHO", "INTERLUDE · DREAM", "INTERLUDIO · SUEÑO"), tr3("{hero} ACORDA", "{hero} WAKES UP", "{hero} DESPIERTA")),
+        EVE => (tr3("INTERLÚDIO · VÉSPERA", "INTERLUDE · THE EVE", "INTERLUDIO · VÍSPERA"), tr3("UM CONSELHO SOBRE {boss}", "ADVICE ABOUT {boss}", "UN CONSEJO SOBRE {boss}")),
+        RISE => (tr3("ATO FINAL · A CONTAGEM", "FINAL ACT · THE COUNT", "ACTO FINAL · LA CUENTA"), tr3("{hero} NÃO FICA NO CHÃO", "{hero} DOES NOT STAY DOWN", "{hero} NO SE QUEDA EN EL SUELO")),
+        _ => (tr3("PÓS-CRÉDITOS", "AFTER THE CREDITS", "POSCRÉDITOS"), tr3("EM OUTRO LUGAR", "SOMEWHERE ELSE", "EN OTRO LUGAR")),
     };
     (act.to_string(), filled(scene))
 }
 
 pub(super) fn card(kind: u8, &Names { hero, boss, rival }: &Names) -> (String, String) {
     let (title, sub) = match kind {
-        WATCH => (
-            tr3("O TRONO OBSERVA", "THE THRONE WATCHES", "EL TRONO OBSERVA"),
-            boss,
-        ),
+        WATCH => (tr3("O TRONO OBSERVA", "THE THRONE WATCHES", "EL TRONO OBSERVA"), boss),
         NIGHTMARE => (tr3("O PESADELO", "THE NIGHTMARE", "LA PESADILLA"), hero),
         DAWN => (tr3("O DESPERTAR", "THE AWAKENING", "EL DESPERTAR"), hero),
         EVE => (tr3("A VÉSPERA", "THE EVE", "LA VÍSPERA"), rival),
-        RISE => (
-            tr3("DE PÉ OUTRA VEZ", "STANDING AGAIN", "DE PIE OTRA VEZ"),
-            hero,
-        ),
-        _ => (
-            tr3("O PRÓXIMO TRONO", "THE NEXT THRONE", "EL PRÓXIMO TRONO"),
-            boss,
-        ),
+        RISE => (tr3("DE PÉ OUTRA VEZ", "STANDING AGAIN", "DE PIE OTRA VEZ"), hero),
+        _ => (tr3("O PRÓXIMO TRONO", "THE NEXT THRONE", "EL PRÓXIMO TRONO"), boss),
     };
     (title.to_string(), sub.to_uppercase())
 }
@@ -195,11 +111,7 @@ pub(super) fn card(kind: u8, &Names { hero, boss, rival }: &Names) -> (String, S
 mod tests {
     use super::*;
 
-    const NAMES: Names = Names {
-        hero: "Hero",
-        boss: "Villain",
-        rival: "Rival",
-    };
+    const NAMES: Names = Names { hero: "Hero", boss: "Villain", rival: "Rival" };
 
     #[test]
     fn every_interlude_speaks_with_all_names_filled() {
@@ -207,14 +119,9 @@ mod tests {
             for kind in (WATCH..=AFTER).chain([DAWN]) {
                 let pages = script(kind, &NAMES, boss, "");
                 assert!((3..=5).contains(&pages.len()));
-                assert!(
-                    pages.iter().all(|page| !page.text.contains(['{', '}'])),
-                    "{boss} {kind}"
-                );
+                assert!(pages.iter().all(|page| !page.text.contains(['{', '}'])), "{boss} {kind}");
                 let shown = [chapter(kind, &NAMES), card(kind, &NAMES)];
-                assert!(shown
-                    .iter()
-                    .all(|(a, b)| !a.is_empty() && !b.is_empty() && !b.contains('{')));
+                assert!(shown.iter().all(|(a, b)| !a.is_empty() && !b.is_empty() && !b.contains('{')));
             }
         }
     }
@@ -224,10 +131,6 @@ mod tests {
         let said = |quote: &str| script(NIGHTMARE, &NAMES, "kfm", quote)[1].text.clone();
         assert!(said("O vento não espera.").starts_with("\"O vento não espera.\""));
         assert!(!said("").contains('"'));
-        assert_eq!(
-            said(&"a".repeat(200)),
-            said(""),
-            "a line that long does not fit the balloon"
-        );
+        assert_eq!(said(&"a".repeat(200)), said(""), "a line that long does not fit the balloon");
     }
 }

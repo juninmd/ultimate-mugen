@@ -11,8 +11,7 @@ pub struct Secret(String);
 impl Secret {
     pub fn parse(input: &str) -> Option<Secret> {
         let t = input.trim();
-        let plausible = (MIN_LEN..=MAX_LEN).contains(&t.len())
-            && t.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_');
+        let plausible = (MIN_LEN..=MAX_LEN).contains(&t.len()) && t.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_');
         plausible.then(|| Secret(t.to_string()))
     }
 
@@ -39,18 +38,9 @@ mod tests {
 
     #[test]
     fn accepts_github_tokens_with_stray_spaces_and_refuses_anything_else() {
-        assert_eq!(
-            Secret::parse(&format!("  {TOKEN}\n")).unwrap().expose(),
-            TOKEN
-        );
+        assert_eq!(Secret::parse(&format!("  {TOKEN}\n")).unwrap().expose(), TOKEN);
         assert!(Secret::parse(&"a1".repeat(20)).is_some());
-        for bad in [
-            "",
-            "short",
-            "https://github.com/owner/name",
-            "some words with spaces between them",
-            "aaaaaaaaaaaaaaaa\r\nX-Evil: 1aaaaaa",
-        ] {
+        for bad in ["", "short", "https://github.com/owner/name", "some words with spaces between them", "aaaaaaaaaaaaaaaa\r\nX-Evil: 1aaaaaa"] {
             assert!(Secret::parse(bad).is_none(), "{bad}");
         }
         assert!(Secret::parse(&"a".repeat(MAX_LEN + 1)).is_none());
@@ -58,10 +48,7 @@ mod tests {
 
     #[test]
     fn debug_output_never_shows_the_token() {
-        assert_eq!(
-            format!("{:?}", Secret::parse(TOKEN)),
-            "Some(Secret(hidden))"
-        );
+        assert_eq!(format!("{:?}", Secret::parse(TOKEN)), "Some(Secret(hidden))");
     }
 
     #[test]

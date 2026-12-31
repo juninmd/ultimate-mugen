@@ -17,24 +17,14 @@ fn arena(def: &Arc<CharDef>) -> Match {
     m.add_player(def.clone(), 0, 0, 1);
     m.add_player(def.clone(), 1, 0, 2);
     m.start_round();
-    while m.round_state != 2 {
-        m.tick(&[0, 0]);
-    }
+    while m.round_state != 2 { m.tick(&[0, 0]); }
     m
 }
 
-struct Outcome {
-    connected: bool,
-    landed_in_control: bool,
-    finite: bool,
-}
+struct Outcome { connected: bool, landed_in_control: bool, finite: bool }
 
 fn perform(base: &Match, state: i32) -> Outcome {
-    let mut outcome = Outcome {
-        connected: false,
-        landed_in_control: true,
-        finite: true,
-    };
+    let mut outcome = Outcome { connected: false, landed_in_control: true, finite: true };
     for gap in GAPS {
         for height in HEIGHTS {
             let mut m = base.clone();
@@ -47,10 +37,7 @@ fn perform(base: &Match, state: i32) -> Outcome {
             for _ in 0..WATCH_TICKS {
                 m.tick(&[0, 0]);
                 let f = &m.fighters[0];
-                outcome.finite &= f.pos.x.is_finite()
-                    && f.pos.y.is_finite()
-                    && f.vel.x.is_finite()
-                    && f.vel.y.is_finite();
+                outcome.finite &= f.pos.x.is_finite() && f.pos.y.is_finite() && f.vel.x.is_finite() && f.vel.y.is_finite();
             }
             outcome.connected |= m.fighters[1].life < LIFE_THAT_OUTLASTS_ANY_MOVE;
             let f = &m.fighters[0];
@@ -66,54 +53,21 @@ fn every_special_and_super_can_be_used_in_the_air_and_returns_to_the_ground() {
     let (mut problems, mut total, mut connecting) = (Vec::new(), 0, 0);
     for (nc, def) in roster() {
         let base = arena(&def);
-        let mut air_states: Vec<i32> = def
-            .states
-            .keys()
-            .copied()
-            .filter(|state| *state >= AIR_STATE_OFFSET)
-            .collect();
+        let mut air_states: Vec<i32> = def.states.keys().copied().filter(|state| *state >= AIR_STATE_OFFSET).collect();
         air_states.sort();
-        let ground_specials = def
-            .states
-            .keys()
-            .filter(|state| (1000..3800).contains(*state))
-            .count();
-        println!(
-            "{:8} {} air variants for {} ground specials and supers",
-            nc.id,
-            air_states.len(),
-            ground_specials
-        );
+        let ground_specials = def.states.keys().filter(|state| (1000..3800).contains(*state)).count();
+        println!("{:8} {} air variants for {} ground specials and supers", nc.id, air_states.len(), ground_specials);
         assert!(!air_states.is_empty(), "{} has no air variants", nc.id);
         for state in air_states {
             let outcome = perform(&base, state);
             total += 1;
             connecting += outcome.connected as i32;
-            if !outcome.finite {
-                problems.push(format!(
-                    "{} air state {state} produced a non finite value",
-                    nc.id
-                ));
-            }
-            if !outcome.landed_in_control {
-                problems.push(format!("{} air state {state} did not land and recover control within {WATCH_TICKS} ticks", nc.id));
-            }
-            if !outcome.connected {
-                println!(
-                    "  note: {} air state {state} never connected from the tested heights and gaps",
-                    nc.id
-                );
-            }
+            if !outcome.finite { problems.push(format!("{} air state {state} produced a non finite value", nc.id)); }
+            if !outcome.landed_in_control { problems.push(format!("{} air state {state} did not land and recover control within {WATCH_TICKS} ticks", nc.id)); }
+            if !outcome.connected { println!("  note: {} air state {state} never connected from the tested heights and gaps", nc.id); }
         }
     }
     println!("{connecting}/{total} air variants connect");
-    assert!(
-        problems.is_empty(),
-        "air abilities broken:\n{}",
-        problems.join("\n")
-    );
-    assert_eq!(
-        connecting, total,
-        "every air variant must connect from some gap"
-    );
+    assert!(problems.is_empty(), "air abilities broken:\n{}", problems.join("\n"));
+    assert_eq!(connecting, total, "every air variant must connect from some gap");
 }

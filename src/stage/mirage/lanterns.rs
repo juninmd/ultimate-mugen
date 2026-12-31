@@ -54,13 +54,7 @@ pub(super) fn draw(view: &View, m: &Match) {
     if clarity > 0.0 {
         additive(|| {
             let wash = 0.10 * clarity.min(0.5) * 2.0;
-            draw_rectangle(
-                view.left,
-                view.top,
-                view.width,
-                view.height,
-                faded(AQUA, wash),
-            );
+            draw_rectangle(view.left, view.top, view.width, view.height, faded(AQUA, wash));
         });
     }
 }

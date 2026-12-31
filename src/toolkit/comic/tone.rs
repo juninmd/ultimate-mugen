@@ -31,19 +31,14 @@ fn dot_pixels() -> Vec<u8> {
                 (fold(px).powi(2) + fold(py).powi(2)).sqrt()
             };
             let distance = near(0.0).min(near(PITCH / 2.0));
-            pixels[(y * TILE + x) * 4 + 3] =
-                ((radius - distance + 0.5).clamp(0.0, 1.0) * 255.0) as u8;
+            pixels[(y * TILE + x) * 4 + 3] = ((radius - distance + 0.5).clamp(0.0, 1.0) * 255.0) as u8;
         }
     }
     pixels
 }
 
 fn dots() -> Texture2D {
-    DOTS.with(|slot| {
-        slot.borrow_mut()
-            .get_or_insert_with(|| Texture2D::from_rgba8(TILE as u16, TILE as u16, &dot_pixels()))
-            .clone()
-    })
+    DOTS.with(|slot| slot.borrow_mut().get_or_insert_with(|| Texture2D::from_rgba8(TILE as u16, TILE as u16, &dot_pixels())).clone())
 }
 
 pub fn halftone(ui: &Ui, area: Rect, dense: Dense, color: Color) {
@@ -52,26 +47,13 @@ pub fn halftone(ui: &Ui, area: Rect, dense: Dense, color: Color) {
     while x < area.x + area.w {
         let wide = TILE_VIRTUAL.min(area.x + area.w - x);
         let source = Rect::new(0.0, 0.0, wide / TILE_VIRTUAL * TILE as f32, TILE as f32);
-        let params = DrawTextureParams {
-            source: Some(source),
-            dest_size: Some(vec2(wide * ui.s, area.h * ui.s)),
-            flip_y: dense == Dense::Top,
-            linear: true,
-            ..Default::default()
-        };
+        let params = DrawTextureParams { source: Some(source), dest_size: Some(vec2(wide * ui.s, area.h * ui.s)), flip_y: dense == Dense::Top, linear: true, ..Default::default() };
         draw_texture_ex(&texture, ui.x(x), ui.y(area.y), color, params);
         x += TILE_VIRTUAL;
     }
 }
 
-pub fn focus_lines(
-    ui: &Ui,
-    (cx, cy): (f32, f32),
-    clear: f32,
-    count: usize,
-    step: f32,
-    color: Color,
-) {
+pub fn focus_lines(ui: &Ui, (cx, cy): (f32, f32), clear: f32, count: usize, step: f32, color: Color) {
     let at = vec2(ui.x(cx), ui.y(cy));
     for i in 0..count {
         let seed = i as f32 + step * 31.0;
@@ -80,12 +62,7 @@ pub fn focus_lines(
         let width = (0.006 + 0.016 * hash(seed + 3.0)) * TAU / count as f32 * 24.0;
         let reach = 1600.0 * ui.s;
         let ray = |angle: f32, length: f32| at + vec2(angle.cos(), angle.sin()) * length;
-        draw_triangle(
-            ray(angle, inner),
-            ray(angle - width, reach),
-            ray(angle + width, reach),
-            color,
-        );
+        draw_triangle(ray(angle, inner), ray(angle - width, reach), ray(angle + width, reach), color);
     }
 }
 
@@ -106,20 +83,10 @@ pub fn rush(ui: &Ui, area: Rect, t: f32, heading: f32, color: Color) {
         let y = area.y + hash(seed) * area.h;
         let long = area.w * (0.25 + 0.4 * hash(seed + 5.0));
         let travel = area.w + long;
-        let along =
-            (t * area.w * (2.2 + 2.0 * hash(seed + 9.0)) + hash(seed + 2.0) * travel) % travel;
-        let head = if heading > 0.0 {
-            area.x - long + along
-        } else {
-            area.x + area.w - along
-        };
+        let along = (t * area.w * (2.2 + 2.0 * hash(seed + 9.0)) + hash(seed + 2.0) * travel) % travel;
+        let head = if heading > 0.0 { area.x - long + along } else { area.x + area.w - along };
         let thick = 2.0 + 5.0 * hash(seed + 4.0);
-        let bar = [
-            (head, y),
-            (head + long, y - thick),
-            (head + long, y + thick),
-        ]
-        .map(|(x, y)| vec2(ui.x(x), ui.y(y)));
+        let bar = [(head, y), (head + long, y - thick), (head + long, y + thick)].map(|(x, y)| vec2(ui.x(x), ui.y(y)));
         poly::solid(&bar, color);
     }
 }
@@ -133,16 +100,10 @@ mod tests {
         let pixels = dot_pixels();
         let covered = |rows: std::ops::Range<usize>| {
             let count = rows.len() * TILE;
-            rows.flat_map(|y| (0..TILE).map(move |x| (y * TILE + x) * 4 + 3))
-                .map(|i| pixels[i] as f32 / 255.0)
-                .sum::<f32>()
-                / count as f32
+            rows.flat_map(|y| (0..TILE).map(move |x| (y * TILE + x) * 4 + 3)).map(|i| pixels[i] as f32 / 255.0).sum::<f32>() / count as f32
         };
         let (light, middle, dark) = (covered(0..32), covered(112..144), covered(224..256));
-        assert!(
-            light < 0.05 && light < middle && middle < dark && dark > 0.7,
-            "{light} {middle} {dark}"
-        );
+        assert!(light < 0.05 && light < middle && middle < dark && dark > 0.7, "{light} {middle} {dark}");
     }
 
     #[test]

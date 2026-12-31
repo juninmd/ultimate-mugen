@@ -69,12 +69,7 @@ fn hangs(view: &View, m: &Match, x: f32, bell: &Bell, calm: bool) {
             }
         } else if ready && calm {
             let beat = wave(m, 0.10, 0.0);
-            glow(
-                x,
-                at,
-                (56.0 + 8.0 * beat) * s,
-                faded(GOLD, 0.20 + 0.16 * beat),
-            );
+            glow(x, at, (56.0 + 8.0 * beat) * s, faded(GOLD, 0.20 + 0.16 * beat));
         } else if !ready {
             let back = since / BELL_REST as f32;
             glow(x, at, 34.0 * s, faded(GOLD, 0.24 * back * back));

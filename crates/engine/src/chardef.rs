@@ -7,18 +7,15 @@ use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 pub use ume_formats::air::{AnimFrame, Animation, Blend, Box4, Interp};
 
-mod constants;
-mod force;
-mod stature;
-pub use constants::default_constants;
-pub use force::FORCE;
-pub use stature::STANDING_HEIGHT;
+mod constants; mod force; mod stature;
+pub use constants::default_constants; pub use force::FORCE; pub use stature::STANDING_HEIGHT;
 mod image;
 pub use image::ImageData;
 mod index_pixels;
 pub use index_pixels::IndexPixels;
 mod portrait;
 pub use portrait::portrait_pixels_usable;
+
 
 #[derive(Clone, Debug)]
 pub struct Sprite {
@@ -143,8 +140,7 @@ pub struct MoveInfo {
     pub command: String,
     pub cost: f32,
     pub drain: bool,
-    pub forms: u32,
-    pub state: i32,
+    pub forms: u32, pub state: i32,
     pub description: String,
 }
 
@@ -154,9 +150,7 @@ pub struct FormInfo {
     pub cost: f32,
     pub attack: f32,
     pub defense: f32,
-    pub target: Option<std::sync::Arc<CharDef>>,
-    pub target_form: u8,
-    pub look: Option<crate::awakening::AwakeningLook>,
+    pub target: Option<std::sync::Arc<CharDef>>, pub target_form: u8, pub look: Option<crate::awakening::AwakeningLook>,
 }
 
 #[derive(Debug)]
@@ -165,10 +159,7 @@ pub struct CharDef {
     pub name: String,
     pub display_name: String,
     pub author: String,
-    pub source: Source,
-    pub element: Option<crate::element::Element>,
-    pub weakness: Option<crate::element::Element>,
-    pub awakening: Option<crate::awakening::AwakeningLook>,
+    pub source: Source, pub element: Option<crate::element::Element>, pub weakness: Option<crate::element::Element>, pub awakening: Option<crate::awakening::AwakeningLook>,
     pub local_w: f32,
     pub local_h: f32,
     pub fit: f32,
@@ -188,13 +179,7 @@ pub struct CharDef {
     pub taunt: String,
     pub win_quote: String,
     pub form_name: String,
-    pub forms: Vec<FormInfo>,
-    pub passives: crate::passives::PassiveRules,
-    pub rivals: crate::rivals::Rivals,
-    pub speech: crate::speech::Speech,
-    pub charge_state: i32,
-    pub taunt_state: Option<i32>,
-    pub(crate) dash_states: std::sync::OnceLock<crate::dash_pace::DashStates>,
+    pub forms: Vec<FormInfo>, pub passives: crate::passives::PassiveRules, pub rivals: crate::rivals::Rivals, pub speech: crate::speech::Speech, pub charge_state: i32, pub taunt_state: Option<i32>, pub(crate) dash_states: std::sync::OnceLock<crate::dash_pace::DashStates>,
     pub boss: bool,
     pub mugen_version: f32,
     pub unknown_asserts: Vec<String>,
@@ -221,10 +206,7 @@ impl CharDef {
             name: id.into(),
             display_name: id.into(),
             author: String::new(),
-            source: Source::Native,
-            element: None,
-            weakness: None,
-            awakening: None,
+            source: Source::Native, element: None, weakness: None, awakening: None,
             local_w: 320.0,
             local_h: 240.0,
             fit: 1.0,
@@ -244,13 +226,7 @@ impl CharDef {
             taunt: String::new(),
             win_quote: String::new(),
             form_name: String::new(),
-            forms: vec![],
-            passives: Default::default(),
-            rivals: Default::default(),
-            speech: Default::default(),
-            charge_state: crate::rules::CHARGE_STATE,
-            taunt_state: None,
-            dash_states: Default::default(),
+            forms: vec![], passives: Default::default(), rivals: Default::default(), speech: Default::default(), charge_state: crate::rules::CHARGE_STATE, taunt_state: None, dash_states: Default::default(),
             boss: false,
             mugen_version: 1.0,
             unknown_asserts: vec![],
@@ -289,12 +265,7 @@ impl CharDef {
     }
 
     pub fn units(&self) -> f32 {
-        self.fit
-            * if self.local_w > 0.0 {
-                320.0 / self.local_w
-            } else {
-                1.0
-            }
+        self.fit * if self.local_w > 0.0 { 320.0 / self.local_w } else { 1.0 }
     }
     pub fn c(&self, k: &str, d: f64) -> f64 {
         *self.constants.get(k).unwrap_or(&d)
@@ -347,27 +318,16 @@ impl CharDef {
     /// atlas, so this is only needed by paths that must own the pixels (reflections, thumbnails).
     pub fn rgba_sprite(&self, sprite: (i32, i32)) -> Option<Arc<ImageData>> {
         let spr = self.sprites.get(&sprite)?;
-        if let Some(img) = &spr.image {
-            return Some(img.clone());
-        }
+        if let Some(img) = &spr.image { return Some(img.clone()); }
         let ix = self.indexed.get(&sprite)?;
         let mut cache = self.image_cache.lock().ok()?;
-        if let Some(img) = cache.get(&sprite) {
-            return Some(img.clone());
-        }
-        let pal: &[u8] = match ix.palette.as_deref() {
-            Some(p) => p,
-            None => self.palettes.get(&ix.pal).map(|p| p.as_slice())?,
-        };
-        if pal.len() < 1024 {
-            return None;
-        }
+        if let Some(img) = cache.get(&sprite) { return Some(img.clone()); }
+        let pal: &[u8] = match ix.palette.as_deref() { Some(p) => p, None => self.palettes.get(&ix.pal).map(|p| p.as_slice())? };
+        if pal.len() < 1024 { return None; }
         let pixels = ix.pixels.read();
         let mut rgba = vec![0u8; pixels.len() * 4];
         for (o, &c) in rgba.chunks_exact_mut(4).zip(pixels.iter()) {
-            if c == 0 {
-                continue;
-            }
+            if c == 0 { continue; }
             let p = c as usize * 4;
             o[..3].copy_from_slice(&pal[p..p + 3]);
             o[3] = 255;
@@ -381,31 +341,19 @@ impl CharDef {
     /// then the first idle frame (head crop). Packs often ship a solid dark 9000,1 placeholder, which
     /// would otherwise leave a black tile in the roster and the team strip.
     pub fn portrait_pick(&self) -> Option<(Sprite, Arc<ImageData>, bool)> {
-        self.portrait_pick
-            .get_or_init(|| {
-                let idle = self
-                    .anims
-                    .get(&0)
-                    .and_then(|a| a.frames.first())
-                    .map(|f| (f.group, f.index));
-                for (group, index, full) in [(9000, 1, true), (9000, 0, true)] {
-                    let key = (group, index);
-                    let Some(sprite) = self.sprites.get(&key) else {
-                        continue;
-                    };
-                    let Some(image) = self.rgba_sprite(key) else {
-                        continue;
-                    };
-                    if portrait_pixels_usable(image.rgba()) {
-                        return Some((sprite.clone(), image, full));
-                    }
-                }
-                let key = idle?;
-                let sprite = self.sprites.get(&key)?;
-                let image = self.rgba_sprite(key)?;
-                portrait_pixels_usable(image.rgba()).then(|| (sprite.clone(), image, false))
-            })
-            .clone()
+        self.portrait_pick.get_or_init(|| {
+            let idle = self.anims.get(&0).and_then(|a| a.frames.first()).map(|f| (f.group, f.index));
+            for (group, index, full) in [(9000, 1, true), (9000, 0, true)] {
+                let key = (group, index);
+                let Some(sprite) = self.sprites.get(&key) else { continue };
+                let Some(image) = self.rgba_sprite(key) else { continue };
+                if portrait_pixels_usable(image.rgba()) { return Some((sprite.clone(), image, full)); }
+            }
+            let key = idle?;
+            let sprite = self.sprites.get(&key)?;
+            let image = self.rgba_sprite(key)?;
+            portrait_pixels_usable(image.rgba()).then(|| (sprite.clone(), image, false))
+        }).clone()
     }
 }
 
@@ -457,3 +405,6 @@ pub fn parse_mugen_version(raw: Option<&str>) -> f32 {
         _ => 0.0,
     }
 }
+
+
+ 

@@ -4,23 +4,8 @@ use crate::app::{App, Mode, Screen};
 async fn fight(app: &mut App, dir: &str, name: &str) {
     app.start_fight().await;
     let loaded = app.session.is_some() && matches!(app.screen, Screen::Fight);
-    let side = |n: usize| {
-        app.session
-            .as_ref()
-            .map(|s| {
-                s.m.fighters
-                    .iter()
-                    .filter(|f| !f.is_helper && f.side == n)
-                    .count()
-            })
-            .unwrap_or(0)
-    };
-    println!(
-        "solo {name}: loaded {loaded} · {} vs {} · {}",
-        side(0),
-        side(1),
-        app.msg
-    );
+    let side = |n: usize| app.session.as_ref().map(|s| s.m.fighters.iter().filter(|f| !f.is_helper && f.side == n).count()).unwrap_or(0);
+    println!("solo {name}: loaded {loaded} · {} vs {} · {}", side(0), side(1), app.msg);
     screen(app, dir, &format!("solo-{name}-fight"), 90).await;
     app.session = None;
 }
@@ -33,24 +18,13 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         let _ = app.market.apply_to(&mut app.reg);
         std::thread::sleep(std::time::Duration::from_millis(20));
     }
-    println!(
-        "solo roster: {:?}",
-        app.reg
-            .chars
-            .iter()
-            .map(|c| c.name.as_str())
-            .collect::<Vec<_>>()
-    );
+    println!("solo roster: {:?}", app.reg.chars.iter().map(|c| c.name.as_str()).collect::<Vec<_>>());
     app.screen = Screen::Menu { cur: 6 };
     screen(app, dir, "solo-menu", 40).await;
     app.screen = Screen::Market;
     screen(app, dir, "solo-market", 40).await;
     app.mode = Mode::Cpu;
-    app.screen = Screen::Select {
-        cur: [0, 0],
-        picking: 0,
-        picked: [None, None],
-    };
+    app.screen = Screen::Select { cur: [0, 0], picking: 0, picked: [None, None] };
     screen(app, dir, "solo-select", 40).await;
     app.sel = (0, 0, 0);
     fight(app, dir, "versus").await;
@@ -79,11 +53,7 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     app.boss.squad = 10;
     app.screen = Screen::ArenaSetup { row: 0 };
     screen(app, dir, "solo-boss-setup", 40).await;
-    println!(
-        "solo boss: daily {:?} · pool {:?}",
-        app.daily_boss(),
-        app.boss_pool()
-    );
+    println!("solo boss: daily {:?} · pool {:?}", app.daily_boss(), app.boss_pool());
     let boss = app.daily_boss().unwrap_or(0);
     app.boss.choose_picks(1);
     app.boss_begin_pick();

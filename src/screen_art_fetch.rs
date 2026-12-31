@@ -35,11 +35,7 @@ fn claim(file: &'static str) -> bool {
     SLOTS.with(|slots| slots.borrow_mut().insert(file, Slot::Pending).is_none())
 }
 
-pub(crate) fn get(
-    dir: &'static str,
-    file: &'static str,
-    decode: fn(&[u8]) -> Option<Texture2D>,
-) -> Option<Texture2D> {
+pub(crate) fn get(dir: &'static str, file: &'static str, decode: fn(&[u8]) -> Option<Texture2D>) -> Option<Texture2D> {
     let found = SLOTS.with(|slots| {
         slots.borrow().get(file).map(|slot| match slot {
             Slot::Ready(texture) => Some(texture.clone()),
@@ -55,11 +51,7 @@ pub(crate) fn get(
     None
 }
 
-pub(crate) fn warm(
-    dir: &'static str,
-    files: &[&'static str],
-    decode: fn(&[u8]) -> Option<Texture2D>,
-) {
+pub(crate) fn warm(dir: &'static str, files: &[&'static str], decode: fn(&[u8]) -> Option<Texture2D>) {
     if WARMED.with(|warmed| warmed.replace(true)) {
         return;
     }
@@ -74,9 +66,5 @@ pub(crate) fn warm(
 }
 
 pub(crate) fn release(prefix: &str) {
-    SLOTS.with(|slots| {
-        slots
-            .borrow_mut()
-            .retain(|file, _| !file.starts_with(prefix))
-    });
+    SLOTS.with(|slots| slots.borrow_mut().retain(|file, _| !file.starts_with(prefix)));
 }

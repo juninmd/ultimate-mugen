@@ -1,46 +1,31 @@
 mod additions;
-#[cfg(test)]
-mod additions_tests;
 mod bundle;
-#[cfg(test)]
-mod charge_tests;
 mod convert;
 mod crops;
 mod extra;
 mod inspect;
 mod mcp;
-#[cfg(test)]
-mod native_layer_tests;
 mod parity;
 mod profile;
 mod routes;
 mod source;
+mod tools;
 #[cfg(test)]
 mod tests;
-mod tools;
+#[cfg(test)]
+mod additions_tests;
+#[cfg(test)]
+mod native_layer_tests;
+#[cfg(test)]
+mod charge_tests;
 
 use tools::{Args, TOOLS};
 
 fn usage() -> String {
     let mut text = String::from("mugen2umf: M.U.G.E.N to UMF migration (CLI and MCP server)\n\nusage: mugen2umf <tool> [args]   |   mugen2umf mcp\n\n");
     for t in TOOLS {
-        let params: Vec<String> = t
-            .params
-            .iter()
-            .map(|(k, _, req)| {
-                if *req {
-                    format!("--{k} <..>")
-                } else {
-                    format!("[--{k} <..>]")
-                }
-            })
-            .collect();
-        text += &format!(
-            "  {} {}\n      {}\n",
-            t.name,
-            params.join(" "),
-            t.description
-        );
+        let params: Vec<String> = t.params.iter().map(|(k, _, req)| if *req { format!("--{k} <..>") } else { format!("[--{k} <..>]") }).collect();
+        text += &format!("  {} {}\n      {}\n", t.name, params.join(" "), t.description);
     }
     text
 }

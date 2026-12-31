@@ -3,6 +3,7 @@ use super::parse::{parse, DEFAULT_TEXT};
 use crate::settings::Rules;
 use std::sync::{Mutex, OnceLock};
 
+
 const FILE: &str = "tweaks.toml";
 const POLL_SECONDS: f32 = 1.0;
 
@@ -23,12 +24,7 @@ fn state() -> &'static Mutex<State> {
         let (tweaks, labels, warnings) = parse(text.as_deref().unwrap_or(DEFAULT_TEXT));
         warnings.iter().for_each(|w| eprintln!("tweaks: {w}"));
         super::theme::install(&tweaks);
-        Mutex::new(State {
-            tweaks,
-            labels,
-            last_text: text.or_else(|| Some(DEFAULT_TEXT.into())),
-            idle: 0.0,
-        })
+        Mutex::new(State { tweaks, labels, last_text: text.or_else(|| Some(DEFAULT_TEXT.into())), idle: 0.0 })
     })
 }
 
@@ -40,10 +36,7 @@ pub fn set_accessibility(key: &str, value: &str) {
     let Ok(mut s) = state().lock() else {
         return;
     };
-    let base = s
-        .last_text
-        .clone()
-        .unwrap_or_else(|| DEFAULT_TEXT.to_string());
+    let base = s.last_text.clone().unwrap_or_else(|| DEFAULT_TEXT.to_string());
     let text = super::accessibility::upsert(&base, key, value);
     crate::storage::write(FILE, &text);
     let (tweaks, labels, warnings) = parse(&text);
@@ -56,10 +49,7 @@ pub fn set_accessibility(key: &str, value: &str) {
 
 pub fn label(key: &str) -> Option<String> {
     let s = state().lock().ok()?;
-    s.labels
-        .iter()
-        .find(|(k, _)| k == key)
-        .map(|(_, v)| v.clone())
+    s.labels.iter().find(|(k, _)| k == key).map(|(_, v)| v.clone())
 }
 
 pub fn apply_rules(mut rules: Rules) -> Rules {

@@ -1,6 +1,6 @@
+use tiny_skia::{Color, FillRule, Paint, PathBuilder, Pixmap, PixmapPaint, Transform};
 use crate::chardef::{AnimFrame, Blend, CharDef};
 use crate::matchs::Match;
-use tiny_skia::{Color, FillRule, Paint, PathBuilder, Pixmap, PixmapPaint, Transform};
 
 pub const W: u32 = 420;
 pub const H: u32 = 240;
@@ -40,17 +40,9 @@ fn blit(
     let sx = (W as f32 / 2.0) + pos.0 - camx;
     let sy = ground + pos.1;
     let unit = if sp.scale > 0.0 { sp.scale } else { 1.0 };
-    let pix = if sp.width > 0.0 {
-        sp.width * unit / img.w as f32
-    } else {
-        1.0
-    };
+    let pix = if sp.width > 0.0 { sp.width * unit / img.w as f32 } else { 1.0 };
     let (ax, ay, w) = (sp.axis_x * unit, sp.axis_y * unit, img.w as f32 * pix);
-    let base = if fr.flip_h == (facing >= 0.0) {
-        -(w - ax)
-    } else {
-        -ax
-    };
+    let base = if fr.flip_h == (facing >= 0.0) { -(w - ax) } else { -ax };
     let wx = sx + (fr.x * facing.signum() + base) * size[0];
     let wy = sy + (fr.y - ay) * size[1];
     let ss = [pix * size[0], pix * size[1]];
@@ -134,33 +126,8 @@ pub fn frame(m: &Match, boxes: bool) -> Pixmap {
         if let Some(ai) = f.after_image.as_ref() {
             for k in ai.params.shown(ai.trail.len(), ai.length) {
                 let t = &ai.trail[k];
-                let ghost = AnimFrame {
-                    group: t.group,
-                    index: t.index,
-                    x: t.fx,
-                    y: t.fy,
-                    time: 1,
-                    flip_h: t.flip_h,
-                    flip_v: false,
-                    blend: Blend::None,
-                    alpha: None,
-                    xscale: 1.0,
-                    yscale: 1.0,
-                    angle: 0.0,
-                    clsn1: vec![],
-                    clsn2: vec![],
-                    interp: None,
-                };
-                blit(
-                    &mut c,
-                    def,
-                    &f.own_sprite(&ghost),
-                    (t.x, t.y),
-                    t.facing,
-                    body,
-                    camx,
-                    (0.55 - 0.05 * k as f32).max(0.12),
-                );
+                let ghost = AnimFrame { group: t.group, index: t.index, x: t.fx, y: t.fy, time: 1, flip_h: t.flip_h, flip_v: false, blend: Blend::None, alpha: None, xscale: 1.0, yscale: 1.0, angle: 0.0, clsn1: vec![], clsn2: vec![], interp: None};
+                blit(&mut c, def, &f.own_sprite(&ghost), (t.x, t.y), t.facing, body, camx, (0.55 - 0.05 * k as f32).max(0.12));
             }
         }
         if let Some(fr) = f.sprite_frame() {

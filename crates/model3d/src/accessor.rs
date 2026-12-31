@@ -139,11 +139,7 @@ mod tests {
             "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": 12, "byteStride": stride}]
         });
         let bin = [0u8; 12];
-        Source {
-            json: &json,
-            bin: &bin,
-        }
-        .floats(0)
+        Source { json: &json, bin: &bin }.floats(0)
     }
 
     #[test]

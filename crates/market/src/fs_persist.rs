@@ -8,28 +8,18 @@ pub struct FsPersist {
 fn escape_segment(seg: &str) -> String {
     let mut out = String::with_capacity(seg.len());
     for (i, b) in seg.bytes().enumerate() {
-        if b.is_ascii_digit()
-            || b.is_ascii_lowercase()
-            || matches!(b, b'-' | b'_')
-            || (b == b'.' && i > 0 && !out.ends_with('.'))
-        {
+        if b.is_ascii_digit() || b.is_ascii_lowercase() || matches!(b, b'-' | b'_') || (b == b'.' && i > 0 && !out.ends_with('.')) {
             out.push(b as char);
         } else {
             out.push_str(&format!("%{b:02X}"));
         }
     }
     if out.len() > 120 {
-        let hash = seg.bytes().fold(0xcbf29ce484222325u64, |h, b| {
-            (h ^ b as u64).wrapping_mul(0x100000001b3)
-        });
+        let hash = seg.bytes().fold(0xcbf29ce484222325u64, |h, b| (h ^ b as u64).wrapping_mul(0x100000001b3));
         out.truncate(80);
         out.push_str(&format!("~{hash:016x}"));
     }
-    if out.is_empty() {
-        "%00".into()
-    } else {
-        out
-    }
+    if out.is_empty() { "%00".into() } else { out }
 }
 
 impl FsPersist {
@@ -43,10 +33,7 @@ impl FsPersist {
 
     pub fn path_for(&self, key: &str) -> PathBuf {
         match key.split_once('/') {
-            Some((kind, rest)) => self
-                .root
-                .join(escape_segment(kind))
-                .join(escape_segment(rest)),
+            Some((kind, rest)) => self.root.join(escape_segment(kind)).join(escape_segment(rest)),
             None => self.root.join(escape_segment(key)),
         }
     }
@@ -101,14 +88,9 @@ pub fn default_root() -> PathBuf {
     } else if cfg!(target_os = "macos") {
         home.map(|h| h.join("Library").join("Application Support"))
     } else {
-        std::env::var_os("XDG_DATA_HOME")
-            .map(PathBuf::from)
-            .filter(|p| p.is_absolute())
-            .or_else(|| home.map(|h| h.join(".local").join("share")))
+        std::env::var_os("XDG_DATA_HOME").map(PathBuf::from).filter(|p| p.is_absolute()).or_else(|| home.map(|h| h.join(".local").join("share")))
     };
-    base.unwrap_or_else(|| PathBuf::from("."))
-        .join("ultimate-mugen")
-        .join("market")
+    base.unwrap_or_else(|| PathBuf::from(".")).join("ultimate-mugen").join("market")
 }
 
 #[cfg(test)]
@@ -135,14 +117,7 @@ mod tests {
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
-            assert_eq!(
-                std::fs::metadata(p.path_for("tokens.json"))
-                    .unwrap()
-                    .permissions()
-                    .mode()
-                    & 0o777,
-                0o600
-            );
+            assert_eq!(std::fs::metadata(p.path_for("tokens.json")).unwrap().permissions().mode() & 0o777, 0o600);
         }
         std::fs::remove_dir_all(&dir).ok();
     }

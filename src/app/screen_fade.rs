@@ -22,11 +22,7 @@ fn fades(prev: &Screen, next: &Screen) -> bool {
 
 fn eased(t: f32) -> f32 {
     let p = (t / FADE_SECONDS).clamp(0.0, 1.0);
-    if p < 0.5 {
-        4.0 * p * p * p
-    } else {
-        1.0 - (-2.0 * p + 2.0).powi(3) * 0.5
-    }
+    if p < 0.5 { 4.0 * p * p * p } else { 1.0 - (-2.0 * p + 2.0).powi(3) * 0.5 }
 }
 
 fn lead_at(t: f32, w: f32, h: f32) -> f32 {
@@ -35,12 +31,7 @@ fn lead_at(t: f32, w: f32, h: f32) -> f32 {
 }
 
 fn slab(x0: f32, x1: f32, slant: f32, h: f32, color: Color) {
-    let (a, b, c, d) = (
-        vec2(x0, 0.0),
-        vec2(x1, 0.0),
-        vec2(x1 - slant, h),
-        vec2(x0 - slant, h),
-    );
+    let (a, b, c, d) = (vec2(x0, 0.0), vec2(x1, 0.0), vec2(x1 - slant, h), vec2(x0 - slant, h));
     draw_triangle(a, b, c, color);
     draw_triangle(a, c, d, color);
 }
@@ -61,11 +52,7 @@ impl App {
         let now = discriminant(&self.screen);
         let (prev, mut t) = STATE.with(Cell::get);
         if prev != Some(now) {
-            t = if self.settings.impact > 0 && prev.is_some() && !is_fight_flow(&self.screen) {
-                0.0
-            } else {
-                FADE_SECONDS
-            };
+            t = if self.settings.impact > 0 && prev.is_some() && !is_fight_flow(&self.screen) { 0.0 } else { FADE_SECONDS };
         } else {
             t += dt;
         }
@@ -84,13 +71,6 @@ mod tests {
     fn fight_flow_keeps_its_own_pacing() {
         assert!(!fades(&Screen::Title, &Screen::Fight));
         assert!(!fades(&Screen::Fight, &Screen::Title));
-        assert!(fades(
-            &Screen::Title,
-            &Screen::Select {
-                cur: [0; 2],
-                picking: 0,
-                picked: [None; 2]
-            }
-        ));
+        assert!(fades(&Screen::Title, &Screen::Select { cur: [0; 2], picking: 0, picked: [None; 2] }));
     }
 }

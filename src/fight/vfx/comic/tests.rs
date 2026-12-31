@@ -13,15 +13,7 @@ fn bout() -> Match {
 }
 
 fn hit(damage: f32, guarded: bool) -> Event {
-    Event::Hit {
-        attacker_side: 0,
-        defender_side: 1,
-        damage,
-        guarded,
-        heavy: false,
-        attacker: 0,
-        defender: 1,
-    }
+    Event::Hit { attacker_side: 0, defender_side: 1, damage, guarded, heavy: false, attacker: 0, defender: 1 }
 }
 
 fn page() -> Vfx {
@@ -30,11 +22,7 @@ fn page() -> Vfx {
     v
 }
 
-const KO: Event = Event::Ko {
-    loser_side: 1,
-    silent: true,
-    slow: true,
-};
+const KO: Event = Event::Ko { loser_side: 1, silent: true, slow: true };
 
 #[test]
 fn only_a_hard_hit_that_lands_makes_a_sound_in_letters() {
@@ -85,8 +73,5 @@ fn the_deciding_blow_is_drawn_in_ink_instead_of_a_white_flash() {
     for _ in 0..12 {
         v.update(1.0 / 60.0);
     }
-    assert!(
-        v.inked(1.0).is_none(),
-        "the fight goes on after two frames of ink"
-    );
+    assert!(v.inked(1.0).is_none(), "the fight goes on after two frames of ink");
 }

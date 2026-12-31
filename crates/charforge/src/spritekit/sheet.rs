@@ -23,43 +23,20 @@ pub struct SliceOptions {
 
 impl Default for SliceOptions {
     fn default() -> Self {
-        SliceOptions {
-            mode: SliceMode::Auto { merge_distance: 4 },
-            group: 0,
-            start_item: 0,
-            axis: AxisMode::Feet,
-            mask: MaskOptions::default(),
-            max_colors: 256,
-        }
+        SliceOptions { mode: SliceMode::Auto { merge_distance: 4 }, group: 0, start_item: 0, axis: AxisMode::Feet, mask: MaskOptions::default(), max_colors: 256 }
     }
 }
 
-fn crop(
-    image: &Rgba,
-    left: usize,
-    top: usize,
-    right: usize,
-    bottom: usize,
-    mask: &super::regions::Mask,
-) -> Rgba {
+fn crop(image: &Rgba, left: usize, top: usize, right: usize, bottom: usize, mask: &super::regions::Mask) -> Rgba {
     let (width, height) = (right - left, bottom - top);
     let mut data = Vec::with_capacity(width * height * 4);
     for y in top..bottom {
         for x in left..right {
             let pixel = image.pixel(x, y);
-            data.extend_from_slice(&[
-                pixel[0],
-                pixel[1],
-                pixel[2],
-                if mask.at(x, y) { 255 } else { 0 },
-            ]);
+            data.extend_from_slice(&[pixel[0], pixel[1], pixel[2], if mask.at(x, y) { 255 } else { 0 }]);
         }
     }
-    Rgba {
-        width,
-        height,
-        data,
-    }
+    Rgba { width, height, data }
 }
 
 pub fn slice_sheet(sheet: &Path, out_dir: &Path, options: &SliceOptions) -> Result<Value, String> {
@@ -71,22 +48,13 @@ pub fn slice_sheet(sheet: &Path, out_dir: &Path, options: &SliceOptions) -> Resu
     };
     assign_axes(&mut regions, &mask, options.axis, 6);
     std::fs::create_dir_all(out_dir).map_err(|e| format!("{}: {e}", out_dir.display()))?;
-    let crops: Vec<Rgba> = regions
-        .iter()
-        .map(|r| crop(&image, r.left, r.top, r.right, r.bottom, &mask))
-        .collect();
+    let crops: Vec<Rgba> = regions.iter().map(|r| crop(&image, r.left, r.top, r.right, r.bottom, &mask)).collect();
     let (palette, exact) = shared_palette(&crops, options.max_colors);
     let mut sprites = Vec::new();
     for (offset, (region, sprite)) in regions.iter().zip(&crops).enumerate() {
         let item = options.start_item + offset as i64;
         let file = format!("{}_{}.png", options.group, item);
-        write_indexed_png(
-            &out_dir.join(&file),
-            sprite.width,
-            sprite.height,
-            &to_indexed(sprite, &palette),
-            &palette,
-        )?;
+        write_indexed_png(&out_dir.join(&file), sprite.width, sprite.height, &to_indexed(sprite, &palette), &palette)?;
         sprites.push(json!({
             "group": options.group, "item": item, "file": file,
             "box": [region.left, region.top, region.right, region.bottom],

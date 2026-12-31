@@ -10,15 +10,8 @@ const RIM: f32 = 3.5;
 fn spikes(ui: &Ui, (x, y): (f32, f32), (rx, ry): (f32, f32), grow: f32) -> [Vec2; POINTS] {
     std::array::from_fn(|i| {
         let angle = i as f32 * TAU / POINTS as f32;
-        let long = if i % 2 == 0 {
-            0.82 + 0.3 * hash(i as f32)
-        } else {
-            0.56
-        };
-        vec2(
-            ui.x(x + angle.cos() * (rx * long + grow)),
-            ui.y(y + angle.sin() * (ry * long + grow)),
-        )
+        let long = if i % 2 == 0 { 0.82 + 0.3 * hash(i as f32) } else { 0.56 };
+        vec2(ui.x(x + angle.cos() * (rx * long + grow)), ui.y(y + angle.sin() * (ry * long + grow)))
     })
 }
 
@@ -34,8 +27,5 @@ pub fn splash(ui: &Ui, at: (f32, f32), reach: (f32, f32), color: Color) {
     poly::solid(&shape, color);
     let middle = vec2(ui.x(at.0), ui.y(at.1));
     let core = shape.map(|p| middle + (p - middle) * 0.62);
-    poly::solid(
-        &core,
-        poly::with_a(poly::lerp_c(color, WHITE, 0.7), color.a),
-    );
+    poly::solid(&core, poly::with_a(poly::lerp_c(color, WHITE, 0.7), color.a));
 }

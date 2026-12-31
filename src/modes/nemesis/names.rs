@@ -1,18 +1,7 @@
 use super::memory::How;
 use crate::i18n::{get, Lang};
 
-const STREET: [&str; 10] = [
-    "Tonhão",
-    "Navalha",
-    "Zé Trovão",
-    "Marreta",
-    "Beto Pitbull",
-    "Cabuloso",
-    "Dentinho",
-    "Caolho",
-    "Sinistro",
-    "Tião Medonho",
-];
+const STREET: [&str; 10] = ["Tonhão", "Navalha", "Zé Trovão", "Marreta", "Beto Pitbull", "Cabuloso", "Dentinho", "Caolho", "Sinistro", "Tião Medonho"];
 
 type Epithet = (&'static str, [&'static str; 3]);
 
@@ -20,10 +9,7 @@ const FAIR: [Epithet; 4] = [
     ("jaw", ["Quebra-Queixo", "Jawbreaker", "Rompequijadas"]),
     ("merciless", ["Sem Dó", "Merciless", "Sin Piedad"]),
     ("nightmare", ["Pesadelo", "Nightmare", "Pesadilla"]),
-    (
-        "bill",
-        ["Cobra a Conta", "Debt Collector", "Cobra la Cuenta"],
-    ),
+    ("bill", ["Cobra a Conta", "Debt Collector", "Cobra la Cuenta"]),
 ];
 const CLOCK: Epithet = ("clock", ["Sem Pressa", "No Hurry", "Sin Prisa"]);
 const SWIFT: Epithet = ("swift", ["Relâmpago", "Lightning", "Relámpago"]);
@@ -31,17 +17,11 @@ const UNTOUCHED: Epithet = ("untouched", ["Intocável", "Untouchable", "Intocabl
 const HAIR: Epithet = ("hair", ["Osso Duro", "Diehard", "Hueso Duro"]);
 
 pub fn seed(text: &str) -> u32 {
-    text.bytes().fold(0x811c_9dc5, |hash, byte| {
-        (hash ^ u32::from(byte)).wrapping_mul(0x0100_0193)
-    })
+    text.bytes().fold(0x811c_9dc5, |hash, byte| (hash ^ u32::from(byte)).wrapping_mul(0x0100_0193))
 }
 
 pub(super) fn given(id: &str, name: &str, seed: u32) -> String {
-    if id.starts_with("npc_") {
-        STREET[seed as usize % STREET.len()].into()
-    } else {
-        name.into()
-    }
+    if id.starts_with("npc_") { STREET[seed as usize % STREET.len()].into() } else { name.into() }
 }
 
 pub(super) fn epithet(how: How, seed: u32) -> &'static str {
@@ -55,11 +35,7 @@ pub(super) fn epithet(how: How, seed: u32) -> &'static str {
 }
 
 pub fn shown(key: &str) -> &'static str {
-    let known = FAIR
-        .iter()
-        .chain([&CLOCK, &SWIFT, &UNTOUCHED, &HAIR])
-        .find(|(id, _)| *id == key)
-        .unwrap_or(&FAIR[2]);
+    let known = FAIR.iter().chain([&CLOCK, &SWIFT, &UNTOUCHED, &HAIR]).find(|(id, _)| *id == key).unwrap_or(&FAIR[2]);
     known.1[match get() {
         Lang::Pt => 0,
         Lang::En => 1,

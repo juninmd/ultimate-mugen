@@ -25,18 +25,11 @@ type Edge = [[f32; 2]; 2];
 
 fn curve(points: &[Edge], from: usize, t: f32) -> Edge {
     let at = |i: usize| points[i.min(points.len() - 1)];
-    let (a, b, c, d) = (
-        at(from.saturating_sub(1)),
-        at(from),
-        at(from + 1),
-        at(from + 2),
-    );
+    let (a, b, c, d) = (at(from.saturating_sub(1)), at(from), at(from + 1), at(from + 2));
     [0, 1].map(|end| {
         [0, 1].map(|axis| {
             let [a, b, c, d] = [a, b, c, d].map(|edge| edge[end][axis]);
-            b + t
-                * 0.5
-                * (c - a + t * (2.0 * a - 5.0 * b + 4.0 * c - d + t * (3.0 * (b - c) + d - a)))
+            b + t * 0.5 * (c - a + t * (2.0 * a - 5.0 * b + 4.0 * c - d + t * (3.0 * (b - c) + d - a)))
         })
     })
 }
@@ -49,43 +42,25 @@ fn quad(a: Edge, b: Edge, color: Color) {
 
 pub(super) fn draw(b: &Binding, drawn: &Drawn, clip: &ClipBinding, ticks: i32, height: f32) {
     let count = steps(ticks);
-    let Some((blade, color)) = b
-        .blade
-        .as_ref()
-        .filter(|_| count > 0 && crate::lite::afterimage())
-    else {
+    let Some((blade, color)) = b.blade.as_ref().filter(|_| count > 0 && crate::lite::afterimage()) else {
         return;
     };
     let mut edges = [[[0.0; 2]; 2]; STEPS + 1];
     for (k, edge) in edges[..=count].iter_mut().enumerate() {
-        *edge = blade
-            .swing(&b.model, clip, ticks, k as f32 * STEP)
-            .map(|p| drawn.screen(p));
+        *edge = blade.swing(&b.model, clip, ticks, k as f32 * STEP).map(|p| drawn.screen(p));
     }
     let edges = &edges[..=count];
     let mid = |[from, to]: Edge| [(from[0] + to[0]) / 2.0, (from[1] + to[1]) / 2.0];
     set_blend(GfxBlend::Add);
     for (k, pair) in edges.windows(2).enumerate() {
-        let moved =
-            (pair[0][1][0] - pair[1][1][0]).hypot(pair[0][1][1] - pair[1][1][1]) / (height * STEP);
+        let moved = (pair[0][1][0] - pair[1][1][0]).hypot(pair[0][1][1] - pair[1][1][1]) / (height * STEP);
         for part in 0..SMOOTH {
             let [t, u] = [part, part + 1].map(|n| n as f32 / SMOOTH as f32);
             let alpha = EDGE * strength(moved, k as f32 + t);
             if alpha > 0.0 {
                 let (new, old) = (curve(edges, k, t), curve(edges, k, u));
-                quad(
-                    [mid(new), new[1]],
-                    [mid(old), old[1]],
-                    Color { a: alpha, ..*color },
-                );
-                quad(
-                    [new[0], mid(new)],
-                    [old[0], mid(old)],
-                    Color {
-                        a: alpha * INNER,
-                        ..*color
-                    },
-                );
+                quad([mid(new), new[1]], [mid(old), old[1]], Color { a: alpha, ..*color });
+                quad([new[0], mid(new)], [old[0], mid(old)], Color { a: alpha * INNER, ..*color });
             }
         }
     }
@@ -113,9 +88,7 @@ mod tests {
 
     #[test]
     fn the_smooth_edge_goes_through_every_sampled_blade() {
-        let points: Vec<Edge> = (0..4)
-            .map(|i| [[i as f32, 0.0], [i as f32, (i * i) as f32]])
-            .collect();
+        let points: Vec<Edge> = (0..4).map(|i| [[i as f32, 0.0], [i as f32, (i * i) as f32]]).collect();
         for from in 0..3 {
             assert_eq!(curve(&points, from, 0.0), points[from]);
             assert_eq!(curve(&points, from, 1.0), points[from + 1]);

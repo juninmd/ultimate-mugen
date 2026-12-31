@@ -81,34 +81,15 @@ const VOICES: [Voice; 9] = [
 
 const STRANGER: Voice = Voice {
     boss: "",
-    watch: l(
-        "Quem é {hero}? Não importa. Nesta arena, todo nome acaba igual.",
-        "Who is {hero}? It does not matter. In this arena every name ends the same.",
-        "¿Quién es {hero}? No importa. En esta arena todo nombre acaba igual.",
-    ),
-    advice: l(
-        "{boss} nunca perdeu aqui. Só quer dizer que ninguém tentou do seu jeito.",
-        "{boss} has never lost here. It only means no one tried it your way.",
-        "{boss} nunca ha perdido aquí. Solo significa que nadie lo intentó a tu manera.",
-    ),
-    gloat: l(
-        "Acabou. Ninguém se levanta duas vezes.",
-        "It is over. No one gets up twice.",
-        "Se acabó. Nadie se levanta dos veces.",
-    ),
-    next: l(
-        "Uma coroa caiu. A próxima já tem dono.",
-        "One crown has fallen. The next one already has an owner.",
-        "Una corona cayó. La próxima ya tiene dueño.",
-    ),
+    watch: l("Quem é {hero}? Não importa. Nesta arena, todo nome acaba igual.", "Who is {hero}? It does not matter. In this arena every name ends the same.", "¿Quién es {hero}? No importa. En esta arena todo nombre acaba igual."),
+    advice: l("{boss} nunca perdeu aqui. Só quer dizer que ninguém tentou do seu jeito.", "{boss} has never lost here. It only means no one tried it your way.", "{boss} nunca ha perdido aquí. Solo significa que nadie lo intentó a tu manera."),
+    gloat: l("Acabou. Ninguém se levanta duas vezes.", "It is over. No one gets up twice.", "Se acabó. Nadie se levanta dos veces."),
+    next: l("Uma coroa caiu. A próxima já tem dono.", "One crown has fallen. The next one already has an owner.", "Una corona cayó. La próxima ya tiene dueño."),
 };
 
 pub fn voice(boss: &str) -> &'static Voice {
     let id = super::clean_id(boss);
-    VOICES
-        .iter()
-        .find(|voice| voice.boss == id)
-        .unwrap_or(&STRANGER)
+    VOICES.iter().find(|voice| voice.boss == id).unwrap_or(&STRANGER)
 }
 
 #[cfg(test)]
@@ -126,13 +107,7 @@ mod tests {
                 assert!(line.is_complete(), "{id}: {line:?}");
                 assert!(said.insert(line.pt), "{id} repeats {}", line.pt);
                 for tag in ["{hero}", "{boss}"] {
-                    assert!(
-                        [line.en, line.es]
-                            .iter()
-                            .all(|text| text.contains(tag) == line.pt.contains(tag)),
-                        "{id}: {tag} in {}",
-                        line.pt
-                    );
+                    assert!([line.en, line.es].iter().all(|text| text.contains(tag) == line.pt.contains(tag)), "{id}: {tag} in {}", line.pt);
                 }
             }
         }

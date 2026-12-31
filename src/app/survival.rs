@@ -119,13 +119,7 @@ impl App {
         self.session
             .as_ref()
             .and_then(|s| s.m.fighters.iter().find(|f| !f.is_helper && f.side == 0))
-            .map(|f| {
-                if f.life_max > 0.0 {
-                    (f.life / f.life_max).clamp(0.0, 1.0)
-                } else {
-                    1.0
-                }
-            })
+            .map(|f| if f.life_max > 0.0 { (f.life / f.life_max).clamp(0.0, 1.0) } else { 1.0 })
             .unwrap_or(1.0)
     }
 
@@ -172,29 +166,15 @@ impl App {
     pub(crate) fn survival_over(&mut self, cur: usize, new_record: bool) {
         let Some(s) = self.survival else { return };
         self.session = None;
-        self.screen = Screen::SurvivalOver {
-            score: s.score,
-            rounds: s.fights_won(),
-            cur,
-            new_record,
-        };
+        self.screen = Screen::SurvivalOver { score: s.score, rounds: s.fights_won(), cur, new_record };
     }
 
     fn survival_mates(&self) -> Vec<usize> {
-        self.team
-            .as_ref()
-            .map(|t| t.members[0].clone())
-            .unwrap_or_default()
+        self.team.as_ref().map(|t| t.members[0].clone()).unwrap_or_default()
     }
 
     pub(crate) async fn survival_over_screen(&mut self) {
-        let Screen::SurvivalOver {
-            score,
-            rounds,
-            cur: start,
-            new_record,
-        } = self.screen
-        else {
+        let Screen::SurvivalOver { score, rounds, cur: start, new_record } = self.screen else {
             return;
         };
         crate::screen_art::ScreenArt::Results.background(&self.ui);
@@ -311,26 +291,17 @@ impl App {
                     self.replaying = None;
                     self.session = None;
                     self.survival = None;
-                    self.screen = Screen::Menu {
-                        cur: crate::app::menu_return::slot(),
-                    };
+                    self.screen = Screen::Menu { cur: crate::app::menu_return::slot() };
                 }
             }
             return;
         }
         if self.c.pressed(nav::BACK) || is_key_pressed(KeyCode::Escape) {
             self.survival = None;
-            self.screen = Screen::Menu {
-                cur: crate::app::menu_return::slot(),
-            };
+            self.screen = Screen::Menu { cur: crate::app::menu_return::slot() };
             return;
         }
-        self.screen = Screen::SurvivalOver {
-            score,
-            rounds,
-            cur,
-            new_record,
-        };
+        self.screen = Screen::SurvivalOver { score, rounds, cur, new_record };
     }
 
     /// Top banner during a Survival fight (round, score, life and best).

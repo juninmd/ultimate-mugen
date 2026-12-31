@@ -6,10 +6,7 @@ fn resolve(names: &HashMap<String, i64>, target: &str, base: i64) -> Result<i64,
     if let Ok(number) = target.parse::<i64>() {
         return Ok(number);
     }
-    names
-        .get(target)
-        .copied()
-        .ok_or_else(|| format!("move {base}: phase {target:?} does not exist"))
+    names.get(target).copied().ok_or_else(|| format!("move {base}: phase {target:?} does not exist"))
 }
 
 pub fn expand_phases(move_: &Table) -> Result<Vec<Table>, String> {
@@ -24,12 +21,8 @@ pub fn expand_phases(move_: &Table) -> Result<Vec<Table>, String> {
     for (position, phase) in phases.iter().enumerate() {
         let mut merged = match get_text(phase, "like") {
             Some(like) => {
-                let source = built
-                    .iter()
-                    .find(|p| get_text(p, "name").as_deref() == Some(like.as_str()))
-                    .ok_or_else(|| {
-                        format!("move {base}: like = {like:?} must name an earlier phase")
-                    })?;
+                let source = built.iter().find(|p| get_text(p, "name").as_deref() == Some(like.as_str()))
+                    .ok_or_else(|| format!("move {base}: like = {like:?} must name an earlier phase"))?;
                 let mut copy = source.clone();
                 for key in ["name", "state", "_phase_of"] {
                     copy.remove(key);
@@ -43,10 +36,7 @@ pub fn expand_phases(move_: &Table) -> Result<Vec<Table>, String> {
         }
         merged.insert("kind".into(), Value::String(kind.clone()));
         merged.insert("_phase_of".into(), Value::Integer(base));
-        let state = merged
-            .get("state")
-            .and_then(Value::as_integer)
-            .unwrap_or(base + position as i64 + 1);
+        let state = merged.get("state").and_then(Value::as_integer).unwrap_or(base + position as i64 + 1);
         merged.insert("state".into(), Value::Integer(state));
         if let Some(name) = get_text(&merged, "name") {
             names.insert(name, state);
@@ -57,15 +47,11 @@ pub fn expand_phases(move_: &Table) -> Result<Vec<Table>, String> {
     root.remove("phases");
     let mut all = vec![root];
     all.extend(built);
-    let chain: Vec<usize> = (0..all.len())
-        .filter(|&i| i == 0 || all[i].get("helper").and_then(Value::as_bool) != Some(true))
-        .collect();
+    let chain: Vec<usize> = (0..all.len()).filter(|&i| i == 0 || all[i].get("helper").and_then(Value::as_bool) != Some(true)).collect();
     for (position, &index) in chain.iter().enumerate() {
         let next = match get_text(&all[index], "next") {
             Some(target) => Some(resolve(&names, &target, base)?),
-            None => chain
-                .get(position + 1)
-                .map(|&n| get_int(&all[n], "state", 0)),
+            None => chain.get(position + 1).map(|&n| get_int(&all[n], "state", 0)),
         };
         if let Some(next) = next {
             all[index].insert("_next".into(), Value::Integer(next));

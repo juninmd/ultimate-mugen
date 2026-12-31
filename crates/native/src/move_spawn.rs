@@ -25,9 +25,7 @@ pub struct SpawnSpec {
 }
 
 fn line<T: std::fmt::Display>(key: &str, v: &Option<T>) -> String {
-    v.as_ref()
-        .map(|v| format!("{key} = {v}\n"))
-        .unwrap_or_default()
+    v.as_ref().map(|v| format!("{key} = {v}\n")).unwrap_or_default()
 }
 
 pub(super) fn spawn_cns(m: &NativeMove, sid: i32) -> String {

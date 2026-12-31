@@ -99,10 +99,7 @@ fn the_idle_pose_stands_on_the_floor_whatever_the_first_clip_does() {
     let (mut posed, mut tris) = (Posed::default(), Vec::new());
     m.pose_binding(map.resolve(20), 0, &mut posed);
     m.project(&posed, &cam, Facing::Right, [0.0, 0.0], &mut tris);
-    let lowest = tris
-        .iter()
-        .flat_map(|t| t.points.iter().map(|p| p[1]))
-        .fold(f32::MIN, f32::max);
+    let lowest = tris.iter().flat_map(|t| t.points.iter().map(|p| p[1])).fold(f32::MIN, f32::max);
     assert!(lowest.abs() < 0.5, "lowest point at {lowest}");
     assert_eq!(cam.pixels_per_unit, scale, "the size does not change");
 }

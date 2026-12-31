@@ -14,10 +14,7 @@ fn cut(view: &View, (w, h): (f32, f32)) -> (Rect, f32) {
     let (left, top) = ((w - VW * k) / 2.0, h - tall);
     let (x, y) = (view.x - VW / 2.0 / view.zoom, view.y - VH / 2.0 / view.zoom);
     let shown = (VH / view.zoom).min(VH - y);
-    (
-        Rect::new(left + x * k, top + y * k, VW * k / view.zoom, shown * k),
-        shown * view.zoom,
-    )
+    (Rect::new(left + x * k, top + y * k, VW * k / view.zoom, shown * k), shown * view.zoom)
 }
 
 impl App {
@@ -46,12 +43,7 @@ impl App {
     pub(super) fn draw_ground(&mut self, image: &Arc<ImageData>, view: &View) {
         let (source, tall) = cut(view, (image.w as f32, image.h as f32));
         let texture = self.g.texture(image, true);
-        let params = DrawTextureParams {
-            source: Some(source),
-            dest_size: Some(vec2(VW * self.ui.s, tall * self.ui.s)),
-            linear: true,
-            ..Default::default()
-        };
+        let params = DrawTextureParams { source: Some(source), dest_size: Some(vec2(VW * self.ui.s, tall * self.ui.s)), linear: true, ..Default::default() };
         draw_texture_ex(&texture, self.ui.x(0.0), self.ui.y(0.0), WHITE, params);
     }
 }
@@ -68,11 +60,7 @@ mod tests {
                 for zoom in [1.0, 1.5] {
                     let (source, tall) = cut(&framing([View { x, y, zoom }; 2], 0.5), size);
                     assert!(source.x >= -0.01 && source.y >= -0.01, "{size:?}");
-                    assert!(
-                        source.x + source.w <= size.0 + 0.01
-                            && source.y + source.h <= size.1 + 0.01,
-                        "{size:?}"
-                    );
+                    assert!(source.x + source.w <= size.0 + 0.01 && source.y + source.h <= size.1 + 0.01, "{size:?}");
                     assert!(tall > 0.0 && tall <= VH + 0.01);
                 }
             }

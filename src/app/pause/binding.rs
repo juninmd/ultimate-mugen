@@ -44,19 +44,12 @@ mod tests {
         assert_eq!(ok_slot(&sc, "f", "a"), 0);
         sc.assign("f", 0, "a");
         assert_eq!(ok_slot(&sc, "f", "b"), 1);
-        assert_eq!(
-            ok_slot(&sc, "f", "a"),
-            0,
-            "a bound move targets its own slot so OK clears it"
-        );
+        assert_eq!(ok_slot(&sc, "f", "a"), 0, "a bound move targets its own slot so OK clears it");
     }
 
     #[test]
     fn keyboard_digits_map_to_slots() {
-        for (i, key) in [KeyCode::Key1, KeyCode::Key2, KeyCode::Key3, KeyCode::Key4]
-            .into_iter()
-            .enumerate()
-        {
+        for (i, key) in [KeyCode::Key1, KeyCode::Key2, KeyCode::Key3, KeyCode::Key4].into_iter().enumerate() {
             let held = held_slots([], |kc| kc == key);
             assert_eq!(held, k::SLOTS[i]);
             assert_eq!(fresh_slot(held, 0), Some(i));
@@ -67,10 +60,7 @@ mod tests {
     fn gamepad_shoulders_map_to_slots_and_ignore_other_bits() {
         let held = held_slots([k::SLOT3 | k::X | k::U], |_| false);
         assert_eq!(held, k::SLOT3);
-        assert_eq!(
-            held_slots([k::SLOT1, k::SLOT4], |_| false),
-            k::SLOT1 | k::SLOT4
-        );
+        assert_eq!(held_slots([k::SLOT1, k::SLOT4], |_| false), k::SLOT1 | k::SLOT4);
     }
 
     #[test]

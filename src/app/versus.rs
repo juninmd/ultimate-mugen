@@ -87,11 +87,7 @@ impl App {
                 Align::Center,
                 true,
             );
-            self.rating_box(
-                (x + card - 25.0, y + card - 17.0, 25.0, 17.0),
-                self.rating(reg_i).overall(),
-                k,
-            );
+            self.rating_box((x + card - 25.0, y + card - 17.0, 25.0, 17.0), self.rating(reg_i).overall(), k);
             if active {
                 self.ui.rect_lines(
                     x - 2.0,
@@ -182,26 +178,9 @@ impl App {
             })
         {
             let b_anim = if self.boss_idx() == Some(b) && self.mode == Mode::Arcade {
-                match self.arcade_boss_phase() {
-                    0 | 1 => 0,
-                    2 => -1000,
-                    _ => -2000,
-                }
-            } else if d.anims.contains_key(&181) {
-                181
-            } else {
-                0
-            };
-            self.draw_char_fit(
-                &d,
-                b_anim,
-                pt,
-                1010.0 + ro * 1.25,
-                596.0 + bob,
-                520.0,
-                520.0,
-                true,
-            );
+                match self.arcade_boss_phase() { 0 | 1 => 0, 2 => -1000, _ => -2000 }
+            } else if d.anims.contains_key(&181) { 181 } else { 0 };
+            self.draw_char_fit(&d, b_anim, pt, 1010.0 + ro * 1.25, 596.0 + bob, 520.0, 520.0, true);
         }
 
         self.vs_seam(split, lean);
@@ -244,8 +223,7 @@ impl App {
                 false,
             );
             let chip_x = if side == 0 { x + w - 90.0 } else { x + 20.0 };
-            self.ui
-                .adapted_plate(chip_x, y + 56.0, 70.0, 22.0, Some(tint(col, 0.9)));
+            self.ui.adapted_plate(chip_x, y + 56.0, 70.0, 22.0, Some(tint(col, 0.9)));
             self.ui.text(
                 tags[side],
                 chip_x + 35.0,
@@ -287,17 +265,9 @@ impl App {
         let sub = if self.boss_rite().is_some() {
             crate::app::cutscene::titles::trial_act(&self.reg.chars[self.sel.1].id, phase)
         } else if phase == 3 {
-            tr(
-                "ARCADE · CLÍMAX SUPREMO: ECLIPSE PRIMORDIAL",
-                "ARCADE · SUPREME CLIMAX: PRIMORDIAL ECLIPSE",
-            )
-            .to_string()
+            tr("ARCADE · CLÍMAX SUPREMO: ECLIPSE PRIMORDIAL", "ARCADE · SUPREME CLIMAX: PRIMORDIAL ECLIPSE").to_string()
         } else if phase == 2 {
-            tr(
-                "ARCADE · DESAFIO FINAL: ECLIPSE ABSOLUTO",
-                "ARCADE · FINAL CHALLENGE: ABSOLUTE ECLIPSE",
-            )
-            .to_string()
+            tr("ARCADE · DESAFIO FINAL: ECLIPSE ABSOLUTO", "ARCADE · FINAL CHALLENGE: ABSOLUTE ECLIPSE").to_string()
         } else if let Some(label) = self.own_body_label() {
             label.to_string()
         } else if let Some(tm) = &self.team {
@@ -309,20 +279,10 @@ impl App {
                     tm.members[1].len()
                 )
             } else {
-                format!(
-                    "{} · {}º vs {}º",
-                    tr("EQUIPE SEQUÊNCIA", "TEAM TURNS"),
-                    tm.idx[0] + 1,
-                    tm.idx[1] + 1
-                )
+                format!("{} · {}º vs {}º", tr("EQUIPE SEQUÊNCIA", "TEAM TURNS"), tm.idx[0] + 1, tm.idx[1] + 1)
             }
         } else if let Some(run) = &self.arcade {
-            format!(
-                "ARCADE · {} {}/{}",
-                tr("LUTA", "FIGHT"),
-                run.index + 1,
-                run.ladder.len()
-            )
+            format!("ARCADE · {} {}/{}", tr("LUTA", "FIGHT"), run.index + 1, run.ladder.len())
         } else {
             self.mode.label().to_string()
         };
@@ -347,8 +307,7 @@ impl App {
 
         self.draw_impact_ring(t);
         self.draw_versus_score(t, [ca, cb]);
-        self.draw_vs_profiles(t);
-        self.draw_vs_bond(t);
+        self.draw_vs_profiles(t); self.draw_vs_bond(t);
         let flash =
             (1.0 - ((t - 0.45).abs() / 0.12)).clamp(0.0, 1.0) * self.g.fx_gain.min(1.0) * 0.55;
         if flash > 0.01 {

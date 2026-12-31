@@ -128,6 +128,7 @@ pub(super) fn layers() -> Vec<Layer> {
             rect(pm, t, 0.0, 12.0, w, 1.6, &solid(rgba("#d8fff8", 0.4)));
             grain(pm, rr, (0.0, 12.0, w, 18.0), 5.0, 5.0, 0.5, 4.0);
         }),
+
         // 5 dynamic foreground: hanging charms
         dynamic(560.0, 240.0, 0.0, 1.2, 1.0, true),
     ]

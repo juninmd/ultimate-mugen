@@ -1,6 +1,6 @@
 use crate::app::cutscene::fate;
-use crate::app::cutscene::interlude::{AFTER, DAWN, EVE, NIGHTMARE, RISE, WATCH};
 use crate::app::cutscene::possession::{CHALLENGER, FREED, POSSESSION, TOGETHER};
+use crate::app::cutscene::interlude::{AFTER, DAWN, EVE, NIGHTMARE, RISE, WATCH};
 use crate::app::{App, Mode, Screen};
 
 const FEWEST_RIVALS: usize = 3;
@@ -23,34 +23,23 @@ pub(super) fn due(rivals: usize, wins: usize, told: u8) -> Option<u8> {
 
 impl App {
     pub(crate) fn tells_an_interlude(&mut self, wins: usize) -> bool {
-        let Some(kind) = self.arcade_interlude(wins) else {
-            return false;
-        };
+        let Some(kind) = self.arcade_interlude(wins) else { return false };
         if let Some(run) = self.arcade.as_mut() {
             run.told = kind;
         }
-        self.screen = Screen::Cutscene {
-            kind,
-            page: 0,
-            t: 0.0,
-        };
+        self.screen = Screen::Cutscene { kind, page: 0, t: 0.0 };
         true
     }
 
     fn arcade_interlude(&self, wins: usize) -> Option<u8> {
-        let run = self
-            .arcade
-            .as_ref()
-            .filter(|run| self.mode == Mode::Arcade && !run.routed())?;
+        let run = self.arcade.as_ref().filter(|run| self.mode == Mode::Arcade && !run.routed())?;
         let boss = self.boss_idx()?;
         let rivals = run.ladder.iter().position(|&rung| rung == boss)?;
         due(rivals, wins, run.told)
     }
 
     pub(crate) fn rival_waits(&self) -> bool {
-        self.arcade
-            .as_ref()
-            .is_some_and(|run| self.story_rival_cue(run.index))
+        self.arcade.as_ref().is_some_and(|run| self.story_rival_cue(run.index))
     }
 
     pub(crate) fn beaten_rival(&self) -> Option<usize> {
@@ -59,16 +48,9 @@ impl App {
     }
 
     pub(crate) fn next_boss(&self) -> Option<usize> {
-        let next = self
-            .boss_progression
-            .current_boss_id(&self.player_char_id());
+        let next = self.boss_progression.current_boss_id(&self.player_char_id());
         let beaten = self.boss_idx();
-        (0..self.reg.chars.len())
-            .find(|&i| {
-                crate::boss::clean_id(&self.reg.chars[i].id) == next
-                    && !self.reg.chars[i].broken.get()
-            })
-            .filter(|&i| Some(i) != beaten)
+        (0..self.reg.chars.len()).find(|&i| crate::boss::clean_id(&self.reg.chars[i].id) == next && !self.reg.chars[i].broken.get()).filter(|&i| Some(i) != beaten)
     }
 
     pub(crate) fn scene_boss(&self, kind: u8) -> Option<usize> {
@@ -96,16 +78,10 @@ impl App {
         if winner != 1 || self.arcade_boss_phase() == 0 {
             return false;
         }
-        let Some(run) = self.arcade.as_mut().filter(|run| !run.rose) else {
-            return false;
-        };
+        let Some(run) = self.arcade.as_mut().filter(|run| !run.rose) else { return false };
         run.rose = true;
         self.session = None;
-        self.screen = Screen::Cutscene {
-            kind: RISE,
-            page: 0,
-            t: 0.0,
-        };
+        self.screen = Screen::Cutscene { kind: RISE, page: 0, t: 0.0 };
         true
     }
 }
@@ -127,10 +103,7 @@ mod tests {
 
     #[test]
     fn an_interlude_pushed_aside_by_an_ambush_is_told_one_fight_later() {
-        assert_eq!(
-            climb(8, Some(2))[2..5],
-            [None, Some(WATCH), Some(NIGHTMARE)]
-        );
+        assert_eq!(climb(8, Some(2))[2..5], [None, Some(WATCH), Some(NIGHTMARE)]);
     }
 
     #[test]
@@ -142,31 +115,14 @@ mod tests {
     #[test]
     fn a_full_ladder_tells_three_different_interludes_before_the_boss() {
         let told = climb(8, None);
-        assert_eq!(
-            told,
-            [
-                None,
-                None,
-                Some(WATCH),
-                None,
-                Some(NIGHTMARE),
-                None,
-                None,
-                Some(EVE),
-                None
-            ]
-        );
+        assert_eq!(told, [None, None, Some(WATCH), None, Some(NIGHTMARE), None, None, Some(EVE), None]);
     }
 
     #[test]
     fn short_ladders_never_repeat_an_interlude() {
         for rivals in 0..12 {
             let told: Vec<u8> = climb(rivals, None).into_iter().flatten().collect();
-            assert_eq!(
-                told.iter().collect::<std::collections::BTreeSet<_>>().len(),
-                told.len(),
-                "{rivals} rivals: {told:?}"
-            );
+            assert_eq!(told.iter().collect::<std::collections::BTreeSet<_>>().len(), told.len(), "{rivals} rivals: {told:?}");
             assert_eq!(told.is_empty(), rivals < FEWEST_RIVALS);
         }
     }

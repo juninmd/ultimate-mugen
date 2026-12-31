@@ -27,10 +27,7 @@ fn heat(hits: i32) -> f32 {
 }
 
 fn figure(hits: i32) -> (f32, Color) {
-    (
-        PLAIN + (HUGE - PLAIN) * heat(hits),
-        lerp_c(COOL, HOT, heat(hits)),
-    )
+    (PLAIN + (HUGE - PLAIN) * heat(hits), lerp_c(COOL, HOT, heat(hits)))
 }
 
 pub(in crate::fight::hud) fn draw(ui: &Ui, (edge, top): (f32, f32), side: usize, combo: &Combo) {
@@ -38,43 +35,16 @@ pub(in crate::fight::hud) fn draw(ui: &Ui, (edge, top): (f32, f32), side: usize,
     let (size, seen) = (size * (1.0 + 0.32 * combo.pop * combo.pop), combo.seen);
     let letter = |text: &str, along: f32, y: f32, size: f32, color: Color| {
         let wide = ui.measure(text, size, true) * 0.97;
-        let x = if side == 0 {
-            edge + along
-        } else {
-            edge - along - wide
-        };
-        sfx(
-            ui,
-            &Sfx {
-                text,
-                x,
-                y,
-                size,
-                slope: -0.03,
-                fill: with_a(color, seen),
-                edge: with_a(INK, seen),
-            },
-            SETTLED,
-        );
+        let x = if side == 0 { edge + along } else { edge - along - wide };
+        sfx(ui, &Sfx { text, x, y, size, slope: -0.03, fill: with_a(color, seen), edge: with_a(INK, seen) }, SETTLED);
         wide
     };
     let toward = if side == 0 { 1.0 } else { -1.0 };
     let count = combo.hits.to_string();
     let half = ui.measure(&count, size, true) * 0.5;
-    burst::splash(
-        ui,
-        (edge + toward * (half + 6.0), top + size * 0.62),
-        (half + 34.0, size * 0.68),
-        with_a(fill, 0.34 * seen),
-    );
+    burst::splash(ui, (edge + toward * (half + 6.0), top + size * 0.62), (half + 34.0, size * 0.68), with_a(fill, 0.34 * seen));
     let wide = letter(&count, 4.0, top + size, size, fill);
-    letter(
-        tr3("ACERTOS", "HITS", "GOLPES"),
-        wide + 14.0,
-        top + size * 0.94,
-        24.0,
-        FELT,
-    );
+    letter(tr3("ACERTOS", "HITS", "GOLPES"), wide + 14.0, top + size * 0.94, 24.0, FELT);
     let mut line = format!("{} {}", combo.damage as i32, tr3("DANO", "DMG", "DAÑO"));
     if let Some(worth) = combo.worth {
         line.push_str(&format!(" · {worth}%"));
@@ -83,15 +53,7 @@ pub(in crate::fight::hud) fn draw(ui: &Ui, (edge, top): (f32, f32), side: usize,
     let middle = edge + toward * (long * 0.5 + 2.0);
     let y = top + size + 12.0;
     Panel::strip(ui, (middle, y), (long * 0.5, 24.0), with_a(fill, seen));
-    ui.text(
-        &line,
-        middle,
-        y + 17.5,
-        15.0,
-        with_a(INK, seen),
-        Align::Center,
-        true,
-    );
+    ui.text(&line, middle, y + 17.5, 15.0, with_a(INK, seen), Align::Center, true);
     let mut y = y + 58.0;
     if combo.countered {
         letter("COUNTER!", 4.0, y, 24.0, HOT);

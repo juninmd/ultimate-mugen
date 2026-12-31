@@ -4,22 +4,13 @@ const LANGS: [&str; 3] = ["en", "pt", "es"];
 const BIO_MAX_CHARS: usize = 260;
 
 fn original_ids() -> Vec<String> {
-    crate::registry::BUILTIN
-        .iter()
-        .map(|(id, _)| id.to_string())
-        .collect()
+    crate::registry::BUILTIN.iter().map(|(id, _)| id.to_string()).collect()
 }
 
 fn built_in(id: &str) -> CharProfile {
-    let (_, json) = crate::registry::BUILTIN
-        .iter()
-        .find(|(name, _)| *name == id)
-        .expect("built-in fighter");
+    let (_, json) = crate::registry::BUILTIN.iter().find(|(name, _)| *name == id).expect("built-in fighter");
     let raw: serde_json::Value = serde_json::from_str(json).unwrap();
-    let profile = raw
-        .get("profile")
-        .unwrap_or_else(|| panic!("{id} has no profile"))
-        .clone();
+    let profile = raw.get("profile").unwrap_or_else(|| panic!("{id} has no profile")).clone();
     serde_json::from_value(profile).unwrap()
 }
 

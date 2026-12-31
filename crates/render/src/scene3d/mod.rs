@@ -14,14 +14,7 @@ pub type Sprites<'a> = &'a dyn Fn(&mut wgpu::RenderPass);
 
 pub trait Backdrop {
     fn samples(&self) -> u32;
-    fn draw(
-        &mut self,
-        device: &wgpu::Device,
-        queue: &wgpu::Queue,
-        encoder: &mut wgpu::CommandEncoder,
-        target: BackdropTarget,
-        sprites: Sprites,
-    );
+    fn draw(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, encoder: &mut wgpu::CommandEncoder, target: BackdropTarget, sprites: Sprites);
 }
 
 pub struct BackdropTarget<'a> {

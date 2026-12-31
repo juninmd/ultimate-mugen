@@ -25,12 +25,7 @@ impl Vfx {
         self.light(x, CHEST, 380.0, 0.6, FROST);
         self.ring(x, CHEST, 130.0, 0.5, 5.0, FROST);
         self.spark_burst(x, CHEST, 1.0, quality::count(44), 14.0, GOLD, PI);
-        self.tag(
-            x,
-            CHEST - 84.0,
-            tr3("APAROU!", "PARRIED!", "¡PARADA!"),
-            FROST,
-        );
+        self.tag(x, CHEST - 84.0, tr3("APAROU!", "PARRIED!", "¡PARADA!"), FROST);
         self.sfx.extend(["perfect", "guardbreak"]);
     }
 

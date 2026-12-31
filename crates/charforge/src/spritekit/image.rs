@@ -10,12 +10,7 @@ pub struct Rgba {
 impl Rgba {
     pub fn pixel(&self, x: usize, y: usize) -> [u8; 4] {
         let i = (y * self.width + x) * 4;
-        [
-            self.data[i],
-            self.data[i + 1],
-            self.data[i + 2],
-            self.data[i + 3],
-        ]
+        [self.data[i], self.data[i + 1], self.data[i + 2], self.data[i + 3]]
     }
 }
 
@@ -26,9 +21,5 @@ pub fn load_rgba(path: &Path) -> Result<Rgba, String> {
         Some(rgba) => rgba.clone(),
         None => png_indexed_to_rgba(&png),
     };
-    Ok(Rgba {
-        width: png.width as usize,
-        height: png.height as usize,
-        data,
-    })
+    Ok(Rgba { width: png.width as usize, height: png.height as usize, data })
 }

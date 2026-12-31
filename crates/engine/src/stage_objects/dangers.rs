@@ -77,9 +77,7 @@ impl Danger {
 
     pub fn lift(&self) -> f32 {
         match self.course {
-            Course::Falls => {
-                -self.drop_height() * (self.warn.min(FALL_TICKS) as f32 / FALL_TICKS as f32)
-            }
+            Course::Falls => -self.drop_height() * (self.warn.min(FALL_TICKS) as f32 / FALL_TICKS as f32),
             Course::Rolls { .. } => -self.altitude,
         }
     }
@@ -112,10 +110,7 @@ impl Danger {
     }
 
     fn biting(&self) -> bool {
-        !self.gentle
-            && self.downed == 0
-            && self.warn == 0
-            && (self.course != Course::Falls || self.age <= 2)
+        !self.gentle && self.downed == 0 && self.warn == 0 && (self.course != Course::Falls || self.age <= 2)
     }
 
     fn advance(&mut self) {

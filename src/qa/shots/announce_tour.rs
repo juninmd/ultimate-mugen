@@ -4,9 +4,7 @@ use crate::i18n::{self, Lang};
 use ume_engine::matchs::AnnounceKind;
 
 fn step_until(app: &mut App, kind: AnnounceKind, max: usize) {
-    let App {
-        session, c, audio, ..
-    } = app;
+    let App { session, c, audio, .. } = app;
     let s = session.as_mut().unwrap();
     for _ in 0..max {
         if s.m.announce.as_ref().is_some_and(|a| a.kind == kind) {
@@ -30,17 +28,11 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         step_until(app, AnnounceKind::Fight, 300);
         screen(app, dir, &format!("{code}-fight"), 1).await;
         {
-            let App {
-                session, c, audio, ..
-            } = app;
+            let App { session, c, audio, .. } = app;
             let s = session.as_mut().unwrap();
             s.m.fighters[1].life = 0.0;
             for _ in 0..900 {
-                if s.m
-                    .announce
-                    .as_ref()
-                    .is_some_and(|a| a.kind == AnnounceKind::Ko)
-                {
+                if s.m.announce.as_ref().is_some_and(|a| a.kind == AnnounceKind::Ko) {
                     break;
                 }
                 s.step_visual(c, audio);
@@ -64,9 +56,7 @@ async fn callout_shots(app: &mut App, dir: &str) {
         app.sel = (find(app, "akio"), find(app, "bruno"), stage(app, "spirit"));
         app.start_fight().await;
         {
-            let App {
-                session, c, audio, ..
-            } = app;
+            let App { session, c, audio, .. } = app;
             let s = session.as_mut().unwrap();
             for _ in 0..900 {
                 if s.m.round_state == 2 && s.m.fighters[0].ctrl {
@@ -84,34 +74,21 @@ async fn callout_shots(app: &mut App, dir: &str) {
                 f.power = 3000.0;
             }
             let def = s.m.fighters[0].def.clone();
-            if def
-                .movelist
-                .iter()
-                .any(|mv| mv.state == 3000 && mv.cost >= 500.0)
-            {
+            if def.movelist.iter().any(|mv| mv.state == 3000 && mv.cost >= 500.0) {
                 s.m.change_state(0, 3000, def);
             }
             for _ in 0..8 {
                 s.step_visual(c, audio);
             }
             let f = &s.m.fighters[0];
-            println!(
-                "{name}: state {} time {} pause {}",
-                f.state_no,
-                f.state_time,
-                s.m.pause.is_some()
-            );
+            println!("{name}: state {} time {} pause {}", f.state_no, f.state_time, s.m.pause.is_some());
         }
         screen(app, dir, name, 0).await;
     }
     crate::tweaks::set_accessibility("move_callouts", if saved { "true" } else { "false" });
     crate::tweaks::set_accessibility("move_callouts", "true");
     app.session = None;
-    app.screen = crate::app::Screen::Settings {
-        tab: 5,
-        cur: 7,
-        from_fight: false,
-    };
+    app.screen = crate::app::Screen::Settings { tab: 5, cur: 7, from_fight: false };
     screen(app, dir, "callouts-setting", 60).await;
     crate::tweaks::set_accessibility("move_callouts", if saved { "true" } else { "false" });
 }

@@ -1,8 +1,6 @@
 use super::archive::{Blob, ByteStore, ZipArchive};
 use super::zip::{index_entries, read_zip_member, zip_entries, ZipEntry};
-use super::zip_import::{
-    check_zip_limits, total_limit_exceeded, MAX_ZIP_ENTRIES, MAX_ZIP_TOTAL_BYTES,
-};
+use super::zip_import::{check_zip_limits, total_limit_exceeded, MAX_ZIP_ENTRIES, MAX_ZIP_TOTAL_BYTES};
 use super::Vfs;
 
 /// Incremental zip check and indexing: each `step` inflates a bounded amount of data to prove the
@@ -23,15 +21,7 @@ impl ZipJob {
         let entries = zip_entries(|at, len| archive.read(at, len), archive.len())?;
         check_zip_limits(&entries, MAX_ZIP_TOTAL_BYTES, MAX_ZIP_ENTRIES)?;
         let total_bytes = entries.iter().map(|e| e.usize).sum();
-        Ok(ZipJob {
-            source: ZipArchive::Stored(archive),
-            entries,
-            next: 0,
-            vfs: Vfs::new(),
-            done_bytes: 0,
-            read_bytes: 0,
-            total_bytes,
-        })
+        Ok(ZipJob { source: ZipArchive::Stored(archive), entries, next: 0, vfs: Vfs::new(), done_bytes: 0, read_bytes: 0, total_bytes })
     }
 
     /// Check entries until about `budget` uncompressed bytes were produced. Returns true when
@@ -50,12 +40,7 @@ impl ZipJob {
             }
             spent += e.usize.max(data.len() as u64);
             self.done_bytes += e.usize;
-            index_entries(
-                &mut self.vfs,
-                self.source.clone(),
-                std::slice::from_ref(e),
-                "",
-            );
+            index_entries(&mut self.vfs, self.source.clone(), std::slice::from_ref(e), "");
             self.next += 1;
         }
         Ok(true)
@@ -70,18 +55,12 @@ impl ZipJob {
     }
 
     pub fn current(&self) -> &str {
-        self.entries
-            .get(self.next.saturating_sub(1))
-            .map_or("", |e| e.name.as_str())
+        self.entries.get(self.next.saturating_sub(1)).map_or("", |e| e.name.as_str())
     }
 
     pub fn fraction(&self) -> f32 {
         if self.total_bytes == 0 {
-            return if self.next >= self.entries.len() {
-                1.0
-            } else {
-                0.0
-            };
+            return if self.next >= self.entries.len() { 1.0 } else { 0.0 };
         }
         (self.done_bytes as f64 / self.total_bytes as f64) as f32
     }
@@ -110,9 +89,7 @@ mod tests {
         assert_eq!(job.entries_done(), job.entries_total());
         let sliced = job.into_vfs();
         assert!(sliced.keys().eq(eager.keys()));
-        assert!(eager
-            .keys()
-            .all(|key| sliced.get(key).unwrap().as_slice() == eager.get(key).unwrap().as_slice()));
+        assert!(eager.keys().all(|key| sliced.get(key).unwrap().as_slice() == eager.get(key).unwrap().as_slice()));
     }
 
     #[test]

@@ -40,17 +40,8 @@ mod tests {
     #[test]
     fn an_empty_or_damaged_throne_has_nobody_on_it() {
         assert_eq!(Usurper::parse("not json"), None);
-        assert_eq!(
-            Usurper::parse(&serde_json::to_string(&Usurper::default()).unwrap()),
-            None
-        );
-        assert_eq!(
-            Usurper::parse(&format!("{{\"id\":\"{}\"}}", "a".repeat(5000))),
-            None
-        );
-        assert_eq!(
-            Usurper::parse("{\"id\":\"hero\"}").map(|usurper| usurper.id),
-            Some("hero".into())
-        );
+        assert_eq!(Usurper::parse(&serde_json::to_string(&Usurper::default()).unwrap()), None);
+        assert_eq!(Usurper::parse(&format!("{{\"id\":\"{}\"}}", "a".repeat(5000))), None);
+        assert_eq!(Usurper::parse("{\"id\":\"hero\"}").map(|usurper| usurper.id), Some("hero".into()));
     }
 }

@@ -24,9 +24,7 @@ pub(crate) fn opening(event_loop: &ActiveEventLoop, cfg: &crate::Config) -> Phys
     if cfg.exact_size {
         return PhysicalSize::new(cfg.width, cfg.height);
     }
-    let monitor = event_loop
-        .primary_monitor()
-        .or_else(|| event_loop.available_monitors().next());
+    let monitor = event_loop.primary_monitor().or_else(|| event_loop.available_monitors().next());
     fitted(monitor, [cfg.width, cfg.height])
 }
 
@@ -38,20 +36,10 @@ mod tests {
 
     #[test]
     fn the_first_run_fits_an_old_monitor_and_keeps_the_picture_shape() {
-        for monitor in [
-            [640, 480],
-            [800, 600],
-            [1024, 768],
-            [1280, 1024],
-            [1366, 768],
-            [1080, 1920],
-        ] {
+        for monitor in [[640, 480], [800, 600], [1024, 768], [1280, 1024], [1366, 768], [1080, 1920]] {
             let [w, h] = fit(FULL_HD, monitor);
             assert!(w < monitor[0] && h < monitor[1], "{monitor:?} got {w}x{h}");
-            assert!(
-                (w as f32 / h as f32 - 16.0 / 9.0).abs() < 0.01,
-                "{monitor:?} got {w}x{h}"
-            );
+            assert!((w as f32 / h as f32 - 16.0 / 9.0).abs() < 0.01, "{monitor:?} got {w}x{h}");
         }
     }
 

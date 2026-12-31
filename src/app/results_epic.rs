@@ -27,26 +27,13 @@ impl App {
         let ui = &self.ui;
         let (bx, by, bw, bh) = (468.0, 246.0, 620.0, 66.0);
         ui.quad(
-            [
-                vec2(bx + 14.0, by),
-                vec2(bx + bw, by),
-                vec2(bx + bw - 18.0, by + bh),
-                vec2(bx, by + bh),
-            ],
+            [vec2(bx + 14.0, by), vec2(bx + bw, by), vec2(bx + bw - 18.0, by + bh), vec2(bx, by + bh)],
             Color::new(0.07, 0.03, 0.12, 0.88),
         );
         ui.rect(bx + 2.0, by, 6.0, bh, accent);
         self.menu_epic_sweep(bx, by, bw, bh, 0.9);
         let size = banner_title_size(ui.measure(title, 42.0, true));
-        ui.text_bold(
-            title,
-            488.0,
-            279.0 + size * 0.36,
-            size,
-            hex("#ffcc33"),
-            BLACK,
-            Align::Left,
-        );
+        ui.text_bold(title, 488.0, 279.0 + size * 0.36, size, hex("#ffcc33"), BLACK, Align::Left);
     }
 }
 

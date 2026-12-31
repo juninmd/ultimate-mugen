@@ -1,12 +1,12 @@
 //! Integration and homologation tests for flight, teleport, super speed,
 //! multi-transformations, body part vs full body changes, move swapping, and character swap.
-use crate::support;
 use crate::support::fighters::compiled;
+use crate::support;
 use std::sync::Arc;
 use support::*;
 use ume_native::{
-    compile_native, register_native, AbilitySpec, FlySpec, FormSpec, NativeChar, SuperSpeedSpec,
-    TeleportSpec,
+    compile_native, register_native, AbilitySpec, FlySpec, FormSpec, NativeChar,
+    SuperSpeedSpec, TeleportSpec,
 };
 
 fn base_char(id: &str, name: &str) -> NativeChar {
@@ -21,22 +21,9 @@ fn base_char(id: &str, name: &str) -> NativeChar {
 fn test_abilities_compilation_and_movelist() {
     let mut nc = base_char("ability_tester", "Ability Tester");
     nc.abilities = Some(AbilitySpec {
-        fly: Some(FlySpec {
-            speed: Some(4.0),
-            cost: Some(60.0),
-            input: Some("a+b".into()),
-            ..Default::default()
-        }),
-        teleport: Some(TeleportSpec {
-            cost: Some(300.0),
-            input: Some("b+c".into()),
-            ..Default::default()
-        }),
-        super_speed: Some(SuperSpeedSpec {
-            mul: Some(2.0),
-            cost: Some(120.0),
-            input: Some("a+c".into()),
-        }),
+        fly: Some(FlySpec { speed: Some(4.0), cost: Some(60.0), input: Some("a+b".into()), ..Default::default() }),
+        teleport: Some(TeleportSpec { cost: Some(300.0), input: Some("b+c".into()), ..Default::default() }),
+        super_speed: Some(SuperSpeedSpec { mul: Some(2.0), cost: Some(120.0), input: Some("a+c".into()) }),
         ..Default::default()
     });
 
@@ -50,27 +37,15 @@ fn test_abilities_compilation_and_movelist() {
     assert!(def.states.contains_key(&3901));
     assert!(def.states.contains_key(&3910));
 
-    let fly_mv = def
-        .movelist
-        .iter()
-        .find(|m| m.command == "fly_toggle")
-        .unwrap();
+    let fly_mv = def.movelist.iter().find(|m| m.command == "fly_toggle").unwrap();
     assert_eq!(fly_mv.cost, 60.0);
     assert!(fly_mv.drain);
 
-    let tp_mv = def
-        .movelist
-        .iter()
-        .find(|m| m.command == "teleport_cmd")
-        .unwrap();
+    let tp_mv = def.movelist.iter().find(|m| m.command == "teleport_cmd").unwrap();
     assert_eq!(tp_mv.cost, 300.0);
     assert!(!tp_mv.drain);
 
-    let sp_mv = def
-        .movelist
-        .iter()
-        .find(|m| m.command == "speed_toggle")
-        .unwrap();
+    let sp_mv = def.movelist.iter().find(|m| m.command == "speed_toggle").unwrap();
     assert_eq!(sp_mv.cost, 120.0);
     assert!(sp_mv.drain);
 }
@@ -108,8 +83,7 @@ fn test_multi_transformations_sequential_and_buffs() {
                 moves: vec![],
                 replace_moves: false,
             },
-        ],
-        ..Default::default()
+        ], ..Default::default()
     });
 
     let def = Arc::new(compile_native(&nc, 1, false));
@@ -157,21 +131,22 @@ fn test_transformation_character_swap_and_move_swap() {
     swapped_move.name = "Alt Strike".into();
 
     nc.abilities = Some(AbilitySpec {
-        forms: vec![FormSpec {
-            id: "alt_char".into(),
-            name: "Full Character Swap".into(),
-            cost: Some(1000.0),
-            attack: Some(1.2),
-            defense: Some(1.1),
-            palette: None,
-            parts: None,
-            character: Some("alt_hero".into()),
-            character_form: 0,
-            awakening: None,
-            moves: vec![],
-            replace_moves: false,
-        }],
-        ..Default::default()
+        forms: vec![
+            FormSpec {
+                id: "alt_char".into(),
+                name: "Full Character Swap".into(),
+                cost: Some(1000.0),
+                attack: Some(1.2),
+                defense: Some(1.1),
+                palette: None,
+                parts: None,
+                character: Some("alt_hero".into()),
+                character_form: 0,
+                awakening: None,
+                moves: vec![],
+                replace_moves: false,
+            },
+        ], ..Default::default()
     });
 
     let def = Arc::new(compile_native(&nc, 1, false));
@@ -256,27 +231,17 @@ fn awakening_holds_the_final_pose_until_recovery() {
     assert!(battle.try_transform(0));
     let last_pose = battle.fighters[0].anim().unwrap().frames.len() - 1;
 
-    for _ in 0..36 {
-        battle.tick(&[0, 0]);
-    }
+    for _ in 0..36 { battle.tick(&[0, 0]); }
     assert_eq!(battle.fighters[0].anim_real, 196);
     assert_eq!(battle.fighters[0].elem, last_pose);
-    for _ in 0..40 {
-        battle.tick(&[0, 0]);
-    }
+    for _ in 0..40 { battle.tick(&[0, 0]); }
     assert!(battle.fighters[0].ctrl);
 }
 
 #[test]
 fn a_form_that_replaces_moves_keeps_the_normal_attacks() {
     let def = compiled("suzume");
-    let forms_of = |command: &str| {
-        def.movelist
-            .iter()
-            .find(|m| m.command == command)
-            .unwrap()
-            .forms
-    };
+    let forms_of = |command: &str| def.movelist.iter().find(|m| m.command == command).unwrap().forms;
     assert_ne!(forms_of("m_jab") & (1 << 2), 0);
     assert_eq!(forms_of("m_shadow") & (1 << 2), 0);
 }

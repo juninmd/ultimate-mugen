@@ -26,21 +26,9 @@ pub fn action_label(index: usize) -> &'static str {
             "Charge ki (Start)",
             "Cargar ki (Start)",
         ),
-        16 => tr3(
-            "Pular (Story e Arena)",
-            "Jump (Story and Arena)",
-            "Saltar (Story y Arena)",
-        ),
-        17 => tr3(
-            "Esquivar (Story e Arena)",
-            "Dodge (Story and Arena)",
-            "Esquivar (Story y Arena)",
-        ),
-        18 => tr3(
-            "Defender (Story e Arena)",
-            "Guard (Story and Arena)",
-            "Defender (Story y Arena)",
-        ),
+        16 => tr3("Pular (Story e Arena)", "Jump (Story and Arena)", "Saltar (Story y Arena)"),
+        17 => tr3("Esquivar (Story e Arena)", "Dodge (Story and Arena)", "Esquivar (Story y Arena)"),
+        18 => tr3("Defender (Story e Arena)", "Guard (Story and Arena)", "Defender (Story y Arena)"),
         _ => tr3("Provocar (Taunt)", "Taunt", "Burlarse (Taunt)"),
     }
 }

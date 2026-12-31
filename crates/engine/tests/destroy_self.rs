@@ -88,10 +88,7 @@ fn run(state: i32) -> (usize, usize) {
     let mut m = duel(mugen_char("a", CNS), mugen_char("b", ""));
     enter(&mut m, 0, state);
     ticks(&mut m, 10);
-    (
-        m.fighters.iter().filter(|f| f.is_helper).count(),
-        m.explods.len(),
-    )
+    (m.fighters.iter().filter(|f| f.is_helper).count(), m.explods.len())
 }
 
 #[test]

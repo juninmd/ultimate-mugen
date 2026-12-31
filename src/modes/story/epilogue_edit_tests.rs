@@ -15,10 +15,7 @@ fn text_is_capped() {
     let mut e = Epilogue::default();
     e.pages.push(LocalText::default());
     write(&mut e, Field::Page(0), "en", &"y".repeat(900));
-    assert_eq!(
-        read(&e, Field::Page(0), "en").chars().count(),
-        TEXT_MAX_CHARS
-    );
+    assert_eq!(read(&e, Field::Page(0), "en").chars().count(), TEXT_MAX_CHARS);
 }
 
 #[test]

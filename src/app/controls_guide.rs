@@ -63,12 +63,7 @@ pub(super) fn rows() -> Vec<Row> {
         flat(t("controls.special"), RowKind::Glyphs, &[k::D2], ""),
         flat(t("controls.super"), RowKind::Glyphs, &[k::D2, k::W], "+"),
         flat(t("controls.awaken"), RowKind::Glyphs, &[k::T], ""),
-        flat(
-            tr3("Defender", "Guard", "Defender"),
-            RowKind::Glyphs,
-            &[k::GUARD],
-            "",
-        ),
+        flat(tr3("Defender", "Guard", "Defender"), RowKind::Glyphs, &[k::GUARD], ""),
         flat(
             tr3("Carregar / Rush", "Charge / Rush", "Cargar / Rush"),
             RowKind::Glyphs,
@@ -81,12 +76,7 @@ pub(super) fn rows() -> Vec<Row> {
             &[k::TAG],
             "",
         ),
-        flat(
-            tr3("Provocar", "Taunt", "Provocar"),
-            RowKind::Glyphs,
-            &[k::TAUNT],
-            "",
-        ),
+        flat(tr3("Provocar", "Taunt", "Provocar"), RowKind::Glyphs, &[k::TAUNT], ""),
         flat(t("controls.pause"), RowKind::Pause, &[], ""),
     ]
 }
@@ -133,14 +123,7 @@ pub(super) fn draw_face(ui: &Ui, mut f: Face, x: f32, baseline: f32, size: f32, 
     if hot {
         let pulse = 0.55 + 0.45 * (ui.t * 6.0).sin();
         let accent = alpha(hex("#ffcc33"), 0.45 + 0.55 * pulse);
-        ui.rect_lines(
-            x - 3.0,
-            baseline - size - 3.0,
-            w + 6.0,
-            size + 6.0,
-            2.0,
-            accent,
-        );
+        ui.rect_lines(x - 3.0, baseline - size - 3.0, w + 6.0, size + 6.0, 2.0, accent);
         ui.rect(x - 3.0, baseline + 2.0, w + 6.0, 3.0, accent);
     }
     w
@@ -186,10 +169,7 @@ mod tests {
         assert!(cell_hot(Glyphs::Touch, k::GUARD, k::GUARD));
         assert!(!cell_hot(Glyphs::Pad(PadKind::Xbox), k::TAUNT, k::T));
         assert_eq!(visible_bits(Glyphs::Touch, &[k::D2, k::W]), &[k::W]);
-        assert_eq!(
-            visible_bits(Glyphs::Keyboard, &[k::D2, k::W]),
-            &[k::D2, k::W]
-        );
+        assert_eq!(visible_bits(Glyphs::Keyboard, &[k::D2, k::W]), &[k::D2, k::W]);
     }
 
     #[test]

@@ -19,13 +19,7 @@ thread_local! {
 }
 
 pub fn frames(id: &str) -> Frames {
-    LOADED.with(|cache| {
-        cache
-            .borrow()
-            .as_ref()
-            .filter(|(key, _)| key == id)
-            .map_or_else(Vec::new, |(_, frames)| frames.clone())
-    })
+    LOADED.with(|cache| cache.borrow().as_ref().filter(|(key, _)| key == id).map_or_else(Vec::new, |(_, frames)| frames.clone()))
 }
 
 fn wanted(id: &str) -> bool {
@@ -58,17 +52,9 @@ pub fn stream(id: &str) {
 }
 
 async fn load(id: &str) -> Option<Frames> {
-    let suffixes: &[&str] = if STAGE_LOOP_MIDPOINT_IDS.contains(&id) {
-        &["", "-mid"]
-    } else {
-        &[""]
-    };
+    let suffixes: &[&str] = if STAGE_LOOP_MIDPOINT_IDS.contains(&id) { &["", "-mid"] } else { &[""] };
     let downloads: Vec<JsFuture> = (0..KEYFRAME_COUNT)
-        .flat_map(|frame| {
-            suffixes
-                .iter()
-                .map(move |suffix| format!("assets/stages/animation/{id}/{frame:02}{suffix}.png"))
-        })
+        .flat_map(|frame| suffixes.iter().map(move |suffix| format!("assets/stages/animation/{id}/{frame:02}{suffix}.png")))
         .map(|path| JsFuture::from(ume_fetch_asset(&path)))
         .collect();
     let mut images = Vec::with_capacity(downloads.len());
@@ -77,11 +63,7 @@ async fn load(id: &str) -> Option<Frames> {
         if !wanted(id) {
             return None;
         }
-        images.push(
-            super::web_decode::decode_opaque_illustration(&data)
-                .await
-                .ok()?,
-        );
+        images.push(super::web_decode::decode_opaque_illustration(&data).await.ok()?);
     }
     Some(images)
 }

@@ -87,11 +87,7 @@ fn expand(p: &ProjectileSpec, frames: i32) -> Vec<ProjectileSpec> {
 }
 
 pub(super) fn on_frame(at: i32) -> String {
-    if at == 1 {
-        "Time = 0".into()
-    } else {
-        format!("AnimElem = {at}")
-    }
+    if at == 1 { "Time = 0".into() } else { format!("AnimElem = {at}") }
 }
 
 fn blink(sid: i32, b: &BlinkSpec) -> String {

@@ -1,19 +1,7 @@
 use serde_json::{json, Map, Value};
 use std::path::Path;
 
-const FEATURES: [&str; 11] = [
-    "cancels",
-    "armor",
-    "parry",
-    "throw",
-    "timestop",
-    "teleport",
-    "flight",
-    "burst",
-    "invuln",
-    "projectile",
-    "airPhysics",
-];
+const FEATURES: [&str; 11] = ["cancels", "armor", "parry", "throw", "timestop", "teleport", "flight", "burst", "invuln", "projectile", "airPhysics"];
 
 fn truthy(value: Option<&Value>) -> bool {
     match value {
@@ -53,18 +41,10 @@ fn hit_problems(m: &Value, anims: &Map<String, Value>, problems: &mut Vec<String
         return;
     };
     let frames = anim["frames"].as_array().cloned().unwrap_or_default();
-    for hit in m
-        .get("hits")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-    {
+    for hit in m.get("hits").and_then(Value::as_array).into_iter().flatten() {
         let at = hit["at"].as_i64().unwrap_or(0);
         if at < 1 || at as usize > frames.len() {
-            problems.push(format!(
-                "{id}: hit at {at} outside anim ({} frames)",
-                frames.len()
-            ));
+            problems.push(format!("{id}: hit at {at} outside anim ({} frames)", frames.len()));
             continue;
         }
         let frame = &frames[at as usize - 1];
@@ -72,10 +52,7 @@ fn hit_problems(m: &Value, anims: &Map<String, Value>, problems: &mut Vec<String
             problems.push(format!("{id}: hit at frame {at} has no hit box"));
         } else if let Some(h) = frame.get("hit") {
             if number(h, "radius", 99.0) < 7.0 && text(m, "kind") != "normal" {
-                problems.push(format!(
-                    "{id}: tiny hit radius {}",
-                    number(h, "radius", 99.0)
-                ));
+                problems.push(format!("{id}: tiny hit radius {}", number(h, "radius", 99.0)));
             }
         }
     }
@@ -84,34 +61,18 @@ fn hit_problems(m: &Value, anims: &Map<String, Value>, problems: &mut Vec<String
             problems.push(format!("{id}: projectile anim {} missing", text(p, "anim")));
         }
     }
-    let evasive =
-        truthy(m.get("blink")) || truthy(m.get("holdRelease")) || text(m, "kind") == "movement";
-    if text(m, "kind") != "normal"
-        && !evasive
-        && !truthy(m.get("hits"))
-        && !truthy(m.get("projectile"))
-        && !truthy(m.get("throw"))
-    {
+    let evasive = truthy(m.get("blink")) || truthy(m.get("holdRelease")) || text(m, "kind") == "movement";
+    if text(m, "kind") != "normal" && !evasive && !truthy(m.get("hits")) && !truthy(m.get("projectile")) && !truthy(m.get("throw")) {
         problems.push(format!("{id}: special has no damage source"));
     }
 }
 
 fn ground_problems(m: &Value, anims: &Map<String, Value>, problems: &mut Vec<String>) {
-    let Some(anim) = anims.get(text(m, "anim")) else {
-        return;
-    };
-    let airborne = text(m, "when") == "air"
-        || m.get("moves")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-            .any(|v| truthy(v.pointer("/vel/1")));
+    let Some(anim) = anims.get(text(m, "anim")) else { return };
+    let airborne = text(m, "when") == "air" || m.get("moves").and_then(Value::as_array).into_iter().flatten().any(|v| truthy(v.pointer("/vel/1")));
     let last = anim["frames"].as_array().and_then(|f| f.last());
     if !airborne && last.is_some_and(|f| number(f, "ticks", 1.0) < 0.0) {
-        problems.push(format!(
-            "{}: ground move ends on an infinite frame (never returns control)",
-            text(m, "id")
-        ));
+        problems.push(format!("{}: ground move ends on an infinite frame (never returns control)", text(m, "id")));
     }
 }
 
@@ -120,94 +81,42 @@ fn link_problems(moves: &[Value], anims: &Map<String, Value>, problems: &mut Vec
     let mut seen: Vec<((String, String), String)> = Vec::new();
     for m in moves {
         let id = text(m, "id");
-        let when = m
-            .get("when")
-            .and_then(Value::as_str)
-            .unwrap_or(if text(m, "kind") == "normal" {
-                "stand"
-            } else {
-                ""
-            })
-            .to_string();
-        let situation = m
-            .get("requires")
-            .map(|r| {
-                format!(
-                    "{}{}",
-                    r.get("distance").map(Value::to_string).unwrap_or_default(),
-                    r.get("enemyState")
-                        .map(Value::to_string)
-                        .unwrap_or_default()
-                )
-            })
-            .unwrap_or_default();
+        let when = m.get("when").and_then(Value::as_str).unwrap_or(if text(m, "kind") == "normal" { "stand" } else { "" }).to_string();
+        let situation = m.get("requires").map(|r| format!("{}{}", r.get("distance").map(Value::to_string).unwrap_or_default(), r.get("enemyState").map(Value::to_string).unwrap_or_default())).unwrap_or_default();
         let key = (text(m, "input").replace(' ', ""), when + &situation);
         if !truthy(m.get("rekka")) && !key.0.is_empty() {
             if let Some((_, other)) = seen.iter().find(|(k, _)| *k == key) {
-                problems.push(format!(
-                    "{id}: input '{}' duplicates {other}",
-                    text(m, "input")
-                ));
+                problems.push(format!("{id}: input '{}' duplicates {other}", text(m, "input")));
             }
             seen.retain(|(k, _)| *k != key);
             seen.push((key, id.to_string()));
         }
-        for cancel in m
-            .get("cancels")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-        {
+        for cancel in m.get("cancels").and_then(Value::as_array).into_iter().flatten() {
             if !ids.contains(&cancel.as_str().unwrap_or("")) {
-                problems.push(format!(
-                    "{id}: cancels unknown move '{}'",
-                    cancel.as_str().unwrap_or("")
-                ));
+                problems.push(format!("{id}: cancels unknown move '{}'", cancel.as_str().unwrap_or("")));
             }
         }
-        let Some(throw) = m.get("throw").filter(|t| truthy(Some(*t))) else {
-            continue;
-        };
-        let Some(anim) = anims.get(text(m, "anim")) else {
-            continue;
-        };
+        let Some(throw) = m.get("throw").filter(|t| truthy(Some(*t))) else { continue };
+        let Some(anim) = anims.get(text(m, "anim")) else { continue };
         let frames = anim["frames"].as_array().cloned().unwrap_or_default();
         let at = throw.get("at").and_then(Value::as_i64).unwrap_or(1) as usize;
         if frames.len() < at + 2 {
             problems.push(format!("{id}: throw anim needs at least {} frames", at + 2));
         } else {
             let hit = frames[at - 1].get("hit");
-            if hit.is_none()
-                || (hit.is_some_and(|h| h.get("box").is_none())
-                    && number(hit.unwrap_or(&Value::Null), "radius", 0.0) < 20.0)
-            {
-                problems.push(format!(
-                    "{id}: throw grab frame {at} needs a hit box (radius >= 20 or box)"
-                ));
+            if hit.is_none() || (hit.is_some_and(|h| h.get("box").is_none()) && number(hit.unwrap_or(&Value::Null), "radius", 0.0) < 20.0) {
+                problems.push(format!("{id}: throw grab frame {at} needs a hit box (radius >= 20 or box)"));
             }
         }
     }
 }
 
 fn max_super_damage(moves: &[Value]) -> f64 {
-    moves
-        .iter()
-        .filter(|m| text(m, "kind") == "super")
-        .map(|m| {
-            let hits: f64 = m
-                .get("hits")
-                .and_then(Value::as_array)
-                .into_iter()
-                .flatten()
-                .map(|h| number(h, "damage", 0.0))
-                .sum();
-            let shots: f64 = projectiles(m)
-                .iter()
-                .map(|p| number(p, "damage", 0.0) * number(p, "hits", 1.0))
-                .sum();
-            hits + shots
-        })
-        .fold(0.0, f64::max)
+    moves.iter().filter(|m| text(m, "kind") == "super").map(|m| {
+        let hits: f64 = m.get("hits").and_then(Value::as_array).into_iter().flatten().map(|h| number(h, "damage", 0.0)).sum();
+        let shots: f64 = projectiles(m).iter().map(|p| number(p, "damage", 0.0) * number(p, "hits", 1.0)).sum();
+        hits + shots
+    }).fold(0.0, f64::max)
 }
 
 pub fn audit(character: &Value) -> Value {
@@ -241,30 +150,17 @@ pub fn audit(character: &Value) -> Value {
     if supers < 2 {
         problems.push(format!("only {supers} super(s)"));
     }
-    let area = moves
-        .iter()
-        .filter(|m| text(m, "kind") == "super")
-        .any(|m| {
-            projectiles(m)
-                .first()
-                .is_some_and(|p| number(p, "hits", 1.0) > 1.0)
-        });
+    let area = moves.iter().filter(|m| text(m, "kind") == "super").any(|m| projectiles(m).first().is_some_and(|p| number(p, "hits", 1.0) > 1.0));
     if !area {
         problems.push("no multi-hit area super".into());
     }
     if !moves.iter().any(|m| truthy(m.get("throw"))) {
         problems.push("no throw".into());
     }
-    if !moves
-        .iter()
-        .any(|m| truthy(m.get("armor")) || truthy(m.get("parry")))
-    {
+    if !moves.iter().any(|m| truthy(m.get("armor")) || truthy(m.get("parry"))) {
         problems.push("no armor/parry tool".into());
     }
-    let feature_map: Map<String, Value> = features
-        .iter()
-        .map(|(k, v)| (k.to_string(), json!(v)))
-        .collect();
+    let feature_map: Map<String, Value> = features.iter().map(|(k, v)| (k.to_string(), json!(v))).collect();
     json!({
         "id": character["id"], "problems": problems, "specials": specials, "supers": supers,
         "normals": kind_count(&moves, "normal"), "features": feature_map,
@@ -274,20 +170,10 @@ pub fn audit(character: &Value) -> Value {
 }
 
 pub fn audit_directory(dir: &Path) -> Result<Vec<Value>, String> {
-    let mut paths: Vec<_> = std::fs::read_dir(dir)
-        .map_err(|e| format!("{}: {e}", dir.display()))?
-        .filter_map(Result::ok)
-        .map(|e| e.path())
-        .filter(|p| {
-            p.extension().is_some_and(|x| x == "json")
-                && !p.to_string_lossy().ends_with("index.json")
-        })
-        .collect();
+    let mut paths: Vec<_> = std::fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?.filter_map(Result::ok).map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|x| x == "json") && !p.to_string_lossy().ends_with("index.json")).collect();
     paths.sort();
-    let read = |p: &std::path::PathBuf| {
-        serde_json::from_slice::<Value>(&std::fs::read(p).map_err(|e| e.to_string())?)
-            .map_err(|e| format!("{}: {e}", p.display()))
-    };
+    let read = |p: &std::path::PathBuf| serde_json::from_slice::<Value>(&std::fs::read(p).map_err(|e| e.to_string())?).map_err(|e| format!("{}: {e}", p.display()));
     let characters = paths.iter().map(read).collect::<Result<Vec<_>, _>>()?;
     Ok(characters.iter().map(audit).collect())
 }
@@ -295,46 +181,11 @@ pub fn audit_directory(dir: &Path) -> Result<Vec<Value>, String> {
 pub fn report_lines(results: &[Value]) -> Vec<String> {
     let mut lines = Vec::new();
     for r in results {
-        let features = r["features"]
-            .as_object()
-            .map(|o| {
-                o.iter()
-                    .map(|(k, v)| format!("'{k}': {v}"))
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            })
-            .unwrap_or_default();
-        let abilities = r["abilities"]
-            .as_array()
-            .map(|a| {
-                a.iter()
-                    .map(|v| format!("'{}'", v.as_str().unwrap_or("")))
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            })
-            .unwrap_or_default();
-        lines.push(format!(
-            "{:8} n={} sp={} su={} superDmg={:.0} feats={{{features}}} abil=[{abilities}]",
-            r["id"].as_str().unwrap_or(""),
-            r["normals"],
-            r["specials"],
-            r["supers"],
-            r["maxSuperDamage"].as_f64().unwrap_or(0.0)
-        ));
-        lines.extend(
-            r["problems"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .map(|p| format!("   - {}", p.as_str().unwrap_or(""))),
-        );
+        let features = r["features"].as_object().map(|o| o.iter().map(|(k, v)| format!("'{k}': {v}")).collect::<Vec<_>>().join(", ")).unwrap_or_default();
+        let abilities = r["abilities"].as_array().map(|a| a.iter().map(|v| format!("'{}'", v.as_str().unwrap_or(""))).collect::<Vec<_>>().join(", ")).unwrap_or_default();
+        lines.push(format!("{:8} n={} sp={} su={} superDmg={:.0} feats={{{features}}} abil=[{abilities}]", r["id"].as_str().unwrap_or(""), r["normals"], r["specials"], r["supers"], r["maxSuperDamage"].as_f64().unwrap_or(0.0)));
+        lines.extend(r["problems"].as_array().into_iter().flatten().map(|p| format!("   - {}", p.as_str().unwrap_or(""))));
     }
-    lines.push(format!(
-        "total problems: {}",
-        results
-            .iter()
-            .map(|r| r["problems"].as_array().map(Vec::len).unwrap_or(0))
-            .sum::<usize>()
-    ));
+    lines.push(format!("total problems: {}", results.iter().map(|r| r["problems"].as_array().map(Vec::len).unwrap_or(0)).sum::<usize>()));
     lines
 }

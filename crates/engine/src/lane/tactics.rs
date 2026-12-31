@@ -10,21 +10,11 @@ const WAIT_MAX_X: f32 = 165.0;
 const FLANK_X: f32 = 66.0;
 
 fn toward(gap: f32) -> u32 {
-    if gap > 0.0 {
-        k::LANE_DOWN
-    } else {
-        k::LANE_UP
-    }
+    if gap > 0.0 { k::LANE_DOWN } else { k::LANE_UP }
 }
 
 fn toward_x(dx: f32) -> u32 {
-    if dx > 6.0 {
-        k::R
-    } else if dx < -6.0 {
-        k::L
-    } else {
-        0
-    }
+    if dx > 6.0 { k::R } else if dx < -6.0 { k::L } else { 0 }
 }
 
 fn slot_in_crowd(m: &Match, me: usize, target: usize) -> (usize, Option<usize>) {
@@ -53,19 +43,13 @@ pub fn ai_lane_bits(m: &Match, me: usize) -> u32 {
     if !m.lanes.active {
         return 0;
     }
-    let Some(target) = m.enemy(me, 0) else {
-        return 0;
-    };
+    let Some(target) = m.enemy(me, 0) else { return 0 };
     let distance = (m.fighters[me].pos.x - m.fighters[target].pos.x).abs();
     let gap = m.lane_of(target) - m.lane_of(me);
     let (ahead, _) = slot_in_crowd(m, me, target);
     if ahead >= AT_ONCE {
         let away = if gap == 0.0 { 1.0 } else { -gap };
-        return if gap.abs() < WAITING_GAP {
-            toward(away)
-        } else {
-            0
-        };
+        return if gap.abs() < WAITING_GAP { toward(away) } else { 0 };
     }
     if gap.abs() <= LANE_ALIGN || ahead > 0 && distance > APPROACH {
         0

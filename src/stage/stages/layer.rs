@@ -59,15 +59,7 @@ pub(super) fn lay(
         trim: 0.0,
     }
 }
-pub(super) fn layer(
-    w: f32,
-    h: f32,
-    y: f32,
-    delta: f32,
-    seed: u32,
-    dy: f32,
-    paint: Painter,
-) -> Layer {
+pub(super) fn layer(w: f32, h: f32, y: f32, delta: f32, seed: u32, dy: f32, paint: Painter) -> Layer {
     lay(99.0, false, w, h, y, delta, seed, dy, paint)
 }
 /// Transparent placeholder: carries only the parallax transform of animated content drawn by `stagefx`.

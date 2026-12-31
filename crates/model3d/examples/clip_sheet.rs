@@ -45,9 +45,5 @@ fn main() {
     let mut encoder = png::Encoder::new(std::io::BufWriter::new(file), w as u32, h as u32);
     encoder.set_color(png::ColorType::Rgba);
     encoder.set_depth(png::BitDepth::Eight);
-    encoder
-        .write_header()
-        .unwrap()
-        .write_image_data(&sheet)
-        .unwrap();
+    encoder.write_header().unwrap().write_image_data(&sheet).unwrap();
 }

@@ -63,10 +63,7 @@ fn a_reused_picture_keeps_nothing_of_the_frame_before() {
         }
         raster.draw(&[], &[]);
         raster.resolve(&mut reused);
-        assert!(
-            reused.iter().all(|v| *v == 0),
-            "an empty frame clears the last one"
-        );
+        assert!(reused.iter().all(|v| *v == 0), "an empty frame clears the last one");
     }
 }
 

@@ -21,23 +21,13 @@ pub(crate) struct EpiState {
 
 impl EpiState {
     pub(crate) fn open() -> Self {
-        let mut state = Self {
-            fighter: 0,
-            ids: epilogue_store::ids(),
-            edit: None,
-            note: String::new(),
-            cache: Epilogue::default(),
-            edited: false,
-        };
+        let mut state = Self { fighter: 0, ids: epilogue_store::ids(), edit: None, note: String::new(), cache: Epilogue::default(), edited: false };
         state.refresh();
         state
     }
 
     fn refresh(&mut self) {
-        self.cache = epilogue_store::table()
-            .get(self.id())
-            .cloned()
-            .unwrap_or_default();
+        self.cache = epilogue_store::table().get(self.id()).cloned().unwrap_or_default();
         self.edited = epilogue_store::has_override(self.id());
     }
 
@@ -49,10 +39,7 @@ impl EpiState {
     }
 
     fn id(&self) -> &str {
-        self.ids
-            .get(self.fighter)
-            .map(String::as_str)
-            .unwrap_or("*")
+        self.ids.get(self.fighter).map(String::as_str).unwrap_or("*")
     }
 }
 
@@ -68,9 +55,7 @@ fn field_label(field: Field) -> String {
 
 impl App {
     pub(super) fn epilogue_studio_screen(&mut self) {
-        let Screen::EpilogueStudio { mut cur } = self.screen else {
-            return;
-        };
+        let Screen::EpilogueStudio { mut cur } = self.screen else { return };
         let mut st = self.epi_studio.take().unwrap_or_else(EpiState::open);
         let lang = crate::i18n::get();
         let fields = edit::fields(&st.cache);
@@ -104,12 +89,7 @@ impl App {
             let text = st.edit.take().unwrap_or_default();
             if let Some(field) = cur.checked_sub(1).and_then(|i| fields.get(i)) {
                 st.note = match edit::commit(st.id(), *field, lang.code(), &text) {
-                    Ok(()) => tr3(
-                        "Salvo e aplicado na hora",
-                        "Saved and applied right away",
-                        "Guardado y aplicado al instante",
-                    )
-                    .into(),
+                    Ok(()) => tr3("Salvo e aplicado na hora", "Saved and applied right away", "Guardado y aplicado al instante").into(),
                     Err(e) => e,
                 };
                 st.refresh();
@@ -143,12 +123,7 @@ impl App {
         }
         if cur == rows - 1 && ok {
             st.note = match epilogue_store::clear_override(st.id()) {
-                Ok(()) => tr3(
-                    "Epílogo original restaurado",
-                    "Original epilogue restored",
-                    "Epílogo original restaurado",
-                )
-                .into(),
+                Ok(()) => tr3("Epílogo original restaurado", "Original epilogue restored", "Epílogo original restaurado").into(),
                 Err(e) => e,
             };
             st.refresh();
@@ -156,12 +131,7 @@ impl App {
         } else if cur >= 1 && fields.get(cur - 1) == Some(&Field::Scene) {
             if dir != 0 {
                 st.note = match edit::commit_scene(st.id(), dir) {
-                    Ok(()) => tr3(
-                        "Cena trocada e salva",
-                        "Scene changed and saved",
-                        "Escena cambiada y guardada",
-                    )
-                    .into(),
+                    Ok(()) => tr3("Cena trocada e salva", "Scene changed and saved", "Escena cambiada y guardada").into(),
                     Err(e) => e,
                 };
                 st.refresh();
@@ -180,110 +150,43 @@ impl App {
     fn draw_epilogue_studio(&mut self, st: &EpiState, fields: &[Field], cur: usize, lang: Lang) {
         crate::screen_art::ScreenArt::Lab.background(&self.ui);
         let mark = if st.edited { "●" } else { "" };
-        self.ui.adapted_header(
-            tr3(
-                "EDITOR DE EPÍLOGOS",
-                "EPILOGUE STUDIO",
-                "EDITOR DE EPÍLOGOS",
-            ),
-            &format!("{} {mark}", st.id()),
-            VW,
-        );
+        self.ui.adapted_header(tr3("EDITOR DE EPÍLOGOS", "EPILOGUE STUDIO", "EDITOR DE EPÍLOGOS"), &format!("{} {mark}", st.id()), VW);
         let rows = fields.len() + 2;
         let epilogue = &st.cache;
         for i in 0..rows {
             let y = ROW_TOP + i as f32 * ROW_H;
             let focused = i == cur;
-            self.ui
-                .adapted_row(48.0, y - 28.0, VW - 96.0, ROW_H - 4.0, true);
+            self.ui.adapted_row(48.0, y - 28.0, VW - 96.0, ROW_H - 4.0, true);
             if focused {
-                self.ui.adapted_highlight(
-                    ("epi.x", "epi.y"),
-                    48.0,
-                    y - 28.0,
-                    VW - 96.0,
-                    ROW_H - 4.0,
-                );
+                self.ui.adapted_highlight(("epi.x", "epi.y"), 48.0, y - 28.0, VW - 96.0, ROW_H - 4.0);
             }
             let (label, value) = if i == 0 {
-                (
-                    tr3("Lutador", "Fighter", "Luchador").to_string(),
-                    format!("‹ {} {}/{} ›", st.id(), st.fighter + 1, st.ids.len()),
-                )
+                (tr3("Lutador", "Fighter", "Luchador").to_string(), format!("‹ {} {}/{} ›", st.id(), st.fighter + 1, st.ids.len()))
             } else if i == rows - 1 {
-                (
-                    tr3(
-                        "Restaurar epílogo original",
-                        "Restore original epilogue",
-                        "Restaurar epílogo original",
-                    )
-                    .to_string(),
-                    String::new(),
-                )
+                (tr3("Restaurar epílogo original", "Restore original epilogue", "Restaurar epílogo original").to_string(), String::new())
             } else {
                 let field = fields[i - 1];
                 let text = match &st.edit {
                     Some(buf) if focused => {
                         let skip = buf.chars().count().saturating_sub(SHOWN_TAIL);
-                        format!(
-                            "{}{}_",
-                            if skip > 0 { "…" } else { "" },
-                            buf.chars().skip(skip).collect::<String>()
-                        )
+                        format!("{}{}_", if skip > 0 { "…" } else { "" }, buf.chars().skip(skip).collect::<String>())
                     }
                     _ => edit::read(epilogue, field, lang.code()),
                 };
-                let text = if field == Field::Scene {
-                    format!("‹ {text} ›")
-                } else {
-                    text
-                };
+                let text = if field == Field::Scene { format!("‹ {text} ›") } else { text };
                 (field_label(field), text)
             };
             let ink = if focused { WHITE } else { hex("#d8d0f0") };
-            self.ui
-                .text(&label, 72.0, y, 22.0, ink, Align::Left, focused);
+            self.ui.text(&label, 72.0, y, 22.0, ink, Align::Left, focused);
             let value = self.fit_label(&value, 22.0, VALUE_W);
-            self.ui.text(
-                &value,
-                VW - 72.0,
-                y,
-                22.0,
-                if focused { WHITE } else { hex("#22e8ff") },
-                Align::Right,
-                focused,
-            );
+            self.ui.text(&value, VW - 72.0, y, 22.0, if focused { WHITE } else { hex("#22e8ff") }, Align::Right, focused);
         }
         let footer = if st.edit.is_some() {
-            tr3(
-                "Digite · Enter: salvar · Esc: cancelar",
-                "Type · Enter: save · Esc: cancel",
-                "Escribe · Enter: guardar · Esc: cancelar",
-            )
+            tr3("Digite · Enter: salvar · Esc: cancelar", "Type · Enter: save · Esc: cancel", "Escribe · Enter: guardar · Esc: cancelar")
         } else {
-            tr3(
-                "Esq/Dir: trocar lutador · Enter: editar · Esc: voltar",
-                "Left/Right: switch fighter · Enter: edit · Esc: back",
-                "Izq/Der: cambiar luchador · Enter: editar · Esc: volver",
-            )
+            tr3("Esq/Dir: trocar lutador · Enter: editar · Esc: voltar", "Left/Right: switch fighter · Enter: edit · Esc: back", "Izq/Der: cambiar luchador · Enter: editar · Esc: volver")
         };
-        self.ui.text(
-            &st.note,
-            VW / 2.0,
-            VH - 46.0,
-            18.0,
-            hex("#7dffb0"),
-            Align::Center,
-            false,
-        );
-        self.ui.text(
-            footer,
-            VW / 2.0,
-            VH - 18.0,
-            18.0,
-            hex("#a49cc0"),
-            Align::Center,
-            false,
-        );
+        self.ui.text(&st.note, VW / 2.0, VH - 46.0, 18.0, hex("#7dffb0"), Align::Center, false);
+        self.ui.text(footer, VW / 2.0, VH - 18.0, 18.0, hex("#a49cc0"), Align::Center, false);
     }
 }

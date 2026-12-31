@@ -34,9 +34,7 @@ pub fn pretty_name(n: &str) -> String {
     }
 }
 
-const LEADING_WORDS: [&str; 9] = [
-    "the", "el", "dr.", "mr.", "mrs.", "miss", "doctor", "captain", "lord",
-];
+const LEADING_WORDS: [&str; 9] = ["the", "el", "dr.", "mr.", "mrs.", "miss", "doctor", "captain", "lord"];
 
 pub fn short_name(name: &str) -> &str {
     let name = name.trim();

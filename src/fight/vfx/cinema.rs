@@ -46,9 +46,10 @@ impl CinemaDirector {
         let super_on = m.pause.as_ref().is_some_and(|p| p.is_super);
         let zoom_on = m.zoom_request.as_ref().is_some_and(|z| z.scale > 1.08);
         let throw_on = !m.crowded()
-            && m.fighters
-                .iter()
-                .any(|f| !f.destroyed && (3800..3950).contains(&f.state_no));
+            && m
+            .fighters
+            .iter()
+            .any(|f| !f.destroyed && (3800..3950).contains(&f.state_no));
         let slow_on = m.slow_mo > 0;
         if super_on || zoom_on || throw_on || slow_on {
             self.bars_hold = self.bars_hold.max(0.28);

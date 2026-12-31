@@ -23,44 +23,14 @@ pub(in super::super) fn perk_line(f: &Fighter) -> Option<String> {
     let look = super::look_of(f)?;
     let gift = f.awakening_gift();
     let perk = match look.aura {
-        Aura::Fire => format!(
-            "+{}% {}",
-            percent(gift.attack),
-            tr3("ATAQUE", "ATTACK", "ATAQUE")
-        ),
-        Aura::Ice => format!(
-            "+{}% {}",
-            percent(gift.defence),
-            tr3("DEFESA", "DEFENSE", "DEFENSA")
-        ),
-        Aura::Lightning => tr3(
-            "ENERGIA CARREGA SOZINHA",
-            "POWER RECHARGES",
-            "LA ENERGÍA SE RECARGA",
-        )
-        .to_string(),
+        Aura::Fire => format!("+{}% {}", percent(gift.attack), tr3("ATAQUE", "ATTACK", "ATAQUE")),
+        Aura::Ice => format!("+{}% {}", percent(gift.defence), tr3("DEFESA", "DEFENSE", "DEFENSA")),
+        Aura::Lightning => tr3("ENERGIA CARREGA SOZINHA", "POWER RECHARGES", "LA ENERGÍA SE RECARGA").to_string(),
         Aura::Water => tr3("RECUPERA VIDA", "RECOVERS LIFE", "RECUPERA VIDA").to_string(),
-        Aura::Earth => tr3(
-            "METADE DO DANO EXTRA",
-            "HALF THE EXTRA DAMAGE TAKEN",
-            "MITAD DEL DAÑO EXTRA",
-        )
-        .to_string(),
-        Aura::Wind => format!(
-            "+{}% {}",
-            percent(gift.speed),
-            tr3("VELOCIDADE", "SPEED", "VELOCIDAD")
-        ),
-        Aura::Shadow => format!(
-            "{}% {}",
-            (gift.drain * 100.0).round(),
-            tr3("ROUBO DE VIDA", "LIFE STEAL", "ROBO DE VIDA")
-        ),
-        Aura::Light => format!(
-            "+{}% {}",
-            percent(gift.attack),
-            tr3("ATAQUE E DEFESA", "ATTACK AND DEFENSE", "ATAQUE Y DEFENSA")
-        ),
+        Aura::Earth => tr3("METADE DO DANO EXTRA", "HALF THE EXTRA DAMAGE TAKEN", "MITAD DEL DAÑO EXTRA").to_string(),
+        Aura::Wind => format!("+{}% {}", percent(gift.speed), tr3("VELOCIDADE", "SPEED", "VELOCIDAD")),
+        Aura::Shadow => format!("{}% {}", (gift.drain * 100.0).round(), tr3("ROUBO DE VIDA", "LIFE STEAL", "ROBO DE VIDA")),
+        Aura::Light => format!("+{}% {}", percent(gift.attack), tr3("ATAQUE E DEFESA", "ATTACK AND DEFENSE", "ATAQUE Y DEFENSA")),
     };
     Some(format!("{} · {perk}", element(look.aura)))
 }

@@ -26,11 +26,7 @@ pub struct Ring3d {
 
 impl Default for Ring3d {
     fn default() -> Self {
-        Ring3d {
-            origin: [0.0; 2],
-            angle: 0.0,
-            radius: RING_RADIUS,
-        }
+        Ring3d { origin: [0.0; 2], angle: 0.0, radius: RING_RADIUS }
     }
 }
 
@@ -41,10 +37,7 @@ impl Ring3d {
 
     pub fn point(&self, x: f32, side: f32) -> [f32; 2] {
         let [c, s] = self.axis();
-        [
-            self.origin[0] + c * x - s * side,
-            self.origin[1] + s * x + c * side,
-        ]
+        [self.origin[0] + c * x - s * side, self.origin[1] + s * x + c * side]
     }
 
     pub fn locate(&self, at: [f32; 2]) -> [f32; 2] {
@@ -70,11 +63,7 @@ impl Ring3d {
 }
 
 fn apart(gap: f32) -> f32 {
-    if gap.abs() < CLOSEST {
-        CLOSEST.copysign(gap)
-    } else {
-        gap
-    }
+    if gap.abs() < CLOSEST { CLOSEST.copysign(gap) } else { gap }
 }
 
 impl Match {
@@ -103,13 +92,7 @@ impl Match {
 
     pub fn ring_heading(&self, f: &Fighter) -> f32 {
         let Some(ring) = &self.ring3d else { return 0.0 };
-        ring.angle
-            + f.drift.heading
-            + if f.facing < 0.0 {
-                std::f32::consts::PI
-            } else {
-                0.0
-            }
+        ring.angle + f.drift.heading + if f.facing < 0.0 { std::f32::consts::PI } else { 0.0 }
     }
 
     pub(crate) fn ring_step(&mut self) {
@@ -126,9 +109,7 @@ impl Match {
     }
 
     fn turn_ring(&mut self, pivot: f32, by: f32) {
-        let Some(ring) = self.ring3d.as_mut() else {
-            return;
-        };
+        let Some(ring) = self.ring3d.as_mut() else { return };
         let before = ring.clone();
         ring.turn(pivot, by);
         let after = ring.clone();
@@ -139,9 +120,7 @@ impl Match {
         };
         for f in &mut self.fighters {
             if f.is_helper {
-                if f.drift.loose {
-                    moved(&mut f.pos.x, &mut f.drift);
-                }
+                if f.drift.loose { moved(&mut f.pos.x, &mut f.drift); }
             } else if f.move_type == 'A' && f.bind.is_none() {
                 f.drift.heading = (f.drift.heading - by).clamp(-1.4, 1.4);
             }
@@ -159,10 +138,7 @@ impl Match {
         let x = self.fighters[i].pos.x;
         let Some(ring) = &self.ring3d else { return };
         let from_center = |at: [f32; 2]| at[0].hypot(at[1]);
-        let (now, next) = (
-            from_center(ring.point(x, 0.0)),
-            from_center(ring.point(x, side)),
-        );
+        let (now, next) = (from_center(ring.point(x, 0.0)), from_center(ring.point(x, side)));
         if next > now && next > ring.radius - WALL {
             return;
         }
@@ -180,21 +156,11 @@ impl Match {
             return [l, r, l, r];
         }
         let half = self.view_w / 2.0;
-        [
-            self.camera.x - half,
-            self.camera.x + half,
-            self.stage.bound_left - half,
-            self.stage.bound_right + half,
-        ]
+        [self.camera.x - half, self.camera.x + half, self.stage.bound_left - half, self.stage.bound_right + half]
     }
 
     pub(crate) fn track_ring(&mut self) {
-        let (lo, hi) = self
-            .roots()
-            .filter(|f| !f.destroyed)
-            .fold((f32::MAX, f32::MIN), |(lo, hi), f| {
-                (lo.min(f.pos.x), hi.max(f.pos.x))
-            });
+        let (lo, hi) = self.roots().filter(|f| !f.destroyed).fold((f32::MAX, f32::MIN), |(lo, hi), f| (lo.min(f.pos.x), hi.max(f.pos.x)));
         if lo > hi {
             return;
         }

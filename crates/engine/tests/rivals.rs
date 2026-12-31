@@ -16,10 +16,7 @@ fn fighters_without_rivals_are_unchanged() {
 
 #[test]
 fn a_line_comes_in_the_language_of_the_player_and_falls_back_to_the_base_one() {
-    let entry = serde_json::from_str(
-        r#"{"kind":"family","intro":"Hello","taunt":"Bye","translations":{"pt":{"intro":"Oi"}}}"#,
-    )
-    .unwrap();
+    let entry = serde_json::from_str(r#"{"kind":"family","intro":"Hello","taunt":"Bye","translations":{"pt":{"intro":"Oi"}}}"#).unwrap();
     let rivals = ume_engine::rivals::Rivals::new("a", &[("b".to_string(), entry)].into());
     assert_eq!(rivals.line_in("b", false, "pt"), Some("Oi"));
     assert_eq!(rivals.line_in("b", true, "pt"), Some("Bye"));

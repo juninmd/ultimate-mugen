@@ -1,5 +1,5 @@
-use super::window::{parse_res_arg, parse_window};
 use super::*;
+use super::window::{parse_res_arg, parse_window};
 
 #[test]
 fn window_size_prefers_saved_window_over_preset() {
@@ -95,13 +95,7 @@ fn rumble_preference_round_trips_and_reaches_the_input_hub() {
     assert!(!off.rumble);
     off.apply_rumble();
     assert!(!crate::input::rumble::enabled());
-    let on = Settings::from_text(
-        &Settings {
-            rumble: true,
-            ..off
-        }
-        .to_text(),
-    );
+    let on = Settings::from_text(&Settings { rumble: true, ..off }.to_text());
     assert!(on.rumble);
     on.apply_rumble();
     assert!(crate::input::rumble::enabled());
@@ -170,10 +164,7 @@ fn mute_silences_master() {
 #[test]
 fn input_history_is_on_by_default_and_round_trips_when_off() {
     assert!(Settings::default().input_history);
-    let off = Settings {
-        input_history: false,
-        ..Settings::default()
-    };
+    let off = Settings { input_history: false, ..Settings::default() };
     assert!(!Settings::from_text(&off.to_text()).input_history);
     assert!(!Settings::from_text("input_history=0\n").input_history);
 }
@@ -200,11 +191,7 @@ fn legacy_res_index_maps_to_the_same_size_and_new_sizes_round_trip() {
 
 #[test]
 fn choosing_a_resolution_drops_the_saved_window_and_fullscreen() {
-    let mut s = Settings {
-        window: (1000, 700),
-        fullscreen: true,
-        ..Settings::default()
-    };
+    let mut s = Settings { window: (1000, 700), fullscreen: true, ..Settings::default() };
     s.step_resolution(-1);
     assert_eq!(s.window_size(), (1280, 720));
     assert!(!s.fullscreen);

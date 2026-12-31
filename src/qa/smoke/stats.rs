@@ -9,10 +9,7 @@ impl ImageStats {
     }
 
     pub fn describe(&self) -> String {
-        format!(
-            "luminance mean {:.1}, deviation {:.1}",
-            self.mean, self.deviation
-        )
+        format!("luminance mean {:.1}, deviation {:.1}", self.mean, self.deviation)
     }
 }
 
@@ -34,8 +31,5 @@ pub fn of_png(bytes: &[u8]) -> Result<ImageStats, String> {
         return Err("empty image".into());
     }
     let mean = sum / n;
-    Ok(ImageStats {
-        mean: mean as f32,
-        deviation: (sum2 / n - mean * mean).max(0.0).sqrt() as f32,
-    })
+    Ok(ImageStats { mean: mean as f32, deviation: (sum2 / n - mean * mean).max(0.0).sqrt() as f32 })
 }

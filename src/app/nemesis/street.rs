@@ -25,13 +25,8 @@ impl Joining {
         session.m.grudge = None;
         let Some(rule) = self.0 else { return };
         let roots = session.m.root_indices();
-        let life = roots
-            .iter()
-            .find(|&&i| session.m.fighters[i].side == 0)
-            .map_or(1000.0, |&i| session.m.fighters[i].life_max);
-        let Some(slot) = roots.iter().rposition(|&i| session.m.fighters[i].side == 1) else {
-            return;
-        };
+        let life = roots.iter().find(|&&i| session.m.fighters[i].side == 0).map_or(1000.0, |&i| session.m.fighters[i].life_max);
+        let Some(slot) = roots.iter().rposition(|&i| session.m.fighters[i].side == 1) else { return };
         let f = &mut session.m.fighters[roots[slot]];
         f.life_max = life * (LIFE_OF_HERO + LIFE_PER_LEVEL * f32::from(rule.level)) / rule.life();
         f.life = f.life_max;
@@ -54,52 +49,22 @@ fn ahead(from: (usize, usize), steps: usize, waves: &[usize]) -> Option<(usize, 
 
 impl App {
     fn street_waves(&self, run: &StoryRun) -> Vec<usize> {
-        (0..run.stage_count())
-            .map(|stage| {
-                StoryRun {
-                    stage,
-                    ..run.clone()
-                }
-                .stage_wave_count()
-            })
-            .collect()
+        (0..run.stage_count()).map(|stage| StoryRun { stage, ..run.clone() }.stage_wave_count()).collect()
     }
 
     pub(crate) fn nemesis_picks_a_corner(&mut self) {
-        let Some(run) = self
-            .story
-            .clone()
-            .filter(|_| self.mode == Mode::Story && self.replaying.is_none())
-        else {
-            return;
-        };
+        let Some(run) = self.story.clone().filter(|_| self.mode == Mode::Story && self.replaying.is_none()) else { return };
         let passed = |corner: Corner| (corner.stage, corner.wave) < (run.stage, run.wave);
-        if self
-            .nemesis
-            .corner
-            .is_some_and(|corner| corner.seed == run.seed && !passed(corner))
-        {
+        if self.nemesis.corner.is_some_and(|corner| corner.seed == run.seed && !passed(corner)) {
             return;
         }
         let me = self.sel.0;
         let free = |nemesis: &Nemesis| self.nemesis_slot(nemesis).filter(|&i| i != me);
         let hunter = self.nemesis.kept.hunter(|nemesis| free(nemesis).is_some());
         self.nemesis.corner = hunter.and_then(|nemesis| {
-            let steps = 2
-                + (run.seed.wrapping_add(
-                    nemesis
-                        .wins
-                        .wrapping_mul(31)
-                        .wrapping_add(run.stage as u32 * 7),
-                ) % 3) as usize;
+            let steps = 2 + (run.seed.wrapping_add(nemesis.wins.wrapping_mul(31).wrapping_add(run.stage as u32 * 7)) % 3) as usize;
             let (stage, wave) = ahead((run.stage, run.wave), steps, &self.street_waves(&run))?;
-            Some(Corner {
-                who: free(nemesis)?,
-                seed: run.seed,
-                stage,
-                wave,
-                rule: nemesis.rule(),
-            })
+            Some(Corner { who: free(nemesis)?, seed: run.seed, stage, wave, rule: nemesis.rule() })
         });
     }
 
@@ -110,64 +75,25 @@ impl App {
     }
 
     pub(crate) fn nemesis_on_the_street(&self, run: &StoryRun) -> Option<usize> {
-        let here = |corner: &Corner| {
-            corner.seed == run.seed && (corner.stage, corner.wave) == (run.stage, run.wave)
-        };
-        let hunting = |corner: &Corner| {
-            corner.who < self.reg.chars.len()
-                && self
-                    .nemesis
-                    .kept
-                    .of(self.nemesis_id(corner.who))
-                    .is_some_and(|nemesis| nemesis.hunting)
-        };
-        self.nemesis
-            .corner
-            .filter(|corner| here(corner) && !run.is_boss_fight() && hunting(corner))
-            .map(|corner| corner.who)
+        let here = |corner: &Corner| corner.seed == run.seed && (corner.stage, corner.wave) == (run.stage, run.wave);
+        let hunting = |corner: &Corner| corner.who < self.reg.chars.len() && self.nemesis.kept.of(self.nemesis_id(corner.who)).is_some_and(|nemesis| nemesis.hunting);
+        self.nemesis.corner.filter(|corner| here(corner) && !run.is_boss_fight() && hunting(corner)).map(|corner| corner.who)
     }
 
     pub(crate) fn nemesis_joining(&self, run: &StoryRun) -> Joining {
-        Joining(
-            self.nemesis_on_the_street(run)
-                .and(self.nemesis.corner)
-                .map(|corner| corner.rule),
-        )
+        Joining(self.nemesis_on_the_street(run).and(self.nemesis.corner).map(|corner| corner.rule))
     }
 
     pub(crate) fn nemesis_rises_in_the_street(&mut self) -> bool {
-        let Some(session) = self.session.as_ref().filter(|_| self.replaying.is_none()) else {
-            return false;
-        };
-        let Some(at) = verdict::beater(&session.m) else {
-            return false;
-        };
+        let Some(session) = self.session.as_ref().filter(|_| self.replaying.is_none()) else { return false };
+        let Some(at) = verdict::beater(&session.m) else { return false };
         let hunted = session.m.grudge_index() == Some(at);
-        let who = self
-            .nemesis
-            .corner
-            .filter(|_| hunted)
-            .map(|corner| corner.who);
-        let Some(who) = who.or_else(|| self.nemesis_entry(session, at)) else {
-            return false;
-        };
-        let place = self.story.as_ref().map_or(0, |run| {
-            u64::from(run.seed) << SEED | (run.stage << STAGE | run.wave) as u64
-        });
+        let who = self.nemesis.corner.filter(|_| hunted).map(|corner| corner.who);
+        let Some(who) = who.or_else(|| self.nemesis_entry(session, at)) else { return false };
+        let place = self.story.as_ref().map_or(0, |run| u64::from(run.seed) << SEED | (run.stage << STAGE | run.wave) as u64);
         let risen = self.nemesis_rises(who, at, place);
-        let grown = self
-            .nemesis
-            .kept
-            .of(self.nemesis_id(who))
-            .map(Nemesis::rule)
-            .filter(|_| risen && !hunted);
-        if let (Some(rule), Some(corner)) = (
-            grown,
-            self.nemesis
-                .corner
-                .as_mut()
-                .filter(|corner| corner.who == who),
-        ) {
+        let grown = self.nemesis.kept.of(self.nemesis_id(who)).map(Nemesis::rule).filter(|_| risen && !hunted);
+        if let (Some(rule), Some(corner)) = (grown, self.nemesis.corner.as_mut().filter(|corner| corner.who == who)) {
             corner.rule = rule;
         }
         risen
@@ -175,16 +101,9 @@ impl App {
 
     pub(crate) fn nemesis_falls_in_the_street(&mut self) -> bool {
         let who = self.nemesis.corner.map(|corner| corner.who);
-        let Some(session) = self.session.as_mut().filter(|_| self.replaying.is_none()) else {
-            return false;
-        };
-        let fallen = session
-            .m
-            .grudge_index()
-            .is_some_and(|i| !session.m.fighters[i].alive);
-        let Some(who) = who.filter(|_| fallen) else {
-            return false;
-        };
+        let Some(session) = self.session.as_mut().filter(|_| self.replaying.is_none()) else { return false };
+        let fallen = session.m.grudge_index().is_some_and(|i| !session.m.fighters[i].alive);
+        let Some(who) = who.filter(|_| fallen) else { return false };
         session.m.grudge = None;
         self.nemesis.corner = None;
         if !self.nemesis_is_avenged(who) {

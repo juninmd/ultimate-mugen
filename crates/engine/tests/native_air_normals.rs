@@ -7,10 +7,7 @@ use ume_engine::matchs::Match;
 
 const JUMP_FALL_STATE: i32 = 50;
 const HEIGHT: f32 = -70.0;
-const KIT: [&str; 16] = [
-    "kaito", "shion", "akio", "suzume", "bruno", "sylene", "volta", "lian", "garan", "marlow",
-    "kaname", "jin", "daichi", "valdric", "haruki", "oboro",
-];
+const KIT: [&str; 16] = ["kaito", "shion", "akio", "suzume", "bruno", "sylene", "volta", "lian", "garan", "marlow", "kaname", "jin", "daichi", "valdric", "haruki", "oboro"];
 
 fn air_attack(id: &str, input: u32) -> (i32, bool) {
     let def = compiled(id);
@@ -18,9 +15,7 @@ fn air_attack(id: &str, input: u32) -> (i32, bool) {
     m.add_player(def.clone(), 0, 0, 1);
     m.add_player(def, 1, 0, 2);
     m.start_round();
-    while m.round_state != 2 {
-        m.tick(&[0, 0]);
-    }
+    while m.round_state != 2 { m.tick(&[0, 0]); }
     let size = m.fighters[0].lscl;
     face_off(&mut m, 50.0 * size);
     m.fighters[0].pos.y = HEIGHT;
@@ -28,15 +23,8 @@ fn air_attack(id: &str, input: u32) -> (i32, bool) {
     m.fighters[0].ctrl = true;
     let life = m.fighters[1].life;
     let mut attacked = 0;
-    for _ in 0..4 {
-        m.tick(&[input, 0]);
-        if m.fighters[0].move_type == 'A' && m.fighters[0].state_type == 'A' {
-            attacked = m.fighters[0].state_no;
-        }
-    }
-    for _ in 0..30 {
-        m.tick(&[0, 0]);
-    }
+    for _ in 0..4 { m.tick(&[input, 0]); if m.fighters[0].move_type == 'A' && m.fighters[0].state_type == 'A' { attacked = m.fighters[0].state_no; } }
+    for _ in 0..30 { m.tick(&[0, 0]); }
     (attacked, m.fighters[1].life < life)
 }
 
@@ -46,23 +34,14 @@ fn ground_low_kick(id: &str) -> (i32, bool) {
     m.add_player(def.clone(), 0, 0, 1);
     m.add_player(def, 1, 0, 2);
     m.start_round();
-    while m.round_state != 2 {
-        m.tick(&[0, 0]);
-    }
+    while m.round_state != 2 { m.tick(&[0, 0]); }
     let size = m.fighters[0].lscl;
     face_off(&mut m, 50.0 * size);
     m.fighters[0].ctrl = true;
     let life = m.fighters[1].life;
     let mut attacked = 0;
-    for _ in 0..4 {
-        m.tick(&[D | A, 0]);
-        if m.fighters[0].move_type == 'A' {
-            attacked = m.fighters[0].state_no;
-        }
-    }
-    for _ in 0..30 {
-        m.tick(&[0, 0]);
-    }
+    for _ in 0..4 { m.tick(&[D | A, 0]); if m.fighters[0].move_type == 'A' { attacked = m.fighters[0].state_no; } }
+    for _ in 0..30 { m.tick(&[0, 0]); }
     (attacked, m.fighters[1].life < life)
 }
 
@@ -73,17 +52,10 @@ fn every_button_attacks_in_the_air_and_down_kick_is_a_separate_move() {
         let mut states = std::collections::HashSet::new();
         for input in [X, Y, A, B, D | B] {
             let (state, _) = air_attack(id, input);
-            assert!(
-                state != 0,
-                "{id} input {input:#x} did not start an air attack"
-            );
+            assert!(state != 0, "{id} input {input:#x} did not start an air attack");
             states.insert(state);
         }
-        assert_eq!(
-            states.len(),
-            5,
-            "{id} air attacks must be distinct: {states:?}"
-        );
+        assert_eq!(states.len(), 5, "{id} air attacks must be distinct: {states:?}");
     }
 }
 

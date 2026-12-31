@@ -39,15 +39,7 @@ dest = 3,2
 ";
 
 fn form(target: Option<Arc<ume_engine::chardef::CharDef>>) -> FormInfo {
-    FormInfo {
-        name: "Form".into(),
-        cost: 500.0,
-        attack: 1.0,
-        defense: 1.0,
-        target,
-        target_form: 1,
-        look: None,
-    }
+    FormInfo { name: "Form".into(), cost: 500.0, attack: 1.0, defense: 1.0, target, target_form: 1, look: None }
 }
 
 fn bout(forms: Vec<FormInfo>) -> Match {
@@ -69,16 +61,10 @@ fn the_preview_of_every_form_wears_the_colors_the_fighter_gets_after_transformin
             let mut after = m.clone();
             after.fighters[0].form = to as u8;
             ticks(&mut after, 2);
-            assert_eq!(
-                promised, after.fighters[0].remap,
-                "from form {from} to form {to}"
-            );
+            assert_eq!(promised, after.fighters[0].remap, "from form {from} to form {to}");
         }
     }
-    assert!(
-        m.colors_of_form(0, 2).contains(&((1, 1), (1, 7))),
-        "the silver look"
-    );
+    assert!(m.colors_of_form(0, 2).contains(&((1, 1), (1, 7))), "the silver look");
 }
 
 #[test]
@@ -88,10 +74,7 @@ fn looking_at_a_form_changes_nothing_in_the_match() {
     for to in 0..3 {
         m.colors_of_form(0, to);
     }
-    assert!(
-        m.assigns.borrow().is_empty(),
-        "a trigger that assigns must not run from a preview"
-    );
+    assert!(m.assigns.borrow().is_empty(), "a trigger that assigns must not run from a preview");
     assert_eq!((m.next_random(), &m.fighters[0].remap), (random, &var));
 }
 
@@ -100,9 +83,6 @@ fn a_form_with_its_own_fighter_is_previewed_as_that_fighter() {
     let other = mugen_char("other", &COLORS.replace("dest = 1,8", "dest = 1,3"));
     let m = bout(vec![form(Some(other.clone())), form(None)]);
     assert!(Arc::ptr_eq(&m.costume_of_form(0, 1), &other));
-    assert!(Arc::ptr_eq(
-        &m.costume_of_form(0, 2),
-        &m.fighters[0].base_def
-    ));
+    assert!(Arc::ptr_eq(&m.costume_of_form(0, 2), &m.fighters[0].base_def));
     assert!(m.colors_of_form(0, 1).contains(&((1, 1), (1, 3))));
 }

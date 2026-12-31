@@ -10,10 +10,7 @@ fn table() -> Map<String, Value> {
 }
 
 pub fn load(fighter: &str) -> usize {
-    table()
-        .get(fighter)
-        .and_then(Value::as_u64)
-        .map_or(0, |n| (n as usize).min(super::LADDER.len()))
+    table().get(fighter).and_then(Value::as_u64).map_or(0, |n| (n as usize).min(super::LADDER.len()))
 }
 
 pub fn save(fighter: &str, cleared: usize) {

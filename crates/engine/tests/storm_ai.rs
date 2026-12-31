@@ -22,10 +22,7 @@ fn a_cpu_ally_dodges_at_least_half_of_the_storm() {
         hits as f32 / thrown as f32
     };
     let (still, awake) = (struck(false), struck(true));
-    assert!(
-        awake * 2.0 <= still,
-        "standing still: {still}, thinking: {awake}"
-    );
+    assert!(awake * 2.0 <= still, "standing still: {still}, thinking: {awake}");
 }
 
 #[test]
@@ -54,16 +51,10 @@ fn a_cpu_ally_fights_with_plain_strikes_that_do_hurt() {
     for _ in 0..3000 {
         let bits = ai.poll(&m, HERO);
         m.tick(&[bits, 0]);
-        wasted += storm_events(&mut m)
-            .iter()
-            .filter(|e| matches!(e, OrdealEvent::Immune { .. }))
-            .count();
+        wasted += storm_events(&mut m).iter().filter(|e| matches!(e, OrdealEvent::Immune { .. })).count();
         m.fighters[HERO].life = m.fighters[HERO].life_max;
     }
     let left = m.fighters[VILLAIN].life / full;
     let landed = ((1.0 - left) / 0.04) as usize;
-    assert!(
-        landed >= 8 && wasted * 2 < landed,
-        "landed {landed}, refused {wasted}"
-    );
+    assert!(landed >= 8 && wasted * 2 < landed, "landed {landed}, refused {wasted}");
 }

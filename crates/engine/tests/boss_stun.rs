@@ -3,10 +3,7 @@ use crate::support;
 use support::mugen_char;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::fighter::HitDefData;
-use ume_engine::matchs::{
-    boss_bars, Event, Match, BOSS_LIFE_FACTOR, BOSS_SPEED_FACTOR, BOSS_STUN_TICKS,
-    ENGINE_STATE_BOSS_STUN,
-};
+use ume_engine::matchs::{boss_bars, Event, Match, BOSS_LIFE_FACTOR, BOSS_SPEED_FACTOR, BOSS_STUN_TICKS, ENGINE_STATE_BOSS_STUN};
 
 const RESTLESS: &str = "\n[Statedef -2]\n[State -2, escape]\ntype = ChangeState\ntrigger1 = StateNo = 19904\nvalue = 0\nctrl = 1\n";
 
@@ -30,15 +27,7 @@ fn run(m: &mut Match, ticks: u32) {
 }
 
 fn strike(m: &mut Match, damage: f32) {
-    let hit = HitDefData {
-        damage,
-        hitflag: "MAFD".into(),
-        attr_state: "S".into(),
-        fall: true,
-        kill: true,
-        ground_hit_time: 20,
-        ..Default::default()
-    };
+    let hit = HitDefData { damage, hitflag: "MAFD".into(), attr_state: "S".into(), fall: true, kill: true, ground_hit_time: 20, ..Default::default() };
     let b = m.boss_index().unwrap();
     m.apply_hit(0, b, &hit, (0.0, -50.0), None);
 }
@@ -81,11 +70,7 @@ fn losing_a_bar_stuns_the_boss_for_three_seconds_and_then_it_fights_again() {
     assert!(m.fighters[b].ctrl && m.fighters[b].move_type != 'H');
     let t = m.fighters[b].state_time;
     run(&mut m, 10);
-    assert_eq!(
-        m.fighters[b].state_time - t,
-        10 * BOSS_SPEED_FACTOR as i32,
-        "back to double speed"
-    );
+    assert_eq!(m.fighters[b].state_time - t, 10 * BOSS_SPEED_FACTOR as i32, "back to double speed");
 }
 
 #[test]

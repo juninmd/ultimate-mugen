@@ -76,16 +76,11 @@ fn accepts_deflate_with_exaggerated_size_hint() {
 #[test]
 fn rejects_oversized_stored_entry_before_reading_data() {
     let mut zip = stored_zip_with_deflate(1, b"x");
-    let central = zip
-        .windows(4)
-        .position(|s| s == 0x0201_4b50u32.to_le_bytes())
-        .unwrap();
+    let central = zip.windows(4).position(|s| s == 0x0201_4b50u32.to_le_bytes()).unwrap();
     zip[central + 10..central + 12].copy_from_slice(&0u16.to_le_bytes());
     zip[central + 20..central + 24].copy_from_slice(&(257u32 << 20).to_le_bytes());
     let mut v = Vfs::new();
-    assert!(add_zip(&mut v, &zip, "")
-        .unwrap_err()
-        .contains("entry too large"));
+    assert!(add_zip(&mut v, &zip, "").unwrap_err().contains("entry too large"));
 }
 
 #[test]
@@ -106,10 +101,7 @@ fn accepts_normal_multi_entry_zip() {
 fn accepts_multi_entry_zip_at_exact_limits() {
     let zip = zip_with_entries(&[("a.txt", 0, 5, b"hello"), ("b.txt", 0, 5, b"world")]);
     let mut v = Vfs::new();
-    assert_eq!(
-        add_zip_with_limits(&mut v, &zip, "", None, 10, 2).unwrap(),
-        2
-    );
+    assert_eq!(add_zip_with_limits(&mut v, &zip, "", None, 10, 2).unwrap(), 2);
 }
 
 #[test]
@@ -123,10 +115,7 @@ fn rejects_declared_total_past_limit_before_inserting() {
     assert!(zip.len() < 4096);
     let mut v = Vfs::new();
     let err = add_zip_with_limits(&mut v, &zip, "", None, 1024, 100).unwrap_err();
-    assert!(
-        err.contains("total decompressed size exceeds limit"),
-        "{err}"
-    );
+    assert!(err.contains("total decompressed size exceeds limit"), "{err}");
     assert!(v.is_empty());
 }
 
@@ -137,10 +126,7 @@ fn rejects_actual_total_past_limit_while_reading() {
     let zip = zip_with_entries(&[("a.bin", 8, 1, &deflated), ("b.bin", 8, 1, &deflated)]);
     let mut v = Vfs::new();
     let err = add_zip_with_limits(&mut v, &zip, "", None, 1024, 100).unwrap_err();
-    assert!(
-        err.contains("total decompressed size exceeds limit"),
-        "{err}"
-    );
+    assert!(err.contains("total decompressed size exceeds limit"), "{err}");
     assert_eq!(v.len(), 1);
     assert_eq!(v.get("a.bin").unwrap().len(), 600);
 }

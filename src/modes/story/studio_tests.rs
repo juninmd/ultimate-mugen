@@ -42,20 +42,14 @@ fn rules_clamp_to_their_limits() {
         Rule::WaveRecovery.step(&mut meta, 1);
         Rule::BossAttack.step(&mut meta, -1);
     }
-    assert_eq!(
-        (meta.credits, meta.wave_recovery, meta.boss_attack_factor),
-        (9, 1.0, 0.5)
-    );
+    assert_eq!((meta.credits, meta.wave_recovery, meta.boss_attack_factor), (9, 1.0, 0.5));
 }
 
 #[test]
 fn beat_text_is_capped() {
     let mut script = StoryScript::default_campaign();
     set_beat(&mut script, 0, 0, Lang::En, &"x".repeat(500));
-    assert_eq!(
-        script.stage_beat(0, 0, Lang::En).chars().count(),
-        BEAT_MAX_CHARS
-    );
+    assert_eq!(script.stage_beat(0, 0, Lang::En).chars().count(), BEAT_MAX_CHARS);
 }
 
 #[test]
@@ -63,10 +57,7 @@ fn editing_a_stage_title_keeps_the_other_languages_and_caps_length() {
     let mut script = StoryScript::default_campaign();
     let pt = script.stage_title(0, Lang::Pt).to_string();
     set_title(&mut script, 0, Lang::En, &"T".repeat(80));
-    assert_eq!(
-        script.stage_title(0, Lang::En).chars().count(),
-        TITLE_MAX_CHARS
-    );
+    assert_eq!(script.stage_title(0, Lang::En).chars().count(), TITLE_MAX_CHARS);
     assert_eq!(script.stage_title(0, Lang::Pt), pt);
 }
 
@@ -77,13 +68,7 @@ fn cycling_the_boss_wraps_and_never_leaves_both_bosses_equal() {
     script.stages[0].boss = "a".into();
     script.stages[0].alt_boss = "b".into();
     cycle_boss(&mut script, 0, &roster, 1);
-    assert_eq!(
-        (
-            script.stages[0].boss.as_str(),
-            script.stages[0].alt_boss.as_str()
-        ),
-        ("b", "a")
-    );
+    assert_eq!((script.stages[0].boss.as_str(), script.stages[0].alt_boss.as_str()), ("b", "a"));
     cycle_boss(&mut script, 0, &roster, -1);
     cycle_boss(&mut script, 0, &roster, -1);
     assert_eq!(script.stages[0].boss, "c");

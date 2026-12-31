@@ -77,8 +77,7 @@ pub fn guardflag_bits(flags: &str) -> i32 {
         }
     })
 }
-mod sound_ref;
-pub use sound_ref::{parse_sound_ref, parse_sound_ref_expr};
+mod sound_ref; pub use sound_ref::{parse_sound_ref, parse_sound_ref_expr};
 pub fn build(m: &Match, i: usize, sc: &Controller) -> HitDefData {
     let f = &m.fighters[i];
     let l = f.lscl;
@@ -127,19 +126,17 @@ pub fn build(m: &Match, i: usize, sc: &Controller) -> HitDefData {
     } else {
         1.3 * guard_vel
     };
-    let parse_shake = |time_k: &str,
-                       freq_k: &str,
-                       ampl_k: &str,
-                       phase_k: &str,
-                       dir_k: &str,
-                       time_default: f64|
-     -> Shake {
+    let parse_shake = |time_k: &str, freq_k: &str, ampl_k: &str, phase_k: &str, dir_k: &str, time_default: f64| -> Shake {
         let freq = num(freq_k, 60.0, 0).clamp(0.0, 180.0);
         Shake {
             time: num(time_k, time_default, 0) as i32,
             freq,
             ampl: num(ampl_k, -4.0, 0) * l,
-            phase: num(phase_k, if freq >= 90.0 { 90.0 } else { 0.0 }, 0),
+            phase: num(
+                phase_k,
+                if freq >= 90.0 { 90.0 } else { 0.0 },
+                0,
+            ),
             dir: (num(dir_k, 0.0, 0) as u8).min(2),
         }
     };
@@ -150,31 +147,13 @@ pub fn build(m: &Match, i: usize, sc: &Controller) -> HitDefData {
             None
         }
     };
-    let target_palfx = if has("palfx.time", 0)
-        || has("palfx.add", 0)
-        || has("palfx.mul", 0)
-        || has("palfx.sinadd", 0)
-        || has("palfx.invertall", 0)
-        || has("palfx.color", 0)
-    {
+    let target_palfx = if has("palfx.time", 0) || has("palfx.add", 0) || has("palfx.mul", 0) || has("palfx.sinadd", 0) || has("palfx.invertall", 0) || has("palfx.color", 0) {
         let mut p = PalFx::new(
             num("palfx.time", 0.0, 0) as i32,
-            [
-                num("palfx.add", 0.0, 0),
-                num("palfx.add", 0.0, 1),
-                num("palfx.add", 0.0, 2),
-            ],
-            [
-                num("palfx.mul", 256.0, 0),
-                num("palfx.mul", 256.0, 1),
-                num("palfx.mul", 256.0, 2),
-            ],
+            [num("palfx.add", 0.0, 0), num("palfx.add", 0.0, 1), num("palfx.add", 0.0, 2)],
+            [num("palfx.mul", 256.0, 0), num("palfx.mul", 256.0, 1), num("palfx.mul", 256.0, 2)],
         );
-        p.sin_add = [
-            num("palfx.sinadd", 0.0, 0),
-            num("palfx.sinadd", 0.0, 1),
-            num("palfx.sinadd", 0.0, 2),
-        ];
+        p.sin_add = [num("palfx.sinadd", 0.0, 0), num("palfx.sinadd", 0.0, 1), num("palfx.sinadd", 0.0, 2)];
         p.sin_period = num("palfx.sinadd", 0.0, 3) as i32;
         p.invert_all = num("palfx.invertall", 0.0, 0) != 0.0;
         p.color = num("palfx.color", 256.0, 0);
@@ -183,23 +162,13 @@ pub fn build(m: &Match, i: usize, sc: &Controller) -> HitDefData {
         None
     };
     let gst = num("ground.slidetime", 0.0, 0) as i32;
-    let guard_hit_time = if has("guard.hittime", 0) {
-        num("guard.hittime", 0.0, 0) as i32
-    } else {
-        ght
-    };
-    let guard_slide_time = if has("guard.slidetime", 0) {
-        num("guard.slidetime", 0.0, 0) as i32
-    } else {
-        guard_hit_time
-    };
-    let guard_ctrl_time = if has("guard.ctrltime", 0) {
-        num("guard.ctrltime", 0.0, 0) as i32
-    } else {
-        guard_slide_time
-    };
+    let guard_hit_time = if has("guard.hittime", 0) { num("guard.hittime", 0.0, 0) as i32 } else { ght };
+    let guard_slide_time = if has("guard.slidetime", 0) { num("guard.slidetime", 0.0, 0) as i32 } else { guard_hit_time };
+    let guard_ctrl_time = if has("guard.ctrltime", 0) { num("guard.ctrltime", 0.0, 0) as i32 } else { guard_slide_time };
     let hyper = attr_kind.iter().any(|k| k.starts_with('H'));
-    let life_mul = |name: (&str, &str)| f.def.c(if hyper { name.1 } else { name.0 }, 0.0) as f32;
+    let life_mul = |name: (&str, &str)| {
+        f.def.c(if hyper { name.1 } else { name.0 }, 0.0) as f32
+    };
     let is_throw = attr_kind.iter().any(|k| k.ends_with('T'));
     HitDefData {
         attr_state,
@@ -242,12 +211,7 @@ pub fn build(m: &Match, i: usize, sc: &Controller) -> HitDefData {
         ground_hit_time: ght,
         guard_hit_time,
         air_hit_time: num("air.hittime", 20.0, 0) as i32,
-        guard_ctrl_time,
-        air_guard_ctrl_time: if has("airguard.ctrltime", 0) {
-            num("airguard.ctrltime", 0.0, 0) as i32
-        } else {
-            guard_ctrl_time
-        },
+        guard_ctrl_time, air_guard_ctrl_time: if has("airguard.ctrltime", 0) { num("airguard.ctrltime", 0.0, 0) as i32 } else { guard_ctrl_time },
         guard_dist: num("guard.dist", f.c("size.attack.dist", 160.0) as f64, 0),
         yaccel: num("yaccel", f.c("movement.yaccel", 0.44) as f64, 0) * l,
         ground_vel: [gvx, gvy],
@@ -268,11 +232,7 @@ pub fn build(m: &Match, i: usize, sc: &Controller) -> HitDefData {
         } else {
             [guard_vel * 1.5, gvy / 2.0]
         },
-        p1sprpriority: if has("p1sprpriority", 0) {
-            num("p1sprpriority", 1.0, 0) as i32
-        } else {
-            num("sprpriority", 1.0, 0) as i32
-        },
+        p1sprpriority: if has("p1sprpriority", 0) { num("p1sprpriority", 1.0, 0) as i32 } else { num("sprpriority", 1.0, 0) as i32 },
         p2sprpriority: num("p2sprpriority", 0.0, 0) as i32,
         p1facing: num("p1facing", 0.0, 0) as i32,
         p2facing: num("p2facing", 0.0, 0) as i32,
@@ -331,16 +291,8 @@ pub fn build(m: &Match, i: usize, sc: &Controller) -> HitDefData {
         chain_id: Some(num("chainid", -1.0, 0) as i32).filter(|v| *v >= 0),
         envshake_time: num("envshake.time", 0.0, 0) as i32,
         num_hits: num("numhits", 1.0, 0) as i32,
-        juggle: if has("air.juggle", 0) {
-            num("air.juggle", 0.0, 0) as i32
-        } else {
-            f.st_def
-                .states
-                .get(&f.state_no)
-                .and_then(|sd| sd.param("juggle"))
-                .and_then(|p| p.exprs.first())
-                .map(|e| m.ev(i, e) as i32)
-                .unwrap_or(0)
+        juggle: if has("air.juggle", 0) { num("air.juggle", 0.0, 0) as i32 } else {
+            f.st_def.states.get(&f.state_no).and_then(|sd| sd.param("juggle")).and_then(|p| p.exprs.first()).map(|e| m.ev(i, e) as i32).unwrap_or(0)
         },
         no_chain_id: [0, 1].map(|k| Some(num("nochainid", -1.0, k) as i32).filter(|v| *v >= 0)),
         hit_once: num("hitonce", if is_throw { 1.0 } else { 0.0 }, 0) != 0.0,
@@ -371,24 +323,9 @@ pub fn build(m: &Match, i: usize, sc: &Controller) -> HitDefData {
         } else {
             ght
         },
-        down_bounce: num("down.bounce", 0.0, 0) != 0.0,
-        wall_bounce: num("wall.bounce", 0.0, 0) != 0.0,
-        fall_env_shake: parse_shake(
-            "fall.envshake.time",
-            "fall.envshake.freq",
-            "fall.envshake.ampl",
-            "fall.envshake.phase",
-            "fall.envshake.dir",
-            0.0,
-        ),
-        env_shake: parse_shake(
-            "envshake.time",
-            "envshake.freq",
-            "envshake.ampl",
-            "envshake.phase",
-            "envshake.dir",
-            0.0,
-        ),
+        down_bounce: num("down.bounce", 0.0, 0) != 0.0, wall_bounce: num("wall.bounce", 0.0, 0) != 0.0,
+        fall_env_shake: parse_shake("fall.envshake.time", "fall.envshake.freq", "fall.envshake.ampl", "fall.envshake.phase", "fall.envshake.dir", 0.0),
+        env_shake: parse_shake("envshake.time", "envshake.freq", "envshake.ampl", "envshake.phase", "envshake.dir", 0.0),
         ground_corner_push,
         air_corner_push: if has("air.cornerpush.veloff", 0) {
             num("air.cornerpush.veloff", 0.0, 0) * l
@@ -405,34 +342,23 @@ pub fn build(m: &Match, i: usize, sc: &Controller) -> HitDefData {
         } else {
             ground_corner_push
         },
-        down_corner_push: if has("down.cornerpush.veloff", 0) {
-            num("down.cornerpush.veloff", 0.0, 0) * l
-        } else {
-            0.0
-        },
+        down_corner_push: if has("down.cornerpush.veloff", 0) { num("down.cornerpush.veloff", 0.0, 0) * l } else { 0.0 },
         target_palfx,
         dizzy_points: num(
             "dizzypoints",
-            (life_mul(("default.lifetodizzypointsmul", "super.lifetodizzypointsmul")) * damage)
-                as f64,
+            (life_mul(("default.lifetodizzypointsmul", "super.lifetodizzypointsmul")) * damage) as f64,
             0,
         ),
         guard_points: num(
             "guardpoints",
-            (life_mul(("default.lifetoguardpointsmul", "super.lifetoguardpointsmul")) * damage)
-                as f64,
+            (life_mul(("default.lifetoguardpointsmul", "super.lifetoguardpointsmul")) * damage) as f64,
             0,
         ),
         red_life: [
+            num("redlife", (life_mul(("default.lifetoredlifemul", "super.lifetoredlifemul")) * damage) as f64, 0),
             num(
                 "redlife",
-                (life_mul(("default.lifetoredlifemul", "super.lifetoredlifemul")) * damage) as f64,
-                0,
-            ),
-            num(
-                "redlife",
-                (life_mul(("default.lifetoredlifemul", "super.lifetoredlifemul"))
-                    * num("damage", 0.0, 1)) as f64,
+                (life_mul(("default.lifetoredlifemul", "super.lifetoredlifemul")) * num("damage", 0.0, 1)) as f64,
                 1,
             ),
         ],
@@ -506,4 +432,5 @@ mod tests {
         assert_eq!(hd.hit_sound, Some((7, 0, true)));
         assert_eq!(hd.guard_sound, Some((6, 1, false)));
     }
+
 }

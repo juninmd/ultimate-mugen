@@ -30,8 +30,7 @@ pub(crate) struct ArcadeRun {
     pub(crate) told: u8,
     pub(crate) hunt: Option<Hunt>,
     pub(crate) throne: Option<GrudgeRule>,
-    pub(crate) fate: super::fate::Fate,
-    pub(crate) chronicle: RunLog,
+    pub(crate) fate: super::fate::Fate, pub(crate) chronicle: RunLog,
     pub(crate) destiny: u8,
     pub(super) route_stages: Option<Vec<Option<usize>>>,
     route_storyboards: Option<Vec<Vec<String>>>,
@@ -60,11 +59,12 @@ impl ArcadeRun {
             told: 0,
             hunt: None,
             throne: None,
-            fate: Default::default(),
-            chronicle: RunLog::default(),
+            fate: Default::default(), chronicle: RunLog::default(),
             destiny: 0,
             route_stages,
-            storyboard_cursors: route_storyboards.as_ref().map(|slots| vec![0; slots.len()]),
+            storyboard_cursors: route_storyboards
+                .as_ref()
+                .map(|slots| vec![0; slots.len()]),
             route_storyboards,
             storyboard_player: None,
             storyboard_after: None,
@@ -94,11 +94,7 @@ impl ArcadeRun {
 
     pub(crate) fn insert_rung(&mut self, opponent: usize) {
         self.ladder.insert(self.index, opponent);
-        if let Some(stages) = self
-            .route_stages
-            .as_mut()
-            .filter(|stages| self.index <= stages.len())
-        {
+        if let Some(stages) = self.route_stages.as_mut().filter(|stages| self.index <= stages.len()) {
             stages.insert(self.index, None);
         }
     }
@@ -112,12 +108,7 @@ impl ArcadeRun {
     }
 
     pub(crate) fn hunted(&self) -> bool {
-        !self.dreaming
-            && self.hunt.is_some_and(|hunt| {
-                !hunt.waiting
-                    && self.index == hunt.at
-                    && self.ladder.get(self.index) == Some(&hunt.foe)
-            })
+        !self.dreaming && self.hunt.is_some_and(|hunt| !hunt.waiting && self.index == hunt.at && self.ladder.get(self.index) == Some(&hunt.foe))
     }
 
     fn throned(&self) -> bool {
@@ -125,11 +116,7 @@ impl ArcadeRun {
     }
 
     pub(crate) fn grudge(&self) -> Option<GrudgeRule> {
-        if self.throned() {
-            self.throne
-        } else {
-            self.hunt.filter(|_| self.hunted()).map(|hunt| hunt.rule)
-        }
+        if self.throned() { self.throne } else { self.hunt.filter(|_| self.hunted()).map(|hunt| hunt.rule) }
     }
 
     pub(crate) fn settled(&self) -> bool {
@@ -138,29 +125,17 @@ impl ArcadeRun {
 
     pub(crate) fn encounter(&self) -> usize {
         if self.throned() {
-            return self
-                .ladder
-                .iter()
-                .position(|&rung| Some(rung) == self.boss)
-                .unwrap_or(self.index);
+            return self.ladder.iter().position(|&rung| Some(rung) == self.boss).unwrap_or(self.index);
         }
         let same = |rung: &usize| self.ladder.get(*rung) == self.ladder.get(self.index);
-        (0..=self.index)
-            .rev()
-            .take_while(same)
-            .last()
-            .unwrap_or(self.index)
+        (0..=self.index).rev().take_while(same).last().unwrap_or(self.index)
     }
 
     pub(crate) fn meeting_point(&self, foe: usize, wanted: usize, end: usize) -> usize {
         let next = self.index + 1;
         let own = (next..wanted.min(self.ladder.len())).find(|&rung| self.ladder[rung] == foe);
         let at = own.unwrap_or(wanted);
-        if at < end && self.ladder.get(at - 1) == Some(&foe) {
-            at + 1
-        } else {
-            at
-        }
+        if at < end && self.ladder.get(at - 1) == Some(&foe) { at + 1 } else { at }
     }
 
     pub(crate) fn cut_in(&mut self, at: usize, foe: usize) {
@@ -171,18 +146,11 @@ impl ArcadeRun {
         }
         self.ladder.insert(at, foe);
         if let Some(stages) = self.route_stages.as_mut() {
-            let stage = own
-                .filter(|&rung| rung < stages.len())
-                .and_then(|rung| stages.remove(rung));
+            let stage = own.filter(|&rung| rung < stages.len()).and_then(|rung| stages.remove(rung));
             stages.insert(at.min(stages.len()), stage);
         }
-        if let (Some(slots), Some(cursors)) = (
-            self.route_storyboards.as_mut(),
-            self.storyboard_cursors.as_mut(),
-        ) {
-            let moved = own
-                .filter(|&rung| rung < slots.len() && rung < cursors.len())
-                .map(|rung| (slots.remove(rung), cursors.remove(rung)));
+        if let (Some(slots), Some(cursors)) = (self.route_storyboards.as_mut(), self.storyboard_cursors.as_mut()) {
+            let moved = own.filter(|&rung| rung < slots.len() && rung < cursors.len()).map(|rung| (slots.remove(rung), cursors.remove(rung)));
             let (scenes, cursor) = moved.unwrap_or_default();
             slots.insert(at.min(slots.len()), scenes);
             cursors.insert(at.min(cursors.len()), cursor);
@@ -190,16 +158,14 @@ impl ArcadeRun {
     }
 
     pub(crate) fn take_storyboard(&mut self, slot: usize) -> Option<String> {
-        let path = self
-            .route_storyboards
-            .as_ref()?
-            .get(slot)?
-            .get(*self.storyboard_cursors.as_ref()?.get(slot)?)?
-            .clone();
+        let path = self.route_storyboards.as_ref()?.get(slot)?.get(
+            *self.storyboard_cursors.as_ref()?.get(slot)?,
+        )?.clone();
         *self.storyboard_cursors.as_mut()?.get_mut(slot)? += 1;
         Some(path)
     }
 }
+
 
 #[cfg(test)]
 #[path = "run_tests.rs"]

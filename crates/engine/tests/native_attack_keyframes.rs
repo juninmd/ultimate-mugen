@@ -14,13 +14,7 @@ fn character_files() -> Vec<PathBuf> {
                 .is_some_and(|extension| extension == "json")
         })
         .filter(|path| path.file_stem().is_some_and(|stem| stem != "index"))
-        .filter(|path| {
-            !path
-                .with_file_name("sprites")
-                .join(path.file_stem().unwrap())
-                .join("model.json")
-                .exists()
-        })
+        .filter(|path| !path.with_file_name("sprites").join(path.file_stem().unwrap()).join("model.json").exists())
         .collect();
     files.sort();
     files
@@ -106,31 +100,20 @@ fn every_native_transformation_resolves_at_least_three_distinct_powerup_images()
             .filter_map(|frame| frame["file"].as_str())
             .collect();
         let distinct_files: HashSet<_> = sprite_files.iter().copied().collect();
-        if image_count < 3
-            || distinct_files.len() < 3
-            || frames.is_some_and(|frames| frames.len() != sprite_files.len())
-        {
-            failures.push(format!(
-                "{id}: {image_count} distinct powerUp images from {} resolved files",
-                sprite_files.len()
-            ));
+        if image_count < 3 || distinct_files.len() < 3 || frames.is_some_and(|frames| frames.len() != sprite_files.len()) {
+            failures.push(format!("{id}: {image_count} distinct powerUp images from {} resolved files", sprite_files.len()));
         }
         if id == "garan"
             && !["15_power0.png", "16_power1.png", "17_power2.png"]
                 .iter()
                 .all(|name| sprite_files.iter().any(|file| file.ends_with(name)))
         {
-            failures.push(format!(
-                "{id}: transformation does not resolve all three authored powerUp sprites"
-            ));
+            failures.push(format!("{id}: transformation does not resolve all three authored powerUp sprites"));
         }
         characters += 1;
     }
     assert_eq!(characters, 22, "native character inventory changed");
-    assert!(
-        failures.is_empty(),
-        "transformation keyframe failures: {failures:#?}"
-    );
+    assert!(failures.is_empty(), "transformation keyframe failures: {failures:#?}");
 }
 
 #[test]
@@ -155,30 +138,18 @@ fn every_native_animation_family_avoids_idle_fallbacks() {
                 _ => 0,
             };
             if unique < minimum {
-                failures.push(format!(
-                    "{}/{}: {unique} images, needs {minimum}",
-                    character.id, name
-                ));
+                failures.push(format!("{}/{}: {unique} images, needs {minimum}", character.id, name));
             }
             for frame in animation["frames"].as_array().into_iter().flatten() {
-                if matches!(
-                    frame["resolution"].as_str(),
-                    Some("idle-reuse" | "fallback-idle" | "missing")
-                ) {
-                    failures.push(format!(
-                        "{}/{}[{}]: {}",
-                        character.id, name, frame["frame"], frame["resolution"]
-                    ));
+                if matches!(frame["resolution"].as_str(), Some("idle-reuse" | "fallback-idle" | "missing")) {
+                    failures.push(format!("{}/{}[{}]: {}", character.id, name, frame["frame"], frame["resolution"]));
                 }
             }
         }
         characters += 1;
     }
     assert_eq!(characters, 22, "native character inventory changed");
-    assert!(
-        failures.is_empty(),
-        "native animation sprite gaps: {failures:#?}"
-    );
+    assert!(failures.is_empty(), "native animation sprite gaps: {failures:#?}");
 }
 
 #[test]
@@ -235,8 +206,5 @@ fn every_native_combat_sprite_uses_the_combat_canvas() {
             checked += 1;
         }
     }
-    assert!(
-        checked >= 2439,
-        "native combat sprite inventory shrank to {checked}"
-    );
+    assert!(checked >= 2439, "native combat sprite inventory shrank to {checked}");
 }

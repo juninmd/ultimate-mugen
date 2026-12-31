@@ -183,9 +183,7 @@ impl Raster {
         for y in y0..y1 {
             let row = &mut out[(y * self.width + x0) * 4..(y * self.width + x1) * 4];
             if self.samples == 1 {
-                row.copy_from_slice(
-                    self.color[y * self.width + x0..y * self.width + x1].as_flattened(),
-                );
+                row.copy_from_slice(self.color[y * self.width + x0..y * self.width + x1].as_flattened());
             } else {
                 self.resolve_row(x0, y, row);
             }
@@ -219,11 +217,6 @@ fn join(a: [usize; 4], b: [usize; 4]) -> [usize; 4] {
     match (empty(&a), empty(&b)) {
         (true, _) => b,
         (_, true) => a,
-        _ => [
-            a[0].min(b[0]),
-            a[1].min(b[1]),
-            a[2].max(b[2]),
-            a[3].max(b[3]),
-        ],
+        _ => [a[0].min(b[0]), a[1].min(b[1]), a[2].max(b[2]), a[3].max(b[3])],
     }
 }

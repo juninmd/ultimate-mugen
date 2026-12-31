@@ -42,19 +42,13 @@ fn follows(old: &Beat, new: &Beat) -> bool {
 pub(super) fn record(shot: &Shot, beat: &Beat, t: f32) -> Option<Frame> {
     REEL.with(|reel| {
         let mut reel = reel.borrow_mut();
-        let same = reel.now.as_ref().is_some_and(|frame| {
-            (frame.beat.kind, frame.beat.page) == (beat.kind, beat.page) && frame.t <= t
-        });
+        let same = reel.now.as_ref().is_some_and(|frame| (frame.beat.kind, frame.beat.page) == (beat.kind, beat.page) && frame.t <= t);
         if same {
             if let Some(now) = reel.now.as_mut() {
                 now.t = t;
             }
         } else {
-            let last = reel.now.replace(Frame {
-                shot: shot.clone(),
-                beat: beat.clone(),
-                t,
-            });
+            let last = reel.now.replace(Frame { shot: shot.clone(), beat: beat.clone(), t });
             reel.before = last.filter(|last| follows(&last.beat, beat));
         }
         if t > SHATTER_SECS {
@@ -69,26 +63,13 @@ pub(super) fn cut(shot: &Shot, joined: bool, t: f32) -> Cut {
         return Cut::Fade;
     }
     let breaks = shot.effect == Effect::Shards || shot.effect == Effect::Awaken && shot.titled;
-    let (secs, cut): (f32, fn(f32) -> Cut) = if breaks {
-        (SHATTER_SECS, Cut::Shatter)
-    } else {
-        (SLASH_SECS, Cut::Slash)
-    };
-    if t >= secs {
-        Cut::Done
-    } else {
-        cut(t / secs)
-    }
+    let (secs, cut): (f32, fn(f32) -> Cut) = if breaks { (SHATTER_SECS, Cut::Shatter) } else { (SLASH_SECS, Cut::Slash) };
+    if t >= secs { Cut::Done } else { cut(t / secs) }
 }
 
 pub(super) fn slash(ui: &Ui, k: f32, back: bool) -> [Vec2; 4] {
     let lead = (1.0 - (1.0 - k).powi(3)) * (VW + SLANT * 2.0) - SLANT;
-    let corners = [
-        (lead + SLANT * 0.5, 0.0),
-        (lead - SLANT * 0.5, VH),
-        (-SLANT * 2.0, VH),
-        (-SLANT * 2.0, 0.0),
-    ];
+    let corners = [(lead + SLANT * 0.5, 0.0), (lead - SLANT * 0.5, VH), (-SLANT * 2.0, VH), (-SLANT * 2.0, 0.0)];
     corners.map(|(x, y)| vec2(ui.x(if back { VW - x } else { x }), ui.y(y)))
 }
 
@@ -104,10 +85,7 @@ fn joint(column: usize, row: usize) -> (f32, f32) {
     let inner = |at: usize, last: usize| if at == 0 || at == last { 0.0 } else { 1.0 };
     let dx = (hash(seed) - 0.5) * 190.0 * inner(column, COLUMNS);
     let dy = (hash(seed + 3.0) - 0.5) * 130.0 * inner(row, ROWS);
-    (
-        column as f32 * VW / COLUMNS as f32 + dx,
-        row as f32 * VH / ROWS as f32 + dy,
-    )
+    (column as f32 * VW / COLUMNS as f32 + dx, row as f32 * VH / ROWS as f32 + dy)
 }
 
 pub(super) struct Shard {
@@ -119,36 +97,17 @@ pub(super) fn shards(k: f32) -> Vec<Shard> {
     let mut pieces = Vec::with_capacity(COLUMNS * ROWS * 2);
     for column in 0..COLUMNS {
         for row in 0..ROWS {
-            let [a, b, c, d] = [
-                joint(column, row),
-                joint(column + 1, row),
-                joint(column + 1, row + 1),
-                joint(column, row + 1),
-            ];
-            let halves = if (column + row) % 2 == 0 {
-                [[a, b, c], [a, c, d]]
-            } else {
-                [[a, b, d], [b, c, d]]
-            };
+            let [a, b, c, d] = [joint(column, row), joint(column + 1, row), joint(column + 1, row + 1), joint(column, row + 1)];
+            let halves = if (column + row) % 2 == 0 { [[a, b, c], [a, c, d]] } else { [[a, b, d], [b, c, d]] };
             for (half, corners) in halves.into_iter().enumerate() {
                 let seed = (column * 5 + row * 11 + half * 17) as f32;
-                let middle = corners
-                    .iter()
-                    .fold((0.0, 0.0), |sum, p| (sum.0 + p.0 / 3.0, sum.1 + p.1 / 3.0));
+                let middle = corners.iter().fold((0.0, 0.0), |sum, p| (sum.0 + p.0 / 3.0, sum.1 + p.1 / 3.0));
                 let away = ((middle.0 - VW / 2.0) / VW, (middle.1 - VH / 2.0) / VH);
                 let speed = 500.0 + 700.0 * hash(seed);
                 let held = (k * 1.25 - 0.25).max(0.0);
-                let shift = (
-                    away.0 * speed * held * 1.7,
-                    away.1 * speed * held + 980.0 * held * held,
-                );
+                let shift = (away.0 * speed * held * 1.7, away.1 * speed * held + 980.0 * held * held);
                 let shrink = 1.0 - 0.45 * held;
-                let corners = corners.map(|p| {
-                    (
-                        middle.0 + (p.0 - middle.0) * shrink,
-                        middle.1 + (p.1 - middle.1) * shrink,
-                    )
-                });
+                let corners = corners.map(|p| (middle.0 + (p.0 - middle.0) * shrink, middle.1 + (p.1 - middle.1) * shrink));
                 pieces.push(Shard { corners, shift });
             }
         }
@@ -174,15 +133,7 @@ mod tests {
 
     #[test]
     fn only_the_next_page_of_the_same_scene_is_joined_by_a_cut() {
-        let beat = |kind, page| Beat {
-            kind,
-            page,
-            pages: 6,
-            who: 0,
-            turn: 0,
-            ally: false,
-            form: 1,
-        };
+        let beat = |kind, page| Beat { kind, page, pages: 6, who: 0, turn: 0, ally: false, form: 1 };
         assert!(follows(&beat(3, 1), &beat(3, 2)));
         assert!(!follows(&beat(3, 1), &beat(4, 2)));
         assert!(!follows(&beat(3, 4), &beat(3, 0)));

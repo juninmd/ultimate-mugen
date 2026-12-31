@@ -20,12 +20,7 @@ impl Match {
             return;
         }
         let side = f.side.min(1);
-        let cost = f
-            .def
-            .movelist
-            .iter()
-            .find(|mv| mv.state == state_no)
-            .map_or(0.0, |mv| mv.cost);
+        let cost = f.def.movelist.iter().find(|mv| mv.state == state_no).map_or(0.0, |mv| mv.cost);
         if cost >= 500.0 || (3000..4000).contains(&state_no) {
             self.tally.supers[side] += 1;
         } else if (1000..3000).contains(&state_no) {
@@ -44,40 +39,10 @@ mod tests {
 
     fn arena() -> (Match, Arc<CharDef>) {
         let mut def = CharDef::empty("tally");
-        def.states.insert(
-            1500,
-            StateDef {
-                id: 1500,
-                ..StateDef::default()
-            },
-        );
-        def.states.insert(
-            3200,
-            StateDef {
-                id: 3200,
-                ..StateDef::default()
-            },
-        );
-        def.movelist.push(MoveInfo {
-            name: "Special".into(),
-            input: "qcf x".into(),
-            command: "special".into(),
-            cost: 0.0,
-            drain: false,
-            forms: u32::MAX,
-            state: 1500,
-            description: String::new(),
-        });
-        def.movelist.push(MoveInfo {
-            name: "Super".into(),
-            input: "qcf y".into(),
-            command: "super".into(),
-            cost: 1000.0,
-            drain: false,
-            forms: u32::MAX,
-            state: 3200,
-            description: String::new(),
-        });
+        def.states.insert(1500, StateDef { id: 1500, ..StateDef::default() });
+        def.states.insert(3200, StateDef { id: 3200, ..StateDef::default() });
+        def.movelist.push(MoveInfo { name: "Special".into(), input: "qcf x".into(), command: "special".into(), cost: 0.0, drain: false, forms: u32::MAX, state: 1500, description: String::new() });
+        def.movelist.push(MoveInfo { name: "Super".into(), input: "qcf y".into(), command: "super".into(), cost: 1000.0, drain: false, forms: u32::MAX, state: 3200, description: String::new() });
         let def = Arc::new(def);
         let mut m = Match::new(common_def(), None, flat_stage());
         m.add_player(def.clone(), 0, 0, 1);
@@ -95,11 +60,7 @@ mod tests {
         assert_eq!(m.tally.specials, [1, 1]);
         assert_eq!(m.tally.supers, [1, 1]);
         m.change_state(0, 1500, def);
-        assert_eq!(
-            m.tally.specials,
-            [2, 1],
-            "returning to a move counts a new use"
-        );
+        assert_eq!(m.tally.specials, [2, 1], "returning to a move counts a new use");
     }
 
     #[test]
@@ -108,9 +69,6 @@ mod tests {
         m.fighters[1].rush.perfect = PERFECT_FLASH;
         super::super::guard::apply_perfect_guard_reward(&mut m, 1);
         assert_eq!(m.tally.perfect_guards, [0, 1]);
-        assert!(matches!(
-            m.events.last(),
-            Some(crate::matchs::Event::PerfectGuard { side: 1, .. })
-        ));
+        assert!(matches!(m.events.last(), Some(crate::matchs::Event::PerfectGuard { side: 1, .. })));
     }
 }

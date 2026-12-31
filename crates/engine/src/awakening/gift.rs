@@ -14,52 +14,19 @@ pub struct Gift {
 }
 
 impl Gift {
-    pub const NONE: Gift = Gift {
-        attack: 1.0,
-        defence: 1.0,
-        speed: 1.0,
-        exposure: 1.0,
-        power: 0.0,
-        life: 0.0,
-        drain: 0.0,
-    };
+    pub const NONE: Gift = Gift { attack: 1.0, defence: 1.0, speed: 1.0, exposure: 1.0, power: 0.0, life: 0.0, drain: 0.0 };
 
     pub fn of(aura: Aura, form: u8) -> Gift {
         let level = f32::from(form.min(MAX_LEVEL));
         match aura {
-            Aura::Fire => Gift {
-                attack: 1.0 + 0.05 * level,
-                ..Self::NONE
-            },
-            Aura::Ice => Gift {
-                defence: 1.0 + 0.06 * level,
-                ..Self::NONE
-            },
-            Aura::Lightning => Gift {
-                power: 0.5 * level,
-                ..Self::NONE
-            },
-            Aura::Water => Gift {
-                life: 0.05 * level,
-                ..Self::NONE
-            },
-            Aura::Earth => Gift {
-                exposure: 0.5,
-                ..Self::NONE
-            },
-            Aura::Wind => Gift {
-                speed: 1.0 + 0.05 * level,
-                ..Self::NONE
-            },
-            Aura::Shadow => Gift {
-                drain: 0.04 * level,
-                ..Self::NONE
-            },
-            Aura::Light => Gift {
-                attack: 1.0 + 0.03 * level,
-                defence: 1.0 + 0.03 * level,
-                ..Self::NONE
-            },
+            Aura::Fire => Gift { attack: 1.0 + 0.05 * level, ..Self::NONE },
+            Aura::Ice => Gift { defence: 1.0 + 0.06 * level, ..Self::NONE },
+            Aura::Lightning => Gift { power: 0.5 * level, ..Self::NONE },
+            Aura::Water => Gift { life: 0.05 * level, ..Self::NONE },
+            Aura::Earth => Gift { exposure: 0.5, ..Self::NONE },
+            Aura::Wind => Gift { speed: 1.0 + 0.05 * level, ..Self::NONE },
+            Aura::Shadow => Gift { drain: 0.04 * level, ..Self::NONE },
+            Aura::Light => Gift { attack: 1.0 + 0.03 * level, defence: 1.0 + 0.03 * level, ..Self::NONE },
         }
     }
 }
@@ -73,11 +40,7 @@ mod tests {
         let gifts: Vec<Gift> = Aura::ALL.iter().map(|aura| Gift::of(*aura, 1)).collect();
         for (i, gift) in gifts.iter().enumerate() {
             assert_ne!(*gift, Gift::NONE, "{:?} gives nothing", Aura::ALL[i]);
-            assert!(
-                gifts[..i].iter().all(|other| other != gift),
-                "{:?} repeats another element",
-                Aura::ALL[i]
-            );
+            assert!(gifts[..i].iter().all(|other| other != gift), "{:?} repeats another element", Aura::ALL[i]);
         }
     }
 

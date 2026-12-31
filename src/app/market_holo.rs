@@ -36,10 +36,7 @@ impl App {
             .queue
             .iter()
             .filter_map(|(repo, id)| {
-                self.market
-                    .catalog_cached(repo)
-                    .and_then(|c| c.find(id))
-                    .map(|i| i.name.clone())
+                self.market.catalog_cached(repo).and_then(|c| c.find(id)).map(|i| i.name.clone())
             })
             .collect();
         let done: Vec<String> = DONE.with(|d| d.borrow().clone());
@@ -57,32 +54,11 @@ impl App {
             return;
         }
         let (ay, ah) = (ry + 40.0, 436.0);
-        self.ui
-            .rect(rx, ay, rw, ah, Color::new(0.03, 0.02, 0.07, 0.92));
-        let title = crate::i18n::tr3(
-            "BAIXANDO LUTADORES",
-            "DOWNLOADING FIGHTERS",
-            "DESCARGANDO LUCHADORES",
-        );
-        self.ui.text(
-            title,
-            rx + rw / 2.0,
-            ay + 26.0,
-            18.0,
-            hex("#7fe9ff"),
-            Align::Center,
-            true,
-        );
+        self.ui.rect(rx, ay, rw, ah, Color::new(0.03, 0.02, 0.07, 0.92));
+        let title = crate::i18n::tr3("BAIXANDO LUTADORES", "DOWNLOADING FIGHTERS", "DESCARGANDO LUCHADORES");
+        self.ui.text(title, rx + rw / 2.0, ay + 26.0, 18.0, hex("#7fe9ff"), Align::Center, true);
         let count = format!("{} / {}", done.len(), cards.len());
-        self.ui.text(
-            &count,
-            rx + rw - 16.0,
-            ay + 26.0,
-            15.0,
-            hex("#a49cc0"),
-            Align::Right,
-            false,
-        );
+        self.ui.text(&count, rx + rw - 16.0, ay + 26.0, 15.0, hex("#a49cc0"), Align::Right, false);
         let (pad, top) = (20.0, 40.0);
         let (aw, ah2) = (rw - pad * 2.0, ah - top - pad);
         let m = holo::mosaic(cards.len(), aw, ah2, 150.0);

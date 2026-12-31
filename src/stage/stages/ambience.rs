@@ -88,22 +88,11 @@ pub struct Profile {
 }
 
 impl Profile {
-    pub const EMPTY: Profile = Profile {
-        mist: &[],
-        motes: &[],
-        glows: &[],
-        beams: &[],
-        parallax: &[],
-        floor: 0.0,
-    };
+    pub const EMPTY: Profile = Profile { mist: &[], motes: &[], glows: &[], beams: &[], parallax: &[], floor: 0.0 };
 
     pub fn primitives(&self) -> usize {
         self.mist.iter().map(|m| m.blobs as usize).sum::<usize>()
-            + self
-                .motes
-                .iter()
-                .map(|m| m.count as usize * if m.kind == MoteKind::Bird { 2 } else { 1 })
-                .sum::<usize>()
+            + self.motes.iter().map(|m| m.count as usize * if m.kind == MoteKind::Bird { 2 } else { 1 }).sum::<usize>()
             + self.glows.len()
             + self.beams.len()
             + self.parallax.len() * 10
@@ -123,20 +112,14 @@ mod tests {
     use super::*;
 
     fn every_id() -> impl Iterator<Item = &'static str> {
-        profiles::ALL_STAGE_IDS
-            .into_iter()
-            .chain(crate::stages::finale::ARENAS.map(|arena| arena.id))
+        profiles::ALL_STAGE_IDS.into_iter().chain(crate::stages::finale::ARENAS.map(|arena| arena.id))
     }
 
     #[test]
     fn every_stage_is_alive_and_fits_the_primitive_budget() {
         for id in every_id() {
             let profile = profile_for(id);
-            assert!(
-                (1..=PRIMITIVE_BUDGET).contains(&profile.primitives()),
-                "{id}: {} primitives",
-                profile.primitives()
-            );
+            assert!((1..=PRIMITIVE_BUDGET).contains(&profile.primitives()), "{id}: {} primitives", profile.primitives());
         }
     }
 
@@ -144,48 +127,18 @@ mod tests {
     fn profile_values_stay_inside_their_valid_ranges() {
         for id in every_id() {
             let p = profile_for(id);
-            assert!(
-                (0.7..0.84).contains(&p.floor),
-                "{id} floor line {}",
-                p.floor
-            );
+            assert!((0.7..0.84).contains(&p.floor), "{id} floor line {}", p.floor);
             for m in p.mist {
-                assert!(
-                    (0.0..=1.0).contains(&m.v)
-                        && (0.0..=1.0).contains(&m.alpha)
-                        && m.blobs >= 1
-                        && (0.0..=1.0).contains(&m.depth),
-                    "{id} mist {m:?}"
-                );
+                assert!((0.0..=1.0).contains(&m.v) && (0.0..=1.0).contains(&m.alpha) && m.blobs >= 1 && (0.0..=1.0).contains(&m.depth), "{id} mist {m:?}");
             }
             for m in p.motes {
-                assert!(
-                    m.band[0] < m.band[1]
-                        && m.band[0] >= 0.0
-                        && m.band[1] <= 1.0
-                        && (0.0..=1.0).contains(&m.alpha)
-                        && m.size > 0.0,
-                    "{id} motes {m:?}"
-                );
+                assert!(m.band[0] < m.band[1] && m.band[0] >= 0.0 && m.band[1] <= 1.0 && (0.0..=1.0).contains(&m.alpha) && m.size > 0.0, "{id} motes {m:?}");
             }
             for g in p.glows {
-                assert!(
-                    (0.0..=1.0).contains(&g.u)
-                        && (0.0..=1.0).contains(&g.v)
-                        && g.radius > 0.0
-                        && g.period > 0.0
-                        && (0.0..=1.0).contains(&g.alpha),
-                    "{id} glow {g:?}"
-                );
+                assert!((0.0..=1.0).contains(&g.u) && (0.0..=1.0).contains(&g.v) && g.radius > 0.0 && g.period > 0.0 && (0.0..=1.0).contains(&g.alpha), "{id} glow {g:?}");
             }
             for b in p.beams {
-                assert!(
-                    (0.0..=1.0).contains(&b.u)
-                        && b.width > 0.0
-                        && b.period > 0.0
-                        && (0.0..=1.0).contains(&b.alpha),
-                    "{id} beam {b:?}"
-                );
+                assert!((0.0..=1.0).contains(&b.u) && b.width > 0.0 && b.period > 0.0 && (0.0..=1.0).contains(&b.alpha), "{id} beam {b:?}");
             }
         }
     }

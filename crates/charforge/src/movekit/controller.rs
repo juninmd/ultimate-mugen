@@ -6,9 +6,7 @@ pub struct Ctrl {
 
 impl Ctrl {
     pub fn new(kind: &str, label: &str) -> Ctrl {
-        Ctrl {
-            lines: vec![format!("[State 0, {label}]"), format!("type = {kind}")],
-        }
+        Ctrl { lines: vec![format!("[State 0, {label}]"), format!("type = {kind}")] }
     }
 
     pub fn field(mut self, key: &str, value: impl Display) -> Ctrl {
@@ -24,8 +22,7 @@ impl Ctrl {
     }
 
     pub fn many(mut self, key: &str, values: &[String]) -> Ctrl {
-        self.lines
-            .extend(values.iter().map(|v| format!("{key} = {v}")));
+        self.lines.extend(values.iter().map(|v| format!("{key} = {v}")));
         self
     }
 

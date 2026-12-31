@@ -28,11 +28,7 @@ pub(crate) fn card(stage: usize, boss_name: &str) -> (String, String) {
         tr3("PORTÃO DO MESTRE", "MASTER'S GATE", "PUERTA DEL MAESTRO"),
     ];
     (
-        names
-            .get(stage)
-            .copied()
-            .unwrap_or(tr3("CAPÍTULO", "CHAPTER", "CAPÍTULO"))
-            .to_string(),
+        names.get(stage).copied().unwrap_or(tr3("CAPÍTULO", "CHAPTER", "CAPÍTULO")).to_string(),
         boss_name.to_uppercase(),
     )
 }
@@ -78,66 +74,11 @@ fn intro_line(stage: usize) -> String {
 
 fn closing_line(stage: usize, boss_name: &str) -> String {
     match stage {
-        0 => format!(
-            "{} {}",
-            tr3(
-                "O sino do ringue ecoa. O capítulo de",
-                "The ring bell echoes. The chapter of",
-                "La campana del ring resuena. El capítulo de"
-            ),
-            format!(
-                "{boss_name} {}",
-                tr3("começa agora.", "begins now.", "empieza ahora.")
-            )
-        ),
-        1 => format!(
-            "{} {}",
-            tr3(
-                "As luzes de néon apagam por um segundo. O capítulo de",
-                "The neon lights drop for one second. The chapter of",
-                "Las luces de neón se apagan por un segundo. El capítulo de"
-            ),
-            format!(
-                "{boss_name} {}",
-                tr3("começa agora.", "begins now.", "empieza ahora.")
-            )
-        ),
-        2 => format!(
-            "{} {}",
-            tr3(
-                "O vento corta o bambu. O capítulo de",
-                "The wind cuts the bamboo. The chapter of",
-                "El viento corta el bambú. El capítulo de"
-            ),
-            format!(
-                "{boss_name} {}",
-                tr3("começa agora.", "begins now.", "empieza ahora.")
-            )
-        ),
-        3 => format!(
-            "{} {}",
-            tr3(
-                "A lava encontra o aço. O capítulo de",
-                "The lava meets steel. The chapter of",
-                "La lava encuentra el acero. El capítulo de"
-            ),
-            format!(
-                "{boss_name} {}",
-                tr3("começa agora.", "begins now.", "empieza ahora.")
-            )
-        ),
-        _ => format!(
-            "{} {}",
-            tr3(
-                "A lua prende a respiração. O capítulo de",
-                "The moon holds its breath. The chapter of",
-                "La luna contiene la respiración. El capítulo de"
-            ),
-            format!(
-                "{boss_name} {}",
-                tr3("começa agora.", "begins now.", "empieza ahora.")
-            )
-        ),
+        0 => format!("{} {}", tr3("O sino do ringue ecoa. O capítulo de", "The ring bell echoes. The chapter of", "La campana del ring resuena. El capítulo de"), format!("{boss_name} {}", tr3("começa agora.", "begins now.", "empieza ahora."))),
+        1 => format!("{} {}", tr3("As luzes de néon apagam por um segundo. O capítulo de", "The neon lights drop for one second. The chapter of", "Las luces de neón se apagan por un segundo. El capítulo de"), format!("{boss_name} {}", tr3("começa agora.", "begins now.", "empieza ahora."))),
+        2 => format!("{} {}", tr3("O vento corta o bambu. O capítulo de", "The wind cuts the bamboo. The chapter of", "El viento corta el bambú. El capítulo de"), format!("{boss_name} {}", tr3("começa agora.", "begins now.", "empieza ahora."))),
+        3 => format!("{} {}", tr3("A lava encontra o aço. O capítulo de", "The lava meets steel. The chapter of", "La lava encuentra el acero. El capítulo de"), format!("{boss_name} {}", tr3("começa agora.", "begins now.", "empieza ahora."))),
+        _ => format!("{} {}", tr3("A lua prende a respiração. O capítulo de", "The moon holds its breath. The chapter of", "La luna contiene la respiración. El capítulo de"), format!("{boss_name} {}", tr3("começa agora.", "begins now.", "empieza ahora."))),
     }
 }
 
@@ -193,71 +134,11 @@ fn boss_pages(id: &str, boss_name: &str, hero: &str) -> Vec<Page> {
 fn hero_reply(stage: usize, hero: &str, boss_name: &str) -> String {
     let _ = hero;
     match stage {
-        0 => format!(
-            "{} {boss_name}. {}",
-            tr3(
-                "Eu ouvi seu nome em cada rua,",
-                "I heard your name on every street,",
-                "Escuché tu nombre en cada calle,"
-            ),
-            tr3(
-                "mas hoje eu escrevo meu próprio caminho.",
-                "but today I write my own path.",
-                "pero hoy escribo mi propio camino."
-            )
-        ),
-        1 => format!(
-            "{} {boss_name}. {}",
-            tr3(
-                "Neo-Tokyo pode apostar contra mim,",
-                "Neo-Tokyo can bet against me,",
-                "Neo-Tokyo puede apostar en mi contra,"
-            ),
-            tr3(
-                "eu só preciso de uma chance para virar a mesa.",
-                "I only need one chance to flip the table.",
-                "solo necesito una oportunidad para voltear la mesa."
-            )
-        ),
-        2 => format!(
-            "{} {boss_name}. {}",
-            tr3(
-                "O bambuzal pode testar meu passo,",
-                "The bamboo grove can test my step,",
-                "El bambuzal puede probar mi paso,"
-            ),
-            tr3(
-                "mas eu não vim até aqui para quebrar.",
-                "but I didn't come this far to break.",
-                "pero no llegué hasta aquí para romperme."
-            )
-        ),
-        3 => format!(
-            "{} {boss_name}. {}",
-            tr3(
-                "Se o fogo é o seu julgamento,",
-                "If fire is your judgment,",
-                "Si el fuego es tu juicio,"
-            ),
-            tr3(
-                "então vou atravessar ele de olhos abertos.",
-                "then I'll walk through it with open eyes.",
-                "entonces lo cruzaré con los ojos abiertos."
-            )
-        ),
-        _ => format!(
-            "{} {boss_name}. {}",
-            tr3(
-                "O último portão está diante de mim,",
-                "The final gate stands before me,",
-                "La última puerta está ante mí,"
-            ),
-            tr3(
-                "e eu vou atravessar.",
-                "and I will cross it.",
-                "y voy a cruzarla."
-            )
-        ),
+        0 => format!("{} {boss_name}. {}", tr3("Eu ouvi seu nome em cada rua,", "I heard your name on every street,", "Escuché tu nombre en cada calle,"), tr3("mas hoje eu escrevo meu próprio caminho.", "but today I write my own path.", "pero hoy escribo mi propio camino.")),
+        1 => format!("{} {boss_name}. {}", tr3("Neo-Tokyo pode apostar contra mim,", "Neo-Tokyo can bet against me,", "Neo-Tokyo puede apostar en mi contra,"), tr3("eu só preciso de uma chance para virar a mesa.", "I only need one chance to flip the table.", "solo necesito una oportunidad para voltear la mesa.")),
+        2 => format!("{} {boss_name}. {}", tr3("O bambuzal pode testar meu passo,", "The bamboo grove can test my step,", "El bambuzal puede probar mi paso,"), tr3("mas eu não vim até aqui para quebrar.", "but I didn't come this far to break.", "pero no llegué hasta aquí para romperme.")),
+        3 => format!("{} {boss_name}. {}", tr3("Se o fogo é o seu julgamento,", "If fire is your judgment,", "Si el fuego es tu juicio,"), tr3("então vou atravessar ele de olhos abertos.", "then I'll walk through it with open eyes.", "entonces lo cruzaré con los ojos abiertos.")),
+        _ => format!("{} {boss_name}. {}", tr3("O último portão está diante de mim,", "The final gate stands before me,", "La última puerta está ante mí,"), tr3("e eu vou atravessar.", "and I will cross it.", "y voy a cruzarla.")),
     }
 }
 
@@ -268,16 +149,9 @@ mod tests {
     #[test]
     fn every_story_boss_has_a_chapter() {
         let cases = [
-            (0, "bruno"),
-            (0, "daichi"),
-            (1, "marlow"),
-            (1, "kaname"),
-            (2, "lian"),
-            (2, "shion"),
-            (3, "garan"),
-            (3, "haruki"),
-            (4, "valdric"),
-            (4, "kaito"),
+            (0, "bruno"), (0, "daichi"), (1, "marlow"), (1, "kaname"),
+            (2, "lian"), (2, "shion"), (3, "garan"), (3, "haruki"),
+            (4, "valdric"), (4, "kaito"),
         ];
         for (stage, id) in cases {
             let pages = script(stage, id, id, "Hero");

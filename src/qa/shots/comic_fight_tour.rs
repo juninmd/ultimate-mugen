@@ -24,11 +24,7 @@ struct Watch {
 
 impl Watch {
     fn new(s: &Session) -> Watch {
-        Watch {
-            life: Self::lives(s),
-            paused: false,
-            fallen: 0,
-        }
+        Watch { life: Self::lives(s), paused: false, fallen: 0 }
     }
 
     fn lives(s: &Session) -> Vec<f32> {
@@ -37,10 +33,7 @@ impl Watch {
 
     fn hard_hit(&mut self, s: &Session) -> bool {
         let now = Self::lives(s);
-        let hard = now
-            .iter()
-            .zip(&self.life)
-            .any(|(now, before)| before - now >= HARD);
+        let hard = now.iter().zip(&self.life).any(|(now, before)| before - now >= HARD);
         self.life = now;
         hard
     }
@@ -62,16 +55,11 @@ fn wants(part: &str) -> bool {
 }
 
 fn rival(app: &App, default: &str) -> usize {
-    find(
-        app,
-        &std::env::var("UME_FOE").unwrap_or_else(|_| default.into()),
-    )
+    find(app, &std::env::var("UME_FOE").unwrap_or_else(|_| default.into()))
 }
 
 fn step(app: &mut App, ticks: usize) {
-    let App {
-        session, c, audio, ..
-    } = app;
+    let App { session, c, audio, .. } = app;
     let Some(s) = session.as_mut() else { return };
     for _ in 0..ticks {
         s.step_visual(c, audio);
@@ -91,9 +79,7 @@ async fn picture(app: &mut App, dir: &str, name: &str) {
 }
 
 fn automate(app: &mut App) {
-    let Some(s) = app.session.as_mut() else {
-        return;
-    };
+    let Some(s) = app.session.as_mut() else { return };
     s.pilots[0] = Pilot::Cpu(Ai::new(7, 7));
     for f in s.m.fighters.iter_mut().filter(|f| !f.is_helper) {
         f.power = f.power_max;
@@ -110,28 +96,19 @@ async fn play(app: &mut App, dir: &str, name: &str) -> usize {
     step(app, OPENING * 2);
     picture(app, dir, &format!("{name}-0-round")).await;
     automate(app);
-    let Some(s) = app.session.as_ref() else {
-        return 0;
-    };
+    let Some(s) = app.session.as_ref() else { return 0 };
     let mut watch = Watch::new(s);
     let (mut hits, mut supers, mut falls) = (0, 0, 0);
     let weak = usize::from(name != "arcade");
     for tick in 0..LIMIT {
         step(app, 1);
-        let Some(s) = app.session.as_mut() else {
-            return 0;
-        };
-        let (hard, super_began, fell) =
-            (watch.hard_hit(s), watch.super_began(s), watch.foe_fell(s));
+        let Some(s) = app.session.as_mut() else { return 0 };
+        let (hard, super_began, fell) = (watch.hard_hit(s), watch.super_began(s), watch.foe_fell(s));
         if s.m.round_state >= 3 {
             break;
         }
         if tick == LIMIT / 3 {
-            for f in
-                s.m.fighters
-                    .iter_mut()
-                    .filter(|f| !f.is_helper && f.side == weak)
-            {
+            for f in s.m.fighters.iter_mut().filter(|f| !f.is_helper && f.side == weak) {
                 f.life = f.life.min(f.life_max * 0.03);
             }
             watch.life = Watch::lives(s);
@@ -168,14 +145,8 @@ async fn new_form(app: &mut App, dir: &str, name: &str) {
     step(app, OPENING * 3);
     for form in 1..=2 {
         for _ in 0..OPENING * 4 {
-            let Some(s) = app.session.as_mut() else {
-                return;
-            };
-            let foe =
-                s.m.fighters
-                    .iter()
-                    .position(|f| f.side == 1 && !f.is_helper)
-                    .unwrap_or(0);
+            let Some(s) = app.session.as_mut() else { return };
+            let foe = s.m.fighters.iter().position(|f| f.side == 1 && !f.is_helper).unwrap_or(0);
             s.m.fighters[foe].power = s.m.fighters[foe].power_max;
             if s.m.fighters[foe].form >= form || s.m.try_transform(foe) {
                 break;

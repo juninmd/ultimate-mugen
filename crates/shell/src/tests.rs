@@ -1,4 +1,4 @@
-use super::{ElementState, Input, KeyCode, Pacer};
+use super::{ElementState, Input, Pacer, KeyCode};
 
 /// Holding a key and alt-tabbing: the window that loses focus never sees the key-up, so the shell has to
 /// forget it. Otherwise the fighter keeps walking (or keeps an attack button pressed, which makes every
@@ -10,29 +10,19 @@ fn a_lost_key_up_is_cleared_when_the_window_loses_focus() {
     i.key(ElementState::Pressed, Some(KeyCode::KeyX), false, "x");
     assert!(i.is_down(KeyCode::ArrowRight) && i.is_down(KeyCode::KeyX));
     i.release_all();
-    assert!(
-        !i.is_down(KeyCode::ArrowRight) && !i.is_down(KeyCode::KeyX),
-        "nothing stays held"
-    );
-    assert!(
-        !i.is_pressed(KeyCode::KeyX) && i.pressed_order.is_empty(),
-        "no stale press survives the focus change"
-    );
+    assert!(!i.is_down(KeyCode::ArrowRight) && !i.is_down(KeyCode::KeyX), "nothing stays held");
+    assert!(!i.is_pressed(KeyCode::KeyX) && i.pressed_order.is_empty(), "no stale press survives the focus change");
 }
 
 #[test]
 fn focus_loss_clears_the_mouse_and_every_finger() {
     let mut i = Input::default();
-    i.mouse_down = true;
-    i.mouse_pressed = true;
+    i.mouse_down = true; i.mouse_pressed = true;
     i.touch(3, super::Phase::Started, [40.0, 50.0]);
     i.touch(4, super::Phase::Started, [60.0, 70.0]);
     i.release_all();
     assert!(!i.mouse_down && !i.mouse_pressed);
-    assert!(
-        i.touches.is_empty(),
-        "no finger stays pressed on the touch pad"
-    );
+    assert!(i.touches.is_empty(), "no finger stays pressed on the touch pad");
 }
 
 #[test]
@@ -40,10 +30,7 @@ fn releasing_a_key_normally_is_unchanged() {
     let mut i = Input::default();
     i.key(ElementState::Pressed, Some(KeyCode::KeyQ), false, "q");
     i.key(ElementState::Released, Some(KeyCode::KeyQ), false, "");
-    assert!(
-        !i.is_down(KeyCode::KeyQ) && i.is_pressed(KeyCode::KeyQ),
-        "the press is still readable this frame"
-    );
+    assert!(!i.is_down(KeyCode::KeyQ) && i.is_pressed(KeyCode::KeyQ), "the press is still readable this frame");
     assert_eq!(i.typed, "q");
 }
 
@@ -53,14 +40,8 @@ fn focus_loss_is_reported_for_one_frame_and_clears_held_input() {
     i.key(ElementState::Pressed, Some(KeyCode::KeyX), false, "x");
     i.mouse_down = true;
     i.lose_focus();
-    assert!(
-        i.focus_lost,
-        "the game sees the focus loss on the next frame"
-    );
-    assert!(
-        !i.is_down(KeyCode::KeyX) && !i.mouse_down,
-        "held input is dropped"
-    );
+    assert!(i.focus_lost, "the game sees the focus loss on the next frame");
+    assert!(!i.is_down(KeyCode::KeyX) && !i.mouse_down, "held input is dropped");
     i.end_frame();
     assert!(!i.focus_lost, "the flag is consumed after one frame");
 }
@@ -85,9 +66,7 @@ fn stretch_forces_sixteen_nine_logical_space_on_any_window() {
 #[test]
 fn jittery_vsync_frames_become_exact_periods() {
     let mut p = Pacer::default();
-    for raw in [0.0163, 0.0171, 0.0165, 0.0168, 0.0166] {
-        assert_eq!(p.pace(raw), 1.0 / 60.0);
-    }
+    for raw in [0.0163, 0.0171, 0.0165, 0.0168, 0.0166] { assert_eq!(p.pace(raw), 1.0 / 60.0); }
 }
 
 #[test]

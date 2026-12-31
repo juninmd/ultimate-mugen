@@ -49,11 +49,7 @@ impl Rng {
     }
 
     fn pick(&mut self, len: usize) -> usize {
-        if len <= 1 {
-            0
-        } else {
-            (self.next() as usize) % len
-        }
+        if len <= 1 { 0 } else { (self.next() as usize) % len }
     }
 }
 
@@ -85,9 +81,7 @@ impl TowerRun {
         for floor in 0..TOWER_FLOORS {
             let is_boss = floor + 1 == TOWER_FLOORS;
             let foe_idx = if is_boss {
-                boss_idx
-                    .filter(|&b| b != player_idx)
-                    .unwrap_or(pool[floor % pool.len()])
+                boss_idx.filter(|&b| b != player_idx).unwrap_or(pool[floor % pool.len()])
             } else {
                 pool[floor % pool.len()]
             };
@@ -98,24 +92,9 @@ impl TowerRun {
                 Modifier::for_floor(rng.next())
             };
             let ai_level = (base_ai - 1 + floor as i32 + if is_boss { 2 } else { 0 }).clamp(1, 8);
-            floors.push(FloorDef {
-                floor,
-                foe_idx,
-                stage_idx,
-                modifier,
-                ai_level,
-                is_boss,
-            });
+            floors.push(FloorDef { floor, foe_idx, stage_idx, modifier, ai_level, is_boss });
         }
-        Self {
-            date_key,
-            seed,
-            floors,
-            current: 0,
-            score: 0,
-            wins: 0,
-            phase: TowerPhase::Ladder,
-        }
+        Self { date_key, seed, floors, current: 0, score: 0, wins: 0, phase: TowerPhase::Ladder }
     }
 
     pub fn current_floor(&self) -> Option<&FloorDef> {

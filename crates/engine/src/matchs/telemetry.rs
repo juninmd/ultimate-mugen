@@ -64,8 +64,7 @@ mod tests {
     fn combo_telemetry_reports_live_proration_and_window_ratio() {
         let mut m = Match::new(common_def(), None, flat_stage());
         let def = Arc::new(CharDef::empty("p1"));
-        m.fighters
-            .push(crate::fighter::Fighter::new(1, def.clone(), 0, 1));
+        m.fighters.push(crate::fighter::Fighter::new(1, def.clone(), 0, 1));
         m.fighters.push(crate::fighter::Fighter::new(2, def, 1, 2));
 
         let idle = m.combo_telemetry(0);

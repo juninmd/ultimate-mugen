@@ -64,8 +64,6 @@ mod tests {
     #[test]
     fn mugen_and_native_rules_never_overlap_on_corner_push() {
         assert!(FighterRules::MUGEN.hitdef_corner_push && !FighterRules::MUGEN.engine_corner_push);
-        assert!(
-            FighterRules::NATIVE.engine_corner_push && !FighterRules::NATIVE.hitdef_corner_push
-        );
+        assert!(FighterRules::NATIVE.engine_corner_push && !FighterRules::NATIVE.hitdef_corner_push);
     }
 }

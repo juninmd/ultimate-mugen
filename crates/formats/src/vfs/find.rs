@@ -29,15 +29,7 @@ pub fn resolve_key(vfs: &Vfs, base_dir: &str, name: &str) -> Option<String> {
         return None;
     }
     let base_dir = norm_path(base_dir.trim_end_matches(['/', '\\']));
-    let tries = [
-        if base_dir.is_empty() {
-            n.clone()
-        } else {
-            format!("{base_dir}/{n}")
-        },
-        n.clone(),
-        format!("data/{n}"),
-    ];
+    let tries = [if base_dir.is_empty() { n.clone() } else { format!("{base_dir}/{n}") }, n.clone(), format!("data/{n}")];
     for t in &tries {
         if vfs.contains_key(t) {
             return Some(t.clone());
@@ -47,30 +39,18 @@ pub fn resolve_key(vfs: &Vfs, base_dir: &str, name: &str) -> Option<String> {
     let suffix = format!("/{base}");
     if !base_dir.is_empty() {
         let folder = format!("{base_dir}/");
-        if let Some(k) = vfs
-            .keys_from(&folder)
-            .take_while(|k| k.starts_with(&folder))
-            .find(|k| k.ends_with(&suffix))
-        {
+        if let Some(k) = vfs.keys_from(&folder).take_while(|k| k.starts_with(&folder)).find(|k| k.ends_with(&suffix)) {
             return Some(k.clone());
         }
     }
     vfs.keys()
-        .find(|k| {
-            (k.ends_with(&suffix) || k.as_str() == base) && !in_other_char_dir(vfs, &base_dir, k)
-        })
+        .find(|k| (k.ends_with(&suffix) || k.as_str() == base) && !in_other_char_dir(vfs, &base_dir, k))
         .cloned()
 }
 
 fn in_other_char_dir(vfs: &Vfs, base_dir: &str, key: &str) -> bool {
-    let Some((dir, _)) = key.rsplit_once('/') else {
-        return false;
-    };
-    if base_dir == dir
-        || base_dir
-            .strip_prefix(dir)
-            .is_some_and(|rest| rest.starts_with('/'))
-    {
+    let Some((dir, _)) = key.rsplit_once('/') else { return false };
+    if base_dir == dir || base_dir.strip_prefix(dir).is_some_and(|rest| rest.starts_with('/')) {
         return false;
     }
     let folder = format!("{dir}/");
@@ -81,9 +61,7 @@ fn in_other_char_dir(vfs: &Vfs, base_dir: &str, key: &str) -> bool {
 }
 
 fn is_char_def(vfs: &Vfs, key: &str) -> bool {
-    let Some(bytes) = vfs.get(key) else {
-        return false;
-    };
+    let Some(bytes) = vfs.get(key) else { return false };
     if bytes.len() > 1 << 20 {
         return false;
     }
@@ -124,49 +102,28 @@ fn has_key(t: &str, word: &str) -> bool {
 
 /// Character .def files (has `[Files]` with `cns =` and `sprite =`).
 pub fn find_char_defs(vfs: &Vfs) -> Vec<String> {
-    let candidates: Vec<&String> = vfs
-        .keys()
-        .filter(|k| k.ends_with(".def") && !in_backup_dir(k))
-        .collect();
+    let candidates: Vec<&String> = vfs.keys().filter(|k| k.ends_with(".def") && !in_backup_dir(k)).collect();
     let hits = crate::par::map(&candidates, |key| is_char_def(vfs, key));
-    candidates
-        .into_iter()
-        .zip(hits)
-        .filter(|(_, hit)| *hit)
-        .map(|(k, _)| k.clone())
-        .collect()
+    candidates.into_iter().zip(hits).filter(|(_, hit)| *hit).map(|(k, _)| k.clone()).collect()
 }
 
 /// Authors keep older copies under `backup/` folders; they are not separate fighters.
 fn in_backup_dir(key: &str) -> bool {
-    key.split('/')
-        .rev()
-        .skip(1)
-        .any(|dir| dir.eq_ignore_ascii_case("backup"))
+    key.split('/').rev().skip(1).any(|dir| dir.eq_ignore_ascii_case("backup"))
 }
 
 /// Stage .def files (has `[BGdef` and `[StageInfo]` or `[Camera]`).
 pub fn find_stage_defs(vfs: &Vfs) -> Vec<String> {
-    let candidates: Vec<&String> = vfs
-        .keys()
-        .filter(|k| k.ends_with(".def") && !in_backup_dir(k))
-        .collect();
+    let candidates: Vec<&String> = vfs.keys().filter(|k| k.ends_with(".def") && !in_backup_dir(k)).collect();
     let hits = crate::par::map(&candidates, |key| {
-        let Some(bytes) = vfs.get(key) else {
-            return false;
-        };
+        let Some(bytes) = vfs.get(key) else { return false };
         if bytes.len() > 1 << 20 {
             return false;
         }
         let t = text(&bytes).to_ascii_lowercase();
         t.contains("[bgdef") && (t.contains("[stageinfo]") || t.contains("[camera]"))
     });
-    candidates
-        .into_iter()
-        .zip(hits)
-        .filter(|(_, hit)| *hit)
-        .map(|(k, _)| k.clone())
-        .collect()
+    candidates.into_iter().zip(hits).filter(|(_, hit)| *hit).map(|(k, _)| k.clone()).collect()
 }
 
 fn canonical_def_text(def_bytes: &[u8]) -> String {
@@ -187,14 +144,7 @@ fn def_key(vfs: &Vfs, def: &str, section: &str, sprite_key: &str) -> String {
     sprite_key_hash(vfs, &def, &def_bytes, section, sprite_key, h)
 }
 
-fn sprite_key_hash(
-    vfs: &Vfs,
-    def: &str,
-    def_bytes: &[u8],
-    section: &str,
-    sprite_key: &str,
-    mut h: u64,
-) -> String {
+fn sprite_key_hash(vfs: &Vfs, def: &str, def_bytes: &[u8], section: &str, sprite_key: &str, mut h: u64) -> String {
     let secs = crate::ini::parse_ini(&text(def_bytes));
     let sprite = crate::ini::find_section(&secs, section)
         .and_then(|s| s.get(sprite_key))
@@ -223,14 +173,7 @@ pub fn char_key(vfs: &Vfs, def: &str) -> String {
         .and_then(|s| s.get("displayname").or(s.get("name")))
         .map(|v| unquote(v).to_lowercase())
         .unwrap_or_default();
-    sprite_key_hash(
-        vfs,
-        &def,
-        &def_bytes,
-        "files",
-        "sprite",
-        fnv(FNV_OFFSET, name.as_bytes()),
-    )
+    sprite_key_hash(vfs, &def, &def_bytes, "files", "sprite", fnv(FNV_OFFSET, name.as_bytes()))
 }
 
 /// Identity of a stage, same idea as [`char_key`] (uses `[BGdef] spr`).

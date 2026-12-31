@@ -12,43 +12,44 @@
 //! What reacts: props shake and lights flicker on heavy hits/supers, banners/foliage/cloth flap harder (gusts), lamps swing,
 //! crowds cheer on supers and KOs, shock waves bend foliage and blow petals/sand/leaves, dust/debris/droplets/sparks are kicked
 //! up, ground cracks and scorch marks are left at heavy impact points (cleared each round), water/floors ripple.
-mod atmo;
-mod crowd;
+mod scenes;
 mod ctx;
+mod look;
+mod primitives;
+mod crowd;
+mod react;
+mod frame;
 mod debris;
-mod dojo_front;
-mod dojo_lantern;
-mod dojo_layer;
+mod glints;
+mod impact;
 mod draw;
 mod floor;
-mod frame;
-mod frontier;
-mod frontier_front;
-mod glints;
+mod dojo_layer;
+mod dojo_front;
+mod dojo_lantern;
+mod spirit_charm;
+mod spirit_front;
+mod illustrated;
 mod ground;
 mod ground_paint;
 mod ground_paint2;
-mod illustrated;
-mod impact;
-mod look;
-mod primitives;
-mod react;
+mod frontier;
+mod frontier_front;
+mod atmo;
 mod scene_light;
-mod scenes;
-mod spirit_charm;
-mod spirit_front;
 #[cfg(test)]
 mod tests;
+pub use primitives::*;
+use look::look;
+use crowd::{banner, spectator};
 use crate::gfx::*;
 use crate::render::Gfx;
 use crate::stages::{
     dojo_lanterns, lava_cracks, neon_signs, skyline, toro_xs, Layer, StageKind, NEON,
 };
 use crate::texgen::{hash, nz};
-use crowd::{banner, spectator};
-use look::look;
-pub use primitives::*;
 use ume_engine::matchs::Match;
+
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum ImpulseKind {

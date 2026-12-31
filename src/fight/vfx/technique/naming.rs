@@ -24,65 +24,15 @@ pub(super) enum Technique {
 }
 
 const MOVES: [(Technique, &[&str]); 7] = [
-    (
-        Technique::Clones,
-        &[
-            "kagebunshin",
-            "kagebushin",
-            "shadowclonejutsu",
-            "multishadowclone",
-            "clonesdasombra",
-            "clonesdelassombras",
-        ],
-    ),
-    (
-        Technique::SpiritSphere,
-        &["genkidama", "genkidamma", "spiritbomb", "spiritball"],
-    ),
+    (Technique::Clones, &["kagebunshin", "kagebushin", "shadowclonejutsu", "multishadowclone", "clonesdasombra", "clonesdelassombras"]),
+    (Technique::SpiritSphere, &["genkidama", "genkidamma", "spiritbomb", "spiritball"]),
     (Technique::Drill, &["makankos", "specialbeamcannon"]),
     (Technique::Wave, &["kamehame", "kamehamaha"]),
-    (
-        Technique::Void,
-        &[
-            "infinitevoid",
-            "unlimitedvoid",
-            "muryokusho",
-            "muryokusyo",
-            "expansaoinfinita",
-            "vazioinfinito",
-            "vacioinfinito",
-            "expansiondedominio",
-            "expansaodedominio",
-            "domainexpansion",
-            "ryoikitenkai",
-        ],
-    ),
-    (
-        Technique::FingerShot,
-        &["reigun", "leigun", "spiritgun", "reigan"],
-    ),
-    (
-        Technique::Sacrifice,
-        &[
-            "finalexplosion",
-            "explosaofinal",
-            "explosionfinal",
-            "selfdestruct",
-            "autodestru",
-            "sacrific",
-            "lastflame",
-        ],
-    ),
+    (Technique::Void, &["infinitevoid", "unlimitedvoid", "muryokusho", "muryokusyo", "expansaoinfinita", "vazioinfinito", "vacioinfinito", "expansiondedominio", "expansaodedominio", "domainexpansion", "ryoikitenkai"]),
+    (Technique::FingerShot, &["reigun", "leigun", "spiritgun", "reigan"]),
+    (Technique::Sacrifice, &["finalexplosion", "explosaofinal", "explosionfinal", "selfdestruct", "autodestru", "sacrific", "lastflame"]),
 ];
-const OTHER_DOMAINS: [&str; 7] = [
-    "shrine",
-    "malevolent",
-    "chimera",
-    "shadowgarden",
-    "coffin",
-    "perfection",
-    "fukuma",
-];
+const OTHER_DOMAINS: [&str; 7] = ["shrine", "malevolent", "chimera", "shadowgarden", "coffin", "perfection", "fukuma"];
 const SAIYAN: [&str; 3] = ["supersaiyan", "supersaiyajin", "supersayajin"];
 
 fn plain(name: &str) -> String {
@@ -95,20 +45,13 @@ fn plain(name: &str) -> String {
         'ç' => 'c',
         other => other,
     };
-    name.chars()
-        .flat_map(char::to_lowercase)
-        .map(fold)
-        .filter(char::is_ascii_alphanumeric)
-        .collect()
+    name.chars().flat_map(char::to_lowercase).map(fold).filter(char::is_ascii_alphanumeric).collect()
 }
 
 pub(super) fn technique_called(name: &str) -> Option<Technique> {
     let name = plain(name);
-    let (technique, _) = MOVES
-        .iter()
-        .find(|(_, words)| words.iter().any(|word| name.contains(word)))?;
-    let another =
-        *technique == Technique::Void && OTHER_DOMAINS.iter().any(|word| name.contains(word));
+    let (technique, _) = MOVES.iter().find(|(_, words)| words.iter().any(|word| name.contains(word)))?;
+    let another = *technique == Technique::Void && OTHER_DOMAINS.iter().any(|word| name.contains(word));
     (!another).then_some(*technique)
 }
 
@@ -117,13 +60,8 @@ pub(super) fn crimson(name: &str) -> bool {
 }
 
 fn saiyan_rank(name: &str) -> Option<Ascent> {
-    let long = SAIYAN
-        .iter()
-        .find_map(|word| name.split_once(word))
-        .map(|(_, rest)| rest);
-    let rest = long
-        .or_else(|| name.strip_prefix("ssj"))
-        .or_else(|| name.strip_prefix("ss"))?;
+    let long = SAIYAN.iter().find_map(|word| name.split_once(word)).map(|(_, rest)| rest);
+    let rest = long.or_else(|| name.strip_prefix("ssj")).or_else(|| name.strip_prefix("ss"))?;
     match rest {
         "" | "1" => Some(Ascent::Golden),
         "2" => Some(Ascent::Sparking),
@@ -137,16 +75,10 @@ fn saiyan_rank(name: &str) -> Option<Ascent> {
 
 pub(super) fn ascent_called(form: &str) -> Option<Ascent> {
     let name = plain(form);
-    if ["ultrainstinct", "instintosuperior", "migattenogokui"]
-        .iter()
-        .any(|word| name.contains(word))
-    {
+    if ["ultrainstinct", "instintosuperior", "migattenogokui"].iter().any(|word| name.contains(word)) {
         return Some(Ascent::Instinct);
     }
-    if ["ultraego", "egosuperior"]
-        .iter()
-        .any(|word| name.contains(word))
-    {
+    if ["ultraego", "egosuperior"].iter().any(|word| name.contains(word)) {
         return Some(Ascent::Ego);
     }
     if name.starts_with("majin") {
@@ -180,14 +112,7 @@ mod tests {
 
     #[test]
     fn a_move_of_another_kind_gets_no_scene() {
-        for name in [
-            "Shadow Clone Dash",
-            "Explosive Wave",
-            "Spirit Lance",
-            "Domain Expansion: Malevolent Shrine",
-            "Reiatsu Burst",
-            "",
-        ] {
+        for name in ["Shadow Clone Dash", "Explosive Wave", "Spirit Lance", "Domain Expansion: Malevolent Shrine", "Reiatsu Burst", ""] {
             assert_eq!(technique_called(name), None, "{name}");
         }
     }
@@ -208,13 +133,7 @@ mod tests {
         ] {
             assert_eq!(ascent_called(form), Some(ascent), "{form}");
         }
-        for form in [
-            "Super Saiyan Rage",
-            "Super Saiyan 5",
-            "Limit Breaker",
-            "Full Moon",
-            "",
-        ] {
+        for form in ["Super Saiyan Rage", "Super Saiyan 5", "Limit Breaker", "Full Moon", ""] {
             assert_eq!(ascent_called(form), None, "{form}");
         }
     }

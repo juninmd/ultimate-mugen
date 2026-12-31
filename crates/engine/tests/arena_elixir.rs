@@ -21,10 +21,7 @@ fn stand_at_top(m: &mut Match, i: usize) {
 }
 
 fn drank(m: &mut Match) -> usize {
-    m.events
-        .iter()
-        .filter(|e| matches!(e, Event::Elixir { .. }))
-        .count()
+    m.events.iter().filter(|e| matches!(e, Event::Elixir { .. })).count()
 }
 
 #[test]

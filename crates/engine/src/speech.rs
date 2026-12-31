@@ -9,21 +9,8 @@ pub struct Line(pub BTreeMap<String, String>);
 
 impl Line {
     pub fn pick(&self, lang: &str) -> &str {
-        let written = |code: &str| {
-            self.0
-                .get(code)
-                .map(String::as_str)
-                .filter(|text| !text.is_empty())
-        };
-        written(lang)
-            .or_else(|| written(FALLBACK_LANG))
-            .or_else(|| {
-                self.0
-                    .values()
-                    .map(String::as_str)
-                    .find(|text| !text.is_empty())
-            })
-            .unwrap_or_default()
+        let written = |code: &str| self.0.get(code).map(String::as_str).filter(|text| !text.is_empty());
+        written(lang).or_else(|| written(FALLBACK_LANG)).or_else(|| self.0.values().map(String::as_str).find(|text| !text.is_empty())).unwrap_or_default()
     }
 }
 
@@ -48,11 +35,7 @@ pub struct Speech {
 
 impl Speech {
     pub fn is_empty(&self) -> bool {
-        self.intro.is_empty()
-            && self.taunt.is_empty()
-            && self.win.is_empty()
-            && self.transform.is_empty()
-            && self.low_life.is_empty()
+        self.intro.is_empty() && self.taunt.is_empty() && self.win.is_empty() && self.transform.is_empty() && self.low_life.is_empty()
     }
 
     pub fn say(&self, moment: Moment, lang: &str, pick: usize) -> Option<&str> {

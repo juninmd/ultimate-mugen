@@ -414,8 +414,7 @@ impl Ui {
     }
     pub fn background(&self) {
         let (w, h) = (screen_width(), screen_height());
-        let theme = crate::tweaks::current();
-        draw_rectangle(0.0, 0.0, w, h, rgb(theme.background));
+        let theme = crate::tweaks::current(); draw_rectangle(0.0, 0.0, w, h, rgb(theme.background));
         let steps = 30;
         for i in 0..steps {
             let t = i as f32 / steps as f32;
@@ -427,24 +426,9 @@ impl Ui {
                 Color::new(0.04 + 0.05 * t, 0.03 + 0.02 * t, 0.09 + 0.08 * t, 1.0),
             );
         }
-        glow(
-            w * 0.5,
-            h * 1.15,
-            h * 0.8,
-            alpha(rgb(theme.glow_bottom), 0.35),
-        );
-        glow(
-            w * 0.1,
-            h * 0.05,
-            h * 0.5,
-            alpha(rgb(theme.glow_left), 0.22),
-        );
-        glow(
-            w * 0.9,
-            h * 0.12,
-            h * 0.45,
-            alpha(rgb(theme.glow_right), 0.18),
-        );
+        glow(w * 0.5, h * 1.15, h * 0.8, alpha(rgb(theme.glow_bottom), 0.35));
+        glow(w * 0.1, h * 0.05, h * 0.5, alpha(rgb(theme.glow_left), 0.22));
+        glow(w * 0.9, h * 0.12, h * 0.45, alpha(rgb(theme.glow_right), 0.18));
         let t = self.t * 20.0;
         let gap = 40.0 * self.s;
         let mut x = -((t * self.s) % gap) - h;
@@ -594,3 +578,4 @@ impl Ui {
         self.progress_bar(VW / 2.0 - 260.0, 560.0, 520.0, p, label);
     }
 }
+

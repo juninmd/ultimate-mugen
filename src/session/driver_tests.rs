@@ -106,12 +106,7 @@ fn a_tag_partner_on_the_field_is_the_fighter_in_control() {
 fn tagged_in_partner_keeps_human_control_and_inputs() {
     let mut bits = [0u32; 4];
     assert!(pilot_bits::write_slot(&mut bits, 2, k::L, true));
-    assert!(!pilot_bits::write_slot(
-        &mut bits,
-        2,
-        k::R | k::X | k::TAG,
-        false
-    ));
+    assert!(!pilot_bits::write_slot(&mut bits, 2, k::R | k::X | k::TAG, false));
     assert_eq!(bits[2], k::L | k::PILOT);
     assert!(pilot_bits::write_slot(&mut bits, 1, k::R, false));
     assert_eq!(bits[1], k::R);
@@ -129,10 +124,7 @@ fn hero_and_boss_start_training_with_free_meter_but_the_boss_keeps_its_normal_ov
     let training = Session::new(
         [vec![hero.clone()], vec![boss.clone()]],
         flat_stage(),
-        vec![
-            Pilot::Human(0),
-            Pilot::Dummy(super::dummy::DummyPlan::Stand),
-        ],
+        vec![Pilot::Human(0), Pilot::Dummy(super::dummy::DummyPlan::Stand)],
         true,
         false,
         false,
@@ -141,10 +133,7 @@ fn hero_and_boss_start_training_with_free_meter_but_the_boss_keeps_its_normal_ov
         [1.0, 1.0],
     );
     for f in training.m.roots() {
-        assert_eq!(
-            f.power, f.power_max,
-            "training starts every root at full meter"
-        );
+        assert_eq!(f.power, f.power_max, "training starts every root at full meter");
     }
     let normal = Session::new(
         [vec![hero], vec![boss]],

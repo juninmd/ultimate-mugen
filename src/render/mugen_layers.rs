@@ -5,15 +5,7 @@ use crate::gfx::*;
 use crate::stages::MugenBg;
 use ume_engine::matchs::Match;
 
-pub(super) fn draw_mugen_stage(
-    g: &mut Gfx,
-    m: &Match,
-    bg: &MugenBg,
-    front: bool,
-    shx: f32,
-    shy: f32,
-    sky: &mut SkyCache,
-) {
+pub(super) fn draw_mugen_stage(g: &mut Gfx, m: &Match, bg: &MugenBg, front: bool, shx: f32, shy: f32, sky: &mut SkyCache) {
     let s = g.view_scale;
     let scl = bg.scl;
     let scl_y = bg.scl_y;
@@ -35,7 +27,8 @@ pub(super) fn draw_mugen_stage(
             Some(st) => st.sprite(k),
             None => l.sprite,
         };
-        let (Some(img), Some(meta)) = (bg.images.get(&key), bg.stage.sprites.get(&key)) else {
+        let (Some(img), Some(meta)) = (bg.images.get(&key), bg.stage.sprites.get(&key))
+        else {
             continue;
         };
         let t = g.texture(img, true);
@@ -49,7 +42,9 @@ pub(super) fn draw_mugen_stage(
         let layer_scale = l.scale_at([cx, cy]);
         let (lx, ly) = (scl * layer_scale[0], scl_y * layer_scale[1]);
         let sxp = (l.start[0] + off[0] - cx * l.delta[0]) * scl + m.view_w / 2.0 + shx;
-        let syp = (l.start[1] + off[1] - cy * l.delta[1]) * scl_y + (m.view_h - 240.0) / 2.0 + shy;
+        let syp = (l.start[1] + off[1] - cy * l.delta[1]) * scl_y
+            + (m.view_h - 240.0) / 2.0
+            + shy;
         let (w, h) = (meta.w as f32 * lx, meta.h as f32 * ly);
         let (axis_dx, axis_dy) = (meta.axis_x as f32 * lx, meta.axis_y as f32 * ly);
         let (x0, y0) = (sxp - axis_dx, syp - axis_dy);
@@ -84,28 +79,27 @@ pub(super) fn draw_mugen_stage(
         }
         let tint = Color::new(1.0, 1.0, 1.0, alpha);
         let transformed = l.angle != 0.0 || l.x_shear != 0.0;
-        let for_each_tile =
-            |tile_mode: i32, p0: f32, step: f32, limit: f32, cb: &mut dyn FnMut(f32)| {
-                match tile_mode {
-                    1 => {
-                        if step > 0.0 {
-                            let mut p = p0 - (p0 / step).ceil() * step;
-                            while p < limit {
-                                cb(p);
-                                p += step;
-                            }
-                        } else {
-                            cb(p0);
+        let for_each_tile = |tile_mode: i32, p0: f32, step: f32, limit: f32, cb: &mut dyn FnMut(f32)| {
+            match tile_mode {
+                1 => {
+                    if step > 0.0 {
+                        let mut p = p0 - (p0 / step).ceil() * step;
+                        while p < limit {
+                            cb(p);
+                            p += step;
                         }
+                    } else {
+                        cb(p0);
                     }
-                    n if n > 1 => {
-                        for i in 0..n {
-                            cb(p0 + i as f32 * step);
-                        }
-                    }
-                    _ => cb(p0),
                 }
-            };
+                n if n > 1 => {
+                    for i in 0..n {
+                        cb(p0 + i as f32 * step);
+                    }
+                }
+                _ => cb(p0),
+            }
+        };
         for_each_tile(l.tile[0], x0, stx, m.view_w, &mut |x| {
             for_each_tile(l.tile[1], y0, sty, m.view_h, &mut |y| {
                 if transformed {
@@ -142,4 +136,5 @@ pub(super) fn draw_mugen_stage(
     if !front && !sky_done {
         sky.draw(g, m, &bg.stage);
     }
+
 }

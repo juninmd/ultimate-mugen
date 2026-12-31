@@ -18,11 +18,7 @@ pub(super) fn camera(m: &Match, human: &[u32], zoom: f32, focus: (f32, f32)) -> 
 fn pick_sides(m: &Match, human: &[u32]) -> ((f32, f32, f32), (f32, f32, f32)) {
     let mut me = None;
     for &id in human {
-        if let Some(f) = m
-            .fighters
-            .iter()
-            .find(|f| !f.is_helper && f.id == id && f.alive)
-        {
+        if let Some(f) = m.fighters.iter().find(|f| !f.is_helper && f.id == id && f.alive) {
             me = Some((f.pos.x, f.facing, f.pos.y));
             break;
         }
@@ -64,14 +60,7 @@ pub(super) fn draw_floor(g: &Gfx, m: &Match, shx: f32, shy: f32) {
     for i in 0..9 {
         let t = i as f32 / 8.0;
         let bx = left + (right - left) * t;
-        draw_line(
-            bx,
-            g.oy + bottom_y * s,
-            cx + (bx - cx) * 0.18,
-            vanish_y,
-            1.5,
-            line,
-        );
+        draw_line(bx, g.oy + bottom_y * s, cx + (bx - cx) * 0.18, vanish_y, 1.5, line);
     }
     for i in 0..8 {
         let t = i as f32 / 7.0;
@@ -86,33 +75,19 @@ pub(super) fn draw_floor(g: &Gfx, m: &Match, shx: f32, shy: f32) {
 
 /// Draws the local player's limbs at screen edges during attacks (POV illusion).
 pub(super) fn draw_limbs(g: &mut Gfx, m: &Match, human: &[u32]) {
-    let Some(fid) = human.first().copied() else {
-        return;
-    };
-    let Some(f) = m.fighters.iter().find(|f| !f.is_helper && f.id == fid) else {
-        return;
-    };
-    if !f.alive {
-        return;
-    }
-    if !(f.hitdef_active || f.move_contact > 0) {
-        return;
-    }
+    let Some(fid) = human.first().copied() else { return; };
+    let Some(f) = m.fighters.iter().find(|f| !f.is_helper && f.id == fid) else { return; };
+    if !f.alive { return; }
+    if !(f.hitdef_active || f.move_contact > 0) { return; }
     let Some(fr) = f.sprite_frame() else { return };
     let fr = &*fr;
-    let Some(tex) = g.sprite_tex(f.sprite_def(), (fr.group, fr.index), &f.remap) else {
-        return;
-    };
+    let Some(tex) = g.sprite_tex(f.sprite_def(), (fr.group, fr.index), &f.remap) else { return; };
     let s = g.view_scale;
     let vw = m.view_w * s;
     let vh = m.view_h * s;
     let (ox, oy) = (g.ox, g.oy);
     let facing_right = f.facing >= 0.0;
-    let anchor_x = if facing_right {
-        ox - vw * 0.08
-    } else {
-        ox + vw * 0.62
-    };
+    let anchor_x = if facing_right { ox - vw * 0.08 } else { ox + vw * 0.62 };
     let anchor_y = oy + vh * 0.52;
     let w = 220.0 * s;
     let h = 260.0 * s;

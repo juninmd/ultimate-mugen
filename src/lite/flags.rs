@@ -8,24 +8,12 @@ static BACKDROP: AtomicBool = AtomicBool::new(true);
 static CRT: AtomicBool = AtomicBool::new(true);
 static SCALE: AtomicU32 = AtomicU32::new(0x3f80_0000);
 
-pub fn afterimage() -> bool {
-    AFTERIMAGE.load(Relaxed)
-}
-pub fn glass() -> bool {
-    GLASS.load(Relaxed)
-}
-pub fn shadows() -> bool {
-    SHADOWS.load(Relaxed)
-}
-pub fn backdrop() -> bool {
-    BACKDROP.load(Relaxed)
-}
-pub fn crt() -> bool {
-    CRT.load(Relaxed)
-}
-pub fn scale() -> f32 {
-    f32::from_bits(SCALE.load(Relaxed))
-}
+pub fn afterimage() -> bool { AFTERIMAGE.load(Relaxed) }
+pub fn glass() -> bool { GLASS.load(Relaxed) }
+pub fn shadows() -> bool { SHADOWS.load(Relaxed) }
+pub fn backdrop() -> bool { BACKDROP.load(Relaxed) }
+pub fn crt() -> bool { CRT.load(Relaxed) }
+pub fn scale() -> f32 { f32::from_bits(SCALE.load(Relaxed)) }
 
 pub fn apply(s: &Settings) -> u8 {
     let l = &s.lite;

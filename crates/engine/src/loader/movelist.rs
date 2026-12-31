@@ -1,12 +1,11 @@
 use crate::chardef::{MoveInfo, StateDef};
 use crate::commands::CommandDef;
-use crate::move_ai::{command_referenced, looks_ai_name};
+use crate::move_ai::{looks_ai_name, command_referenced};
 use std::collections::HashMap;
 
 fn is_hold_or_recovery(name: &str) -> bool {
     let b = name.as_bytes();
-    (b.len() >= 4 && b[..4].eq_ignore_ascii_case(b"hold"))
-        || (b.len() >= 8 && b[..8].eq_ignore_ascii_case(b"recovery"))
+    (b.len() >= 4 && b[..4].eq_ignore_ascii_case(b"hold")) || (b.len() >= 8 && b[..8].eq_ignore_ascii_case(b"recovery"))
 }
 
 pub(super) fn movelist(commands: &[CommandDef], states: &HashMap<i32, StateDef>) -> Vec<MoveInfo> {
@@ -21,16 +20,7 @@ pub(super) fn movelist(commands: &[CommandDef], states: &HashMap<i32, StateDef>)
         if !command_referenced(states, &c.name) && !looks_ai_name(&c.name) {
             continue;
         }
-        movelist.push(MoveInfo {
-            name: c.name.replace('_', " "),
-            input: c.raw.clone(),
-            command: c.name.clone(),
-            cost: crate::move_cost::cost_of(states, &c.name),
-            drain: false,
-            forms: u32::MAX,
-            state: -1,
-            description: String::new(),
-        });
+        movelist.push(MoveInfo { name: c.name.replace('_', " "), input: c.raw.clone(), command: c.name.clone(), cost: crate::move_cost::cost_of(states, &c.name), drain: false, forms: u32::MAX, state: -1, description: String::new() });
     }
     movelist
 }
@@ -39,9 +29,7 @@ pub(super) fn ai_commands(commands: &[CommandDef]) -> Vec<String> {
     commands
         .iter()
         .filter(|c| {
-            let is_dir = ["fwd", "back", "up", "down", "ff", "bb"]
-                .iter()
-                .any(|d| d.eq_ignore_ascii_case(&c.name));
+            let is_dir = ["fwd", "back", "up", "down", "ff", "bb"].iter().any(|d| d.eq_ignore_ascii_case(&c.name));
             !is_hold_or_recovery(&c.name) && !is_dir
         })
         .map(|c| c.name.clone())

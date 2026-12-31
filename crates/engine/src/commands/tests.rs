@@ -196,12 +196,6 @@ fn socd_resolves_opposite_directions_to_neutral() {
     assert_eq!(rel_dirs(L | R, 1), 0);
     assert_eq!(rel_dirs(U | D, 1), 0);
     assert_eq!(rel_dirs(U | D | R, 1), 8);
-    assert!(match_command(
-        &feed(&[0, U | D], 1),
-        &parse_command("n", "N", 1, 1)
-    ));
-    assert!(match_command(
-        &feed(&[0, L | R], 1),
-        &parse_command("n", "N", 1, 1)
-    ));
+    assert!(match_command(&feed(&[0, U | D], 1), &parse_command("n", "N", 1, 1)));
+    assert!(match_command(&feed(&[0, L | R], 1), &parse_command("n", "N", 1, 1)));
 }

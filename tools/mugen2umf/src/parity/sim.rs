@@ -52,13 +52,7 @@ fn duel(def: &Arc<CharDef>) -> Match {
 }
 
 fn inputs(def: &CharDef, route: &Route) -> Vec<u32> {
-    let Some(cmd) = def
-        .commands
-        .iter()
-        .find(|c| c.name.eq_ignore_ascii_case(&route.command))
-    else {
-        return vec![];
-    };
+    let Some(cmd) = def.commands.iter().find(|c| c.name.eq_ignore_ascii_case(&route.command)) else { return vec![] };
     let mut seq = match route.when {
         "air" => vec![k::U, k::U, k::U, 0, 0, 0, 0, 0, 0, 0],
         _ => vec![],
@@ -74,20 +68,7 @@ fn inputs(def: &CharDef, route: &Route) -> Vec<u32> {
 fn snapshot(m: &Match, t: usize, out: &mut String) {
     let _ = write!(out, "{t}:");
     for f in &m.fighters {
-        let _ = write!(
-            out,
-            " [{} {} {} {:.3},{:.3} {:.3},{:.3} {} {:.1} {:.1}]",
-            f.state_no,
-            f.anim_no,
-            f.elem,
-            f.pos.x,
-            f.pos.y,
-            f.vel.x,
-            f.vel.y,
-            f.ctrl as u8,
-            f.life,
-            f.power
-        );
+        let _ = write!(out, " [{} {} {} {:.3},{:.3} {:.3},{:.3} {} {:.1} {:.1}]", f.state_no, f.anim_no, f.elem, f.pos.x, f.pos.y, f.vel.x, f.vel.y, f.ctrl as u8, f.life, f.power);
     }
 }
 #[derive(Clone, Copy, Debug, Default)]
@@ -107,22 +88,11 @@ fn chained(once: Vec<u32>, lead: Lead) -> Vec<u32> {
     seq
 }
 
-pub fn play(
-    def: &Arc<CharDef>,
-    route: &Route,
-    ticks: usize,
-    on_tick: impl FnMut(&mut Match, usize),
-) -> f32 {
+pub fn play(def: &Arc<CharDef>, route: &Route, ticks: usize, on_tick: impl FnMut(&mut Match, usize)) -> f32 {
     play_after(def, route, Lead::default(), ticks, on_tick)
 }
 
-pub fn play_after(
-    def: &Arc<CharDef>,
-    route: &Route,
-    lead: Lead,
-    ticks: usize,
-    mut on_tick: impl FnMut(&mut Match, usize),
-) -> f32 {
+pub fn play_after(def: &Arc<CharDef>, route: &Route, lead: Lead, ticks: usize, mut on_tick: impl FnMut(&mut Match, usize)) -> f32 {
     let mut m = duel(def);
     m.fighters[0].form = lead.form;
     let seq = chained(inputs(def, route), lead);
@@ -139,18 +109,12 @@ pub fn run(def: &Arc<CharDef>, route: &Route, ticks: usize) -> Trace {
 }
 
 pub fn run_after(def: &Arc<CharDef>, route: &Route, lead: Lead, ticks: usize) -> Trace {
-    let mut trace = Trace {
-        lines: Vec::with_capacity(ticks),
-        outcome: Outcome::default(),
-    };
+    let mut trace = Trace { lines: Vec::with_capacity(ticks), outcome: Outcome::default() };
     let damage = play_after(def, route, lead, ticks, |m, t| {
         let mut line = String::new();
         snapshot(m, t, &mut line);
         for ev in m.events.drain(..) {
-            if let Event::Sound {
-                group, index, own, ..
-            } = ev
-            {
+            if let Event::Sound { group, index, own, .. } = ev {
                 let _ = write!(line, " snd{}{group},{index}", if own { "S" } else { "F" });
                 trace.outcome.sounds += 1;
             }
@@ -159,10 +123,7 @@ pub fn run_after(def: &Arc<CharDef>, route: &Route, lead: Lead, ticks: usize) ->
         if trace.outcome.states.last() != Some(&s) {
             trace.outcome.states.push(s);
         }
-        trace.outcome.helpers = trace
-            .outcome
-            .helpers
-            .max(m.fighters.len().saturating_sub(2));
+        trace.outcome.helpers = trace.outcome.helpers.max(m.fighters.len().saturating_sub(2));
         trace.lines.push(line);
     });
     trace.outcome.damage = damage;
@@ -170,10 +131,5 @@ pub fn run_after(def: &Arc<CharDef>, route: &Route, lead: Lead, ticks: usize) ->
 }
 
 pub fn first_divergence(a: &Trace, b: &Trace) -> Option<(usize, String, String)> {
-    a.lines
-        .iter()
-        .zip(&b.lines)
-        .enumerate()
-        .find(|(_, (x, y))| x != y)
-        .map(|(t, (x, y))| (t, x.clone(), y.clone()))
+    a.lines.iter().zip(&b.lines).enumerate().find(|(_, (x, y))| x != y).map(|(t, (x, y))| (t, x.clone(), y.clone()))
 }

@@ -15,29 +15,13 @@ pub struct ExtraForm {
 }
 
 pub fn own_forms(nc: &NativeChar) -> usize {
-    let listed = nc
-        .abilities
-        .as_ref()
-        .map_or(0, |abilities| abilities.forms.len());
-    if listed == 0 {
-        usize::from(nc.form.is_some())
-    } else {
-        listed
-    }
+    let listed = nc.abilities.as_ref().map_or(0, |abilities| abilities.forms.len());
+    if listed == 0 { usize::from(nc.form.is_some()) } else { listed }
 }
 
 fn painted(last: Option<&Value>, extra: &ExtraForm) -> Value {
-    let mut colors = last
-        .and_then(|palette| palette.get("colors").unwrap_or(palette).as_object())
-        .cloned()
-        .unwrap_or_default();
-    for (part, color) in [
-        ("hair", extra.color),
-        ("aura", extra.color),
-        ("energy", extra.color),
-        ("eye", extra.accent),
-        ("trim", extra.accent),
-    ] {
+    let mut colors = last.and_then(|palette| palette.get("colors").unwrap_or(palette).as_object()).cloned().unwrap_or_default();
+    for (part, color) in [("hair", extra.color), ("aura", extra.color), ("energy", extra.color), ("eye", extra.accent), ("trim", extra.accent)] {
         colors.insert(part.into(), color.into());
     }
     json!({ "colors": colors })
@@ -46,10 +30,7 @@ fn painted(last: Option<&Value>, extra: &ExtraForm) -> Value {
 fn after(last: Option<&FormSpec>, extra: &ExtraForm, number: usize) -> FormSpec {
     let linked = last.filter(|form| form.character.is_some());
     let keeps_moves = last.filter(|form| form.replace_moves);
-    let emblem = last
-        .and_then(|form| form.awakening.as_ref())
-        .cloned()
-        .unwrap_or_default();
+    let emblem = last.and_then(|form| form.awakening.as_ref()).cloned().unwrap_or_default();
     FormSpec {
         id: format!("extra_{number}"),
         name: extra.name.into(),
@@ -60,14 +41,8 @@ fn after(last: Option<&FormSpec>, extra: &ExtraForm, number: usize) -> FormSpec 
         parts: None,
         character: linked.and_then(|form| form.character.clone()),
         character_form: linked.map_or(0, |form| form.character_form),
-        awakening: Some(AwakeningSpec {
-            color: Some(extra.color.into()),
-            accent: Some(extra.accent.into()),
-            ..emblem
-        }),
-        moves: keeps_moves
-            .map(|form| form.moves.clone())
-            .unwrap_or_default(),
+        awakening: Some(AwakeningSpec { color: Some(extra.color.into()), accent: Some(extra.accent.into()), ..emblem }),
+        moves: keeps_moves.map(|form| form.moves.clone()).unwrap_or_default(),
         replace_moves: keeps_moves.is_some(),
     }
 }
@@ -109,34 +84,18 @@ mod tests {
     use super::*;
 
     const EXTRAS: [ExtraForm; 2] = [
-        ExtraForm {
-            name: "One",
-            color: "#112233",
-            accent: "#445566",
-        },
-        ExtraForm {
-            name: "Two",
-            color: "#778899",
-            accent: "#aabbcc",
-        },
+        ExtraForm { name: "One", color: "#112233", accent: "#445566" },
+        ExtraForm { name: "Two", color: "#778899", accent: "#aabbcc" },
     ];
 
     fn fighter(extra: Value) -> NativeChar {
         let mut json = json!({"format": "umf/2", "id": "x", "name": "X", "series": "", "author": "", "color": "#102030", "art": {"type": "sprites"}, "anims": {}, "moves": []});
-        json.as_object_mut()
-            .unwrap()
-            .extend(extra.as_object().unwrap().clone());
+        json.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
         serde_json::from_value(json).unwrap()
     }
 
     fn names(nc: &NativeChar) -> Vec<&str> {
-        nc.abilities
-            .as_ref()
-            .unwrap()
-            .forms
-            .iter()
-            .map(|form| form.name.as_str())
-            .collect()
+        nc.abilities.as_ref().unwrap().forms.iter().map(|form| form.name.as_str()).collect()
     }
 
     #[test]
@@ -161,25 +120,12 @@ mod tests {
         let mut nc = fighter(json!({"abilities": {"forms": [own]}}));
         add_forms(&mut nc, &EXTRAS);
         let last = &nc.abilities.as_ref().unwrap().forms[2];
-        assert_eq!(
-            (last.character.as_deref(), last.character_form),
-            (Some("other"), 2)
-        );
+        assert_eq!((last.character.as_deref(), last.character_form), (Some("other"), 2));
         assert!((last.attack.unwrap() - 2.0 * EXTRA_ATTACK * EXTRA_ATTACK).abs() < 1e-4);
         let colors = &last.palette.as_ref().unwrap()["colors"];
-        assert_eq!(
-            (
-                colors["skin"].as_str(),
-                colors["hair"].as_str(),
-                colors["eye"].as_str()
-            ),
-            (Some("#010203"), Some("#778899"), Some("#aabbcc"))
-        );
+        assert_eq!((colors["skin"].as_str(), colors["hair"].as_str(), colors["eye"].as_str()), (Some("#010203"), Some("#778899"), Some("#aabbcc")));
         let look = last.awakening.as_ref().unwrap();
-        assert_eq!(
-            (look.emblem.as_deref(), look.color.as_deref()),
-            (Some("moon"), Some("#778899"))
-        );
+        assert_eq!((look.emblem.as_deref(), look.color.as_deref()), (Some("moon"), Some("#778899")));
     }
 
     #[test]
@@ -187,11 +133,6 @@ mod tests {
         let own = json!({"id": "a", "name": "Own", "replaceMoves": true, "moves": [{"id": "m", "name": "M", "input": "~D, DF, F, x", "kind": "special", "anim": "punch"}]});
         let mut nc = fighter(json!({"abilities": {"forms": [own]}}));
         add_forms(&mut nc, &EXTRAS);
-        assert!(nc
-            .abilities
-            .unwrap()
-            .forms
-            .iter()
-            .all(|form| form.replace_moves && form.moves.len() == 1));
+        assert!(nc.abilities.unwrap().forms.iter().all(|form| form.replace_moves && form.moves.len() == 1));
     }
 }

@@ -2,10 +2,10 @@
 use crate::gfx::*;
 
 mod persist;
-#[cfg(test)]
-mod tests;
 mod transfer;
 mod window;
+#[cfg(test)]
+mod tests;
 
 pub use transfer::BACKUP_FILE;
 pub use window::{parse_res_arg, WindowWatch};
@@ -37,11 +37,7 @@ pub const QUALITY: [(f32, &str); 4] = [
 ];
 
 pub const FPS_CAPS: [u32; 5] = [0, 30, 60, 120, 144];
-pub const GRID_PRESETS: [(&str, usize, usize, usize); 3] = [
-    ("COMPACTO", 9, 8, 12),
-    ("NORMAL", 7, 6, 10),
-    ("GRANDE", 4, 4, 6),
-];
+pub const GRID_PRESETS: [(&str, usize, usize, usize); 3] = [("COMPACTO", 9, 8, 12), ("NORMAL", 7, 6, 10), ("GRANDE", 4, 4, 6)];
 pub const GAME_SPEEDS: [f32; 5] = [0.75, 0.9, 1.0, 1.15, 1.3];
 pub const ROUND_SECONDS: [u32; 4] = [99, 60, 30, 0];
 pub const ROUNDS_TO_WIN: [i32; 3] = [1, 2, 3];
@@ -159,9 +155,7 @@ pub struct Rules {
     pub knockdown: ume_engine::matchs::KnockdownRule,
     pub team_life_share: bool,
     pub game_speed: f32,
-    pub final_boss: bool,
-    pub grudge: Option<ume_engine::matchs::GrudgeRule>,
-    pub fate: ume_engine::matchs::FateRule,
+    pub final_boss: bool, pub grudge: Option<ume_engine::matchs::GrudgeRule>, pub fate: ume_engine::matchs::FateRule,
 }
 
 impl Default for Rules {
@@ -175,9 +169,7 @@ impl Default for Rules {
             knockdown: ume_engine::matchs::KnockdownRule::default(),
             team_life_share: true,
             game_speed: 1.0,
-            final_boss: false,
-            grudge: None,
-            fate: Default::default(),
+            final_boss: false, grudge: None, fate: Default::default(),
         }
     }
 }
@@ -194,15 +186,12 @@ pub fn auto_quality(h: f32) -> f32 {
     }
 }
 
+
 impl Settings {
     pub fn art_res(&self, physical_h: f32) -> f32 {
         let q = QUALITY[self.quality.min(QUALITY.len() - 1)].0;
         if q <= 0.0 {
-            auto_quality(physical_h).min(if cfg!(target_arch = "wasm32") {
-                3.0
-            } else {
-                f32::MAX
-            })
+            auto_quality(physical_h).min(if cfg!(target_arch = "wasm32") { 3.0 } else { f32::MAX })
         } else {
             q
         }
@@ -214,14 +203,10 @@ impl Settings {
             life_percent: LIFE_PERCENT[self.life.min(LIFE_PERCENT.len() - 1)],
             single_round: self.single_round,
             classic_pushbox: self.classic_pushbox,
-            knockdown: ume_engine::matchs::KNOCKDOWN_PRESETS[self
-                .knockdown
-                .min(ume_engine::matchs::KNOCKDOWN_PRESETS.len() - 1)],
+            knockdown: ume_engine::matchs::KNOCKDOWN_PRESETS[self.knockdown.min(ume_engine::matchs::KNOCKDOWN_PRESETS.len() - 1)],
             team_life_share: self.team_life_share,
             game_speed: GAME_SPEEDS[self.game_speed.min(GAME_SPEEDS.len() - 1)],
-            final_boss: false,
-            grudge: None,
-            fate: Default::default(),
+            final_boss: false, grudge: None, fate: Default::default(),
         })
     }
     pub fn simple_enabled(&self, slot: usize, touch: bool) -> bool {

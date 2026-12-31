@@ -16,22 +16,13 @@ pub fn act(theater: &mut Theater, m: &Match, ring: &Ring3d, f: &Fighter, dt: f32
             cast: figure.cast,
             skeleton: figure.skeleton,
             place: Place {
-                at: spot(
-                    ring,
-                    f.pos.x + f.draw_offset.x * f.facing,
-                    f.pos.y + f.draw_offset.y,
-                    if f.drift.loose { f.drift.side } else { 0.0 },
-                ),
+                at: spot(ring, f.pos.x + f.draw_offset.x * f.facing, f.pos.y + f.draw_offset.y, if f.drift.loose { f.drift.side } else { 0.0 }),
                 yaw: way.x.atan2(way.z),
                 scale: figure.pixels_per_unit * f.lscl / METRE,
                 sole: figure.floor,
             },
             look: Look::read(figure.look, Vfx::form_color(f)),
-            flash: if hurt && f.hit_shake % 4 < 2 {
-                HURT
-            } else {
-                0.0
-            },
+            flash: if hurt && f.hit_shake % 4 < 2 { HURT } else { 0.0 },
             striking: f.move_type == 'A',
         };
         theater.act(f.id, dt, actor);

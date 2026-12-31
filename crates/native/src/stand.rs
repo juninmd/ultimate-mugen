@@ -3,9 +3,9 @@ use super::companions::StandSpec;
 use super::compile::extras::{hitdef_from_spec, hitdef_projectile};
 use super::multihit::{glue, projectile_knockback};
 use super::types::NativeMove;
-use std::collections::HashMap;
 use ume_engine::chardef::MoveInfo;
 use ume_engine::commands::parse_command;
+use std::collections::HashMap;
 
 const STAND_IDLE: i32 = 7000;
 const STAND_HIT: i32 = 7001;

@@ -16,18 +16,8 @@ pub struct Ink {
 
 pub fn frame(since_the_blow: f32) -> Option<Ink> {
     match (since_the_blow / BEAT).floor() as i32 {
-        0 => Some(Ink {
-            ground: INK,
-            figures: WHITE,
-            lines: BLOOD,
-            step: 0.0,
-        }),
-        1 => Some(Ink {
-            ground: BLOOD,
-            figures: INK,
-            lines: INK,
-            step: 1.0,
-        }),
+        0 => Some(Ink { ground: INK, figures: WHITE, lines: BLOOD, step: 0.0 }),
+        1 => Some(Ink { ground: BLOOD, figures: INK, lines: INK, step: 1.0 }),
         _ => None,
     }
 }

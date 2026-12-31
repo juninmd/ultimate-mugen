@@ -12,9 +12,7 @@ impl Fighter {
         let own = self.own_sprite(fr);
         if self.elem > 0 && own.interp.is_some() {
             if let Some(prev) = self.anim().and_then(|anim| anim.frames.get(self.elem - 1)) {
-                if let Some(blended) =
-                    super::interpolate::frame(prev, &own, self.elem_time, fr.time)
-                {
+                if let Some(blended) = super::interpolate::frame(prev, &own, self.elem_time, fr.time) {
                     return Some(Cow::Owned(blended));
                 }
             }

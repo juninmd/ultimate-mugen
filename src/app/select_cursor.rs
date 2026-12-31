@@ -9,8 +9,7 @@ thread_local! {
 }
 
 fn load_corner() -> Option<Texture2D> {
-    let image =
-        ume_formats::png::decode_png(include_bytes!("../../assets/ui/select-corner.png")).ok()?;
+    let image = ume_formats::png::decode_png(include_bytes!("../../assets/ui/select-corner.png")).ok()?;
     let rgba = match image.rgba {
         Some(rgba) => rgba,
         None => ume_formats::png::png_indexed_to_rgba(&image),

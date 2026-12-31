@@ -1,22 +1,22 @@
 pub mod bgm;
-mod camera;
-pub mod clsn;
 pub mod console;
 pub mod debug;
+mod camera;
 mod explod;
-mod hitmod;
 pub mod module;
-mod pause;
 mod player;
-pub(crate) mod sound;
+mod pause;
 mod stage;
+pub mod clsn;
+mod hitmod;
 mod state;
+pub(crate) mod sound;
 
-use crate::chardef::Controller;
-use crate::matchs::{Event, Match};
 pub use debug::format_clipboard;
 pub(crate) use explod::modify_explod;
 pub use sound::sound_pan;
+use crate::chardef::Controller;
+use crate::matchs::{Event, Match};
 
 pub fn run(m: &mut Match, i: usize, sc: &Controller) -> bool {
     match sc.kind.as_str() {
@@ -28,10 +28,7 @@ pub fn run(m: &mut Match, i: usize, sc: &Controller) -> bool {
         "modifyreversaldef" => hitmod::modify_reversaldef(m, i, sc),
         "overrideclsn" | "transformclsn" | "resizeclsn" => clsn::run(m, i, sc),
         "offset" => offset(m, i, sc),
-        "victoryquote" => {
-            let v = m.num(i, sc, "value", -1.0, 0) as i32;
-            m.fighters[i].victory_quote = v;
-        }
+        "victoryquote" => { let v = m.num(i, sc, "value", -1.0, 0) as i32; m.fighters[i].victory_quote = v; }
         "forcefeedback" => force_feedback(m, i, sc),
         "envshake" => env_shake(m, i, sc),
         "finishdone" => m.finish_done(),
@@ -63,23 +60,11 @@ pub fn run(m: &mut Match, i: usize, sc: &Controller) -> bool {
 
 fn offset(m: &mut Match, i: usize, sc: &Controller) {
     let l = m.fighters[i].script_unit();
-    let x = if sc.has("x", 0) {
-        Some(m.num(i, sc, "x", 0.0, 0) as f32 * l)
-    } else {
-        None
-    };
-    let y = if sc.has("y", 0) {
-        Some(m.num(i, sc, "y", 0.0, 0) as f32 * l)
-    } else {
-        None
-    };
+    let x = if sc.has("x", 0) { Some(m.num(i, sc, "x", 0.0, 0) as f32 * l) } else { None };
+    let y = if sc.has("y", 0) { Some(m.num(i, sc, "y", 0.0, 0) as f32 * l) } else { None };
     let f = &mut m.fighters[i];
-    if let Some(x) = x {
-        f.draw_offset.x = x;
-    }
-    if let Some(y) = y {
-        f.draw_offset.y = y;
-    }
+    if let Some(x) = x { f.draw_offset.x = x; }
+    if let Some(y) = y { f.draw_offset.y = y; }
 }
 
 fn force_feedback(m: &mut Match, i: usize, sc: &Controller) {
@@ -87,27 +72,17 @@ fn force_feedback(m: &mut Match, i: usize, sc: &Controller) {
     let ampl = m.num(i, sc, "ampl", 128.0, 0) as f32;
     let to_self = m.num(i, sc, "self", 1.0, 0) != 0.0;
     let waveform = sc.raw("waveform").unwrap_or("sine").trim();
-    let target = if to_self {
-        Some(m.fighters[i].root)
-    } else {
-        m.enemy(i, 0).map(|e| m.fighters[e].id)
-    };
+    let target = if to_self { Some(m.fighters[i].root) } else { m.enemy(i, 0).map(|e| m.fighters[e].id) };
     let Some(fighter) = target else { return };
     let strength = (ampl.abs() / 255.0).clamp(0.0, 1.0);
-    let (strong, weak) =
-        if waveform.eq_ignore_ascii_case("square") || waveform.eq_ignore_ascii_case("sinesquare") {
-            (strength, strength)
-        } else if waveform.eq_ignore_ascii_case("off") {
-            (0.0, 0.0)
-        } else {
-            (strength * 0.5, strength)
-        };
-    m.events.push(Event::Rumble {
-        fighter,
-        strong,
-        weak,
-        ms: (time.max(0) as u32) * 1000 / 60,
-    });
+    let (strong, weak) = if waveform.eq_ignore_ascii_case("square") || waveform.eq_ignore_ascii_case("sinesquare") {
+        (strength, strength)
+    } else if waveform.eq_ignore_ascii_case("off") {
+        (0.0, 0.0)
+    } else {
+        (strength * 0.5, strength)
+    };
+    m.events.push(Event::Rumble { fighter, strong, weak, ms: (time.max(0) as u32) * 1000 / 60 });
 }
 
 fn env_shake(m: &mut Match, i: usize, sc: &Controller) {

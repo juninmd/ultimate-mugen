@@ -25,12 +25,8 @@ impl App {
         let pad = |bit: u32| if self.c.pressed(bit) { step } else { 0.0 };
         Input {
             pan: (
-                down(&[KeyCode::Right, KeyCode::D]) - down(&[KeyCode::Left, KeyCode::A])
-                    + pad(nav::RIGHT)
-                    - pad(nav::LEFT),
-                down(&[KeyCode::Down, KeyCode::S]) - down(&[KeyCode::Up, KeyCode::W])
-                    + pad(nav::DOWN)
-                    - pad(nav::UP),
+                down(&[KeyCode::Right, KeyCode::D]) - down(&[KeyCode::Left, KeyCode::A]) + pad(nav::RIGHT) - pad(nav::LEFT),
+                down(&[KeyCode::Down, KeyCode::S]) - down(&[KeyCode::Up, KeyCode::W]) + pad(nav::DOWN) - pad(nav::UP),
             ),
             zoom: down(&[KeyCode::Equal, KeyCode::KpAdd, KeyCode::PageUp])
                 - down(&[KeyCode::Minus, KeyCode::KpSubtract, KeyCode::PageDown])
@@ -81,29 +77,16 @@ impl App {
     }
 
     fn photo_capture(&mut self) {
-        let Some(photo) = self.photo.as_mut() else {
-            return;
-        };
+        let Some(photo) = self.photo.as_mut() else { return };
         if !CAN_SAVE {
-            photo.announce(
-                crate::i18n::tr3(
-                    "Captura disponível no desktop",
-                    "Capture is available on desktop",
-                    "Captura disponible en escritorio",
-                )
-                .to_string(),
-            );
+            photo.announce(crate::i18n::tr3("Captura disponível no desktop", "Capture is available on desktop", "Captura disponible en escritorio").to_string());
             return;
         }
         match crate::photo::save_path() {
             Ok(path) => {
                 get_screen_data().export_png(&path);
                 photo.shutter();
-                photo.announce(
-                    crate::i18n::tr3("Foto salva: ", "Photo saved: ", "Foto guardada: ")
-                        .to_string()
-                        + &path,
-                );
+                photo.announce(crate::i18n::tr3("Foto salva: ", "Photo saved: ", "Foto guardada: ").to_string() + &path);
             }
             Err(e) => photo.announce(e),
         }

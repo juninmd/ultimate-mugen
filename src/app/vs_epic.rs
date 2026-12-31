@@ -36,11 +36,7 @@ impl App {
 
     pub(super) fn vs_backdrop(&self, sides: [Side; 2], split: f32, lean: f32) {
         clear_background(hex("#05030c"));
-        let base_alpha = if crate::screen_art::ScreenArt::Versus.draw(&self.ui, 1.0) {
-            0.5
-        } else {
-            1.0
-        };
+        let base_alpha = if crate::screen_art::ScreenArt::Versus.draw(&self.ui, 1.0) { 0.5 } else { 1.0 };
         let t = self.ui.t;
         for (i, s) in sides.iter().enumerate() {
             let left = i == 0;

@@ -10,14 +10,7 @@ impl IndexPixels {
     pub fn read(&self) -> Arc<Vec<u8>> {
         match self {
             IndexPixels::Raw(pixels) => pixels.clone(),
-            IndexPixels::Packed(png) => crate::perf::time("sprite:unpack", || {
-                Arc::new(
-                    ume_formats::png::decode_png(png)
-                        .ok()
-                        .and_then(|png| png.indexed)
-                        .unwrap_or_default(),
-                )
-            }),
+            IndexPixels::Packed(png) => crate::perf::time("sprite:unpack", || Arc::new(ume_formats::png::decode_png(png).ok().and_then(|png| png.indexed).unwrap_or_default())),
         }
     }
 
@@ -58,8 +51,6 @@ mod tests {
 
     #[test]
     fn a_broken_file_draws_nothing_instead_of_failing() {
-        assert!(IndexPixels::Packed(Arc::new(picture()[..40].to_vec()))
-            .read()
-            .is_empty());
+        assert!(IndexPixels::Packed(Arc::new(picture()[..40].to_vec())).read().is_empty());
     }
 }

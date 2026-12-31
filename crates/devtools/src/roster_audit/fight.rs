@@ -40,45 +40,20 @@ pub fn run(a: Arc<CharDef>, b: Arc<CharDef>, stage: Option<Arc<MugenStage>>, see
         Some(stage) => stage_audit::info(stage),
         None => flat_stage(),
     };
-    let label = stage
-        .as_ref()
-        .map(|s| s.name.clone())
-        .unwrap_or_else(|| "flat".to_string());
+    let label = stage.as_ref().map(|s| s.name.clone()).unwrap_or_else(|| "flat".to_string());
     let pair = format!("{} vs {}", a.name, b.name);
-    let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        fight(a, b, stage, info, seed, &label, &mut issues)
-    }));
+    let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| fight(a, b, stage, info, seed, &label, &mut issues)));
     match outcome {
         Ok(result) => Probe { result, issues },
         Err(_) => {
             let message = crate::roster_audit::panic_capture::take();
-            issues.push(Issue::new(
-                Severity::Critical,
-                "mechanics",
-                "fight-panic",
-                &label,
-                format!("{pair} (seed {seed}): {message}"),
-            ));
-            Probe {
-                result: FightResult {
-                    verdict: "panic",
-                    stage: label,
-                    opponent: pair,
-                    ..Default::default()
-                },
-                issues,
-            }
+            issues.push(Issue::new(Severity::Critical, "mechanics", "fight-panic", &label, format!("{pair} (seed {seed}): {message}")));
+            Probe { result: FightResult { verdict: "panic", stage: label, opponent: pair, ..Default::default() }, issues }
         }
     }
 }
 
-pub fn run_on_stage(
-    a: Arc<CharDef>,
-    b: Arc<CharDef>,
-    stage: Arc<MugenStage>,
-    seed: i32,
-    def: &str,
-) -> Probe {
+pub fn run_on_stage(a: Arc<CharDef>, b: Arc<CharDef>, stage: Arc<MugenStage>, seed: i32, def: &str) -> Probe {
     let mut probe = run(a, b, Some(stage), seed);
     for issue in &mut probe.issues {
         if issue.subject.is_empty() || issue.subject == "flat" {
@@ -134,15 +109,7 @@ fn fight(
             let f = &m.fighters[roots[side]];
             states.insert(f.state_no);
             if in_fight {
-                check_fighter(
-                    &m,
-                    f,
-                    side,
-                    &mut streaks[side],
-                    label,
-                    issues,
-                    &mut reported,
-                );
+                check_fighter(&m, f, side, &mut streaks[side], label, issues, &mut reported);
             }
         }
         if m.match_over {
@@ -161,44 +128,21 @@ fn fight(
         damage,
         distinct_states: states.len(),
         stuck_ticks: streaks.iter().map(|s| s.no_control).max().unwrap_or(0),
-        tick_us: if ticks == 0 {
-            0.0
-        } else {
-            tick_total.as_secs_f64() * 1e6 / ticks as f64
-        },
+        tick_us: if ticks == 0 { 0.0 } else { tick_total.as_secs_f64() * 1e6 / ticks as f64 },
         verdict,
     }
 }
 
-fn note(
-    issues: &mut Vec<Issue>,
-    reported: &mut BTreeSet<&'static str>,
-    code: &'static str,
-    severity: Severity,
-    subject: &str,
-    detail: String,
-) {
+fn note(issues: &mut Vec<Issue>, reported: &mut BTreeSet<&'static str>, code: &'static str, severity: Severity, subject: &str, detail: String) {
     if !reported.insert(code) {
         return;
     }
     issues.push(Issue::new(severity, "mechanics", code, subject, detail));
 }
 
-fn check_camera(
-    m: &Match,
-    label: &str,
-    issues: &mut Vec<Issue>,
-    reported: &mut BTreeSet<&'static str>,
-) {
+fn check_camera(m: &Match, label: &str, issues: &mut Vec<Issue>, reported: &mut BTreeSet<&'static str>) {
     if !(m.camera.x.is_finite() && m.camera.y.is_finite() && m.zoom.is_finite()) {
-        note(
-            issues,
-            reported,
-            "fight-camera-nan",
-            Severity::Critical,
-            label,
-            format!("camera {:?} zoom {}", m.camera, m.zoom),
-        );
+        note(issues, reported, "fight-camera-nan", Severity::Critical, label, format!("camera {:?} zoom {}", m.camera, m.zoom));
     }
 }
 
@@ -213,166 +157,46 @@ fn check_fighter(
 ) {
     let suffix = if side == 0 { "p1" } else { "p2" };
     let subject = format!("{label} {suffix}");
-    let finite = f.pos.x.is_finite()
-        && f.pos.y.is_finite()
-        && f.vel.x.is_finite()
-        && f.vel.y.is_finite()
-        && f.life.is_finite()
-        && f.power.is_finite();
+    let finite = f.pos.x.is_finite() && f.pos.y.is_finite() && f.vel.x.is_finite() && f.vel.y.is_finite() && f.life.is_finite() && f.power.is_finite();
     if !finite {
-        note(
-            issues,
-            reported,
-            "fight-non-finite",
-            Severity::Critical,
-            &subject,
-            format!(
-                "pos {:?} vel {:?} life {} power {}",
-                f.pos, f.vel, f.life, f.power
-            ),
-        );
+        note(issues, reported, "fight-non-finite", Severity::Critical, &subject, format!("pos {:?} vel {:?} life {} power {}", f.pos, f.vel, f.life, f.power));
         return;
     }
     if f.life < 0.0 || f.life > f.life_max + 0.5 {
-        note(
-            issues,
-            reported,
-            "fight-life-range",
-            Severity::Major,
-            &subject,
-            format!("life {} of {}", f.life, f.life_max),
-        );
+        note(issues, reported, "fight-life-range", Severity::Major, &subject, format!("life {} of {}", f.life, f.life_max));
     }
     if f.power < 0.0 || f.power > f.power_max + 0.5 {
-        note(
-            issues,
-            reported,
-            "fight-power-range",
-            Severity::Major,
-            &subject,
-            format!("power {} of {}", f.power, f.power_max),
-        );
+        note(issues, reported, "fight-power-range", Severity::Major, &subject, format!("power {} of {}", f.power, f.power_max));
     }
     let frozen = m.pause.is_some() || f.hit_pause > 0 || f.hit_shake > 0 || f.bind.is_some();
-    s.sunk = if f.pos.y <= 1.5 {
-        0
-    } else if frozen {
-        s.sunk
-    } else {
-        s.sunk + 1
-    };
-    s.sunk_depth = if s.sunk == 0 {
-        0.0
-    } else {
-        s.sunk_depth.max(f.pos.y)
-    };
+    s.sunk = if f.pos.y <= 1.5 { 0 } else if frozen { s.sunk } else { s.sunk + 1 };
+    s.sunk_depth = if s.sunk == 0 { 0.0 } else { s.sunk_depth.max(f.pos.y) };
     if s.sunk > LONGEST_OFF_FLOOR && s.sunk_depth > FLOOR_DEPTH_MARGIN {
-        note(
-            issues,
-            reported,
-            if side == 0 {
-                "fight-below-floor-p1"
-            } else {
-                "fight-below-floor-p2"
-            },
-            Severity::Major,
-            &subject,
-            format!(
-                "y {:.1} for {} ticks in state {}",
-                s.sunk_depth, s.sunk, f.state_no
-            ),
-        );
+        note(issues, reported, if side == 0 { "fight-below-floor-p1" } else { "fight-below-floor-p2" }, Severity::Major, &subject, format!("y {:.1} for {} ticks in state {}", s.sunk_depth, s.sunk, f.state_no));
         s.sunk = 0;
         s.sunk_depth = 0.0;
     }
     let outside = (f.pos.x - m.camera.x).abs() > m.view_w / 2.0 + OFF_CAMERA_MARGIN;
     s.hidden = if outside { s.hidden + 1 } else { 0 };
     if s.hidden > LONGEST_OFF_CAMERA {
-        note(
-            issues,
-            reported,
-            if side == 0 {
-                "fight-off-camera-p1"
-            } else {
-                "fight-off-camera-p2"
-            },
-            Severity::Major,
-            &subject,
-            format!(
-                "x {:.0} while the camera is at {:.0} in state {}",
-                f.pos.x, m.camera.x, f.state_no
-            ),
-        );
+        note(issues, reported, if side == 0 { "fight-off-camera-p1" } else { "fight-off-camera-p2" }, Severity::Major, &subject, format!("x {:.0} while the camera is at {:.0} in state {}", f.pos.x, m.camera.x, f.state_no));
     }
-    s.no_control = if f.alive && !f.ctrl && !frozen && !LYING_STATES.contains(&f.state_no) {
-        s.no_control + 1
-    } else {
-        0
-    };
-    s.attacking = if f.alive && f.move_type == 'A' && f.state_no == s.attack_state && !frozen {
-        s.attacking + 1
-    } else {
-        0
-    };
+    s.no_control = if f.alive && !f.ctrl && !frozen && !LYING_STATES.contains(&f.state_no) { s.no_control + 1 } else { 0 };
+    s.attacking = if f.alive && f.move_type == 'A' && f.state_no == s.attack_state && !frozen { s.attacking + 1 } else { 0 };
     s.attack_state = f.state_no;
     if s.no_control == LONGEST_WITHOUT_CONTROL + 1 {
-        note(
-            issues,
-            reported,
-            if side == 0 {
-                "fight-stuck-p1"
-            } else {
-                "fight-stuck-p2"
-            },
-            Severity::Major,
-            &subject,
-            format!(
-                "{} ticks without control in state {} (anim {})",
-                s.no_control, f.state_no, f.anim_no
-            ),
-        );
+        note(issues, reported, if side == 0 { "fight-stuck-p1" } else { "fight-stuck-p2" }, Severity::Major, &subject, format!("{} ticks without control in state {} (anim {})", s.no_control, f.state_no, f.anim_no));
     }
     if s.attacking == LONGEST_ATTACK + 1 {
-        note(
-            issues,
-            reported,
-            if side == 0 {
-                "fight-endless-attack-p1"
-            } else {
-                "fight-endless-attack-p2"
-            },
-            Severity::Major,
-            &subject,
-            format!("{} ticks in attack state {}", s.attacking, f.state_no),
-        );
+        note(issues, reported, if side == 0 { "fight-endless-attack-p1" } else { "fight-endless-attack-p2" }, Severity::Major, &subject, format!("{} ticks in attack state {}", s.attacking, f.state_no));
     }
 }
 
-fn check_contact(
-    hits: u32,
-    a: &CharDef,
-    b: &CharDef,
-    label: &str,
-    issues: &mut Vec<Issue>,
-    reported: &mut BTreeSet<&'static str>,
-) {
+fn check_contact(hits: u32, a: &CharDef, b: &CharDef, label: &str, issues: &mut Vec<Issue>, reported: &mut BTreeSet<&'static str>) {
     if hits > 0 {
         return;
     }
-    note(
-        issues,
-        reported,
-        "fight-no-contact",
-        Severity::Major,
-        label,
-        format!(
-            "{} vs {} never landed a hit in 30s (anims {} / {})",
-            a.name,
-            b.name,
-            a.anims.len(),
-            b.anims.len()
-        ),
-    );
+    note(issues, reported, "fight-no-contact", Severity::Major, label, format!("{} vs {} never landed a hit in 30s (anims {} / {})", a.name, b.name, a.anims.len(), b.anims.len()));
 }
 
 fn check_rescues(m: &Match, roots: &[usize], label: &str, issues: &mut Vec<Issue>) {
@@ -396,12 +220,7 @@ fn plural(count: u32) -> String {
     format!("{count} recovery(ies) forced by the watchdog")
 }
 
-fn check_console(m: &Match, label: &str, issues: &mut Vec<Issue>) {
-    let lines: Vec<&String> = m
-        .console
-        .lines()
-        .filter(|l| l.starts_with("warning: "))
-        .collect();
+fn check_console(m: &Match, label: &str, issues: &mut Vec<Issue>) {    let lines: Vec<&String> = m.console.lines().filter(|l| l.starts_with("warning: ")).collect();
     if lines.is_empty() {
         return;
     }
@@ -410,12 +229,6 @@ fn check_console(m: &Match, label: &str, issues: &mut Vec<Issue>) {
         unique.insert(line);
     }
     for line in unique.into_iter().take(4) {
-        issues.push(Issue::new(
-            Severity::Minor,
-            "mechanics",
-            "fight-engine-warning",
-            label,
-            line.clone(),
-        ));
+        issues.push(Issue::new(Severity::Minor, "mechanics", "fight-engine-warning", label, line.clone()));
     }
 }

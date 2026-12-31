@@ -74,33 +74,15 @@ impl LocalizedLines {
     }
 }
 
-fn default_true() -> bool {
-    true
-}
-fn default_credits() -> u8 {
-    3
-}
-fn default_wave_recovery() -> f32 {
-    0.2
-}
-fn default_stage_recovery() -> f32 {
-    0.6
-}
-fn default_boss_life() -> f32 {
-    1.5
-}
-fn default_boss_attack() -> f32 {
-    1.1
-}
-fn default_accent() -> [f32; 3] {
-    [1.0, 0.72, 0.2]
-}
-fn default_lane_far() -> f32 {
-    -20.0
-}
-fn default_lane_near() -> f32 {
-    8.0
-}
+fn default_true() -> bool { true }
+fn default_credits() -> u8 { 3 }
+fn default_wave_recovery() -> f32 { 0.2 }
+fn default_stage_recovery() -> f32 { 0.6 }
+fn default_boss_life() -> f32 { 1.5 }
+fn default_boss_attack() -> f32 { 1.1 }
+fn default_accent() -> [f32; 3] { [1.0, 0.72, 0.2] }
+fn default_lane_far() -> f32 { -20.0 }
+fn default_lane_near() -> f32 { 8.0 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]
 pub struct CampaignMeta {

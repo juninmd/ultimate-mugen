@@ -16,15 +16,8 @@ pub struct Refusal {
 
 impl Refusal {
     pub fn of(e: &MarketError, has_token: bool) -> Refusal {
-        let access = matches!(
-            e,
-            MarketError::NotFound | MarketError::Forbidden | MarketError::BadToken
-        );
-        Refusal {
-            message: describe(e, has_token),
-            access,
-            missing: *e == MarketError::NotFound,
-        }
+        let access = matches!(e, MarketError::NotFound | MarketError::Forbidden | MarketError::BadToken);
+        Refusal { message: describe(e, has_token), access, missing: *e == MarketError::NotFound }
     }
 }
 
@@ -32,10 +25,7 @@ fn from_environment() -> Option<Secret> {
     #[cfg(target_arch = "wasm32")]
     return None;
     #[cfg(not(target_arch = "wasm32"))]
-    ["UME_GITHUB_TOKEN", "GITHUB_TOKEN"]
-        .iter()
-        .find_map(|k| std::env::var(k).ok())
-        .and_then(|t| Secret::parse(&t))
+    ["UME_GITHUB_TOKEN", "GITHUB_TOKEN"].iter().find_map(|k| std::env::var(k).ok()).and_then(|t| Secret::parse(&t))
 }
 
 impl Market {
@@ -56,17 +46,11 @@ impl Market {
     }
 
     pub(super) fn listing_token(&self, repo: &RepoRef) -> Option<Secret> {
-        self.tokens
-            .of(repo)
-            .or(self.tokens.general())
-            .cloned()
-            .or_else(from_environment)
+        self.tokens.of(repo).or(self.tokens.general()).cloned().or_else(from_environment)
     }
 
     pub(super) fn source(&self, repo_key: &str) -> Option<Source> {
-        self.state
-            .repo(repo_key)
-            .map(|r| self.tokens.source(&r.repo))
+        self.state.repo(repo_key).map(|r| self.tokens.source(&r.repo))
     }
 
     pub fn access(&self, repo_key: &str) -> Access {
@@ -125,10 +109,7 @@ impl Market {
 
     pub(super) fn forget_token(&mut self, repo_key: &str, repo: &RepoRef) {
         self.refused.remove(repo_key);
-        let shared = self.state.repos.iter().any(|r| {
-            r.repo.owner.eq_ignore_ascii_case(&repo.owner)
-                && r.repo.name.eq_ignore_ascii_case(&repo.name)
-        });
+        let shared = self.state.repos.iter().any(|r| r.repo.owner.eq_ignore_ascii_case(&repo.owner) && r.repo.name.eq_ignore_ascii_case(&repo.name));
         if !shared && self.tokens.of(repo).is_some() {
             self.tokens.set(repo, None);
             let _ = self.tokens.save(self.persist.as_ref());
@@ -138,12 +119,7 @@ impl Market {
     fn accepted(&mut self, input: Option<&str>) -> Option<Option<Secret>> {
         let parsed = input.map(Secret::parse);
         if parsed == Some(None) {
-            self.notice = tr3(
-                "Isto não parece um token do GitHub. Nada foi salvo.",
-                "This does not look like a GitHub token. Nothing was saved.",
-                "Esto no parece un token de GitHub. No se guardó nada.",
-            )
-            .into();
+            self.notice = tr3("Isto não parece um token do GitHub. Nada foi salvo.", "This does not look like a GitHub token. Nothing was saved.", "Esto no parece un token de GitHub. No se guardó nada.").into();
             self.notice_error = true;
             return None;
         }
@@ -153,21 +129,9 @@ impl Market {
     fn keep_tokens(&mut self, saved: bool) {
         self.notice_error = self.tokens.save(self.persist.as_ref()).is_err();
         self.notice = match (self.notice_error, saved) {
-            (true, _) => tr3(
-                "Não foi possível salvar o token neste aparelho.",
-                "Could not save the token on this device.",
-                "No se pudo guardar el token en este dispositivo.",
-            ),
-            (false, true) => tr3(
-                "Token salvo neste aparelho.",
-                "Token saved on this device.",
-                "Token guardado en este dispositivo.",
-            ),
-            (false, false) => tr3(
-                "Token removido deste aparelho.",
-                "Token removed from this device.",
-                "Token quitado de este dispositivo.",
-            ),
+            (true, _) => tr3("Não foi possível salvar o token neste aparelho.", "Could not save the token on this device.", "No se pudo guardar el token en este dispositivo."),
+            (false, true) => tr3("Token salvo neste aparelho.", "Token saved on this device.", "Token guardado en este dispositivo."),
+            (false, false) => tr3("Token removido deste aparelho.", "Token removed from this device.", "Token quitado de este dispositivo."),
         }
         .into();
     }
@@ -196,10 +160,7 @@ mod tests {
     }
 
     fn refused(m: &mut Market, e: MarketError, has_token: bool) {
-        m.handle(Event::Listed {
-            repo_key: SAMPLE.into(),
-            result: Err(Refusal::of(&e, has_token)),
-        });
+        m.handle(Event::Listed { repo_key: SAMPLE.into(), result: Err(Refusal::of(&e, has_token)) });
     }
 
     #[test]
@@ -221,19 +182,9 @@ mod tests {
         m.set_repo_token("own/fighters", Some(TOKEN));
         m.save_state();
         assert_eq!(m.access("own/fighters"), Access::Token);
-        assert!(!String::from_utf8(persist.read(STATE_KEY).unwrap())
-            .unwrap()
-            .contains(TOKEN));
+        assert!(!String::from_utf8(persist.read(STATE_KEY).unwrap()).unwrap().contains(TOKEN));
         let mut again = market(&persist);
-        assert_eq!(
-            again
-                .source("own/fighters")
-                .unwrap()
-                .token
-                .unwrap()
-                .expose(),
-            TOKEN
-        );
+        assert_eq!(again.source("own/fighters").unwrap().token.unwrap().expose(), TOKEN);
         again.listing.insert("own/fighters".into());
         again.set_repo_token("own/fighters", None);
         assert!(persist.read(TOKENS_KEY).is_none());
@@ -246,28 +197,17 @@ mod tests {
         m.state.add_repo(RepoRef::parse("other/pack").unwrap());
         m.set_repo_token("own/fighters", Some(TOKEN));
         assert!(m.source("other/pack").unwrap().token.is_none());
-        assert_ne!(
-            m.listing_token(&RepoRef::parse("other/pack").unwrap())
-                .map(|t| t.expose().to_string())
-                .as_deref(),
-            Some(TOKEN)
-        );
+        assert_ne!(m.listing_token(&RepoRef::parse("other/pack").unwrap()).map(|t| t.expose().to_string()).as_deref(), Some(TOKEN));
         m.set_general_token(Some("general_sample_for_tests"));
         assert!(m.source("other/pack").unwrap().token.is_none());
-        assert_eq!(
-            m.listing_token(&RepoRef::parse("own/fighters").unwrap())
-                .unwrap()
-                .expose(),
-            TOKEN
-        );
+        assert_eq!(m.listing_token(&RepoRef::parse("own/fighters").unwrap()).unwrap().expose(), TOKEN);
     }
 
     #[test]
     fn removing_the_repository_forgets_its_token() {
         let persist = Arc::new(MemPersist::new());
         let mut m = with_repo(&persist);
-        m.state
-            .add_repo(RepoRef::parse("own/fighters/tree/dev").unwrap());
+        m.state.add_repo(RepoRef::parse("own/fighters/tree/dev").unwrap());
         m.set_repo_token("own/fighters", Some(TOKEN));
         m.remove_repo("own/fighters");
         assert!(m.has_token("own/fighters@dev"));
@@ -287,33 +227,17 @@ mod tests {
     #[test]
     fn a_token_saved_by_an_older_version_moves_out_of_the_state_file() {
         let persist = Arc::new(MemPersist::new());
-        persist
-            .write(
-                STATE_KEY,
-                format!(r#"{{"version":1,"repos":[],"installed":[],"token":"{TOKEN}"}}"#)
-                    .as_bytes(),
-            )
-            .unwrap();
+        persist.write(STATE_KEY, format!(r#"{{"version":1,"repos":[],"installed":[],"token":"{TOKEN}"}}"#).as_bytes()).unwrap();
         let m = market(&persist);
         assert!(m.has_general_token());
-        assert!(!String::from_utf8(persist.read(STATE_KEY).unwrap())
-            .unwrap()
-            .contains(TOKEN));
-        assert!(String::from_utf8(persist.read(TOKENS_KEY).unwrap())
-            .unwrap()
-            .contains(TOKEN));
+        assert!(!String::from_utf8(persist.read(STATE_KEY).unwrap()).unwrap().contains(TOKEN));
+        assert!(String::from_utf8(persist.read(TOKENS_KEY).unwrap()).unwrap().contains(TOKEN));
     }
 
     #[test]
     fn each_refusal_says_what_to_fix() {
         let say = |e: MarketError, has: bool| describe(&e, has);
-        let all = [
-            say(MarketError::NotFound, false),
-            say(MarketError::NotFound, true),
-            say(MarketError::BadToken, true),
-            say(MarketError::Forbidden, true),
-            say(MarketError::Forbidden, false),
-        ];
+        let all = [say(MarketError::NotFound, false), say(MarketError::NotFound, true), say(MarketError::BadToken, true), say(MarketError::Forbidden, true), say(MarketError::Forbidden, false)];
         for (i, a) in all.iter().enumerate() {
             assert!(a.chars().count() <= 110, "{a}");
             assert!(all.iter().skip(i + 1).all(|b| a != b));

@@ -3,9 +3,9 @@ use crate::registry::Registry;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
+use ume_formats::vfs::{index_zip, norm_path, Blob, Vfs};
 #[cfg(target_arch = "wasm32")]
 use ume_formats::vfs::ByteStore;
-use ume_formats::vfs::{index_zip, norm_path, Blob, Vfs};
 use ume_market::bundle::{self, Contents, Files};
 use ume_market::ops::Progress;
 use ume_market::persist::{catalog_key, item_key, STATE_KEY};
@@ -22,11 +22,8 @@ mod update;
 pub use access::{Access, Refusal};
 pub use describe::describe;
 pub use portrait::Art;
-use ume_market::{
-    Catalog, Installed, Item, Kind, MarketError, MarketState, Persist, RepoRef, Secret, Source,
-    Tokens,
-};
 use update::installed_notice;
+use ume_market::{Catalog, Installed, Item, Kind, MarketError, MarketState, Persist, RepoRef, Secret, Source, Tokens};
 
 pub const SUGGESTED: [(&str, &str); 1] = [(
     "juninmd/ultimate-mugen",
@@ -235,17 +232,20 @@ impl Market {
             return;
         };
         let (repo, saved_etag) = (rec.repo.clone(), rec.etag.clone());
-        let etag = if self
-            .catalog(key)
-            .is_some_and(|c| !ume_market::version::has_unversioned(&c.items))
-        {
+        let etag = if self.catalog(key).is_some_and(|c| !ume_market::version::has_unversioned(&c.items)) {
             saved_etag
         } else {
             None
         };
         self.listing.insert(key.to_string());
         let token = self.listing_token(&repo);
-        spawn_list(self.events.clone(), repo, key.to_string(), etag, token);
+        spawn_list(
+            self.events.clone(),
+            repo,
+            key.to_string(),
+            etag,
+            token,
+        );
     }
 
     pub fn queue_install(&mut self, repo_key: &str, ids: &[String]) -> usize {
@@ -599,14 +599,14 @@ fn spawn_list(
 ) {
     std::thread::spawn(move || {
         let t = ume_market::native::UreqTransport::default();
-        let result = match ume_market::native::list_repo(&t, &repo, etag.as_deref(), token.as_ref())
-        {
-            Ok(ume_market::native::ListOutcome::NotModified) => Ok(None),
-            Ok(ume_market::native::ListOutcome::Fresh { catalog, etag }) => {
-                Ok(Some((catalog, etag)))
-            }
-            Err(e) => Err(Refusal::of(&e, token.is_some())),
-        };
+        let result =
+            match ume_market::native::list_repo(&t, &repo, etag.as_deref(), token.as_ref()) {
+                Ok(ume_market::native::ListOutcome::NotModified) => Ok(None),
+                Ok(ume_market::native::ListOutcome::Fresh { catalog, etag }) => {
+                    Ok(Some((catalog, etag)))
+                }
+                Err(e) => Err(Refusal::of(&e, token.is_some())),
+            };
         push(&events, Event::Listed { repo_key, result });
     });
 }
@@ -620,7 +620,8 @@ fn spawn_list(
     token: Option<Secret>,
 ) {
     ume_market::web::spawn(async move {
-        let result = match ume_market::web::list_repo(&repo, etag.as_deref(), token.as_ref()).await
+        let result = match ume_market::web::list_repo(&repo, etag.as_deref(), token.as_ref())
+            .await
         {
             Ok(ume_market::web::ListOutcome::NotModified) => Ok(None),
             Ok(ume_market::web::ListOutcome::Fresh { catalog, etag }) => Ok(Some((catalog, etag))),
@@ -640,30 +641,12 @@ fn finish_install(
     let stored = result.and_then(|files| {
         let bundle = bundle::encode(&files);
         drop(files);
-        persist
-            .write(&item_key(&repo_key, &item.id), &bundle)
-            .map_err(|e| {
-                format!(
-                    "{}: {e}",
-                    crate::i18n::tr3(
-                        "não foi possível salvar",
-                        "could not save",
-                        "no se pudo guardar"
-                    )
-                )
-            })?;
+        persist.write(&item_key(&repo_key, &item.id), &bundle).map_err(|e| format!("{}: {e}", crate::i18n::tr3("não foi possível salvar", "could not save", "no se pudo guardar")))?;
         bundle::open(&park(bundle))
     });
     let event = match stored {
-        Ok(files) => Event::Installed {
-            repo_key,
-            item,
-            files,
-        },
-        Err(error) => Event::InstallFailed {
-            name: item.name,
-            error,
-        },
+        Ok(files) => Event::Installed { repo_key, item, files },
+        Err(error) => Event::InstallFailed { name: item.name, error },
     };
     push(events, event);
 }
@@ -696,13 +679,7 @@ fn spawn_install(
             ume_market::native::install_item(&t, &src, &item, &catalog, &cancel, &move |p| {
                 push(&progress_events, Event::Progress(p))
             });
-        finish_install(
-            &events,
-            &persist,
-            repo_key,
-            item,
-            result.map_err(|e| describe(&e, has_token)),
-        );
+        finish_install(&events, &persist, repo_key, item, result.map_err(|e| describe(&e, has_token)));
     });
 }
 
@@ -723,13 +700,7 @@ fn spawn_install(
             push(&progress_events, Event::Progress(p))
         })
         .await;
-        finish_install(
-            &events,
-            &persist,
-            repo_key,
-            item,
-            result.map_err(|e| describe(&e, has_token)),
-        );
+        finish_install(&events, &persist, repo_key, item, result.map_err(|e| describe(&e, has_token)));
     });
 }
 
@@ -787,11 +758,7 @@ pub mod web_glue {
 
     #[wasm_bindgen::prelude::wasm_bindgen]
     pub fn ume_market_deliver(key: String, data: js_sys::Uint8Array) {
-        INBOX
-            .lock()
-            .unwrap()
-            .delivered
-            .push((key, ume_market::web_blob::park(data)));
+        INBOX.lock().unwrap().delivered.push((key, ume_market::web_blob::park(data)));
     }
 }
 

@@ -45,9 +45,7 @@ pub(crate) fn draw(g: &Gfx, m: &Match, shx: f32, shy: f32) {
     platforms
         .iter()
         .for_each(|platform| chains(&view, platform));
-    platforms
-        .iter()
-        .for_each(|platform| slab(&view, platform, texture.as_ref()));
+    platforms.iter().for_each(|platform| slab(&view, platform, texture.as_ref()));
     glow::embers(&view, m, glow::FIRE);
     crate::power_arena_elixir::draw(g, m, shx, shy);
 }

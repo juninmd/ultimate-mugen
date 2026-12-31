@@ -37,15 +37,11 @@ pub fn decode_snd_checked(buf: &[u8]) -> Result<HashMap<(i32, i32), Vec<u8>>, St
         let start = ofs + 16;
         let end = buf.len().min(start.saturating_add(length));
         if end > start {
-            if let Entry::Vacant(e) = out.entry(key) {
-                e.insert(buf[start..end].to_vec());
-            }
+            if let Entry::Vacant(e) = out.entry(key) { e.insert(buf[start..end].to_vec()); }
         }
         if next <= ofs {
             let set = seen.get_or_insert_with(HashSet::new);
-            if !set.insert(next) {
-                break;
-            }
+            if !set.insert(next) { break; }
         }
         ofs = next;
     }
@@ -61,11 +57,7 @@ pub fn encode_snd(sounds: &[((i32, i32), &[u8])]) -> Vec<u8> {
     out.extend_from_slice(&1u16.to_le_bytes());
     out.extend_from_slice(&1u16.to_le_bytes());
     out.extend_from_slice(&(sounds.len() as u32).to_le_bytes());
-    let first_offset = if sounds.is_empty() {
-        0u32
-    } else {
-        SND_HEADER_LEN as u32
-    };
+    let first_offset = if sounds.is_empty() { 0u32 } else { SND_HEADER_LEN as u32 };
     out.extend_from_slice(&first_offset.to_le_bytes());
     out.resize(SND_HEADER_LEN, 0);
 
@@ -97,14 +89,8 @@ mod tests {
         assert!(encoded.len() >= SND_HEADER_LEN);
         let decoded = decode_snd_checked(&encoded).expect("valid encoded SND");
         assert_eq!(decoded.len(), 2);
-        assert_eq!(
-            decoded.get(&(0, 0)).map(Vec::as_slice),
-            Some(wav_a.as_slice())
-        );
-        assert_eq!(
-            decoded.get(&(5, 2)).map(Vec::as_slice),
-            Some(wav_b.as_slice())
-        );
+        assert_eq!(decoded.get(&(0, 0)).map(Vec::as_slice), Some(wav_a.as_slice()));
+        assert_eq!(decoded.get(&(5, 2)).map(Vec::as_slice), Some(wav_b.as_slice()));
     }
 
     #[test]
@@ -115,3 +101,4 @@ mod tests {
         assert!(decoded.is_empty());
     }
 }
+

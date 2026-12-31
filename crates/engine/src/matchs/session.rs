@@ -24,18 +24,11 @@ impl Session {
         }
     }
 
-    pub fn reset_streaks(&mut self) {
-        self.win_streak = [0, 0];
-    }
+    pub fn reset_streaks(&mut self) { self.win_streak = [0, 0]; }
 }
 
 impl Match {
-    pub fn set_game_mode(&mut self, mode: &str) {
-        self.session.game_mode.clear();
-        self.session.game_mode.push_str(mode);
-    }
+    pub fn set_game_mode(&mut self, mode: &str) { self.session.game_mode.clear(); self.session.game_mode.push_str(mode); }
 
-    pub fn set_host(&mut self, host: bool) {
-        self.session.is_host = host;
-    }
+    pub fn set_host(&mut self, host: bool) { self.session.is_host = host; }
 }

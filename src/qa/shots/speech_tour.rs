@@ -26,11 +26,7 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     app.team = None;
     app.mode = Mode::Watch;
     let (a, b) = (find(app, left), find(app, right));
-    app.screen = Screen::Select {
-        cur: [a, b],
-        picking: 0,
-        picked: [None, None],
-    };
+    app.screen = Screen::Select { cur: [a, b], picking: 0, picked: [None, None] };
     screen(app, dir, &format!("{left}-select"), 40).await;
     app.screen = Screen::Mugen { view: 0, page: 0 };
     app.roster_tour_focus(a, true, true);
@@ -47,27 +43,19 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     play(app, 95);
     grab(app, dir, &format!("{left}-answered")).await;
     for _ in 0..900 {
-        if app
-            .session
-            .as_ref()
-            .is_some_and(|s| s.m.round_state == 2 && s.m.fighters[0].ctrl)
-        {
+        if app.session.as_ref().is_some_and(|s| s.m.round_state == 2 && s.m.fighters[0].ctrl) {
             break;
         }
         play(app, 1);
     }
-    let forms = app
-        .session
-        .as_ref()
-        .map_or(0, |s| s.m.fighters[0].form_count());
+    let forms = app.session.as_ref().map_or(0, |s| s.m.fighters[0].form_count());
     for form in 1..=forms {
         play(app, 70);
         if let Some(s) = app.session.as_mut() {
             let id = s.m.fighters[0].id;
             s.m.fighters[0].power = s.m.fighters[0].power_max;
             s.m.fighters[0].form = form as u8;
-            s.m.events
-                .push(ume_engine::matchs::Event::Transform { fighter: id });
+            s.m.events.push(ume_engine::matchs::Event::Transform { fighter: id });
         }
         screen(app, dir, &format!("{left}-form-{form}"), 9).await;
     }

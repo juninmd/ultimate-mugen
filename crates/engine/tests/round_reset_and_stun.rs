@@ -85,18 +85,9 @@ fn round_two_restores_spawn_pose_animation_and_clears_combat_leftovers() {
 #[test]
 fn round_reset_keeps_only_variables_above_the_persist_index() {
     let mut a = mugen_char("persist", "");
-    Arc::get_mut(&mut a)
-        .unwrap()
-        .constants
-        .insert("intpersistindex".into(), 30.0);
-    Arc::get_mut(&mut a)
-        .unwrap()
-        .constants
-        .insert("data.intpersistindex".into(), 30.0);
-    Arc::get_mut(&mut a)
-        .unwrap()
-        .constants
-        .insert("data.floatpersistindex".into(), 20.0);
+    Arc::get_mut(&mut a).unwrap().constants.insert("intpersistindex".into(), 30.0);
+    Arc::get_mut(&mut a).unwrap().constants.insert("data.intpersistindex".into(), 30.0);
+    Arc::get_mut(&mut a).unwrap().constants.insert("data.floatpersistindex".into(), 20.0);
     let b = mugen_char("b", "");
     let mut m = duel(a, b);
     let roots = m.root_indices();
@@ -109,14 +100,8 @@ fn round_reset_keeps_only_variables_above_the_persist_index() {
     let f = &m.fighters[roots[0]];
     assert_eq!(f.vars[0], 0, "variables below IntPersistIndex reset");
     assert_eq!(f.vars[35], 23, "variables above IntPersistIndex persist");
-    assert_eq!(
-        f.fvars[0], 0.0,
-        "float variables below FloatPersistIndex reset"
-    );
-    assert_eq!(
-        f.fvars[25], 9.5,
-        "float variables above FloatPersistIndex persist"
-    );
+    assert_eq!(f.fvars[0], 0.0, "float variables below FloatPersistIndex reset");
+    assert_eq!(f.fvars[25], 9.5, "float variables above FloatPersistIndex persist");
 }
 
 const ATTACKER_CNS: &str = "
@@ -175,16 +160,8 @@ fn stun_restores_own_appearance_after_an_opponent_custom_animation() {
     let vic = mugen_char("vic", STUN_WITHOUT_ANIM);
     let mut m = duel(atk.clone(), vic.clone());
     face_off(&mut m, 55.0);
-    let atk_idx = m
-        .fighters
-        .iter()
-        .position(|f| Arc::ptr_eq(&f.def, &atk))
-        .unwrap();
-    let vic_idx = m
-        .fighters
-        .iter()
-        .position(|f| Arc::ptr_eq(&f.def, &vic))
-        .unwrap();
+    let atk_idx = m.fighters.iter().position(|f| Arc::ptr_eq(&f.def, &atk)).unwrap();
+    let vic_idx = m.fighters.iter().position(|f| Arc::ptr_eq(&f.def, &vic)).unwrap();
     m.fighters[vic_idx].ikemen.dizzy_max = 100.0;
     m.fighters[vic_idx].ikemen.dizzy_points = 5.0;
     let mut grab = basic_hit();

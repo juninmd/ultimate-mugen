@@ -46,10 +46,7 @@ fn shot(m: &Match, pair: &[&Fighter; 2], held: f32, calm: bool) -> Shot {
     let close_up = |actor: usize| crate::model3d::is_3d(&pair[actor].def.id);
     let roomy = (pair[0].pos.x - pair[1].pos.x).abs() > ROOM;
     if let Some(actor) = super_owner(m, pair).filter(|actor| roomy && close_up(*actor)) {
-        return Shot::Charge {
-            actor,
-            k: (held / CHARGE).min(1.0),
-        };
+        return Shot::Charge { actor, k: (held / CHARGE).min(1.0) };
     }
     let seconds = m.round_time as f32 * TICK;
     let winner = usize::try_from(m.winner_side).ok().filter(|side| *side < 2);
@@ -61,14 +58,9 @@ fn shot(m: &Match, pair: &[&Fighter; 2], held: f32, calm: bool) -> Shot {
             if !close_up(actor) {
                 return Shot::Play;
             }
-            Shot::Entrance {
-                actor,
-                k: ((clock - if second { ENTRANCE } else { 0.0 }) / ENTRANCE).min(1.0),
-            }
+            Shot::Entrance { actor, k: ((clock - if second { ENTRANCE } else { 0.0 }) / ENTRANCE).min(1.0) }
         }
-        (3, Some(winner)) if m.won_by_ko && seconds < FALLEN => {
-            Shot::Knockout { actor: 1 - winner }
-        }
+        (3, Some(winner)) if m.won_by_ko && seconds < FALLEN => Shot::Knockout { actor: 1 - winner },
         (3 | 4, Some(winner)) => Shot::Knockout { actor: winner },
         _ => Shot::Play,
     }
@@ -103,11 +95,7 @@ impl Stage {
     }
 
     pub fn turned(&self) -> f32 {
-        if self.turned == 0.0 {
-            1.0
-        } else {
-            self.turned
-        }
+        if self.turned == 0.0 { 1.0 } else { self.turned }
     }
 
     pub fn camera_pressed(&mut self, held: bool, slot: usize) -> bool {
@@ -116,11 +104,7 @@ impl Stage {
     }
 
     fn mode(&self) -> Mode {
-        if self.side_view {
-            Mode::Side
-        } else {
-            Mode::Behind
-        }
+        if self.side_view { Mode::Side } else { Mode::Behind }
     }
 
     fn ready(&mut self) -> bool {
@@ -141,26 +125,14 @@ impl Stage {
         self.ticks = m.game_time;
         self.hero = look.hero;
         let real = get_frame_time().min(0.1);
-        self.held = if super_owner(m, &pair).is_some() {
-            self.held + real
-        } else {
-            0.0
-        };
+        self.held = if super_owner(m, &pair).is_some() { self.held + real } else { 0.0 };
         let shot = shot(m, &pair, self.held, look.calm);
         let mark = |f: &Fighter| {
             let way = heading(m.ring_heading(f));
-            Mark {
-                at: spot(ring, f.pos.x, f.pos.y.min(0.0), 0.0),
-                yaw: way.x.atan2(way.z),
-            }
+            Mark { at: spot(ring, f.pos.x, f.pos.y.min(0.0), 0.0), yaw: way.x.atan2(way.z) }
         };
         let mut marks = pair.map(mark);
-        let shot = if look.hero == 1 {
-            marks.swap(0, 1);
-            shot.mirrored()
-        } else {
-            shot
-        };
+        let shot = if look.hero == 1 { marks.swap(0, 1); shot.mirrored() } else { shot };
         let screen = [screen_width(), screen_height()];
         let theater = self.theater.as_mut()?;
         if self.round != m.round_no || ticks == 0.0 && m.game_time == 0 {
@@ -169,33 +141,17 @@ impl Stage {
         }
         let framing = Framing {
             screen,
-            shift: [
-                look.shake[0] * 2.0 / screen[0],
-                -look.shake[1] * 2.0 / screen[1],
-            ],
+            shift: [look.shake[0] * 2.0 / screen[0], -look.shake[1] * 2.0 / screen[1]],
             shadows: crate::lite::shadows(),
             smooth_edges: crate::lite::scale() >= 1.0,
-            light: if m.pause.as_ref().is_some_and(|p| p.darken) {
-                DARKENED
-            } else {
-                1.0
-            },
+            light: if m.pause.as_ref().is_some_and(|p| p.darken) { DARKENED } else { 1.0 },
         };
         let lens = theater.open(real, &marks, shot, framing);
-        for f in m
-            .fighters
-            .iter()
-            .filter(|f| !f.destroyed && !f.has_assert(asf::INVISIBLE))
-        {
-            let modelled =
-                crate::model3d::is_3d(&f.def.id) && actor::act(theater, m, ring, f, ticks * TICK);
+        for f in m.fighters.iter().filter(|f| !f.destroyed && !f.has_assert(asf::INVISIBLE)) {
+            let modelled = crate::model3d::is_3d(&f.def.id) && actor::act(theater, m, ring, f, ticks * TICK);
             if !modelled && (!f.is_helper || f.helper_player) && !f.has_assert(asf::NOSHADOW) {
                 let lift = (1.0 + f.pos.y.min(0.0) / 220.0).max(0.35);
-                theater.contact(
-                    spot(ring, f.pos.x, 0.0, f.drift.side),
-                    FEET * f.lscl.max(0.5) * lift,
-                    0.5 * lift,
-                );
+                theater.contact(spot(ring, f.pos.x, 0.0, f.drift.side), FEET * f.lscl.max(0.5) * lift, 0.5 * lift);
             }
         }
         set_backdrop(theater.stage());

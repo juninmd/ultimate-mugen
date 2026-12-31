@@ -133,12 +133,7 @@ fn wall(view: &View, m: &Match, x: f32, side: f32, force: f32, pulled: bool) {
         );
         let ink = if swing > 0.3 { PEARL } else { SAKURA };
         let fade = (climb * PI).sin();
-        flake(
-            at,
-            (4.0 + 3.0 * own) * s,
-            1.2 + swing,
-            faded(ink, 0.95 * force * fade),
-        );
+        flake(at, (4.0 + 3.0 * own) * s, 1.2 + swing, faded(ink, 0.95 * force * fade));
     }
     let edge = [
         vec2(x - 5.0 * s, view.top),

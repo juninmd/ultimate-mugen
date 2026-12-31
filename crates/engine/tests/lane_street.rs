@@ -9,17 +9,11 @@ fn one_tap_takes_a_whole_step_up_and_holding_keeps_walking() {
     m.tick(&[k::LANE_UP, 0]);
     ticks(&mut m, 20);
     let step = -m.fighters[0].lane;
-    assert!(
-        (step - ume_engine::lane::STEP).abs() < 0.01,
-        "a tap moved {step}"
-    );
+    assert!((step - ume_engine::lane::STEP).abs() < 0.01, "a tap moved {step}");
     for _ in 0..12 {
         m.tick(&[k::LANE_UP, 0]);
     }
-    assert!(
-        -m.fighters[0].lane > step * 2.5,
-        "holding goes on past one step"
-    );
+    assert!(-m.fighters[0].lane > step * 2.5, "holding goes on past one step");
 }
 
 #[test]
@@ -48,11 +42,7 @@ fn a_hop_crosses_the_street_and_cannot_be_hit() {
     enter(&mut m, 1, JAB_STATE);
     m.tick(&[k::DODGE | k::LANE_UP, 0]);
     ticks(&mut m, 30);
-    assert!(
-        m.fighters[0].lane <= -25.0,
-        "ended at {}",
-        m.fighters[0].lane
-    );
+    assert!(m.fighters[0].lane <= -25.0, "ended at {}", m.fighters[0].lane);
     assert_eq!(m.fighters[0].life, start);
 }
 

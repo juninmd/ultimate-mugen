@@ -17,11 +17,7 @@ pub(crate) fn layers(life: f32, life_max: f32, bars: u32) -> Layers {
     let layer = (life_max / bars.max(1) as f32).max(1.0);
     let life = life.clamp(0.0, life_max);
     let count = bars_left(life, life_max, bars);
-    let fill = if count == 0 {
-        0.0
-    } else {
-        ((life - (count - 1) as f32 * layer) / layer).clamp(0.0, 1.0)
-    };
+    let fill = if count == 0 { 0.0 } else { ((life - (count - 1) as f32 * layer) / layer).clamp(0.0, 1.0) };
     Layers { count, fill }
 }
 
@@ -40,11 +36,7 @@ fn color(layer: u32) -> Color {
 }
 
 pub(super) fn stack(m: &Match, f: &Fighter) -> Option<Layers> {
-    let bars = if m.boss.is_some_and(|rules| rules.id == f.id) {
-        BOSS_LIFE_FACTOR as u32
-    } else {
-        f.life_bars
-    };
+    let bars = if m.boss.is_some_and(|rules| rules.id == f.id) { BOSS_LIFE_FACTOR as u32 } else { f.life_bars };
     (bars > 1).then(|| layers(f.life, f.life_max, bars))
 }
 
@@ -52,12 +44,7 @@ pub(super) fn shown_ratio(f: &Fighter, stack: Option<&Layers>) -> f32 {
     stack.map_or((f.life / f.life_max).max(0.0), |l| l.fill)
 }
 
-pub(super) fn draw_count<T: Fn(&str, f32, f32, f32, Color, Align)>(
-    outlined: &T,
-    stack: Option<&Layers>,
-    x: f32,
-    y: f32,
-) {
+pub(super) fn draw_count<T: Fn(&str, f32, f32, f32, Color, Align)>(outlined: &T, stack: Option<&Layers>, x: f32, y: f32) {
     if let Some(l) = stack.filter(|l| l.count > 1) {
         outlined(&format!("x{}", l.count), x, y, 7.5, WHITE, Align::Left);
     }
@@ -67,10 +54,7 @@ pub(crate) fn phase_label(phase: u8) -> Option<(&'static str, Color)> {
     match phase {
         0 => None,
         1 => Some((tr3("FURIOSO", "ENRAGED", "FURIOSO"), hex("#ff8a2a"))),
-        _ => Some((
-            tr3("FORMA FINAL", "FINAL FORM", "FORMA FINAL"),
-            hex("#3dc9ff"),
-        )),
+        _ => Some((tr3("FORMA FINAL", "FINAL FORM", "FORMA FINAL"), hex("#3dc9ff"))),
     }
 }
 
@@ -81,17 +65,8 @@ fn status_label(rules: &BossRules) -> Option<(&'static str, Color)> {
     phase_label(rules.phase)
 }
 
-pub(super) fn draw_status<T: Fn(&str, f32, f32, f32, Color, Align)>(
-    outlined: &T,
-    m: &Match,
-    f: &Fighter,
-    x: f32,
-    y: f32,
-) {
-    let status = m
-        .boss
-        .filter(|rules| rules.id == f.id)
-        .and_then(|rules| status_label(&rules));
+pub(super) fn draw_status<T: Fn(&str, f32, f32, f32, Color, Align)>(outlined: &T, m: &Match, f: &Fighter, x: f32, y: f32) {
+    let status = m.boss.filter(|rules| rules.id == f.id).and_then(|rules| status_label(&rules));
     if let Some((label, col)) = status {
         outlined(label, x + PHASE_LABEL_GAP, y, 7.5, col, Align::Left);
     }
@@ -130,13 +105,7 @@ mod tests {
 
     #[test]
     fn a_stun_shows_over_the_phase_label_and_gives_it_back() {
-        let rules = BossRules {
-            id: 1,
-            speed: 2,
-            phase: 1,
-            bars: 20,
-            stun: 60,
-        };
+        let rules = BossRules { id: 1, speed: 2, phase: 1, bars: 20, stun: 60 };
         let (stunned, _) = status_label(&rules).expect("stun label");
         let (rage, _) = status_label(&BossRules { stun: 0, ..rules }).expect("phase label");
         assert_ne!(stunned, rage);

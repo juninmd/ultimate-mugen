@@ -6,11 +6,7 @@ pub(super) struct Stall {
 
 impl Stall {
     pub(super) fn new(now: f64, limit: f64) -> Self {
-        Self {
-            since: now,
-            done: 0,
-            limit,
-        }
+        Self { since: now, done: 0, limit }
     }
 
     pub(super) fn gave_up(&mut self, now: f64, done: usize) -> bool {

@@ -1,9 +1,9 @@
 use super::*;
 
 #[cfg(test)]
-mod seek_tests;
-#[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod seek_tests;
 
 pub(super) const BAR: (f32, f32, f32, f32) = (180.0, 596.0, 920.0, 112.0);
 const TIMELINE: (f32, f32, f32, f32) = (220.0, 610.0, 840.0, 16.0);
@@ -125,12 +125,7 @@ pub(super) fn seek_target(tick: usize, delta: isize, total: usize) -> usize {
     tick.saturating_add_signed(delta).min(total)
 }
 
-pub(super) fn chained_seek_target(
-    tick: usize,
-    pending: Option<usize>,
-    delta: isize,
-    total: usize,
-) -> usize {
+pub(super) fn chained_seek_target(tick: usize, pending: Option<usize>, delta: isize, total: usize) -> usize {
     seek_target(pending.unwrap_or(tick).min(total), delta, total)
 }
 

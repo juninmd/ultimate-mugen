@@ -5,12 +5,7 @@ use ume_model3d::{Blade, Camera, ClipBinding, Facing, Model, View};
 const FOX: &[u8] = include_bytes!("data/Fox.glb");
 
 fn run() -> ClipBinding {
-    ClipBinding {
-        clip: "Run".to_string(),
-        looping: true,
-        speed: 1.0,
-        start: 0.2,
-    }
+    ClipBinding { clip: "Run".to_string(), looping: true, speed: 1.0, start: 0.2 }
 }
 
 fn head(model: &Model) -> Blade {
@@ -21,11 +16,7 @@ fn head(model: &Model) -> Blade {
 #[test]
 fn a_model_without_the_blade_bone_has_no_blade() {
     let model = Model::from_glb(FOX).unwrap();
-    for spec in [
-        json!(null),
-        json!({"node": "sword", "from": [0, 0, 0], "to": [1, 0, 0]}),
-        json!({"node": "b_Head_05", "from": [0, 0]}),
-    ] {
+    for spec in [json!(null), json!({"node": "sword", "from": [0, 0, 0], "to": [1, 0, 0]}), json!({"node": "b_Head_05", "from": [0, 0]})] {
         assert!(Blade::from_json(&model, &spec).is_none(), "{spec}");
     }
 }
@@ -34,12 +25,7 @@ fn a_model_without_the_blade_bone_has_no_blade() {
 fn looking_back_finds_where_the_blade_was() {
     let model = Model::from_glb(FOX).unwrap();
     let blade = head(&model);
-    let near = |a: [[f32; 3]; 2], b: [[f32; 3]; 2]| {
-        a.iter()
-            .flatten()
-            .zip(b.iter().flatten())
-            .all(|(x, y)| (x - y).abs() < 0.05)
-    };
+    let near = |a: [[f32; 3]; 2], b: [[f32; 3]; 2]| a.iter().flatten().zip(b.iter().flatten()).all(|(x, y)| (x - y).abs() < 0.05);
     let then = blade.swing(&model, &run(), 6, 0.0);
     assert!(near(blade.swing(&model, &run(), 10, 4.0), then));
     assert!(!near(blade.swing(&model, &run(), 10, 0.0), then));

@@ -41,11 +41,7 @@ pub(super) async fn apply(app: &mut App) -> bool {
     };
     let total = replay.rec.len();
     let target = target.min(total);
-    let current = app
-        .session
-        .as_ref()
-        .filter(|s| s.is_replay)
-        .map(|s| s.rec.len());
+    let current = app.session.as_ref().filter(|s| s.is_replay).map(|s| s.rec.len());
     let rebuild = current.map_or(true, |c| needs_rebuild(c, target));
     if rebuild {
         let (speed, paused) = app

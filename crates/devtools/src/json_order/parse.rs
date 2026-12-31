@@ -7,11 +7,7 @@ struct Parser<'a> {
 }
 
 pub fn parse(text: &str) -> Result<Json, String> {
-    let mut parser = Parser {
-        bytes: text.as_bytes(),
-        text,
-        position: 0,
-    };
+    let mut parser = Parser { bytes: text.as_bytes(), text, position: 0 };
     let value = parser.value()?;
     parser.skip_space();
     if parser.position != parser.bytes.len() {
@@ -33,10 +29,7 @@ impl Parser<'_> {
             self.position += 1;
             Ok(())
         } else {
-            Err(format!(
-                "expected '{}' at byte {}",
-                byte as char, self.position
-            ))
+            Err(format!("expected '{}' at byte {}", byte as char, self.position))
         }
     }
 
@@ -65,17 +58,11 @@ impl Parser<'_> {
 
     fn number(&mut self) -> Result<Json, String> {
         let start = self.position;
-        while self.position < self.bytes.len()
-            && matches!(
-                self.bytes[self.position],
-                b'0'..=b'9' | b'-' | b'+' | b'.' | b'e' | b'E'
-            )
-        {
+        while self.position < self.bytes.len() && matches!(self.bytes[self.position], b'0'..=b'9' | b'-' | b'+' | b'.' | b'e' | b'E') {
             self.position += 1;
         }
         let raw = &self.text[start..self.position];
-        raw.parse::<f64>()
-            .map_err(|_| format!("bad number at byte {start}"))?;
+        raw.parse::<f64>().map_err(|_| format!("bad number at byte {start}"))?;
         Ok(Json::Num(raw.to_string()))
     }
 
@@ -89,10 +76,7 @@ impl Parser<'_> {
             match c {
                 '"' => return Ok(out),
                 '\\' => {
-                    let escape = self.text[self.position..]
-                        .chars()
-                        .next()
-                        .ok_or("bad escape")?;
+                    let escape = self.text[self.position..].chars().next().ok_or("bad escape")?;
                     self.position += escape.len_utf8();
                     match escape {
                         'n' => out.push('\n'),
@@ -110,10 +94,7 @@ impl Parser<'_> {
     }
 
     fn hex4(&mut self) -> Result<u32, String> {
-        let digits = self
-            .text
-            .get(self.position..self.position + 4)
-            .ok_or("bad \\u escape")?;
+        let digits = self.text.get(self.position..self.position + 4).ok_or("bad \\u escape")?;
         self.position += 4;
         u32::from_str_radix(digits, 16).map_err(|_| "bad \\u escape".to_string())
     }
@@ -123,8 +104,7 @@ impl Parser<'_> {
         if (0xD800..0xDC00).contains(&high) && self.text[self.position..].starts_with("\\u") {
             self.position += 2;
             let low = self.hex4()?;
-            return char::from_u32(0x10000 + ((high - 0xD800) << 10) + (low.wrapping_sub(0xDC00)))
-                .ok_or_else(|| "bad surrogate pair".to_string());
+            return char::from_u32(0x10000 + ((high - 0xD800) << 10) + (low.wrapping_sub(0xDC00))).ok_or_else(|| "bad surrogate pair".to_string());
         }
         char::from_u32(high).ok_or_else(|| "bad \\u escape".to_string())
     }

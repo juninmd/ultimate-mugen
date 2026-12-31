@@ -10,14 +10,8 @@ fn bankai_getsuga_keeps_a_dark_core_and_red_edge_after_sprite_compilation() {
     for effect in ["getsugaFx", "getsugaBigFx"] {
         let frame = &def.anims[&anims[effect]].frames[0];
         assert_eq!(frame.blend, Blend::None);
-        let pixels = def.sprites[&(frame.group, frame.index)]
-            .image
-            .as_ref()
-            .unwrap()
-            .rgba();
+        let pixels = def.sprites[&(frame.group, frame.index)].image.as_ref().unwrap().rgba();
         assert!(pixels.chunks_exact(4).any(|p| p[0] < 40 && p[3] > 240));
-        assert!(pixels
-            .chunks_exact(4)
-            .any(|p| p[0] > 180 && p[1] < 90 && p[3] > 200));
+        assert!(pixels.chunks_exact(4).any(|p| p[0] > 180 && p[1] < 90 && p[3] > 200));
     }
 }

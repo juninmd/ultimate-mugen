@@ -40,52 +40,18 @@ pub(crate) fn minimap(ui: &Ui, battle: &Match, human: &[u32]) {
     if span <= battle.view_w * 1.1 {
         return;
     }
-    let bottom = if TOUCH_DOCK.with(Cell::get) {
-        TOUCH_BOTTOM
-    } else {
-        VH - MARGIN
-    };
+    let bottom = if TOUCH_DOCK.with(Cell::get) { TOUCH_BOTTOM } else { VH - MARGIN };
     let (left, top) = (VW - MARGIN - MAP_W, bottom - MAP_H);
-    ui.rect(
-        left - 4.0,
-        top - 4.0,
-        MAP_W + 8.0,
-        MAP_H + 8.0,
-        Color::new(0.02, 0.03, 0.08, 0.42),
-    );
-    ui.rect(
-        left,
-        top + MAP_H - 3.0,
-        MAP_W,
-        3.0,
-        alpha(hex("#a5f0f3"), 0.35),
-    );
+    ui.rect(left - 4.0, top - 4.0, MAP_W + 8.0, MAP_H + 8.0, Color::new(0.02, 0.03, 0.08, 0.42));
+    ui.rect(left, top + MAP_H - 3.0, MAP_W, 3.0, alpha(hex("#a5f0f3"), 0.35));
     let at = |world: f32| left + ((world + battle.arena_half) / span).clamp(0.0, 1.0) * MAP_W;
-    let row =
-        |world_y: f32| top + 4.0 + ((world_y - ROOF) / -ROOF).clamp(0.0, 1.0) * (MAP_H - 10.0);
+    let row = |world_y: f32| top + 4.0 + ((world_y - ROOF) / -ROOF).clamp(0.0, 1.0) * (MAP_H - 10.0);
     let view_l = at(battle.camera.x - battle.view_w / 2.0);
     let view_r = at(battle.camera.x + battle.view_w / 2.0);
-    ui.rect_lines(
-        view_l,
-        top,
-        (view_r - view_l).max(3.0),
-        MAP_H,
-        1.5,
-        alpha(hex("#ffcc33"), 0.8),
-    );
+    ui.rect_lines(view_l, top, (view_r - view_l).max(3.0), MAP_H, 1.5, alpha(hex("#ffcc33"), 0.8));
     if let Some(elixir) = battle.elixir.as_ref().filter(|e| !e.taken()) {
-        let blink = if (battle.game_time / 20) % 2 == 0 {
-            1.0
-        } else {
-            0.6
-        };
-        ui.rect(
-            at(elixir.x) - 2.5,
-            row(elixir.y) - 2.5,
-            5.0,
-            5.0,
-            alpha(hex("#ffe27a"), blink),
-        );
+        let blink = if (battle.game_time / 20) % 2 == 0 { 1.0 } else { 0.6 };
+        ui.rect(at(elixir.x) - 2.5, row(elixir.y) - 2.5, 5.0, 5.0, alpha(hex("#ffe27a"), blink));
     }
     let teams = battle.arena_teams();
     for fighter in battle.roots().filter(|f| f.alive && !f.destroyed) {
@@ -97,15 +63,8 @@ pub(crate) fn minimap(ui: &Ui, battle: &Match, human: &[u32]) {
             (false, true) => (5.0, hex("#ffffff")),
             (false, false) => (4.0, alpha(hex("#22e8ff"), 0.9)),
         };
-        ui.rect(
-            at(fighter.pos.x) - size / 2.0,
-            row(fighter.pos.y) - size / 2.0,
-            size,
-            size,
-            color,
-        );
-    }
-    if teams > 2 {
+        ui.rect(at(fighter.pos.x) - size / 2.0, row(fighter.pos.y) - size / 2.0, size, size, color);
+    }    if teams > 2 {
         tally(ui, battle, left, top - 34.0);
     }
 }
@@ -123,15 +82,7 @@ fn tally(ui: &Ui, battle: &Match, left: f32, y: f32) {
         let ink = if alive == 0 { alpha(color, 0.3) } else { color };
         ui.rect(x, y, 50.0, 26.0, Color::new(0.02, 0.03, 0.08, 0.62));
         ui.rect(x, y, 6.0, 26.0, ink);
-        ui.text(
-            &alive.to_string(),
-            x + 30.0,
-            y + 20.0,
-            18.0,
-            ink,
-            Align::Center,
-            true,
-        );
+        ui.text(&alive.to_string(), x + 30.0, y + 20.0, 18.0, ink, Align::Center, true);
         x += 56.0;
     }
 }

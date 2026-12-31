@@ -14,11 +14,7 @@ const TOUCH_LINES: [[&str; 3]; 4] = [
         "Stick to move · hold away from the hit to guard",
         "Palanca para moverte · mantén atrás del golpe para defender",
     ],
-    [
-        "X Y socos · A B chutes",
-        "X Y punches · A B kicks",
-        "X Y puños · A B patadas",
-    ],
+    ["X Y socos · A B chutes", "X Y punches · A B kicks", "X Y puños · A B patadas"],
     [
         "ESP e SUPER: especiais rápidos",
         "SP and SUPER: quick specials",
@@ -90,19 +86,9 @@ impl App {
         let pool: Vec<usize> = (0..self.reg.chars.len())
             .filter(|&i| !self.reg.chars[i].boss && !self.reg.chars[i].mugen)
             .collect();
-        let pool = if pool.is_empty() {
-            self.playable()
-        } else {
-            pool
-        };
-        let stages: Vec<usize> = (0..self.reg.stages.len())
-            .filter(|&i| !self.reg.stages[i].mugen)
-            .collect();
-        let stages = if stages.is_empty() {
-            (0..self.reg.stages.len()).collect()
-        } else {
-            stages
-        };
+        let pool = if pool.is_empty() { self.playable() } else { pool };
+        let stages: Vec<usize> = (0..self.reg.stages.len()).filter(|&i| !self.reg.stages[i].mugen).collect();
+        let stages = if stages.is_empty() { (0..self.reg.stages.len()).collect() } else { stages };
         let Some(pick) = quick_pick(&pool, &stages) else {
             return;
         };
@@ -129,13 +115,7 @@ impl App {
         let dirs = if k[..4] == [KeyCode::Up, KeyCode::Down, KeyCode::Left, KeyCode::Right] {
             tr3("Setas", "Arrows", "Flechas").to_string()
         } else {
-            format!(
-                "{} {} {} {}",
-                label(k[0]),
-                label(k[1]),
-                label(k[2]),
-                label(k[3])
-            )
+            format!("{} {} {} {}", label(k[0]), label(k[1]), label(k[2]), label(k[3]))
         };
         let (p, c) = (
             format!("{} {} {}", label(k[4]), label(k[5]), label(k[6])),
@@ -177,22 +157,11 @@ impl App {
         }
         let (x, y) = menu_tiles::tile_rect(VERSUS_SLOT);
         let pulse = 0.55 + 0.45 * (self.ui.t * 4.0).sin().abs();
-        self.ui.rect_lines(
-            x - 4.0,
-            y - 4.0,
-            263.0,
-            53.0,
-            3.0,
-            Color::new(1.0, 0.8, 0.2, pulse),
-        );
+        self.ui.rect_lines(x - 4.0, y - 4.0, 263.0, 53.0, 3.0, Color::new(1.0, 0.8, 0.2, pulse));
         let (cx, cy, cw, ch) = CARD;
         self.ui.adapted_glass(cx, cy, cw, ch, hex("#ffcc33"), 0.96);
         self.ui.text(
-            tr3(
-                "PRIMEIRA VEZ AQUI?",
-                "FIRST TIME HERE?",
-                "¿PRIMERA VEZ AQUÍ?",
-            ),
+            tr3("PRIMEIRA VEZ AQUI?", "FIRST TIME HERE?", "¿PRIMERA VEZ AQUÍ?"),
             cx + 24.0,
             cy + 40.0,
             26.0,
@@ -211,35 +180,13 @@ impl App {
         );
         for (i, line) in self.how_to_lines().iter().enumerate() {
             let shown = self.fit_line(line, 19.0, cw - 48.0);
-            self.ui.text(
-                &shown,
-                cx + 24.0,
-                cy + 78.0 + i as f32 * 28.0,
-                19.0,
-                WHITE,
-                Align::Left,
-                false,
-            );
+            self.ui.text(&shown, cx + 24.0, cy + 78.0 + i as f32 * 28.0, 19.0, WHITE, Align::Left, false);
         }
         let (bx, by, bw, bh) = (cx + 24.0, cy + ch - 62.0, cw - 48.0, 46.0);
         let hover = self.hover_rect(bx, by, bw, bh);
-        self.ui.rect(
-            bx,
-            by,
-            bw,
-            bh,
-            if hover {
-                hex("#ffd94d")
-            } else {
-                hex("#ffcc33")
-            },
-        );
+        self.ui.rect(bx, by, bw, bh, if hover { hex("#ffd94d") } else { hex("#ffcc33") });
         self.ui.text(
-            tr3(
-                "JOGAR AGORA · Versus CPU fácil",
-                "PLAY NOW · Easy Versus CPU",
-                "JUGAR AHORA · Versus CPU fácil",
-            ),
+            tr3("JOGAR AGORA · Versus CPU fácil", "PLAY NOW · Easy Versus CPU", "JUGAR AHORA · Versus CPU fácil"),
             bx + bw / 2.0,
             by + 31.0,
             22.0,

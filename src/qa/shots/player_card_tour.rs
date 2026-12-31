@@ -10,49 +10,14 @@ fn seeded() -> Record {
         ("umf:kaito", "umf:garan", true, "Arcade", 92, "2026-12-25"),
         ("umf:kaito", "umf:volta", true, "Arcade", 78, "2026-12-25"),
         ("umf:kaito", "umf:garan", false, "Versus", 64, "2026-12-25"),
-        (
-            "umf:sylene",
-            "umf:marlow",
-            true,
-            "Survival",
-            121,
-            "2026-12-24",
-        ),
-        (
-            "umf:kaito",
-            "umf:sylene",
-            true,
-            "Tournament",
-            143,
-            "2026-12-24",
-        ),
-        (
-            "umf:garan",
-            "umf:kaname",
-            true,
-            "PowerArena",
-            205,
-            "2026-12-24",
-        ),
+        ("umf:sylene", "umf:marlow", true, "Survival", 121, "2026-12-24"),
+        ("umf:kaito", "umf:sylene", true, "Tournament", 143, "2026-12-24"),
+        ("umf:garan", "umf:kaname", true, "PowerArena", 205, "2026-12-24"),
         ("umf:sylene", "umf:volta", false, "Tower", 57, "2026-12-23"),
         ("umf:kaito", "umf:marlow", true, "Boss", 168, "2026-12-23"),
-        (
-            "umf:kaname",
-            "umf:garan",
-            true,
-            "TeamSimul",
-            84,
-            "2026-12-23",
-        ),
+        ("umf:kaname", "umf:garan", true, "TeamSimul", 84, "2026-12-23"),
         ("umf:kaito", "umf:volta", true, "Versus", 71, "2026-12-22"),
-        (
-            "umf:volta",
-            "umf:marlow",
-            false,
-            "Survival",
-            45,
-            "2026-12-22",
-        ),
+        ("umf:volta", "umf:marlow", false, "Survival", 45, "2026-12-22"),
         ("umf:sylene", "umf:garan", true, "Arcade", 110, "2026-12-21"),
     ];
     for (fighter, rival, won, mode, seconds, date) in plan {
@@ -70,26 +35,11 @@ pub(super) async fn run(app: &mut App, dir: &str) {
         ("umf:sylene", 3, 40, "Arcade", 105),
         ("umf:kaito", 4, 20, "Survival", 132),
     ] {
-        let bout = Bout {
-            won: true,
-            fighter: fighter.into(),
-            best_combo: combo,
-            life_pct: life,
-            seconds,
-            ..Bout::default()
-        };
-        app.player
-            .apply_bout(&bout, "umf:garan", &date, seed, &roster);
+        let bout = Bout { won: true, fighter: fighter.into(), best_combo: combo, life_pct: life, seconds, ..Bout::default() };
+        app.player.apply_bout(&bout, "umf:garan", &date, seed, &roster);
         app.player.set_latest_meta(mode, seconds, &date);
     }
-    let names = [
-        "card",
-        "desafios",
-        "lutadores",
-        "partidas",
-        "amigos",
-        "conquistas",
-    ];
+    let names = ["card", "desafios", "lutadores", "partidas", "amigos", "conquistas"];
     for (tab, name) in names.iter().enumerate() {
         app.screen = Screen::PlayerCard { tab };
         screen(app, dir, &format!("ficha-{name}"), 20).await;

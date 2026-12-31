@@ -21,23 +21,15 @@ fn wants(part: &str) -> bool {
 }
 
 fn step(app: &mut App, ticks: usize) {
-    let App {
-        session, c, audio, ..
-    } = app;
+    let App { session, c, audio, .. } = app;
     let Some(s) = session.as_mut() else { return };
     (0..ticks).for_each(|_| s.step_visual(c, audio));
 }
 
 async fn page(app: &mut App, dir: &str, name: &str, at: f32) {
-    let Screen::Cutscene { kind, .. } = app.screen else {
-        return println!("no page for {name}");
-    };
+    let Screen::Cutscene { kind, .. } = app.screen else { return println!("no page for {name}") };
     for pass in 0..SETTLE {
-        app.screen = Screen::Cutscene {
-            kind,
-            page: 0,
-            t: at,
-        };
+        app.screen = Screen::Cutscene { kind, page: 0, t: at };
         app.trans = 0.0;
         app.frame().await;
         if pass + 1 == SETTLE {
@@ -66,25 +58,14 @@ async fn fight_shot(app: &mut App, dir: &str, name: &str) {
 
 fn remembered(app: &App, how: How) -> Memory {
     let hero = crate::registry::short_name(&app.reg.chars[app.sel.0].name).to_string();
-    Memory {
-        hero,
-        hero_id: app.player_char_id(),
-        place: app.fight_stage_name().to_string(),
-        how,
-        seconds: 41,
-    }
+    Memory { hero, hero_id: app.player_char_id(), place: app.fight_stage_name().to_string(), how, seconds: 41 }
 }
 
 fn born(app: &mut App, foe: usize, defeats: usize) {
-    let (id, name) = (
-        app.reg.chars[foe].id.clone(),
-        app.reg.chars[foe].name.clone(),
-    );
+    let (id, name) = (app.reg.chars[foe].id.clone(), app.reg.chars[foe].name.clone());
     for _ in 0..defeats {
         let memory = remembered(app, How::Fair);
-        app.nemesis
-            .kept
-            .beaten_by(id.strip_prefix("umf:").unwrap_or(&id), &name, memory);
+        app.nemesis.kept.beaten_by(id.strip_prefix("umf:").unwrap_or(&id), &name, memory);
     }
 }
 
@@ -131,12 +112,7 @@ async fn ambush(app: &mut App, dir: &str, hero: usize, foe: usize) {
         born(app, foe, 2);
     }
     if let Some(run) = app.arcade.as_mut() {
-        run.hunt = Some(Hunt {
-            foe,
-            at: RUNG,
-            rule: GrudgeRule::new(0, 2),
-            waiting: false,
-        });
+        run.hunt = Some(Hunt { foe, at: RUNG, rule: GrudgeRule::new(0, 2), waiting: false });
     }
     println!("stepped in: {}", app.nemesis_steps_in(false));
     for at in [0.45, READ] {
@@ -150,12 +126,7 @@ async fn revenge(app: &mut App, dir: &str) {
     let foe = app.sel.1;
     if let Some(run) = app.arcade.as_mut() {
         run.ladder[RUNG + 1] = usize::from(foe == 0);
-        run.hunt = Some(Hunt {
-            foe,
-            at: RUNG,
-            rule: GrudgeRule::new(0, 2),
-            waiting: false,
-        });
+        run.hunt = Some(Hunt { foe, at: RUNG, rule: GrudgeRule::new(0, 2), waiting: false });
     }
     println!("settled: {}", app.nemesis_settles(0));
     page(app, dir, "revenge", READ).await;
@@ -170,16 +141,8 @@ async fn moves(app: &mut App, dir: &str, hero: usize, foe: usize) {
         app.arcade = None;
         app.start_fight().await;
         step(app, OPENING);
-        let Some(s) = app.session.as_mut() else {
-            return;
-        };
-        s.pilots = [
-            Pilot::Replay(vec![0; LIMIT], 0),
-            Pilot::Replay(vec![0; LIMIT], 0),
-        ]
-        .into_iter()
-        .chain(s.pilots.drain(2..))
-        .collect();
+        let Some(s) = app.session.as_mut() else { return };
+        s.pilots = [Pilot::Replay(vec![0; LIMIT], 0), Pilot::Replay(vec![0; LIMIT], 0)].into_iter().chain(s.pilots.drain(2..)).collect();
         let rival = s.m.root_indices()[1];
         s.m.fighters[rival].pos.x = SPACED;
         let hero = s.m.root_indices()[0];
@@ -188,11 +151,7 @@ async fn moves(app: &mut App, dir: &str, hero: usize, foe: usize) {
         s.m.bear_grudge(rival, GrudgeRule::new(first as u8, 1));
         for _ in 0..LIMIT {
             step(app, 1);
-            if app
-                .session
-                .as_ref()
-                .is_some_and(|s| s.m.grudge.is_some_and(|grudge| grudge.winding.is_some()))
-            {
+            if app.session.as_ref().is_some_and(|s| s.m.grudge.is_some_and(|grudge| grudge.winding.is_some())) {
                 break;
             }
         }
@@ -200,12 +159,7 @@ async fn moves(app: &mut App, dir: &str, hero: usize, foe: usize) {
         for at in WINDUP {
             step(app, at - now);
             now = at;
-            fight_shot(
-                app,
-                dir,
-                &format!("move-{technique:?}-{at:02}").to_lowercase(),
-            )
-            .await;
+            fight_shot(app, dir, &format!("move-{technique:?}-{at:02}").to_lowercase()).await;
         }
     }
 }
@@ -216,12 +170,7 @@ async fn faces(app: &mut App, dir: &str, hero: usize) {
         app.nemesis.kept.list.clear();
         born(app, foe, 1 + foe % 4);
         if let Some(run) = app.arcade.as_mut() {
-            run.hunt = Some(Hunt {
-                foe,
-                at: RUNG,
-                rule: GrudgeRule::new(0, 2),
-                waiting: false,
-            });
+            run.hunt = Some(Hunt { foe, at: RUNG, rule: GrudgeRule::new(0, 2), waiting: false });
         }
         app.nemesis_steps_in(false);
         let name = app.reg.chars[foe].id.replace([':', '/'], "-");
@@ -246,8 +195,7 @@ async fn street(app: &mut App, dir: &str, hero: usize, foe: usize) {
             run.stage += 1;
         }
         let run = run.clone();
-        app.nemesis_on_the_street(&run)
-            .map(|_| (run.stage, run.wave))
+        app.nemesis_on_the_street(&run).map(|_| (run.stage, run.wave))
     }) else {
         println!("no corner picked");
         return;
@@ -257,11 +205,7 @@ async fn street(app: &mut App, dir: &str, hero: usize, foe: usize) {
     app.session = None;
     app.story_prepare_fight();
     app.start_fight().await;
-    for (ticks, name) in [
-        (90, "street-arrives"),
-        (150, "street-fight"),
-        (500, "street-later"),
-    ] {
+    for (ticks, name) in [(90, "street-arrives"), (150, "street-fight"), (500, "street-later")] {
         step(app, ticks);
         fight_shot(app, dir, name).await;
     }
@@ -280,10 +224,7 @@ pub async fn run(app: &mut App, dir: &str) {
         crate::i18n::set(app.settings.lang);
     }
     let hero = chosen_hero(app);
-    let foe = find(
-        app,
-        &std::env::var("UME_FOE").unwrap_or_else(|_| "kfm".into()),
-    );
+    let foe = find(app, &std::env::var("UME_FOE").unwrap_or_else(|_| "kfm".into()));
     let kept = std::mem::take(&mut app.nemesis.kept);
     if wants("faces") {
         faces(app, dir, hero).await;

@@ -6,15 +6,9 @@ fn fill(template: &str, pairs: &[(&str, &str)]) -> String {
     crate::i18n::fill(template, pairs)
 }
 
-pub(super) fn encounter(
-    hero_id: &str,
-    rival_id: &str,
-) -> Option<crate::boss::story::RivalEncounter> {
+pub(super) fn encounter(hero_id: &str, rival_id: &str) -> Option<crate::boss::story::RivalEncounter> {
     let clean = crate::boss::clean_id(rival_id);
-    crate::boss::story::encounters(hero_id)
-        .iter()
-        .find(|encounter| encounter.rival == clean)
-        .copied()
+    crate::boss::story::encounters(hero_id).iter().find(|encounter| encounter.rival == clean).copied()
 }
 
 pub(super) fn script(hero_id: &str, hero: &str, rival_id: &str, rival_name: &str) -> Vec<Page> {
@@ -67,17 +61,7 @@ pub(super) fn script(hero_id: &str, hero: &str, rival_id: &str, rival_name: &str
         )
     };
     vec![
-        pg(
-            0,
-            fill(
-                tr3(
-                    "Um rival bloqueia o caminho de {hero}: {boss}.",
-                    "A rival blocks {hero}'s path: {boss}.",
-                    "Un rival bloquea el camino de {hero}: {boss}.",
-                ),
-                &names,
-            ),
-        ),
+        pg(0, fill(tr3("Um rival bloqueia o caminho de {hero}: {boss}.", "A rival blocks {hero}'s path: {boss}.", "Un rival bloquea el camino de {hero}: {boss}."), &names)),
         pg(2, taunt),
         pg(1, reply),
         pg(0, narrator),

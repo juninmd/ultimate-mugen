@@ -15,10 +15,7 @@ pub struct MatchStats {
 thread_local! { static STATS: RefCell<MatchStats> = RefCell::new(MatchStats::default()); }
 
 fn side_life(m: &Match, side: usize) -> f32 {
-    m.roots()
-        .filter(|f| f.side == side)
-        .map(|f| f.life.max(0.0))
-        .sum()
+    m.roots().filter(|f| f.side == side).map(|f| f.life.max(0.0)).sum()
 }
 
 pub fn observe(m: &Match) {
@@ -29,23 +26,17 @@ pub fn observe(m: &Match) {
             s.team_life = [side_life(m, 0), side_life(m, 1)];
         }
         s.ticks = m.game_time;
-        s.perfect_guards = m
-            .tally
-            .perfect_guards
-            .map(|v| v.min(i32::MAX as u32) as i32);
+        s.perfect_guards = m.tally.perfect_guards.map(|v| v.min(i32::MAX as u32) as i32);
         s.specials = m.tally.specials.map(|v| v.min(i32::MAX as u32) as i32);
         s.supers = m.tally.supers.map(|v| v.min(i32::MAX as u32) as i32);
         for attacker in m.roots() {
             for defender in m.roots().filter(|d| d.side != attacker.side) {
                 let linked = defender.move_type == 'H'
-                    && defender.last_hit_by.is_some_and(|id| {
-                        m.fighters
-                            .iter()
-                            .any(|f| f.id == id && f.root == attacker.id)
-                    });
+                    && defender
+                        .last_hit_by
+                        .is_some_and(|id| m.fighters.iter().any(|f| f.id == id && f.root == attacker.id));
                 if linked && attacker.side < 2 {
-                    s.best_combo[attacker.side] =
-                        s.best_combo[attacker.side].max(defender.ghv.hitcount);
+                    s.best_combo[attacker.side] = s.best_combo[attacker.side].max(defender.ghv.hitcount);
                 }
             }
         }

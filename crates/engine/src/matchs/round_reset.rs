@@ -28,11 +28,7 @@ impl Match {
             let k = slot[side] as f32;
             slot[side] += 1;
             let pos = V2 {
-                x: if side == 0 {
-                    self.stage.p1x - 52.0 * k
-                } else {
-                    self.stage.p2x + 52.0 * k
-                },
+                x: if side == 0 { self.stage.p1x - 52.0 * k } else { self.stage.p2x + 52.0 * k },
                 y: 0.0,
             };
             let facing = if side == 0 { 1.0 } else { -1.0 };
@@ -67,9 +63,7 @@ impl Match {
             f.reset_passive_for_round();
             f.reset_potential();
             f.wheel = Default::default();
-            if first {
-                f.power = 0.0;
-            }
+            if first { f.power = 0.0; }
             f.hit_pause = 0;
             f.hit_shake = 0;
             f.targets.clear();
@@ -84,22 +78,10 @@ impl Match {
             f.ghv = GetHitVars::default();
             f.sysvars = [0; 5];
             f.sysfvars = [0.0; 5];
-            let int_persist = ["data.intpersistindex", "intpersistindex"]
-                .iter()
-                .find_map(|k| f.def.constants.get(*k).copied())
-                .unwrap_or(60.0)
-                .clamp(0.0, 60.0) as usize;
-            for v in &mut f.vars[..int_persist] {
-                *v = 0;
-            }
-            let float_persist = ["data.floatpersistindex", "floatpersistindex"]
-                .iter()
-                .find_map(|k| f.def.constants.get(*k).copied())
-                .unwrap_or(40.0)
-                .clamp(0.0, 40.0) as usize;
-            for v in &mut f.fvars[..float_persist] {
-                *v = 0.0;
-            }
+            let int_persist = ["data.intpersistindex", "intpersistindex"].iter().find_map(|k| f.def.constants.get(*k).copied()).unwrap_or(60.0).clamp(0.0, 60.0) as usize;
+            for v in &mut f.vars[..int_persist] { *v = 0; }
+            let float_persist = ["data.floatpersistindex", "floatpersistindex"].iter().find_map(|k| f.def.constants.get(*k).copied()).unwrap_or(40.0).clamp(0.0, 40.0) as usize;
+            for v in &mut f.fvars[..float_persist] { *v = 0.0; }
             f.sprite_remap.clear();
             f.sprite_transform = None;
             f.after_image = None;

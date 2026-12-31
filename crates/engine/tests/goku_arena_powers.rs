@@ -55,13 +55,7 @@ fn goku() -> Arc<ume_engine::chardef::CharDef> {
         (3202, Some(fist)),
         (3210, None),
     ] {
-        def.anims.insert(
-            id,
-            anim(
-                id,
-                vec![frame(-1, attack.into_iter().collect(), vec![HURT])],
-            ),
-        );
+        def.anims.insert(id, anim(id, vec![frame(-1, attack.into_iter().collect(), vec![HURT])]));
     }
     def.commands = [
         ("genki_dama", "/y+z"),
@@ -98,14 +92,7 @@ fn arena() -> (Match, usize) {
     let target = 1;
     {
         let t = &mut m.fighters[target];
-        (
-            t.pos.x,
-            t.pos.y,
-            t.ground_level,
-            t.life,
-            t.life_max,
-            t.unhittable,
-        ) = (100.0, 0.0, 0.0, LIFE, LIFE, 0);
+        (t.pos.x, t.pos.y, t.ground_level, t.life, t.life_max, t.unhittable) = (100.0, 0.0, 0.0, LIFE, LIFE, 0);
     }
     let goku = &mut m.fighters[0];
     (goku.pos.x, goku.facing, goku.power) = (0.0, 1.0, 3000.0);
@@ -116,11 +103,7 @@ fn play(m: &mut Match, bits: u32, hold: usize, after: usize) {
     let mut inputs = vec![0u32; m.root_indices().len()];
     inputs[0] = bits | k::PILOT;
     for tick in 0..hold + after {
-        inputs[0] = if tick < hold {
-            bits | k::PILOT
-        } else {
-            k::PILOT
-        };
+        inputs[0] = if tick < hold { bits | k::PILOT } else { k::PILOT };
         m.tick(&inputs);
     }
 }
@@ -137,16 +120,8 @@ fn goku_powers_spawn_and_hit_in_a_hundred_fighter_arena() {
     let (mut m, target) = arena();
     play(&mut m, k::Y | k::Z, 60, 0);
     assert_eq!(m.fighters[0].state_no, 3100);
-    assert!(
-        m.fighters[0].power <= 2000.0,
-        "Genki Dama spent its meter: {}",
-        m.fighters[0].power
-    );
-    assert_eq!(
-        sphere_helpers(&m),
-        1,
-        "the sphere helper was starved by the crowd"
-    );
+    assert!(m.fighters[0].power <= 2000.0, "Genki Dama spent its meter: {}", m.fighters[0].power);
+    assert_eq!(sphere_helpers(&m), 1, "the sphere helper was starved by the crowd");
     let before = m.fighters[target].life;
     play(&mut m, 0, 0, 180);
     assert!(
@@ -161,8 +136,5 @@ fn dragon_fist_helper_also_reaches_a_foe_in_the_crowd() {
     let before = m.fighters[target].life;
     play(&mut m, k::X | k::Z, 2, 220);
     assert!(m.fighters[0].power <= 2000.0);
-    assert!(
-        m.fighters[target].life < before,
-        "Dragon Fist was starved or missed"
-    );
+    assert!(m.fighters[target].life < before, "Dragon Fist was starved or missed");
 }

@@ -50,10 +50,7 @@ impl App {
     }
 
     pub(super) fn holo_gate_frame(&mut self) -> bool {
-        if matches!(
-            self.screen,
-            Screen::Fight | Screen::Vs { .. } | Screen::Results { .. } | Screen::Cutscene { .. }
-        ) {
+        if matches!(self.screen, Screen::Fight | Screen::Vs { .. } | Screen::Results { .. } | Screen::Cutscene { .. }) {
             gate().hide();
             return false;
         }
@@ -66,15 +63,7 @@ impl App {
             return false;
         }
         let importing = import.is_some();
-        let (p, label) = import.unwrap_or((
-            1.0,
-            tr3(
-                "Preparando lutadores…",
-                "Preparing fighters…",
-                "Preparando luchadores…",
-            )
-            .into(),
-        ));
+        let (p, label) = import.unwrap_or((1.0, tr3("Preparando lutadores…", "Preparing fighters…", "Preparando luchadores…").into()));
         let warmed = self.holo_gate_draw(p, &label);
         if !importing && warmed {
             gate().finish();
@@ -92,47 +81,24 @@ impl App {
             ),
             None => (0, 0, String::new()),
         };
-        let ratio = if total > 0 {
-            (done as f32 / total as f32).clamp(0.0, 1.0)
-        } else {
-            0.15 + 0.15 * (self.ui.t * 3.0).sin().abs()
-        };
-        let head = tr3(
-            "Importando recursos MUGEN",
-            "Importing MUGEN resources",
-            "Importando recursos MUGEN",
-        );
-        let name = if cur.is_empty() {
-            String::new()
-        } else {
-            format!(" · {cur}")
-        };
+        let ratio = if total > 0 { (done as f32 / total as f32).clamp(0.0, 1.0) } else { 0.15 + 0.15 * (self.ui.t * 3.0).sin().abs() };
+        let head = tr3("Importando recursos MUGEN", "Importing MUGEN resources", "Importando recursos MUGEN");
+        let name = if cur.is_empty() { String::new() } else { format!(" · {cur}") };
         (ratio, format!("{head}{name} ({done}/{total})"))
     }
 
     async fn boot_external(&mut self) {
         gate().request();
         let mut stall = Stall::new(get_time(), EXTERNAL_TIMEOUT);
-        while self.market.loading_installed()
-            && !stall.gave_up(get_time(), self.market.installed_progress().0)
-        {
+        while self.market.loading_installed() && !stall.gave_up(get_time(), self.market.installed_progress().0) {
             self.market.poll();
-            if self.market.has_registry_work()
-                && self.market.apply_for(&mut self.reg, LOADING_SLICE)
-            {
+            if self.market.has_registry_work() && self.market.apply_for(&mut self.reg, LOADING_SLICE) {
                 self.after_registry_change();
             }
             let (done, total) = self.market.installed_progress();
             self.ui.begin();
-            let label = tr3(
-                "Carregando pacotes instalados…",
-                "Loading installed packs…",
-                "Cargando paquetes instalados…",
-            );
-            self.holo_gate_draw(
-                0.9 * done as f32 / total.max(1) as f32,
-                &format!("{label} {done}/{total}"),
-            );
+            let label = tr3("Carregando pacotes instalados…", "Loading installed packs…", "Cargando paquetes instalados…");
+            self.holo_gate_draw(0.9 * done as f32 / total.max(1) as f32, &format!("{label} {done}/{total}"));
             next_frame().await;
         }
     }
@@ -140,11 +106,7 @@ impl App {
     pub(super) async fn boot_mosaic(&mut self) {
         self.boot_external().await;
         let plan = self.gate_plan();
-        let label = tr3(
-            "Preparando lutadores…",
-            "Preparing fighters…",
-            "Preparando luchadores…",
-        );
+        let label = tr3("Preparando lutadores…", "Preparing fighters…", "Preparando luchadores…");
         let started = get_time();
         let base = gate().shown(plan.len());
         let mut done = gate().warm_from(plan.len());
@@ -163,11 +125,7 @@ impl App {
             self.holo_mosaic_screen(&plan, shown, p, label);
             next_frame().await;
         }
-        let menu_label = tr3(
-            "Preparando o menu…",
-            "Preparing the menu…",
-            "Preparando el menú…",
-        );
+        let menu_label = tr3("Preparando o menu…", "Preparing the menu…", "Preparando el menú…");
         for item in 0..MENU.len() {
             self.reg.reap_streams();
             self.menu_fighter_load(item, 1.0);

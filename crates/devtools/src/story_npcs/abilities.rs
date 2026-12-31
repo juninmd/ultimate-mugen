@@ -10,22 +10,13 @@ fn number(value: Option<&Json>) -> f64 {
 
 pub fn scale_pair(pair: Option<&Json>, factor: f64) -> Json {
     let items = pair.and_then(Json::as_array).cloned().unwrap_or_default();
-    Json::Arr(
-        items
-            .iter()
-            .map(|x| Json::float(round_to(number(Some(x)) * factor, 2)))
-            .collect(),
-    )
+    Json::Arr(items.iter().map(|x| Json::float(round_to(number(Some(x)) * factor, 2))).collect())
 }
 
 pub fn find_move<'a>(data: &'a mut Json, id: &str) -> Result<&'a mut Json, String> {
     data.get_mut("moves")
         .and_then(Json::as_array_mut)
-        .and_then(|moves| {
-            moves
-                .iter_mut()
-                .find(|m| m.get("id").and_then(Json::as_str) == Some(id))
-        })
+        .and_then(|moves| moves.iter_mut().find(|m| m.get("id").and_then(Json::as_str) == Some(id)))
         .ok_or_else(|| format!("move {id} not found"))
 }
 
@@ -37,17 +28,11 @@ fn scaled_int(data: &mut Json, group: &str, key: &str, factor: f64) {
 }
 
 fn armor(hits: i64, threshold: i64) -> Json {
-    Json::Obj(vec![
-        ("hits".into(), Json::int(hits)),
-        ("threshold".into(), Json::int(threshold)),
-    ])
+    Json::Obj(vec![("hits".into(), Json::int(hits)), ("threshold".into(), Json::int(threshold))])
 }
 
 fn velocity_step(x: Json) -> Json {
-    Json::Arr(vec![Json::Obj(vec![
-        ("at".into(), Json::int(1)),
-        ("vel".into(), Json::Arr(vec![x, Json::int(0)])),
-    ])])
+    Json::Arr(vec![Json::Obj(vec![("at".into(), Json::int(1)), ("vel".into(), Json::Arr(vec![x, Json::int(0)]))])])
 }
 
 fn speed_times(data: &mut Json, factor: f64) {
@@ -70,10 +55,7 @@ pub fn blade(data: &mut Json) -> Result<(), String> {
 }
 
 pub fn pyro(data: &mut Json) -> Result<(), String> {
-    let mut orb = find_move(data, "starburst")?
-        .get("projectile")
-        .cloned()
-        .ok_or("starburst has no projectile")?;
+    let mut orb = find_move(data, "starburst")?.get("projectile").cloned().ok_or("starburst has no projectile")?;
     orb.set("damage", Json::int(34));
     orb.set("speed", Json::Arr(vec![Json::float(7.5), Json::int(0)]));
     find_move(data, "jab")?.set("projectile", orb);
@@ -82,10 +64,7 @@ pub fn pyro(data: &mut Json) -> Result<(), String> {
 
 pub fn colossus(data: &mut Json) -> Result<(), String> {
     scaled_int(data, "stats", "life", 1.6);
-    let (walk, run) = (
-        scale_pair(data.get("stats").and_then(|s| s.get("walk")), 0.78),
-        scale_pair(data.get("stats").and_then(|s| s.get("run")), 0.78),
-    );
+    let (walk, run) = (scale_pair(data.get("stats").and_then(|s| s.get("walk")), 0.78), scale_pair(data.get("stats").and_then(|s| s.get("run")), 0.78));
     if let Some(stats) = data.get_mut("stats") {
         stats.set("walk", walk);
         stats.set("run", run);

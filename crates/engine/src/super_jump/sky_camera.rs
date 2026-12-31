@@ -27,11 +27,7 @@ impl Match {
             (feet, f.height_top())
         });
         let Some((feet, height)) = wanted else {
-            self.sky_lift = if self.sky_lift < 0.5 {
-                0.0
-            } else {
-                self.sky_lift * (1.0 - FOLLOW)
-            };
+            self.sky_lift = if self.sky_lift < 0.5 { 0.0 } else { self.sky_lift * (1.0 - FOLLOW) };
             return;
         };
         let target = (self.view_h * FEET_LINE - feet).max(0.0);

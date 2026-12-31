@@ -66,22 +66,9 @@ impl App {
         let slide = (1.0 - ease) * 80.0;
         match self.hero_art(i, pal) {
             HeroArt::Pose(d) => {
-                let anim = if locked && d.anims.contains_key(&181) {
-                    181
-                } else {
-                    0
-                };
+                let anim = if locked && d.anims.contains_key(&181) { 181 } else { 0 };
                 let t = self.preview_t;
-                self.draw_char_fit(
-                    &d,
-                    anim,
-                    t,
-                    HERO_CX - slide,
-                    HERO_FEET,
-                    HERO_W,
-                    HERO_H,
-                    false,
-                );
+                self.draw_char_fit(&d, anim, t, HERO_CX - slide, HERO_FEET, HERO_W, HERO_H, false);
             }
             HeroArt::Portrait(sprite) => {
                 self.hero_portrait(&sprite, HERO_CX - slide, HERO_FEET, vec2(HERO_W, HERO_H));

@@ -67,11 +67,7 @@ impl App {
             boss: self.mode == Mode::Boss,
             daily_boss: self.mode == Mode::Boss && self.boss.daily,
             squad: m.roots().filter(|f| f.side == 0).count() as u32,
-            teams: if m.power_arena && m.boss.is_none() {
-                m.arena_teams() as u32
-            } else {
-                0
-            },
+            teams: if m.power_arena && m.boss.is_none() { m.arena_teams() as u32 } else { 0 },
             ring_outs: self.session.as_ref().map_or(0, |s| s.hud.squad_ring_outs()),
         }
     }
@@ -87,20 +83,10 @@ impl App {
         let done = self.daily_done();
         let full = done >= crate::player_card::DAILY_SLOTS;
         let tint = if full { hex("#2ecc71") } else { hex("#ffcc33") };
-        self.ui
-            .rect(x, y, 50.0, 24.0, Color::new(0.02, 0.01, 0.06, 0.78 * shown));
-        self.ui
-            .rect(x, y + 21.0, 50.0, 3.0, Color { a: shown, ..tint });
+        self.ui.rect(x, y, 50.0, 24.0, Color::new(0.02, 0.01, 0.06, 0.78 * shown));
+        self.ui.rect(x, y + 21.0, 50.0, 3.0, Color { a: shown, ..tint });
         let label = format!("{done}/{}", crate::player_card::DAILY_SLOTS);
-        self.ui.text(
-            &label,
-            x + 25.0,
-            y + 17.0,
-            16.0,
-            Color { a: shown, ..tint },
-            Align::Center,
-            true,
-        );
+        self.ui.text(&label, x + 25.0, y + 17.0, 16.0, Color { a: shown, ..tint }, Align::Center, true);
     }
 
     pub(super) fn select_level_strip(&self, idx: Option<usize>) {
@@ -111,46 +97,13 @@ impl App {
         let (x, y, w, h) = (VW - 40.0 - 256.0, 364.0, 256.0, 40.0);
         crate::menu_art::glass(&self.ui, x, y, w, h, 0.55);
         let lv = crate::i18n::tr3("NÍVEL", "LEVEL", "NIVEL");
-        self.ui.text(
-            &format!("{lv} {}", level.level),
-            x + 8.0,
-            y + 16.0,
-            14.0,
-            hex("#7dffb0"),
-            Align::Left,
-            true,
-        );
+        self.ui.text(&format!("{lv} {}", level.level), x + 8.0, y + 16.0, 14.0, hex("#7dffb0"), Align::Left, true);
         let next = match level.to_next {
-            Some(left) => crate::i18n::tr3(
-                &format!("faltam {left} XP"),
-                &format!("{left} XP to go"),
-                &format!("faltan {left} XP"),
-            )
-            .to_string(),
+            Some(left) => crate::i18n::tr3(&format!("faltam {left} XP"), &format!("{left} XP to go"), &format!("faltan {left} XP")).to_string(),
             None => crate::i18n::tr3("nível máximo", "max level", "nivel máximo").to_string(),
         };
-        self.ui.text(
-            &next,
-            x + w - 8.0,
-            y + 16.0,
-            13.0,
-            Color::new(1.0, 1.0, 1.0, 0.75),
-            Align::Right,
-            false,
-        );
-        self.ui.rect(
-            x + 8.0,
-            y + 25.0,
-            w - 16.0,
-            7.0,
-            Color::new(1.0, 1.0, 1.0, 0.12),
-        );
-        self.ui.rect(
-            x + 8.0,
-            y + 25.0,
-            (w - 16.0) * level.progress,
-            7.0,
-            hex("#7dffb0"),
-        );
+        self.ui.text(&next, x + w - 8.0, y + 16.0, 13.0, Color::new(1.0, 1.0, 1.0, 0.75), Align::Right, false);
+        self.ui.rect(x + 8.0, y + 25.0, w - 16.0, 7.0, Color::new(1.0, 1.0, 1.0, 0.12));
+        self.ui.rect(x + 8.0, y + 25.0, (w - 16.0) * level.progress, 7.0, hex("#7dffb0"));
     }
 }

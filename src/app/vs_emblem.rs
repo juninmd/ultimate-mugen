@@ -8,8 +8,7 @@ thread_local! {
 }
 
 fn load_vs_sprite() -> Option<Texture2D> {
-    let image =
-        ume_formats::png::decode_png(include_bytes!("../../assets/ui/vs-emblem.png")).ok()?;
+    let image = ume_formats::png::decode_png(include_bytes!("../../assets/ui/vs-emblem.png")).ok()?;
     let rgba = match image.rgba {
         Some(rgba) => rgba,
         None => ume_formats::png::png_indexed_to_rgba(&image),

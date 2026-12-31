@@ -41,14 +41,6 @@ impl App {
         let (x, y) = (right - w - 3.0, name_top - h - 1.0);
         self.ui.rect(x, y, w, h, Color::new(0.02, 0.03, 0.08, 0.82));
         self.ui.rect(x, y, 2.0, h, hex("#22e8ff"));
-        self.ui.text(
-            "MUGEN",
-            x + w / 2.0 + 1.0,
-            y + 9.5,
-            9.0,
-            hex("#8ff4ff"),
-            Align::Center,
-            true,
-        );
+        self.ui.text("MUGEN", x + w / 2.0 + 1.0, y + 9.5, 9.0, hex("#8ff4ff"), Align::Center, true);
     }
 }

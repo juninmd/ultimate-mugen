@@ -13,9 +13,7 @@ const LOGO_PERIOD: f32 = 4.2;
 const LOGO_SWEEP: f32 = 0.9;
 
 fn hash(i: f32, k: f32) -> f32 {
-    ((i * 12.9898 + k * 78.233).sin() * 43_758.547)
-        .fract()
-        .abs()
+    ((i * 12.9898 + k * 78.233).sin() * 43_758.547).fract().abs()
 }
 
 impl App {
@@ -61,15 +59,7 @@ impl App {
         let drift = (ui.t * 0.4).sin() * 10.0;
         let tint = crate::poly::lerp_c(accent, WHITE, 0.25);
         self.menu_epic_clip_to_stage();
-        ui.text(
-            &title,
-            VW - 10.0 + drift,
-            360.0,
-            size,
-            alpha(tint, 0.11),
-            Align::Right,
-            true,
-        );
+        ui.text(&title, VW - 10.0 + drift, 360.0, size, alpha(tint, 0.11), Align::Right, true);
         set_scissor(None);
     }
 
@@ -99,12 +89,7 @@ impl App {
     pub(super) fn menu_epic_logo_glow(&self, cx: f32, cy: f32, size: f32, accent: Color) {
         let ui = &self.ui;
         let breathe = 0.8 + 0.2 * (ui.t * 1.6).sin();
-        glow(
-            ui.x(cx),
-            ui.y(cy - size * 0.35),
-            size * 3.6 * ui.s,
-            alpha(accent, 0.22 * breathe),
-        );
+        glow(ui.x(cx), ui.y(cy - size * 0.35), size * 3.6 * ui.s, alpha(accent, 0.22 * breathe));
     }
 
     pub(super) fn menu_epic_logo_shine(&self, cx: f32, cy: f32, size: f32) {
@@ -123,15 +108,7 @@ impl App {
             (size * 1.3 * ui.s) as i32,
         )));
         let pulse = 1.0 + (ui.t * 2.0).sin() * 0.05;
-        ui.text(
-            "MUGEN",
-            cx - size * 0.01,
-            cy - size * 0.01,
-            size * pulse,
-            Color::new(1.0, 1.0, 1.0, 0.95),
-            Align::Center,
-            true,
-        );
+        ui.text("MUGEN", cx - size * 0.01, cy - size * 0.01, size * pulse, Color::new(1.0, 1.0, 1.0, 0.95), Align::Center, true);
         set_scissor(None);
     }
 
@@ -144,11 +121,7 @@ impl App {
         let clear = alpha(accent, 0.0);
         let band = |top: f32, bottom: f32, from: Color, to: Color| {
             let (a, b) = (ui.y(top), ui.y(bottom));
-            crate::poly::grad_v(
-                &[vec2(x0, a), vec2(x1, a), vec2(x1, b), vec2(x0, b)],
-                from,
-                to,
-            );
+            crate::poly::grad_v(&[vec2(x0, a), vec2(x1, a), vec2(x1, b), vec2(x0, b)], from, to);
         };
         band(y, y + 75.0, clear, hot);
         band(y + 75.0, y + 150.0, hot, clear);
@@ -169,14 +142,6 @@ impl App {
             vec2(at(head - 62.0), y + h),
             vec2(at(head - 108.0), y + h),
         ];
-        ui.quad(
-            band,
-            Color::new(
-                1.0,
-                1.0,
-                1.0,
-                0.34 * level * (std::f32::consts::PI * p).sin(),
-            ),
-        );
+        ui.quad(band, Color::new(1.0, 1.0, 1.0, 0.34 * level * (std::f32::consts::PI * p).sin()));
     }
 }

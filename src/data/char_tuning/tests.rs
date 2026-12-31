@@ -39,19 +39,11 @@ fn apply_scales_life_and_publishes_defence() {
 
 #[test]
 fn the_menus_show_the_fighter_as_tuned() {
-    let stats = ume_native::MenuStats {
-        attack: 100.0,
-        life: 1000.0,
-        walk: 3.0,
-        power: 800.0,
-    };
+    let stats = ume_native::MenuStats { attack: 100.0, life: 1000.0, walk: 3.0, power: 800.0 };
     let mut t = Tuning::default();
     assert_eq!(t.shown(stats), stats);
     t.0[crate::char_tuning::model::ATTACK] = 150;
     t.0[LIFE] = 50;
     let shown = t.shown(stats);
-    assert_eq!(
-        (shown.attack, shown.life, shown.walk, shown.power),
-        (150.0, 500.0, 3.0, 1200.0)
-    );
+    assert_eq!((shown.attack, shown.life, shown.walk, shown.power), (150.0, 500.0, 3.0, 1200.0));
 }

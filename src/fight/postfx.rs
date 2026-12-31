@@ -12,10 +12,7 @@ pub struct PostFx {
 
 impl PostFx {
     pub fn new() -> Self {
-        PostFx {
-            level: 2,
-            look: Look::load(),
-        }
+        PostFx { level: 2, look: Look::load() }
     }
 
     pub fn begin(&mut self) {}
@@ -59,11 +56,7 @@ impl PostFx {
         set_post(Some(PostParams {
             chroma: p.chroma * l.chroma,
             vignette: p.vignette * l.vignette,
-            bloom: if self.level >= l.bloom_level {
-                p.bloom * l.bloom
-            } else {
-                0.0
-            },
+            bloom: if self.level >= l.bloom_level { p.bloom * l.bloom } else { 0.0 },
             grain: l.grain,
             saturation: p.saturation * l.saturation,
             contrast: 1.07,

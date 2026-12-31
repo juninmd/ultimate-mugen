@@ -36,15 +36,11 @@ mod tests {
             assert_eq!(curve(1.0), 1.0);
             assert_eq!(curve(9.0), 1.0);
         }
-        assert!((0..100)
-            .map(|i| spring_in(i as f32 / 100.0))
-            .any(|v| v > 1.0));
+        assert!((0..100).map(|i| spring_in(i as f32 / 100.0)).any(|v| v > 1.0));
     }
 
     #[test]
     fn scattered_values_stay_between_zero_and_one() {
-        assert!((0..500)
-            .map(|i| hash(i as f32))
-            .all(|v| (0.0..1.0).contains(&v)));
+        assert!((0..500).map(|i| hash(i as f32)).all(|v| (0.0..1.0).contains(&v)));
     }
 }

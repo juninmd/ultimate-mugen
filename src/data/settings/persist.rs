@@ -23,10 +23,7 @@ impl Settings {
                 "res" => s.res = pick(v, 1, 4) + 4,
                 "res_px" => {
                     let (w, h) = parse_window(v);
-                    s.res = RESOLUTIONS
-                        .iter()
-                        .position(|r| (r.0, r.1) == (w, h))
-                        .unwrap_or(DEFAULT_RES);
+                    s.res = RESOLUTIONS.iter().position(|r| (r.0, r.1) == (w, h)).unwrap_or(DEFAULT_RES);
                 }
                 "quality" => s.quality = pick(v, 0, QUALITY.len() - 1),
                 "fps" => s.fps = v == "1",
@@ -49,13 +46,7 @@ impl Settings {
                 "life" => s.life = pick(v, 2, LIFE_PERCENT.len() - 1),
                 "single_round" => s.single_round = v != "0",
                 "classic_pushbox" => s.classic_pushbox = v != "0",
-                "knockdown" => {
-                    s.knockdown = pick(
-                        v,
-                        ume_engine::matchs::DEFAULT_KNOCKDOWN_PRESET,
-                        ume_engine::matchs::KNOCKDOWN_PRESETS.len() - 1,
-                    )
-                }
+                "knockdown" => s.knockdown = pick(v, ume_engine::matchs::DEFAULT_KNOCKDOWN_PRESET, ume_engine::matchs::KNOCKDOWN_PRESETS.len() - 1),
                 "mugen_only" => s.mugen_only = v == "1",
                 "simple_p1" => s.simple[0] = v.parse::<i8>().unwrap_or(-1).clamp(-1, 1),
                 "simple_p2" => s.simple[1] = v.parse::<i8>().unwrap_or(-1).clamp(-1, 1),
@@ -89,10 +80,7 @@ impl Settings {
             FORMAT_VERSION, self.fullscreen as i32, self.res_text(), self.quality, self.fps as i32, self.fx, self.impact, self.keep_aspect as i32, if self.linear { "linear" } else { "nearest" }, self.window.0, self.window.1, self.vsync as i32, self.fps_cap, self.master, self.music, self.sfx, self.voice, self.mute as i32, self.rumble as i32,
             self.difficulty, self.round_time, self.rounds, self.life, self.single_round as i32, self.classic_pushbox as i32, self.knockdown, self.team_life_share as i32, self.game_speed, self.survival_recovery, self.survival_best, self.pal1, self.pal2, self.lang.code(), self.grid, self.sort, self.auto_update as i32, self.show_boxes as i32, self.input_history as i32, self.story_enabled as i32, self.skip_intros as i32, self.mugen_only as i32,
         );
-        t.push_str(&format!(
-            "simple_p1={}\nsimple_p2={}\n",
-            self.simple[0], self.simple[1]
-        ));
+        t.push_str(&format!("simple_p1={}\nsimple_p2={}\n", self.simple[0], self.simple[1]));
         t.push_str(&self.lite.to_text());
         t
     }
@@ -100,10 +88,7 @@ impl Settings {
     pub fn load() -> Self {
         crate::storage::read(FILE)
             .map(|t| Self::from_text(&t))
-            .unwrap_or_else(|| Settings {
-                lang: crate::i18n::system::language(),
-                ..Settings::default()
-            })
+            .unwrap_or_else(|| Settings { lang: crate::i18n::system::language(), ..Settings::default() })
     }
     pub fn save(&self) {
         crate::storage::write(FILE, &self.to_text());

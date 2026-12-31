@@ -1,14 +1,7 @@
 use glam::{Vec2, Vec3};
 
 pub const PILLARS: usize = 6;
-pub const SPOTS: [[f32; 2]; PILLARS] = [
-    [4.6, 7.97],
-    [9.2, 0.0],
-    [4.6, -7.97],
-    [-4.6, -7.97],
-    [-9.2, 0.0],
-    [-4.6, 7.97],
-];
+pub const SPOTS: [[f32; 2]; PILLARS] = [[4.6, 7.97], [9.2, 0.0], [4.6, -7.97], [-4.6, -7.97], [-9.2, 0.0], [-4.6, 7.97]];
 const CROWDED: f32 = 1.6;
 const CLEARANCE: f32 = 1.15;
 const PACE: f32 = 7.0;
@@ -30,10 +23,7 @@ impl Veil {
     pub fn update(&mut self, dt: f32, eye: Vec3, targets: [Vec3; 2]) {
         let flat = |v: Vec3| Vec2::new(v.x, v.z);
         for (sunk, pillar) in self.sunk.iter_mut().zip(SPOTS.map(Vec2::from)) {
-            let hides = targets.iter().any(|target| {
-                (flat(*target) - pillar).length() < CROWDED
-                    || covers(pillar, flat(eye), flat(*target))
-            });
+            let hides = targets.iter().any(|target| (flat(*target) - pillar).length() < CROWDED || covers(pillar, flat(eye), flat(*target)));
             let goal = if hides { 1.0 } else { 0.0 };
             *sunk += (goal - *sunk).clamp(-dt * PACE * 0.4, dt * PACE);
         }
@@ -63,13 +53,7 @@ mod tests {
     fn a_pillar_sinks_before_a_fighter_walks_into_it() {
         let [x, z] = SPOTS[1];
         let mut veil = Veil::default();
-        (0..60).for_each(|_| {
-            veil.update(
-                1.0 / 60.0,
-                Vec3::new(0.0, 2.0, 30.0),
-                [Vec3::new(x - 1.0, 0.0, z), Vec3::ZERO],
-            )
-        });
+        (0..60).for_each(|_| veil.update(1.0 / 60.0, Vec3::new(0.0, 2.0, 30.0), [Vec3::new(x - 1.0, 0.0, z), Vec3::ZERO]));
         assert_eq!(veil.depth(1), 1.0);
         assert_eq!(veil.depth(4), 0.0);
     }

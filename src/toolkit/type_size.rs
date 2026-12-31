@@ -17,9 +17,7 @@ mod tests {
     use super::*;
 
     fn sizes(from: f32, to: f32) -> impl Iterator<Item = f32> {
-        (0..)
-            .map(move |i| from + i as f32 * 0.13)
-            .take_while(move |px| *px <= to)
+        (0..).map(move |i| from + i as f32 * 0.13).take_while(move |px| *px <= to)
     }
 
     #[test]

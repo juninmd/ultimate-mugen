@@ -10,22 +10,8 @@ pub(super) fn ropes(pen: &mut Pen, sc: &Scene) {
         let shake = (sc.t * 9.0 + i as f32 * 2.0).sin() * 1.1;
         let c = vec2(0.0, -sc.h * high * sc.grow + shake);
         let tone = if i == 1 { WHITE } else { sc.main };
-        pen.arc(
-            c,
-            vec2(wide, wide * 0.2),
-            span,
-            4.0,
-            shade(tone, 0.55),
-            [0.95; 2],
-        );
-        pen.arc(
-            c - vec2(0.0, 0.9),
-            vec2(wide, wide * 0.2),
-            span,
-            2.0,
-            tone,
-            [0.95; 2],
-        );
+        pen.arc(c, vec2(wide, wide * 0.2), span, 4.0, shade(tone, 0.55), [0.95; 2]);
+        pen.arc(c - vec2(0.0, 0.9), vec2(wide, wide * 0.2), span, 2.0, tone, [0.95; 2]);
     }
     for i in 0..4 {
         let angle = PI / 4.0 + i as f32 * PI / 2.0;
@@ -42,30 +28,11 @@ pub(super) fn ropes(pen: &mut Pen, sc: &Scene) {
         return;
     }
     let (c, k) = (sc.halo() - vec2(0.0, sc.h * 0.42), sc.radius() * 0.5);
-    let plate: [Vec2; 8] = std::array::from_fn(|i| {
-        c + vec2(
-            (i as f32 * TAU / 8.0 + PI / 8.0).cos() * 1.35,
-            (i as f32 * TAU / 8.0 + PI / 8.0).sin(),
-        ) * k
-    });
-    pen.quad(
-        [
-            c + vec2(-2.6, -0.42) * k,
-            c + vec2(2.6, -0.42) * k,
-            c + vec2(2.6, 0.42) * k,
-            c + vec2(-2.6, 0.42) * k,
-        ],
-        [shade(sc.main, 0.4); 4],
-        [0.0, 0.0, 0.95, 0.95],
-    );
+    let plate: [Vec2; 8] = std::array::from_fn(|i| c + vec2((i as f32 * TAU / 8.0 + PI / 8.0).cos() * 1.35, (i as f32 * TAU / 8.0 + PI / 8.0).sin()) * k);
+    pen.quad([c + vec2(-2.6, -0.42) * k, c + vec2(2.6, -0.42) * k, c + vec2(2.6, 0.42) * k, c + vec2(-2.6, 0.42) * k], [shade(sc.main, 0.4); 4], [0.0, 0.0, 0.95, 0.95]);
     pen.fan(&plate, sc.accent, 1.0);
     pen.outline(&plate, 2.0, shade(sc.main, 0.5), 1.0);
-    let star: [Vec2; 10] = std::array::from_fn(|i| {
-        c + polar(
-            -PI / 2.0 + i as f32 * TAU / 10.0,
-            k * if i % 2 == 0 { 0.7 } else { 0.3 },
-        )
-    });
+    let star: [Vec2; 10] = std::array::from_fn(|i| c + polar(-PI / 2.0 + i as f32 * TAU / 10.0, k * if i % 2 == 0 { 0.7 } else { 0.3 }));
     for i in 0..10 {
         pen.tri([c, star[i], star[(i + 1) % 10]], [sc.main; 3], [1.0; 3]);
     }
@@ -74,12 +41,7 @@ pub(super) fn ropes(pen: &mut Pen, sc: &Scene) {
 pub(super) fn seal(pen: &mut Pen, sc: &Scene) {
     let (c, r) = (sc.halo(), sc.radius() * 1.2);
     if !sc.front {
-        pen.disc(
-            c,
-            vec2(r, r),
-            [shade(sc.main, 0.14), shade(sc.main, 0.2)],
-            [0.75, 0.6],
-        );
+        pen.disc(c, vec2(r, r), [shade(sc.main, 0.14), shade(sc.main, 0.2)], [0.75, 0.6]);
         pen.ring(c, r, 3.0, sc.accent, 0.95);
         pen.ring(c, r * 0.74, 1.4, sc.main, 1.0);
         for i in 0..16u32 {
@@ -88,17 +50,13 @@ pub(super) fn seal(pen: &mut Pen, sc: &Scene) {
             let (along, side) = (polar(angle, 3.6), polar(angle + PI / 2.0, 3.4));
             for stroke in 0..3u32 {
                 let seed = i * 37 + stroke * 11;
-                let from =
-                    at + along * (hash(seed) * 2.0 - 1.0) + side * (hash(seed ^ 3) * 2.0 - 1.0);
-                let to =
-                    at + along * (hash(seed ^ 5) * 2.0 - 1.0) + side * (hash(seed ^ 6) * 2.0 - 1.0);
+                let from = at + along * (hash(seed) * 2.0 - 1.0) + side * (hash(seed ^ 3) * 2.0 - 1.0);
+                let to = at + along * (hash(seed ^ 5) * 2.0 - 1.0) + side * (hash(seed ^ 6) * 2.0 - 1.0);
                 pen.stroke(from, to, [1.6, 0.9], sc.accent, [0.95; 2]);
             }
         }
         for turn in [0.0, PI / 4.0] {
-            let corners: [Vec2; 4] = std::array::from_fn(|i| {
-                c + polar(-sc.t * 0.7 + turn + i as f32 * PI / 2.0, r * 0.74)
-            });
+            let corners: [Vec2; 4] = std::array::from_fn(|i| c + polar(-sc.t * 0.7 + turn + i as f32 * PI / 2.0, r * 0.74));
             pen.outline(&corners, 1.5, sc.main, 0.95);
         }
     }
@@ -107,35 +65,11 @@ pub(super) fn seal(pen: &mut Pen, sc: &Scene) {
         if (angle.sin() > 0.0) != sc.front {
             continue;
         }
-        let at = vec2(
-            angle.cos() * 58.0 * sc.k,
-            -sc.h * 0.6 + angle.sin() * 12.0 + (sc.t * 2.0 + i as f32).sin() * 4.0,
-        );
+        let at = vec2(angle.cos() * 58.0 * sc.k, -sc.h * 0.6 + angle.sin() * 12.0 + (sc.t * 2.0 + i as f32).sin() * 4.0);
         let half = vec2(4.6 * (0.45 + 0.55 * angle.sin().abs()), 9.5);
-        pen.quad(
-            [
-                at - half,
-                at + vec2(half.x, -half.y),
-                at + half,
-                at + vec2(-half.x, half.y),
-            ],
-            [[0.98, 0.94, 0.82]; 4],
-            [1.0; 4],
-        );
-        pen.stroke(
-            at - vec2(0.0, 6.0),
-            at + vec2(0.0, 6.0),
-            [2.0, 0.9],
-            shade(sc.main, 0.3),
-            [1.0; 2],
-        );
-        pen.stroke(
-            at - vec2(half.x * 0.6, 2.0),
-            at + vec2(half.x * 0.6, -2.0),
-            [1.5; 2],
-            shade(sc.main, 0.3),
-            [1.0; 2],
-        );
+        pen.quad([at - half, at + vec2(half.x, -half.y), at + half, at + vec2(-half.x, half.y)], [[0.98, 0.94, 0.82]; 4], [1.0; 4]);
+        pen.stroke(at - vec2(0.0, 6.0), at + vec2(0.0, 6.0), [2.0, 0.9], shade(sc.main, 0.3), [1.0; 2]);
+        pen.stroke(at - vec2(half.x * 0.6, 2.0), at + vec2(half.x * 0.6, -2.0), [1.5; 2], shade(sc.main, 0.3), [1.0; 2]);
     }
 }
 
@@ -144,21 +78,12 @@ pub(super) fn helm(pen: &mut Pen, sc: &Scene) {
         return;
     }
     let (c, r) = (sc.halo(), sc.radius() * 1.02);
-    let (wood, brass) = (
-        mix(sc.main, [0.45, 0.27, 0.12], 0.6),
-        mix(sc.accent, [1.0, 0.82, 0.4], 0.45),
-    );
+    let (wood, brass) = (mix(sc.main, [0.45, 0.27, 0.12], 0.6), mix(sc.accent, [1.0, 0.82, 0.4], 0.45));
     let turn = (sc.t * 0.8).sin() * 1.4;
     for i in 0..8 {
         let angle = turn + i as f32 * TAU / 8.0;
         pen.stroke(c, c + polar(angle, r * 1.36), [4.4, 3.4], wood, [0.95; 2]);
-        pen.stroke(
-            c + polar(angle, r * 1.12),
-            c + polar(angle, r * 1.4),
-            [3.0, 6.0],
-            brass,
-            [0.95; 2],
-        );
+        pen.stroke(c + polar(angle, r * 1.12), c + polar(angle, r * 1.4), [3.0, 6.0], brass, [0.95; 2]);
     }
     pen.ring(c, r, 9.0, wood, 0.95);
     pen.ring(c, r * 1.08, 1.8, brass, 1.0);
@@ -167,15 +92,7 @@ pub(super) fn helm(pen: &mut Pen, sc: &Scene) {
 }
 
 pub(super) fn lotus(pen: &mut Pen, sc: &Scene) {
-    let rows: &[(usize, f32, f32, f32)] = if sc.front {
-        &[(5, 0.34, 1.25, 0.0)]
-    } else {
-        &[
-            (9, 1.42, 1.25, 0.2),
-            (7, 1.02, 1.0, 0.12),
-            (6, 0.66, 0.8, 0.0),
-        ]
-    };
+    let rows: &[(usize, f32, f32, f32)] = if sc.front { &[(5, 0.34, 1.25, 0.0)] } else { &[(9, 1.42, 1.25, 0.2), (7, 1.02, 1.0, 0.12), (6, 0.66, 0.8, 0.0)] };
     let root = vec2(0.0, 3.0);
     for (row, (count, tall, spread, lift)) in rows.iter().enumerate() {
         let open = sc.grow * (0.94 + 0.06 * (sc.t * 1.6 + row as f32).sin());
@@ -188,16 +105,8 @@ pub(super) fn lotus(pen: &mut Pen, sc: &Scene) {
             let base = root - vec2(0.0, sc.h * lift);
             let (belly, tip) = (base + axis * long * 0.55, base + axis * long);
             let deep = shade(sc.main, 0.45 + 0.18 * row as f32);
-            pen.quad(
-                [base, belly - side, tip, belly],
-                [deep, sc.main, sc.accent, sc.main],
-                [0.8, 0.85, 0.95, 0.8],
-            );
-            pen.quad(
-                [base, belly, tip, belly + side],
-                [deep, shade(sc.main, 0.8), sc.accent, shade(sc.main, 0.7)],
-                [0.8, 0.8, 0.95, 0.85],
-            );
+            pen.quad([base, belly - side, tip, belly], [deep, sc.main, sc.accent, sc.main], [0.8, 0.85, 0.95, 0.8]);
+            pen.quad([base, belly, tip, belly + side], [deep, shade(sc.main, 0.8), sc.accent, shade(sc.main, 0.7)], [0.8, 0.8, 0.95, 0.85]);
             pen.path(&[belly - side, tip, belly + side], 0.9, sc.accent, 0.9);
         }
     }
@@ -209,25 +118,11 @@ pub(super) fn reactor(pen: &mut Pen, sc: &Scene) {
         return;
     }
     pen.disc(c, vec2(r, r), [sc.main, sc.main], [0.5, 0.08]);
-    for (ring, (size, segments, speed, width)) in [
-        (1.2f32, 6, 0.9f32, 5.0f32),
-        (0.92, 3, -1.8, 3.4),
-        (0.66, 9, 2.6, 2.4),
-    ]
-    .iter()
-    .enumerate()
-    {
+    for (ring, (size, segments, speed, width)) in [(1.2f32, 6, 0.9f32, 5.0f32), (0.92, 3, -1.8, 3.4), (0.66, 9, 2.6, 2.4)].iter().enumerate() {
         let step = TAU / *segments as f32;
         for i in 0..*segments {
             let start = sc.t * speed + i as f32 * step;
-            pen.arc(
-                c,
-                vec2(r, r) * *size,
-                [start, start + step * 0.72],
-                *width,
-                if ring == 1 { WHITE } else { sc.accent },
-                [0.95; 2],
-            );
+            pen.arc(c, vec2(r, r) * *size, [start, start + step * 0.72], *width, if ring == 1 { WHITE } else { sc.accent }, [0.95; 2]);
         }
     }
     let hex: [Vec2; 6] = std::array::from_fn(|i| c + polar(i as f32 * TAU / 6.0, r * 0.45));
@@ -236,12 +131,7 @@ pub(super) fn reactor(pen: &mut Pen, sc: &Scene) {
         let out = c + (corner - c) * 3.1;
         let knee = corner + (corner - c) * 1.2;
         pen.path(&[corner, knee, vec2(out.x, knee.y)], 1.5, sc.accent, 0.85);
-        pen.disc(
-            vec2(out.x, knee.y),
-            vec2(2.6, 2.6),
-            [WHITE, sc.accent],
-            [1.0; 2],
-        );
+        pen.disc(vec2(out.x, knee.y), vec2(2.6, 2.6), [WHITE, sc.accent], [1.0; 2]);
     }
 }
 
@@ -255,14 +145,8 @@ pub(super) fn hourglass(pen: &mut Pen, sc: &Scene) {
     for i in 0..SPOKES {
         pen.stroke(c, knot(i, 1.0), [1.0; 2], sc.accent, [0.9, 0.25]);
         for ring in [0.4, 0.62, 0.84] {
-            let sag = (knot(i, ring) + knot(i + 1, ring)) * 0.5
-                + (c - (knot(i, ring) + knot(i + 1, ring)) * 0.5) * 0.16;
-            pen.path(
-                &[knot(i, ring), sag, knot(i + 1, ring)],
-                1.0,
-                sc.accent,
-                0.7,
-            );
+            let sag = (knot(i, ring) + knot(i + 1, ring)) * 0.5 + (c - (knot(i, ring) + knot(i + 1, ring)) * 0.5) * 0.16;
+            pen.path(&[knot(i, ring), sag, knot(i + 1, ring)], 1.0, sc.accent, 0.7);
         }
     }
     let beat = 1.0 + 0.06 * (sc.t * 6.0).sin();
@@ -270,21 +154,8 @@ pub(super) fn hourglass(pen: &mut Pen, sc: &Scene) {
     pen.disc(c, vec2(w * 1.9, h * 1.5), [sc.main, sc.main], [0.7, 0.0]);
     for sign in [-1.0f32, 1.0] {
         let far = c + vec2(0.0, h * sign);
-        pen.tri(
-            [
-                c + vec2(0.0, -h * 0.06 * sign),
-                far - vec2(w, 0.0),
-                far + vec2(w, 0.0),
-            ],
-            [mix(sc.main, WHITE, 0.35), sc.main, sc.main],
-            [1.0; 3],
-        );
-        pen.outline(
-            &[c, far - vec2(w, 0.0), far + vec2(w, 0.0)],
-            1.4,
-            WHITE,
-            0.8,
-        );
+        pen.tri([c + vec2(0.0, -h * 0.06 * sign), far - vec2(w, 0.0), far + vec2(w, 0.0)], [mix(sc.main, WHITE, 0.35), sc.main, sc.main], [1.0; 3]);
+        pen.outline(&[c, far - vec2(w, 0.0), far + vec2(w, 0.0)], 1.4, WHITE, 0.8);
     }
     for i in 0..8 {
         let side = if i < 4 { -1.0f32 } else { 1.0 };

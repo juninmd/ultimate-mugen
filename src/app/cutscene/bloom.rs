@@ -4,9 +4,7 @@ use crate::i18n::cutscene_lines::fill;
 
 pub(super) fn script(hero_id: &str, boss: &str) -> Vec<Page> {
     let vow = match clean_id(hero_id) {
-        "kaname" | "sylene" => {
-            "Esperei o inverno inteiro para ver esta primavera, Byakuren. Ela termina hoje."
-        }
+        "kaname" | "sylene" => "Esperei o inverno inteiro para ver esta primavera, Byakuren. Ela termina hoje.",
         "marlow" => "Já atravessei tempestades piores com metade do navio!",
         "garan" => "Flores também queimam, nobre.",
         _ => "Toda tempestade tem um centro calmo. É lá que eu vou te esperar.",

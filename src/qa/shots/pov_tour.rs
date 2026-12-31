@@ -2,9 +2,7 @@ use super::{find, snap, stage};
 use crate::app::{App, Mode};
 
 fn step(app: &mut App, ticks: usize) {
-    let App {
-        session, c, audio, ..
-    } = app;
+    let App { session, c, audio, .. } = app;
     if let Some(s) = session.as_mut() {
         for _ in 0..ticks {
             s.step_visual(c, audio);
@@ -37,16 +35,10 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         s.r.pov = false;
     }
     step(app, 10);
-    if let Some(s) = app.session.as_mut() {
-        s.r.pov = false;
-    }
+    if let Some(s) = app.session.as_mut() { s.r.pov = false; }
     snap(app, dir, "antes", |a| a.draw_session_only()).await;
-    if let Some(s) = app.session.as_mut() {
-        s.r.pov = true;
-    }
+    if let Some(s) = app.session.as_mut() { s.r.pov = true; }
     snap(app, dir, "depois", |a| a.draw_session_only()).await;
-    if let Some(s) = app.session.as_mut() {
-        s.r.pov = false;
-    }
+    if let Some(s) = app.session.as_mut() { s.r.pov = false; }
     app.session = None;
 }

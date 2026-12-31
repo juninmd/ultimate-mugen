@@ -3,26 +3,16 @@ use crate::app::App;
 use crate::gfx::*;
 
 pub(super) async fn run(app: &mut App, dir: &str) {
-    for zip in std::env::var("UME_LOADING_ZIPS")
-        .unwrap_or_default()
-        .split(':')
-        .filter(|z| !z.is_empty())
-    {
+    for zip in std::env::var("UME_LOADING_ZIPS").unwrap_or_default().split(':').filter(|z| !z.is_empty()) {
         if let Ok(bytes) = std::fs::read(zip) {
             let _ = app.reg.import_zip(&bytes);
         }
     }
-    let mugen: Vec<usize> = (0..app.reg.chars.len())
-        .filter(|&i| app.reg.chars[i].mugen)
-        .collect();
+    let mugen: Vec<usize> = (0..app.reg.chars.len()).filter(|&i| app.reg.chars[i].mugen).collect();
     app.team = None;
     app.sel.0 = mugen.first().copied().unwrap_or_else(|| find(app, "akio"));
     app.sel.1 = mugen.get(1).copied().unwrap_or_else(|| find(app, "lian"));
-    for (name, step, progress) in [
-        ("loading-0", 0u8, 0.18),
-        ("loading-1", 1, 0.55),
-        ("loading-2", 2, 0.9),
-    ] {
+    for (name, step, progress) in [("loading-0", 0u8, 0.18), ("loading-1", 1, 0.55), ("loading-2", 2, 0.9)] {
         snap(app, dir, name, |app| {
             app.ui.begin();
             app.holo_loading_screen(step, progress, "Carregando…");
@@ -34,26 +24,14 @@ pub(super) async fn run(app: &mut App, dir: &str) {
     }
     let total = app.reg.chars.len().max(1);
     let plan: Vec<(usize, usize, usize)> = (0..120).map(|k| (k % 2, 0, k % total)).collect();
-    for (name, step) in [
-        ("mosaic-0", 0usize),
-        ("mosaic-30", 30),
-        ("mosaic-80", 80),
-        ("mosaic-120", 120),
-    ] {
+    for (name, step) in [("mosaic-0", 0usize), ("mosaic-30", 30), ("mosaic-80", 80), ("mosaic-120", 120)] {
         snap(app, dir, name, |app| {
             app.ui.begin();
             app.holo_mosaic_screen(&plan, step, step as f32 / 120.0, "Carregando…");
         })
         .await;
     }
-    for (name, p, label) in [
-        (
-            "gate-import",
-            0.4,
-            "Importando recursos MUGEN · pack.zip (5/12)",
-        ),
-        ("gate-warm", 1.0, "Preparando lutadores…"),
-    ] {
+    for (name, p, label) in [("gate-import", 0.4, "Importando recursos MUGEN · pack.zip (5/12)"), ("gate-warm", 1.0, "Preparando lutadores…")] {
         snap(app, dir, name, |app| {
             app.ui.begin();
             app.holo_gate_draw(p, label);

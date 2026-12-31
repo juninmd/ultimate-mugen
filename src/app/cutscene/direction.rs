@@ -1,17 +1,17 @@
-use super::fate::{DETHRONED, VERDICT};
+use crate::app::arcade::AUDIENCE;
 use super::interlude::{AFTER, DAWN, WATCH};
+use super::fate::{DETHRONED, VERDICT};
 use super::plates::Set;
 use super::possession::{FREED, POSSESSION, TOGETHER};
-use crate::app::arcade::AUDIENCE;
 
-#[path = "fate_scenes.rs"]
-mod fate_scenes;
-#[path = "interlude_scenes.rs"]
-mod interlude_scenes;
-#[path = "possession_scenes.rs"]
-mod possession_scenes;
 #[path = "scenes.rs"]
 mod scenes;
+#[path = "interlude_scenes.rs"]
+mod interlude_scenes;
+#[path = "fate_scenes.rs"]
+mod fate_scenes;
+#[path = "possession_scenes.rs"]
+mod possession_scenes;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Role {
@@ -105,15 +105,7 @@ const fn spot(x: f32, y: f32, h: f32) -> Spot {
 }
 
 fn actor(role: Role, pose: i32, at: Spot) -> Actor {
-    Actor {
-        role,
-        pose,
-        travel: None,
-        at,
-        flip: matches!(role, Role::Boss | Role::Shade),
-        hold: false,
-        shadow: false,
-    }
+    Actor { role, pose, travel: None, at, flip: matches!(role, Role::Boss | Role::Shade), hold: false, shadow: false }
 }
 
 impl Actor {
@@ -139,15 +131,7 @@ impl Actor {
 }
 
 fn shot(plate: &'static str, from: View, to: View, secs: f32, cast: Vec<Actor>) -> Shot {
-    Shot {
-        plate,
-        becomes: None,
-        view: [from, to],
-        secs,
-        cast,
-        effect: Effect::Calm,
-        titled: false,
-    }
+    Shot { plate, becomes: None, view: [from, to], secs, cast, effect: Effect::Calm, titled: false }
 }
 
 impl Shot {
@@ -197,37 +181,16 @@ fn with_ally(mut cast: Vec<Actor>, beat: &Beat, at: Spot) -> Vec<Actor> {
 }
 
 fn hero_close(plate: &'static str, pose: i32) -> Shot {
-    shot(
-        plate,
-        view(560.0, 330.0, 1.45),
-        view(520.0, 330.0, 1.62),
-        7.0,
-        vec![actor(Role::Hero, pose, spot(410.0, 612.0, 420.0))],
-    )
+    shot(plate, view(560.0, 330.0, 1.45), view(520.0, 330.0, 1.62), 7.0, vec![actor(Role::Hero, pose, spot(410.0, 612.0, 420.0))])
 }
 
 fn boss_close(plate: &'static str, pose: i32) -> Shot {
-    shot(
-        plate,
-        view(720.0, 330.0, 1.45),
-        view(760.0, 330.0, 1.62),
-        7.0,
-        vec![actor(Role::Boss, pose, spot(870.0, 616.0, 440.0))],
-    )
+    shot(plate, view(720.0, 330.0, 1.45), view(760.0, 330.0, 1.62), 7.0, vec![actor(Role::Boss, pose, spot(870.0, 616.0, 440.0))])
 }
 
 fn face_off(plate: &'static str, boss_pose: i32, beat: &Beat) -> Shot {
-    let cast = vec![
-        actor(Role::Boss, boss_pose, spot(910.0, FLOOR, 350.0)),
-        actor(Role::Hero, IDLE, spot(400.0, FLOOR, 330.0)),
-    ];
-    shot(
-        plate,
-        view(640.0, 380.0, 1.28),
-        view(640.0, 360.0, 1.0),
-        5.0,
-        with_ally(cast, beat, spot(205.0, FLOOR - 10.0, 315.0)),
-    )
+    let cast = vec![actor(Role::Boss, boss_pose, spot(910.0, FLOOR, 350.0)), actor(Role::Hero, IDLE, spot(400.0, FLOOR, 330.0))];
+    shot(plate, view(640.0, 380.0, 1.28), view(640.0, 360.0, 1.0), 5.0, with_ally(cast, beat, spot(205.0, FLOOR - 10.0, 315.0)))
 }
 
 pub(super) fn direct(beat: &Beat, set: &Set) -> Shot {

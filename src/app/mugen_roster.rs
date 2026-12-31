@@ -139,49 +139,22 @@ impl App {
             let idx = list[start + k];
             let (x, y) = holo::origin(&m, k, count, ax, ay, aw, ah);
             let pending = self.reg.chars[idx].mugen && !self.reg.chars[idx].has_portrait_attempt();
-            let state = if pending {
-                CardState::Loading
-            } else {
-                CardState::Ready
-            };
+            let state = if pending { CardState::Loading } else { CardState::Ready };
             let side = (self.reg.chars[idx].mugen as usize) ^ 1;
             let card = self.holo_card_at(idx, state, side);
             self.holo_paint(&card, x, y, m.w, m.h, false);
             if m.labels {
                 let name = super::mugen_catalog::short(&card.name, (m.w / 8.5) as usize);
-                self.ui.text(
-                    &name,
-                    x + m.w / 2.0,
-                    y + m.h + 22.0,
-                    14.0,
-                    WHITE,
-                    Align::Center,
-                    true,
-                );
+                self.ui.text(&name, x + m.w / 2.0, y + m.h + 22.0, 14.0, WHITE, Align::Center, true);
             }
             if start + k == ui.cur && !ui.button {
                 let pulse = 0.65 + 0.35 * (self.ui.t * 5.0).sin();
-                self.ui.rect_lines(
-                    x - 4.0,
-                    y - 4.0,
-                    m.w + 8.0,
-                    m.h + 8.0,
-                    3.0,
-                    alpha(hex("#ffcc33"), pulse),
-                );
+                self.ui.rect_lines(x - 4.0, y - 4.0, m.w + 8.0, m.h + 8.0, 3.0, alpha(hex("#ffcc33"), pulse));
             }
         }
         if total == 0 {
             let empty = filter::empty_text();
-            self.ui.text(
-                empty,
-                VW / 2.0,
-                420.0,
-                22.0,
-                hex("#a49cc0"),
-                Align::Center,
-                false,
-            );
+            self.ui.text(empty, VW / 2.0, 420.0, 22.0, hex("#a49cc0"), Align::Center, false);
         }
         self.roster_chrome(&mut ui, list, total);
         set(ui);
@@ -189,12 +162,7 @@ impl App {
     }
 
     fn roster_keys(&mut self, ui: &mut Roster, total: usize) {
-        let dirs = [
-            (nav::UP, Dir::Up),
-            (nav::DOWN, Dir::Down),
-            (nav::LEFT, Dir::Left),
-            (nav::RIGHT, Dir::Right),
-        ];
+        let dirs = [(nav::UP, Dir::Up), (nav::DOWN, Dir::Down), (nav::LEFT, Dir::Left), (nav::RIGHT, Dir::Right)];
         for (bit, dir) in dirs {
             if !self.c.pressed(bit) {
                 continue;
@@ -229,22 +197,10 @@ impl App {
 
     fn roster_chrome(&mut self, ui: &mut Roster, list: &[usize], total: usize) {
         let (cx, cy, cw, ch) = CHIP;
-        self.ui
-            .adapted_plate(cx, cy, cw, ch, Some(alpha(hex("#22e8ff"), 0.5)));
-        let (mugen, all) = (
-            tr3("SÓ M.U.G.E.N", "M.U.G.E.N ONLY", "SOLO M.U.G.E.N"),
-            tr3("TODOS", "ALL", "TODOS"),
-        );
+        self.ui.adapted_plate(cx, cy, cw, ch, Some(alpha(hex("#22e8ff"), 0.5)));
+        let (mugen, all) = (tr3("SÓ M.U.G.E.N", "M.U.G.E.N ONLY", "SOLO M.U.G.E.N"), tr3("TODOS", "ALL", "TODOS"));
         let label = format!("[F] {}", if ui.all { all } else { mugen });
-        self.ui.text(
-            &label,
-            cx + cw / 2.0,
-            cy + 21.0,
-            16.0,
-            WHITE,
-            Align::Center,
-            true,
-        );
+        self.ui.text(&label, cx + cw / 2.0, cy + 21.0, 16.0, WHITE, Align::Center, true);
         if self.clicked_rect(cx, cy, cw, ch) {
             ui.all = !ui.all;
             ui.cur = 0;
@@ -253,34 +209,17 @@ impl App {
         let page = ui.cur / PER_PAGE;
         for (n, (x, label)) in [(1130.0, "<"), (1190.0, ">")].into_iter().enumerate() {
             self.ui.adapted_plate(x, 672.0, 48.0, 30.0, None);
-            self.ui
-                .text(label, x + 24.0, 693.0, 20.0, WHITE, Align::Center, true);
+            self.ui.text(label, x + 24.0, 693.0, 20.0, WHITE, Align::Center, true);
             if self.clicked_rect(x, 672.0, 48.0, 30.0) {
-                let step = if n == 0 {
-                    page.saturating_sub(1)
-                } else {
-                    (page + 1).min(pages - 1)
-                };
+                let step = if n == 0 { page.saturating_sub(1) } else { (page + 1).min(pages - 1) };
                 ui.cur = (step * PER_PAGE).min(total.saturating_sub(1));
             }
         }
         if let Some(&idx) = list.get(ui.cur) {
             let e = &self.reg.chars[idx];
-            let by = if e.author.is_empty() {
-                String::new()
-            } else {
-                format!("  ·  {} {}", tr3("por", "by", "por"), e.author)
-            };
+            let by = if e.author.is_empty() { String::new() } else { format!("  ·  {} {}", tr3("por", "by", "por"), e.author) };
             let text = super::mugen_catalog::short(&format!("{}{by}", e.name), 56);
-            self.ui.text(
-                &text,
-                1240.0,
-                656.0,
-                18.0,
-                hex("#ffcc33"),
-                Align::Right,
-                true,
-            );
+            self.ui.text(&text, 1240.0, 656.0, 18.0, hex("#ffcc33"), Align::Right, true);
         }
     }
 }

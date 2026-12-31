@@ -70,10 +70,7 @@ pub(crate) fn lane_ahead(view: &View, m: &Match, peril: &Peril, color: Color) {
     } else {
         (m.game_time as f32 * 0.03).fract()
     };
-    let (middle, tall) = (
-        (top + foot) / 2.0,
-        ((foot - top) * 0.32).min(16.0 * view.scale),
-    );
+    let (middle, tall) = ((top + foot) / 2.0, ((foot - top) * 0.32).min(16.0 * view.scale));
     for k in 0..ARROWS {
         let t = (k as f32 + run) / ARROWS as f32;
         if t > grown {

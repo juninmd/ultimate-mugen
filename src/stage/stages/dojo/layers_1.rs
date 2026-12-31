@@ -76,10 +76,12 @@ pub(super) fn layers() -> Vec<Layer> {
                 }
             },
         ),
+
         // 4 wooden engawa deck with railing and paper lanterns
         layer(1100.0, 120.0, 175.0, 1.0, 13, 1.0, &|pm, t, w, h, r| {
             deck(pm, t, w, h, r)
         }),
+
         // 5 front: temple eave across the top (dark beam + tile row), the lanterns hang from it
         lay(
             3.0,
@@ -136,6 +138,7 @@ pub(super) fn layers() -> Vec<Layer> {
                 );
             },
         ),
+
         // 6 dynamic placeholder for foreground banners
         dynamic(560.0, 240.0, 0.0, 1.22, 1.0, true),
     ]

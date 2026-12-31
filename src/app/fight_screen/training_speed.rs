@@ -1,5 +1,4 @@
-pub(crate) const PRESETS: [(f32, &str); 4] =
-    [(1.0, "100%"), (0.75, "75%"), (0.5, "50%"), (0.25, "25%")];
+pub(crate) const PRESETS: [(f32, &str); 4] = [(1.0, "100%"), (0.75, "75%"), (0.5, "50%"), (0.25, "25%")];
 
 pub(crate) fn next(index: usize) -> usize {
     (index + 1) % PRESETS.len()
@@ -14,15 +13,7 @@ pub(crate) fn label(index: usize) -> &'static str {
 }
 
 pub(crate) fn toast(index: usize) -> String {
-    format!(
-        "{} {label}",
-        crate::i18n::tr3(
-            "Velocidade do treino",
-            "Training speed",
-            "Velocidad de entrenamiento"
-        ),
-        label = label(index)
-    )
+    format!("{} {label}", crate::i18n::tr3("Velocidade do treino", "Training speed", "Velocidad de entrenamiento"), label = label(index))
 }
 
 #[cfg(test)]

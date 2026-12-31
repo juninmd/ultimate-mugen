@@ -6,7 +6,12 @@ const FEAR: f32 = 80.0;
 const HAVEN: f32 = 0.6;
 
 impl Ai {
-    pub(super) fn follows_the_eye(&mut self, m: &Match, me: usize, ordeal: &Ordeal) -> Option<u32> {
+    pub(super) fn follows_the_eye(
+        &mut self,
+        m: &Match,
+        me: usize,
+        ordeal: &Ordeal,
+    ) -> Option<u32> {
         let f = &m.fighters[me];
         let e = &m.fighters[m.idx(ordeal.id)?];
         if f.faction == e.faction {

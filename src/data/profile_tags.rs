@@ -56,18 +56,10 @@ fn element_words(raw: &str) -> Option<(&'static str, &'static str, &'static str)
 pub(crate) fn element_chip(element: &str, weakness: Option<&str>) -> String {
     let word = |raw: &str| {
         let raw = raw.trim().to_ascii_lowercase();
-        element_words(&raw).map_or_else(
-            || raw.to_uppercase(),
-            |(pt, en, es)| crate::i18n::tr3(pt, en, es).to_string(),
-        )
+        element_words(&raw).map_or_else(|| raw.to_uppercase(), |(pt, en, es)| crate::i18n::tr3(pt, en, es).to_string())
     };
     match weakness {
-        Some(weak) => format!(
-            "{} · {} {}",
-            word(element),
-            crate::i18n::tr3("FRACO A", "WEAK TO", "DÉBIL A"),
-            word(weak)
-        ),
+        Some(weak) => format!("{} · {} {}", word(element), crate::i18n::tr3("FRACO A", "WEAK TO", "DÉBIL A"), word(weak)),
         None => word(element),
     }
 }

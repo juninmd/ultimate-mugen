@@ -136,19 +136,8 @@ impl LifeFx {
         );
         let (w, h) = (b.w, b.h);
         let cell = |x0: f32, ww: f32| slant::quad(p, side, x0, y, ww, h);
-        let accent = if b.low {
-            Color::new(1.0, 0.25, 0.3, 0.6 + 0.4 * (gt * 9.0).sin().abs())
-        } else {
-            super::side_color(side)
-        };
-        let plate = Plate {
-            x,
-            y,
-            w,
-            h,
-            rim: 1.0,
-            accent,
-        };
+        let accent = if b.low { Color::new(1.0, 0.25, 0.3, 0.6 + 0.4 * (gt * 9.0).sin().abs()) } else { super::side_color(side) };
+        let plate = Plate { x, y, w, h, rim: 1.0, accent };
         let span = |a: f32, z: f32| -> (f32, f32) {
             let (a, z) = (a.clamp(0.0, 1.0), z.clamp(0.0, 1.0));
             if side == 0 {
@@ -158,11 +147,7 @@ impl LifeFx {
             }
         };
         slant::plate(p, s, side, &plate);
-        poly::grad_v(
-            &cell(x, w),
-            Color::new(0.02, 0.01, 0.06, 0.95),
-            Color::new(0.16, 0.12, 0.26, 0.95),
-        );
+        poly::grad_v(&cell(x, w), Color::new(0.02, 0.01, 0.06, 0.95), Color::new(0.16, 0.12, 0.26, 0.95));
         if let Some(under) = b.stack.and_then(|l| l.under()) {
             poly::solid(&cell(x, w), under);
         }
@@ -179,10 +164,7 @@ impl LifeFx {
         }
         if b.ratio > 0.002 {
             let (fx, fw) = span(0.0, b.ratio);
-            let (top, bot) = b.stack.map_or_else(
-                || super::life_paint::fill_colors(b.ratio, b.low),
-                |l| (l.top(), poly::shade(l.top(), 0.7)),
-            );
+            let (top, bot) = b.stack.map_or_else(|| super::life_paint::fill_colors(b.ratio, b.low), |l| (l.top(), poly::shade(l.top(), 0.7)));
             poly::grad_v(&cell(fx, fw), top, bot);
             if b.low {
                 let pulse = 0.5 + 0.5 * (gt * 9.0).sin();
@@ -209,10 +191,7 @@ impl LifeFx {
         }
         for q in [0.25, 0.5, 0.75] {
             let tx = x + w * q;
-            let (a, z) = (
-                p(tx + slant::lean(side) * h * 0.4, y + h * 0.6),
-                p(tx, y + h),
-            );
+            let (a, z) = (p(tx + slant::lean(side) * h * 0.4, y + h * 0.6), p(tx, y + h));
             draw_line(a.x, a.y, z.x, z.y, 0.5 * s, Color::new(0.0, 0.0, 0.0, 0.4));
         }
         slant::rim(p, s, side, &plate);

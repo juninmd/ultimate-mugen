@@ -37,23 +37,17 @@ impl Pretending<'_, '_> {
 
 impl Host for Pretending<'_, '_> {
     fn trigger(&self, name: &str, args: &[Node], comp: Option<char>, raw: Option<&str>) -> f64 {
-        self.known(name)
-            .unwrap_or_else(|| self.ctx.trigger(name, args, comp, raw))
+        self.known(name).unwrap_or_else(|| self.ctx.trigger(name, args, comp, raw))
     }
 
     fn trigger0(&self, name: &str, comp: Option<char>, raw: Option<&str>) -> f64 {
-        self.known(name)
-            .unwrap_or_else(|| self.ctx.trigger0(name, comp, raw))
+        self.known(name).unwrap_or_else(|| self.ctx.trigger0(name, comp, raw))
     }
 
     fn redirect(&self, kind: &str, arg: Option<f64>) -> Option<Self> {
         let ctx = self.ctx.redirect(kind, arg)?;
         let form = self.form.filter(|_| ctx.i == self.ctx.i);
-        Some(Pretending {
-            ctx,
-            form,
-            asked: self.asked,
-        })
+        Some(Pretending { ctx, form, asked: self.asked })
     }
 
     fn cmpstr(&self, name: &str, neg: bool, values: &[String]) -> bool {
@@ -72,28 +66,18 @@ impl Host for Pretending<'_, '_> {
 fn fires(controller: &Controller, host: &Pretending) -> bool {
     let all = |group: &[crate::expr::Expr]| group.iter().all(|e| truthy(e.eval(host)));
     host.asked.set(false);
-    all(&controller.trigger_all)
-        && controller.triggers.iter().any(|group| all(group))
-        && host.asked.get()
+    all(&controller.trigger_all) && controller.triggers.iter().any(|group| all(group)) && host.asked.get()
 }
 
 fn key(controller: &Controller, name: &str, host: &Pretending) -> PalKey {
-    let number = |i: usize| {
-        controller
-            .param(name)
-            .and_then(|param| param.exprs.get(i))
-            .map_or(1, |e| e.eval(host) as i32)
-    };
+    let number = |i: usize| controller.param(name).and_then(|param| param.exprs.get(i)).map_or(1, |e| e.eval(host) as i32);
     (number(0), number(1))
 }
 
 impl Match {
     pub fn costume_of_form(&self, i: usize, form: u8) -> Arc<CharDef> {
         let base = &self.fighters[i].base_def;
-        let own = (form as usize)
-            .checked_sub(1)
-            .and_then(|index| base.forms.get(index))
-            .and_then(|info| info.target.clone());
+        let own = (form as usize).checked_sub(1).and_then(|index| base.forms.get(index)).and_then(|info| info.target.clone());
         own.unwrap_or_else(|| base.clone())
     }
 
@@ -103,28 +87,13 @@ impl Match {
             return f.remap.clone();
         }
         let def = self.costume_of_form(i, form);
-        let mut worn = if Arc::ptr_eq(&def, &f.def) {
-            f.remap.clone()
-        } else {
-            vec![]
-        };
+        let mut worn = if Arc::ptr_eq(&def, &f.def) { f.remap.clone() } else { vec![] };
         let asked = Cell::new(false);
-        let host = Pretending {
-            ctx: Ctx::new(self, i),
-            form: Some(f.script_form_as(form)),
-            asked: &asked,
-        };
-        let always = ALWAYS_RUNNING
-            .iter()
-            .filter_map(|state| def.states.get(state))
-            .flat_map(|state| &state.controllers);
+        let host = Pretending { ctx: Ctx::new(self, i), form: Some(f.script_form_as(form)), asked: &asked };
+        let always = ALWAYS_RUNNING.iter().filter_map(|state| def.states.get(state)).flat_map(|state| &state.controllers);
         for controller in always.filter(|controller| controller.kind == "remappal") {
             if fires(controller, &host) {
-                recolor(
-                    &mut worn,
-                    key(controller, "source", &host),
-                    key(controller, "dest", &host),
-                );
+                recolor(&mut worn, key(controller, "source", &host), key(controller, "dest", &host));
             }
         }
         worn

@@ -17,32 +17,17 @@ pub(super) struct Digests {
 }
 
 pub(super) fn sprite_banks(vfs: &Vfs) -> Vec<(String, FileHandle)> {
-    vfs.keys()
-        .filter(|key| key.ends_with(".sff"))
-        .filter_map(|key| Some((key.clone(), vfs.handle(key)?)))
-        .collect()
+    vfs.keys().filter(|key| key.ends_with(".sff")).filter_map(|key| Some((key.clone(), vfs.handle(key)?))).collect()
 }
 
 impl Digests {
     pub(super) fn load(persist: &dyn Persist) -> Digests {
-        let packs = persist
-            .read(DIGESTS_KEY)
-            .and_then(|bytes| serde_json::from_slice(&bytes).ok())
-            .unwrap_or_default();
-        Digests {
-            packs,
-            unsaved: false,
-        }
+        let packs = persist.read(DIGESTS_KEY).and_then(|bytes| serde_json::from_slice(&bytes).ok()).unwrap_or_default();
+        Digests { packs, unsaved: false }
     }
 
     pub(super) fn trust(&self, tag: &str, installed_at: u64, banks: &[(String, FileHandle)]) {
-        let Some(pack) = self
-            .packs
-            .get(tag)
-            .filter(|pack| pack.installed_at == installed_at)
-        else {
-            return;
-        };
+        let Some(pack) = self.packs.get(tag).filter(|pack| pack.installed_at == installed_at) else { return };
         for (key, bank) in banks {
             if let Some(digest) = pack.files.get(key) {
                 bank.trust_digest(*digest);
@@ -51,22 +36,10 @@ impl Digests {
     }
 
     pub(super) fn learn(&mut self, tag: &str, installed_at: u64, banks: &[(String, FileHandle)]) {
-        let files: BTreeMap<String, u64> = banks
-            .iter()
-            .filter_map(|(key, bank)| Some((key.clone(), bank.digest()?)))
-            .collect();
-        let known = self
-            .packs
-            .get(tag)
-            .is_some_and(|pack| pack.installed_at == installed_at && pack.files == files);
+        let files: BTreeMap<String, u64> = banks.iter().filter_map(|(key, bank)| Some((key.clone(), bank.digest()?))).collect();
+        let known = self.packs.get(tag).is_some_and(|pack| pack.installed_at == installed_at && pack.files == files);
         if !known && !files.is_empty() {
-            self.packs.insert(
-                tag.to_string(),
-                Pack {
-                    installed_at,
-                    files,
-                },
-            );
+            self.packs.insert(tag.to_string(), Pack { installed_at, files });
             self.unsaved = true;
         }
     }

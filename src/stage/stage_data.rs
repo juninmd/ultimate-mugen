@@ -2,7 +2,7 @@
 //! build time (see `build.rs`) and loaded as a MUGEN stage from `<id>/stage.def`.
 
 use crate::registry::stage_bgm;
-use crate::stages::{builtin, from_mugen, Stage, StageEntry};
+use crate::stages::{from_mugen, builtin, Stage, StageEntry};
 use std::sync::Arc;
 use ume_formats::ini::{find_section, parse_ini, unquote};
 use ume_formats::stage::load_stage;
@@ -75,10 +75,7 @@ mod tests {
 
     #[test]
     fn bundled_example_is_listed_and_builds_with_its_sky() {
-        let entry = builtin_all()
-            .into_iter()
-            .find(|e| e.id == "example")
-            .expect("example stage is listed");
+        let entry = builtin_all().into_iter().find(|e| e.id == "example").expect("example stage is listed");
         assert_eq!(entry.name, "Cais da Aurora (exemplo)");
         match (entry.build)().art {
             StageArt::Mugen(bg) => {

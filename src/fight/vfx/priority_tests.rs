@@ -39,8 +39,6 @@ fn rings_floats_and_sheets_reserve_room_for_the_player() {
     v.float(7.0, 0.0, "player".into(), 8.0, [0.0, 1.0, 0.0]);
     v.sheets.spawn(SheetKind::SuperFlash, 7.0, 0.0, 40.0, 0.0);
     assert!(v.rings.len() <= MAX_RINGS && v.rings.iter().any(|r| r.priority && r.x == 7.0));
-    assert!(
-        v.floats.len() <= MAX_FLOATS && v.floats.iter().any(|f| f.priority && f.text == "player")
-    );
+    assert!(v.floats.len() <= MAX_FLOATS && v.floats.iter().any(|f| f.priority && f.text == "player"));
     assert!(v.sheets.count() <= 20 && v.sheets.has_priority_at(7.0));
 }

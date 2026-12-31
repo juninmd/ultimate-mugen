@@ -127,10 +127,8 @@ postype = p1
 fn player() -> Arc<CharDef> {
     let mut def = mugen_char("hero", PLAYER);
     let d = Arc::get_mut(&mut def).unwrap();
-    d.anims
-        .insert(1000, anim(1000, vec![frame(-1, vec![], vec![HURT])]));
-    d.anims
-        .insert(1001, anim(1001, vec![frame(-1, vec![REACH], vec![HURT])]));
+    d.anims.insert(1000, anim(1000, vec![frame(-1, vec![], vec![HURT])]));
+    d.anims.insert(1001, anim(1001, vec![frame(-1, vec![REACH], vec![HURT])]));
     d.commands = vec![parse_command("cast", "x", 1, 1)];
     def
 }
@@ -142,10 +140,8 @@ fn spammer() -> Arc<CharDef> {
 fn linked_player() -> Arc<CharDef> {
     let mut second = mugen_char("second", &format!("{LINKED_BODY}\n{PLAYER}"));
     let d = Arc::get_mut(&mut second).unwrap();
-    d.anims
-        .insert(1000, anim(1000, vec![frame(-1, vec![], vec![HURT])]));
-    d.anims
-        .insert(1001, anim(1001, vec![frame(-1, vec![REACH], vec![HURT])]));
+    d.anims.insert(1000, anim(1000, vec![frame(-1, vec![], vec![HURT])]));
+    d.anims.insert(1001, anim(1001, vec![frame(-1, vec![REACH], vec![HURT])]));
     d.commands = vec![parse_command("cast", "x", 1, 1)];
     let mut def = player();
     Arc::get_mut(&mut def).unwrap().forms = vec![FormInfo {
@@ -198,8 +194,5 @@ pub(crate) fn hold(m: &mut Match, bits: u32, ticks: usize) {
 }
 
 pub(crate) fn player_owner(m: &Match, id: u32) -> bool {
-    m.fighters[0].id == id
-        || m.fighters
-            .iter()
-            .any(|f| f.id == id && f.root == m.fighters[0].id)
+    m.fighters[0].id == id || m.fighters.iter().any(|f| f.id == id && f.root == m.fighters[0].id)
 }

@@ -3,12 +3,7 @@ use super::{Ally, App, Team};
 pub(crate) const ALLY_PICK: u8 = 8;
 
 fn squad(members: &[usize], palettes: &[i32], ally: usize) -> (Vec<usize>, Vec<i32>) {
-    let mut palettes: Vec<i32> = palettes
-        .iter()
-        .copied()
-        .chain(std::iter::repeat(1))
-        .take(members.len())
-        .collect();
+    let mut palettes: Vec<i32> = palettes.iter().copied().chain(std::iter::repeat(1)).take(members.len()).collect();
     palettes.push(1);
     (members.iter().copied().chain([ally]).collect(), palettes)
 }
@@ -23,37 +18,22 @@ impl App {
 
     pub(crate) fn ally_candidates(&self) -> Vec<usize> {
         let boss = self.boss_idx();
-        let taken = |i: usize| {
-            i == self.sel.0
-                || Some(i) == boss
-                || self
-                    .team
-                    .as_ref()
-                    .is_some_and(|team| team.members[0].contains(&i))
-        };
+        let taken = |i: usize| i == self.sel.0 || Some(i) == boss || self.team.as_ref().is_some_and(|team| team.members[0].contains(&i));
         (0..self.reg.chars.len())
             .filter(|&i| {
                 let entry = &self.reg.chars[i];
                 let id = entry.id.trim_start_matches("umf:");
-                !taken(i)
-                    && !entry.broken.get()
-                    && !id.starts_with("npc_")
-                    && (!entry.boss || self.boss_progression.is_unlocked(id))
+                !taken(i) && !entry.broken.get() && !id.starts_with("npc_") && (!entry.boss || self.boss_progression.is_unlocked(id))
             })
             .collect()
     }
 
     pub(crate) fn offers_ally(&self) -> bool {
-        self.arcade
-            .as_ref()
-            .is_some_and(|run| run.ally == Ally::Unasked)
-            && !self.ally_candidates().is_empty()
+        self.arcade.as_ref().is_some_and(|run| run.ally == Ally::Unasked) && !self.ally_candidates().is_empty()
     }
 
     pub(crate) fn answer_ally(&mut self, pick: Option<usize>) {
-        let Some(run) = self.arcade.as_mut() else {
-            return;
-        };
+        let Some(run) = self.arcade.as_mut() else { return };
         run.ally = pick.map_or(Ally::Solo, Ally::Joined);
         let Some(ally) = pick else { return };
         let (members, palettes) = match &self.team {

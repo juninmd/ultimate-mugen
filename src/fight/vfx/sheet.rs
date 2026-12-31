@@ -4,8 +4,8 @@ use ume_formats::png::decode_png;
 
 mod kind;
 
-pub(super) use kind::SheetKind;
 use kind::KINDS;
+pub(super) use kind::SheetKind;
 
 const MAX_SPRITES: usize = 20;
 
@@ -40,15 +40,10 @@ fn load(png: &[u8], pixel_art: bool) -> Option<Texture2D> {
         Some(rgba) => rgba.clone(),
         None => ume_formats::png::png_indexed_to_rgba(&decoded),
     };
-    let t = ume_formats::perf::time(
-        &format!("vfx:upload {}x{}", decoded.width, decoded.height),
-        || Texture2D::from_rgba8(decoded.width as u16, decoded.height as u16, &rgba),
-    );
-    t.set_filter(if pixel_art {
-        FilterMode::Nearest
-    } else {
-        FilterMode::Linear
+    let t = ume_formats::perf::time(&format!("vfx:upload {}x{}", decoded.width, decoded.height), || {
+        Texture2D::from_rgba8(decoded.width as u16, decoded.height as u16, &rgba)
     });
+    t.set_filter(if pixel_art { FilterMode::Nearest } else { FilterMode::Linear });
     Some(t)
 }
 
@@ -61,16 +56,7 @@ impl SheetFx {
             }
             self.sprites.remove(evict);
         }
-        self.sprites.push(SheetSprite {
-            kind,
-            x,
-            y,
-            size,
-            rot,
-            flip: false,
-            t: 0.0,
-            priority: self.priority,
-        });
+        self.sprites.push(SheetSprite { kind, x, y, size, rot, flip: false, t: 0.0, priority: self.priority });
     }
 
     pub(super) fn spawn_facing(&mut self, kind: SheetKind, x: f32, y: f32, size: f32, facing: f32) {
@@ -126,17 +112,7 @@ impl SheetFx {
     }
 
     #[allow(clippy::too_many_arguments)]
-    pub(super) fn hit(
-        &mut self,
-        x: f32,
-        y: f32,
-        damage: f32,
-        heavy: bool,
-        flare: f32,
-        ring: f32,
-        spark_rot: f32,
-        feet: Option<(f32, f32)>,
-    ) {
+    pub(super) fn hit(&mut self, x: f32, y: f32, damage: f32, heavy: bool, flare: f32, ring: f32, spark_rot: f32, feet: Option<(f32, f32)>) {
         self.spawn(SheetKind::HitSpark, x, y, flare * 1.8, spark_rot);
         if heavy || damage >= 90.0 {
             self.spawn(SheetKind::CritHit, x, y, ring * 1.6, 0.0);
@@ -187,19 +163,10 @@ impl SheetFx {
         self.texture(kind).is_some()
     }
 
-    pub(super) fn draw_spark(
-        &self,
-        center: Vec2,
-        size: f32,
-        rotation: f32,
-        progress: f32,
-        tint: Color,
-    ) -> bool {
+    pub(super) fn draw_spark(&self, center: Vec2, size: f32, rotation: f32, progress: f32, tint: Color) -> bool {
         let kind = SheetKind::HitSpark;
         let spec = kind.spec();
-        let Some(tex) = self.texture(kind) else {
-            return false;
-        };
+        let Some(tex) = self.texture(kind) else { return false };
         let frame = (progress.clamp(0.0, 0.999) * spec.frames as f32) as usize;
         let (col, row) = (frame % spec.cols, frame / spec.cols);
         let k = size / spec.cell.0;
@@ -210,12 +177,7 @@ impl SheetFx {
             tint,
             DrawTextureParams {
                 dest_size: Some(vec2(spec.cell.0 * k, spec.cell.1 * k)),
-                source: Some(Rect::new(
-                    col as f32 * spec.cell.0,
-                    row as f32 * spec.cell.1,
-                    spec.cell.0,
-                    spec.cell.1,
-                )),
+                source: Some(Rect::new(col as f32 * spec.cell.0, row as f32 * spec.cell.1, spec.cell.0, spec.cell.1)),
                 rotation,
                 ..Default::default()
             },
@@ -250,16 +212,8 @@ impl SheetFx {
             let (col, row) = (frame % spec.cols, frame / spec.cols);
             let k = s.size * scale / spec.cell.0;
             let at = tp(s.x, s.y);
-            let pivot_x = if s.flip {
-                spec.cell.0 - spec.pivot.0
-            } else {
-                spec.pivot.0
-            };
-            let alpha = if spec.additive {
-                (1.0 - progress).sqrt()
-            } else {
-                1.0
-            } * gain.clamp(0.0, 1.0);
+            let pivot_x = if s.flip { spec.cell.0 - spec.pivot.0 } else { spec.pivot.0 };
+            let alpha = if spec.additive { (1.0 - progress).sqrt() } else { 1.0 } * gain.clamp(0.0, 1.0);
             draw_texture_ex(
                 tex,
                 at.x - pivot_x * k,
@@ -267,12 +221,7 @@ impl SheetFx {
                 Color::new(1.0, 1.0, 1.0, alpha),
                 DrawTextureParams {
                     dest_size: Some(vec2(spec.cell.0 * k, spec.cell.1 * k)),
-                    source: Some(Rect::new(
-                        col as f32 * spec.cell.0,
-                        row as f32 * spec.cell.1,
-                        spec.cell.0,
-                        spec.cell.1,
-                    )),
+                    source: Some(Rect::new(col as f32 * spec.cell.0, row as f32 * spec.cell.1, spec.cell.0, spec.cell.1)),
                     rotation: s.rot,
                     flip_x: s.flip,
                     ..Default::default()

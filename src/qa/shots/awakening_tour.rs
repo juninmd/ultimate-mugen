@@ -10,12 +10,7 @@ const MOMENTS: [(&str, usize); 3] = [("burst", 22), ("peak", 26), ("rest", 150)]
 fn step(app: &mut App, ticks: usize) {
     for _ in 0..ticks {
         if let Some(s) = app.session.as_mut() {
-            for (f, x) in
-                s.m.fighters
-                    .iter_mut()
-                    .filter(|f| !f.is_helper)
-                    .zip([-60.0, 130.0])
-            {
+            for (f, x) in s.m.fighters.iter_mut().filter(|f| !f.is_helper).zip([-60.0, 130.0]) {
                 f.ctrl = false;
                 f.pos.x = x;
             }
@@ -45,19 +40,11 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         app.mode = Mode::Watch;
         app.sel = (find(app, id), find(app, "npc_brute"), stage(app, &place));
         app.start_fight().await;
-        let Some(s) = app.session.as_mut() else {
-            continue;
-        };
+        let Some(s) = app.session.as_mut() else { continue };
         let forms = s.m.fighters[0].form_count();
         step(app, 420);
         for _ in 0..90 {
-            if app
-                .session
-                .as_ref()
-                .is_some_and(|s| s.m.round_state == 2 && s.m.pause.is_none())
-            {
-                break;
-            }
+            if app.session.as_ref().is_some_and(|s| s.m.round_state == 2 && s.m.pause.is_none()) { break; }
             step(app, 10);
         }
         step(app, 60);

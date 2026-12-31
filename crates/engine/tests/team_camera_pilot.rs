@@ -45,13 +45,7 @@ fn the_camera_keeps_the_human_framed_when_the_team_scatters_in_the_arena() {
     }
     assert!(m.fighters[0].piloted);
     assert!(!m.fighters[1].piloted);
-    assert!(
-        pilot_on_screen(&m),
-        "pilot at {} outside view centred on {} (w {})",
-        m.fighters[0].pos.x,
-        m.camera.x,
-        m.view_w
-    );
+    assert!(pilot_on_screen(&m), "pilot at {} outside view centred on {} (w {})", m.fighters[0].pos.x, m.camera.x, m.view_w);
 }
 
 #[test]
@@ -63,10 +57,7 @@ fn without_a_human_pilot_the_arena_camera_keeps_framing_the_crowd() {
         m.tick(&[0; 4]);
     }
     assert!(!m.fighters[0].piloted);
-    assert!(
-        !pilot_on_screen(&m),
-        "the crowd wins when nobody is a human pilot"
-    );
+    assert!(!pilot_on_screen(&m), "the crowd wins when nobody is a human pilot");
 }
 
 #[test]

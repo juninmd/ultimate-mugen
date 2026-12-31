@@ -33,13 +33,10 @@ pub fn decode(text: &str) -> Result<StoredReplay, String> {
         return Err("Replay inválido: link grande demais".into());
     }
     let bytes = unbase64url(text.trim()).ok_or("Replay inválido: link corrompido")?;
-    let rest = bytes
-        .strip_prefix(MAGIC)
-        .ok_or("Replay inválido: link de outra versão")?;
+    let rest = bytes.strip_prefix(MAGIC).ok_or("Replay inválido: link de outra versão")?;
     let mut r = Reader { bytes: rest, at: 0 };
     let meta_len = r.len(rest.len())?;
-    let meta =
-        std::str::from_utf8(r.take(meta_len)?).map_err(|_| "Replay inválido: link corrompido")?;
+    let meta = std::str::from_utf8(r.take(meta_len)?).map_err(|_| "Replay inválido: link corrompido")?;
     let mut replay = StoredReplay::from_json(meta)?;
     let slots = r.len(64)?;
     if slots == 0 {
@@ -53,16 +50,10 @@ pub fn decode(text: &str) -> Result<StoredReplay, String> {
         if n == 0 {
             return Err("Replay inválido: trecho vazio".into());
         }
-        frames = frames
-            .checked_add(n)
-            .filter(|f| *f <= MAX_REPLAY_FRAMES)
-            .ok_or("Replay inválido: número de quadros excede o limite")?;
+        frames = frames.checked_add(n).filter(|f| *f <= MAX_REPLAY_FRAMES).ok_or("Replay inválido: número de quadros excede o limite")?;
         let mut bits = Vec::with_capacity(slots);
         for _ in 0..slots {
-            bits.push(
-                u32::try_from(r.varint()?)
-                    .map_err(|_| "Replay inválido: entrada fora do limite")?,
-            );
+            bits.push(u32::try_from(r.varint()?).map_err(|_| "Replay inválido: entrada fora do limite")?);
         }
         runs.push((n, bits));
     }
@@ -100,10 +91,7 @@ impl<'a> Reader<'a> {
     fn varint(&mut self) -> Result<u64, String> {
         let mut v = 0u64;
         for shift in (0..64).step_by(7) {
-            let byte = *self
-                .bytes
-                .get(self.at)
-                .ok_or("Replay inválido: link truncado")?;
+            let byte = *self.bytes.get(self.at).ok_or("Replay inválido: link truncado")?;
             self.at += 1;
             v |= u64::from(byte & 0x7f) << shift;
             if byte & 0x80 == 0 {
@@ -114,18 +102,11 @@ impl<'a> Reader<'a> {
     }
 
     fn len(&mut self, max: usize) -> Result<usize, String> {
-        usize::try_from(self.varint()?)
-            .ok()
-            .filter(|v| *v <= max)
-            .ok_or_else(|| "Replay inválido: link corrompido".into())
+        usize::try_from(self.varint()?).ok().filter(|v| *v <= max).ok_or_else(|| "Replay inválido: link corrompido".into())
     }
 
     fn take(&mut self, n: usize) -> Result<&'a [u8], String> {
-        let end = self
-            .at
-            .checked_add(n)
-            .filter(|e| *e <= self.bytes.len())
-            .ok_or("Replay inválido: link truncado")?;
+        let end = self.at.checked_add(n).filter(|e| *e <= self.bytes.len()).ok_or("Replay inválido: link truncado")?;
         let out = &self.bytes[self.at..end];
         self.at = end;
         Ok(out)
@@ -135,10 +116,7 @@ impl<'a> Reader<'a> {
 fn base64url(bytes: &[u8]) -> String {
     let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
     for chunk in bytes.chunks(3) {
-        let n = chunk
-            .iter()
-            .enumerate()
-            .fold(0u32, |acc, (i, b)| acc | u32::from(*b) << (16 - 8 * i));
+        let n = chunk.iter().enumerate().fold(0u32, |acc, (i, b)| acc | u32::from(*b) << (16 - 8 * i));
         for i in 0..=chunk.len() {
             out.push(ALPHABET[(n >> (18 - 6 * i) & 63) as usize] as char);
         }

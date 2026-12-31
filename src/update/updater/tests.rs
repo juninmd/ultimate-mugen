@@ -72,11 +72,7 @@ fn poll_keeps_channel_open_during_download_progress_and_ready() {
             total: 100,
         }
     );
-    tx.send(Event::Progress {
-        done: 50,
-        total: 100,
-    })
-    .unwrap();
+    tx.send(Event::Progress { done: 50, total: 100 }).unwrap();
     assert_eq!(
         updater.poll(),
         &State::Downloading {

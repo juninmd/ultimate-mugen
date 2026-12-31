@@ -64,16 +64,14 @@ impl App {
         match self.updater.state() {
             State::Checking => tr3("Verificando…", "Checking…", "Buscando…").into(),
             State::UpToDate => tr3("Atualizado", "Up to date", "Actualizado").into(),
-            State::Available(u) if u.binary.is_some() => {
-                format!("{} v{}", tr3("Instalar", "Install", "Instalar"), u.version)
-            }
+            State::Available(u) if u.binary.is_some() => format!(
+                "{} v{}",
+                tr3("Instalar", "Install", "Instalar"),
+                u.version
+            ),
             State::Available(u) => format!("v{}", u.version),
             State::Downloading { done, total, .. } => {
-                let p = if *total > 0 {
-                    done.saturating_mul(100) / *total
-                } else {
-                    0
-                };
+                let p = if *total > 0 { done.saturating_mul(100) / *total } else { 0 };
                 format!("{p}%")
             }
             State::Ready { .. } => tr3("Reiniciando…", "Restarting…", "Reiniciando…").into(),
@@ -121,15 +119,8 @@ impl App {
             (false, false) => Color::new(1.0, 1.0, 1.0, 0.10),
         };
         self.ui.rect(x, y, w, h, bg);
-        self.ui.text_bold(
-            label,
-            x + w / 2.0,
-            y + 26.0,
-            17.0,
-            WHITE,
-            hex("#12051f"),
-            Align::Center,
-        );
+        self.ui
+            .text_bold(label, x + w / 2.0, y + 26.0, 17.0, WHITE, hex("#12051f"), Align::Center);
         self.clicked_rect(x, y, w, h)
     }
 
@@ -168,15 +159,7 @@ impl App {
                 "descarga solo si aceptas"
             )
         );
-        self.ui.text(
-            &facts,
-            x + 24.0,
-            y + 70.0,
-            16.0,
-            hex("#a49cc0"),
-            Align::Left,
-            false,
-        );
+        self.ui.text(&facts, x + 24.0, y + 70.0, 16.0, hex("#a49cc0"), Align::Left, false);
         if self.update_button(
             ACCEPT,
             tr3("Atualizar agora", "Update now", "Actualizar ahora"),
@@ -184,7 +167,11 @@ impl App {
         ) {
             self.updater.accept();
             self.audio.sfx("confirm");
-        } else if self.update_button(LATER, tr3("Agora não", "Not now", "Ahora no"), false) {
+        } else if self.update_button(
+            LATER,
+            tr3("Agora não", "Not now", "Ahora no"),
+            false,
+        ) {
             self.updater.dismiss();
             self.audio.sfx("select");
         }
@@ -193,12 +180,7 @@ impl App {
     pub(super) fn apply_update_if_ready(&mut self) {
         if !matches!(
             self.screen,
-            Screen::Title
-                | Screen::Menu { .. }
-                | Screen::Settings {
-                    from_fight: false,
-                    ..
-                }
+            Screen::Title | Screen::Menu { .. } | Screen::Settings { from_fight: false, .. }
         ) {
             return;
         }

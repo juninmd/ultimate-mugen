@@ -24,11 +24,7 @@ pub(super) async fn run(app: &mut App, dir: &str) {
         app.screen = Screen::Replays { cur: 0 };
         screen(app, dir, &format!("{code}-replays"), AFTER_WIPE).await;
         for tab in [0usize, 3, 4, 5] {
-            app.screen = Screen::Settings {
-                tab,
-                cur: 1,
-                from_fight: false,
-            };
+            app.screen = Screen::Settings { tab, cur: 1, from_fight: false };
             screen(app, dir, &format!("{code}-settings-{tab}"), AFTER_WIPE).await;
         }
         app.mode = Mode::Arcade;
@@ -42,11 +38,7 @@ pub(super) async fn run(app: &mut App, dir: &str) {
         screen(app, dir, &format!("{code}-arcade-vs"), 2).await;
         app.arcade = None;
         app.mode = Mode::Cpu;
-        app.screen = Screen::Select {
-            cur: [find(app, "kaito"), find(app, "akio")],
-            picking: 0,
-            picked: [None, None],
-        };
+        app.screen = Screen::Select { cur: [find(app, "kaito"), find(app, "akio")], picking: 0, picked: [None, None] };
         screen(app, dir, &format!("{code}-select"), 60).await;
         app.screen = Screen::Stages { cur: 1 };
         screen(app, dir, &format!("{code}-stages"), AFTER_WIPE).await;

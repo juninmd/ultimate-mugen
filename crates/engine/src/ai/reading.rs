@@ -33,12 +33,7 @@ impl Profile {
             self.jump += JUMP_GAIN;
         }
         self.was_airborne = airborne;
-        self.guard = self.guard * GUARD_DECAY
-            + if GUARD_STATES.contains(&e.state_no) {
-                GUARD_GAIN
-            } else {
-                0.0
-            };
+        self.guard = self.guard * GUARD_DECAY + if GUARD_STATES.contains(&e.state_no) { GUARD_GAIN } else { 0.0 };
     }
 
     fn turtles(&self) -> bool {
@@ -46,19 +41,11 @@ impl Profile {
     }
 
     pub(super) fn pressure_bonus(&self) -> f32 {
-        if self.turtles() {
-            TURTLE_PRESSURE_BONUS
-        } else {
-            0.0
-        }
+        if self.turtles() { TURTLE_PRESSURE_BONUS } else { 0.0 }
     }
 
     pub(super) fn anti_air_bonus(&self) -> f32 {
-        if self.jumps_a_lot() {
-            JUMPY_ANTI_AIR_BONUS
-        } else {
-            0.0
-        }
+        if self.jumps_a_lot() { JUMPY_ANTI_AIR_BONUS } else { 0.0 }
     }
 
     fn jumps_a_lot(&self) -> bool {
@@ -82,11 +69,7 @@ fn guard_direction(e: &Fighter) -> Option<u32> {
 
 impl Ai {
     pub(super) fn block_hold(&mut self, e: &Fighter, back: u32) -> u32 {
-        let direction = guard_direction(e).unwrap_or(if e.state_type == 'C' || self.r() < 0.3 {
-            k::D
-        } else {
-            0
-        });
+        let direction = guard_direction(e).unwrap_or(if e.state_type == 'C' || self.r() < 0.3 { k::D } else { 0 });
         back | direction
     }
 
@@ -94,22 +77,11 @@ impl Ai {
         e.move_type == 'A' && e.state_time >= read_delay(self.level)
     }
 
-    pub(super) fn punish_guarded(
-        &mut self,
-        m: &Match,
-        me: usize,
-        ei: usize,
-        near: f32,
-    ) -> Option<usize> {
+    pub(super) fn punish_guarded(&mut self, m: &Match, me: usize, ei: usize, near: f32) -> Option<usize> {
         let (f, e) = (&m.fighters[me], &m.fighters[ei]);
         let dist = (e.pos.x - f.pos.x).abs();
         let open = e.move_type == 'A' && e.move_guarded > 0 && !e.ctrl;
-        if !open
-            || !f.ctrl
-            || f.state_type == 'A'
-            || dist > near * PUNISH_REACH
-            || self.r() >= PUNISH_CHANCE + self.level as f32 * 0.04
-        {
+        if !open || !f.ctrl || f.state_type == 'A' || dist > near * PUNISH_REACH || self.r() >= PUNISH_CHANCE + self.level as f32 * 0.04 {
             return None;
         }
         let pool = self.attack.clone();

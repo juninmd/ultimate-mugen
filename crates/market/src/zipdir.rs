@@ -25,10 +25,7 @@ fn u32_at(b: &[u8], at: usize) -> u64 {
 }
 
 pub fn from_tail(tail: &[u8], tail_start: u64) -> Result<Step, String> {
-    let at = (0..tail.len().saturating_sub(21))
-        .rev()
-        .find(|&i| tail[i..i + 4] == EOCD_SIG)
-        .ok_or("zip end record not found")?;
+    let at = (0..tail.len().saturating_sub(21)).rev().find(|&i| tail[i..i + 4] == EOCD_SIG).ok_or("zip end record not found")?;
     let rec = &tail[at..];
     if rec.len() < 22 {
         return Err("truncated zip end record".into());
@@ -44,11 +41,7 @@ pub fn from_tail(tail: &[u8], tail_start: u64) -> Result<Step, String> {
         let from = (offset - tail_start) as usize;
         return from_directory(&tail[from..from + size as usize], count).map(Step::Done);
     }
-    Ok(Step::Fetch {
-        start: offset,
-        end: offset + size.max(1) - 1,
-        count,
-    })
+    Ok(Step::Fetch { start: offset, end: offset + size.max(1) - 1, count })
 }
 
 pub fn from_directory(bytes: &[u8], count: usize) -> Result<Vec<TreeEntry>, String> {
@@ -58,12 +51,7 @@ pub fn from_directory(bytes: &[u8], count: usize) -> Result<Vec<TreeEntry>, Stri
         if at + 46 > bytes.len() || bytes[at..at + 4] != ENTRY_SIG {
             return Err("corrupt zip directory".into());
         }
-        let (size, name_len, extra, comment) = (
-            u32_at(bytes, at + 24),
-            u16_at(bytes, at + 28),
-            u16_at(bytes, at + 30),
-            u16_at(bytes, at + 32),
-        );
+        let (size, name_len, extra, comment) = (u32_at(bytes, at + 24), u16_at(bytes, at + 28), u16_at(bytes, at + 30), u16_at(bytes, at + 32));
         let name_end = at + 46 + name_len;
         if name_end > bytes.len() {
             return Err("corrupt zip directory".into());
@@ -71,11 +59,7 @@ pub fn from_directory(bytes: &[u8], count: usize) -> Result<Vec<TreeEntry>, Stri
         let name = String::from_utf8_lossy(&bytes[at + 46..name_end]).replace('\\', "/");
         if !name.ends_with('/') {
             if let Some(path) = safe_rel_path(&name) {
-                out.push(TreeEntry {
-                    path,
-                    size,
-                    sha: String::new(),
-                });
+                out.push(TreeEntry { path, size, sha: String::new() });
             }
         }
         at = name_end + extra + comment;
@@ -111,28 +95,11 @@ mod tests {
 
     #[test]
     fn directory_inside_the_tail_is_read_without_another_request() {
-        let z = zip(
-            &[
-                ("kfm/", 0),
-                ("kfm/kfm.def", 10),
-                ("kfm/kfm.sff", 99),
-                ("../evil", 1),
-            ],
-            100,
-            0,
-        );
+        let z = zip(&[("kfm/", 0), ("kfm/kfm.def", 10), ("kfm/kfm.sff", 99), ("../evil", 1)], 100, 0);
         let (start, end) = tail_range(z.len() as u64).unwrap();
         let step = from_tail(&z[start as usize..=end as usize], start).unwrap();
-        let Step::Done(entries) = step else {
-            panic!("{step:?}")
-        };
-        assert_eq!(
-            entries
-                .iter()
-                .map(|e| (e.path.as_str(), e.size))
-                .collect::<Vec<_>>(),
-            vec![("kfm/kfm.def", 10), ("kfm/kfm.sff", 99)]
-        );
+        let Step::Done(entries) = step else { panic!("{step:?}") };
+        assert_eq!(entries.iter().map(|e| (e.path.as_str(), e.size)).collect::<Vec<_>>(), vec![("kfm/kfm.def", 10), ("kfm/kfm.sff", 99)]);
     }
 
     #[test]
@@ -140,21 +107,9 @@ mod tests {
         let z = zip(&[("a/a.def", 1), ("b/b.def", 2)], 10, 200_000);
         let size = z.len() as u64;
         let (start, end) = tail_range(size).unwrap();
-        let Step::Fetch {
-            start: a,
-            end: b,
-            count,
-        } = from_tail(&z[start as usize..=end as usize], start).unwrap()
-        else {
-            panic!("expected a fetch")
-        };
+        let Step::Fetch { start: a, end: b, count } = from_tail(&z[start as usize..=end as usize], start).unwrap() else { panic!("expected a fetch") };
         assert_eq!(count, 2);
-        assert_eq!(
-            from_directory(&z[a as usize..=b as usize], count)
-                .unwrap()
-                .len(),
-            2
-        );
+        assert_eq!(from_directory(&z[a as usize..=b as usize], count).unwrap().len(), 2);
     }
 
     #[test]

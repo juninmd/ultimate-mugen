@@ -28,24 +28,13 @@ pub(super) fn draw<P: Fn(f32, f32) -> Vec2>(p: &P, s: f32, gt: f32, ring: Ring) 
     let c = p(ring.cx, ring.cy);
     let r = ring.r * s;
     let rim = r + 3.0 * s;
-    poly::circle(
-        c + vec2(0.0, 1.1 * s),
-        rim + 0.4 * s,
-        Color::new(0.0, 0.0, 0.0, 0.35),
-    );
+    poly::circle(c + vec2(0.0, 1.1 * s), rim + 0.4 * s, Color::new(0.0, 0.0, 0.0, 0.35));
     poly::circle(c, rim, Color::new(0.06, 0.05, 0.14, 0.97));
     poly::circle(c, r - 0.6 * s, Color::new(0.11, 0.09, 0.22, 0.97));
     poly::ring(c, rim, 0.5 * s, Color::new(1.0, 1.0, 1.0, 0.45));
     let quarter = std::f32::consts::FRAC_PI_4;
     for (side, middle) in [(0, std::f32::consts::PI), (1, 0.0)] {
-        arc(
-            c,
-            rim,
-            1.1 * s,
-            middle - quarter,
-            middle + quarter,
-            super::side_color(side),
-        );
+        arc(c, rim, 1.1 * s, middle - quarter, middle + quarter, super::side_color(side));
     }
     poly::ring(c, r, 1.4 * s, Color::new(1.0, 1.0, 1.0, 0.12));
     let frac = ring.frac.clamp(0.0, 1.0);

@@ -9,43 +9,26 @@ impl App {
             return self.boss_take_pick(cur);
         }
         let me = cur[0];
-        let stay = Screen::Select {
-            cur,
-            picking: 0,
-            picked: [None, None],
-        };
+        let stay = Screen::Select { cur, picking: 0, picked: [None, None] };
         if self.team_pick.len() >= self.team_n && !self.arena.random {
             self.arena.foe = me;
             self.arena_launch();
             return;
         }
         if self.already_on_team(me) {
-            self.msg = tr3(
-                "Este lutador já está na equipe.",
-                "This fighter is already on the team.",
-                "Este luchador ya está en el equipo.",
-            )
-            .into();
+            self.msg = tr3("Este lutador já está na equipe.", "This fighter is already on the team.", "Este luchador ya está en el equipo.").into();
             self.screen = stay;
             return;
         }
         self.team_pick.push(me);
         self.note_recent(me);
-        self.team_pal.push(
-            self.pal_pick
-                .clamp(1, crate::settings::PALETTE_COUNT as i32),
-        );
+        self.team_pal.push(self.pal_pick.clamp(1, crate::settings::PALETTE_COUNT as i32));
         if self.team_pick.len() < self.team_n {
             self.screen = stay;
         } else if self.arena.random {
             self.arena_launch();
         } else {
-            self.msg = tr3(
-                "Agora escolha o inimigo.",
-                "Now choose the enemy.",
-                "Ahora elige al enemigo.",
-            )
-            .into();
+            self.msg = tr3("Agora escolha o inimigo.", "Now choose the enemy.", "Ahora elige al enemigo.").into();
             self.screen = stay;
         }
     }
@@ -63,12 +46,7 @@ impl App {
     }
 
     #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
-    pub(crate) fn arena_link_params(
-        &mut self,
-        enemies: Option<usize>,
-        squad: Option<usize>,
-        at_once: Option<usize>,
-    ) {
+    pub(crate) fn arena_link_params(&mut self, enemies: Option<usize>, squad: Option<usize>, at_once: Option<usize>) {
         if let Some(n) = enemies {
             self.arena.total = n.clamp(1, ume_engine::matchs::SWARM_MAX_TOTAL as usize);
         }
@@ -91,13 +69,8 @@ impl App {
         }
         self.arena.random = true;
         let lead = self.sel.0;
-        let mates = self
-            .opponent_pool()
-            .into_iter()
-            .filter(|&i| i != lead && !self.reg.chars[i].broken.get() && !self.reg.chars[i].boss);
-        self.team_pick = std::iter::once(lead)
-            .chain(mates.take(self.arena.squad - 1))
-            .collect();
+        let mates = self.opponent_pool().into_iter().filter(|&i| i != lead && !self.reg.chars[i].broken.get() && !self.reg.chars[i].boss);
+        self.team_pick = std::iter::once(lead).chain(mates.take(self.arena.squad - 1)).collect();
         self.team_n = self.team_pick.len();
         self.team_pal = vec![1; self.team_pick.len()];
         self.arena_build_team();
@@ -111,11 +84,7 @@ impl App {
         let mut pool: Vec<usize> = self
             .opponent_pool()
             .into_iter()
-            .filter(|i| {
-                !self.team_pick.contains(i)
-                    && !self.reg.chars[*i].broken.get()
-                    && !self.reg.chars[*i].boss
-            })
+            .filter(|i| !self.team_pick.contains(i) && !self.reg.chars[*i].broken.get() && !self.reg.chars[*i].boss)
             .collect();
         if pool.is_empty() {
             pool = self.team_pick.clone();
@@ -131,12 +100,7 @@ impl App {
     }
 }
 
-pub(crate) fn spread_foes(
-    mut pool: Vec<usize>,
-    cap: usize,
-    slots: usize,
-    mut roll: impl FnMut() -> usize,
-) -> Vec<usize> {
+pub(crate) fn spread_foes(mut pool: Vec<usize>, cap: usize, slots: usize, mut roll: impl FnMut() -> usize) -> Vec<usize> {
     let wanted = cap.min(pool.len());
     let mut distinct = Vec::with_capacity(wanted);
     while distinct.len() < wanted {
@@ -170,11 +134,7 @@ mod tests {
         kinds.dedup();
         assert_eq!(kinds.len(), 6);
         for k in &kinds {
-            assert_eq!(
-                foes.iter().filter(|f| *f == k).count(),
-                2,
-                "copies are spread evenly, no fighter floods the field"
-            );
+            assert_eq!(foes.iter().filter(|f| *f == k).count(), 2, "copies are spread evenly, no fighter floods the field");
         }
     }
 

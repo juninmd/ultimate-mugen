@@ -94,6 +94,7 @@ pub(super) fn layers() -> Vec<Layer> {
                 );
             },
         ),
+
         // 1 far bamboo silhouettes in mist
         lay(
             2.0,
@@ -137,8 +138,10 @@ pub(super) fn layers() -> Vec<Layer> {
                 haze(pm, t.sx, (0.0, 0.0, w, 260.0), "#3a8a88", 0.35, 0.6);
             },
         ),
+
         // 2 dynamic swaying mid grove, 3 dynamic near grove
         dynamic(900.0, 260.0, -10.0, 0.42, 0.42, false),
+
         dynamic(1100.0, 260.0, -10.0, 0.72, 0.72, false),
     ]
 }

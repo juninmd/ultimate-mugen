@@ -38,8 +38,11 @@ fn late_sprite_packs_replace_cached_native_definitions() {
     assert!(entry.peek(1).is_some());
     assert!(entry.peek(2).is_some());
 
-    ume_native::insert_sprite_pack(character, &sprite_pack(character, tiny_skia::Color::WHITE))
-        .unwrap();
+    ume_native::insert_sprite_pack(
+        character,
+        &sprite_pack(character, tiny_skia::Color::WHITE),
+    )
+    .unwrap();
     assert!(
         entry.peek(1).is_none(),
         "a downloaded pack must invalidate the procedural preview"
@@ -51,29 +54,23 @@ fn late_sprite_packs_replace_cached_native_definitions() {
     let refreshed = entry.load_preview(1).unwrap();
     assert!(!Arc::ptr_eq(&preview, &refreshed));
     assert_eq!(
-        refreshed.sprites[&(9000, 1)]
-            .image
-            .as_ref()
-            .unwrap()
-            .rgba()
-            .as_slice(),
+        refreshed.sprites[&(9000, 1)].image.as_ref().unwrap().rgba().as_slice(),
         [255u8; 4]
     );
 
     let other = "unrelated_sprite_cache_regression";
-    ume_native::insert_sprite_pack(other, &sprite_pack(other, tiny_skia::Color::BLACK)).unwrap();
+    ume_native::insert_sprite_pack(other, &sprite_pack(other, tiny_skia::Color::BLACK))
+        .unwrap();
     assert!(Arc::ptr_eq(&refreshed, &entry.peek(1).unwrap()));
 
-    ume_native::insert_sprite_pack(character, &sprite_pack(character, tiny_skia::Color::BLACK))
-        .unwrap();
+    ume_native::insert_sprite_pack(
+        character,
+        &sprite_pack(character, tiny_skia::Color::BLACK),
+    )
+    .unwrap();
     let replaced = entry.load(1).unwrap();
     assert_eq!(
-        replaced.sprites[&(9000, 1)]
-            .image
-            .as_ref()
-            .unwrap()
-            .rgba()
-            .as_slice(),
+        replaced.sprites[&(9000, 1)].image.as_ref().unwrap().rgba().as_slice(),
         [0u8, 0, 0, 255]
     );
 }
@@ -87,15 +84,9 @@ fn entry_stats_does_not_load_preview_or_decode_sprites() {
     let mugen_idx = reg.chars.iter().position(|c| c.mugen).unwrap();
     let native = reg.chars[native_idx].stats();
     assert!(native.attack > 0.0 && native.life > 0.0 && native.walk > 0.0 && native.power > 0.0);
-    assert!(
-        reg.chars[native_idx].peek(1).is_none(),
-        "native preview must not be forced"
-    );
+    assert!(reg.chars[native_idx].peek(1).is_none(), "native preview must not be forced");
 
     let mugen = reg.chars[mugen_idx].stats();
     assert!(mugen.attack > 0.0 && mugen.life > 0.0 && mugen.walk > 0.0 && mugen.power > 0.0);
-    assert!(
-        reg.chars[mugen_idx].peek(1).is_none(),
-        "mugen preview/definition must not be loaded"
-    );
+    assert!(reg.chars[mugen_idx].peek(1).is_none(), "mugen preview/definition must not be loaded");
 }

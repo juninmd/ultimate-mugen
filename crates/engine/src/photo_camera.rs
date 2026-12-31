@@ -13,11 +13,7 @@ pub struct PhotoView {
 
 impl Default for PhotoView {
     fn default() -> Self {
-        PhotoView {
-            dx: 0.0,
-            dy: 0.0,
-            zoom: 1.0,
-        }
+        PhotoView { dx: 0.0, dy: 0.0, zoom: 1.0 }
     }
 }
 

@@ -57,15 +57,7 @@ fn aimed(view: &View, peril: &Peril) {
     let (near, s) = (peril.warning(), view.scale);
     let (x, foot) = (view.x(peril.x), view.y(4.0));
     let half = peril.nature.half * s;
-    draw_ellipse_segments(
-        x,
-        foot,
-        half,
-        8.0 * s,
-        0.0,
-        28,
-        faded(SAKURA, 0.18 + 0.30 * near),
-    );
+    draw_ellipse_segments(x, foot, half, 8.0 * s, 0.0, 28, faded(SAKURA, 0.18 + 0.30 * near));
     additive(|| {
         glow(x, foot, half * 1.4, faded(SAKURA, 0.2 + 0.4 * near));
         let top = view.y(-HOVER + SWORD);
@@ -83,14 +75,7 @@ fn sword(view: &View, x: f32, high: f32, alpha: f32, ink: Color) {
     let (x, hilt) = (view.x(x), view.y(-high));
     let tip = hilt + SWORD * 0.78 * s;
     let wide = 5.2 * s;
-    additive(|| {
-        glow(
-            x,
-            hilt + SWORD * 0.4 * s,
-            46.0 * s,
-            faded(SAKURA, 0.5 * alpha),
-        )
-    });
+    additive(|| glow(x, hilt + SWORD * 0.4 * s, 46.0 * s, faded(SAKURA, 0.5 * alpha)));
     let blade = [
         vec2(x - wide, hilt),
         vec2(x + wide, hilt),
@@ -103,14 +88,7 @@ fn sword(view: &View, x: f32, high: f32, alpha: f32, ink: Color) {
     }
     let core = faded(SAKURA, 0.9 * alpha);
     draw_line(x, hilt, x, tip - 8.0 * s, 1.3 * s, core);
-    draw_line(
-        x - 12.0 * s,
-        hilt,
-        x + 12.0 * s,
-        hilt,
-        4.0 * s,
-        faded(SAKURA, alpha),
-    );
+    draw_line(x - 12.0 * s, hilt, x + 12.0 * s, hilt, 4.0 * s, faded(SAKURA, alpha));
     draw_line(x, hilt, x, hilt - 24.0 * s, 4.2 * s, faded(INDIGO, alpha));
 }
 
@@ -121,13 +99,7 @@ fn planted(view: &View, peril: &Peril) {
     let fall = (peril.age as f32 / 4.0).min(1.0);
     let foot = view.y(4.0);
     let x = view.x(peril.x);
-    sword(
-        view,
-        peril.x,
-        HOVER - 14.0 - (HOVER - 14.0 - SWORD * 0.70) * fall,
-        fade,
-        STEEL,
-    );
+    sword(view, peril.x, HOVER - 14.0 - (HOVER - 14.0 - SWORD * 0.70) * fall, fade, STEEL);
     if fall < 1.0 {
         return;
     }
@@ -152,14 +124,7 @@ fn marching(view: &View, peril: &Peril) {
     let s = view.scale;
     let foot = view.y(5.0);
     let head = (peril.x * peril.dir / ROW_STEP).floor();
-    additive(|| {
-        glow(
-            view.x(peril.x),
-            foot - 12.0 * s,
-            60.0 * s,
-            faded(INDIGO, 0.8),
-        )
-    });
+    additive(|| glow(view.x(peril.x), foot - 12.0 * s, 60.0 * s, faded(INDIGO, 0.8)));
     for k in (0..ROW).rev() {
         let slot = head - k as f32;
         let along = slot * ROW_STEP * peril.dir;
@@ -189,13 +154,6 @@ fn gust(view: &View, peril: &Peril) {
             view.y(-(74.0 + 88.0 * own)),
         );
         let way = vec2(peril.dir, (own - 0.5) * 0.9);
-        petal(
-            at,
-            way,
-            14.0 * s,
-            4.0 * s,
-            (SAKURA, PEARL),
-            0.9 - 0.07 * k as f32,
-        );
+        petal(at, way, 14.0 * s, 4.0 * s, (SAKURA, PEARL), 0.9 - 0.07 * k as f32);
     }
 }

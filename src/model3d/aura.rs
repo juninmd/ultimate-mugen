@@ -29,10 +29,7 @@ pub(super) fn trail(g: &Gfx, f: &Fighter, drawn: &Drawn, awakened: bool) {
             continue;
         }
         let fade = 0.55 * (1.0 - k as f32 / shown.len().max(1) as f32);
-        let offset = [
-            (t.x - f.pos.x) * g.view_scale,
-            (t.y - f.pos.y) * g.view_scale,
-        ];
+        let offset = [(t.x - f.pos.x) * g.view_scale, (t.y - f.pos.y) * g.view_scale];
         drawn.draw(offset, Color::new(r, gr, b, fade));
     }
     set_blend(GfxBlend::Alpha);
@@ -49,51 +46,22 @@ pub(super) fn guard(f: &Fighter, feet: [f32; 2], height: f32, awakened: bool) {
     };
     let [r, g, b] = reiatsu(awakened);
     let center = [feet[0] + f.facing * height * 0.3, feet[1] - height * 0.55];
-    let (rx, ry) = (
-        height * (0.1 + 0.03 * flash),
-        height * (0.46 + 0.05 * flash),
-    );
+    let (rx, ry) = (height * (0.1 + 0.03 * flash), height * (0.46 + 0.05 * flash));
     let pulse = 0.5 + 0.5 * ((f.state_time as f32) * 0.35).sin();
     set_blend(GfxBlend::Add);
-    draw_ellipse(
-        center[0],
-        center[1],
-        rx,
-        ry,
-        0.0,
-        Color::new(r, g, b, 0.10 + 0.25 * flash),
-    );
+    draw_ellipse(center[0], center[1], rx, ry, 0.0, Color::new(r, g, b, 0.10 + 0.25 * flash));
     for ring in 0..3 {
         let k = 1.0 - ring as f32 * 0.22;
         let alpha = (0.35 + 0.15 * pulse) * k + 0.5 * flash;
-        outline(
-            center,
-            rx * k,
-            ry * k,
-            1.5 + flash * 2.0,
-            Color::new(r, g, b, alpha),
-        );
+        outline(center, rx * k, ry * k, 1.5 + flash * 2.0, Color::new(r, g, b, alpha));
     }
     if flash > 0.0 {
         for spoke in 0..8 {
             let a = spoke as f32 * std::f32::consts::TAU / 8.0;
             let reach = height * (0.12 + 0.25 * (1.0 - flash));
-            let from = [
-                center[0] + a.cos() * rx * 0.5,
-                center[1] + a.sin() * ry * 0.3,
-            ];
-            let to = [
-                from[0] + a.cos() * reach * 0.6 * f.facing,
-                from[1] + a.sin() * reach,
-            ];
-            draw_line(
-                from[0],
-                from[1],
-                to[0],
-                to[1],
-                2.0,
-                Color::new(1.0, 1.0, 1.0, 0.8 * flash),
-            );
+            let from = [center[0] + a.cos() * rx * 0.5, center[1] + a.sin() * ry * 0.3];
+            let to = [from[0] + a.cos() * reach * 0.6 * f.facing, from[1] + a.sin() * reach];
+            draw_line(from[0], from[1], to[0], to[1], 2.0, Color::new(1.0, 1.0, 1.0, 0.8 * flash));
         }
     }
     set_blend(GfxBlend::Alpha);

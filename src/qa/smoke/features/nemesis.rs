@@ -15,21 +15,13 @@ fn ladder(app: &mut App, foe: usize) {
 }
 
 async fn page(ctx: &mut Ctx, app: &mut App, name: &str) {
-    ctx.check(
-        name,
-        matches!(app.screen, Screen::Cutscene { .. }),
-        "the page opens",
-    );
+    ctx.check(name, matches!(app.screen, Screen::Cutscene { .. }), "the page opens");
     ctx.shot(app, name, READING).await;
 }
 
 fn technique_seen(app: &mut App) -> bool {
-    let App {
-        session, c, audio, ..
-    } = app;
-    let Some(s) = session.as_mut() else {
-        return false;
-    };
+    let App { session, c, audio, .. } = app;
+    let Some(s) = session.as_mut() else { return false };
     s.pilots[1] = Pilot::Replay(vec![0; TECHNIQUE_TICKS], 0);
     (0..TECHNIQUE_TICKS).any(|_| {
         s.step_visual(c, audio);
@@ -46,41 +38,20 @@ pub async fn run(ctx: &mut Ctx, app: &mut App) {
     ladder(app, foe);
     app.start_fight().await;
     let risen = app.nemesis_settles(1);
-    ctx.check(
-        "a defeat makes a nemesis",
-        risen && app.nemesis.kept.list.len() == 1,
-        format!("{} kept", app.nemesis.kept.list.len()),
-    );
+    ctx.check("a defeat makes a nemesis", risen && app.nemesis.kept.list.len() == 1, format!("{} kept", app.nemesis.kept.list.len()));
     page(ctx, app, "nemesis-rise").await;
     ladder(app, foe);
     if let Some(run) = app.arcade.as_mut() {
-        run.hunt = Some(Hunt {
-            foe,
-            at: RUNG,
-            rule: GrudgeRule::new(0, 2),
-            waiting: false,
-        });
+        run.hunt = Some(Hunt { foe, at: RUNG, rule: GrudgeRule::new(0, 2), waiting: false });
     }
-    ctx.check(
-        "the nemesis steps in",
-        app.nemesis_steps_in(false),
-        "before the versus screen",
-    );
+    ctx.check("the nemesis steps in", app.nemesis_steps_in(false), "before the versus screen");
     page(ctx, app, "nemesis-ambush").await;
     app.start_fight().await;
     let seen = technique_seen(app);
-    ctx.check(
-        "the nemesis uses what it learned",
-        seen,
-        format!("within {TECHNIQUE_TICKS} ticks"),
-    );
+    ctx.check("the nemesis uses what it learned", seen, format!("within {TECHNIQUE_TICKS} ticks"));
     app.screen = Screen::Fight;
     ctx.shot(app, "nemesis-fight", 2).await;
-    ctx.check(
-        "winning is revenge",
-        app.nemesis_settles(0),
-        "the hunt ends",
-    );
+    ctx.check("winning is revenge", app.nemesis_settles(0), "the hunt ends");
     page(ctx, app, "nemesis-revenge").await;
     app.nemesis.kept = kept;
     app.nemesis.kept.save();

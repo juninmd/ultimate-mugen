@@ -10,11 +10,7 @@ pub fn fx_level(i: usize) -> &'static str {
 
 pub fn impact_level(i: usize) -> &'static str {
     match i {
-        0 => tr3(
-            "Mínimo (fotossensibilidade)",
-            "Minimum (photosensitivity)",
-            "Mínimo (fotosensibilidad)",
-        ),
+        0 => tr3("Mínimo (fotossensibilidade)", "Minimum (photosensitivity)", "Mínimo (fotosensibilidad)"),
         1 => tr3("Reduzido", "Reduced", "Reducido"),
         2 => tr3("Normal", "Normal", "Normal"),
         _ => tr3("Intenso", "Intense", "Intenso"),

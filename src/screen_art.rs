@@ -39,17 +39,9 @@ thread_local! {
 
 #[cfg(target_arch = "wasm32")]
 const DEFERRED: [&str; 11] = [
-    "arcade-select.png",
-    "arcade-versus.png",
-    "arcade-results.png",
-    "arcade-records.png",
-    "arcade-market.png",
-    "arcade-archive.png",
-    "arcade-workshop.png",
-    "arcade-lab.png",
-    "arcade-story.png",
-    "arcade-tower.png",
-    "arcade-cutscene.png",
+    "arcade-select.png", "arcade-versus.png", "arcade-results.png", "arcade-records.png",
+    "arcade-market.png", "arcade-archive.png", "arcade-workshop.png", "arcade-lab.png",
+    "arcade-story.png", "arcade-tower.png", "arcade-cutscene.png",
 ];
 
 #[derive(Clone, Copy)]
@@ -99,10 +91,7 @@ impl ScreenArt {
             Self::Tower => &TOWER,
             Self::Cutscene => &CUTSCENE,
         };
-        let Some(texture) = texture
-            .with(|texture| texture.clone())
-            .or_else(|| self.fetched())
-        else {
+        let Some(texture) = texture.with(|texture| texture.clone()).or_else(|| self.fetched()) else {
             return false;
         };
         self.paint(ui, opacity, &texture)
@@ -120,7 +109,9 @@ impl ScreenArt {
                 | Self::Workshop
                 | Self::Lab
                 | Self::Story
-                | Self::Tower => Color::new(0.62, 0.61, 0.7, opacity),
+                | Self::Tower => {
+                    Color::new(0.62, 0.61, 0.7, opacity)
+                }
                 Self::Select => Color::new(0.65, 0.65, 0.74, opacity),
                 Self::Versus => Color::new(0.95, 0.91, 1.0, opacity),
                 Self::Cutscene => Color::new(0.72, 0.7, 0.82, opacity),

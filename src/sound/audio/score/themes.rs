@@ -225,3 +225,4 @@ pub const THEMES: [Theme; 21] = [
         pad: true,
     },
 ];
+

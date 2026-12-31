@@ -54,15 +54,7 @@ fn budding(view: &View, peril: &Peril) {
     let at = vec2(view.x(peril.x), view.y(5.0));
     let half = peril.nature.half * s;
     additive(|| glow(at.x, at.y, half * 1.5, faded(ROSE, 0.25 + 0.45 * near)));
-    draw_ellipse_segments(
-        at.x,
-        at.y,
-        half,
-        8.0 * s,
-        0.0,
-        28,
-        faded(ROSE, 0.20 + 0.30 * near),
-    );
+    draw_ellipse_segments(at.x, at.y, half, 8.0 * s, 0.0, 28, faded(ROSE, 0.20 + 0.30 * near));
     for k in 0..BUD {
         let side = (k as f32 + 0.5) / BUD as f32 * 2.0 - 1.0;
         let lean = side * (1.30 - 0.85 * near);
@@ -96,11 +88,7 @@ fn bloom(view: &View, peril: &Peril) {
             let lean = side * (0.55 + 0.75 * open) * (1.0 - 0.32 * ring as f32);
             let way = vec2(lean.sin(), -lean.cos());
             let long = (100.0 - 26.0 * ring as f32) * (0.35 + 0.65 * open) * s;
-            let tones = if ring == 0 {
-                (ROSE, BLUSH)
-            } else {
-                (BLUSH, WHITE)
-            };
+            let tones = if ring == 0 { (ROSE, BLUSH) } else { (BLUSH, WHITE) };
             petal(
                 at + vec2(side * half * 0.3, 0.0),
                 way,
@@ -126,11 +114,7 @@ fn tide(view: &View, peril: &Peril) {
         let own = scatter(slot.abs() as u32, 95);
         let lean = peril.dir * (0.25 + 0.55 * own);
         let way = vec2(lean.sin(), -lean.cos());
-        let tones = if k % 3 == 0 {
-            (ROSE, BLUSH)
-        } else {
-            (AQUA, WHITE)
-        };
+        let tones = if k % 3 == 0 { (ROSE, BLUSH) } else { (AQUA, WHITE) };
         petal(
             vec2(view.x(along), foot),
             way,

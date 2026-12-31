@@ -123,7 +123,8 @@ impl Match {
                 ordeal.bloom.trees[slot].rest = TREE_REST;
                 eye.goal = x;
                 eye.pulled = PULL_TICKS;
-                self.events.push(Event::Ordeal(OrdealEvent::Shaken { x }));
+                self.events
+                    .push(Event::Ordeal(OrdealEvent::Shaken { x }));
             }
         }
         self.drift_eye(&mut eye);
@@ -183,8 +184,7 @@ impl Match {
             let f = &self.fighters[i];
             let safe = !self.stands_against(i, villain)
                 || f.unhittable > 0
-                || bloom.calm_at(f.pos.x - SKIN_ROOM)
-                || bloom.calm_at(f.pos.x + SKIN_ROOM);
+                || bloom.calm_at(f.pos.x - SKIN_ROOM) || bloom.calm_at(f.pos.x + SKIN_ROOM);
             if safe {
                 continue;
             }

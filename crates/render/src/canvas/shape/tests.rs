@@ -1,29 +1,14 @@
 use super::*;
 use crate::atlas::Rect;
 
-fn canvas() -> Canvas {
-    Canvas::with_white(
-        Rect {
-            x: 0,
-            y: 0,
-            w: 1,
-            h: 1,
-        },
-        [16, 16],
-    )
-}
+fn canvas() -> Canvas { Canvas::with_white(Rect { x: 0, y: 0, w: 1, h: 1 }, [16, 16]) }
 
-fn alpha(v: &Vertex) -> u16 {
-    v.mul[3]
-}
+fn alpha(v: &Vertex) -> u16 { v.mul[3] }
 
 #[test]
 fn a_skewed_quad_fades_only_its_diagonal_edges() {
     let mut c = canvas();
-    c.convex(
-        &[[20.0, 0.0], [120.0, 0.0], [100.0, 40.0], [0.0, 40.0]],
-        Color::WHITE,
-    );
+    c.convex(&[[20.0, 0.0], [120.0, 0.0], [100.0, 40.0], [0.0, 40.0]], Color::WHITE);
     let v = &c.batch.vertices;
     assert_eq!((v.len(), c.batch.indices.len()), (8, 6 + 24));
     for pair in v.chunks(2) {
@@ -38,13 +23,8 @@ fn a_skewed_quad_fades_only_its_diagonal_edges() {
 #[test]
 fn an_axis_aligned_rectangle_keeps_hard_pixel_edges() {
     let mut c = canvas();
-    c.convex(
-        &[[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]],
-        Color::WHITE,
-    );
-    for pair in c.batch.vertices.chunks(2) {
-        assert_eq!(pair[0].pos, pair[1].pos);
-    }
+    c.convex(&[[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]], Color::WHITE);
+    for pair in c.batch.vertices.chunks(2) { assert_eq!(pair[0].pos, pair[1].pos); }
 }
 
 #[test]
@@ -59,10 +39,7 @@ fn a_sharp_corner_never_spikes_past_the_miter_limit() {
     let mut c = canvas();
     c.convex(&[[0.0, 0.0], [400.0, 10.0], [0.0, 20.0]], Color::WHITE);
     for pair in c.batch.vertices.chunks(2) {
-        let (dx, dy) = (
-            pair[1].pos[0] - pair[0].pos[0],
-            pair[1].pos[1] - pair[0].pos[1],
-        );
+        let (dx, dy) = (pair[1].pos[0] - pair[0].pos[0], pair[1].pos[1] - pair[0].pos[1]);
         assert!((dx * dx + dy * dy).sqrt() <= 2.0 * MITER_LIMIT * FEATHER + 1e-3);
     }
 }
@@ -73,32 +50,15 @@ fn a_line_carries_a_one_pixel_fringe() {
     c.line([0.0, 0.0], [30.0, 40.0], 0.5, Color::WHITE);
     assert_eq!((c.batch.vertices.len(), c.batch.indices.len()), (8, 18));
     assert_eq!(alpha(&c.batch.vertices[1]), 32768);
-    assert!(c
-        .batch
-        .indices
-        .iter()
-        .all(|&i| (i as usize) < c.batch.vertices.len()));
+    assert!(c.batch.indices.iter().all(|&i| (i as usize) < c.batch.vertices.len()));
 }
 
 #[test]
 fn a_radial_gradient_is_one_fan_plus_one_strip_per_ring() {
     let mut c = canvas();
-    let stops = [
-        (0.0, Color::WHITE),
-        (0.5, Color([1.0, 1.0, 1.0, 0.5])),
-        (1.0, clear(Color::WHITE)),
-    ];
+    let stops = [(0.0, Color::WHITE), (0.5, Color([1.0, 1.0, 1.0, 0.5])), (1.0, clear(Color::WHITE))];
     c.radial_gradient([0.0, 0.0], 10.0, 8, &stops);
-    assert_eq!(
-        (c.batch.vertices.len(), c.batch.indices.len()),
-        (17, 8 * 3 + 8 * 6)
-    );
+    assert_eq!((c.batch.vertices.len(), c.batch.indices.len()), (17, 8 * 3 + 8 * 6));
     assert_eq!(c.batch.calls.len(), 1);
-    assert_eq!(
-        c.batch.vertices[16].pos,
-        [
-            (7.0f32 / 8.0 * std::f32::consts::TAU).cos() * 10.0,
-            (7.0f32 / 8.0 * std::f32::consts::TAU).sin() * 10.0
-        ]
-    );
+    assert_eq!(c.batch.vertices[16].pos, [(7.0f32 / 8.0 * std::f32::consts::TAU).cos() * 10.0, (7.0f32 / 8.0 * std::f32::consts::TAU).sin() * 10.0]);
 }

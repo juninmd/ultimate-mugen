@@ -28,12 +28,7 @@ fn advance(playing: &mut Playing, binding: &ClipBinding, ticks: i32) -> Option<(
     playing.from.clone()
 }
 
-pub(super) fn pose(
-    b: &Binding,
-    key: (&str, bool, usize),
-    binding: ClipBinding,
-    ticks: i32,
-) -> Pose {
+pub(super) fn pose(b: &Binding, key: (&str, bool, usize), binding: ClipBinding, ticks: i32) -> Pose {
     let from = PLAYING.with(|cache| {
         let mut cache = cache.borrow_mut();
         let playing = cache

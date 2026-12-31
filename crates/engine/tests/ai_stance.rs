@@ -58,10 +58,7 @@ fn ticks_until_free(button: &str) -> Option<usize> {
 fn the_cpu_leaves_a_stance_that_waits_for_a_button() {
     for button in ["a", "b", "c", "x", "y", "z"] {
         let ticks = ticks_until_free(button);
-        assert!(
-            ticks.is_some_and(|ticks| ticks > 60 && ticks < 200),
-            "waiting for {button}: {ticks:?}"
-        );
+        assert!(ticks.is_some_and(|ticks| ticks > 60 && ticks < 200), "waiting for {button}: {ticks:?}");
     }
 }
 

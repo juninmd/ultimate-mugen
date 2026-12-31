@@ -17,20 +17,14 @@ fn queue(nc: Arc<NativeChar>) {
         let rx = Arc::new(Mutex::new(rx));
         for _ in 0..ume_formats::par::workers(4) {
             let rx = rx.clone();
-            let spawned = std::thread::Builder::new()
-                .name("portrait-warm".into())
-                .spawn(move || loop {
-                    let next = rx.lock().unwrap_or_else(|p| p.into_inner()).recv();
-                    let Ok(nc) = next else { break };
-                    super::portrait::select_portrait(&nc, 1);
-                });
-            if spawned.is_err() {
-                return None;
-            }
+            let spawned = std::thread::Builder::new().name("portrait-warm".into()).spawn(move || loop {
+                let next = rx.lock().unwrap_or_else(|p| p.into_inner()).recv();
+                let Ok(nc) = next else { break };
+                super::portrait::select_portrait(&nc, 1);
+            });
+            if spawned.is_err() { return None; }
         }
         Some(tx)
     });
-    if let Some(tx) = tx {
-        let _ = tx.send(nc);
-    }
+    if let Some(tx) = tx { let _ = tx.send(nc); }
 }

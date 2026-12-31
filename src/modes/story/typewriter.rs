@@ -8,10 +8,7 @@ pub fn reveal(lines: &[String], shown: usize) -> Vec<&str> {
                 left -= count;
                 return line.as_str();
             }
-            let end = line
-                .char_indices()
-                .nth(left)
-                .map_or(line.len(), |(at, _)| at);
+            let end = line.char_indices().nth(left).map_or(line.len(), |(at, _)| at);
             left = 0;
             &line[..end]
         })
@@ -61,24 +58,15 @@ mod page_tests {
                 let full = wrap(&beat.text, 1040.0, measure);
                 for shown in 0..=beat.text.chars().count() {
                     let rows = reveal(&full, shown);
-                    assert!(rows
-                        .iter()
-                        .zip(&full)
-                        .all(|(part, whole)| whole.starts_with(part)));
+                    assert!(rows.iter().zip(&full).all(|(part, whole)| whole.starts_with(part)));
                     let typed: String = beat.text.chars().take(shown).collect();
                     let old = wrap(&typed, 1040.0, measure);
-                    if old
-                        .iter()
-                        .zip(&full)
-                        .any(|(part, whole)| !whole.starts_with(part.as_str()))
-                    {
+                    if old.iter().zip(&full).any(|(part, whole)| !whole.starts_with(part.as_str())) {
                         jumped_before += 1;
                     }
                 }
             }
         }
-        println!(
-            "frames where the old prefix wrap disagreed with the final layout: {jumped_before}"
-        );
+        println!("frames where the old prefix wrap disagreed with the final layout: {jumped_before}");
     }
 }

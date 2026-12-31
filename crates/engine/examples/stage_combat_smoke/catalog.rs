@@ -13,36 +13,18 @@ impl StageSpec {
     pub fn resolved_dir(&self) -> PathBuf {
         if let Ok(env_dir) = std::env::var("UME_STAGES_DIR") {
             let p = Path::new(&env_dir).join(self.subpath);
-            if p.exists() {
-                return p;
-            }
+            if p.exists() { return p; }
         }
         let mugen_dir = Path::new("mugen/stages").join(self.subpath);
-        if mugen_dir.exists() {
-            return mugen_dir;
-        }
+        if mugen_dir.exists() { return mugen_dir; }
         let tmp_dir = Path::new("/tmp/stage_sources").join(self.subpath);
-        if tmp_dir.exists() {
-            return tmp_dir;
-        }
+        if tmp_dir.exists() { return tmp_dir; }
         mugen_dir
     }
 }
 
-const fn s(
-    subpath: &'static str,
-    def: &'static str,
-    name: &'static str,
-    origin: &'static str,
-    repo: &'static str,
-) -> StageSpec {
-    StageSpec {
-        subpath,
-        def,
-        name,
-        origin,
-        repo,
-    }
+const fn s(subpath: &'static str, def: &'static str, name: &'static str, origin: &'static str, repo: &'static str) -> StageSpec {
+    StageSpec { subpath, def, name, origin, repo }
 }
 
 #[rustfmt::skip]

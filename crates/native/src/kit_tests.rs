@@ -112,13 +112,7 @@ fn use_tunes_a_projectile_or_blink_field_by_field() {
     assert_eq!(moves[0]["projectile"]["anim"], "orb");
     assert_eq!(moves[0]["projectile"]["damage"], 30);
     assert_eq!(moves[0]["projectile"]["repeat"]["count"], 5);
-    assert_eq!(
-        (
-            moves[1]["blink"]["gap"].clone(),
-            moves[1]["blink"]["to"].clone()
-        ),
-        (json!(70), json!("behind"))
-    );
+    assert_eq!((moves[1]["blink"]["gap"].clone(), moves[1]["blink"]["to"].clone()), (json!(70), json!("behind")));
 }
 
 #[test]

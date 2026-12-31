@@ -68,13 +68,8 @@ mod web {
                 None => {
                     *arena = Some(Load::Waiting);
                     wasm_bindgen_futures::spawn_local(async {
-                        let file = wasm_bindgen_futures::JsFuture::from(ume_fetch_asset(
-                            "assets/arena3d/arena.glb",
-                        ))
-                        .await;
-                        let loaded = file.map_or(Load::Failed, |bytes| {
-                            build(&js_sys::Uint8Array::new(&bytes).to_vec())
-                        });
+                        let file = wasm_bindgen_futures::JsFuture::from(ume_fetch_asset("assets/arena3d/arena.glb")).await;
+                        let loaded = file.map_or(Load::Failed, |bytes| build(&js_sys::Uint8Array::new(&bytes).to_vec()));
                         ARENA.with(|arena| *arena.borrow_mut() = Some(loaded));
                     });
                     Load::Waiting

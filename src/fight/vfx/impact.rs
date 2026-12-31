@@ -130,18 +130,10 @@ impl Vfx {
             );
             self.glow(x, y, 10.0, 0.1, [0.5, 0.8, 1.0]);
             let frost_at = big.then_some((df.pos.x, df.pos.y + df.lane));
-            self.sheets
-                .guard(x, y, if big { 70.0 } else { 48.0 }, frost_at);
-            if df.ikemen.guard_break || df.state_no == 5400 {
-                self.sheets.guard_break(x, y);
-            }
+            self.sheets.guard(x, y, if big { 70.0 } else { 48.0 }, frost_at);
+            if df.ikemen.guard_break || df.state_no == 5400 { self.sheets.guard_break(x, y); }
             self.trauma = (self.trauma + if big { 0.09 } else { 0.05 }).min(1.0);
-            self.tag(
-                x,
-                y - 14.0,
-                crate::i18n::tr3("DEFESA", "GUARD", "GUARDIA"),
-                [0.55, 0.8, 1.0],
-            );
+            self.tag(x, y - 14.0, crate::i18n::tr3("DEFESA", "GUARD", "GUARDIA"), [0.55, 0.8, 1.0]);
             return;
         }
         let counter = self.pre_mt.get(defender).copied() == Some('A');
@@ -161,8 +153,7 @@ impl Vfx {
         self.glow(x, y, t.glow, 0.12, t.col);
         let spark_rot = self.rr(0.0, std::f32::consts::TAU);
         let feet_at = grounded.then_some((df.pos.x, feet));
-        self.sheets
-            .hit(x, y, damage, heavy, t.flare, t.ring, spark_rot, feet_at);
+        self.sheets.hit(x, y, damage, heavy, t.flare, t.ring, spark_rot, feet_at);
         self.slashes(x, y, dir, quality::count(t.slashes), t.slash_len, t.core);
         self.ring(x, y, t.ring, 0.24, 1.4, t.col);
         self.flare(x, y, t.flare, t.core);
@@ -183,12 +174,7 @@ impl Vfx {
         }
         if !self.first_hit && m.round_state == 2 && !m.training {
             self.first_hit = true;
-            self.tag(
-                x,
-                y - 26.0,
-                crate::i18n::tr3("PRIMEIRO GOLPE", "FIRST ATTACK", "PRIMER GOLPE"),
-                [0.4, 0.9, 1.0],
-            );
+            self.tag(x, y - 26.0, crate::i18n::tr3("PRIMEIRO GOLPE", "FIRST ATTACK", "PRIMER GOLPE"), [0.4, 0.9, 1.0]);
         }
         let mag = (damage / 90.0).clamp(0.2, 1.4);
         let col = if counter {
@@ -205,12 +191,7 @@ impl Vfx {
         );
         if counter {
             self.sfx.push("counter");
-            self.tag(
-                x,
-                y - 14.0,
-                crate::i18n::tr3("CONTRA-ATAQUE", "COUNTER", "CONTRAATAQUE"),
-                [1.0, 0.45, 0.35],
-            );
+            self.tag(x, y - 14.0, crate::i18n::tr3("CONTRA-ATAQUE", "COUNTER", "CONTRAATAQUE"), [1.0, 0.45, 0.35]);
             self.ring(x, y, 18.0, 0.2, 1.2, [1.0, 0.45, 0.35]);
             self.sheets.counter(x, y);
         }

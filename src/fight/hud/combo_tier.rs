@@ -38,15 +38,8 @@ fn plate<P: Fn(f32, f32) -> Vec2>(p: &P, x: f32, baseline: f32, side: usize, acc
     let (width, height) = (62.0, 9.4);
     let left = if side == 0 { x - 7.0 } else { x + 7.0 - width };
     let shape = slant::quad(p, side, left, baseline - 7.2, width, height);
-    let (lit, clear) = (
-        poly::with_a(poly::shade(accent, 0.45), 0.85 * accent.a),
-        Color::new(0.03, 0.02, 0.09, 0.0),
-    );
-    if side == 0 {
-        poly::grad_h(&shape, lit, clear)
-    } else {
-        poly::grad_h(&shape, clear, lit)
-    }
+    let (lit, clear) = (poly::with_a(poly::shade(accent, 0.45), 0.85 * accent.a), Color::new(0.03, 0.02, 0.09, 0.0));
+    if side == 0 { poly::grad_h(&shape, lit, clear) } else { poly::grad_h(&shape, clear, lit) }
 }
 
 pub fn draw_badges<P, F>(

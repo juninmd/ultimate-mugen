@@ -18,11 +18,7 @@ pub(crate) fn team_tint(team: usize) -> [f32; 3] {
         return side_tint(team);
     }
     let k = (team - 2).min(1);
-    if crate::tweaks::current().colorblind {
-        COLORBLIND_EXTRA[k]
-    } else {
-        EXTRA_TINTS[k]
-    }
+    if crate::tweaks::current().colorblind { COLORBLIND_EXTRA[k] } else { EXTRA_TINTS[k] }
 }
 
 pub(super) fn side_color(side: usize) -> Color {

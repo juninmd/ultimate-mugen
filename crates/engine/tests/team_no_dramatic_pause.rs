@@ -84,10 +84,7 @@ fn superpause_and_pause_still_freeze_a_one_v_one() {
     for state in [240, 250] {
         let mut m = one_v_one();
         activate(&mut m, state);
-        assert!(
-            m.pause.is_some(),
-            "state {state}: a duel keeps its dramatic pause"
-        );
+        assert!(m.pause.is_some(), "state {state}: a duel keeps its dramatic pause");
     }
 }
 
@@ -96,23 +93,10 @@ fn superpause_in_a_team_fight_keeps_everyone_moving_but_still_spends_the_super()
     let mut m = two_v_two();
     let power = m.fighters[0].power;
     activate(&mut m, 250);
-    assert!(
-        m.pause.is_none(),
-        "no world freeze when more than two fighters are on the card"
-    );
-    assert_eq!(
-        m.fighters[0].unhittable, 0,
-        "no free invulnerability without the pause"
-    );
-    assert_eq!(
-        m.fighters[0].power,
-        power + 500.0,
-        "the ability itself still resolves"
-    );
-    assert!(
-        m.events.iter().any(|e| matches!(e, Event::Super { .. })),
-        "HUD and effects still hear about the super"
-    );
+    assert!(m.pause.is_none(), "no world freeze when more than two fighters are on the card");
+    assert_eq!(m.fighters[0].unhittable, 0, "no free invulnerability without the pause");
+    assert_eq!(m.fighters[0].power, power + 500.0, "the ability itself still resolves");
+    assert!(m.events.iter().any(|e| matches!(e, Event::Super { .. })), "HUD and effects still hear about the super");
     let t = m.fighters[1].state_time;
     ticks(&mut m, 5);
     assert_eq!(m.fighters[1].state_time, t + 5, "the rival keeps acting");
@@ -128,10 +112,7 @@ fn plain_pause_slowmo_and_zoom_are_skipped_in_a_team_fight() {
     assert_eq!(m.slow_mo, 0, "SlowMo does not slow a team fight");
     let mut m = two_v_two();
     activate(&mut m, 270);
-    assert!(
-        m.zoom_request.is_none(),
-        "Zoom does not pull the camera off the players"
-    );
+    assert!(m.zoom_request.is_none(), "Zoom does not pull the camera off the players");
 }
 
 #[test]

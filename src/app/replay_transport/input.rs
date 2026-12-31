@@ -26,11 +26,7 @@ pub(in crate::app) fn key_control(paused: bool, ended: bool, k: Keys) -> Option<
         return Some(Control::Speed(4.0));
     }
     if k.seek_back != k.seek_fwd {
-        return Some(Control::Seek(if k.seek_fwd {
-            SEEK_TICKS
-        } else {
-            -SEEK_TICKS
-        }));
+        return Some(Control::Seek(if k.seek_fwd { SEEK_TICKS } else { -SEEK_TICKS }));
     }
     (k.step && paused && !ended).then_some(Control::Step)
 }
@@ -150,11 +146,7 @@ fn apply(app: &mut App, control: Control) -> bool {
         }
         Control::Seek(delta) => {
             let total = app.replaying.as_ref().map(|r| r.rec.len()).unwrap_or(0);
-            let tick = app
-                .session
-                .as_ref()
-                .map(|s| s.rec.len().min(total))
-                .unwrap_or(0);
+            let tick = app.session.as_ref().map(|s| s.rec.len().min(total)).unwrap_or(0);
             let target = chained_seek_target(tick, replay_seek::pending_target(), delta, total);
             replay_seek::request(target);
             false

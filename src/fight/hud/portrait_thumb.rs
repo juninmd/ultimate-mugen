@@ -30,25 +30,16 @@ pub(super) fn fit(img: &Arc<ImageData>) -> Arc<ImageData> {
 
 fn shrink(img: &ImageData) -> Arc<ImageData> {
     let k = MAX_SIDE as f32 / img.w.max(img.h) as f32;
-    let (w, h) = (
-        ((img.w as f32 * k).round() as u32).max(1),
-        ((img.h as f32 * k).round() as u32).max(1),
-    );
+    let (w, h) = (((img.w as f32 * k).round() as u32).max(1), ((img.h as f32 * k).round() as u32).max(1));
     ImageData::new(w, h, box_filter(img.rgba(), (img.w, img.h), (w, h)))
 }
 
 fn box_filter(src: &[u8], (sw, sh): (u32, u32), (dw, dh): (u32, u32)) -> Vec<u8> {
     let mut out = vec![0u8; (dw * dh * 4) as usize];
     for y in 0..dh {
-        let (y0, y1) = (
-            y * sh / dh,
-            ((y + 1) * sh / dh).max(y * sh / dh + 1).min(sh),
-        );
+        let (y0, y1) = (y * sh / dh, ((y + 1) * sh / dh).max(y * sh / dh + 1).min(sh));
         for x in 0..dw {
-            let (x0, x1) = (
-                x * sw / dw,
-                ((x + 1) * sw / dw).max(x * sw / dw + 1).min(sw),
-            );
+            let (x0, x1) = (x * sw / dw, ((x + 1) * sw / dw).max(x * sw / dw + 1).min(sw));
             let mut sum = [0u32; 4];
             for sy in y0..y1 {
                 for sx in x0..x1 {
@@ -83,11 +74,7 @@ mod tests {
         let big = ImageData::new(512, 256, vec![200u8; 512 * 256 * 4]);
         let thumb = fit(&big);
         assert_eq!((thumb.w, thumb.h), (MAX_SIDE, MAX_SIDE / 2));
-        assert_eq!(
-            fit(&big).id,
-            thumb.id,
-            "the thumbnail is cached, so it uploads once"
-        );
+        assert_eq!(fit(&big).id, thumb.id, "the thumbnail is cached, so it uploads once");
         let small = ImageData::new(64, 64, vec![0u8; 64 * 64 * 4]);
         assert_eq!(fit(&small).id, small.id);
     }

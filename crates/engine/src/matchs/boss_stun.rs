@@ -60,9 +60,7 @@ impl Match {
         f.hit_shake = 0;
         f.vel = V2::default();
         if f.anim_real != DIZZY_ANIM {
-            f.anim_loop_start = f
-                .anim()
-                .map_or(0, |anim| anim.frames.len().saturating_sub(1));
+            f.anim_loop_start = f.anim().map_or(0, |anim| anim.frames.len().saturating_sub(1));
         }
     }
 

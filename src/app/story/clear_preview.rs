@@ -3,9 +3,7 @@ use crate::story::{Phase, StageTally};
 
 impl App {
     pub(crate) fn story_clear_preview(&mut self) {
-        let Some(run) = self.story.as_mut() else {
-            return;
-        };
+        let Some(run) = self.story.as_mut() else { return };
         run.stage = 1;
         run.score = 12000;
         run.phase = Phase::Cleared;
@@ -14,9 +12,7 @@ impl App {
     }
 
     pub(crate) fn story_defeat_preview(&mut self) {
-        let Some(run) = self.story.as_mut() else {
-            return;
-        };
+        let Some(run) = self.story.as_mut() else { return };
         run.stage = 1;
         run.credits = 2;
         run.phase = Phase::Defeated;
@@ -29,9 +25,7 @@ impl App {
     }
 
     pub(crate) fn story_helper_preview(&mut self) {
-        let Some(run) = self.story.as_mut() else {
-            return;
-        };
+        let Some(run) = self.story.as_mut() else { return };
         run.stage = crate::story::STAGES.len() - 1;
         run.wave = run.stage_wave_count();
         run.phase = Phase::Intro;
@@ -41,9 +35,7 @@ impl App {
     }
 
     pub(crate) fn story_prefight_preview(&mut self) {
-        let Some(run) = self.story.as_mut() else {
-            return;
-        };
+        let Some(run) = self.story.as_mut() else { return };
         run.stage = crate::story::STAGES.len() - 1;
         run.wave = run.stage_wave_count().saturating_sub(1);
         run.phase = Phase::Intro;

@@ -32,24 +32,15 @@ impl Trail {
 
     fn extend(&mut self, dt: f32, base: Vec3, tip: Vec3) {
         if let Some(last) = self.samples.front().filter(|s| s.age <= dt * 1.5) {
-            let (from, before, reach, age) =
-                (last.base, last.tip - last.base, tip - base, last.age);
+            let (from, before, reach, age) = (last.base, last.tip - last.base, tip - base, last.age);
             for i in 1..FILL {
                 let k = i as f32 / FILL as f32;
                 let point = from.lerp(base, k);
                 let ray = before.lerp(reach, k).normalize_or(Vec3::Y) * reach.length();
-                self.samples.push_front(Sample {
-                    base: point,
-                    tip: point + ray,
-                    age: age * (1.0 - k),
-                });
+                self.samples.push_front(Sample { base: point, tip: point + ray, age: age * (1.0 - k) });
             }
         }
-        self.samples.push_front(Sample {
-            base,
-            tip,
-            age: 0.0,
-        });
+        self.samples.push_front(Sample { base, tip, age: 0.0 });
     }
 
     pub fn shine(&self, tone: Tone, glow: &mut Glow) {

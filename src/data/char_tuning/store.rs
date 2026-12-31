@@ -9,13 +9,7 @@ pub type Map = BTreeMap<String, Tuning>;
 
 fn state() -> &'static Mutex<Map> {
     static STATE: OnceLock<Mutex<Map>> = OnceLock::new();
-    STATE.get_or_init(|| {
-        Mutex::new(
-            crate::storage::read(FILE)
-                .map(|t| parse(&t))
-                .unwrap_or_default(),
-        )
-    })
+    STATE.get_or_init(|| Mutex::new(crate::storage::read(FILE).map(|t| parse(&t)).unwrap_or_default()))
 }
 
 pub fn parse(text: &str) -> Map {
@@ -51,11 +45,7 @@ pub fn render(map: &Map) -> String {
 }
 
 pub fn get(key: &str) -> Tuning {
-    state()
-        .lock()
-        .ok()
-        .and_then(|m| m.get(key).copied())
-        .unwrap_or_default()
+    state().lock().ok().and_then(|m| m.get(key).copied()).unwrap_or_default()
 }
 
 pub fn set(key: &str, t: Tuning) {

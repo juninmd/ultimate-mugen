@@ -9,9 +9,7 @@ extern "C" {
 }
 
 #[wasm_bindgen::prelude::wasm_bindgen]
-pub fn ume_unlock_audio() {
-    ume_shell::audio::unlock()
-}
+pub fn ume_unlock_audio() { ume_shell::audio::unlock() }
 
 pub fn is_touch() -> bool {
     ume_shell::set_pointer_correction(ume_dpr());

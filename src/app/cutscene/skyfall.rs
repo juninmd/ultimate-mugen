@@ -4,9 +4,7 @@ use crate::i18n::cutscene_lines::fill;
 
 pub(super) fn script(hero_id: &str, boss: &str) -> Vec<Page> {
     let vow = match clean_id(hero_id) {
-        "sylene" => {
-            "O seu império já queimou a minha casa. Hoje eu assisto ao seu cair, pilar por pilar."
-        }
+        "sylene" => "O seu império já queimou a minha casa. Hoje eu assisto ao seu cair, pilar por pilar.",
         "marlow" => "Três pilares e uma coroa? Já saqueei palácios com mais segurança que isso!",
         "bruno" => "Demolição? Ah, isso eu sei fazer de olhos fechados!",
         _ => "Então eu não preciso tocar em você. Só preciso derrubar o que segura você.",

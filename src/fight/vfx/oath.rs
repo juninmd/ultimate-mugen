@@ -8,9 +8,7 @@ const GOLD: [f32; 3] = [1.0, 0.85, 0.4];
 
 impl Vfx {
     pub(super) fn on_oath(&mut self, fighter: u32, m: &Match) {
-        let Some(f) = m.fighters.iter().find(|f| f.id == fighter) else {
-            return;
-        };
+        let Some(f) = m.fighters.iter().find(|f| f.id == fighter) else { return };
         let (x, y, _) = Self::chest_of(f);
         let feet = f.pos.y + f.lane;
         self.ring(x, y, 170.0, 0.6, 3.0, DAWN);

@@ -13,10 +13,7 @@ fn builtin_catalog_has_thirty_three_unique_native_stages() {
     ids.sort();
     ids.dedup();
     assert_eq!(ids.len(), expected);
-    for id in frontiers::FRONTIER_IDS
-        .iter()
-        .chain(streets::STREET_IDS.iter())
-    {
+    for id in frontiers::FRONTIER_IDS.iter().chain(streets::STREET_IDS.iter()) {
         assert!(entries.iter().any(|entry| entry.id == *id), "missing {id}");
     }
     for entry in &entries {

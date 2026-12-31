@@ -1,11 +1,9 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use ume_charforge::movekit::{
-    build_from_spec, build_moves, expand_phases, hit_frames, SpriteLibrary,
-};
+use ume_charforge::movekit::{build_from_spec, build_moves, expand_phases, hit_frames, SpriteLibrary};
 use ume_charforge::spritekit::{
-    anatomical_boxes, attack_boxes, interpolate_boxes, label_components, load_act, save_act,
-    slice_sheet, variant_colors, write_indexed_png, GridOptions, Mask, SliceMode, SliceOptions,
+    anatomical_boxes, attack_boxes, interpolate_boxes, label_components, load_act, save_act, slice_sheet, variant_colors, write_indexed_png,
+    GridOptions, Mask, SliceMode, SliceOptions,
 };
 
 fn temp_dir(name: &str) -> PathBuf {
@@ -26,14 +24,7 @@ fn write_sheet(dir: &Path) -> PathBuf {
         }
     }
     let path = dir.join("sheet.png");
-    write_indexed_png(
-        &path,
-        width,
-        height,
-        &indices,
-        &[[255, 0, 255], [200, 40, 30], [200, 90, 30]],
-    )
-    .unwrap();
+    write_indexed_png(&path, width, height, &indices, &[[255, 0, 255], [200, 40, 30], [200, 90, 30]]).unwrap();
     path
 }
 
@@ -51,10 +42,7 @@ fn labels_separate_blobs() {
 #[test]
 fn slice_auto_exports_indexed_pngs_with_feet_axis() {
     let dir = temp_dir("auto");
-    let options = SliceOptions {
-        group: 9000,
-        ..SliceOptions::default()
-    };
+    let options = SliceOptions { group: 9000, ..SliceOptions::default() };
     let manifest = slice_sheet(&write_sheet(&dir), &dir.join("out"), &options).unwrap();
     let sprites = manifest["sprites"].as_array().unwrap();
     assert_eq!(sprites.len(), 2);
@@ -67,15 +55,8 @@ fn slice_auto_exports_indexed_pngs_with_feet_axis() {
 #[test]
 fn slice_grid_cuts_one_sprite_per_cell() {
     let dir = temp_dir("grid");
-    let grid = GridOptions {
-        columns: Some(2),
-        rows: Some(1),
-        ..GridOptions::default()
-    };
-    let options = SliceOptions {
-        mode: SliceMode::Grid(grid),
-        ..SliceOptions::default()
-    };
+    let grid = GridOptions { columns: Some(2), rows: Some(1), ..GridOptions::default() };
+    let options = SliceOptions { mode: SliceMode::Grid(grid), ..SliceOptions::default() };
     let manifest = slice_sheet(&write_sheet(&dir), &dir.join("out"), &options).unwrap();
     assert_eq!(manifest["sprites"].as_array().unwrap().len(), 2);
 }
@@ -117,10 +98,7 @@ fn boxes_are_relative_to_the_axis() {
 
 fn build_example(name: &str) -> (ume_charforge::movekit::Built, PathBuf) {
     let dir = temp_dir(name);
-    let options = SliceOptions {
-        group: 9000,
-        ..SliceOptions::default()
-    };
+    let options = SliceOptions { group: 9000, ..SliceOptions::default() };
     slice_sheet(&write_sheet(&dir), &dir.join("sprites"), &options).unwrap();
     let spec = dir.join("moves.toml");
     std::fs::write(&spec, include_str!("../examples/moves.toml")).unwrap();
@@ -131,10 +109,7 @@ fn build_example(name: &str) -> (ume_charforge::movekit::Built, PathBuf) {
 fn generated_text_parses_with_the_engine() {
     let (built, dir) = build_example("moves");
     for file in ["moves.air", "moves.cns", "moves.cmd", "statedef-1.cns"] {
-        assert!(!std::fs::read_to_string(dir.join("out").join(file))
-            .unwrap()
-            .trim()
-            .is_empty());
+        assert!(!std::fs::read_to_string(dir.join("out").join(file)).unwrap().trim().is_empty());
     }
     let anims = ume_formats::air::parse_air(&built.air);
     assert_eq!(anims.len(), 4);
@@ -160,27 +135,14 @@ fn super_has_pause_cost_chain_and_priority_in_entry_block() {
     assert!(built.cns.contains("value = 3001"));
     assert!(built.entry.find("spec_3000").unwrap() < built.entry.find("spec_200").unwrap());
     assert!(built.entry.contains("power >= 3000"));
-    assert_eq!(
-        hit_frames("Clsn1: 1\n  Clsn1[0] = 0,0,1,1\n0,0,0,0,3"),
-        vec![1]
-    );
+    assert_eq!(hit_frames("Clsn1: 1\n  Clsn1[0] = 0,0,1,1\n0,0,0,0,3"), vec![1]);
 }
 
 #[test]
 fn invalid_specs_are_rejected() {
     let mut library = SpriteLibrary::default();
     let table = |text: &str| -> toml::Table { text.parse().unwrap() };
-    assert!(build_moves(
-        &[table("state = 1\nkind = \"bogus\"")],
-        &toml::Table::new(),
-        &mut library
-    )
-    .is_err());
-    assert!(build_moves(
-        &[table("state = 1"), table("state = 1")],
-        &toml::Table::new(),
-        &mut library
-    )
-    .is_err());
+    assert!(build_moves(&[table("state = 1\nkind = \"bogus\"")], &toml::Table::new(), &mut library).is_err());
+    assert!(build_moves(&[table("state = 1"), table("state = 1")], &toml::Table::new(), &mut library).is_err());
     assert!(expand_phases(&table("state = 5\nphases = [{ like = \"missing\" }]")).is_err());
 }

@@ -36,11 +36,7 @@ impl Blob {
         Blob { store, at: 0, len }
     }
     pub fn slice(&self, at: u64, len: u64) -> Option<Blob> {
-        (at.checked_add(len)? <= self.len).then(|| Blob {
-            store: self.store.clone(),
-            at: self.at + at,
-            len,
-        })
+        (at.checked_add(len)? <= self.len).then(|| Blob { store: self.store.clone(), at: self.at + at, len })
     }
     pub fn content_hash(&self) -> Option<String> {
         let mut hash = FNV_OFFSET;
@@ -90,13 +86,7 @@ pub(crate) enum Source {
     #[cfg(not(target_arch = "wasm32"))]
     Disk(Arc<PathBuf>),
     /// Member of a zip archive, inflated when requested.
-    Zip {
-        archive: ZipArchive,
-        method: u16,
-        csize: u64,
-        usize: u64,
-        local: u64,
-    },
+    Zip { archive: ZipArchive, method: u16, csize: u64, usize: u64, local: u64 },
 }
 
 pub(crate) struct File {
@@ -107,11 +97,7 @@ pub(crate) struct File {
 
 impl File {
     pub(super) fn new(source: Source) -> Self {
-        File {
-            source,
-            cache: Arc::new(Mutex::new(None)),
-            digest: OnceLock::new(),
-        }
+        File { source, cache: Arc::new(Mutex::new(None)), digest: OnceLock::new() }
     }
 
     pub(super) fn len(&self) -> Option<u64> {
@@ -136,13 +122,9 @@ impl File {
             Source::Stored(blob) => Arc::new(blob.to_vec()?),
             #[cfg(not(target_arch = "wasm32"))]
             Source::Disk(path) => Arc::new(std::fs::read(&**path).ok()?),
-            Source::Zip {
-                archive,
-                method,
-                csize,
-                usize,
-                local,
-            } => Arc::new(read_zip_member(archive, *method, *csize, *usize, *local)?),
+            Source::Zip { archive, method, csize, usize, local } => {
+                Arc::new(read_zip_member(archive, *method, *csize, *usize, *local)?)
+            }
         };
         cache::keep(&self.cache, &data);
         Some(data)
@@ -151,9 +133,7 @@ impl File {
     pub(super) fn prefix(&self, max_len: usize) -> Option<Vec<u8>> {
         match &self.source {
             Source::Bytes(data) => Some(data[..data.len().min(max_len)].to_vec()),
-            Source::Stored(blob) => {
-                blob.read(0, max_len.min(usize::try_from(ByteStore::len(blob)).ok()?))
-            }
+            Source::Stored(blob) => blob.read(0, max_len.min(usize::try_from(ByteStore::len(blob)).ok()?)),
             #[cfg(not(target_arch = "wasm32"))]
             Source::Disk(path) => {
                 if let Some(hit) = cache::hit(&self.cache) {
@@ -162,13 +142,7 @@ impl File {
                 let mut file = std::fs::File::open(&**path).ok()?;
                 read_at(&mut file, 0, max_len)
             }
-            Source::Zip {
-                archive: archive @ ZipArchive::Stored(_),
-                method,
-                csize,
-                local,
-                ..
-            } => match cache::hit(&self.cache) {
+            Source::Zip { archive: archive @ ZipArchive::Stored(_), method, csize, local, .. } => match cache::hit(&self.cache) {
                 Some(data) => Some(data[..data.len().min(max_len)].to_vec()),
                 None => super::zip::read_zip_head(archive, *method, *csize, *local, max_len),
             },
@@ -180,18 +154,9 @@ impl File {
     /// Cheap content identity: length plus head/tail samples, never a full read
     /// of a multi-megabyte bank. Used to deduplicate imported packs.
     pub(super) fn signature(&self) -> Option<(u64, u64)> {
-        let h = |bytes: &[u8]| {
-            bytes.iter().fold(super::find::FNV_OFFSET, |h, &b| {
-                (h ^ b as u64).wrapping_mul(super::find::FNV_PRIME)
-            })
-        };
+        let h = |bytes: &[u8]| bytes.iter().fold(super::find::FNV_OFFSET, |h, &b| (h ^ b as u64).wrapping_mul(super::find::FNV_PRIME));
         match &self.source {
-            Source::Bytes(_)
-            | Source::Stored(_)
-            | Source::Zip {
-                archive: ZipArchive::Stored(_),
-                ..
-            } => {
+            Source::Bytes(_) | Source::Stored(_) | Source::Zip { archive: ZipArchive::Stored(_), .. } => {
                 if let Some(digest) = self.digest.get() {
                     return Some((self.len()?, *digest));
                 }
@@ -203,20 +168,11 @@ impl File {
                 let len = std::fs::metadata(&**path).ok()?.len();
                 let mut file = std::fs::File::open(&**path).ok()?;
                 let head = read_at(&mut file, 0, SAMPLE.min(len as usize))?;
-                let tail = read_at(
-                    &mut file,
-                    len.saturating_sub(SAMPLE as u64),
-                    SAMPLE.min(len as usize),
-                )?;
+                let tail = read_at(&mut file, len.saturating_sub(SAMPLE as u64), SAMPLE.min(len as usize))?;
                 Some((len, h(&head).rotate_left(1) ^ h(&tail)))
             }
             #[cfg(not(target_arch = "wasm32"))]
-            Source::Zip {
-                archive: ZipArchive::Disk(path),
-                csize,
-                usize: size,
-                ..
-            } => {
+            Source::Zip { archive: ZipArchive::Disk(path), csize, usize: size, .. } => {
                 let mut file = std::fs::File::open(&**path).ok()?;
                 let len = file.metadata().ok()?.len();
                 let sample = h(&read_at(&mut file, 0, SAMPLE.min(len as usize))?);

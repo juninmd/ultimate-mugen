@@ -25,38 +25,17 @@ fn no_fighter_idles_inside_a_hit_state() {
             for _ in 0..ROUND_TICKS {
                 let inputs = [a.poll(&m, roots[0]), b.poll(&m, roots[1])];
                 m.tick(&inputs);
-                if m.round_state != 2 {
-                    continue;
-                }
+                if m.round_state != 2 { continue; }
                 for side in 0..2 {
                     let f = &m.fighters[roots[side]];
-                    let in_hit_state = f.alive
-                        && f.move_type == 'H'
-                        && !LYING_STATES.contains(&f.state_no)
-                        && m.pause.is_none();
-                    runs[side] = if in_hit_state && runs[side].0 == f.state_no {
-                        (f.state_no, runs[side].1 + 1)
-                    } else if in_hit_state {
-                        (f.state_no, 1)
-                    } else {
-                        (0, 0)
-                    };
+                    let in_hit_state = f.alive && f.move_type == 'H' && !LYING_STATES.contains(&f.state_no) && m.pause.is_none();
+                    runs[side] = if in_hit_state && runs[side].0 == f.state_no { (f.state_no, runs[side].1 + 1) } else if in_hit_state { (f.state_no, 1) } else { (0, 0) };
                     if runs[side].1 == LONGEST_HIT_STATE + 1 {
-                        stuck.push(format!(
-                            "{} (vs {}) stayed in hit state {} for {} ticks",
-                            roster[[i, j][side]].0.id,
-                            roster[[j, i][side]].0.id,
-                            f.state_no,
-                            LONGEST_HIT_STATE
-                        ));
+                        stuck.push(format!("{} (vs {}) stayed in hit state {} for {} ticks", roster[[i, j][side]].0.id, roster[[j, i][side]].0.id, f.state_no, LONGEST_HIT_STATE));
                     }
                 }
             }
         }
     }
-    assert!(
-        stuck.is_empty(),
-        "fighters stuck in a hit state:\n{}",
-        stuck.join("\n")
-    );
+    assert!(stuck.is_empty(), "fighters stuck in a hit state:\n{}", stuck.join("\n"));
 }

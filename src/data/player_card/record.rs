@@ -162,11 +162,7 @@ impl Record {
     }
 
     pub(crate) fn top_roster(&self, n: usize) -> Vec<(&str, u32)> {
-        let mut list: Vec<(&str, u32)> = self
-            .roster
-            .iter()
-            .map(|(id, c)| (id.as_str(), *c))
-            .collect();
+        let mut list: Vec<(&str, u32)> = self.roster.iter().map(|(id, c)| (id.as_str(), *c)).collect();
         list.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
         list.truncate(n);
         list

@@ -7,8 +7,7 @@ const STEPS_PER_ROOT_PIXEL: f32 = 6.0;
 const FEWEST: u32 = 8;
 
 fn steps(radius: f32) -> u32 {
-    ((radius.max(0.0).sqrt() * STEPS_PER_ROOT_PIXEL).ceil() as u32)
-        .clamp(FEWEST, MAX_SEGMENTS as u32)
+    ((radius.max(0.0).sqrt() * STEPS_PER_ROOT_PIXEL).ceil() as u32).clamp(FEWEST, MAX_SEGMENTS as u32)
 }
 
 fn directions(count: u32) -> impl Iterator<Item = Point> {
@@ -16,47 +15,20 @@ fn directions(count: u32) -> impl Iterator<Item = Point> {
     let mut at = [1.0f32, 0.0];
     (0..count).map(move |_| {
         let now = at;
-        at = [
-            now[0] * turn_c - now[1] * turn_s,
-            now[0] * turn_s + now[1] * turn_c,
-        ];
+        at = [now[0] * turn_c - now[1] * turn_s, now[0] * turn_s + now[1] * turn_c];
         now
     })
 }
 
 impl Canvas {
-    fn round_vertex(&self, color: Color) -> Vertex {
-        Vertex::new(
-            [0.0, 0.0],
-            self.white,
-            crate::RGBA_SPRITE,
-            color.0,
-            [0.0; 4],
-            0.0,
-        )
-    }
+    fn round_vertex(&self, color: Color) -> Vertex { Vertex::new([0.0, 0.0], self.white, crate::RGBA_SPRITE, color.0, [0.0; 4], 0.0) }
 
-    pub fn fan(
-        &mut self,
-        (center, inner): (Point, Color),
-        rim: impl Iterator<Item = (Point, Color)>,
-    ) {
+    pub fn fan(&mut self, (center, inner): (Point, Color), rim: impl Iterator<Item = (Point, Color)>) {
         self.begin_shape();
-        self.shape_vertices.push(Vertex {
-            pos: center,
-            ..self.round_vertex(inner)
-        });
-        for (pos, color) in rim {
-            self.shape_vertices.push(Vertex {
-                pos,
-                ..self.round_vertex(color)
-            });
-        }
+        self.shape_vertices.push(Vertex { pos: center, ..self.round_vertex(inner) });
+        for (pos, color) in rim { self.shape_vertices.push(Vertex { pos, ..self.round_vertex(color) }); }
         let n = self.shape_vertices.len() as u32 - 1;
-        for i in 0..n {
-            self.shape_indices
-                .extend_from_slice(&[0, 1 + i, 1 + (i + 1) % n]);
-        }
+        for i in 0..n { self.shape_indices.extend_from_slice(&[0, 1 + i, 1 + (i + 1) % n]); }
         self.flush_shape();
     }
 
@@ -64,9 +36,7 @@ impl Canvas {
         let n = steps(radius);
         if radius < PLAIN_UNDER {
             let mut points = [center; FEWEST as usize];
-            for (p, d) in points.iter_mut().zip(directions(FEWEST)) {
-                *p = [center[0] + d[0] * radius, center[1] + d[1] * radius];
-            }
+            for (p, d) in points.iter_mut().zip(directions(FEWEST)) { *p = [center[0] + d[0] * radius, center[1] + d[1] * radius]; }
             return self.hard_fan(&points, color);
         }
         let fringe = FEATHER / (std::f32::consts::PI / n as f32).cos();
@@ -74,48 +44,29 @@ impl Canvas {
         self.begin_shape();
         for d in directions(n) {
             for (r, look) in [(radius - fringe, solid), (radius + fringe, faint)] {
-                self.shape_vertices.push(Vertex {
-                    pos: [center[0] + d[0] * r, center[1] + d[1] * r],
-                    ..look
-                });
+                self.shape_vertices.push(Vertex { pos: [center[0] + d[0] * r, center[1] + d[1] * r], ..look });
             }
         }
-        for i in 1..n - 1 {
-            self.shape_indices.extend_from_slice(&[0, 2 * i, 2 * i + 2]);
-        }
+        for i in 1..n - 1 { self.shape_indices.extend_from_slice(&[0, 2 * i, 2 * i + 2]); }
         for i in 0..n {
             let (a, b) = (2 * i, 2 * ((i + 1) % n));
-            self.shape_indices
-                .extend_from_slice(&[a, a + 1, b + 1, a, b + 1, b]);
+            self.shape_indices.extend_from_slice(&[a, a + 1, b + 1, a, b + 1, b]);
         }
         self.flush_shape();
     }
 
     pub fn circle_lines(&mut self, center: Point, radius: f32, thickness: f32, color: Color) {
         let n = steps(radius + thickness);
-        let profile = Self::band_profile(thickness, color)
-            .map(|(offset, shade)| ((radius + offset).max(0.0), self.round_vertex(shade)));
+        let profile = Self::band_profile(thickness, color).map(|(offset, shade)| ((radius + offset).max(0.0), self.round_vertex(shade)));
         self.begin_shape();
         for d in directions(n) {
             for (r, look) in profile {
-                self.shape_vertices.push(Vertex {
-                    pos: [center[0] + d[0] * r, center[1] + d[1] * r],
-                    ..look
-                });
+                self.shape_vertices.push(Vertex { pos: [center[0] + d[0] * r, center[1] + d[1] * r], ..look });
             }
         }
         for i in 0..n {
             let (a, b) = (i * 4, ((i + 1) % n) * 4);
-            for k in 0..3 {
-                self.shape_indices.extend_from_slice(&[
-                    a + k,
-                    b + k,
-                    a + k + 1,
-                    b + k,
-                    b + k + 1,
-                    a + k + 1,
-                ]);
-            }
+            for k in 0..3 { self.shape_indices.extend_from_slice(&[a + k, b + k, a + k + 1, b + k, b + k + 1, a + k + 1]); }
         }
         self.flush_shape();
     }
@@ -126,17 +77,7 @@ mod tests {
     use super::*;
     use crate::atlas::Rect;
 
-    fn canvas() -> Canvas {
-        Canvas::with_white(
-            Rect {
-                x: 0,
-                y: 0,
-                w: 1,
-                h: 1,
-            },
-            [16, 16],
-        )
-    }
+    fn canvas() -> Canvas { Canvas::with_white(Rect { x: 0, y: 0, w: 1, h: 1 }, [16, 16]) }
 
     #[test]
     fn a_spark_costs_a_fraction_of_a_large_circle_and_both_look_round() {
@@ -164,18 +105,12 @@ mod tests {
         let mut c = canvas();
         c.circle([50.0, 50.0], 20.0, Color::WHITE);
         let n = steps(20.0) as usize;
-        assert_eq!(
-            (c.batch.vertices.len(), c.batch.indices.len()),
-            (2 * n, (n - 2) * 3 + n * 6)
-        );
+        assert_eq!((c.batch.vertices.len(), c.batch.indices.len()), (2 * n, (n - 2) * 3 + n * 6));
         assert_eq!(c.batch.vertices.iter().filter(|v| v.mul[3] == 0).count(), n);
         c.clear();
         c.circle_lines([50.0, 50.0], 20.0, 3.0, Color::WHITE);
         let n = steps(23.0) as usize;
-        assert_eq!(
-            (c.batch.vertices.len(), c.batch.indices.len()),
-            (4 * n, n * 18)
-        );
+        assert_eq!((c.batch.vertices.len(), c.batch.indices.len()), (4 * n, n * 18));
         c.clear();
         c.circle([5.0, 5.0], 1.0, Color::WHITE);
         assert_eq!(c.batch.vertices.len(), FEWEST as usize);

@@ -54,24 +54,14 @@ pub fn mosaic(n: usize, area_w: f32, area_h: f32, max_w: f32) -> Mosaic {
     let n = n.max(1);
     let fit = |labels: bool| {
         let extra = if labels { LABEL_H } else { 0.0 };
-        let mut best = Mosaic {
-            cols: 1,
-            w: 1.0,
-            h: CARD_ASPECT,
-            labels,
-        };
+        let mut best = Mosaic { cols: 1, w: 1.0, h: CARD_ASPECT, labels };
         for cols in 1..=n {
             let rows = n.div_ceil(cols) as f32;
             let by_w = (area_w - (cols - 1) as f32 * GAP) / cols as f32;
             let by_h = ((area_h - (rows - 1.0) * GAP) / rows - extra) / CARD_ASPECT;
             let w = by_w.min(by_h).min(max_w);
             if w > best.w {
-                best = Mosaic {
-                    cols,
-                    w,
-                    h: w * CARD_ASPECT,
-                    labels,
-                };
+                best = Mosaic { cols, w, h: w * CARD_ASPECT, labels };
             }
         }
         best
@@ -88,22 +78,10 @@ pub fn cell_height(m: &Mosaic) -> f32 {
     m.h + if m.labels { LABEL_H } else { 0.0 }
 }
 
-pub fn origin(
-    m: &Mosaic,
-    index: usize,
-    n: usize,
-    area_x: f32,
-    area_y: f32,
-    area_w: f32,
-    area_h: f32,
-) -> (f32, f32) {
+pub fn origin(m: &Mosaic, index: usize, n: usize, area_x: f32, area_y: f32, area_w: f32, area_h: f32) -> (f32, f32) {
     let rows = n.div_ceil(m.cols);
     let (row, col) = (index / m.cols, index % m.cols);
-    let in_row = if row + 1 == rows {
-        n - row * m.cols
-    } else {
-        m.cols
-    };
+    let in_row = if row + 1 == rows { n - row * m.cols } else { m.cols };
     let row_w = in_row as f32 * m.w + (in_row - 1) as f32 * GAP;
     let total_h = rows as f32 * cell_height(m) + (rows - 1) as f32 * GAP;
     (
@@ -125,10 +103,7 @@ mod tests {
         for n in [1, 2, 4, 16, 64, 120, 400] {
             let m = mosaic(n, 1160.0, 330.0, 190.0);
             let rows = n.div_ceil(m.cols) as f32;
-            assert!(
-                m.cols as f32 * m.w + (m.cols - 1) as f32 * 12.0 <= 1160.5,
-                "{n}"
-            );
+            assert!(m.cols as f32 * m.w + (m.cols - 1) as f32 * 12.0 <= 1160.5, "{n}");
             assert!(rows * cell_height(&m) + (rows - 1.0) * 12.0 <= 330.5, "{n}");
             assert!(m.w >= 1.0 && m.w <= 190.0);
         }

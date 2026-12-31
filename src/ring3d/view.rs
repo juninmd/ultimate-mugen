@@ -24,11 +24,7 @@ pub fn spot(ring: &Ring3d, x: f32, y: f32, side: f32) -> Vec3 {
 impl View {
     pub fn new(lens: Lens, ring: Ring3d, before: f32) -> View {
         let along = heading(ring.angle).dot(lens.right);
-        let turned = if along.abs() < EDGE_ON {
-            before
-        } else {
-            along.signum()
-        };
+        let turned = if along.abs() < EDGE_ON { before } else { along.signum() };
         View { lens, ring, turned }
     }
 
@@ -52,36 +48,14 @@ impl View {
             way
         } else {
             let seen = way.dot(self.lens.right);
-            let sign = if seen.abs() < EDGE_ON {
-                self.turned * drift.heading.cos().signum()
-            } else {
-                seen.signum()
-            };
+            let sign = if seen.abs() < EDGE_ON { self.turned * drift.heading.cos().signum() } else { seen.signum() };
             self.lens.right * sign
         };
-        self.lens.card(
-            &Stand {
-                at: spot(&self.ring, x, 0.0, side),
-                pivot,
-                across,
-                metre: METRE,
-                nearer,
-            },
-            true,
-        )
+        self.lens.card(&Stand { at: spot(&self.ring, x, 0.0, side), pivot, across, metre: METRE, nearer }, true)
     }
 
     pub fn fight_line(&self, pivot: [f32; 2], x: f32) -> Card {
-        self.lens.card(
-            &Stand {
-                at: spot(&self.ring, x, 0.0, 0.0),
-                pivot,
-                across: heading(self.ring.angle),
-                metre: METRE,
-                nearer: 0.0,
-            },
-            false,
-        )
+        self.lens.card(&Stand { at: spot(&self.ring, x, 0.0, 0.0), pivot, across: heading(self.ring.angle), metre: METRE, nearer: 0.0 }, false)
     }
 
     pub fn backdrop(&self, farthest: f32) -> Card {

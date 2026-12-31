@@ -19,11 +19,7 @@ impl App {
             return;
         }
         // survival: win advances to the next opponent, loss ends the run
-        if matches!(
-            self.mode,
-            Mode::Survival | Mode::Story | Mode::Tower | Mode::Tournament
-        ) && self.replaying.is_none()
-        {
+        if matches!(self.mode, Mode::Survival | Mode::Story | Mode::Tower | Mode::Tournament) && self.replaying.is_none() {
             if winner == 0 {
                 self.run_win();
                 return;
@@ -40,11 +36,7 @@ impl App {
         }
         if !advances && self.mode == Mode::Arcade && self.replaying.is_none() {
             let idx = self.arcade.as_ref().map(|r| r.index).unwrap_or(0);
-            if self.start_rival_after(
-                idx,
-                false,
-                crate::app::arcade::rivalry::RivalNext::Results { winner, cur },
-            ) {
+            if self.start_rival_after(idx, false, crate::app::arcade::rivalry::RivalNext::Results { winner, cur }) {
                 return;
             }
         }
@@ -59,18 +51,12 @@ impl App {
                     if run.index < run.ladder.len() {
                         let is_boss = Some(run.ladder[run.index]) == boss;
                         let boss_cnt = if is_boss {
-                            run.ladder[..=run.index]
-                                .iter()
-                                .filter(|&&x| Some(x) == boss)
-                                .count()
+                            run.ladder[..=run.index].iter().filter(|&&x| Some(x) == boss).count()
                         } else {
                             0
                         };
-                        next_action =
-                            Some((run.index, run.ladder[run.index], is_boss, boss_cnt, false));
-                    } else if !self.ending_shown
-                        && boss.is_some_and(|b| run.ladder.last() == Some(&b))
-                    {
+                        next_action = Some((run.index, run.ladder[run.index], is_boss, boss_cnt, false));
+                    } else if !self.ending_shown && boss.is_some_and(|b| run.ladder.last() == Some(&b)) {
                         self.ending_shown = true;
                         next_action = Some((run.index, 0, false, 0, true));
                     }
@@ -101,16 +87,11 @@ impl App {
                     return;
                 }
                 self.sel.1 = next_char;
-                self.leaves_the_ground();
-                self.sel.2 = self.arcade_stage_for(idx, next_char, is_boss, boss_cnt);
+                self.leaves_the_ground(); self.sel.2 = self.arcade_stage_for(idx, next_char, is_boss, boss_cnt);
                 if let Some(t) = self.team.as_mut() {
                     t.members[1] = vec![next_char];
                 }
-                let after = ArcadeAfterStoryboard::Fight {
-                    index: idx,
-                    is_boss,
-                    boss_count: boss_cnt,
-                };
+                let after = ArcadeAfterStoryboard::Fight { index: idx, is_boss, boss_count: boss_cnt };
                 if self.start_route_storyboard_slot(idx, after) {
                     return;
                 }
@@ -128,23 +109,15 @@ impl App {
         let w = if winner == 0 { self.sel.0 } else { self.sel.1 };
         let e = &self.reg.chars[w];
         let accent = alpha(rgb(e.color), 1.0);
-        let done = self.mode == Mode::Arcade
-            && self
-                .arcade
-                .as_ref()
-                .is_some_and(|run| run.index >= run.ladder.len());
+        let done =
+            self.mode == Mode::Arcade && self.arcade.as_ref().is_some_and(|run| run.index >= run.ladder.len());
         let title = self.results_title(winner, w, done);
         if page {
             self.results_page(winner, w, &title, accent);
         } else {
             self.results_hall(winner, w, &title, accent);
         }
-        self.results_record_settle(winner);
-        self.time_attack_record(winner);
-        self.draw_results_stats();
-        self.results_record_draw();
-        self.draw_bout_reward();
-        self.time_attack_results_draw();
+        self.results_record_settle(winner); self.time_attack_record(winner); self.draw_results_stats(); self.results_record_draw(); self.draw_bout_reward(); self.time_attack_results_draw();
         let can_replay = self.last_fight.is_some();
         let rematch = if self.ghost.is_some() {
             crate::i18n::t("ghost.spar_again")
@@ -205,9 +178,7 @@ impl App {
                         run.index = run.index.min(run.ladder.len().saturating_sub(1));
                     }
                     self.reset_team();
-                    if self.rises_again(winner) {
-                        return;
-                    }
+                    if self.rises_again(winner) { return; }
                     self.start_fight().await;
                 }
                 1 => {
@@ -219,16 +190,10 @@ impl App {
                     self.session = None;
                     self.team = None;
                     self.team_pick.clear();
-                    if self.mode == Mode::Arcade
-                        && self.arcade_show_chronicle(
-                            crate::app::arcade::chronicle::ChronicleNext::Select,
-                        )
-                    {
+                    if self.mode == Mode::Arcade && self.arcade_show_chronicle(crate::app::arcade::chronicle::ChronicleNext::Select) {
                         return;
                     }
-                    if self.mode == Mode::Arcade {
-                        self.arcade_end_run();
-                    }
+                    if self.mode == Mode::Arcade { self.arcade_end_run(); }
                     self.screen = Screen::Select {
                         cur: [self.sel.0, self.sel.1],
                         picking: 0,
@@ -240,19 +205,11 @@ impl App {
                     self.ghost = None;
                     self.session = None;
                     self.team = None;
-                    if self.mode == Mode::Arcade
-                        && self.arcade_show_chronicle(
-                            crate::app::arcade::chronicle::ChronicleNext::Menu,
-                        )
-                    {
+                    if self.mode == Mode::Arcade && self.arcade_show_chronicle(crate::app::arcade::chronicle::ChronicleNext::Menu) {
                         return;
                     }
-                    if self.mode == Mode::Arcade {
-                        self.arcade_end_run();
-                    }
-                    self.screen = Screen::Menu {
-                        cur: menu_return::slot(),
-                    };
+                    if self.mode == Mode::Arcade { self.arcade_end_run(); }
+                    self.screen = Screen::Menu { cur: menu_return::slot() };
                 }
             }
         }

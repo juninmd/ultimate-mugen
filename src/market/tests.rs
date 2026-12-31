@@ -1,6 +1,6 @@
 use super::*;
-use std::time::{Duration, Instant};
 use ume_formats::vfs::add_zip;
+use std::time::{Duration, Instant};
 use ume_market::catalog::{detect, Tree, TreeEntry};
 use ume_market::MemPersist;
 
@@ -8,12 +8,7 @@ mod roster;
 
 fn elecbyte_files() -> Files {
     let mut vfs = Vfs::new();
-    add_zip(
-        &mut vfs,
-        include_bytes!("../../assets/mugen/elecbyte.zip"),
-        "",
-    )
-    .unwrap();
+    add_zip(&mut vfs, include_bytes!("../../assets/mugen/elecbyte.zip"), "").unwrap();
     vfs.into_iter().collect()
 }
 
@@ -171,11 +166,7 @@ fn failed_listing_reports_the_error_and_unblocks_refresh() {
     m.listing.insert(repo_key.clone());
     m.handle(Event::Listed {
         repo_key: repo_key.clone(),
-        result: Err(Refusal {
-            message: "sem rede".into(),
-            access: false,
-            missing: false,
-        }),
+        result: Err(Refusal { message: "sem rede".into(), access: false, missing: false }),
     });
     assert!(m.notice_error && m.notice == "sem rede");
     assert!(!m.listing.contains(&repo_key));
@@ -191,12 +182,9 @@ fn add_repo_rejects_foreign_hosts() {
 
 #[test]
 fn rate_limit_message_mentions_the_wait() {
-    let msg = describe(
-        &MarketError::RateLimited {
-            reset_epoch: Some(ume_market::now_secs() + 600),
-        },
-        false,
-    );
+    let msg = describe(&MarketError::RateLimited {
+        reset_epoch: Some(ume_market::now_secs() + 600),
+    }, false);
     assert!(msg.contains("min") && msg.contains("token"));
 }
 
@@ -204,31 +192,10 @@ fn rate_limit_message_mentions_the_wait() {
 fn portrait_loads_from_the_cache_and_is_served_again_without_a_new_request() {
     let (mut m, repo_key, persist) = market_with_repo();
     let png = include_bytes!("../../assets/ui/hud-guard-shield.png");
-    let support = vec![TreeEntry {
-        path: "previews/chars/Goku.png".into(),
-        size: png.len() as u64,
-        sha: "abc123".into(),
-    }];
-    let item = Item {
-        id: "pack:chars/Goku.zip".into(),
-        kind: Kind::Pack,
-        name: "Goku".into(),
-        files: vec![],
-        bytes: 1,
-        installable: true,
-        version: "v".into(),
-    };
-    m.catalogs.insert(
-        repo_key.clone(),
-        Catalog {
-            items: vec![item],
-            truncated: false,
-            support,
-        },
-    );
-    persist
-        .write(&format!("portrait/{repo_key}/abc123"), png)
-        .unwrap();
+    let support = vec![TreeEntry { path: "previews/chars/Goku.png".into(), size: png.len() as u64, sha: "abc123".into() }];
+    let item = Item { id: "pack:chars/Goku.zip".into(), kind: Kind::Pack, name: "Goku".into(), files: vec![], bytes: 1, installable: true, version: "v".into() };
+    m.catalogs.insert(repo_key.clone(), Catalog { items: vec![item], truncated: false, support });
+    persist.write(&format!("portrait/{repo_key}/abc123"), png).unwrap();
     assert!(m.portrait(&repo_key, "pack:chars/Goku.zip").is_none());
     let start = Instant::now();
     let art = loop {
@@ -236,20 +203,11 @@ fn portrait_loads_from_the_cache_and_is_served_again_without_a_new_request() {
         if let Some(art) = m.portrait(&repo_key, "pack:chars/Goku.zip") {
             break art;
         }
-        assert!(
-            start.elapsed() < Duration::from_secs(10),
-            "portrait never became ready"
-        );
+        assert!(start.elapsed() < Duration::from_secs(10), "portrait never became ready");
         std::thread::sleep(Duration::from_millis(10));
     };
-    assert_eq!(
-        (art.width, art.height, art.rgba.len()),
-        (48, 24, 48 * 24 * 4)
-    );
-    assert!(Arc::ptr_eq(
-        &art.rgba,
-        &m.portrait(&repo_key, "pack:chars/Goku.zip").unwrap().rgba
-    ));
+    assert_eq!((art.width, art.height, art.rgba.len()), (48, 24, 48 * 24 * 4));
+    assert!(Arc::ptr_eq(&art.rgba, &m.portrait(&repo_key, "pack:chars/Goku.zip").unwrap().rgba));
     assert!(m.portrait(&repo_key, "pack:chars/Missing.zip").is_none());
 }
 

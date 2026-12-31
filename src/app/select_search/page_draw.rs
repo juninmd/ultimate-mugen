@@ -148,15 +148,8 @@ impl App {
         self.rating_box((1184.0, y + 4.0, 40.0, 26.0), s.overall(), 1.0);
         for (column, (label, value)) in short_names().iter().zip(s.rows()).enumerate() {
             let right = 1166.0 - (3 - column) as f32 * 66.0;
-            self.ui.text(
-                &format!("{value:.0}"),
-                right,
-                y + 23.0,
-                14.0,
-                WHITE,
-                Align::Right,
-                false,
-            );
+            self.ui
+                .text(&format!("{value:.0}"), right, y + 23.0, 14.0, WHITE, Align::Right, false);
             self.ui.text(
                 label,
                 right - 22.0,

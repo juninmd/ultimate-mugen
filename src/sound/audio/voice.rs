@@ -1,4 +1,4 @@
-use super::{Audio, SoundOpts, Source};
+use super::{Audio, Source, SoundOpts};
 use crate::sound_mix::Pcm;
 
 impl Audio {
@@ -11,17 +11,6 @@ impl Audio {
         if !matches!(self.sources.get(&key), Some(Some(_))) {
             self.sources.insert(key, Some(Source::Pcm(pcm.clone())));
         }
-        self.sample(
-            &def,
-            0,
-            index,
-            None,
-            SoundOpts {
-                owner,
-                channel: 7,
-                volume,
-                ..Default::default()
-            },
-        );
+        self.sample(&def, 0, index, None, SoundOpts { owner, channel: 7, volume, ..Default::default() });
     }
 }

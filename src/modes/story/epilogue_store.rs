@@ -16,8 +16,7 @@ pub fn overrides() -> Table {
 }
 
 fn build() -> Table {
-    let mut table =
-        merged(crate::storage::read(super::epilogue::FILE).and_then(|text| parse(&text)));
+    let mut table = merged(crate::storage::read(super::epilogue::FILE).and_then(|text| parse(&text)));
     table.extend(overrides());
     table
 }
@@ -31,11 +30,7 @@ pub fn table() -> &'static Table {
 }
 
 fn persist(over: &Table) -> Result<(), String> {
-    let text = if over.is_empty() {
-        String::new()
-    } else {
-        toml::to_string(over).map_err(|e| format!("epilogue toml: {e}"))?
-    };
+    let text = if over.is_empty() { String::new() } else { toml::to_string(over).map_err(|e| format!("epilogue toml: {e}"))? };
     if !text.is_empty() && parse_toml(&text).is_none() {
         return Err("epilogue toml: saved text does not parse back".into());
     }

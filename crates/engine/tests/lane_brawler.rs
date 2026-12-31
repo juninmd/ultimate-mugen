@@ -41,10 +41,7 @@ fn brawler_char(name: &str) -> Arc<CharDef> {
         ume_engine::commands::parse_command("holdfwd", "/$F", 1, 1),
         ume_engine::commands::parse_command("holdback", "/$B", 1, 1),
     ];
-    def.anims.insert(
-        20,
-        anim(20, vec![frame(6, vec![], vec![[-16.0, -80.0, 16.0, 0.0]])]),
-    );
+    def.anims.insert(20, anim(20, vec![frame(6, vec![], vec![[-16.0, -80.0, 16.0, 0.0]])]));
     if let Some(a) = def.anims.get_mut(&200) {
         for fr in &mut a.frames {
             if !fr.clsn1.is_empty() {

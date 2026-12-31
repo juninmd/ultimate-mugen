@@ -23,32 +23,12 @@ impl App {
     pub(super) fn load_label(&self, step: u8) -> String {
         let plan = self.load_plan();
         match plan.get(step as usize) {
-            Some((_, _, r)) => format!(
-                "{} {}…",
-                crate::i18n::t("common.loading"),
-                self.reg.chars[*r].name
-            ),
+            Some((_, _, r)) => format!("{} {}…", crate::i18n::t("common.loading"), self.reg.chars[*r].name),
             None => [
-                crate::i18n::tr3(
-                    "Montando o cenário…",
-                    "Building the stage…",
-                    "Montando el escenario…",
-                ),
-                crate::i18n::tr3(
-                    "Preparando a luta…",
-                    "Preparing the fight…",
-                    "Preparando el combate…",
-                ),
-                crate::i18n::tr3(
-                    "Sintetizando a música…",
-                    "Synthesizing the music…",
-                    "Sintetizando la música…",
-                ),
-                crate::i18n::tr3(
-                    "Enviando sprites…",
-                    "Uploading sprites…",
-                    "Enviando sprites…",
-                ),
+                crate::i18n::tr3("Montando o cenário…", "Building the stage…", "Montando el escenario…"),
+                crate::i18n::tr3("Preparando a luta…", "Preparing the fight…", "Preparando el combate…"),
+                crate::i18n::tr3("Sintetizando a música…", "Synthesizing the music…", "Sintetizando la música…"),
+                crate::i18n::tr3("Enviando sprites…", "Uploading sprites…", "Enviando sprites…"),
             ][(step as usize - plan.len()).min(3)]
             .to_string(),
         }
@@ -82,13 +62,7 @@ impl App {
         }
         let mut remaining = WARM_BUDGET;
         while let Some(job) = self.pending.warm.next_turn() {
-            let (next, used) = self.g.prefetch_step(
-                &job.def,
-                &job.keys,
-                job.at,
-                remaining,
-                remaining == WARM_BUDGET,
-            );
+            let (next, used) = self.g.prefetch_step(&job.def, &job.keys, job.at, remaining, remaining == WARM_BUDGET);
             job.at = next;
             remaining = remaining.saturating_sub(used);
             if job.at < job.keys.len() {

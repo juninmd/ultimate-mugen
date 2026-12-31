@@ -23,10 +23,7 @@ impl Glide {
     }
 
     fn snap(&mut self, target: f32) {
-        *self = Glide {
-            at: target,
-            speed: 0.0,
-        };
+        *self = Glide { at: target, speed: 0.0 };
     }
 }
 
@@ -41,13 +38,7 @@ struct Target {
 
 impl Default for Target {
     fn default() -> Self {
-        Target {
-            zoom: 0.0,
-            bias: 0.0,
-            figure: None,
-            sweep: 0.0,
-            glide: RELEASE_GLIDE,
-        }
+        Target { zoom: 0.0, bias: 0.0, figure: None, sweep: 0.0, glide: RELEASE_GLIDE }
     }
 }
 
@@ -67,10 +58,7 @@ pub struct Rig {
 }
 
 fn target_of(m: &Match, frame: &Frame) -> Target {
-    let figure = Figure::around(
-        m.roots()
-            .filter(|f| !f.destroyed && frame.covers(f.side.min(1), m.winner_side)),
-    );
+    let figure = Figure::around(m.roots().filter(|f| !f.destroyed && frame.covers(f.side.min(1), m.winner_side)));
     let closest = figure.map_or(0.0, |f| f.closest_zoom((m.view_w, m.view_h)) - 1.0);
     Target {
         zoom: frame.sample.zoom.min(closest),
@@ -130,10 +118,7 @@ impl Rig {
     pub fn focus(&self, mid: (f32, f32), gain: f32) -> (f32, f32) {
         let lean = self.lean(gain);
         let chest = self.feet.at - self.height.at * super::CHEST;
-        (
-            mid.0 + (self.x.at - mid.0) * lean,
-            mid.1 + (chest - mid.1) * lean,
-        )
+        (mid.0 + (self.x.at - mid.0) * lean, mid.1 + (chest - mid.1) * lean)
     }
 
     pub fn travel(&mut self, m: &mut Match, gain: f32) -> f32 {
@@ -143,11 +128,7 @@ impl Rig {
         if lean > SNAP_BIAS && !m.power_arena && m.ring3d.is_none() {
             let aim = resting + (self.x.at - resting) * lean + self.sweep.at * gain;
             self.aim = Some(aim);
-            m.camera.x = ume_engine::clamp::ordered(
-                aim,
-                m.stage.bound_left.min(resting),
-                m.stage.bound_right.max(resting),
-            );
+            m.camera.x = ume_engine::clamp::ordered(aim, m.stage.bound_left.min(resting), m.stage.bound_right.max(resting));
         }
         resting
     }

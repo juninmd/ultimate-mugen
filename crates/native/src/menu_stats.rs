@@ -13,12 +13,7 @@ pub struct MenuStats {
 
 impl MenuStats {
     pub fn without_moves(attack: f64, life: f64, walk: f64) -> Self {
-        MenuStats {
-            attack,
-            life,
-            walk,
-            power: NOMINAL_SUPER * attack / 100.0,
-        }
+        MenuStats { attack, life, walk, power: NOMINAL_SUPER * attack / 100.0 }
     }
 }
 
@@ -29,52 +24,25 @@ fn shot_damage(shot: &ProjectileSpec) -> f64 {
 
 fn damage(mv: &NativeMove) -> f64 {
     let blows: f64 = mv.hits.iter().map(|hit| f64::from(hit.damage)).sum();
-    let shots: f64 = mv
-        .projectile
-        .iter()
-        .flat_map(|shots| shots.to_vec())
-        .map(|shot| shot_damage(&shot))
-        .sum();
-    blows
-        + shots
-        + mv.throw
-            .as_ref()
-            .map_or(0.0, |throw| f64::from(throw.damage))
+    let shots: f64 = mv.projectile.iter().flat_map(|shots| shots.to_vec()).map(|shot| shot_damage(&shot)).sum();
+    blows + shots + mv.throw.as_ref().map_or(0.0, |throw| f64::from(throw.damage))
 }
 
 impl NativeChar {
     pub fn menu_stats(&self) -> MenuStats {
         let fixed = |key: &str| {
             let constants = &self.mugen.as_ref()?.constants;
-            constants
-                .iter()
-                .find(|(name, _)| name.eq_ignore_ascii_case(key))
-                .map(|(_, value)| *value)
+            constants.iter().find(|(name, _)| name.eq_ignore_ascii_case(key)).map(|(_, value)| *value)
         };
         let fight_attack = fixed("data.attack").or(self.stats.attack).unwrap_or(100.0);
         let attack = self.stats.attack.unwrap_or(fight_attack);
         let life = fixed("data.life").or(self.stats.life).unwrap_or(1000.0);
-        let units = self.mugen.as_ref().map_or(1.0, |spec| {
-            320.0 / f64::from(local_size(spec.drawing_size().as_deref()).0)
-        });
-        let walk = fixed("velocity.walk.fwd.x")
-            .map(|walk| walk * units)
-            .or(self.stats.walk.map(|walk| walk[0]))
-            .unwrap_or(2.4);
-        let strongest = self
-            .moves
-            .iter()
-            .filter(|mv| mv.kind == "super")
-            .map(damage)
-            .fold(0.0, f64::max);
+        let units = self.mugen.as_ref().map_or(1.0, |spec| 320.0 / f64::from(local_size(spec.drawing_size().as_deref()).0));
+        let walk = fixed("velocity.walk.fwd.x").map(|walk| walk * units).or(self.stats.walk.map(|walk| walk[0])).unwrap_or(2.4);
+        let strongest = self.moves.iter().filter(|mv| mv.kind == "super").map(damage).fold(0.0, f64::max);
         let counted = Some(strongest * fight_attack / 100.0).filter(|power| *power > 0.0);
         let power = self.stats.super_damage.or(counted);
-        MenuStats {
-            power: power.unwrap_or(MenuStats::without_moves(attack, life, walk).power),
-            attack,
-            life,
-            walk,
-        }
+        MenuStats { power: power.unwrap_or(MenuStats::without_moves(attack, life, walk).power), attack, life, walk }
     }
 }
 
@@ -83,9 +51,7 @@ mod tests {
     use super::*;
 
     fn sheet(stats: &str, moves: &str, extra: &str) -> MenuStats {
-        let json = format!(
-            r#"{{"format":"umf/2","id":"x","name":"X","series":"","author":"","color":"","art":{{"type":"sprites"}},"stats":{{{stats}}},"anims":{{}},"moves":[{moves}]{extra}}}"#
-        );
+        let json = format!(r#"{{"format":"umf/2","id":"x","name":"X","series":"","author":"","color":"","art":{{"type":"sprites"}},"stats":{{{stats}}},"anims":{{}},"moves":[{moves}]{extra}}}"#);
         crate::parse_char(&json).unwrap().menu_stats()
     }
 
@@ -106,10 +72,7 @@ mod tests {
             {"id":"c","name":"C","input":"c","kind":"special","anim":"0","hits":[{"at":1,"damage":900}]}"#;
         assert_eq!(sheet(r#""attack":100"#, moves, "").power, 240.0);
         assert_eq!(sheet(r#""attack":80"#, moves, CONVERTED).power, 480.0);
-        assert_eq!(
-            sheet(r#""attack":80,"superDamage":1060"#, moves, CONVERTED).power,
-            1060.0
-        );
+        assert_eq!(sheet(r#""attack":80,"superDamage":1060"#, moves, CONVERTED).power, 1060.0);
         assert_eq!(sheet(r#""attack":50"#, "", "").power, 380.0);
     }
 }

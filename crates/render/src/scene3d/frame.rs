@@ -75,10 +75,6 @@ impl Body {
         for (i, column) in joint.iter_mut().enumerate() {
             column[i] = 1.0;
         }
-        Body {
-            rim,
-            outline: [outline[0], outline[1], outline[2], 0.0],
-            joints: [joint; MAX_JOINTS],
-        }
+        Body { rim, outline: [outline[0], outline[1], outline[2], 0.0], joints: [joint; MAX_JOINTS] }
     }
 }

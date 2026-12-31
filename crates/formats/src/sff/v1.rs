@@ -49,24 +49,14 @@ struct Entry {
     linked: bool,
 }
 
-fn mark_kept(
-    entries: &[Entry],
-    jobs: &mut [V1Job],
-    wanted: impl Fn(i32, i32) -> bool,
-) -> Vec<bool> {
-    let mut kept: Vec<bool> = entries
-        .iter()
-        .map(|e| wanted(e.sprite.group, e.sprite.index))
-        .collect();
+fn mark_kept(entries: &[Entry], jobs: &mut [V1Job], wanted: impl Fn(i32, i32) -> bool) -> Vec<bool> {
+    let mut kept: Vec<bool> = entries.iter().map(|e| wanted(e.sprite.group, e.sprite.index)).collect();
     for (i, entry) in entries.iter().enumerate().rev() {
         if kept[i] && !entry.has_data && entry.link < i {
             kept[entry.link] = true;
         }
     }
-    let with_data = entries
-        .iter()
-        .zip(&kept)
-        .filter(|(entry, _)| entry.has_data);
+    let with_data = entries.iter().zip(&kept).filter(|(entry, _)| entry.has_data);
     for (job, (_, keep)) in jobs.iter_mut().zip(with_data) {
         job.keep = *keep;
     }
@@ -74,26 +64,13 @@ fn mark_kept(
 }
 
 fn palette_of_skipped(j: &V1Job) -> Option<usize> {
-    let marker = j
-        .pcx
-        .len()
-        .checked_sub(769)
-        .filter(|&at| at >= PCX_HEADER_SIZE && j.pcx[at] == 0x0c);
-    marker
-        .map(|at| at + 1)
-        .or_else(|| find_pcx_palette(j.pcx, decode_job(j).1))
+    let marker = j.pcx.len().checked_sub(769).filter(|&at| at >= PCX_HEADER_SIZE && j.pcx[at] == 0x0c);
+    marker.map(|at| at + 1).or_else(|| find_pcx_palette(j.pcx, decode_job(j).1))
 }
 
 fn decode_job(j: &V1Job) -> (Arc<Vec<u8>>, usize) {
     if j.h.encoding == 1 {
-        let (px, end) = decode_pcx_rle(
-            j.pcx,
-            j.h.width,
-            j.h.height,
-            j.h.bytes_per_line,
-            PCX_HEADER_SIZE,
-            j.pcx.len(),
-        );
+        let (px, end) = decode_pcx_rle(j.pcx, j.h.width, j.h.height, j.h.bytes_per_line, PCX_HEADER_SIZE, j.pcx.len());
         return (Arc::new(px), end);
     }
     let row = j.h.bytes_per_line as usize;
@@ -138,31 +115,16 @@ pub(super) fn decode_sff_v1(buf: &[u8], wanted: impl Fn(i32, i32) -> bool) -> De
         let mut has_data = false;
 
         if length > 0 {
-            let block_end = if next > data_start {
-                next
-            } else {
-                data_start.saturating_add(length)
-            }
-            .min(buf.len());
+            let block_end = if next > data_start { next } else { data_start.saturating_add(length) }.min(buf.len());
             let pcx = &buf[data_start..block_end];
             if let Some(h) = read_pcx_header(pcx).ok().filter(|h| {
                 (h.width as usize).saturating_mul(h.height as usize) <= MAX_SPRITE_PIXELS
             }) {
                 has_data = true;
-                jobs.push(V1Job {
-                    pcx,
-                    h,
-                    same_pal,
-                    keep: false,
-                });
+                jobs.push(V1Job { pcx, h, same_pal, keep: false });
             }
         }
-        entries.push(Entry {
-            sprite,
-            link,
-            has_data,
-            linked: length == 0,
-        });
+        entries.push(Entry { sprite, link, has_data, linked: length == 0 });
         ofs = next;
     }
 
@@ -178,12 +140,7 @@ pub(super) fn decode_sff_v1(buf: &[u8], wanted: impl Fn(i32, i32) -> bool) -> De
     let mut sprites: Vec<DecodedSprite> = Vec::with_capacity(entries.len());
     let mut job_iter = jobs.into_iter().zip(decoded);
     for (entry, keep) in entries.into_iter().zip(kept) {
-        let Entry {
-            sprite: mut spr,
-            link,
-            has_data,
-            linked,
-        } = entry;
+        let Entry { sprite: mut spr, link, has_data, linked } = entry;
         if has_data {
             let (j, (px, palette_at)) = job_iter.next().expect("sff v1 job order");
             if keep {
@@ -196,11 +153,7 @@ pub(super) fn decode_sff_v1(buf: &[u8], wanted: impl Fn(i32, i32) -> bool) -> De
                 _ => None,
             };
             let own = || {
-                let at = if keep {
-                    palette_at
-                } else {
-                    palette_of_skipped(&j)
-                }?;
+                let at = if keep { palette_at } else { palette_of_skipped(&j) }?;
                 Some(book.entry(j.pcx.get(at..at + 768)?, (spr.group, spr.index)))
             };
             (spr.palette, spr.palette_index) = inherited
@@ -234,3 +187,4 @@ pub(super) fn decode_sff_v1(buf: &[u8], wanted: impl Fn(i32, i32) -> bool) -> De
         palettes: book.palettes,
     }
 }
+

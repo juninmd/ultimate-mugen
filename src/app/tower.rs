@@ -27,12 +27,8 @@ impl App {
     }
 
     pub(crate) fn tower_prepare_fight(&mut self) {
-        let Some(run) = self.tower.as_ref() else {
-            return;
-        };
-        let Some(floor) = run.current_floor() else {
-            return;
-        };
+        let Some(run) = self.tower.as_ref() else { return };
+        let Some(floor) = run.current_floor() else { return };
         self.sel = (self.sel.0, floor.foe_idx, floor.stage_idx);
         self.team = None;
         self.session = None;
@@ -50,12 +46,8 @@ impl App {
         if self.mode != Mode::Tower || self.replaying.is_some() {
             return;
         }
-        let Some(run) = self.tower.as_ref() else {
-            return;
-        };
-        let Some(floor) = run.current_floor() else {
-            return;
-        };
+        let Some(run) = self.tower.as_ref() else { return };
+        let Some(floor) = run.current_floor() else { return };
         floor.modifier.apply(sess);
         let head = format!(
             "{} {}/{}",
@@ -63,8 +55,7 @@ impl App {
             floor.floor + 1,
             run.floors.len()
         );
-        sess.vfx
-            .banner(&head, floor.modifier.label(), floor.modifier.color());
+        sess.vfx.banner(&head, floor.modifier.label(), floor.modifier.color());
     }
 
     fn tower_fight_score(&self) -> i64 {
@@ -110,9 +101,7 @@ impl App {
     }
 
     pub(crate) fn tower_confirm(&mut self) {
-        let Some(phase) = self.tower.as_ref().map(|r| r.phase) else {
-            return;
-        };
+        let Some(phase) = self.tower.as_ref().map(|r| r.phase) else { return };
         match phase {
             TowerPhase::Ladder => self.tower_prepare_fight(),
             TowerPhase::Defeated => {

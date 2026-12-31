@@ -54,12 +54,7 @@ fn bounds(data: &[u8], width: usize, height: usize, bpp: usize) -> Bounds {
         right = right.max(last_byte / bpp);
     }
     if !found {
-        return Bounds {
-            x: 0,
-            y: 0,
-            w: 0,
-            h: 0,
-        };
+        return Bounds { x: 0, y: 0, w: 0, h: 0 };
     }
     Bounds {
         x: left,

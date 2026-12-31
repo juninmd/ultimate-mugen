@@ -11,6 +11,7 @@ use ume_engine::matchs::StageInfo;
 use ume_engine::raster::*;
 use ume_formats::stage::MugenStage;
 
+
 pub mod ambience;
 pub mod interactive;
 mod story_strip;
@@ -21,49 +22,45 @@ mod web_loop;
 #[cfg(target_arch = "wasm32")]
 mod web_preview;
 pub use story_strip::*;
+mod wonders;
+pub mod frontiers;
+pub mod streets;
+pub mod meta;
+pub mod finale; pub(crate) mod floor_scroll; pub(crate) mod looping; pub(crate) mod story_loop; pub(crate) mod scenery;
+mod types;
+mod layer;
+mod paint;
+mod props;
+mod dojo;
+mod neon;
+mod bamboo;
+mod plains;
+mod spirit;
+mod volcano;
 #[cfg(feature = "model3d")]
 mod airport;
-mod bamboo;
-mod catalog;
-mod dojo;
-pub mod finale;
-pub(crate) mod floor_scroll;
-pub mod frontiers;
 mod illustrations;
+mod catalog;
 #[cfg(test)]
 mod inventory_tests;
-mod layer;
-pub(crate) mod looping;
-pub mod meta;
 mod mugen;
-mod neon;
-mod paint;
-mod plains;
 mod preview;
-mod props;
-pub(crate) mod scenery;
-mod spirit;
-pub(crate) mod story_loop;
-pub mod streets;
-mod types;
-mod volcano;
-mod wonders;
-use bamboo::bamboo;
-pub use catalog::*;
-use dojo::dojo;
-pub use illustrations::*;
-use layer::*;
-pub use mugen::*;
-use neon::neon;
-use paint::*;
-use plains::plains;
-pub use preview::*;
-pub use props::*;
-use spirit::spirit;
 pub use types::*;
+use layer::*;
+use paint::*;
+pub use props::*;
+use dojo::dojo;
+use neon::neon;
+use bamboo::bamboo;
+use plains::plains;
+use spirit::spirit;
 use volcano::volcano;
+pub use illustrations::*;
+pub use catalog::*;
+pub use mugen::*;
+pub use preview::*;
 
 #[cfg(test)]
-mod illustration_tests;
-#[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod illustration_tests;

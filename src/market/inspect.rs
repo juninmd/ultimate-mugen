@@ -30,34 +30,20 @@ fn cached(persist: &Arc<dyn Persist>, key: &str) -> Option<PackInfo> {
     serde_json::from_slice(&persist.read(key)?).ok()
 }
 
-fn conclude(
-    persist: &Arc<dyn Persist>,
-    key: &str,
-    file: &FileRef,
-    entries: Vec<ume_market::TreeEntry>,
-) -> PackInfo {
+fn conclude(persist: &Arc<dyn Persist>, key: &str, file: &FileRef, entries: Vec<ume_market::TreeEntry>) -> PackInfo {
     let info = PackInfo::from_entries(entries, file_stem(&file.path));
     let _ = persist.write(key, &serde_json::to_vec(&info).unwrap_or_default());
     info
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn spawn_probe(
-    events: Queue,
-    persist: Arc<dyn Persist>,
-    src: Source,
-    key: String,
-    store: String,
-    file: FileRef,
-) {
+fn spawn_probe(events: Queue, persist: Arc<dyn Persist>, src: Source, key: String, store: String, file: FileRef) {
     std::thread::spawn(move || {
         let result = match cached(&persist, &store) {
             Some(info) => Ok(info),
             None => {
                 let t = ume_market::native::UreqTransport::default();
-                ume_market::probe::probe_zip(&t, &src, &file)
-                    .map(|e| conclude(&persist, &store, &file, e))
-                    .map_err(|e| describe(&e, false))
+                ume_market::probe::probe_zip(&t, &src, &file).map(|e| conclude(&persist, &store, &file, e)).map_err(|e| describe(&e, false))
             }
         };
         push(&events, Event::PackInfo(Probed { key, result }));
@@ -65,21 +51,11 @@ fn spawn_probe(
 }
 
 #[cfg(target_arch = "wasm32")]
-fn spawn_probe(
-    events: Queue,
-    persist: Arc<dyn Persist>,
-    src: Source,
-    key: String,
-    store: String,
-    file: FileRef,
-) {
+fn spawn_probe(events: Queue, persist: Arc<dyn Persist>, src: Source, key: String, store: String, file: FileRef) {
     ume_market::web::spawn(async move {
         let result = match cached(&persist, &store) {
             Some(info) => Ok(info),
-            None => ume_market::web::probe_zip(&src, &file)
-                .await
-                .map(|e| conclude(&persist, &store, &file, e))
-                .map_err(|e| describe(&e, false)),
+            None => ume_market::web::probe_zip(&src, &file).await.map(|e| conclude(&persist, &store, &file, e)).map_err(|e| describe(&e, false)),
         };
         push(&events, Event::PackInfo(Probed { key, result }));
     });
@@ -99,14 +75,7 @@ impl Market {
             Lookup::Ready(info) => Some(info),
             Lookup::Pending => None,
             Lookup::Start => {
-                spawn_probe(
-                    self.events.clone(),
-                    self.persist.clone(),
-                    src,
-                    key,
-                    persist_key(repo_key, &version),
-                    file,
-                );
+                spawn_probe(self.events.clone(), self.persist.clone(), src, key, persist_key(repo_key, &version), file);
                 None
             }
         }

@@ -7,11 +7,7 @@ pub struct Mask {
 
 impl Mask {
     pub fn new(width: usize, height: usize) -> Self {
-        Mask {
-            width,
-            height,
-            bits: vec![false; width * height],
-        }
+        Mask { width, height, bits: vec![false; width * height] }
     }
 
     pub fn at(&self, x: usize, y: usize) -> bool {
@@ -153,30 +149,16 @@ pub fn order_rows(mut regions: Vec<Region>) -> Vec<Region> {
 }
 
 pub fn detect_auto(mask: &Mask, merge_distance: usize, min_area: usize) -> Vec<Region> {
-    let grown = if merge_distance > 0 {
-        mask.dilate(merge_distance)
-    } else {
-        mask.clone()
-    };
+    let grown = if merge_distance > 0 { mask.dilate(merge_distance) } else { mask.clone() };
     let labels = label_components(&grown);
-    let mut found: std::collections::BTreeMap<usize, (Region, usize)> =
-        std::collections::BTreeMap::new();
+    let mut found: std::collections::BTreeMap<usize, (Region, usize)> = std::collections::BTreeMap::new();
     for y in 0..mask.height {
         for x in 0..mask.width {
             let label = labels[y * mask.width + x];
             if label == 0 || !mask.at(x, y) {
                 continue;
             }
-            let entry = found.entry(label).or_insert((
-                Region {
-                    left: x,
-                    top: y,
-                    right: x + 1,
-                    bottom: y + 1,
-                    ..Region::default()
-                },
-                0,
-            ));
+            let entry = found.entry(label).or_insert((Region { left: x, top: y, right: x + 1, bottom: y + 1, ..Region::default() }, 0));
             entry.0.left = entry.0.left.min(x);
             entry.0.top = entry.0.top.min(y);
             entry.0.right = entry.0.right.max(x + 1);
@@ -184,13 +166,7 @@ pub fn detect_auto(mask: &Mask, merge_distance: usize, min_area: usize) -> Vec<R
             entry.1 += 1;
         }
     }
-    order_rows(
-        found
-            .into_values()
-            .filter(|(_, area)| *area >= min_area)
-            .map(|(r, _)| r)
-            .collect(),
-    )
+    order_rows(found.into_values().filter(|(_, area)| *area >= min_area).map(|(r, _)| r).collect())
 }
 
 #[derive(Clone, Default)]
@@ -213,15 +189,8 @@ pub fn detect_grid(mask: &Mask, grid: &GridOptions) -> Result<Vec<Region>, Strin
         _ => return Err("set a cell size or a row count".into()),
     };
     let mut regions = Vec::new();
-    for (row, y) in (0..).zip(
-        (0..)
-            .step_by(cell_height.max(1))
-            .take_while(|y| y + cell_height <= mask.height),
-    ) {
-        for x in (0..)
-            .step_by(cell_width.max(1))
-            .take_while(|x| x + cell_width <= mask.width)
-        {
+    for (row, y) in (0..).zip((0..).step_by(cell_height.max(1)).take_while(|y| y + cell_height <= mask.height)) {
+        for x in (0..).step_by(cell_width.max(1)).take_while(|x| x + cell_width <= mask.width) {
             let mut bounds: Option<(usize, usize, usize, usize)> = None;
             for cy in y..y + cell_height {
                 for cx in x..x + cell_width {
@@ -233,11 +202,7 @@ pub fn detect_grid(mask: &Mask, grid: &GridOptions) -> Result<Vec<Region>, Strin
             }
             if let Some((left, top, right, bottom)) = bounds {
                 regions.push(Region {
-                    left,
-                    top,
-                    right,
-                    bottom,
-                    row,
+                    left, top, right, bottom, row,
                     axis_x: (x + cell_width / 2) as i32 - left as i32,
                     axis_y: (y + cell_height) as i32 - top as i32,
                     fixed_axis: true,

@@ -5,16 +5,14 @@ use super::*;
 const CELL: f32 = 48.0;
 const DRAW_SIZE: f32 = 28.0;
 
-pub(super) const ICON_OF: [usize; 18] =
-    [0, 1, 4, 2, 5, 8, 9, 13, 10, 11, 7, 3, 12, 2, 6, 4, 14, 15];
+pub(super) const ICON_OF: [usize; 18] = [0, 1, 4, 2, 5, 8, 9, 13, 10, 11, 7, 3, 12, 2, 6, 4, 14, 15];
 
 thread_local! {
     static SHEET: Option<Texture2D> = load_sheet();
 }
 
 fn load_sheet() -> Option<Texture2D> {
-    let image =
-        ume_formats::png::decode_png(include_bytes!("../../assets/ui/menu-icons.png")).ok()?;
+    let image = ume_formats::png::decode_png(include_bytes!("../../assets/ui/menu-icons.png")).ok()?;
     let rgba = match image.rgba {
         Some(rgba) => rgba,
         None => ume_formats::png::png_indexed_to_rgba(&image),

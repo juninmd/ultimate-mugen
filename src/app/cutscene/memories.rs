@@ -24,11 +24,7 @@ impl App {
         self.ui.rect(0.0, 0.0, VW, VH, alpha(PAPER, ease(t / 0.4)));
         let title = tr3("CAMPEÃO", "CHAMPION", "CAMPEÓN");
         let accent = hex("#ff3d4f");
-        let masthead = Masthead {
-            title,
-            stamp: "",
-            area: Rect::new(28.0, 70.0, 1224.0, 464.0),
-        };
+        let masthead = Masthead { title, stamp: "", area: Rect::new(28.0, 70.0, 1224.0, 464.0) };
         self.journey_cover(&masthead, accent, t - 0.2);
     }
 }

@@ -81,6 +81,7 @@ pub(super) fn layers() -> Vec<Layer> {
                 );
             },
         ),
+
         // 1 far mountains + mist
         lay(
             2.0,
@@ -111,6 +112,7 @@ pub(super) fn layers() -> Vec<Layer> {
                 );
             },
         ),
+
         // 2 the great gate
         lay(
             3.5,
@@ -131,6 +133,7 @@ pub(super) fn layers() -> Vec<Layer> {
                 haze(pm, t.sx, (0.0, 170.0, w, 60.0), "#7ad8d0", 0.0, 0.5);
             },
         ),
+
         // 3 stone lantern row, twisted spirit trees
         lay(
             3.5,

@@ -19,11 +19,7 @@ impl App {
     pub(super) fn stage_footer(&self, view: &[usize], pos: usize) {
         let n = view.len();
         let tr = crate::i18n::tr3;
-        let counter = format!(
-            "{} {}",
-            tr("Cenário", "Stage", "Escenario"),
-            super::carousel::counter_label(view, pos)
-        );
+        let counter = format!("{} {}", tr("Cenário", "Stage", "Escenario"), super::carousel::counter_label(view, pos));
         let text = if self.c.touch.enabled {
             counter
         } else {
@@ -36,32 +32,12 @@ impl App {
                 super::super::music_pick::label(),
             )
         };
-        self.ui.text(
-            &text,
-            156.0,
-            700.0,
-            15.0,
-            hex("#a79fc4"),
-            Align::Left,
-            false,
-        );
-        let (bx, by, bw, bh) = (VW - 330.0, 680.0, 300.0, 28.0);
         self.ui
-            .rect(bx, by, bw, bh, Color::new(0.06, 0.04, 0.12, 0.88));
-        let tag = format!(
-            "{}: {}",
-            tr("Música", "Music", "Música"),
-            super::super::music_pick::label()
-        );
-        self.ui.text(
-            &tag,
-            bx + 12.0,
-            by + 19.0,
-            15.0,
-            hex("#ffcc33"),
-            Align::Left,
-            false,
-        );
+            .text(&text, 156.0, 700.0, 15.0, hex("#a79fc4"), Align::Left, false);
+        let (bx, by, bw, bh) = (VW - 330.0, 680.0, 300.0, 28.0);
+        self.ui.rect(bx, by, bw, bh, Color::new(0.06, 0.04, 0.12, 0.88));
+        let tag = format!("{}: {}", tr("Música", "Music", "Música"), super::super::music_pick::label());
+        self.ui.text(&tag, bx + 12.0, by + 19.0, 15.0, hex("#ffcc33"), Align::Left, false);
         if self.clicked_rect(bx, by, bw, bh) {
             super::super::music_pick::cycle(1);
         }

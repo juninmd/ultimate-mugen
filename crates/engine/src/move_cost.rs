@@ -63,10 +63,7 @@ fn contains_command(n: &Node, command: &str) -> bool {
             name,
             neg: false,
             values,
-        } => {
-            name.eq_ignore_ascii_case("command")
-                && values.iter().any(|v| v.eq_ignore_ascii_case(command))
-        }
+        } => name.eq_ignore_ascii_case("command") && values.iter().any(|v| v.eq_ignore_ascii_case(command)),
         Node::Bin(_, a, b) => contains_command(a, command) || contains_command(b, command),
         Node::Un(_, a) => contains_command(a, command),
         _ => false,

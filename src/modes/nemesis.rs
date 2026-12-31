@@ -69,11 +69,7 @@ impl Nemesis {
     }
 
     pub fn full_name(&self) -> String {
-        format!(
-            "{} \u{201c}{}\u{201d}",
-            self.name,
-            names::shown(&self.epithet)
-        )
+        format!("{} \u{201c}{}\u{201d}", self.name, names::shown(&self.epithet))
     }
 
     fn wins_again(&mut self, memory: Memory) {
@@ -108,34 +104,21 @@ impl Rivalries {
     }
 
     pub fn hunter(&self, able: impl Fn(&Nemesis) -> bool) -> Option<&Nemesis> {
-        self.list
-            .iter()
-            .filter(|nemesis| nemesis.hunting && able(nemesis))
-            .max_by_key(|nemesis| nemesis.level)
+        self.list.iter().filter(|nemesis| nemesis.hunting && able(nemesis)).max_by_key(|nemesis| nemesis.level)
     }
 
     pub fn beaten_by(&mut self, id: &str, name: &str, memory: Memory) -> Rise {
-        let known = self
-            .list
-            .iter()
-            .position(|nemesis| nemesis.id == id)
-            .map(|at| self.list.remove(at));
+        let known = self.list.iter().position(|nemesis| nemesis.id == id).map(|at| self.list.remove(at));
         let (nemesis, rise) = match known {
             None => (Nemesis::born(id, name, memory), Rise::Born),
             Some(mut nemesis) => {
-                let rise = if nemesis.hunting {
-                    Rise::Stronger
-                } else {
-                    Rise::Returned
-                };
+                let rise = if nemesis.hunting { Rise::Stronger } else { Rise::Returned };
                 nemesis.wins_again(memory);
                 (nemesis, rise)
             }
         };
         if self.list.len() == MOST_KEPT {
-            let least = (0..self.list.len())
-                .min_by_key(|&at| (self.list[at].hunting, self.list[at].level))
-                .unwrap_or(0);
+            let least = (0..self.list.len()).min_by_key(|&at| (self.list[at].hunting, self.list[at].level)).unwrap_or(0);
             self.list.remove(least);
         }
         self.list.push(nemesis);

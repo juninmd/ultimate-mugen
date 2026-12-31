@@ -22,14 +22,7 @@ fn lattice(x: f32, y: f32, period: i32) -> f32 {
     let (sx, sy) = (fx * fx * (3.0 - 2.0 * fx), fy * fy * (3.0 - 2.0 * fy));
     let at = |dx: i32, dy: i32| {
         let column = ix as i32 + dx;
-        hash(
-            if period > 0 {
-                column.rem_euclid(period)
-            } else {
-                column
-            },
-            iy as i32 + dy,
-        )
+        hash(if period > 0 { column.rem_euclid(period) } else { column }, iy as i32 + dy)
     };
     let upper = at(0, 0) + (at(1, 0) - at(0, 0)) * sx;
     let lower = at(0, 1) + (at(1, 1) - at(0, 1)) * sx;

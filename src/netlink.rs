@@ -1,9 +1,9 @@
+use ggrs::{
+    DesyncDetection, GgrsError, GgrsEvent, NonBlockingSocket, P2PSession, PlayerType, SessionBuilder, SessionState,
+    SpectatorSession,
+};
 #[cfg(not(target_arch = "wasm32"))]
 use ggrs::UdpNonBlockingSocket;
-use ggrs::{
-    DesyncDetection, GgrsError, GgrsEvent, NonBlockingSocket, P2PSession, PlayerType,
-    SessionBuilder, SessionState, SpectatorSession,
-};
 #[cfg(not(target_arch = "wasm32"))]
 use std::net::SocketAddr;
 use ume_engine::matchs::Match;
@@ -132,26 +132,10 @@ pub const ROLLBACK_WINDOW: i32 = 12;
 impl NetLink {
     fn new(link: Link, local: usize, config: crate::replays::NetplayConfig) -> NetLink {
         let spectate = matches!(link, Link::Spectator(_));
-        NetLink {
-            link,
-            local,
-            spectate,
-            config,
-            skip: 0,
-            rollbacks: 0,
-            desyncs: 0,
-            desync_at: None,
-            lost: None,
-        }
+        NetLink { link, local, spectate, config, skip: 0, rollbacks: 0, desyncs: 0, desync_at: None, lost: None }
     }
 
-    pub fn player(
-        socket: impl NonBlockingSocket<Addr> + 'static,
-        side: usize,
-        peer: Addr,
-        delay: usize,
-        config: crate::replays::NetplayConfig,
-    ) -> Result<NetLink, String> {
+    pub fn player(socket: impl NonBlockingSocket<Addr> + 'static, side: usize, peer: Addr, delay: usize, config: crate::replays::NetplayConfig) -> Result<NetLink, String> {
         let session = SessionBuilder::<Net>::new()
             .with_num_players(2)
             .and_then(|b| b.add_player(PlayerType::Local, side))
@@ -232,14 +216,9 @@ impl NetLink {
             match e {
                 GgrsEvent::WaitRecommendation { skip_frames } => self.skip += skip_frames,
                 GgrsEvent::Disconnected { .. } => self.lost = Some("opponent disconnected".into()),
-                GgrsEvent::DesyncDetected {
-                    frame,
-                    local_checksum,
-                    ..
-                } => {
+                GgrsEvent::DesyncDetected { frame, local_checksum, .. } => {
                     self.desyncs += 1;
-                    self.desync_at
-                        .get_or_insert((frame as u32, local_checksum as u64));
+                    self.desync_at.get_or_insert((frame as u32, local_checksum as u64));
                 }
                 _ => {}
             }

@@ -8,36 +8,18 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     app.screen = Screen::Menu { cur: 15 };
     screen(app, dir, "boss-menu", 40).await;
     app.mode = Mode::Boss;
-    app.boss.squad = std::env::var("UME_BOSS_SQUAD")
-        .ok()
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(20);
+    app.boss.squad = std::env::var("UME_BOSS_SQUAD").ok().and_then(|v| v.parse().ok()).unwrap_or(20);
     app.boss.daily = true;
-    let own = std::env::var("UME_BOSS_PICKS")
-        .ok()
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(app.boss.squad);
+    let own = std::env::var("UME_BOSS_PICKS").ok().and_then(|v| v.parse().ok()).unwrap_or(app.boss.squad);
     app.boss.choose_picks(own);
     app.screen = Screen::ArenaSetup { row: 3 };
     screen(app, dir, "boss-setup", 40).await;
 
-    let boss = std::env::var("UME_BOSS")
-        .map(|id| find(app, &id))
-        .ok()
-        .or_else(|| app.daily_boss())
-        .unwrap_or(0);
+    let boss = std::env::var("UME_BOSS").map(|id| find(app, &id)).ok().or_else(|| app.daily_boss()).unwrap_or(0);
     let lead = find(app, "kaito");
-    let mates = app
-        .boss_pool()
-        .into_iter()
-        .filter(|&i| i != lead && i != boss);
+    let mates = app.boss_pool().into_iter().filter(|&i| i != lead && i != boss);
     let roster: Vec<usize> = std::iter::once(lead).chain(mates).collect();
-    let picks: Vec<usize> = roster
-        .iter()
-        .copied()
-        .cycle()
-        .take(app.boss.picks())
-        .collect();
+    let picks: Vec<usize> = roster.iter().copied().cycle().take(app.boss.picks()).collect();
     app.boss_begin_pick();
     app.team_pick = picks[..picks.len() / 2].to_vec();
     screen(app, dir, "boss-select", 40).await;
@@ -46,16 +28,9 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     app.boss_launch(boss);
     let load = Instant::now();
     app.start_fight().await;
-    println!(
-        "boss: load {:.0} ms · squad {} · boss {}",
-        load.elapsed().as_secs_f64() * 1000.0,
-        app.boss.squad,
-        app.reg.chars[boss].name
-    );
+    println!("boss: load {:.0} ms · squad {} · boss {}", load.elapsed().as_secs_f64() * 1000.0, app.boss.squad, app.reg.chars[boss].name);
     {
-        let App {
-            session, c, audio, ..
-        } = app;
+        let App { session, c, audio, .. } = app;
         let s = session.as_mut().unwrap();
         for _ in 0..900 {
             if s.m.round_state == 2 && s.m.fighters[0].ctrl {
@@ -73,26 +48,18 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         stun_shot(app, dir).await;
         return;
     }
-    if let Some(ratio) = std::env::var("UME_BOSS_LIFE")
-        .ok()
-        .and_then(|v| v.parse::<f32>().ok())
-    {
+    if let Some(ratio) = std::env::var("UME_BOSS_LIFE").ok().and_then(|v| v.parse::<f32>().ok()) {
         phase_shot(app, dir, ratio).await;
         return;
     }
 
     let (mut step, mut draw, mut worst) = (0.0f32, 0.0f32, 0.0f32);
     let mut stunned = 0usize;
-    let frames = std::env::var("UME_BOSS_FRAMES")
-        .ok()
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(900);
+    let frames = std::env::var("UME_BOSS_FRAMES").ok().and_then(|v| v.parse().ok()).unwrap_or(900);
     for _ in 0..frames {
         let t = Instant::now();
         {
-            let App {
-                session, c, audio, ..
-            } = app;
+            let App { session, c, audio, .. } = app;
             session.as_mut().unwrap().step_visual(c, audio);
         }
         let st = t.elapsed().as_secs_f32() * 1000.0;
@@ -100,23 +67,13 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         app.draw_session_only();
         let dr = t.elapsed().as_secs_f32() * 1000.0;
         next_frame().await;
-        stunned += usize::from(
-            app.session
-                .as_ref()
-                .is_some_and(|s| s.m.boss.is_some_and(|rules| rules.stunned())),
-        );
+        stunned += usize::from(app.session.as_ref().is_some_and(|s| s.m.boss.is_some_and(|rules| rules.stunned())));
         step += st;
         draw += dr;
         worst = worst.max(st + dr);
     }
     let atlas = stats();
-    println!(
-        "boss: atlas rgba {:.0}% index {:.0}% · resets {} · up {:.0} KB/frame",
-        atlas.rgba_fill * 100.0,
-        atlas.index_fill * 100.0,
-        atlas.rgba_resets,
-        atlas.upload_kb
-    );
+    println!("boss: atlas rgba {:.0}% index {:.0}% · resets {} · up {:.0} KB/frame", atlas.rgba_fill * 100.0, atlas.index_fill * 100.0, atlas.rgba_resets, atlas.upload_kb);
     let s = app.session.as_ref().unwrap();
     let b = s.m.boss_index().map(|i| &s.m.fighters[i]);
     println!(
@@ -144,21 +101,10 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
 
 async fn record_shots(app: &mut App, dir: &str) {
     let (date, seed, roster) = app.daily_key();
-    let boss = app
-        .daily_boss()
-        .map(|i| app.reg.chars[i].id.clone())
-        .unwrap_or_default();
+    let boss = app.daily_boss().map(|i| app.reg.chars[i].id.clone()).unwrap_or_default();
     let me = app.reg.chars[find(app, "kaito")].id.clone();
     let mut record = crate::player_card::Record::default();
-    let bout = crate::player_card::Bout {
-        won: true,
-        fighter: me,
-        boss: true,
-        daily_boss: true,
-        squad: 5,
-        seconds: 151,
-        ..Default::default()
-    };
+    let bout = crate::player_card::Bout { won: true, fighter: me, boss: true, daily_boss: true, squad: 5, seconds: 151, ..Default::default() };
     app.last_reward = Some(record.apply_bout(&bout, &boss, &date, seed, &roster));
     app.player.boss_best = record.boss_best.clone();
     app.screen = Screen::Results { winner: 0, cur: 0 };
@@ -170,9 +116,7 @@ async fn record_shots(app: &mut App, dir: &str) {
 
 async fn phase_shot(app: &mut App, dir: &str, ratio: f32) {
     {
-        let App {
-            session, c, audio, ..
-        } = app;
+        let App { session, c, audio, .. } = app;
         let s = session.as_mut().unwrap();
         if let Some(b) = s.m.boss_index() {
             let f = &mut s.m.fighters[b];
@@ -181,20 +125,14 @@ async fn phase_shot(app: &mut App, dir: &str, ratio: f32) {
         for _ in 0..24 {
             s.step_visual(c, audio);
         }
-        println!(
-            "boss: life {:.0}% · phase {}",
-            ratio * 100.0,
-            s.m.boss.map_or(0, |rules| rules.phase)
-        );
+        println!("boss: life {:.0}% · phase {}", ratio * 100.0, s.m.boss.map_or(0, |rules| rules.phase));
     }
     screen(app, dir, &format!("boss-life-{:.0}", ratio * 100.0), 1).await;
 }
 
 async fn stun_shot(app: &mut App, dir: &str) {
     for (frames, name) in [(40, "boss-stun"), (150, "boss-stun-over")] {
-        let App {
-            session, c, audio, ..
-        } = app;
+        let App { session, c, audio, .. } = app;
         let s = session.as_mut().unwrap();
         if let Some(b) = s.m.boss_index().filter(|_| name == "boss-stun") {
             let f = &mut s.m.fighters[b];
@@ -203,11 +141,7 @@ async fn stun_shot(app: &mut App, dir: &str) {
         for _ in 0..frames {
             s.step_visual(c, audio);
         }
-        println!(
-            "boss: {name} · stun {} ticks left · bars {}",
-            s.m.boss.map_or(0, |rules| rules.stun),
-            s.m.boss.map_or(0, |rules| rules.bars)
-        );
+        println!("boss: {name} · stun {} ticks left · bars {}", s.m.boss.map_or(0, |rules| rules.stun), s.m.boss.map_or(0, |rules| rules.bars));
         screen(app, dir, name, 1).await;
     }
 }
@@ -215,9 +149,7 @@ async fn stun_shot(app: &mut App, dir: &str) {
 async fn bean_shots(app: &mut App, dir: &str) {
     let (x, y) = (-1040.0, -208.0);
     let step = |app: &mut App, frames: usize, lead_at: Option<(f32, f32)>| {
-        let App {
-            session, c, audio, ..
-        } = app;
+        let App { session, c, audio, .. } = app;
         let s = session.as_mut().unwrap();
         for _ in 0..frames {
             if let Some((px, py)) = lead_at {
@@ -236,9 +168,6 @@ async fn bean_shots(app: &mut App, dir: &str) {
     step(app, 1, Some((x, y)));
     step(app, 20, None);
     let m = &app.session.as_ref().unwrap().m;
-    println!(
-        "boss: bean lead life {:.0}/{:.0}",
-        m.fighters[0].life, m.fighters[0].life_max
-    );
+    println!("boss: bean lead life {:.0}/{:.0}", m.fighters[0].life, m.fighters[0].life_max);
     screen(app, dir, "boss-bean-eaten", 1).await;
 }

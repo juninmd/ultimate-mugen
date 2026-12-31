@@ -49,11 +49,8 @@ pub fn commanded(history: &InputHistory) -> bool {
         let t = history.tick - i64::from(back);
         t >= 0 && rel_dirs(history.at(t), history.face_at(t)) & dir != 0
     };
-    let pressed = (0..=FRESH_PRESS)
-        .take_while(|&back| holds(back, k::U))
-        .count() as i32;
-    (1..=FRESH_PRESS).contains(&pressed)
-        && (pressed..pressed + TAP_GAP).any(|back| holds(back, k::D))
+    let pressed = (0..=FRESH_PRESS).take_while(|&back| holds(back, k::U)).count() as i32;
+    (1..=FRESH_PRESS).contains(&pressed) && (pressed..pressed + TAP_GAP).any(|back| holds(back, k::D))
 }
 
 impl Fighter {
@@ -72,19 +69,14 @@ impl Fighter {
     fn arm_super_jump(&mut self) {
         let grounded = matches!(self.state_type, 'S' | 'C') && self.move_type == 'I' && self.ctrl;
         let jump = &mut self.super_jump;
-        jump.armed = if self.move_type == 'I' {
-            (jump.armed - 1).max(0)
-        } else {
-            0
-        };
+        jump.armed = if self.move_type == 'I' { (jump.armed - 1).max(0) } else { 0 };
         if (grounded || self.ducking()) && self.wants_super_jump() {
             self.super_jump.armed = ARMED_TICKS;
         }
     }
 
     fn wants_super_jump(&self) -> bool {
-        !self.has_assert(asf::NOJUMP)
-            && (!self.stride.steering && commanded(&self.history) || self.footwork.springs())
+        !self.has_assert(asf::NOJUMP) && (!self.stride.steering && commanded(&self.history) || self.footwork.springs())
     }
 
     fn ducking(&self) -> bool {
@@ -101,10 +93,7 @@ impl Fighter {
 
     fn sideways(&self) -> f32 {
         let speed = |key: &str, d: f64| self.c(key, d) * self.lscl;
-        let (ahead, back) = (
-            speed("velocity.jump.fwd.x", 2.5),
-            speed("velocity.jump.back.x", -2.55),
-        );
+        let (ahead, back) = (speed("velocity.jump.fwd.x", 2.5), speed("velocity.jump.back.x", -2.55));
         let tick = self.history.tick;
         let held = rel_dirs(self.history.at(tick), self.history.face_at(tick));
         if self.vel.x > 0.0 || self.vel.x == 0.0 && held & k::R != 0 {
@@ -118,8 +107,7 @@ impl Fighter {
 
     fn take_off(&mut self) {
         let jump_speed = self.c("velocity.jump.y", -8.4).abs() * self.lscl;
-        let leaves =
-            self.move_type == 'I' && jump_speed > 0.0 && self.vel.y < -jump_speed * LAUNCH_SHARE;
+        let leaves = self.move_type == 'I' && jump_speed > 0.0 && self.vel.y < -jump_speed * LAUNCH_SHARE;
         if self.super_jump.armed == 0 || self.super_jumping() || !leaves {
             return;
         }
@@ -127,23 +115,13 @@ impl Fighter {
         let drift = self.sideways() * self.facing * reach.sqrt();
         self.super_jump = SuperJump {
             armed: 0,
-            flight: Some(Flight {
-                reach,
-                floor: self.pos.y,
-                drift,
-                state: self.state_no,
-                ticks: 0,
-                held: true,
-                climbing: true,
-            }),
+            flight: Some(Flight { reach, floor: self.pos.y, drift, state: self.state_no, ticks: 0, held: true, climbing: true }),
         };
     }
 
     pub(crate) fn soar(&mut self, gravity: f32) {
         self.take_off();
-        let Some(mut flight) = self.super_jump.flight else {
-            return;
-        };
+        let Some(mut flight) = self.super_jump.flight else { return };
         flight.ticks += 1;
         let landed = flight.ticks > 2 && self.pos.y >= self.ground_level && self.vel.y >= 0.0;
         if landed || !self.alive {
@@ -193,8 +171,7 @@ impl Match {
 
     pub(crate) fn spring_from_crouch(&mut self, i: usize) {
         let f = &self.fighters[i];
-        let held =
-            f.ikemen.dizzy || f.ikemen.guard_break || (self.round_state != 2 && !self.training);
+        let held = f.ikemen.dizzy || f.ikemen.guard_break || (self.round_state != 2 && !self.training);
         if held || f.super_jump.armed == 0 || !f.springs_now() {
             return;
         }
@@ -204,10 +181,6 @@ impl Match {
 
     pub(crate) fn projectile_ceiling(&self, i: usize, ceiling: f32) -> f32 {
         let f = &self.fighters[i];
-        if f.super_jumping() {
-            ceiling.min(f.pos.y + ceiling)
-        } else {
-            ceiling
-        }
+        if f.super_jumping() { ceiling.min(f.pos.y + ceiling) } else { ceiling }
     }
 }

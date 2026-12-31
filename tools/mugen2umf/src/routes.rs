@@ -41,22 +41,13 @@ pub fn quoted_commands(text: &str) -> Vec<String> {
 
 fn number_after(text: &str, key: &str) -> Option<i32> {
     let pos = text.find(key)?;
-    let digits: String = text[pos + key.len()..]
-        .trim_start()
-        .trim_start_matches(['=', '>'])
-        .trim_start()
-        .chars()
-        .take_while(|c| c.is_ascii_digit())
-        .collect();
+    let digits: String = text[pos + key.len()..].trim_start().trim_start_matches(['=', '>']).trim_start().chars().take_while(|c| c.is_ascii_digit()).collect();
     digits.parse().ok()
 }
 
 pub fn routes(src: &MugenSources, commands: &[ume_engine::commands::CommandDef]) -> Vec<Route> {
     let mut out: Vec<Route> = vec![];
-    let texts = std::iter::once(&src.cmd)
-        .chain(std::iter::once(&src.cns))
-        .chain(src.st.iter())
-        .chain(src.stcommon.iter());
+    let texts = std::iter::once(&src.cmd).chain(std::iter::once(&src.cns)).chain(src.st.iter()).chain(src.stcommon.iter());
     for t in texts {
         let mut in_minus1 = false;
         for s in parse_ini_no_lines(&t.text) {
@@ -65,61 +56,20 @@ pub fn routes(src: &MugenSources, commands: &[ume_engine::commands::CommandDef])
                 in_minus1 = name.trim_start_matches("statedef").trim() == "-1";
                 continue;
             }
-            if !in_minus1
-                || !s
-                    .get("type")
-                    .is_some_and(|v| v.eq_ignore_ascii_case("changestate"))
-            {
+            if !in_minus1 || !s.get("type").is_some_and(|v| v.eq_ignore_ascii_case("changestate")) {
                 continue;
             }
-            let Some(state) = s.get("value").and_then(|v| v.trim().parse::<i32>().ok()) else {
-                continue;
-            };
-            let triggers: Vec<&str> = s
-                .entries
-                .iter()
-                .filter(|(k, _)| k.starts_with("trigger"))
-                .map(|(_, v)| v.as_str())
-                .collect();
+            let Some(state) = s.get("value").and_then(|v| v.trim().parse::<i32>().ok()) else { continue };
+            let triggers: Vec<&str> = s.entries.iter().filter(|(k, _)| k.starts_with("trigger")).map(|(_, v)| v.as_str()).collect();
             let joined = triggers.join(" && ").to_ascii_lowercase().replace(' ', "");
-            let Some(command) = quoted_commands(&triggers.join(" && "))
-                .into_iter()
-                .find(|c| {
-                    commands
-                        .iter()
-                        .any(|d| d.name.eq_ignore_ascii_case(c) && !d.raw.is_empty())
-                })
-            else {
-                continue;
-            };
-            let when = if joined.contains("statetype=a") {
-                "air"
-            } else if joined.contains("statetype=c") {
-                "crouch"
-            } else {
-                "stand"
-            };
-            let cost = number_after(&joined, "power>=")
-                .or_else(|| number_after(&joined, "power>"))
-                .unwrap_or(0);
-            if out
-                .iter()
-                .any(|r| r.command.eq_ignore_ascii_case(&command) && r.when == when)
-            {
+            let Some(command) = quoted_commands(&triggers.join(" && ")).into_iter().find(|c| commands.iter().any(|d| d.name.eq_ignore_ascii_case(c) && !d.raw.is_empty())) else { continue };
+            let when = if joined.contains("statetype=a") { "air" } else if joined.contains("statetype=c") { "crouch" } else { "stand" };
+            let cost = number_after(&joined, "power>=").or_else(|| number_after(&joined, "power>")).unwrap_or(0);
+            if out.iter().any(|r| r.command.eq_ignore_ascii_case(&command) && r.when == when) {
                 continue;
             }
-            let input = commands
-                .iter()
-                .find(|d| d.name.eq_ignore_ascii_case(&command))
-                .map(|d| d.raw.clone())
-                .unwrap_or_default();
-            out.push(Route {
-                command,
-                input,
-                state,
-                when,
-                cost,
-            });
+            let input = commands.iter().find(|d| d.name.eq_ignore_ascii_case(&command)).map(|d| d.raw.clone()).unwrap_or_default();
+            out.push(Route { command, input, state, when, cost });
         }
     }
     out

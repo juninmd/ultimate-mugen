@@ -41,15 +41,8 @@ fn damage_after_jab(lane_gap: f32, lanes: bool) -> f32 {
 #[test]
 fn a_strike_only_lands_when_both_fighters_share_a_lane() {
     assert!(damage_after_jab(0.0, true) > 0.0, "same lane connects");
-    assert!(
-        damage_after_jab(8.0, true) > 0.0,
-        "inside the tolerance still connects"
-    );
-    assert_eq!(
-        damage_after_jab(30.0, true),
-        0.0,
-        "a far lane is out of reach"
-    );
+    assert!(damage_after_jab(8.0, true) > 0.0, "inside the tolerance still connects");
+    assert_eq!(damage_after_jab(30.0, true), 0.0, "a far lane is out of reach");
 }
 
 #[test]
@@ -80,10 +73,7 @@ fn fighters_on_different_lanes_do_not_push_each_other() {
     m.fighters[1].lane = 30.0;
     let (x0, x1) = (m.fighters[0].pos.x, m.fighters[1].pos.x);
     ticks(&mut m, 5);
-    assert_eq!(
-        (m.fighters[0].pos.x - x0).abs() + (m.fighters[1].pos.x - x1).abs(),
-        0.0
-    );
+    assert_eq!((m.fighters[0].pos.x - x0).abs() + (m.fighters[1].pos.x - x1).abs(), 0.0);
 }
 
 fn defender_damage(lanes: bool, defender_input: u32) -> (f32, bool) {
@@ -107,19 +97,10 @@ fn the_guard_button_blocks_without_holding_back_and_only_in_lane_mode() {
     let (open, open_guarded) = defender_damage(true, 0);
     let (blocked, blocked_guarded) = defender_damage(true, k::GUARD);
     assert!(!open_guarded && open > 0.0);
-    assert!(
-        blocked_guarded,
-        "the guard button puts the defender in a guard state"
-    );
-    assert!(
-        blocked < open,
-        "guarded damage ({blocked}) is below open damage ({open})"
-    );
+    assert!(blocked_guarded, "the guard button puts the defender in a guard state");
+    assert!(blocked < open, "guarded damage ({blocked}) is below open damage ({open})");
     let (outside, outside_guarded) = defender_damage(false, k::GUARD);
-    assert!(
-        !outside_guarded && outside > 0.0,
-        "the button does nothing outside lane mode"
-    );
+    assert!(!outside_guarded && outside > 0.0, "the button does nothing outside lane mode");
 }
 
 #[test]
@@ -165,10 +146,7 @@ fn the_gate_keeps_the_hero_free_and_the_camera_still_until_he_reaches_the_exit()
     }
     assert!(m.lanes.gate && !m.is_lane_scrolling());
     assert!(m.fighters[0].ctrl && !m.fighters[1].ctrl);
-    assert!(
-        (m.fighters[1].pos.x - 300.0).abs() < 1.0,
-        "the waiting wave stays off screen"
-    );
+    assert!((m.fighters[1].pos.x - 300.0).abs() < 1.0, "the waiting wave stays off screen");
     assert!((m.stage.bound_left + 380.0).abs() < 1e-3);
     assert!((m.stage.bound_right - 120.0).abs() < 1e-3);
     m.fighters[0].pos.x = 120.0;
@@ -206,8 +184,5 @@ fn an_ai_hero_walks_to_the_exit_while_the_gate_is_armed() {
             break;
         }
     }
-    assert!(
-        !m.lanes.gate,
-        "the hero reached the exit and released the gate"
-    );
+    assert!(!m.lanes.gate, "the hero reached the exit and released the gate");
 }

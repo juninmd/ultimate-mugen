@@ -164,10 +164,7 @@ pub(super) fn follow_up_cns(m: &NativeMove, sid: i32, target_sid: Option<i32>) -
     let timing = if on == "hitNow" || on == "release" || on == "command" && fu.at.is_none() {
         "1".to_string()
     } else {
-        fu.at
-            .filter(|a| *a > 0)
-            .map(|a| format!("AnimElem = {a}"))
-            .unwrap_or_else(|| "AnimTime = 0".to_string())
+        fu.at.filter(|a| *a > 0).map(|a| format!("AnimElem = {a}")).unwrap_or_else(|| "AnimTime = 0".to_string())
     };
     format!("[State {sid}, followup]\ntype = ChangeState\ntrigger1 = {cond} && {timing}\nvalue = {next_sid}\nctrl = 0\n\n")
 }

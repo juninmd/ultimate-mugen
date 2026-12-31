@@ -3,11 +3,7 @@ use std::collections::BTreeSet;
 
 impl Diagnostics {
     pub fn affected_states(&self) -> usize {
-        self.findings
-            .iter()
-            .map(|f| f.state)
-            .collect::<BTreeSet<_>>()
-            .len()
+        self.findings.iter().map(|f| f.state).collect::<BTreeSet<_>>().len()
     }
 
     pub fn clean_share(&self, total_states: usize) -> f32 {
@@ -42,12 +38,7 @@ mod tests {
     use super::super::{Category, Diagnostics, Finding};
 
     fn finding(category: Category, name: &str, state: i32) -> Finding {
-        Finding {
-            category,
-            name: name.into(),
-            file: "c.cns".into(),
-            state,
-        }
+        Finding { category, name: name.into(), file: "c.cns".into(), state }
     }
 
     #[test]

@@ -15,34 +15,10 @@ struct Spec {
 }
 
 const SPECS: [Spec; 4] = [
-    Spec {
-        id: "power_punch",
-        button: "z",
-        crouch: false,
-        sources: ["y", "x"],
-        label: "Max",
-    },
-    Spec {
-        id: "power_kick",
-        button: "c",
-        crouch: false,
-        sources: ["b", "a"],
-        label: "Max",
-    },
-    Spec {
-        id: "crouch_power_punch",
-        button: "z",
-        crouch: true,
-        sources: ["y", "x"],
-        label: "Max",
-    },
-    Spec {
-        id: "crouch_power_kick",
-        button: "c",
-        crouch: true,
-        sources: ["b", "a"],
-        label: "Max",
-    },
+    Spec { id: "power_punch", button: "z", crouch: false, sources: ["y", "x"], label: "Max" },
+    Spec { id: "power_kick", button: "c", crouch: false, sources: ["b", "a"], label: "Max" },
+    Spec { id: "crouch_power_punch", button: "z", crouch: true, sources: ["y", "x"], label: "Max" },
+    Spec { id: "crouch_power_kick", button: "c", crouch: true, sources: ["b", "a"], label: "Max" },
 ];
 
 fn is_crouch(m: &NativeMove) -> bool {
@@ -50,19 +26,11 @@ fn is_crouch(m: &NativeMove) -> bool {
 }
 
 fn is_ground_normal(m: &NativeMove, crouch: bool) -> bool {
-    m.kind == "normal"
-        && m.throw.is_none()
-        && !m.hits.is_empty()
-        && matches!(m.when.as_deref(), None | Some("stand") | Some("crouch"))
-        && is_crouch(m) == crouch
+    m.kind == "normal" && m.throw.is_none() && !m.hits.is_empty() && matches!(m.when.as_deref(), None | Some("stand") | Some("crouch")) && is_crouch(m) == crouch
 }
 
 fn source<'a>(nc: &'a NativeChar, spec: &Spec) -> Option<&'a NativeMove> {
-    spec.sources.iter().find_map(|button| {
-        nc.moves
-            .iter()
-            .find(|m| m.input == *button && is_ground_normal(m, spec.crouch))
-    })
+    spec.sources.iter().find_map(|button| nc.moves.iter().find(|m| m.input == *button && is_ground_normal(m, spec.crouch)))
 }
 
 fn empower(hit: &HitSpec) -> HitSpec {
@@ -72,9 +40,7 @@ fn empower(hit: &HitSpec) -> HitSpec {
     out.level = Some(MAX_LEVEL.into());
     out.hitstun = hit.hitstun.map(|s| s + EXTRA_HITSTUN);
     out.hitstop = hit.hitstop.map(|s| s + EXTRA_HITSTOP);
-    out.knockback = hit
-        .knockback
-        .map(|k| [k[0] * KNOCKBACK_GAIN, k[1] * KNOCKBACK_GAIN]);
+    out.knockback = hit.knockback.map(|k| [k[0] * KNOCKBACK_GAIN, k[1] * KNOCKBACK_GAIN]);
     out
 }
 
@@ -90,39 +56,23 @@ fn build(base: &NativeMove, spec: &Spec) -> NativeMove {
 
 fn taken(nc: &NativeChar) -> bool {
     let uses_zc = |inp: &str| matches!(inp.trim(), "z" | "c");
-    if nc.moves.iter().any(|m| uses_zc(&m.input)) {
-        return true;
-    }
+    if nc.moves.iter().any(|m| uses_zc(&m.input)) { return true; }
     if let Some(h) = &nc.helpers {
         if let Some(st) = &h.stand {
-            if st.input.as_deref().is_some_and(uses_zc)
-                || st
-                    .moves
-                    .iter()
-                    .any(|m| m.input.as_deref().is_some_and(uses_zc))
-            {
-                return true;
-            }
+            if st.input.as_deref().is_some_and(uses_zc) || st.moves.iter().any(|m| m.input.as_deref().is_some_and(uses_zc)) { return true; }
         }
         if let Some(cl) = &h.clones {
-            if uses_zc(&cl.input) {
-                return true;
-            }
+            if uses_zc(&cl.input) { return true; }
         }
     }
-    nc.scripts
-        .as_ref()
-        .is_some_and(|s| s.commands.iter().any(|c| uses_zc(&c.input)))
+    nc.scripts.as_ref().is_some_and(|s| s.commands.iter().any(|c| uses_zc(&c.input)))
 }
 
 pub(super) fn with_power_normals(mut nc: NativeChar) -> NativeChar {
     if taken(&nc) {
         return nc;
     }
-    let added: Vec<(String, NativeMove)> = SPECS
-        .iter()
-        .filter_map(|spec| source(&nc, spec).map(|base| (base.id.clone(), build(base, spec))))
-        .collect();
+    let added: Vec<(String, NativeMove)> = SPECS.iter().filter_map(|spec| source(&nc, spec).map(|base| (base.id.clone(), build(base, spec)))).collect();
     for (base_id, power) in added {
         for m in nc.moves.iter_mut() {
             if let Some(cancels) = m.cancels.as_mut() {
@@ -150,32 +100,18 @@ mod tests {
         let out = with_power_normals(base.clone());
         let punch = out.moves.iter().find(|m| m.id == "power_punch").unwrap();
         let strong = base.moves.iter().find(|m| m.id == "strong").unwrap();
-        assert_eq!(
-            (punch.input.as_str(), punch.anim.as_str()),
-            ("z", strong.anim.as_str())
-        );
+        assert_eq!((punch.input.as_str(), punch.anim.as_str()), ("z", strong.anim.as_str()));
         assert!(punch.hits[0].damage > strong.hits[0].damage);
         assert_eq!(punch.hits[0].level.as_deref(), Some("heavy"));
-        let kick = out
-            .moves
-            .iter()
-            .find(|m| m.id == "crouch_power_kick")
-            .unwrap();
-        assert_eq!(
-            (kick.input.as_str(), kick.when.as_deref()),
-            ("c", Some("crouch"))
-        );
+        let kick = out.moves.iter().find(|m| m.id == "crouch_power_kick").unwrap();
+        assert_eq!((kick.input.as_str(), kick.when.as_deref()), ("c", Some("crouch")));
     }
 
     #[test]
     fn explicit_cancels_into_the_base_also_reach_the_power_version() {
         let out = with_power_normals(akio());
         let jab = out.moves.iter().find(|m| m.id == "jab").unwrap();
-        assert!(jab
-            .cancels
-            .as_ref()
-            .unwrap()
-            .contains(&"power_punch".to_string()));
+        assert!(jab.cancels.as_ref().unwrap().contains(&"power_punch".to_string()));
     }
 
     #[test]

@@ -210,18 +210,12 @@ pub fn format_text(fd: &FighterFrameData) -> String {
 }
 
 pub fn to_json(fd: &FighterFrameData) -> Value {
-    let moves: Vec<Value> = fd
-        .moves
-        .iter()
-        .map(|m| {
-            json!({
-                "state": m.state, "anim": m.anim, "state_type": m.state_type,
-                "startup": m.startup, "active": m.active, "recovery": m.recovery,
-                "total": m.total, "damage": m.damage, "guard_flag": m.guard_flag,
-                "hit_adv": m.hit_adv, "block_adv": m.block_adv, "max_reach_px": m.max_reach_px,
-            })
-        })
-        .collect();
+    let moves: Vec<Value> = fd.moves.iter().map(|m| json!({
+        "state": m.state, "anim": m.anim, "state_type": m.state_type,
+        "startup": m.startup, "active": m.active, "recovery": m.recovery,
+        "total": m.total, "damage": m.damage, "guard_flag": m.guard_flag,
+        "hit_adv": m.hit_adv, "block_adv": m.block_adv, "max_reach_px": m.max_reach_px,
+    })).collect();
     json!({ "name": fd.name, "moves": moves })
 }
 

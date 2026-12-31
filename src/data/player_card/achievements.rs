@@ -47,11 +47,7 @@ pub(crate) fn achievements(r: &Record) -> [Achievement; 5] {
         },
         Achievement {
             title: tr3("Rival", "Rival", "Rival"),
-            goal: tr3(
-                "Adversários diferentes",
-                "Different rivals",
-                "Rivales distintos",
-            ),
+            goal: tr3("Adversários diferentes", "Different rivals", "Rivales distintos"),
             value: r.rivals.len() as u32,
             tiers: [1, 3, 6],
         },

@@ -88,13 +88,13 @@ fn cycle_value(palette: &[&str], current: [u8; 3], step: i32) -> String {
     let pos = palette
         .iter()
         .position(|value| color_of(value) == Some(current));
-    let base = match (pos, step >= 0) {
-        (Some(index), _) => index,
+    let base: i32 = match (pos, step >= 0) {
+        (Some(index), _) => index as i32,
         (None, true) => -1,
         (None, false) => 0,
     };
     let len = palette.len() as i32;
-    palette[((base as i32 + step).rem_euclid(len)) as usize].to_string()
+    palette[((base + step).rem_euclid(len)) as usize].to_string()
 }
 
 fn role_edit(
@@ -173,7 +173,10 @@ mod tests {
         assert!(tweaks.colorblind);
         assert_eq!(
             labels,
-            vec![("menu.arcade".to_string(), "Fliperama".to_string())]
+            vec![
+                ("menu.arcade".to_string(), "Fliperama".to_string()),
+                ("music.fight".to_string(), "music/a.ogg".to_string()),
+            ]
         );
         assert!(after.contains("music/a.ogg"));
         assert_eq!(preset_name_in(&after), "sunset");

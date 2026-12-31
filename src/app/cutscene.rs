@@ -53,7 +53,7 @@ mod toll;
 mod bloom;
 mod skip;
 #[path = "cutscene/boss_intro.rs"]
-mod boss_intro;
+mod boss_intro; pub(crate) mod story_chapters;
 #[path = "cutscene/stagecraft.rs"]
 mod stagecraft;
 #[path = "cutscene/story.rs"]
@@ -212,6 +212,7 @@ impl App {
     pub(crate) fn cutscene_done(&mut self, kind: u8) {
         if kind == 6 { self.route_storyboard_done(); return; }
         if kind == arcade::chronicle::ARCADE_CHRONICLE { self.arcade_chronicle_done(); return; }
+        if kind == story_chapters::STORY_BOSS_CHAPTER { self.story_boss_chapter_done(); return; }
         if kind == 0 {
             self.begin_arcade_first_fight();
             return;

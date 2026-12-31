@@ -46,6 +46,7 @@ pub struct StoryRun {
     pub pacts: Pacts,
     pub briefing: u8,
     pub approach: u8,
+    pub chapter_seen: u8,
 }
 
 impl Default for StoryRun {
@@ -69,6 +70,7 @@ impl Default for StoryRun {
             pacts: Pacts::default(),
             briefing: 0,
             approach: 0,
+            chapter_seen: 0,
         }
     }
 }

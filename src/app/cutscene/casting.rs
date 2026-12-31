@@ -44,6 +44,12 @@ impl App {
         if let (7, Some(ally)) = (kind, ally) {
             return ally::arrival_script(&ally.id, hero_name);
         }
+        if super::story_chapters::is(kind) {
+            let stage = self.story.as_ref().map(|r| r.stage).unwrap_or(0);
+            let boss_id = &self.reg.chars[boss].id;
+            let boss_name = &self.reg.chars[boss].name;
+            return super::story_chapters::script(stage, boss_id, boss_name, hero_name);
+        }
         if interlude::is(kind) {
             let names = self.interlude_names(kind, hero, boss);
             return interlude::script(kind, &names, &self.reg.chars[boss].id, &self.native_quote(hero, false));
@@ -94,6 +100,10 @@ impl App {
         if fate::is(kind) {
             let names = self.fate_names(kind, hero, boss);
             return Titles { chapter: fate::chapter(kind, &names), card: fate::card(kind, &names) };
+        }
+        if super::story_chapters::is(kind) {
+            let stage = self.story.as_ref().map(|r| r.stage).unwrap_or(0);
+            return Titles { chapter: super::story_chapters::chapter_title(stage, boss_name), card: super::story_chapters::card(stage, boss_name) };
         }
         Titles { chapter: titles::chapter_title(kind, hero_name, boss_id, boss_name), card: titles::card(kind, hero_name, boss_id, boss_name, self.name(self.arcade_ally())) }
     }

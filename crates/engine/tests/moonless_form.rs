@@ -134,7 +134,10 @@ fn the_beams_walk_the_whole_map_and_never_leave_a_mirror_dark_for_long() {
     for _ in 0..4000 {
         hold(&mut m, 600.0, 900.0, 0);
         let moon = moon(&m);
-        assert!(moon.beams().iter().all(|b| b.x.abs() <= m.arena_half - BEAM_HALF + 2.0));
+        assert!(moon
+            .beams()
+            .iter()
+            .all(|b| b.x.abs() <= m.arena_half - BEAM_HALF + 2.0));
         for (wait, mirror) in dark.iter_mut().zip(moon.mirrors()) {
             *wait = if moon.lights(mirror.x) { 0 } else { *wait + 1 };
             assert!(*wait < 900, "15 seconds without light at {}", mirror.x);
@@ -154,7 +157,10 @@ fn the_claws_rise_where_the_player_stood() {
         m.fighters[HERO].pos.x = 200.0;
         m.fighters[HERO].life = m.fighters[HERO].life_max;
         spot = run(&mut m, 1).iter().find_map(|e| match e {
-            OrdealEvent::Warned { kind: PerilKind::Bolt, x } => Some(*x),
+            OrdealEvent::Warned {
+                kind: PerilKind::Bolt,
+                x,
+            } => Some(*x),
             _ => None,
         });
         if spot.is_some() {

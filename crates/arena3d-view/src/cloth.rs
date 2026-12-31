@@ -27,7 +27,13 @@ pub struct Cloth {
 
 impl Cloth {
     pub fn new(hem: Hem) -> Cloth {
-        Cloth { hem, points: [Vec3::ZERO; SEGMENTS + 1], before: [Vec3::ZERO; SEGMENTS + 1], side: Vec3::X, fresh: true }
+        Cloth {
+            hem,
+            points: [Vec3::ZERO; SEGMENTS + 1],
+            before: [Vec3::ZERO; SEGMENTS + 1],
+            side: Vec3::X,
+            fresh: true,
+        }
     }
 
     pub fn settle(&mut self) {
@@ -40,7 +46,9 @@ impl Cloth {
             return;
         }
         let step = self.hem.length / SEGMENTS as f32;
-        self.side = bone.transform_vector3(self.hem.tangent).normalize_or(Vec3::X);
+        self.side = bone
+            .transform_vector3(self.hem.tangent)
+            .normalize_or(Vec3::X);
         self.points[0] = bone.transform_point3(self.hem.offset);
         if self.fresh || self.points[0].distance(self.points[1]) > 1.2 {
             self.points = std::array::from_fn(|i| self.points[0] - Vec3::Y * (i as f32 * step));
@@ -85,11 +93,19 @@ impl Cloth {
         for i in 0..SEGMENTS {
             let (top, bottom) = (row(i), row(i + 1));
             for k in 0..COLUMNS.len() - 1 {
-                let color = if k != 1 || i == SEGMENTS - 1 { edge } else { plain };
+                let color = if k != 1 || i == SEGMENTS - 1 {
+                    edge
+                } else {
+                    plain
+                };
                 let base = out.vertices.len() as u16;
                 for (point, half, normal) in [top, bottom] {
                     for column in [COLUMNS[k], COLUMNS[k + 1]] {
-                        out.vertices.push(loose_vertex(point + self.side * half * column, normal, color));
+                        out.vertices.push(loose_vertex(
+                            point + self.side * half * column,
+                            normal,
+                            color,
+                        ));
                     }
                 }
                 out.indices.extend([0, 2, 1, 1, 2, 3].map(|n| base + n));
@@ -100,5 +116,12 @@ impl Cloth {
 
 fn loose_vertex(place: Vec3, normal: Vec3, color: [u8; 4]) -> MeshVertex {
     let n = (normal * 127.0).to_array().map(|v| v as i8);
-    MeshVertex { position: place.to_array(), normal: [n[0], n[1], n[2], 0], color, joints: [0; 4], weights: [255, 0, 0, 0], uv: [0; 2] }
+    MeshVertex {
+        position: place.to_array(),
+        normal: [n[0], n[1], n[2], 0],
+        color,
+        joints: [0; 4],
+        weights: [255, 0, 0, 0],
+        uv: [0; 2],
+    }
 }

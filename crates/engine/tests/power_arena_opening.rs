@@ -3,7 +3,9 @@ use crate::support::fighters::compiled as native;
 use crate::support::duel;
 use ume_engine::ai::Ai;
 use ume_engine::input::{k, InputSource};
-use ume_engine::matchs::{Match, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ARENA_TIER, ENGINE_STATE_ARENA_EXIT};
+use ume_engine::matchs::{
+    Match, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ARENA_TIER, ENGINE_STATE_ARENA_EXIT,
+};
 
 const DEFAULT_CPU_LEVEL: i32 = 4;
 const DEFAULT_CPU_SEED: u32 = 99;
@@ -141,6 +143,11 @@ fn climb_rings_out(seed: u32) -> bool {
 
 #[test]
 fn scripted_qa_climb_rings_out_against_most_loading_cpus() {
-    let lost: Vec<u32> = (1..=QA_FIGHTS).filter(|seed| !climb_rings_out(*seed)).collect();
-    assert!(lost.len() as u32 * 4 <= QA_FIGHTS, "the climb was stopped by the CPU seeds {lost:?}");
+    let lost: Vec<u32> = (1..=QA_FIGHTS)
+        .filter(|seed| !climb_rings_out(*seed))
+        .collect();
+    assert!(
+        lost.len() as u32 * 4 <= QA_FIGHTS,
+        "the climb was stopped by the CPU seeds {lost:?}"
+    );
 }

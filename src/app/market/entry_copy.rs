@@ -8,7 +8,11 @@ pub(super) struct AskCopy {
 }
 
 pub(super) fn copy_for(ask: &Ask, repo: Option<&ume_market::RepoRef>) -> AskCopy {
-    let new_token = tr3("Criar token no GitHub", "Create a token on GitHub", "Crear token en GitHub");
+    let new_token = tr3(
+        "Criar token no GitHub",
+        "Create a token on GitHub",
+        "Crear token en GitHub",
+    );
     match ask {
         Ask::Repo => AskCopy {
             title: tr3("ADICIONAR REPOSITÓRIO DO GITHUB", "ADD GITHUB REPOSITORY", "AÑADIR REPOSITORIO DE GITHUB").into(),

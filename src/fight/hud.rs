@@ -5,10 +5,62 @@ use crate::render::Gfx;
 use crate::session::TeamInfo;
 use crate::ui::{hex, Align, Ui};
 use ume_engine::fighter::Fighter;
-use ume_engine::flags::{asf, gsf}; mod form_wheel;
+use ume_engine::flags::{asf, gsf};
+mod form_wheel;
 use ume_engine::matchs::{Match, BASE_H, BASE_W};
 
-mod alert_plate; mod elements; mod ghost; pub use ghost::GhostHud; mod face; mod face_off; mod face_off_box; mod form_label; mod round_pips; mod side_panel; mod slant; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod callout; mod ordeal_alert; mod combo_tier; mod comic; mod danger; mod team_info; pub(crate) use team_info::crowds_center; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; pub(crate) mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod beam_clash; mod boss_bar; mod kill_feed; mod portrait_thumb; mod timer_ring; mod training_panel; mod training_stats; mod training_stats_panel; pub(crate) mod training_data; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use comic::{speech, Heads}; pub(crate) use palette::{side_tint, team_tint}; use palette::{poly_pt, side_color};
+mod alert_plate;
+mod elements;
+mod ghost;
+pub use ghost::GhostHud;
+mod advantage;
+mod advantage_draw;
+mod announce;
+mod announce_text;
+mod callout;
+mod combo_tier;
+mod comic;
+mod danger;
+mod face;
+mod face_off;
+mod face_off_box;
+mod form_label;
+mod ordeal_alert;
+mod round_pips;
+mod side_panel;
+mod slant;
+mod team_info;
+pub(crate) use team_info::crowds_center;
+mod beam_clash;
+mod boss_bar;
+mod debug_bars;
+pub mod debug_panel;
+mod debug_tabs;
+mod dialogue_art;
+mod energy;
+mod energy_art;
+mod form_status;
+mod form_steps;
+mod guard;
+mod kill_feed;
+mod life_art;
+mod life_bar;
+mod life_paint;
+pub(crate) mod opacity;
+mod palette;
+mod passive_art;
+mod passive_meter;
+mod portrait_thumb;
+mod rush_marker;
+mod story_hud;
+mod timer_ring;
+pub(crate) mod training_data;
+mod training_panel;
+mod training_stats;
+mod training_stats_panel;
+pub(crate) use comic::{speech, Heads};
+use palette::{poly_pt, side_color};
+pub(crate) use palette::{side_tint, team_tint};
 
 pub struct Hud {
     pub replay: bool,
@@ -126,23 +178,41 @@ impl Hud {
             }
             alive_fallback.or(first)
         };
-        let Some(r0) = main_of(0) else { return; };
-        let Some(r1) = main_of(1).or(m.lanes.active.then_some(r0)) else { return; };
+        let Some(r0) = main_of(0) else {
+            return;
+        };
+        let Some(r1) = main_of(1).or(m.lanes.active.then_some(r0)) else {
+            return;
+        };
         // the world may be zoomed out (big teams) — the HUD always lays out on the base 426×240 view
-        g.fit(BASE_W / crate::tweaks::current().hud_scale, BASE_H / crate::tweaks::current().hud_scale);
+        g.fit(
+            BASE_W / crate::tweaks::current().hud_scale,
+            BASE_H / crate::tweaks::current().hud_scale,
+        );
         let s = g.view_scale;
         let (gox, goy) = (g.ox, g.oy);
         let p = |x: f32, y: f32| vec2(gox + x * s, goy + y * s);
         let roots = [r0, r1];
         let partners: Vec<&Fighter> = if m.fighters.len() > 2 {
             m.roots()
-                .filter(|f| f.id != r0.id && f.id != r1.id && !(m.lanes.active && f.side == 1) && !((m.swarm.is_some() || m.holds_court()) && f.side == 1))
+                .filter(|f| {
+                    f.id != r0.id
+                        && f.id != r1.id
+                        && !(m.lanes.active && f.side == 1)
+                        && !((m.swarm.is_some() || m.holds_court()) && f.side == 1)
+                })
                 .collect()
         } else {
             Vec::new()
         };
         let w = BASE_W;
-        if m.lanes.active { if m.lanes.show_foe_hud { story_hud::draw_boss_bar(ui, g, r1); } else { story_hud::draw_target_bar(ui, g, m); } }
+        if m.lanes.active {
+            if m.lanes.show_foe_hud {
+                story_hud::draw_boss_bar(ui, g, r1);
+            } else {
+                story_hud::draw_target_bar(ui, g, m);
+            }
+        }
         let text = |t: &str, x: f32, y: f32, size: f32, c: Color, al: Align, disp: bool| {
             let font = if disp { &ui.display } else { &ui.body };
             let fs = (size * s).max(9.0) as u16;
@@ -204,9 +274,26 @@ impl Hud {
         let hide_combo = roots.iter().any(|f| f.has_assert(asf::NOCOMBODISPLAY));
         if roots.len() >= 2 && !hide_bars {
             side_panel::scrim(&p);
-            let pen = side_panel::Pen { ui, p: &p, text: &text, outlined: &outlined, s, gt };
-            for (side, fighter) in roots.into_iter().enumerate().take(if m.lanes.active { 1 } else { 2 }) {
-                let seat = side_panel::Seat { side, fighter, tag: side_tag(fighter.id, side, human, cpu, self.ghost.is_some()), mine: human.contains(&fighter.id) };
+            let pen = side_panel::Pen {
+                ui,
+                p: &p,
+                text: &text,
+                outlined: &outlined,
+                s,
+                gt,
+            };
+            for (side, fighter) in
+                roots
+                    .into_iter()
+                    .enumerate()
+                    .take(if m.lanes.active { 1 } else { 2 })
+            {
+                let seat = side_panel::Seat {
+                    side,
+                    fighter,
+                    tag: side_tag(fighter.id, side, human, cpu, self.ghost.is_some()),
+                    mine: human.contains(&fighter.id),
+                };
                 self.draw_side(&pen, g, m, &seat);
             }
             let strip_y = 30.5;
@@ -387,10 +474,20 @@ impl Hud {
                 }
             }
             team_info::draw(
-                &team_info::Panel { text: &text, outlined: &outlined, w, solo: human.len() == 1, paused, tiles: [strip_n(0), strip_n(1)], leads: [team_label(m, team, 0), team_label(m, team, 1)] },
+                &team_info::Panel {
+                    text: &text,
+                    outlined: &outlined,
+                    w,
+                    solo: human.len() == 1,
+                    paused,
+                    tiles: [strip_n(0), strip_n(1)],
+                    leads: [team_label(m, team, 0), team_label(m, team, 1)],
+                },
                 m,
             );
-            if let Some(g) = &self.ghost { ghost::draw(&p, &text, s, w, gt, g); }
+            if let Some(g) = &self.ghost {
+                ghost::draw(&p, &text, s, w, gt, g);
+            }
             let (cx, cy) = (w / 2.0, 13.0);
             if show_timer {
                 let t = if m.training || m.round_ticks == 0 {
@@ -404,8 +501,23 @@ impl Hud {
                 } else {
                     1.0
                 };
-                let frac = if m.training || m.round_ticks <= 0 { 1.0 } else { m.timer as f32 / m.round_ticks as f32 };
-                timer_ring::draw(&p, s, gt, timer_ring::Ring { cx, cy: cy + 0.5, r: 10.5, frac, urgent });
+                let frac = if m.training || m.round_ticks <= 0 {
+                    1.0
+                } else {
+                    m.timer as f32 / m.round_ticks as f32
+                };
+                timer_ring::draw(
+                    &p,
+                    s,
+                    gt,
+                    timer_ring::Ring {
+                        cx,
+                        cy: cy + 0.5,
+                        r: 10.5,
+                        frac,
+                        urgent,
+                    },
+                );
                 outlined(
                     &t,
                     cx,
@@ -418,22 +530,33 @@ impl Hud {
             let team_rows = !partners.is_empty() || team.is_some();
             let cy0 = if team_rows { -5.0 } else { -15.0 };
             // combos
-            for (side, att) in roots
-                .iter()
-                .enumerate()
-                .take(if hide_combo || self.paused { 0 } else { 2 })
+            for (side, att) in
+                roots
+                    .iter()
+                    .enumerate()
+                    .take(if hide_combo || self.paused { 0 } else { 2 })
             {
                 let def = roots[1 - side];
                 let c = &mut self.combo[side];
                 let live = def.move_type == 'H'
                     && def.ghv.hitcount >= 2
-                    && def
-                        .last_hit_by
-                        .is_some_and(|id| m.fighters.iter().any(|f| f.id == id && f.root == att.id));
+                    && def.last_hit_by.is_some_and(|id| {
+                        m.fighters.iter().any(|f| f.id == id && f.root == att.id)
+                    });
                 if live {
-                    *c = (def.ghv.hitcount, combo_tier::shown_damage(c.3, def.life, att.combo_damage), 70, c.3);
+                    *c = (
+                        def.ghv.hitcount,
+                        combo_tier::shown_damage(c.3, def.life, att.combo_damage),
+                        70,
+                        c.3,
+                    );
                 } else {
-                    *c = (c.0, c.1, (c.2 - 1).max(0), if def.move_type == 'H' { c.3 } else { def.life });
+                    *c = (
+                        c.0,
+                        c.1,
+                        (c.2 - 1).max(0),
+                        if def.move_type == 'H' { c.3 } else { def.life },
+                    );
                 }
                 if side == 0 && m.training {
                     self.training_stats.observe(c.0, c.1, c.2 > 0);
@@ -448,11 +571,27 @@ impl Hud {
                 }
                 self.pop[side] = (self.pop[side] - 0.06).max(0.0);
                 let a = (c.2 as f32 / 20.0).min(1.0);
-                let x = if side == 1 { w - 18.0 } else if m.training && training_data::history_visible(self.show_inputs, self.inputs.len()) { training_panel::BESIDE_INPUTS } else { 18.0 };
+                let x = if side == 1 {
+                    w - 18.0
+                } else if m.training
+                    && training_data::history_visible(self.show_inputs, self.inputs.len())
+                {
+                    training_panel::BESIDE_INPUTS
+                } else {
+                    18.0
+                };
                 if self.comic.is_some() {
                     let native = att.def.source == ume_engine::chardef::Source::Native;
-                    let worth = native.then(|| (ume_engine::matchs::combo_scale(c.0) * 100.0).round() as i32);
-                    let combo = comic::combo::Combo { hits: c.0, damage: c.1, worth, countered: att.move_countered > 0, pop: self.pop[side], seen: a };
+                    let worth = native
+                        .then(|| (ume_engine::matchs::combo_scale(c.0) * 100.0).round() as i32);
+                    let combo = comic::combo::Combo {
+                        hits: c.0,
+                        damage: c.1,
+                        worth,
+                        countered: att.move_countered > 0,
+                        pop: self.pop[side],
+                        seen: a,
+                    };
                     let at = ui.to_virtual(p(x, cy0 + 60.0));
                     comic::combo::draw(ui, (at.x, at.y), side, &combo);
                     continue;
@@ -474,7 +613,17 @@ impl Hud {
                         Color::new(1.0, 0.7, 0.2, a * (0.5 - 0.15 * k as f32)),
                     );
                 }
-                combo_tier::draw_badges(&p, side, &outlined, x, cy0, c.0, att.move_countered > 0, a, al);
+                combo_tier::draw_badges(
+                    &p,
+                    side,
+                    &outlined,
+                    x,
+                    cy0,
+                    c.0,
+                    att.move_countered > 0,
+                    a,
+                    al,
+                );
                 outlined(
                     &c.0.to_string(),
                     x,
@@ -483,7 +632,14 @@ impl Hud {
                     col,
                     al,
                 );
-                outlined(crate::i18n::tr3("ACERTOS", "HITS", "GOLPES"), x, cy0 + 90.0, 9.0, Color::new(1.0, 1.0, 1.0, a), al);
+                outlined(
+                    crate::i18n::tr3("ACERTOS", "HITS", "GOLPES"),
+                    x,
+                    cy0 + 90.0,
+                    9.0,
+                    Color::new(1.0, 1.0, 1.0, a),
+                    al,
+                );
                 outlined(
                     &format!("{} {}", c.1 as i32, crate::i18n::tr3("DANO", "DMG", "DAÑO")),
                     x,
@@ -519,13 +675,22 @@ impl Hud {
             }
         }
         if let Some(a) = m.announce.as_ref().filter(|_| !self.paused) {
-            if self.comic.is_some() { comic::announce(ui, &p, w, a) } else { announce::draw(ui, &p, s, w, a) }
+            if self.comic.is_some() {
+                comic::announce(ui, &p, w, a)
+            } else {
+                announce::draw(ui, &p, s, w, a)
+            }
         }
         if !self.paused {
-            callout::draw(ui, &p, &outlined, s, gt, m, human, self.comic.is_some()); ordeal_alert::draw(&p, &outlined, s, gt, m, human);
+            callout::draw(ui, &p, &outlined, s, gt, m, human, self.comic.is_some());
+            ordeal_alert::draw(&p, &outlined, s, gt, m, human);
         }
         // face-off at the start of the first round: speech bubbles (side 0 speaks first, side 1 answers)
-        let facing_off = m.round_state == 1 && m.round_no == 1 && m.intro_ticks > 0 && !m.training && !self.paused;
+        let facing_off = m.round_state == 1
+            && m.round_no == 1
+            && m.intro_ticks > 0
+            && !m.training
+            && !self.paused;
         if self.comic.is_some() && !self.paused {
             self.picture.observe(g, m, human);
             self.picture.draw(ui, m);
@@ -553,7 +718,10 @@ impl Hud {
                 true,
             );
         }
-        if !self.paused { debug_panel::draw(&p, &text, s, w, m); } if m.training {
+        if !self.paused {
+            debug_panel::draw(&p, &text, s, w, m);
+        }
+        if m.training {
             text(
                 crate::i18n::tr3("TREINO", "TRAINING", "ENTRENAMIENTO"),
                 w / 2.0,
@@ -567,7 +735,13 @@ impl Hud {
             let (hits, dmg) = (self.combo[0].0, self.combo[0].1);
             if hits >= 2 {
                 text(
-                    &format!("{}  {hits} {} · {} {}", crate::i18n::tr3("ÚLTIMO COMBO", "LAST COMBO", "ÚLTIMO COMBO"), crate::i18n::tr3("ACERTOS", "HITS", "GOLPES"), dmg as i32, crate::i18n::tr3("DANO", "DMG", "DAÑO")),
+                    &format!(
+                        "{}  {hits} {} · {} {}",
+                        crate::i18n::tr3("ÚLTIMO COMBO", "LAST COMBO", "ÚLTIMO COMBO"),
+                        crate::i18n::tr3("ACERTOS", "HITS", "GOLPES"),
+                        dmg as i32,
+                        crate::i18n::tr3("DANO", "DMG", "DAÑO")
+                    ),
                     w / 2.0,
                     38.0,
                     5.6,
@@ -577,21 +751,48 @@ impl Hud {
                 );
             }
             self.advantage.update(m);
-            self.training.observe_data(training_data::from_fighter(roots[0]));
+            self.training
+                .observe_data(training_data::from_fighter(roots[0]));
         }
         if m.training && !self.paused {
-            let speed = if self.training_speed_label == "100%" { None } else { Some(self.training_speed_label) };
-            training_panel::draw(&p, &text, s, w, dummy.unwrap_or_default(), training_infinite, speed);
+            let speed = if self.training_speed_label == "100%" {
+                None
+            } else {
+                Some(self.training_speed_label)
+            };
+            training_panel::draw(
+                &p,
+                &text,
+                s,
+                w,
+                dummy.unwrap_or_default(),
+                training_infinite,
+                speed,
+            );
             training_stats_panel::draw(&self.training_stats, &p, &text, s, w);
             if let Some(ref res) = self.advantage.result {
-                opacity::scope(opacity::ADVANTAGE, || advantage_draw::draw(res, &p, &text, s, w));
+                opacity::scope(opacity::ADVANTAGE, || {
+                    advantage_draw::draw(res, &p, &text, s, w)
+                });
             }
-            training_data::draw(&self.training, self.advantage.result.map(|r| r.frames), &p, &text, s, w);
+            training_data::draw(
+                &self.training,
+                self.advantage.result.map(|r| r.frames),
+                &p,
+                &text,
+                s,
+                w,
+            );
             // input history (newest at the bottom): direction arrow, buttons, frames held
             if training_data::history_visible(self.show_inputs, self.inputs.len()) {
                 let n = self.inputs.len();
                 crate::hud_card::draw(
-                    &crate::hud_card::Card { at: p(6.0, 48.0), size: vec2(62.0, n as f32 * 8.2 + 11.0) * s, accent: side_color(0), alpha: 1.0 },
+                    &crate::hud_card::Card {
+                        at: p(6.0, 48.0),
+                        size: vec2(62.0, n as f32 * 8.2 + 11.0) * s,
+                        accent: side_color(0),
+                        alpha: 1.0,
+                    },
                     0.5 * s,
                 );
                 text(
@@ -645,14 +846,29 @@ impl Hud {
                 }
             }
         }
-        if !self.paused { form_wheel::Pen { g: &mut *g, p: &p, text: &text, outlined: &outlined, s }.draw(m); }
+        if !self.paused {
+            form_wheel::Pen {
+                g: &mut *g,
+                p: &p,
+                text: &text,
+                outlined: &outlined,
+                s,
+            }
+            .draw(m);
+        }
     }
 }
 
 const TILE_W: f32 = 10.5;
 const TILE_GAP: f32 = 2.5;
 
-fn side_tag(id: u32, side: usize, human: &[u32], cpu: &[u32], ghost: bool) -> Option<(&'static str, bool)> {
+fn side_tag(
+    id: u32,
+    side: usize,
+    human: &[u32],
+    cpu: &[u32],
+    ghost: bool,
+) -> Option<(&'static str, bool)> {
     if ghost && side == 1 {
         return Some((crate::i18n::t("ghost.tag"), false));
     }
@@ -708,8 +924,11 @@ fn glass(
 
 /// Round avatar on a soft character-coloured glow: head crop of the idle sprite (M.U.G.E.N.: the 9000,x portrait) with a transparent background.
 fn portrait(g: &mut Gfx, f: &Fighter, pc: Vec2, half: f32, side: usize) {
-    if let Some((sp, img, full)) = crate::model3d::hud_portrait(&f.def).or_else(|| f.def.portrait_pick()) {
-        let img = portrait_thumb::fit(&img); let tex = g.texture(&img, sp.scale >= 0.99);
+    if let Some((sp, img, full)) =
+        crate::model3d::hud_portrait(&f.def).or_else(|| f.def.portrait_pick())
+    {
+        let img = portrait_thumb::fit(&img);
+        let tex = g.texture(&img, sp.scale >= 0.99);
         let (iw, ih) = (img.w as f32, img.h as f32);
         let src = Rect::new(0.0, 0.0, iw, ih);
         let hh = half * 2.0;
@@ -731,4 +950,3 @@ fn portrait(g: &mut Gfx, f: &Fighter, pc: Vec2, half: f32, side: usize) {
         );
     }
 }
-

@@ -2,8 +2,9 @@ use super::super::MoteKind::*;
 use super::super::Profile;
 use super::*;
 use crate::stages::finale::{
-    BLACK_MOON_ALTAR, CALDERA, CROWN_FALL, FROST_SANCTUM, FROZEN_CROWN, GHOST_DECK, LOTUS, LOTUS_CRIMSON, LOTUS_SPECTRAL,
-    PETAL_SANCTUM, WHITE_COURT, MOONLESS_SHRINE, MIRROR_GARDEN, BELL_FIELD, PETAL_EYE, IRON_COURT, STORM_EYE, TEMPEST_DECK,
+    BELL_FIELD, BLACK_MOON_ALTAR, CALDERA, CROWN_FALL, FROST_SANCTUM, FROZEN_CROWN, GHOST_DECK,
+    IRON_COURT, LOTUS, LOTUS_CRIMSON, LOTUS_SPECTRAL, MIRROR_GARDEN, MOONLESS_SHRINE, PETAL_EYE,
+    PETAL_SANCTUM, STORM_EYE, TEMPEST_DECK, WHITE_COURT,
 };
 
 static LOTUS_TEMPLE: Profile = Profile {
@@ -172,7 +173,10 @@ static MOONLESS_NIGHT: Profile = Profile {
         motes(Petal, 14, -5.0, 6.0, 2.6, [0.0, 0.96], 0xd02040, 0.7),
     ],
     glows: &[glow(0.5, 0.30, 0.20, 0x8a5cff, 0.16, 0.30, 5.2)],
-    beams: &[beam(0.28, 0.10, 0.10, 0xd8dcff, 0.12, 9.0), beam(0.74, 0.08, -0.08, 0xd8dcff, 0.10, 12.0)],
+    beams: &[
+        beam(0.28, 0.10, 0.10, 0xd8dcff, 0.12, 9.0),
+        beam(0.74, 0.08, -0.08, 0xd8dcff, 0.10, 12.0),
+    ],
 };
 static MIRROR_DAWN: Profile = Profile {
     floor: 0.80,

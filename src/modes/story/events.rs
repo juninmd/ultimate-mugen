@@ -76,13 +76,8 @@ impl StreetEvents {
             .filter(|k| setup.guest.is_some() || !k.needs_guest());
         let fork = [open.next(), open.next()];
         let dice = Dice::new(setup.seed ^ ((setup.stage as u32) << 8) ^ setup.wave as u32);
-        let life = life::StreetLife::new(
-            setup.seed,
-            setup.stage,
-            setup.wave,
-            setup.arena,
-            setup.boss,
-        );
+        let life =
+            life::StreetLife::new(setup.seed, setup.stage, setup.wave, setup.arena, setup.boss);
         let now = if setup.gated { None } else { fork[0] };
         StreetEvents {
             setup,

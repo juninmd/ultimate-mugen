@@ -4,7 +4,16 @@ use std::path::Path;
 use ume_formats::vfs::text;
 
 const NOTES: [&str; 4] = [".txt", ".nfo", ".md", ".diz"];
-const TOP_LEVEL: [&str; 8] = ["series", "description", "intro", "taunt", "winQuote", "color", "author", "name"];
+const TOP_LEVEL: [&str; 8] = [
+    "series",
+    "description",
+    "intro",
+    "taunt",
+    "winQuote",
+    "color",
+    "author",
+    "name",
+];
 const NOTE_BYTES: usize = 6000;
 
 pub fn fields() -> Value {
@@ -23,8 +32,19 @@ pub fn fields() -> Value {
 }
 
 pub fn facts(src: &Source) -> Value {
-    let secs = src.vfs.get(&src.def).map(|b| ume_formats::ini::parse_ini_no_lines(&text(b))).unwrap_or_default();
-    let info: Map<String, Value> = ume_formats::ini::find_section(&secs, "info").map(|s| s.entries.iter().map(|(k, v)| (k.clone(), json!(v.trim_matches('"')))).collect()).unwrap_or_default();
+    let secs = src
+        .vfs
+        .get(&src.def)
+        .map(|b| ume_formats::ini::parse_ini_no_lines(&text(b)))
+        .unwrap_or_default();
+    let info: Map<String, Value> = ume_formats::ini::find_section(&secs, "info")
+        .map(|s| {
+            s.entries
+                .iter()
+                .map(|(k, v)| (k.clone(), json!(v.trim_matches('"'))))
+                .collect()
+        })
+        .unwrap_or_default();
     let base = base_dir(&src.def).to_ascii_lowercase();
     let mut notes = Map::new();
     for key in src.vfs.keys() {
@@ -40,10 +60,15 @@ pub fn facts(src: &Source) -> Value {
 }
 
 pub fn apply(json_path: &Path, patch: &Value) -> Result<String, String> {
-    let raw = std::fs::read_to_string(json_path).map_err(|e| format!("{}: {e}", json_path.display()))?;
+    let raw =
+        std::fs::read_to_string(json_path).map_err(|e| format!("{}: {e}", json_path.display()))?;
     let mut fighter: Value = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
-    let patch = patch.as_object().ok_or("profile patch must be a JSON object")?;
-    let obj = fighter.as_object_mut().ok_or("UMF root must be an object")?;
+    let patch = patch
+        .as_object()
+        .ok_or("profile patch must be a JSON object")?;
+    let obj = fighter
+        .as_object_mut()
+        .ok_or("UMF root must be an object")?;
     let mut changed = vec![];
     for (k, v) in patch {
         if k == "profile" {
@@ -54,17 +79,25 @@ pub fn apply(json_path: &Path, patch: &Value) -> Result<String, String> {
                 }
                 _ => v.clone(),
             };
-            serde_json::from_value::<ume_native::profile::CharProfile>(merged.clone()).map_err(|e| format!("profile: {e}"))?;
+            serde_json::from_value::<ume_native::profile::CharProfile>(merged.clone())
+                .map_err(|e| format!("profile: {e}"))?;
             obj.insert("profile".into(), merged);
         } else if TOP_LEVEL.contains(&k.as_str()) {
             obj.insert(k.clone(), v.clone());
         } else {
-            return Err(format!("field `{k}` is not a UMF profile field (allowed: profile, {})", TOP_LEVEL.join(", ")));
+            return Err(format!(
+                "field `{k}` is not a UMF profile field (allowed: profile, {})",
+                TOP_LEVEL.join(", ")
+            ));
         }
         changed.push(k.clone());
     }
     let text = serde_json::to_string_pretty(&fighter).map_err(|e| e.to_string())?;
     ume_native::parse_char(&text)?;
     std::fs::write(json_path, text).map_err(|e| e.to_string())?;
-    Ok(format!("updated {}: {}", json_path.display(), changed.join(", ")))
+    Ok(format!(
+        "updated {}: {}",
+        json_path.display(),
+        changed.join(", ")
+    ))
 }

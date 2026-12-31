@@ -20,7 +20,11 @@ pub struct Feature {
 
 macro_rules! feature {
     ($id:literal, $title:literal, $path:path) => {
-        Feature { id: $id, title: $title, run: |ctx, app| Box::pin($path(ctx, app)) }
+        Feature {
+            id: $id,
+            title: $title,
+            run: |ctx, app| Box::pin($path(ctx, app)),
+        }
     };
 }
 

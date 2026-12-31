@@ -49,7 +49,12 @@ mod tests {
 
     #[test]
     fn reads_every_kind_and_ignores_unknown() {
-        for (ty, want) in [("aurora", SkyKind::Aurora), ("GodRays", SkyKind::GodRays), ("stars", SkyKind::Stars), ("clouds", SkyKind::Clouds)] {
+        for (ty, want) in [
+            ("aurora", SkyKind::Aurora),
+            ("GodRays", SkyKind::GodRays),
+            ("stars", SkyKind::Stars),
+            ("clouds", SkyKind::Clouds),
+        ] {
             let secs = parse_ini(&format!("[Sky]\ntype = {ty}\n"));
             assert_eq!(parse_sky(&secs).map(|s| s.kind), Some(want));
         }
@@ -59,7 +64,10 @@ mod tests {
 
     #[test]
     fn colour_and_ranges_are_clamped() {
-        let s = parse_sky(&parse_ini("[Sky]\ntype = aurora\ncolor = 255, 0\nintensity = 4\nspeed = -2\n")).unwrap();
+        let s = parse_sky(&parse_ini(
+            "[Sky]\ntype = aurora\ncolor = 255, 0\nintensity = 4\nspeed = -2\n",
+        ))
+        .unwrap();
         assert_eq!(s.color, [1.0, 0.0, 1.0]);
         assert_eq!(s.intensity, 1.0);
         assert_eq!(s.speed, 0.0);

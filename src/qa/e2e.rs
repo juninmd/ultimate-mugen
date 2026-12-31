@@ -45,14 +45,21 @@ mod web {
     }
 
     fn enabled() -> bool {
-        crate::query_params().iter().any(|(k, v)| k == "e2e" && v != "0")
+        crate::query_params()
+            .iter()
+            .any(|(k, v)| k == "e2e" && v != "0")
     }
 
     fn god_requested() -> bool {
-        if crate::query_params().iter().any(|(k, v)| k == "e2e" && v == "god") {
+        if crate::query_params()
+            .iter()
+            .any(|(k, v)| k == "e2e" && v == "god")
+        {
             return true;
         }
-        Reflect::get(&js_sys::global(), &"__ume_god".into()).map(|v| v.is_truthy()).unwrap_or(false)
+        Reflect::get(&js_sys::global(), &"__ume_god".into())
+            .map(|v| v.is_truthy())
+            .unwrap_or(false)
     }
 
     fn fighter_json(f: &ume_engine::fighter::Fighter) -> String {
@@ -67,23 +74,38 @@ mod web {
         if !ON.with(|on| *on) {
             return;
         }
-        let route_storyboard = crate::query_params().iter().any(|(k, _)| k == "e2e_arcade_storyboard");
-        if crate::query_params().iter().any(|(k, _)| k == "e2e_arcade_route" || k == "e2e_arcade_storyboard")
+        let route_storyboard = crate::query_params()
+            .iter()
+            .any(|(k, _)| k == "e2e_arcade_storyboard");
+        if crate::query_params()
+            .iter()
+            .any(|(k, _)| k == "e2e_arcade_route" || k == "e2e_arcade_storyboard")
             && matches!(&app.screen, Screen::Menu { .. })
             && app.arcade.is_none()
         {
-            let storyboard = if route_storyboard { "[[step]]\nstoryboard = \"chars/kfm/intro.def\"\n" } else { "" };
+            let storyboard = if route_storyboard {
+                "[[step]]\nstoryboard = \"chars/kfm/intro.def\"\n"
+            } else {
+                ""
+            };
             crate::storage::write(
                 "route_kaito.toml",
                 &format!("[route]\nid = \"e2e-stage-route\"\n{storyboard}[[step]]\nfight = {{ p2 = [\"bruno\"], stage = \"native:brazil\" }}\n"),
             );
-            if let Some(hero) = app.reg.chars.iter().position(|fighter| fighter.id == "umf:kaito") {
+            if let Some(hero) = app
+                .reg
+                .chars
+                .iter()
+                .position(|fighter| fighter.id == "umf:kaito")
+            {
                 app.mode = Mode::Arcade;
                 app.sel.0 = hero;
                 app.arcade_start(hero, None);
             }
         }
-        if crate::query_params().iter().any(|(k, _)| k == "e2e_results")
+        if crate::query_params()
+            .iter()
+            .any(|(k, _)| k == "e2e_results")
             && matches!(&app.screen, Screen::Menu { .. })
             && !RESULTS_PREVIEWED.with(|previewed| previewed.get())
         {
@@ -92,36 +114,59 @@ mod web {
             app.sel = (0, 1, 0);
             app.screen = Screen::Results { winner: 0, cur: 0 };
         }
-        let jump = crate::query_params().iter().find(|(k, _)| k == "e2e_stage").and_then(|(_, v)| v.parse::<usize>().ok());
-        if let (Some(stage), Screen::Story { .. }, Some((0, 0, _, 0, _))) = (jump, &app.screen, app.story_snapshot()) {
+        let jump = crate::query_params()
+            .iter()
+            .find(|(k, _)| k == "e2e_stage")
+            .and_then(|(_, v)| v.parse::<usize>().ok());
+        if let (Some(stage), Screen::Story { .. }, Some((0, 0, _, 0, _))) =
+            (jump, &app.screen, app.story_snapshot())
+        {
             app.story_jump_to_stage(stage);
         }
         let cleared = crate::query_params().iter().any(|(k, _)| k == "e2e_clear");
-        if let (true, Screen::Story { .. }, Some((0, 0, _, 0, _))) = (cleared, &app.screen, app.story_snapshot()) {
+        if let (true, Screen::Story { .. }, Some((0, 0, _, 0, _))) =
+            (cleared, &app.screen, app.story_snapshot())
+        {
             app.story_clear_preview();
         }
         let helper = crate::query_params().iter().any(|(k, _)| k == "e2e_helper");
-        if let (true, Screen::Story { .. }, Some((0, 0, _, 0, _))) = (helper, &app.screen, app.story_snapshot()) {
+        if let (true, Screen::Story { .. }, Some((0, 0, _, 0, _))) =
+            (helper, &app.screen, app.story_snapshot())
+        {
             app.story_helper_preview();
         }
-        let prefight = crate::query_params().iter().any(|(k, _)| k == "e2e_prefight");
-        if let (true, Screen::Story { .. }, Some((0, 0, _, 0, _))) = (prefight, &app.screen, app.story_snapshot()) {
+        let prefight = crate::query_params()
+            .iter()
+            .any(|(k, _)| k == "e2e_prefight");
+        if let (true, Screen::Story { .. }, Some((0, 0, _, 0, _))) =
+            (prefight, &app.screen, app.story_snapshot())
+        {
             app.story_prefight_preview();
         }
         if crate::query_params().iter().any(|(k, _)| k == "e2e_studio") {
             app.studio_e2e_open();
         }
         let defeat = crate::query_params().iter().any(|(k, _)| k == "e2e_defeat");
-        if let (true, Screen::Story { .. }, Some((0, 0, _, 0, _))) = (defeat, &app.screen, app.story_snapshot()) {
+        if let (true, Screen::Story { .. }, Some((0, 0, _, 0, _))) =
+            (defeat, &app.screen, app.story_snapshot())
+        {
             app.story_defeat_preview();
         }
-        let checkpoint = crate::query_params().iter().any(|(k, _)| k == "e2e_story_checkpoint");
-        if let (true, Screen::Story { .. }, Some((0, 0, _, 0, _))) = (checkpoint, &app.screen, app.story_snapshot()) {
+        let checkpoint = crate::query_params()
+            .iter()
+            .any(|(k, _)| k == "e2e_story_checkpoint");
+        if let (true, Screen::Story { .. }, Some((0, 0, _, 0, _))) =
+            (checkpoint, &app.screen, app.story_snapshot())
+        {
             app.story_jump_to_boss();
             app.story_win();
         }
-        let ending = crate::query_params().iter().any(|(k, _)| k == "e2e_epilogue");
-        if let (true, Screen::Story { .. }, Some((0, 0, _, 0, _))) = (ending, &app.screen, app.story_snapshot()) {
+        let ending = crate::query_params()
+            .iter()
+            .any(|(k, _)| k == "e2e_epilogue");
+        if let (true, Screen::Story { .. }, Some((0, 0, _, 0, _))) =
+            (ending, &app.screen, app.story_snapshot())
+        {
             app.story_epilogue_begin(app.sel.0, 0);
             if crate::query_params().iter().any(|(k, _)| k == "e2e_ally") {
                 app.story_ally_preview();
@@ -141,11 +186,21 @@ mod web {
         let mut clock = String::from("null");
         let mut objects = String::from("null");
         if let Some(session) = app.session.as_mut() {
-            if crate::query_params().iter().any(|(k, _)| k == "e2e_super") && session.m.round_state == 2 {
-                let ready = session.m.fighters.first().is_some_and(|f| f.ctrl && f.state_no != 3000 && f.state_time > 24);
+            if crate::query_params().iter().any(|(k, _)| k == "e2e_super")
+                && session.m.round_state == 2
+            {
+                let ready = session
+                    .m
+                    .fighters
+                    .first()
+                    .is_some_and(|f| f.ctrl && f.state_no != 3000 && f.state_time > 24);
                 if ready {
                     let def = session.m.fighters[0].def.clone();
-                    if def.movelist.iter().any(|mv| mv.state == 3000 && mv.cost >= 500.0) {
+                    if def
+                        .movelist
+                        .iter()
+                        .any(|mv| mv.state == 3000 && mv.cost >= 500.0)
+                    {
                         session.m.fighters[0].power = 3000.0;
                         session.m.change_state(0, 3000, def);
                     }
@@ -183,7 +238,9 @@ mod web {
             let pact_pending = app.story_pact_pending();
             format!("{{\"stage\":{stage},\"wave\":{wave},\"credits\":{credits},\"score\":{score},\"phase\":\"{phase}\",\"pact_pending\":{pact_pending},\"mercy\":{mercy},\"mercy_pending\":{mercy_pending},\"helper_pending\":{helper_pending},\"helper_cursor\":{helper_cursor},\"helper_chosen\":{helper_chosen},\"street\":{}}}", app.session.as_ref().and_then(|s| s.events.as_ref().map(|e| e.report(&s.m))).unwrap_or_else(|| "null".into()))
         });
-        let epilogue = app.story_epilogue_page().map_or("null".to_string(), |page| page.to_string());
+        let epilogue = app
+            .story_epilogue_page()
+            .map_or("null".to_string(), |page| page.to_string());
         let (arcade, fate) = (super::arcade::state(app), super::fate::state(app));
         let survival = super::survival::state(app);
         let roster = format!(
@@ -192,11 +249,25 @@ mod web {
             app.reg.stages.len(),
             app.reg.import_errors.len(),
             App::sheet_preview_frames(),
-            app.reg.chars.iter().rev().take(3).map(|c| format!("\"{}\"", c.id.replace('"', ""))).collect::<Vec<_>>().join(",")
+            app.reg
+                .chars
+                .iter()
+                .rev()
+                .take(3)
+                .map(|c| format!("\"{}\"", c.id.replace('"', "")))
+                .collect::<Vec<_>>()
+                .join(",")
         );
-        let import = format!("{{\"busy\":{},\"queued\":{}}}", crate::webimport::busy(), crate::webimport::queued_imports());
+        let import = format!(
+            "{{\"busy\":{},\"queued\":{}}}",
+            crate::webimport::busy(),
+            crate::webimport::queued_imports()
+        );
         let (query, filtered, unfiltered) = app.market_search_snapshot();
-        let market = format!("{{\"query\":{},\"filtered\":{filtered},\"unfiltered\":{unfiltered}}}", serde_json::to_string(query).unwrap_or_else(|_| "\"\"".into()));
+        let market = format!(
+            "{{\"query\":{},\"filtered\":{filtered},\"unfiltered\":{unfiltered}}}",
+            serde_json::to_string(query).unwrap_or_else(|_| "\"\"".into())
+        );
         let select = app.select_state_json();
         let ghost = app.ghost_state_json();
         let net = app.session.as_ref().and_then(|s| s.net.as_ref().map(|n| (n, s.rec.len()))).map_or_else(|| "null".into(), |(n, ticks)| format!("{{\"side\":{},\"ticks\":{ticks},\"rollbacks\":{},\"desyncs\":{},\"lost\":{}}}", n.local, n.rollbacks, n.desyncs, n.lost.is_some()));
@@ -216,7 +287,11 @@ mod web {
             objects,
             fighters
         );
-        let _ = Reflect::set(&js_sys::global(), &"__ume_state".into(), &JsValue::from_str(&json));
+        let _ = Reflect::set(
+            &js_sys::global(),
+            &"__ume_state".into(),
+            &JsValue::from_str(&json),
+        );
     }
 }
 

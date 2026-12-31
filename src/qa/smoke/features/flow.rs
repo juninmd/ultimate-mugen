@@ -15,7 +15,11 @@ async fn through_versus(ctx: &mut Ctx, app: &mut App, name: &str) {
             break;
         }
     }
-    ctx.check(&format!("{name} leaves the versus screen"), reached, format!("within {VS_FRAMES} frames"));
+    ctx.check(
+        &format!("{name} leaves the versus screen"),
+        reached,
+        format!("within {VS_FRAMES} frames"),
+    );
     if reached {
         ctx.shot(app, &format!("{name}-fight-start"), 1).await;
         ctx.shot(app, &format!("{name}-fight-live"), 120).await;
@@ -38,7 +42,9 @@ pub async fn arena(ctx: &mut Ctx, app: &mut App) {
 }
 
 pub async fn team7(ctx: &mut Ctx, app: &mut App) {
-    let ids = ["kaito", "lian", "kaname", "akio", "shion", "suzume", "bruno"];
+    let ids = [
+        "kaito", "lian", "kaname", "akio", "shion", "suzume", "bruno",
+    ];
     let side_a: Vec<usize> = ids.iter().map(|id| find(app, id)).collect();
     let side_b: Vec<usize> = ids.iter().rev().map(|id| find(app, id)).collect();
     app.mode = Mode::TeamSimul;

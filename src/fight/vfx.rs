@@ -7,25 +7,48 @@ use crate::render::Gfx;
 use crate::ui::Ui;
 use ume_engine::matchs::{Event, Match};
 
-mod awaken; pub mod street_sky; mod street_storm; mod awakening; pub(crate) use awakening::draw_emblem; mod form_tint; pub(crate) use form_tint::{awakened_tint, color_as};
-mod boss_banner;
+mod awaken;
+mod awakening;
+pub mod street_sky;
+mod street_storm;
+pub(crate) use awakening::draw_emblem;
+mod form_tint;
+pub(crate) use form_tint::{awakened_tint, color_as};
 mod aura_anchor;
-mod final_form;
-mod elixir;
+mod banner_stack;
+mod boss_banner;
 mod boss_phase;
-mod boss_stun; mod grudge; mod oath; mod ordeal; pub mod comic;
-mod crack;
-mod dash;
+mod boss_stun;
+mod cinema;
+pub mod comic;
 #[cfg(test)]
 mod cost_tests;
+mod crack;
+mod cutin;
+mod dash;
+mod elixir;
+mod final_form;
+mod grudge;
 mod impact;
 mod ko;
-mod rush;
+mod oath;
+mod ordeal;
 mod perfect_guard;
-mod shock;
-mod sheet;
-mod speed_lines; mod spark; mod stage_objects; mod story_juice; mod street_danger; mod cinema; mod cutin; mod banner_stack; mod round_reset; mod super_jump; mod team_focus; mod technique; #[cfg(test)] mod priority_tests;
+#[cfg(test)]
+mod priority_tests;
 pub mod quality;
+mod round_reset;
+mod rush;
+mod sheet;
+mod shock;
+mod spark;
+mod speed_lines;
+mod stage_objects;
+mod story_juice;
+mod street_danger;
+mod super_jump;
+mod team_focus;
+mod technique;
 pub use speed_lines::speed_lines;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -134,13 +157,15 @@ pub struct FxParams {
     pub flash: f32,
     pub radial: f32,
     pub center: [f32; 2],
-    pub tint: [f32; 3], pub heat: f32,
+    pub tint: [f32; 3],
+    pub heat: f32,
 }
 
 pub struct Vfx {
     sheets: sheet::SheetFx,
     lights: Vec<Light>,
-    pub weather: Weather, pub street: street_sky::StreetSky,
+    pub weather: Weather,
+    pub street: street_sky::StreetSky,
     clock: f32,
     invert_t: f32,
     parts: Vec<P>,
@@ -176,13 +201,16 @@ pub struct Vfx {
     first_hit: bool,
     /// seconds since the last large full-screen flash / colour inversion (WCAG: no more than 3 flashes per second)
     flash_clock: f32,
-    snap: Vec<Snap>, launched: Vec<bool>,
+    snap: Vec<Snap>,
+    launched: Vec<bool>,
     pre_mt: Vec<char>,
     rng: u32,
     tick: u32,
     pub cinema: cinema::CinemaDirector,
     pub human: Vec<u32>,
-    priority: bool, pub comic: comic::Comic, pub scenes: technique::Theater,
+    priority: bool,
+    pub comic: comic::Comic,
+    pub scenes: technique::Theater,
 }
 
 const MAX_FLOATS: usize = 6;
@@ -200,7 +228,8 @@ impl Vfx {
         Vfx {
             sheets: sheet::SheetFx::default(),
             lights: vec![],
-            weather: Weather::None, street: Default::default(),
+            weather: Weather::None,
+            street: Default::default(),
             clock: 0.0,
             invert_t: 0.0,
             parts: vec![],
@@ -232,13 +261,16 @@ impl Vfx {
             meter: [0; 2],
             first_hit: false,
             flash_clock: 1.0,
-            snap: vec![], launched: vec![],
+            snap: vec![],
+            launched: vec![],
             pre_mt: vec![],
             rng: 0x9e37_79b9,
             tick: 0,
             cinema: cinema::CinemaDirector::default(),
             human: vec![],
-            priority: false, comic: comic::Comic::default(), scenes: Default::default(),
+            priority: false,
+            comic: comic::Comic::default(),
+            scenes: Default::default(),
         }
     }
     fn r(&mut self) -> f32 {
@@ -322,19 +354,25 @@ impl Vfx {
     fn event_priority(ev: &Event, m: &Match, human: &[u32]) -> bool {
         let hot = |id: u32| {
             human.contains(&id)
-                || m.fighters.iter().any(|f| (f.id == id || f.root == id) && (f.side == 0 || f.piloted))
+                || m.fighters
+                    .iter()
+                    .any(|f| (f.id == id || f.root == id) && (f.side == 0 || f.piloted))
         };
         match ev {
-            Event::Hit { attacker, defender, .. } => {
-                [*attacker, *defender].into_iter().any(|i| {
-                    m.fighters.get(i).is_some_and(|f| f.side == 0 || f.piloted || human.contains(&f.id) || human.contains(&f.root))
+            Event::Hit {
+                attacker, defender, ..
+            } => [*attacker, *defender].into_iter().any(|i| {
+                m.fighters.get(i).is_some_and(|f| {
+                    f.side == 0 || f.piloted || human.contains(&f.id) || human.contains(&f.root)
                 })
-            }
+            }),
             Event::Super { fighter, .. }
             | Event::Transform { fighter }
             | Event::Elixir { fighter }
             | Event::BossPhase { fighter, .. }
-            | Event::BossStun { fighter } | Event::Oath { fighter } | Event::Grudge { fighter, .. }
+            | Event::BossStun { fighter }
+            | Event::Oath { fighter }
+            | Event::Grudge { fighter, .. }
             | Event::Rush { fighter, .. }
             | Event::PerfectGuard { fighter, .. }
             | Event::Cinema { fighter, .. } => hot(*fighter),
@@ -645,16 +683,45 @@ impl Vfx {
                     .is_some_and(|f| f.life >= f.life_max - 0.5)
                 {
                     self.sfx.push("perfect");
-                    self.banner(crate::i18n::tr3("PERFEITO!", "PERFECT!", "¡PERFECTO!"), crate::i18n::tr3("vitória sem sofrer dano", "flawless victory", "victoria sin recibir daño"), [1.0, 0.85, 0.2]);
+                    self.banner(
+                        crate::i18n::tr3("PERFEITO!", "PERFECT!", "¡PERFECTO!"),
+                        crate::i18n::tr3(
+                            "vitória sem sofrer dano",
+                            "flawless victory",
+                            "victoria sin recibir daño",
+                        ),
+                        [1.0, 0.85, 0.2],
+                    );
                 }
             }
             Event::Transform { fighter } => self.on_transform(*fighter, m),
             Event::Elixir { fighter } => self.on_elixir(*fighter, m),
             Event::BossPhase { fighter, phase } => self.on_boss_phase(*fighter, *phase, m),
-            Event::BossStun { fighter } => self.on_boss_stun(*fighter, m), Event::Ordeal(ordeal) => self.on_ordeal(ordeal, m), Event::Oath { fighter } => self.on_oath(*fighter, m), Event::Grudge { fighter, technique, moment } => self.on_grudge(*fighter, *technique, *moment, m),
-            Event::Rush { fighter, guarded, .. } => self.on_rush(*fighter, *guarded, m),
-            Event::PerfectGuard { fighter, healed, meter, .. } => perfect_guard::on_perfect_guard(self, *fighter, *healed, *meter, m),
-            Event::Cinema { fighter, bars, slow, invert, lines, flash } => self.on_cinema_event(*fighter, *bars, *slow, *invert, *lines, *flash, m),
+            Event::BossStun { fighter } => self.on_boss_stun(*fighter, m),
+            Event::Ordeal(ordeal) => self.on_ordeal(ordeal, m),
+            Event::Oath { fighter } => self.on_oath(*fighter, m),
+            Event::Grudge {
+                fighter,
+                technique,
+                moment,
+            } => self.on_grudge(*fighter, *technique, *moment, m),
+            Event::Rush {
+                fighter, guarded, ..
+            } => self.on_rush(*fighter, *guarded, m),
+            Event::PerfectGuard {
+                fighter,
+                healed,
+                meter,
+                ..
+            } => perfect_guard::on_perfect_guard(self, *fighter, *healed, *meter, m),
+            Event::Cinema {
+                fighter,
+                bars,
+                slow,
+                invert,
+                lines,
+                flash,
+            } => self.on_cinema_event(*fighter, *bars, *slow, *invert, *lines, *flash, m),
             Event::Fight => {
                 if let Some(b) = m.roots().find(|f| f.def.boss) {
                     let (title, sub, color) = boss_banner::opening(m, b);
@@ -677,12 +744,14 @@ impl Vfx {
             Event::RoundStart(_) => self.reset_round_presentation(),
             _ => {}
         }
-        self.comic_event(ev, m); self.set_priority(false);
+        self.comic_event(ev, m);
+        self.set_priority(false);
     }
 
     /// Per simulation tick: landing / run dust, super aura.
     pub fn tick(&mut self, m: &Match) {
-        self.tick = self.tick.wrapping_add(1); self.scenes.tick(m);
+        self.tick = self.tick.wrapping_add(1);
+        self.scenes.tick(m);
         self.snap.resize(m.fighters.len(), Snap::default());
         self.squash.resize(m.fighters.len(), 0.0);
         for (side, (fi, f)) in m
@@ -703,7 +772,14 @@ impl Vfx {
             let prev = self.snap[fi];
             if !prev.grounded && now.grounded {
                 let n = 6 + (prev.vy.abs() * 1.6) as usize;
-                self.dust(f.pos.x, f.pos.y + f.lane, n.min(16), 1.6, 0.5, [0.85, 0.82, 0.78]);
+                self.dust(
+                    f.pos.x,
+                    f.pos.y + f.lane,
+                    n.min(16),
+                    1.6,
+                    0.5,
+                    [0.85, 0.82, 0.78],
+                );
                 if prev.vy > 3.0 {
                     self.sfx.push("land");
                 }
@@ -711,7 +787,14 @@ impl Vfx {
                     *q = (prev.vy / 7.0).clamp(0.35, 1.0);
                 }
                 if prev.vy > 5.0 {
-                    self.ring(f.pos.x, f.pos.y + f.lane - 1.0, 26.0, 0.25, 1.2, [0.9, 0.9, 0.9]);
+                    self.ring(
+                        f.pos.x,
+                        f.pos.y + f.lane - 1.0,
+                        26.0,
+                        0.25,
+                        1.2,
+                        [0.9, 0.9, 0.9],
+                    );
                     self.trauma = (self.trauma + 0.1).min(1.0);
                 }
             }
@@ -732,7 +815,14 @@ impl Vfx {
                 && f.state_type == 'S'
             {
                 let b = -f.facing;
-                self.dust(f.pos.x + b * 6.0, f.pos.y + f.lane, 2, 0.6, 0.25, [0.85, 0.82, 0.78]);
+                self.dust(
+                    f.pos.x + b * 6.0,
+                    f.pos.y + f.lane,
+                    2,
+                    0.6,
+                    0.25,
+                    [0.85, 0.82, 0.78],
+                );
             }
             if f.move_type == 'H' && f.state_type == 'L' && prev.grounded && prev.move_type != 'H' {
                 self.dust(f.pos.x, f.pos.y + f.lane, 9, 2.0, 0.4, [0.85, 0.82, 0.78]);
@@ -777,8 +867,12 @@ impl Vfx {
         // awakened fighters burn with rising embers and crackling arcs; defeats get their own beat
         for f in m.fighters.iter().filter(|f| !f.is_helper) {
             self.set_priority(f.side == 0 || f.piloted);
-            let anchor = aura_anchor::aura_anchor(f).filter(|_| (f.form > 0 || f.def.boss || f.fury) && !crate::mirage::masks(m, f));
-            if let Some(at) = anchor.filter(|_| self.tick.is_multiple_of(if f.form > 0 { 2 } else { 4 })).filter(|at| !self.awakening_motes(f, *at)) {
+            let anchor = aura_anchor::aura_anchor(f)
+                .filter(|_| (f.form > 0 || f.def.boss || f.fury) && !crate::mirage::masks(m, f));
+            if let Some(at) = anchor
+                .filter(|_| self.tick.is_multiple_of(if f.form > 0 { 2 } else { 4 }))
+                .filter(|at| !self.awakening_motes(f, *at))
+            {
                 let col = Self::form_color(f);
                 let (px, life) = (at.x + self.rr(-14.0, 14.0), self.rr(0.5, 1.0));
                 let (vy, sz) = (-self.rr(0.8, 2.4), self.rr(0.7, 1.6));
@@ -796,7 +890,14 @@ impl Vfx {
                 }
                 if f.state_time == 52 {
                     self.dust(f.pos.x, f.pos.y + f.lane, 10, 1.8, 0.4, [0.8, 0.78, 0.76]);
-                    self.ring(f.pos.x, f.pos.y + f.lane - 1.0, 34.0, 0.4, 1.4, [0.75, 0.75, 0.8]);
+                    self.ring(
+                        f.pos.x,
+                        f.pos.y + f.lane - 1.0,
+                        34.0,
+                        0.4,
+                        1.4,
+                        [0.75, 0.75, 0.8],
+                    );
                 }
                 // the match-deciding defeat: slow push-in on the fallen fighter and pale motes drifting up
                 if f.state_no == 5193 {
@@ -827,7 +928,10 @@ impl Vfx {
         // super aura: rising energy motes while the super pause runs
         if let Some(p) = &m.pause {
             if p.is_super {
-                let owner_priority = m.fighters.iter().any(|f| f.id == self.super_owner && (f.side == 0 || f.piloted));
+                let owner_priority = m
+                    .fighters
+                    .iter()
+                    .any(|f| f.id == self.super_owner && (f.side == 0 || f.piloted));
                 self.set_priority(owner_priority);
                 if let Some((x, y, _)) = m
                     .fighters
@@ -882,7 +986,9 @@ impl Vfx {
 
     /// Per rendered frame (real time).
     pub fn update(&mut self, dt: f32) {
-        self.sheets.update(dt); self.comic.update(dt); self.scenes.update(dt, &mut self.sfx);
+        self.sheets.update(dt);
+        self.comic.update(dt);
+        self.scenes.update(dt, &mut self.sfx);
         let k = dt * 60.0;
         for p in &mut self.parts {
             p.life -= dt;
@@ -954,7 +1060,9 @@ impl Vfx {
 
     /// Camera: zoom factor and focus in game-view coordinates.
     pub fn camera(&self, m: &Match, gain: f32) -> (f32, (f32, f32)) {
-        let mid = if let Some(at) = self.crowd_focus(m) { at } else {
+        let mid = if let Some(at) = self.crowd_focus(m) {
+            at
+        } else {
             let live: Vec<_> = m.roots().filter(|f| f.alive).collect();
             let all: Vec<_> = if live.is_empty() {
                 m.roots().collect()
@@ -991,7 +1099,10 @@ impl Vfx {
                 None => mid,
             }
         } else if self.cinema.focus_bias > 0.01 {
-            (lerp(mid.0, self.cinema.focus_x, self.cinema.focus_bias), lerp(mid.1, self.cinema.focus_y, self.cinema.focus_bias))
+            (
+                lerp(mid.0, self.cinema.focus_x, self.cinema.focus_bias),
+                lerp(mid.1, self.cinema.focus_y, self.cinema.focus_bias),
+            )
         } else {
             mid
         };
@@ -1033,7 +1144,8 @@ impl Vfx {
                 1.0 + self.super_t * 0.05,
                 1.0 + self.super_t * 0.02 - self.sat_pulse * 0.04,
                 1.0 - self.sat_pulse * 0.08,
-            ]), heat: self.street.heat * gain.min(1.0),
+            ]),
+            heat: self.street.heat * gain.min(1.0),
         }
     }
 
@@ -1041,16 +1153,32 @@ impl Vfx {
     pub fn draw_back(&self, g: &Gfx, m: &Match, shx: f32, shy: f32) {
         let s = g.view_scale;
         let tp = g.world(m, shx, shy);
-        self.sheets.draw(&tp, s, g.fx_gain, sheet::SheetLayer::BehindFighters);
+        self.sheets
+            .draw(&tp, s, g.fx_gain, sheet::SheetLayer::BehindFighters);
         for (f, at) in m
             .fighters
             .iter()
-            .filter(|f| !f.is_helper && !crate::mirage::masks(m, f) && (f.form > 0 || f.def.boss || f.fury || crate::passive_fx::aura(f) > 0.0))
+            .filter(|f| {
+                !f.is_helper
+                    && !crate::mirage::masks(m, f)
+                    && (f.form > 0 || f.def.boss || f.fury || crate::passive_fx::aura(f) > 0.0)
+            })
             .filter_map(|f| aura_anchor::aura_anchor(f).map(|at| (f, at)))
         {
-            if awakening::look_of(f).is_some() { self.draw_awakening(&tp, s, f, at, false); continue; }
-            let col = if f.form > 0 || f.def.boss || f.fury { Self::form_color(f) } else { crate::passive_fx::color(f) };
-            let amb = if f.form > 0 { 1.0 } else { 0.55f32.max(crate::passive_fx::aura(f)) };
+            if awakening::look_of(f).is_some() {
+                self.draw_awakening(&tp, s, f, at, false);
+                continue;
+            }
+            let col = if f.form > 0 || f.def.boss || f.fury {
+                Self::form_color(f)
+            } else {
+                crate::passive_fx::color(f)
+            };
+            let amb = if f.form > 0 {
+                1.0
+            } else {
+                0.55f32.max(crate::passive_fx::aura(f))
+            };
             let hgt = f.def.c("size.height", 60.0) as f32 * 1.35;
             let t = self.clock;
             if f.form > 0 && f.form_time < 85 {
@@ -1220,10 +1348,18 @@ impl Vfx {
     pub fn draw_world(&self, g: &Gfx, m: &Match, shx: f32, shy: f32, ui: &Ui) {
         let s = g.view_scale;
         let tp = g.world(m, shx, shy);
-        for (f, at) in m.fighters.iter().filter(|f| !f.is_helper && f.form > 0 && !crate::mirage::masks(m, f)).filter_map(|f| aura_anchor::aura_anchor(f).map(|at| (f, at))) { self.draw_awakening(&tp, s, f, at, true); }
+        for (f, at) in m
+            .fighters
+            .iter()
+            .filter(|f| !f.is_helper && f.form > 0 && !crate::mirage::masks(m, f))
+            .filter_map(|f| aura_anchor::aura_anchor(f).map(|at| (f, at)))
+        {
+            self.draw_awakening(&tp, s, f, at, true);
+        }
         boss_stun::draw_stars(&tp, s, m);
         self.draw_cracks(&tp, s);
-        self.sheets.draw(&tp, s, g.fx_gain, sheet::SheetLayer::Foreground);
+        self.sheets
+            .draw(&tp, s, g.fx_gain, sheet::SheetLayer::Foreground);
         for p in self
             .parts
             .iter()
@@ -1264,7 +1400,8 @@ impl Vfx {
         }
         // additive
         set_blend(GfxBlend::Add);
-        self.sheets.draw(&tp, s, g.fx_gain, sheet::SheetLayer::Additive);
+        self.sheets
+            .draw(&tp, s, g.fx_gain, sheet::SheetLayer::Additive);
         for p in self
             .parts
             .iter()
@@ -1323,7 +1460,15 @@ impl Vfx {
                 );
             }
         }
-        self.draw_rings(&tp, s, if g.post.shockwaves_on() { g.post.look.shockwave } else { 0.0 });
+        self.draw_rings(
+            &tp,
+            s,
+            if g.post.shockwaves_on() {
+                g.post.look.shockwave
+            } else {
+                0.0
+            },
+        );
         set_blend(GfxBlend::Alpha);
         // damage numbers / labels
         for f in &self.floats {
@@ -1378,7 +1523,6 @@ mod tests {
         let mut v = Vfx::new();
         let mut fired = 0;
         for _i in 0..60 {
-            
             let before = v.flash_level();
             v.flash = 0.0;
             v.flash_add(0.9);

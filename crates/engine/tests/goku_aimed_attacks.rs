@@ -119,7 +119,10 @@ fn a_ki_shot_goes_for_the_nearest_living_foe_first() {
             "shot {shot} ignored the near foe behind"
         );
         assert_eq!(m.fighters[2].life, LIFE, "shot {shot} went for the far foe");
-        assert_eq!(m.fighters[3].life, LIFE, "shot {shot} went for a fallen foe");
+        assert_eq!(
+            m.fighters[3].life, LIFE,
+            "shot {shot} went for a fallen foe"
+        );
     }
 }
 

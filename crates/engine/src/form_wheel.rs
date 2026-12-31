@@ -1,7 +1,9 @@
 use crate::fighter::Fighter;
 use crate::input::k;
 use crate::matchs::LEGACY_FORM_COST;
-use crate::potential::{PotentialLevel, FURY_COST, GIFT_TRANSFORMS, MAX_TRANSFORMS, POTENTIAL_COST};
+use crate::potential::{
+    PotentialLevel, FURY_COST, GIFT_TRANSFORMS, MAX_TRANSFORMS, POTENTIAL_COST,
+};
 
 pub const TAP_TICKS: i32 = 14;
 pub const LATCH_TICKS: i32 = 240;
@@ -73,18 +75,24 @@ fn aim_angle(bits: u32) -> Option<f32> {
 }
 
 pub fn slot_towards(bits: u32, slots: usize, pick: usize) -> usize {
-    let Some(aim) = aim_angle(bits) else { return pick };
+    let Some(aim) = aim_angle(bits) else {
+        return pick;
+    };
     let gap = |slot: usize| turn_between(slot_angle(slot, slots), aim);
     let nearest = (0..slots).map(gap).fold(f32::MAX, f32::min);
     if gap(pick) <= nearest + 0.5 {
         return pick;
     }
-    (0..slots).find(|&slot| gap(slot) <= nearest + 0.5).unwrap_or(pick)
+    (0..slots)
+        .find(|&slot| gap(slot) <= nearest + 0.5)
+        .unwrap_or(pick)
 }
 
 impl Fighter {
     fn gift_slots(&self) -> usize {
-        MAX_TRANSFORMS.saturating_sub(self.form_count()).min(GIFT_TRANSFORMS)
+        MAX_TRANSFORMS
+            .saturating_sub(self.form_count())
+            .min(GIFT_TRANSFORMS)
     }
 
     pub fn wheel_slots(&self) -> usize {
@@ -97,7 +105,12 @@ impl Fighter {
         if forms.is_empty() {
             return LEGACY_FORM_COST * form.saturating_sub(from) as f32;
         }
-        forms.iter().take(form).skip(from).map(|form| form.cost).sum()
+        forms
+            .iter()
+            .take(form)
+            .skip(from)
+            .map(|form| form.cost)
+            .sum()
     }
 
     pub fn wheel_option(&self, slot: usize) -> Option<WheelOption> {
@@ -105,11 +118,25 @@ impl Fighter {
         let complete = self.form as usize >= own;
         let potential = &self.potential;
         let (choice, cost, open) = match slot.checked_sub(own + 1) {
-            None if slot == self.form as usize => return Some(WheelOption { choice: Choice::Form(slot as u8), cost: 0.0, reach: Reach::Current }),
+            None if slot == self.form as usize => {
+                return Some(WheelOption {
+                    choice: Choice::Form(slot as u8),
+                    cost: 0.0,
+                    reach: Reach::Current,
+                })
+            }
             None => (Choice::Form(slot as u8), self.climb_cost(slot), true),
             Some(gift) if gift >= self.gift_slots() => return None,
-            Some(0) => (Choice::Potential, self.power_max * POTENTIAL_COST, complete && potential.level == PotentialLevel::Idle && !potential.potential_used),
-            Some(_) => (Choice::Fury, self.power_max * FURY_COST, complete && potential.level == PotentialLevel::Potential && !potential.fury_used),
+            Some(0) => (
+                Choice::Potential,
+                self.power_max * POTENTIAL_COST,
+                complete && potential.level == PotentialLevel::Idle && !potential.potential_used,
+            ),
+            Some(_) => (
+                Choice::Fury,
+                self.power_max * FURY_COST,
+                complete && potential.level == PotentialLevel::Potential && !potential.fury_used,
+            ),
         };
         let reach = if !open {
             Reach::Locked
@@ -118,12 +145,22 @@ impl Fighter {
         } else {
             Reach::Ready
         };
-        Some(WheelOption { choice, cost, reach })
+        Some(WheelOption {
+            choice,
+            cost,
+            reach,
+        })
     }
 
     fn strongest_ready_slot(&self) -> usize {
         let current = self.form as usize;
-        (current + 1..self.wheel_slots()).rev().find(|&slot| self.wheel_option(slot).is_some_and(|option| option.reach == Reach::Ready)).unwrap_or(current)
+        (current + 1..self.wheel_slots())
+            .rev()
+            .find(|&slot| {
+                self.wheel_option(slot)
+                    .is_some_and(|option| option.reach == Reach::Ready)
+            })
+            .unwrap_or(current)
     }
 
     pub(crate) fn sense_form_wheel(&mut self, bits: u32, live: bool) -> u32 {
@@ -132,7 +169,9 @@ impl Fighter {
         let pressed = bits & !wheel.held;
         wheel.held = bits;
         wheel.denied = wheel.denied.saturating_sub(1);
-        wheel.wish = wheel.wish.and_then(|(choice, ticks)| (live && ticks > 0).then_some((choice, ticks.saturating_sub(1))));
+        wheel.wish = wheel.wish.and_then(|(choice, ticks)| {
+            (live && ticks > 0).then_some((choice, ticks.saturating_sub(1)))
+        });
         let mut passed = bits & !k::T;
         if bits & k::T == 0 {
             wheel.spent = false;
@@ -145,7 +184,13 @@ impl Fighter {
                 self.wheel = wheel;
                 return passed;
             }
-            (wheel.open, wheel.latched, wheel.aimed, wheel.spent, wheel.time) = (true, false, false, true, 0);
+            (
+                wheel.open,
+                wheel.latched,
+                wheel.aimed,
+                wheel.spent,
+                wheel.time,
+            ) = (true, false, false, true, 0);
             wheel.pick = self.strongest_ready_slot() as u8;
         }
         if !live {
@@ -161,11 +206,15 @@ impl Fighter {
         let released = !wheel.latched && bits & k::T == 0;
         let quick_tap = released && !wheel.aimed && wheel.time <= TAP_TICKS;
         wheel.latched |= quick_tap;
-        let confirmed = pressed & ATTACKS != 0 || released && !quick_tap || wheel.latched && pressed & k::T != 0;
+        let confirmed = pressed & ATTACKS != 0
+            || released && !quick_tap
+            || wheel.latched && pressed & k::T != 0;
         if confirmed {
             (wheel.open, wheel.spent, wheel.swallow) = (false, true, bits & !DIRECTIONS);
             match self.wheel_option(wheel.pick as usize) {
-                Some(option) if option.reach == Reach::Ready => wheel.wish = Some((option.choice, WISH_TICKS)),
+                Some(option) if option.reach == Reach::Ready => {
+                    wheel.wish = Some((option.choice, WISH_TICKS))
+                }
                 Some(option) if option.reach != Reach::Current => wheel.denied = DENIED_TICKS,
                 _ => {}
             }
@@ -183,19 +232,46 @@ mod tests {
 
     #[test]
     fn the_base_form_sits_at_the_bottom_and_the_others_go_clockwise() {
-        assert_eq!((0..4).map(|slot| slot_angle(slot, 4)).collect::<Vec<_>>(), [90.0, 180.0, 270.0, 360.0]);
-        assert_eq!([k::D, k::L, k::U, k::R].map(|aim| slot_towards(aim, 4, 0)), [0, 1, 2, 3]);
-        assert_eq!([k::D, k::L, k::R].map(|aim| slot_towards(aim, 3, 0)), [0, 1, 2]);
+        assert_eq!(
+            (0..4).map(|slot| slot_angle(slot, 4)).collect::<Vec<_>>(),
+            [90.0, 180.0, 270.0, 360.0]
+        );
+        assert_eq!(
+            [k::D, k::L, k::U, k::R].map(|aim| slot_towards(aim, 4, 0)),
+            [0, 1, 2, 3]
+        );
+        assert_eq!(
+            [k::D, k::L, k::R].map(|aim| slot_towards(aim, 3, 0)),
+            [0, 1, 2]
+        );
         assert_eq!([k::D, k::U].map(|aim| slot_towards(aim, 2, 1)), [0, 1]);
     }
 
     #[test]
     fn every_slot_of_every_wheel_can_be_aimed_at() {
-        let aims = [k::R, k::R | k::D, k::D, k::D | k::L, k::L, k::L | k::U, k::U, k::U | k::R];
+        let aims = [
+            k::R,
+            k::R | k::D,
+            k::D,
+            k::D | k::L,
+            k::L,
+            k::L | k::U,
+            k::U,
+            k::U | k::R,
+        ];
         for slots in 2..=8 {
             for slot in 0..slots {
-                assert!(aims.iter().any(|&aim| slot_towards(aim, slots, slot) == slot), "slot {slot} of {slots}");
-                assert!((0..slots).any(|from| aims.iter().any(|&aim| slot_towards(aim, slots, from) == slot)), "slot {slot} of {slots} can be reached");
+                assert!(
+                    aims.iter()
+                        .any(|&aim| slot_towards(aim, slots, slot) == slot),
+                    "slot {slot} of {slots}"
+                );
+                assert!(
+                    (0..slots).any(|from| aims
+                        .iter()
+                        .any(|&aim| slot_towards(aim, slots, from) == slot)),
+                    "slot {slot} of {slots} can be reached"
+                );
             }
         }
     }

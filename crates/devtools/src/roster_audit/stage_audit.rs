@@ -75,16 +75,48 @@ fn static_issues(st: &MugenStage, vfs: &Vfs) -> Vec<Issue> {
     let mut issues = Vec::new();
     let name = st.name.clone();
     if st.layers.is_empty() {
-        issues.push(Issue::new(Severity::Critical, "stage", "stage-no-layers", &name, "the .def declares no [BG] layer"));
+        issues.push(Issue::new(
+            Severity::Critical,
+            "stage",
+            "stage-no-layers",
+            &name,
+            "the .def declares no [BG] layer",
+        ));
     }
     if st.sprites.is_empty() {
-        issues.push(Issue::new(Severity::Critical, "stage", "stage-no-sprites", &name, "no sprite could be decoded from the stage .sff"));
+        issues.push(Issue::new(
+            Severity::Critical,
+            "stage",
+            "stage-no-sprites",
+            &name,
+            "no sprite could be decoded from the stage .sff",
+        ));
     }
     if st.bound_right - st.bound_left < 120.0 {
-        issues.push(Issue::new(Severity::Major, "stage", "stage-bounds-tight", &name, format!("fightable width {:.0} (boundleft {} boundright {})", st.bound_right - st.bound_left, st.bound_left, st.bound_right)));
+        issues.push(Issue::new(
+            Severity::Major,
+            "stage",
+            "stage-bounds-tight",
+            &name,
+            format!(
+                "fightable width {:.0} (boundleft {} boundright {})",
+                st.bound_right - st.bound_left,
+                st.bound_left,
+                st.bound_right
+            ),
+        ));
     }
     if (st.p2x - st.p1x).abs() < 40.0 {
-        issues.push(Issue::new(Severity::Major, "stage", "stage-spawn-overlap", &name, format!("p1startx {} and p2startx {} put both fighters in the same place", st.p1x, st.p2x)));
+        issues.push(Issue::new(
+            Severity::Major,
+            "stage",
+            "stage-spawn-overlap",
+            &name,
+            format!(
+                "p1startx {} and p2startx {} put both fighters in the same place",
+                st.p1x, st.p2x
+            ),
+        ));
     }
     let mut missing: BTreeSet<(i32, i32)> = BTreeSet::new();
     let mut missing_anim: BTreeSet<i32> = BTreeSet::new();
@@ -107,23 +139,50 @@ fn static_issues(st: &MugenStage, vfs: &Vfs) -> Vec<Issue> {
         }
     }
     for (group, index) in missing.iter().take(6) {
-        issues.push(Issue::new(Severity::Major, "stage", "stage-layer-sprite-missing", &name, format!("layer sprite {group},{index} is not in the stage .sff (the layer renders empty)")));
+        issues.push(Issue::new(
+            Severity::Major,
+            "stage",
+            "stage-layer-sprite-missing",
+            &name,
+            format!(
+                "layer sprite {group},{index} is not in the stage .sff (the layer renders empty)"
+            ),
+        ));
     }
     if missing.len() > 6 {
-        issues.push(Issue::new(Severity::Major, "stage", "stage-layer-sprite-missing", &name, format!("{} more layer sprites are missing", missing.len() - 6)));
+        issues.push(Issue::new(
+            Severity::Major,
+            "stage",
+            "stage-layer-sprite-missing",
+            &name,
+            format!("{} more layer sprites are missing", missing.len() - 6),
+        ));
     }
     for id in missing_anim.iter().take(4) {
-        issues.push(Issue::new(Severity::Major, "stage", "stage-layer-anim-missing", &name, format!("layer id {id} is type = anim but its actionno is not defined")));
+        issues.push(Issue::new(
+            Severity::Major,
+            "stage",
+            "stage-layer-anim-missing",
+            &name,
+            format!("layer id {id} is type = anim but its actionno is not defined"),
+        ));
     }
     if let Some(music) = &st.music {
         let base = "";
-        let found = resolve(vfs, base, &music.file).is_some() || resolve(vfs, "sound", &music.file).is_some();
+        let found = resolve(vfs, base, &music.file).is_some()
+            || resolve(vfs, "sound", &music.file).is_some();
         if !found {
             issues.push(Issue::new(Severity::Info, "stage", "stage-music-outside-vfs", &name, format!("bgmusic {:?} is not next to the stage (it plays only when the sound root is mounted)", music.file)));
         }
     }
     if st.shadow.intensity <= 0.0 {
-        issues.push(Issue::new(Severity::Info, "stage", "stage-no-shadow", &name, "shadow intensity is 0, fighters cast no shadow"));
+        issues.push(Issue::new(
+            Severity::Info,
+            "stage",
+            "stage-no-shadow",
+            &name,
+            "shadow intensity is 0, fighters cast no shadow",
+        ));
     }
     issues
 }

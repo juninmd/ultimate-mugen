@@ -4,7 +4,18 @@ use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use ume_engine::loader::{assemble_mugen_char, read_mugen_sources};
 
-const HITDEF_KEYS: [&str; 10] = ["attr", "damage", "animtype", "hitflag", "guardflag", "pausetime", "ground.velocity", "air.velocity", "p1stateno", "p2stateno"];
+const HITDEF_KEYS: [&str; 10] = [
+    "attr",
+    "damage",
+    "animtype",
+    "hitflag",
+    "guardflag",
+    "pausetime",
+    "ground.velocity",
+    "air.velocity",
+    "p1stateno",
+    "p2stateno",
+];
 
 pub fn inspect(src: &Source) -> Result<Value, String> {
     let sources = read_mugen_sources(&src.vfs, &src.def)?;
@@ -34,9 +45,18 @@ pub fn hitdefs(src: &Source) -> Result<Value, String> {
     ids.sort();
     let rows: Vec<Value> = ids
         .into_iter()
-        .flat_map(|id| def.states[id].controllers.iter().filter(|c| c.kind.eq_ignore_ascii_case("hitdef")).map(move |c| (id, c)))
+        .flat_map(|id| {
+            def.states[id]
+                .controllers
+                .iter()
+                .filter(|c| c.kind.eq_ignore_ascii_case("hitdef"))
+                .map(move |c| (id, c))
+        })
         .map(|(id, c)| {
-            let params: BTreeMap<&str, &str> = HITDEF_KEYS.iter().filter_map(|k| Some((*k, c.params.iter().find(|(n, _)| n == k)?.1.raw.as_str()))).collect();
+            let params: BTreeMap<&str, &str> = HITDEF_KEYS
+                .iter()
+                .filter_map(|k| Some((*k, c.params.iter().find(|(n, _)| n == k)?.1.raw.as_str())))
+                .collect();
             json!({"state": id, "label": c.label, "params": params})
         })
         .collect();

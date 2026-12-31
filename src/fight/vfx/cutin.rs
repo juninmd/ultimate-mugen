@@ -9,14 +9,15 @@ use ume_engine::matchs::Match;
 fn fighter_portrait(g: &mut Gfx, f: &Fighter) -> Option<(SpriteTex, Color)> {
     let own = crate::model3d::hud_portrait(&f.def);
     if own.is_none() {
-        let named = g.sprite_tex(&f.def, (9000, 1), &f.remap).or_else(|| g.sprite_tex(&f.def, (9000, 0), &f.remap));
+        let named = g
+            .sprite_tex(&f.def, (9000, 1), &f.remap)
+            .or_else(|| g.sprite_tex(&f.def, (9000, 0), &f.remap));
         if let Some(tex) = named {
             return Some((tex, WHITE));
         }
     }
-    own.or_else(|| f.def.portrait_pick()).map(|(sp, img, _full)| {
-        (SpriteTex::Rgba(g.texture(&img, sp.scale >= 0.99)), WHITE)
-    })
+    own.or_else(|| f.def.portrait_pick())
+        .map(|(sp, img, _full)| (SpriteTex::Rgba(g.texture(&img, sp.scale >= 0.99)), WHITE))
 }
 
 impl Vfx {

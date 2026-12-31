@@ -16,17 +16,38 @@ pub(super) fn draw_loop(
 ) -> bool {
     let id = id.trim_start_matches("umf:");
     let period = bindings::with(id, false, |b| {
-        let binding = b.anim_names.get(&anim).and_then(|n| b.states.resolve_anim(n))?;
+        let binding = b
+            .anim_names
+            .get(&anim)
+            .and_then(|n| b.states.resolve_anim(n))?;
         let clip = b.model.clip_index(&binding.clip)?;
         Some((b.model.clips[clip].duration / binding.speed.max(0.05) * 60.0) as i32)
     })
     .flatten()
     .unwrap_or(0);
-    let ticks = if period > 0 { ticks % (period + 20) } else { ticks };
-    draw(id, anim, ticks, [center_x, bottom, height], mirror, crate::gfx::WHITE)
+    let ticks = if period > 0 {
+        ticks % (period + 20)
+    } else {
+        ticks
+    };
+    draw(
+        id,
+        anim,
+        ticks,
+        [center_x, bottom, height],
+        mirror,
+        crate::gfx::WHITE,
+    )
 }
 
-pub(super) fn draw(id: &str, anim: i32, ticks: i32, [center_x, bottom, height]: [f32; 3], mirror: bool, tint: crate::gfx::Color) -> bool {
+pub(super) fn draw(
+    id: &str,
+    anim: i32,
+    ticks: i32,
+    [center_x, bottom, height]: [f32; 3],
+    mirror: bool,
+    tint: crate::gfx::Color,
+) -> bool {
     let facing = if mirror { Facing::Left } else { Facing::Right };
     let id = id.trim_start_matches("umf:");
     bindings::with(id, false, |b| {

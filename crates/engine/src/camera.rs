@@ -28,7 +28,10 @@ pub(crate) struct FitCamera {
 
 impl Match {
     pub(crate) fn fit_camera_target(&self) -> Option<FitCamera> {
-        let request = self.zoom_request.as_ref().filter(|request| request.time > 0 && request.fit)?;
+        let request = self
+            .zoom_request
+            .as_ref()
+            .filter(|request| request.time > 0 && request.fit)?;
         let focus = self.requested_focus().unwrap_or(request.from);
         let half = super::matchs::BASE_W * self.zoom_min.max(1.0) * 0.5;
         let half_y = super::matchs::BASE_H * self.zoom_min.max(1.0) * 0.5;
@@ -38,7 +41,9 @@ impl Match {
             return None;
         }
         let span = (self.stage.bound_right - self.stage.bound_left).max(super::matchs::BASE_W);
-        let zoom = ((span + FIT_MARGIN) / super::matchs::BASE_W).max(self.zoom_min).max(1.0);
+        let zoom = ((span + FIT_MARGIN) / super::matchs::BASE_W)
+            .max(self.zoom_min)
+            .max(1.0);
         Some(FitCamera {
             zoom,
             center_x: (self.stage.bound_left + self.stage.bound_right) * 0.5,
@@ -46,7 +51,9 @@ impl Match {
     }
 
     pub(crate) fn consume_zoom_tick(&mut self) {
-        let Some(request) = self.zoom_request.as_mut() else { return };
+        let Some(request) = self.zoom_request.as_mut() else {
+            return;
+        };
         if request.time > 0 {
             request.time -= 1;
         }
@@ -99,7 +106,10 @@ impl Match {
     }
 
     pub(crate) fn requested_width(&mut self) -> Option<f32> {
-        let request = self.zoom_request.as_mut().filter(|request| request.time > 0);
+        let request = self
+            .zoom_request
+            .as_mut()
+            .filter(|request| request.time > 0);
         let Some(request) = request else {
             self.zoom_request = None;
             return None;
@@ -109,8 +119,14 @@ impl Match {
     }
 
     pub(crate) fn requested_focus(&self) -> Option<V2> {
-        let request = self.zoom_request.as_ref().filter(|request| request.time > 0 && (request.pos.x != 0.0 || request.pos.y != 0.0))?;
-        Some(V2 { x: request.from.x + request.pos.x, y: request.from.y + request.pos.y })
+        let request = self
+            .zoom_request
+            .as_ref()
+            .filter(|request| request.time > 0 && (request.pos.x != 0.0 || request.pos.y != 0.0))?;
+        Some(V2 {
+            x: request.from.x + request.pos.x,
+            y: request.from.y + request.pos.y,
+        })
     }
 
     pub(crate) fn step_zoom(&mut self, natural: f32) -> (V2, bool) {

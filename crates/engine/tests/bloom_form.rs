@@ -124,7 +124,11 @@ fn a_struck_tree_calls_the_eye_and_then_stands_bare() {
     assert!(has(&events, |e| matches!(e, OrdealEvent::Shaken { .. })));
     assert!(bloom(&m).trees()[MIDDLE].rest > TREE_REST - 25);
     run(&mut m, 120);
-    assert!((eye(&m) - tree).abs() < 1.0, "the eye stands at {}", eye(&m));
+    assert!(
+        (eye(&m) - tree).abs() < 1.0,
+        "the eye stands at {}",
+        eye(&m)
+    );
 }
 
 #[test]
@@ -160,5 +164,8 @@ fn a_cpu_ally_brings_the_eye_and_opens_him_again_and_again() {
         }
     }
     println!("{shaken} trees and {openings} openings in 8 minutes of fight");
-    assert!(openings >= 9 && shaken >= 4, "{openings} openings, {shaken} trees");
+    assert!(
+        openings >= 9 && shaken >= 4,
+        "{openings} openings, {shaken} trees"
+    );
 }

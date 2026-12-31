@@ -61,7 +61,13 @@ pub(super) fn fill(pm: &mut Pixmap, t: Transform, path: Option<tiny_skia::Path>,
         pm.fill_path(&pa, p, FillRule::Winding, t, None);
     }
 }
-pub(super) fn stroke(pm: &mut Pixmap, t: Transform, path: Option<tiny_skia::Path>, p: &Paint, w: f32) {
+pub(super) fn stroke(
+    pm: &mut Pixmap,
+    t: Transform,
+    path: Option<tiny_skia::Path>,
+    p: &Paint,
+    w: f32,
+) {
     if let Some(pa) = path {
         pm.stroke_path(
             &pa,

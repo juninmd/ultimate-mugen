@@ -22,12 +22,20 @@ pub struct BossRules {
 
 impl Match {
     pub fn enable_boss(&mut self) -> bool {
-        let Some(boss) = self.root_indices().into_iter().find(|&i| self.fighters[i].side == 1) else {
+        let Some(boss) = self
+            .root_indices()
+            .into_iter()
+            .find(|&i| self.fighters[i].side == 1)
+        else {
             return false;
         };
         self.enable_power_arena();
         self.place_boss_bean();
-        let squad: Vec<usize> = self.root_indices().into_iter().filter(|&i| self.fighters[i].side == 0).collect();
+        let squad: Vec<usize> = self
+            .root_indices()
+            .into_iter()
+            .filter(|&i| self.fighters[i].side == 0)
+            .collect();
         self.arena_half = super::BOSS_ARENA_HALF_WIDTH;
         self.stage.bound_left = -self.arena_half;
         self.stage.bound_right = self.arena_half;
@@ -46,7 +54,13 @@ impl Match {
         f.power = f.power_max;
         f.pos.x = BOSS_SPAWN_X;
         f.facing = -1.0;
-        self.boss = Some(BossRules { id: f.id, speed: BOSS_SPEED_FACTOR, phase: 0, bars: boss_bars(f.life, f.life_max), stun: 0 });
+        self.boss = Some(BossRules {
+            id: f.id,
+            speed: BOSS_SPEED_FACTOR,
+            phase: 0,
+            bars: boss_bars(f.life, f.life_max),
+            stun: 0,
+        });
         self.update_camera();
         true
     }
@@ -55,8 +69,19 @@ impl Match {
         self.boss.and_then(|rules| self.idx(rules.id))
     }
 
-    pub(super) fn absorb_boss_hit(&mut self, a: usize, d: usize, hd: &HitDefData, at: (f32, f32), proj: Option<(i32, f32)>, guarded: bool) -> bool {
-        if self.boss.is_none_or(|rules| rules.id != self.fighters[d].id) {
+    pub(super) fn absorb_boss_hit(
+        &mut self,
+        a: usize,
+        d: usize,
+        hd: &HitDefData,
+        at: (f32, f32),
+        proj: Option<(i32, f32)>,
+        guarded: bool,
+    ) -> bool {
+        if self
+            .boss
+            .is_none_or(|rules| rules.id != self.fighters[d].id)
+        {
             return false;
         }
         let dmg = self.plain_damage(a, d, hd, guarded);
@@ -64,14 +89,30 @@ impl Match {
     }
 
     pub(super) fn plain_damage(&self, a: usize, d: usize, hd: &HitDefData, guarded: bool) -> f32 {
-        let attack = self.idx(self.fighters[a].root).map(|r| self.fighters[r].effective_attack()).unwrap_or(1.0);
+        let attack = self
+            .idx(self.fighters[a].root)
+            .map(|r| self.fighters[r].effective_attack())
+            .unwrap_or(1.0);
         let base = if guarded { hd.guard_damage } else { hd.damage };
         let dmg = (base * attack / self.fighters[d].exposed_defence().max(0.01)).round();
-        if base > 0.0 { dmg.max(1.0) } else { dmg }
+        if base > 0.0 {
+            dmg.max(1.0)
+        } else {
+            dmg
+        }
     }
 
     #[allow(clippy::too_many_arguments)]
-    pub(super) fn shrug_off(&mut self, a: usize, d: usize, hd: &HitDefData, at: (f32, f32), proj: Option<(i32, f32)>, guarded: bool, dmg: f32) -> bool {
+    pub(super) fn shrug_off(
+        &mut self,
+        a: usize,
+        d: usize,
+        hd: &HitDefData,
+        at: (f32, f32),
+        proj: Option<(i32, f32)>,
+        guarded: bool,
+        dmg: f32,
+    ) -> bool {
         let aroot = self.fighters[a].root;
         if self.fighters[d].life - dmg <= 0.0 {
             let f = &mut self.fighters[d];
@@ -89,14 +130,32 @@ impl Match {
         }
         let gt = self.game_time;
         if let Some((pid, _)) = proj {
-            self.fighters[a].proj_contacts.push((if guarded { 'g' } else { 'h' }, pid, gt));
+            self.fighters[a]
+                .proj_contacts
+                .push((if guarded { 'g' } else { 'h' }, pid, gt));
         } else {
             let fa = &mut self.fighters[a];
             fa.move_contact = 1;
-            if guarded { fa.move_guarded = 1; } else { fa.move_hit = 1; fa.hit_count += hd.num_hits; }
-            fa.hit_pause = if guarded { hd.guard_pause_p1 } else { hd.pause_p1 };
+            if guarded {
+                fa.move_guarded = 1;
+            } else {
+                fa.move_hit = 1;
+                fa.hit_count += hd.num_hits;
+            }
+            fa.hit_pause = if guarded {
+                hd.guard_pause_p1
+            } else {
+                hd.pause_p1
+            };
         }
-        self.add_power(a, if guarded { hd.guard_get_power } else { hd.get_power });
+        self.add_power(
+            a,
+            if guarded {
+                hd.guard_get_power
+            } else {
+                hd.get_power
+            },
+        );
         let did = self.fighters[d].id;
         if let Some(r) = self.idx(aroot) {
             let fr = &mut self.fighters[r];
@@ -108,18 +167,54 @@ impl Match {
         }
         let heavy = !guarded && (hd.animtype >= 2 || dmg >= 70.0);
         if guarded {
-            self.spawn_spark(a, hd.guard_spark_no, hd.guard_spark_own, at.0, at.1, true, false, hd.spark_scale);
-            if let Some(s) = hd.guard_sound { self.sound(a, s.0, s.1, s.2, Some("guard")); }
+            self.spawn_spark(
+                a,
+                hd.guard_spark_no,
+                hd.guard_spark_own,
+                at.0,
+                at.1,
+                true,
+                false,
+                hd.spark_scale,
+            );
+            if let Some(s) = hd.guard_sound {
+                self.sound(a, s.0, s.1, s.2, Some("guard"));
+            }
         } else {
-            self.spawn_spark(a, hd.spark_no, hd.spark_own, at.0, at.1, false, heavy, hd.spark_scale);
-            if let Some(s) = hd.hit_sound { self.sound(a, s.0, s.1, s.2, Some(if heavy { "hitheavy" } else { "hit" })); }
+            self.spawn_spark(
+                a,
+                hd.spark_no,
+                hd.spark_own,
+                at.0,
+                at.1,
+                false,
+                heavy,
+                hd.spark_scale,
+            );
+            if let Some(s) = hd.hit_sound {
+                self.sound(
+                    a,
+                    s.0,
+                    s.1,
+                    s.2,
+                    Some(if heavy { "hitheavy" } else { "hit" }),
+                );
+            }
         }
         let aside = self.fighters[a].side;
         if self.first_attack.is_none() {
             self.first_attack = Some(aside);
         }
         let attacker = self.idx(aroot).unwrap_or(a);
-        self.events.push(Event::Hit { attacker_side: aside, defender_side: self.fighters[d].side, damage: dmg, guarded, heavy, attacker, defender: d });
+        self.events.push(Event::Hit {
+            attacker_side: aside,
+            defender_side: self.fighters[d].side,
+            damage: dmg,
+            guarded,
+            heavy,
+            attacker,
+            defender: d,
+        });
         true
     }
 
@@ -151,11 +246,16 @@ impl Match {
             return;
         }
         for _ in 1..rules.speed {
-            if self.idx(rules.id).is_none_or(|i| !boss_free(&self.fighters[i])) {
+            if self
+                .idx(rules.id)
+                .is_none_or(|i| !boss_free(&self.fighters[i]))
+            {
                 return;
             }
             self.detect_hits();
-            let Some(i) = self.idx(rules.id).filter(|&i| boss_free(&self.fighters[i])) else { return };
+            let Some(i) = self.idx(rules.id).filter(|&i| boss_free(&self.fighters[i])) else {
+                return;
+            };
             let f = &mut self.fighters[i];
             if !f.has_assert(asf::ANIMFREEZE) {
                 f.advance_anim();
@@ -165,7 +265,12 @@ impl Match {
             self.physics_step(i);
             let f = &mut self.fighters[i];
             f.state_time += 1;
-            for counter in [&mut f.move_contact, &mut f.move_hit, &mut f.move_guarded, &mut f.move_countered] {
+            for counter in [
+                &mut f.move_contact,
+                &mut f.move_hit,
+                &mut f.move_guarded,
+                &mut f.move_countered,
+            ] {
                 if *counter > 0 {
                     *counter += 1;
                 }

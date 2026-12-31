@@ -132,7 +132,10 @@ mod tests {
         }
         assert!(frames > 10, "{frames} frames");
         assert!(in_memory());
-        assert_eq!(vfs.get(SPRITES).unwrap(), whole.get(SPRITES).unwrap().as_slice());
+        assert_eq!(
+            vfs.get(SPRITES).unwrap(),
+            whole.get(SPRITES).unwrap().as_slice()
+        );
         let big = whole.get(SPRITES).unwrap().len() > cache::MAX_FILE;
         drop(job);
         assert_eq!(in_memory(), !big);

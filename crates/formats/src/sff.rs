@@ -8,8 +8,8 @@ use std::sync::Arc;
 
 mod codecs;
 mod v1;
-use v1::decode_sff_v1;
 pub use codecs::{decode_lz5, decode_rle5, decode_rle8};
+use v1::decode_sff_v1;
 
 #[derive(Clone, Debug)]
 pub struct DecodedSprite {
@@ -207,7 +207,8 @@ fn decode_sff_v2(buf: &[u8], wanted: impl Fn(i32, i32) -> bool) -> DecodedSff {
     // --- sprites
     let mut sprites: Vec<DecodedSprite> = Vec::with_capacity(spr_count.min(buf.len() / 28 + 1));
     let mut links: Vec<Option<usize>> = Vec::with_capacity(sprites.capacity());
-    let mut jobs: Vec<(usize, u8, u8, &[u8])> = Vec::with_capacity(spr_count.min(buf.len() / 28 + 1));
+    let mut jobs: Vec<(usize, u8, u8, &[u8])> =
+        Vec::with_capacity(spr_count.min(buf.len() / 28 + 1));
     for i in 0..spr_count {
         let o = spr_ofs.saturating_add(i.saturating_mul(28));
         if o.saturating_add(28) > buf.len() {
@@ -287,7 +288,12 @@ fn decode_sff_v2(buf: &[u8], wanted: impl Fn(i32, i32) -> bool) -> DecodedSff {
             if target.rgba.is_none() && target.indexed.is_none() {
                 return true;
             }
-            let (w, h, idx, rgba) = (target.width, target.height, target.indexed.clone(), target.rgba.clone());
+            let (w, h, idx, rgba) = (
+                target.width,
+                target.height,
+                target.indexed.clone(),
+                target.rgba.clone(),
+            );
             let spr = &mut sprites[i];
             spr.width = w;
             spr.height = h;
@@ -379,4 +385,3 @@ fn decode_v2_image(
         _ => spr.indexed = Some(Arc::new(vec![0u8; n])),
     }
 }
-

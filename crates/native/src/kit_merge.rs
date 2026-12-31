@@ -111,7 +111,14 @@ fn layer_moves(inherited: Vec<Value>, own: Vec<Value>) -> Result<Vec<Value>, Str
                 merged.remove(&key);
             } else if TUNABLE.contains(&key.as_str()) && value.is_object() {
                 let old = merged.remove(&key).unwrap_or(Value::Null);
-                merged.insert(key, if old.is_object() { deep(old, value) } else { value });
+                merged.insert(
+                    key,
+                    if old.is_object() {
+                        deep(old, value)
+                    } else {
+                        value
+                    },
+                );
             } else {
                 merged.insert(key, value);
             }

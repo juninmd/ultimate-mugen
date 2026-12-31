@@ -2,7 +2,6 @@ use super::super::MoteKind::*;
 use super::super::Profile;
 use super::*;
 
-
 static GREAT_WALL: Profile = Profile {
     floor: 0.8,
     parallax: super::super::parallax::GREAT_WALL,
@@ -20,7 +19,8 @@ static GREAT_WALL: Profile = Profile {
         glow(0.38, 0.32, 0.08, 0xffe8c0, 0.16, 0.2, 8.0),
     ],
     beams: &[
-        beam(0.622, 0.10, -0.16, 0xfff0c0, 0.10, 12.0), beam(0.622, 0.06, 0.14, 0xfff0c0, 0.07, 9.0),
+        beam(0.622, 0.10, -0.16, 0xfff0c0, 0.10, 12.0),
+        beam(0.622, 0.06, 0.14, 0xfff0c0, 0.07, 9.0),
         beam(0.30, 0.06, 0.10, 0xfff0c8, 0.06, 10.0),
     ],
 };

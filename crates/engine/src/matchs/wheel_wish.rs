@@ -4,8 +4,12 @@ use crate::form_wheel::{Choice, Reach};
 impl Match {
     pub(super) fn grant_wheel_wish(&mut self, i: usize) -> bool {
         let f = &self.fighters[i];
-        let Some((choice, _)) = f.wheel.wish else { return false };
-        let option = (0..f.wheel_slots()).filter_map(|slot| f.wheel_option(slot)).find(|option| option.choice == choice);
+        let Some((choice, _)) = f.wheel.wish else {
+            return false;
+        };
+        let option = (0..f.wheel_slots())
+            .filter_map(|slot| f.wheel_option(slot))
+            .find(|option| option.choice == choice);
         let Some(option) = option.filter(|option| option.reach == Reach::Ready) else {
             self.fighters[i].wheel.wish = None;
             return false;

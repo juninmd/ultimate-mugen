@@ -1,9 +1,9 @@
-use crate::gfx::*;
 use super::Gfx;
-use ume_formats::stage::MugenStage;
+use crate::gfx::*;
 use std::sync::Arc;
 use ume_engine::chardef::ImageData;
 use ume_engine::matchs::Match;
+use ume_formats::stage::MugenStage;
 use ume_formats::stage::{SkyKind, StageSky};
 
 const SIZE: u32 = 512;
@@ -15,7 +15,9 @@ pub struct SkyCache {
 
 impl SkyCache {
     pub fn draw(&mut self, g: &mut Gfx, m: &Match, stage: &MugenStage) {
-        let Some(sky) = stage.sky.as_ref() else { return };
+        let Some(sky) = stage.sky.as_ref() else {
+            return;
+        };
         let tex = self.texture(sky);
         let t = m.bg_time as f32 * sky.speed / 60.0;
         let pulse = 0.5 + 0.5 * (t * 1.3).sin();
@@ -29,7 +31,10 @@ impl SkyCache {
                 g.ox + x * s,
                 g.oy + y * s,
                 Color::new(1.0, 1.0, 1.0, a.clamp(0.0, 1.0)),
-                DrawTextureParams { dest_size: Some(vec2(dw * s + 0.5, dh * s + 0.5)), ..Default::default() },
+                DrawTextureParams {
+                    dest_size: Some(vec2(dw * s + 0.5, dh * s + 0.5)),
+                    ..Default::default()
+                },
             );
         };
         match sky.kind {
@@ -78,7 +83,10 @@ impl SkyCache {
 }
 
 fn hash(x: u32, y: u32, seed: u32) -> f32 {
-    let mut h = x.wrapping_mul(374_761_393).wrapping_add(y.wrapping_mul(668_265_263)) ^ seed.wrapping_mul(2_246_822_519);
+    let mut h = x
+        .wrapping_mul(374_761_393)
+        .wrapping_add(y.wrapping_mul(668_265_263))
+        ^ seed.wrapping_mul(2_246_822_519);
     h = (h ^ (h >> 13)).wrapping_mul(1_274_126_177);
     (h ^ (h >> 16)) as f32 / u32::MAX as f32
 }
@@ -93,13 +101,18 @@ pub fn make_pixels(kind: SkyKind, color: [f32; 3]) -> Vec<u8> {
             let (fx, fy) = (x as f32 / SIZE as f32, y as f32 / SIZE as f32);
             let a = match kind {
                 SkyKind::Aurora => {
-                    let centre = 0.25 + 0.12 * (fx * tau * 2.0).sin() + 0.05 * (fx * tau * 5.0).sin();
+                    let centre =
+                        0.25 + 0.12 * (fx * tau * 2.0).sin() + 0.05 * (fx * tau * 5.0).sin();
                     let band = (-((fy - centre) * (fy - centre)) / 0.006).exp();
                     band * (0.35 + 0.65 * hash(x / 4, y / 16, 7))
                 }
                 SkyKind::Stars => {
                     let r = hash(x, y, 3);
-                    if r > 0.994 { 0.5 + 0.5 * (r - 0.994) / 0.006 } else { 0.0 }
+                    if r > 0.994 {
+                        0.5 + 0.5 * (r - 0.994) / 0.006
+                    } else {
+                        0.0
+                    }
                 }
                 SkyKind::GodRays => {
                     let (dx, dy) = (fx - 0.5, fy);
@@ -137,7 +150,12 @@ mod tests {
 
     #[test]
     fn every_kind_draws_something_and_stays_in_range() {
-        for kind in [SkyKind::Aurora, SkyKind::GodRays, SkyKind::Stars, SkyKind::Clouds] {
+        for kind in [
+            SkyKind::Aurora,
+            SkyKind::GodRays,
+            SkyKind::Stars,
+            SkyKind::Clouds,
+        ] {
             let px = make_pixels(kind, [1.0, 0.5, 0.25]);
             assert_eq!(px.len(), (SIZE * SIZE * 4) as usize);
             let lit = px.chunks_exact(4).filter(|p| p[3] > 0).count();

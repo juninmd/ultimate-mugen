@@ -12,7 +12,14 @@ pub struct Color(pub [f32; 4]);
 impl Color {
     pub const WHITE: Color = Color([1.0; 4]);
     pub const BLACK: Color = Color([0.0, 0.0, 0.0, 1.0]);
-    pub fn rgba(r: u8, g: u8, b: u8, a: u8) -> Color { Color([r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0, a as f32 / 255.0]) }
+    pub fn rgba(r: u8, g: u8, b: u8, a: u8) -> Color {
+        Color([
+            r as f32 / 255.0,
+            g as f32 / 255.0,
+            b as f32 / 255.0,
+            a as f32 / 255.0,
+        ])
+    }
 }
 
 pub struct Canvas {
@@ -32,15 +39,31 @@ impl Canvas {
     }
 
     pub fn with_white(white: Rect, atlas: [u32; 2]) -> Canvas {
-        let white = [(white.x as f32 + 0.5) / atlas[0] as f32, (white.y as f32 + 0.5) / atlas[1] as f32];
-        Canvas { batch: Batch::new(), blend: Blend::Alpha, atlas, white, shape_vertices: Vec::new(), shape_indices: Vec::new() }
+        let white = [
+            (white.x as f32 + 0.5) / atlas[0] as f32,
+            (white.y as f32 + 0.5) / atlas[1] as f32,
+        ];
+        Canvas {
+            batch: Batch::new(),
+            blend: Blend::Alpha,
+            atlas,
+            white,
+            shape_vertices: Vec::new(),
+            shape_indices: Vec::new(),
+        }
     }
 
-    pub fn clear(&mut self) { self.batch.clear(); }
+    pub fn clear(&mut self) {
+        self.batch.clear();
+    }
 
-    pub fn white_uv(&self) -> [f32; 2] { self.white }
+    pub fn white_uv(&self) -> [f32; 2] {
+        self.white
+    }
 
-    fn v(&self, x: f32, y: f32, c: Color) -> Vertex { Vertex::new([x, y], self.white, RGBA_SPRITE, c.0, [0.0; 4], 0.0) }
+    fn v(&self, x: f32, y: f32, c: Color) -> Vertex {
+        Vertex::new([x, y], self.white, RGBA_SPRITE, c.0, [0.0; 4], 0.0)
+    }
 
     pub fn triangle(&mut self, a: [f32; 2], b: [f32; 2], c: [f32; 2], color: Color) {
         let v0 = self.v(a[0], a[1], color);
@@ -50,7 +73,21 @@ impl Canvas {
 
     pub fn rect(&mut self, x: f32, y: f32, w: f32, h: f32, color: Color) {
         let v0 = self.v(x, y, color);
-        let vs = [v0, Vertex { pos: [x + w, y], ..v0 }, Vertex { pos: [x + w, y + h], ..v0 }, Vertex { pos: [x, y + h], ..v0 }];
+        let vs = [
+            v0,
+            Vertex {
+                pos: [x + w, y],
+                ..v0
+            },
+            Vertex {
+                pos: [x + w, y + h],
+                ..v0
+            },
+            Vertex {
+                pos: [x, y + h],
+                ..v0
+            },
+        ];
         self.batch.push_tris(&vs, &[0, 1, 2, 0, 2, 3], self.blend);
     }
 
@@ -71,13 +108,16 @@ impl Canvas {
                 .zip(colors.iter().cycle())
                 .map(|(p, c)| Vertex::new(*p, white, RGBA_SPRITE, c.0, [0.0; 4], 0.0)),
         );
-        self.batch.push_tris(&self.shape_vertices, indices, self.blend);
+        self.batch
+            .push_tris(&self.shape_vertices, indices, self.blend);
     }
 
     pub fn sprite(&mut self, q: Quad) {
         let mut q = q;
         q.atlas = self.atlas;
-        if q.blend == Blend::Alpha { q.blend = self.blend; }
+        if q.blend == Blend::Alpha {
+            q.blend = self.blend;
+        }
         self.batch.push(&q);
     }
 }
@@ -88,7 +128,15 @@ mod tests {
 
     #[test]
     fn shapes_produce_expected_geometry() {
-        let mut c = Canvas::with_white(Rect { x: 0, y: 0, w: 1, h: 1 }, [16, 16]);
+        let mut c = Canvas::with_white(
+            Rect {
+                x: 0,
+                y: 0,
+                w: 1,
+                h: 1,
+            },
+            [16, 16],
+        );
         c.rect(0.0, 0.0, 10.0, 5.0, Color::WHITE);
         assert_eq!((c.batch.vertices.len(), c.batch.indices.len()), (4, 6));
         c.line([0.0, 0.0], [10.0, 0.0], 2.0, Color::BLACK);
@@ -100,7 +148,15 @@ mod tests {
         c.blend = Blend::Add;
         c.triangle([0.0, 0.0], [1.0, 0.0], [0.0, 1.0], Color::WHITE);
         assert_eq!(c.batch.calls.len(), 2);
-        assert!(c.batch.indices.iter().all(|&i| (i as usize) < c.batch.vertices.len()));
-        assert!(c.batch.vertices.iter().all(|v| v.uv == [0.5 / 16.0, 0.5 / 16.0]));
+        assert!(c
+            .batch
+            .indices
+            .iter()
+            .all(|&i| (i as usize) < c.batch.vertices.len()));
+        assert!(c
+            .batch
+            .vertices
+            .iter()
+            .all(|v| v.uv == [0.5 / 16.0, 0.5 / 16.0]));
     }
 }

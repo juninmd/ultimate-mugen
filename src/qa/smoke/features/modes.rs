@@ -5,11 +5,21 @@ use crate::smoke::ctx::Ctx;
 pub async fn select(ctx: &mut Ctx, app: &mut App) {
     app.mode = Mode::Cpu;
     let (kaito, shion) = (find(app, "kaito"), find(app, "shion"));
-    app.screen = Screen::Select { cur: [kaito, shion], picking: 0, picked: [None, None] };
+    app.screen = Screen::Select {
+        cur: [kaito, shion],
+        picking: 0,
+        picked: [None, None],
+    };
     ctx.shot(app, "select-1p", 30).await;
-    app.screen = Screen::Select { cur: [kaito, shion], picking: 1, picked: [Some(kaito), None] };
+    app.screen = Screen::Select {
+        cur: [kaito, shion],
+        picking: 1,
+        picked: [Some(kaito), None],
+    };
     ctx.shot(app, "select-2p", 30).await;
-    app.screen = Screen::Stages { cur: stage(app, "dojo") };
+    app.screen = Screen::Stages {
+        cur: stage(app, "dojo"),
+    };
     ctx.shot(app, "stage-select", 30).await;
 }
 
@@ -38,8 +48,16 @@ pub async fn team(ctx: &mut Ctx, app: &mut App) {
     app.team = Some(Team::new(side_a, side_b, true));
     app.team_pal = vec![app.side_pal(0)];
     app.start_fight().await;
-    let fighters = app.session.as_ref().map(|s| s.m.fighters.iter().filter(|f| !f.is_helper).count()).unwrap_or(0);
-    ctx.check("5v5 loads ten fighters", fighters == 10, format!("{fighters} fighters"));
+    let fighters = app
+        .session
+        .as_ref()
+        .map(|s| s.m.fighters.iter().filter(|f| !f.is_helper).count())
+        .unwrap_or(0);
+    ctx.check(
+        "5v5 loads ten fighters",
+        fighters == 10,
+        format!("{fighters} fighters"),
+    );
     if fighters > 0 {
         ctx.shot(app, "team-5v5", 90).await;
     }

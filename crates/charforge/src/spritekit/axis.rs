@@ -16,7 +16,9 @@ impl AxisMode {
             "row-feet" => Ok(AxisMode::RowFeet),
             "bottom-center" => Ok(AxisMode::BottomCenter),
             "center" => Ok(AxisMode::Center),
-            other => Err(format!("axis mode must be feet, row-feet, bottom-center or center, got {other}")),
+            other => Err(format!(
+                "axis mode must be feet, row-feet, bottom-center or center, got {other}"
+            )),
         }
     }
 }

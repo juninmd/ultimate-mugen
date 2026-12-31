@@ -22,7 +22,13 @@ fn poll() -> Option<(u32, u32)> {
 
 impl TouchPad {
     pub fn new(enabled: bool) -> Self {
-        TouchPad { enabled, bits: 0, nav: 0, began: Vec::new(), macro_q: Default::default() }
+        TouchPad {
+            enabled,
+            bits: 0,
+            nav: 0,
+            began: Vec::new(),
+            macro_q: Default::default(),
+        }
     }
 
     pub fn update(&mut self) {

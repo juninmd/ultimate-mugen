@@ -47,7 +47,9 @@ async fn film(app: &mut App, dir: &str, name: &str, seconds: f32) {
 }
 
 fn at_boss(app: &mut App, stage: usize) {
-    let Some(run) = app.story.as_mut() else { return };
+    let Some(run) = app.story.as_mut() else {
+        return;
+    };
     run.stage = stage;
     run.wave = run.stage_wave_count();
     run.phase = Phase::Intro;
@@ -63,14 +65,20 @@ pub(super) async fn win(app: &mut App) {
     app.start_fight().await;
     if let Some(s) = app.session.as_mut() {
         s.pilots[0] = Pilot::Cpu(Ai::new(7, 5));
-        for f in s.m.fighters.iter_mut().filter(|f| !f.is_helper && f.side == 0) {
+        for f in
+            s.m.fighters
+                .iter_mut()
+                .filter(|f| !f.is_helper && f.side == 0)
+        {
             f.life_max *= STRONG;
             f.life *= STRONG;
             f.attack_mul *= STRONG;
         }
     }
     for _ in 0..FIGHT_LIMIT_TICKS {
-        let App { session, c, audio, .. } = app;
+        let App {
+            session, c, audio, ..
+        } = app;
         let Some(s) = session.as_mut() else { return };
         s.step_visual(c, audio);
         let over = s.m.round_state >= 3;

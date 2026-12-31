@@ -40,8 +40,8 @@ fn pause_menu_is_navigable_once_open() {
 #[test]
 fn character_story_and_ending_scripts_are_unique_for_each_fighter() {
     let roster = [
-        "kaito", "shion", "akio", "suzume", "bruno", "sylene", "volta", "lian", "garan",
-        "marlow", "kaname", "jin", "daichi", "valdric", "haruki", "byakuren",
+        "kaito", "shion", "akio", "suzume", "bruno", "sylene", "volta", "lian", "garan", "marlow",
+        "kaname", "jin", "daichi", "valdric", "haruki", "byakuren",
     ];
     let mut openings = std::collections::BTreeSet::new();
     let mut prebosses = std::collections::BTreeSet::new();

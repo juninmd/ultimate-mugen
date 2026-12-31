@@ -44,24 +44,57 @@ pub(super) fn draw<P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Color, Al
         let x = row.x + index as f32 * STEP_W;
         let color = row.colors[index.min(3)];
         let cell = slant::quad(row.p, row.side, x, row.y, CELL_W, CELL_H);
-        poly::solid(&slant::grown(row.p, row.side, x, row.y, CELL_W, CELL_H, 0.6), Color::new(0.03, 0.02, 0.09, 0.9));
+        poly::solid(
+            &slant::grown(row.p, row.side, x, row.y, CELL_W, CELL_H, 0.6),
+            Color::new(0.03, 0.02, 0.09, 0.9),
+        );
         let current = index == next;
         let fill = if index < next {
             1.0
         } else if current {
-            let cost = f.base_def.forms.get(index).map_or(1000.0, |form| form.cost).max(1.0);
+            let cost = f
+                .base_def
+                .forms
+                .get(index)
+                .map_or(1000.0, |form| form.cost)
+                .max(1.0);
             (f.power / cost).clamp(0.0, 1.0)
         } else {
             0.0
         };
         if fill > 0.02 {
-            let strength = if current && affordable { 0.45 + 0.5 * pulse } else if current { 0.5 } else { 0.95 };
-            let from = if row.side == 0 { x } else { x + CELL_W * (1.0 - fill) };
-            poly::solid(&slant::quad(row.p, row.side, from, row.y, CELL_W * fill, CELL_H), poly::with_a(color, strength));
+            let strength = if current && affordable {
+                0.45 + 0.5 * pulse
+            } else if current {
+                0.5
+            } else {
+                0.95
+            };
+            let from = if row.side == 0 {
+                x
+            } else {
+                x + CELL_W * (1.0 - fill)
+            };
+            poly::solid(
+                &slant::quad(row.p, row.side, from, row.y, CELL_W * fill, CELL_H),
+                poly::with_a(color, strength),
+            );
         }
-        let edge = if index < next || current { poly::with_a(color, 0.9) } else { Color::new(1.0, 1.0, 1.0, 0.3) };
+        let edge = if index < next || current {
+            poly::with_a(color, 0.9)
+        } else {
+            Color::new(1.0, 1.0, 1.0, 0.3)
+        };
         poly::outline(&cell, 0.35 * row.s, edge);
         let ink = Color::new(1.0, 1.0, 1.0, if index <= next { 1.0 } else { 0.55 });
-        (row.text)(NUMERALS[index.min(NUMERALS.len() - 1)], x + CELL_W / 2.0, row.y + CELL_H - 1.0, TEXT_SIZE, ink, Align::Center, true);
+        (row.text)(
+            NUMERALS[index.min(NUMERALS.len() - 1)],
+            x + CELL_W / 2.0,
+            row.y + CELL_H - 1.0,
+            TEXT_SIZE,
+            ink,
+            Align::Center,
+            true,
+        );
     }
 }

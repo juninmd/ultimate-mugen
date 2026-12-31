@@ -133,7 +133,11 @@ impl App {
         let Some(i) = fighter else {
             self.ui.text(
                 if room().remote.is_some() {
-                    tr3("VOCÊ NÃO TEM ESTE LUTADOR", "YOU DO NOT HAVE THIS FIGHTER", "NO TIENES ESTE LUCHADOR")
+                    tr3(
+                        "VOCÊ NÃO TEM ESTE LUTADOR",
+                        "YOU DO NOT HAVE THIS FIGHTER",
+                        "NO TIENES ESTE LUCHADOR",
+                    )
                 } else {
                     tr3("ESCOLHENDO…", "CHOOSING…", "ELIGIENDO…")
                 },

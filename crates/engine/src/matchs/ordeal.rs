@@ -1,9 +1,9 @@
 use super::*;
 
 mod battery;
-mod crack;
 mod bloom;
 mod court;
+mod crack;
 mod events;
 mod globe;
 mod hearth;
@@ -16,29 +16,25 @@ mod toll;
 mod volley;
 
 pub use battery::{Battery, Gun, Shot, FUSE_TICKS, GUN_STEP, RELOAD_TICKS, SHOT_HIGH};
-pub use crack::CRACK_TICKS;
 pub use bloom::{Bloom, Eye, Tree, EYE_HALF, FLAYED, MAX_TREES, TREE_REST, TREE_STEP, VEIL};
 pub use court::{
     Chandelier, Court, CHANDELIER_FALL, CHANDELIER_REST, CHANDELIER_STEP, MAX_CHANDELIERS,
     MAX_GUARDS, ORDER_TICKS,
 };
+pub use crack::CRACK_TICKS;
 pub use events::OrdealEvent;
 pub use globe::{Globe, GLOBE_REACH, GLOBE_TICKS};
 pub use hearth::{
     Fire, Hearth, FIRE_STEP, FROZEN_TICKS, HEAT_FULL, KINDLED, MANTLE, NUMB, SNUFFED_TICKS,
 };
-pub use mirage::{
-    Lamp, Mirage, CLARITY_TICKS, IMAGE_STEP, LAMP_REST, LAMP_STEP, MAX_IMAGES,
-};
+pub use mirage::{Lamp, Mirage, CLARITY_TICKS, IMAGE_STEP, LAMP_REST, LAMP_STEP, MAX_IMAGES};
 pub use moon::{
     Beam, Glint, Mirror, Moon, BEAM_HALF, DULL_TICKS, MAX_BEAMS, MIRROR_STEP, MOON_HITS,
 };
 pub use perils::{Peril, PerilKind, BLADE_ROOF, RAY_HEIGHT};
 pub use rite::{Nature, Rite};
 pub use shrine::{Pillar, Shrine, PILLAR_HEALTH, PILLAR_SHAKE, PILLAR_STEP};
-pub use toll::{
-    Bell, Duel, Toll, BELL_REST, BELL_STEP, PARRY_TICKS, TOLL_REST, WAKE_TICKS,
-};
+pub use toll::{Bell, Duel, Toll, BELL_REST, BELL_STEP, PARRY_TICKS, TOLL_REST, WAKE_TICKS};
 pub use volley::{MAX_PERILS, ROD_STEP, VENT_STEP};
 
 pub const STORM_HITS: u8 = 5;
@@ -167,7 +163,9 @@ impl Match {
             }
             return false;
         }
-        let earned = !felt && proj.is_none() && (self.burn_mantle(a, d) || self.unmask(a, d) || self.strip_petals(a, d));
+        let earned = !felt
+            && proj.is_none()
+            && (self.burn_mantle(a, d) || self.unmask(a, d) || self.strip_petals(a, d));
         let now = self.game_time;
         let f = &mut self.fighters[a];
         if let Some((pid, _)) = proj {

@@ -1,6 +1,6 @@
 use super::{App, Screen, Team};
+use crate::app::cutscene::possession::{CHALLENGER, CHAMPION_PICK, FREED, POSSESSION, TOGETHER};
 use crate::app::Mode;
-use crate::app::cutscene::possession::{CHAMPION_PICK, CHALLENGER, FREED, POSSESSION, TOGETHER};
 use crate::session::{Pilot, Session};
 
 const PUPPET_LIFE_BESIDE_THE_BOSS: f32 = 0.6;
@@ -38,7 +38,12 @@ fn led_by(leader: usize, squad: Option<&Team>) -> Vec<usize> {
 
 impl App {
     pub(crate) fn puppet(&self) -> Option<usize> {
-        match self.arcade.as_ref().filter(|_| self.mode == Mode::Arcade)?.possession {
+        match self
+            .arcade
+            .as_ref()
+            .filter(|_| self.mode == Mode::Arcade)?
+            .possession
+        {
             Possession::Held(puppet) => Some(puppet),
             _ => None,
         }
@@ -56,14 +61,24 @@ impl App {
     }
 
     fn thief_of_this_run(&self) -> Option<usize> {
-        let partner = self.boss_pick_mate().filter(|&mate| Some(mate) != self.arcade_ally());
+        let partner = self
+            .boss_pick_mate()
+            .filter(|&mate| Some(mate) != self.arcade_ally());
         self.body_thief(&self.final_bosses(self.sel.0, partner))
     }
 
     pub(super) fn possession_turn(&mut self, boss_count: usize) -> bool {
-        let Some(run) = self.arcade.as_ref() else { return false };
+        let Some(run) = self.arcade.as_ref() else {
+            return false;
+        };
         let possessor = !run.routed() && run.boss.is_some() && run.boss == self.thief_of_this_run();
-        let Some(turn) = turn(run.possession, boss_count, possessor && !self.ally_candidates().is_empty()) else { return false };
+        let Some(turn) = turn(
+            run.possession,
+            boss_count,
+            possessor && !self.ally_candidates().is_empty(),
+        ) else {
+            return false;
+        };
         let kind = match turn {
             Turn::Take => {
                 let hero = self.sel.0;
@@ -74,7 +89,11 @@ impl App {
                 POSSESSION
             }
             Turn::Join(puppet) => {
-                self.team = Some(Team::new(led_by(self.sel.0, self.team.as_ref()), vec![self.sel.1, puppet], true));
+                self.team = Some(Team::new(
+                    led_by(self.sel.0, self.team.as_ref()),
+                    vec![self.sel.1, puppet],
+                    true,
+                ));
                 TOGETHER
             }
             Turn::Free(puppet) => {
@@ -86,7 +105,11 @@ impl App {
                 FREED
             }
         };
-        self.screen = Screen::Cutscene { kind, page: 0, t: 0.0 };
+        self.screen = Screen::Cutscene {
+            kind,
+            page: 0,
+            t: 0.0,
+        };
         true
     }
 
@@ -98,17 +121,31 @@ impl App {
 
     pub(crate) fn answer_champion(&mut self, champion: usize) {
         let puppet = self.sel.0;
-        let Some(run) = self.arcade.as_mut() else { return };
+        let Some(run) = self.arcade.as_mut() else {
+            return;
+        };
         run.possession = Possession::Held(puppet);
         self.sel = (champion, puppet, self.sel.2);
         if self.team.is_some() {
-            self.team = Some(Team::new(led_by(champion, self.team.as_ref()), vec![puppet], true));
+            self.team = Some(Team::new(
+                led_by(champion, self.team.as_ref()),
+                vec![puppet],
+                true,
+            ));
         }
-        self.screen = Screen::Cutscene { kind: CHALLENGER, page: 0, t: 0.0 };
+        self.screen = Screen::Cutscene {
+            kind: CHALLENGER,
+            page: 0,
+            t: 0.0,
+        };
     }
 
     pub(crate) fn choose_champion(&mut self) {
-        self.screen = Screen::Cutscene { kind: CHAMPION_PICK, page: 0, t: 0.0 };
+        self.screen = Screen::Cutscene {
+            kind: CHAMPION_PICK,
+            page: 0,
+            t: 0.0,
+        };
     }
 
     pub(super) fn leave_the_puppet(&mut self) {
@@ -155,7 +192,10 @@ mod tests {
     #[test]
     fn whoever_fights_beside_the_player_stays_when_the_leader_changes() {
         assert_eq!(led_by(9, None), [9]);
-        assert_eq!(led_by(9, Some(&Team::new(vec![1, 2, 3], vec![5], true))), [9, 2, 3]);
+        assert_eq!(
+            led_by(9, Some(&Team::new(vec![1, 2, 3], vec![5], true))),
+            [9, 2, 3]
+        );
         assert_eq!(led_by(9, Some(&Team::new(vec![1], vec![5], true))), [9]);
     }
 }

@@ -25,7 +25,12 @@ impl App {
             let text = crate::profile_tags::element_chip(el, profile.weakness.as_deref());
             x = self.draw_chip(x, &text, accent);
         }
-        for tag in profile.tags.iter().filter(|tag| Some(tag.as_str()) != profile.element.as_deref()).take(crate::profile_tags::MAX_SHOWN) {
+        for tag in profile
+            .tags
+            .iter()
+            .filter(|tag| Some(tag.as_str()) != profile.element.as_deref())
+            .take(crate::profile_tags::MAX_SHOWN)
+        {
             let text = crate::profile_tags::label(tag);
             x = self.draw_chip(x, &text, accent);
         }
@@ -35,7 +40,15 @@ impl App {
         let width = self.ui.measure(text, CHIP_FONT, true) + CHIP_PAD * 2.0;
         self.ui.rect(x, CHIP_Y, width, CHIP_H, alpha(color, 0.22));
         self.ui.rect(x, CHIP_Y, 3.0, CHIP_H, color);
-        self.ui.text(text, x + CHIP_PAD, CHIP_Y + 14.5, CHIP_FONT, WHITE, Align::Left, true);
+        self.ui.text(
+            text,
+            x + CHIP_PAD,
+            CHIP_Y + 14.5,
+            CHIP_FONT,
+            WHITE,
+            Align::Left,
+            true,
+        );
         x + width + CHIP_GAP
     }
 }

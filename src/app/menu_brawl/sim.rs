@@ -16,7 +16,10 @@ impl MenuBrawl {
     }
 
     fn standing(&self, i: usize) -> bool {
-        matches!(self.fighters[i].phase, Phase::Idle | Phase::Walk | Phase::Strike | Phase::Hurt)
+        matches!(
+            self.fighters[i].phase,
+            Phase::Idle | Phase::Walk | Phase::Strike | Phase::Hurt
+        )
     }
 
     fn nearest_foe(&self, i: usize) -> Option<usize> {
@@ -24,22 +27,36 @@ impl MenuBrawl {
         (0..self.fighters.len())
             .filter(|&j| j != i && self.standing(j))
             .min_by(|&a, &b| {
-                let da = (self.fighters[a].x - me.x).abs() + (self.fighters[a].lane - me.lane).abs() * 90.0;
-                let db = (self.fighters[b].x - me.x).abs() + (self.fighters[b].lane - me.lane).abs() * 90.0;
+                let da = (self.fighters[a].x - me.x).abs()
+                    + (self.fighters[a].lane - me.lane).abs() * 90.0;
+                let db = (self.fighters[b].x - me.x).abs()
+                    + (self.fighters[b].lane - me.lane).abs() * 90.0;
                 da.total_cmp(&db)
             })
     }
 
     fn land_hit(&mut self, attacker: usize, victim: usize) {
-        let (ax, face, lane) = (self.fighters[attacker].x, self.fighters[attacker].face, self.fighters[victim].lane);
+        let (ax, face, lane) = (
+            self.fighters[attacker].x,
+            self.fighters[attacker].face,
+            self.fighters[victim].lane,
+        );
         let v = &mut self.fighters[victim];
         v.taken += 1;
         v.face = -face;
         v.t = 0.0;
-        v.phase = if v.taken % 3 == 0 { Phase::Fall } else { Phase::Hurt };
+        v.phase = if v.taken % 3 == 0 {
+            Phase::Fall
+        } else {
+            Phase::Hurt
+        };
         v.x = (v.x + face * 16.0).clamp(X_MIN, X_MAX);
         let (sx, sy) = ((ax + v.x) * 0.5, GROUND + lane * LANE_DEPTH - HEIGHT * 0.6);
-        self.sparks.push(Spark { x: sx, y: sy, t: 0.0 });
+        self.sparks.push(Spark {
+            x: sx,
+            y: sy,
+            t: 0.0,
+        });
     }
 
     pub(in crate::app) fn step(&mut self, dt: f32) {
@@ -100,7 +117,11 @@ impl MenuBrawl {
             f.x = (f.x + f.face * WALK_SPEED * dt).clamp(X_MIN, X_MAX);
         } else if (fl - f.lane).abs() < 0.2 {
             let strikes = self.loaded.get(f.id).map_or(0, |l| l.strikes.len());
-            f.strike = if strikes == 0 { 0 } else { self.loaded[f.id].strikes[pick % strikes] };
+            f.strike = if strikes == 0 {
+                0
+            } else {
+                self.loaded[f.id].strikes[pick % strikes]
+            };
             f.phase = Phase::Strike;
             f.t = 0.0;
             f.landed = false;
@@ -125,4 +146,3 @@ impl MenuBrawl {
         }
     }
 }
-

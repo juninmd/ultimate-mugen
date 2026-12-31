@@ -88,7 +88,11 @@ pub fn opening_script(hero_id: &str, hero: &str) -> Vec<Page> {
         pg(0, lore),
         pg(
             0,
-            fill("Diante dos portões da arena, {hero} fecha os punhos e encara o horizonte.", hero, ""),
+            fill(
+                "Diante dos portões da arena, {hero} fecha os punhos e encara o horizonte.",
+                hero,
+                "",
+            ),
         ),
         pg(1, vow),
     ]
@@ -112,7 +116,9 @@ pub fn preboss_script(hero_id: &str, boss: &str, boss_line: &str) -> Vec<Page> {
         "daichi" => "Você olha de cima, mas esquece que toda torre cai quando a base treme!",
         "valdric" => "Um mortal brincando de deus da noite... vou lhe ensinar o verdadeiro terror.",
         "haruki" => "Você fala bonito, mas quero ver manter a pose depois do primeiro combo!",
-        "byakuren" => "Oboro, suas ilusões são apenas sombras diante das mil lâminas do meu Bankai.",
+        "byakuren" => {
+            "Oboro, suas ilusões são apenas sombras diante das mil lâminas do meu Bankai."
+        }
         _ => "Então hoje você verá a sua primeira derrota com os próprios olhos!",
     };
     vec![

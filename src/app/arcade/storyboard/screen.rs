@@ -29,7 +29,8 @@ pub(super) fn tick(app: &mut App) {
     let max_time = scene.end_time.max(1) as f32 / 60.0;
     let chip = app.skip_chip();
     if app.c.pressed(nav::BACK)
-        && app.arcade.as_ref().and_then(|run| run.storyboard_after) == Some(super::After::FirstFight)
+        && app.arcade.as_ref().and_then(|run| run.storyboard_after)
+            == Some(super::After::FirstFight)
     {
         app.screen = app.arcade_cancel_to_select();
         return;

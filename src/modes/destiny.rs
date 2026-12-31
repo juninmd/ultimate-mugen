@@ -8,9 +8,18 @@ pub enum Path {
 
 impl Path {
     pub fn from_u8(v: u8) -> Option<Self> {
-        match v { 1 => Some(Self::Guardian), 2 => Some(Self::Conqueror), _ => None }
+        match v {
+            1 => Some(Self::Guardian),
+            2 => Some(Self::Conqueror),
+            _ => None,
+        }
     }
-    pub fn key(self) -> u8 { match self { Self::Guardian => 1, Self::Conqueror => 2 } }
+    pub fn key(self) -> u8 {
+        match self {
+            Self::Guardian => 1,
+            Self::Conqueror => 2,
+        }
+    }
     pub fn label(self) -> &'static str {
         match self {
             Self::Guardian => tr3("GUARDIÃO", "GUARDIAN", "GUARDIÁN"),
@@ -51,16 +60,31 @@ pub fn boss_last_words(boss: &str) -> String {
 
 pub fn hero_answer(hero: &str, path: Path) -> String {
     match (path, crate::i18n::system::language()) {
-        (Path::Guardian, Lang::Pt) => format!("{hero}: Levanta-te. A luta acabou, mas a cidade ainda precisa de nós."),
-        (Path::Guardian, Lang::Es) => format!("{hero}: Levántate. La pelea terminó, pero la ciudad aún nos necesita."),
-        (Path::Guardian, _) => format!("{hero}: Get up. The fight is over, but the city still needs us."),
-        (Path::Conqueror, Lang::Pt) => format!("{hero}: O trono é meu agora. Que todos lembrem quem venceu."),
-        (Path::Conqueror, Lang::Es) => format!("{hero}: El trono es mío ahora. Que todos recuerden quién ganó."),
-        (Path::Conqueror, _) => format!("{hero}: The throne is mine now. Let everyone remember who won."),
+        (Path::Guardian, Lang::Pt) => {
+            format!("{hero}: Levanta-te. A luta acabou, mas a cidade ainda precisa de nós.")
+        }
+        (Path::Guardian, Lang::Es) => {
+            format!("{hero}: Levántate. La pelea terminó, pero la ciudad aún nos necesita.")
+        }
+        (Path::Guardian, _) => {
+            format!("{hero}: Get up. The fight is over, but the city still needs us.")
+        }
+        (Path::Conqueror, Lang::Pt) => {
+            format!("{hero}: O trono é meu agora. Que todos lembrem quem venceu.")
+        }
+        (Path::Conqueror, Lang::Es) => {
+            format!("{hero}: El trono es mío ahora. Que todos recuerden quién ganó.")
+        }
+        (Path::Conqueror, _) => {
+            format!("{hero}: The throne is mine now. Let everyone remember who won.")
+        }
     }
 }
 
-struct EndingText { guardian: [&'static str; 3], conqueror: [&'static str; 3] }
+struct EndingText {
+    guardian: [&'static str; 3],
+    conqueror: [&'static str; 3],
+}
 
 const VARIANTS: [EndingText; 4] = [
     EndingText {
@@ -115,19 +139,26 @@ const VARIANTS: [EndingText; 4] = [
 
 fn variant(id: &str) -> usize {
     let id = id.strip_prefix("umf:").unwrap_or(id);
-    let hash = id.bytes().fold(0u32, |acc, b| acc.wrapping_mul(31).wrapping_add(b as u32));
+    let hash = id
+        .bytes()
+        .fold(0u32, |acc, b| acc.wrapping_mul(31).wrapping_add(b as u32));
     (hash as usize) % VARIANTS.len()
 }
 
 pub fn ending_lines(id: &str, path: Path) -> [&'static str; 3] {
     let t = &VARIANTS[variant(id)];
-    match path { Path::Guardian => t.guardian, Path::Conqueror => t.conqueror }
+    match path {
+        Path::Guardian => t.guardian,
+        Path::Conqueror => t.conqueror,
+    }
 }
 
 pub fn final_line(hero: &str, path: Path) -> String {
     match (path, crate::i18n::system::language()) {
         (Path::Guardian, Lang::Pt) => format!("FIM — {hero} tornou-se o Guardião da Cidade."),
-        (Path::Guardian, Lang::Es) => format!("FIN — {hero} se convirtió en el Guardián de la Ciudad."),
+        (Path::Guardian, Lang::Es) => {
+            format!("FIN — {hero} se convirtió en el Guardián de la Ciudad.")
+        }
         (Path::Guardian, _) => format!("THE END — {hero} became the City's Guardian."),
         (Path::Conqueror, Lang::Pt) => format!("FIM — {hero} conquistou o trono das ruas."),
         (Path::Conqueror, Lang::Es) => format!("FIN — {hero} conquistó el trono de las calles."),
@@ -181,6 +212,9 @@ mod tests {
     #[test]
     fn variant_is_deterministic() {
         assert_eq!(variant("umf:alpha"), variant("alpha"));
-        assert_eq!(ending_lines("x", Path::Guardian), ending_lines("x", Path::Guardian));
+        assert_eq!(
+            ending_lines("x", Path::Guardian),
+            ending_lines("x", Path::Guardian)
+        );
     }
 }

@@ -30,28 +30,53 @@ fn shots(def: &Arc<CharDef>, route: &Route, ticks: usize) -> Vec<tiny_skia::Pixm
     if n <= SHOTS {
         return out;
     }
-    (0..SHOTS).map(|k| out[k * (n - 1) / (SHOTS - 1)].clone()).collect()
+    (0..SHOTS)
+        .map(|k| out[k * (n - 1) / (SHOTS - 1)].clone())
+        .collect()
 }
 
 pub fn file_name(route: &Route) -> String {
-    let safe: String = route.command.chars().map(|c| if c.is_ascii_alphanumeric() { c.to_ascii_lowercase() } else { '_' }).collect();
+    let safe: String = route
+        .command
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() {
+                c.to_ascii_lowercase()
+            } else {
+                '_'
+            }
+        })
+        .collect();
     format!("{}_{safe}.png", route.when)
 }
 
-pub fn evidence(orig: &Arc<CharDef>, umf: &Arc<CharDef>, routes: &[Route], dir: &Path) -> Result<Vec<PathBuf>, String> {
+pub fn evidence(
+    orig: &Arc<CharDef>,
+    umf: &Arc<CharDef>,
+    routes: &[Route],
+    dir: &Path,
+) -> Result<Vec<PathBuf>, String> {
     std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let mut written = vec![];
     for route in routes {
         let (mut a, mut b) = (shots(orig, route, TICKS), shots(umf, route, TICKS));
-        let blank = tiny_skia::Pixmap::new(ume_engine::snapshot::W, ume_engine::snapshot::H).ok_or("pixmap")?;
+        let blank = tiny_skia::Pixmap::new(ume_engine::snapshot::W, ume_engine::snapshot::H)
+            .ok_or("pixmap")?;
         if a.is_empty() {
-            if b.is_empty() || orig.commands.iter().any(|c| c.name.eq_ignore_ascii_case(&route.command)) {
+            if b.is_empty()
+                || orig
+                    .commands
+                    .iter()
+                    .any(|c| c.name.eq_ignore_ascii_case(&route.command))
+            {
                 continue;
             }
             b = shots(umf, route, LONG_TICKS);
             b.resize(SHOTS, blank);
             let path = dir.join(format!("added_{}", file_name(route)));
-            sheet(&b, SHOTS).save_png(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+            sheet(&b, SHOTS)
+                .save_png(&path)
+                .map_err(|e| format!("{}: {e}", path.display()))?;
             written.push(path);
             continue;
         }
@@ -60,7 +85,9 @@ pub fn evidence(orig: &Arc<CharDef>, umf: &Arc<CharDef>, routes: &[Route], dir: 
         all.extend(b);
         all.resize(SHOTS * 2, blank);
         let path = dir.join(file_name(route));
-        sheet(&all, SHOTS).save_png(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+        sheet(&all, SHOTS)
+            .save_png(&path)
+            .map_err(|e| format!("{}: {e}", path.display()))?;
         written.push(path);
     }
     Ok(written)

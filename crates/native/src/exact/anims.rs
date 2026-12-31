@@ -21,7 +21,11 @@ fn blend_of(name: &str) -> Blend {
 }
 
 pub fn frame_of(f: &AnimFrame) -> ExactFrame {
-    let flip = format!("{}{}", if f.flip_h { "H" } else { "" }, if f.flip_v { "V" } else { "" });
+    let flip = format!(
+        "{}{}",
+        if f.flip_h { "H" } else { "" },
+        if f.flip_v { "V" } else { "" }
+    );
     ExactFrame {
         g: f.group,
         i: f.index,
@@ -60,14 +64,30 @@ pub fn anim_frame(f: &ExactFrame) -> AnimFrame {
 }
 
 pub fn export_anims(anims: &HashMap<i32, Animation>) -> BTreeMap<i32, ExactAnim> {
-    anims.iter().map(|(&id, a)| (id, ExactAnim { loop_start: a.loop_start, frames: a.frames.iter().map(frame_of).collect() })).collect()
+    anims
+        .iter()
+        .map(|(&id, a)| {
+            (
+                id,
+                ExactAnim {
+                    loop_start: a.loop_start,
+                    frames: a.frames.iter().map(frame_of).collect(),
+                },
+            )
+        })
+        .collect()
 }
 
 pub fn import_anims(anims: &BTreeMap<i32, ExactAnim>) -> HashMap<i32, Animation> {
     anims
         .iter()
         .map(|(&id, a)| {
-            let mut an = Animation { id, frames: a.frames.iter().map(anim_frame).collect(), loop_start: a.loop_start, total_time: 0 };
+            let mut an = Animation {
+                id,
+                frames: a.frames.iter().map(anim_frame).collect(),
+                loop_start: a.loop_start,
+                total_time: 0,
+            };
             an.compute_total();
             (id, an)
         })

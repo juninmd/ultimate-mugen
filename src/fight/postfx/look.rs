@@ -35,12 +35,19 @@ fn number(t: &Table, section: &str, key: &str, fallback: f32) -> f32 {
 }
 
 fn triple(t: &Table, section: &str, key: &str, fallback: [f32; 3]) -> [f32; 3] {
-    let Some(items) = t.get(section).and_then(|s| s.get(key)).and_then(|v| v.as_array()) else {
+    let Some(items) = t
+        .get(section)
+        .and_then(|s| s.get(key))
+        .and_then(|v| v.as_array())
+    else {
         return fallback;
     };
     let mut out = fallback;
     for (slot, item) in out.iter_mut().zip(items) {
-        if let Some(v) = item.as_float().or_else(|| item.as_integer().map(|i| i as f64)) {
+        if let Some(v) = item
+            .as_float()
+            .or_else(|| item.as_integer().map(|i| i as f64))
+        {
             *slot = v as f32;
         }
     }

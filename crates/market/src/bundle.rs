@@ -27,21 +27,34 @@ struct Cursor<'a> {
 
 impl Cursor<'_> {
     fn skip(&mut self, len: u64) -> Result<Blob, String> {
-        let part = self.bundle.slice(self.at, len).ok_or("bundle is truncated")?;
+        let part = self
+            .bundle
+            .slice(self.at, len)
+            .ok_or("bundle is truncated")?;
         self.at += len;
         Ok(part)
     }
 
     fn take(&mut self, len: u64) -> Result<Vec<u8>, String> {
-        self.skip(len)?.to_vec().ok_or_else(|| "bundle is truncated".into())
+        self.skip(len)?
+            .to_vec()
+            .ok_or_else(|| "bundle is truncated".into())
     }
 
     fn u32(&mut self) -> Result<u32, String> {
-        Ok(u32::from_le_bytes(self.take(4)?.try_into().map_err(|_| "bundle is truncated")?))
+        Ok(u32::from_le_bytes(
+            self.take(4)?
+                .try_into()
+                .map_err(|_| "bundle is truncated")?,
+        ))
     }
 
     fn u64(&mut self) -> Result<u64, String> {
-        Ok(u64::from_le_bytes(self.take(8)?.try_into().map_err(|_| "bundle is truncated")?))
+        Ok(u64::from_le_bytes(
+            self.take(8)?
+                .try_into()
+                .map_err(|_| "bundle is truncated")?,
+        ))
     }
 }
 
@@ -58,7 +71,8 @@ pub fn open(bundle: &Blob) -> Result<Contents, String> {
     let mut total = 0u64;
     for _ in 0..count {
         let path_len = c.u32()?;
-        let path = String::from_utf8(c.take(path_len.into())?).map_err(|_| "bundle path is not utf-8")?;
+        let path =
+            String::from_utf8(c.take(path_len.into())?).map_err(|_| "bundle path is not utf-8")?;
         let path = safe_rel_path(&path).ok_or("bundle contains an unsafe path")?;
         let len = c.u64()?;
         total = total.saturating_add(len);
@@ -75,11 +89,18 @@ mod tests {
     use super::*;
 
     fn decode(bytes: &[u8]) -> Result<Files, String> {
-        Ok(open(&bytes.to_vec().into())?.into_iter().map(|(path, blob)| (path, blob.to_vec().unwrap())).collect())
+        Ok(open(&bytes.to_vec().into())?
+            .into_iter()
+            .map(|(path, blob)| (path, blob.to_vec().unwrap()))
+            .collect())
     }
 
     fn sample() -> Files {
-        vec![("chars/a/a.def".into(), b"[Info]".to_vec()), ("music/x.ogg".into(), vec![0, 1, 2, 255]), ("empty.txt".into(), vec![])]
+        vec![
+            ("chars/a/a.def".into(), b"[Info]".to_vec()),
+            ("music/x.ogg".into(), vec![0, 1, 2, 255]),
+            ("empty.txt".into(), vec![]),
+        ]
     }
 
     #[test]

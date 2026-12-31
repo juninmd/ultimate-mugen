@@ -86,7 +86,10 @@ fn a_guard_raised_at_the_last_moment_turns_the_cut_and_opens_him() {
         let mut m = field();
         ring(&mut m);
         let events = duel(&mut m, |ticks| ticks <= at);
-        assert!(has(&events, |e| matches!(e, OrdealEvent::Parried { .. })), "{at}");
+        assert!(
+            has(&events, |e| matches!(e, OrdealEvent::Parried { .. })),
+            "{at}"
+        );
         assert!(has(&events, |e| matches!(e, OrdealEvent::Opened { .. })));
         assert_eq!(lost(&m), 0.0);
         assert_eq!(m.fighters[VILLAIN].state_no, ENGINE_STATE_BOSS_STUN);
@@ -127,7 +130,10 @@ fn the_great_bell_calls_the_duel_when_nobody_does() {
         let rung = |e: &OrdealEvent| matches!(e, OrdealEvent::Rung { .. });
         tolls += usize::from(has(&step(&mut m, 0), rung));
         if left(&m).is_some() {
-            assert!(!m.ordeal.as_ref().unwrap().rages(), "nothing else moves in a duel");
+            assert!(
+                !m.ordeal.as_ref().unwrap().rages(),
+                "nothing else moves in a duel"
+            );
         }
     }
     assert!((2..=4).contains(&tolls), "{tolls} tolls");
@@ -154,5 +160,8 @@ fn a_cpu_ally_rings_and_turns_the_cut_again_and_again() {
         }
     }
     println!("{tolls} duels and {openings} openings in 8 minutes of fight");
-    assert!(openings >= 9 && openings < tolls, "{openings} openings in {tolls} duels");
+    assert!(
+        openings >= 9 && openings < tolls,
+        "{openings} openings in {tolls} duels"
+    );
 }

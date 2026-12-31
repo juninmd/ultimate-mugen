@@ -32,7 +32,8 @@ impl App {
             return;
         };
         let fade = (1.0 - k) * (1.0 - k);
-        self.ui.rect(x, y, w, h, Color::new(1.0, 1.0, 1.0, 0.55 * fade));
+        self.ui
+            .rect(x, y, w, h, Color::new(1.0, 1.0, 1.0, 0.55 * fade));
         let grow = 4.0 + 26.0 * (1.0 - (1.0 - k).powi(3));
         let c = Color::new(tint.r, tint.g, tint.b, fade);
         let (rx, ry, rw, rh, t) = (x - grow, y - grow, w + 2.0 * grow, h + 2.0 * grow, 3.0);

@@ -1,6 +1,15 @@
 use super::*;
 
-pub(super) fn basalt(pm: &mut Pixmap, t: Transform, r: &mut Rng, x: f32, by: f32, w: f32, h: f32, glow: bool) {
+pub(super) fn basalt(
+    pm: &mut Pixmap,
+    t: Transform,
+    r: &mut Rng,
+    x: f32,
+    by: f32,
+    w: f32,
+    h: f32,
+    glow: bool,
+) {
     let n = 4;
     let cw = w / n as f32;
     for i in 0..n {

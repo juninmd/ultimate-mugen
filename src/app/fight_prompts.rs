@@ -48,7 +48,13 @@ impl Prompts {
         self.held = 0.0;
     }
 
-    pub(super) fn advance(&mut self, dt: f32, bits: u32, facing: f32, can_charge: bool) -> Option<Step> {
+    pub(super) fn advance(
+        &mut self,
+        dt: f32,
+        bits: u32,
+        facing: f32,
+        can_charge: bool,
+    ) -> Option<Step> {
         if !can_charge && self.current() == Some(Step::Charge) {
             self.done();
         }
@@ -94,7 +100,11 @@ const TOUCH_LINES: [[&str; 3]; 4] = [
         "AWAKE opens the wheel: aim and attack to transform",
         "DESP. abre la rueda: apunta y golpea para transformarte",
     ],
-    ["ESP ou SUPER: especial rápido", "SP or SUPER: quick special", "ESP o SUPER: especial rápido"],
+    [
+        "ESP ou SUPER: especial rápido",
+        "SP or SUPER: quick special",
+        "ESP o SUPER: especial rápido",
+    ],
 ];
 const PAD_LINES: [[&str; 3]; 4] = [
     [
@@ -102,13 +112,21 @@ const PAD_LINES: [[&str; 3]; 4] = [
         "Hold away from the hit to guard",
         "Mantén atrás del golpe para defender",
     ],
-    ["Segure R3 para carregar ki", "Hold R3 to charge ki", "Mantén R3 para cargar ki"],
+    [
+        "Segure R3 para carregar ki",
+        "Hold R3 to charge ki",
+        "Mantén R3 para cargar ki",
+    ],
     [
         "Segure Select, aponte a forma e solte",
         "Hold Select, aim at a form and release",
         "Mantén Select, apunta a la forma y suelta",
     ],
-    ["Start: especial rápido", "Start: quick special", "Start: especial rápido"],
+    [
+        "Start: especial rápido",
+        "Start: quick special",
+        "Start: especial rápido",
+    ],
 ];
 
 thread_local! {
@@ -132,7 +150,12 @@ impl App {
         let keys = &self.c.keys.slots[0];
         let back = label(keys[if facing >= 0.0 { 2 } else { 3 }]);
         let (charge, awake) = (label(keys[15]), label(keys[13]));
-        let sp = format!("{} {} {}", label(keys[10]), label(keys[11]), label(keys[12]));
+        let sp = format!(
+            "{} {} {}",
+            label(keys[10]),
+            label(keys[11]),
+            label(keys[12])
+        );
         match step {
             Step::Guard => tr3(
                 &format!("Segure {back} (para trás) para defender"),
@@ -162,7 +185,13 @@ impl App {
     }
 
     pub(super) fn fight_prompts(&mut self, dt: f32) {
-        if self.replaying.is_some() || matches!(self.mode, Mode::Watch | Mode::PowerArena | Mode::Arena3d | Mode::Versus) || self.player.matches > 0 {
+        if self.replaying.is_some()
+            || matches!(
+                self.mode,
+                Mode::Watch | Mode::PowerArena | Mode::Arena3d | Mode::Versus
+            )
+            || self.player.matches > 0
+        {
             return;
         }
         let finished = FINISHED.with(Cell::get).unwrap_or_else(|| {
@@ -183,7 +212,9 @@ impl App {
             STATE.with(|s| s.set(Some(state)));
             return;
         }
-        let bits = self.c.keys.bits(0, is_key_down) | self.c.pad_info.first().map_or(0, |p| p.bits) | self.c.touch.bits;
+        let bits = self.c.keys.bits(0, is_key_down)
+            | self.c.pad_info.first().map_or(0, |p| p.bits)
+            | self.c.touch.bits;
         let step = state.advance(dt, bits, facing, !self.c.touch.enabled);
         STATE.with(|s| s.set(Some(state)));
         match step {

@@ -10,7 +10,10 @@ pub fn trigger(c: &Ctx, name: &str, args: &[Node]) -> Option<f64> {
         "stagetime" => m.round_time as f64,
         "ishost" => m.session.is_host as i32 as f64,
         "consecutivewins" => m.session.win_streak[f.side.min(1)] as f64,
-        "lerp" => { let a = arg(0); a + (arg(1) - a) * arg(2).clamp(0.0, 1.0) }
+        "lerp" => {
+            let a = arg(0);
+            a + (arg(1) - a) * arg(2).clamp(0.0, 1.0)
+        }
         _ => return None,
     })
 }

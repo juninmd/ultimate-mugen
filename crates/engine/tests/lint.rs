@@ -1,6 +1,8 @@
 use ume_engine::lint::{lint_air, lint_cmd, lint_cns, Rule};
 
-fn rules(issues: &[ume_engine::lint::Issue]) -> Vec<Rule> { issues.iter().map(|i| i.rule).collect() }
+fn rules(issues: &[ume_engine::lint::Issue]) -> Vec<Rule> {
+    issues.iter().map(|i| i.rule).collect()
+}
 
 #[test]
 fn flags_duplicates_values_persistent_and_mismatch() {
@@ -12,12 +14,16 @@ fn flags_duplicates_values_persistent_and_mismatch() {
     assert!(r.contains(&Rule::DuplicateParameter));
     assert!(r.contains(&Rule::StateNumberMismatch));
     assert!(r.contains(&Rule::GarbageLine));
-    assert_eq!(r.iter().filter(|x| **x == Rule::DuplicateParameter).count(), 1);
+    assert_eq!(
+        r.iter().filter(|x| **x == Rule::DuplicateParameter).count(),
+        1
+    );
 }
 
 #[test]
 fn var_targets_share_one_slot() {
-    let text = "[Statedef 1]\n[State 1, v]\ntype = VarSet\ntrigger1 = 1\nv = 1\nvalue = 1\nvar(2) = 3\n";
+    let text =
+        "[Statedef 1]\n[State 1, v]\ntype = VarSet\ntrigger1 = 1\nv = 1\nvalue = 1\nvar(2) = 3\n";
     let issues = lint_cns("v.cns", text);
     assert_eq!(rules(&issues), vec![Rule::DuplicateParameter]);
 }
@@ -31,7 +37,10 @@ fn clean_state_has_no_issues() {
 #[test]
 fn cmd_duplicate_keys_but_same_name_blocks_allowed() {
     let text = "[Command]\nname = \"a\"\ncommand = x\ntime = 1\ntime = 2\n[Command]\nname = \"a\"\ncommand = y\n";
-    assert_eq!(rules(&lint_cmd("c.cmd", text)), vec![Rule::DuplicateCommandKey]);
+    assert_eq!(
+        rules(&lint_cmd("c.cmd", text)),
+        vec![Rule::DuplicateCommandKey]
+    );
 }
 
 #[test]

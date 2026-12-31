@@ -11,7 +11,13 @@ const MOVES: &str = r#"
 {"id":"full","name":"Full","input":"b+c+z","kind":"special","anim":"gale","hits":[]}"#;
 
 fn sid(m: &ume_engine::matchs::Match, name: &str) -> i32 {
-    m.fighters[0].def.movelist.iter().find(|e| e.name == name).unwrap().state
+    m.fighters[0]
+        .def
+        .movelist
+        .iter()
+        .find(|e| e.name == name)
+        .unwrap()
+        .state
 }
 
 fn held_for(hold: usize) -> (i32, i32, i32) {
@@ -27,7 +33,10 @@ fn held_for(hold: usize) -> (i32, i32, i32) {
     for _ in 0..hold {
         m.tick(&[k::Y, 0]);
     }
-    assert_eq!(m.fighters[0].state_no, charge, "still charging while the button is held");
+    assert_eq!(
+        m.fighters[0].state_no, charge,
+        "still charging while the button is held"
+    );
     m.tick(&[0, 0]);
     m.tick(&[0, 0]);
     (m.fighters[0].state_no, quick, full)

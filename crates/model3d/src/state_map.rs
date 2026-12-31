@@ -62,7 +62,10 @@ impl StateMap {
     }
 
     pub fn resolve_anim(&self, anim: &str) -> Option<&ClipBinding> {
-        self.anims.iter().find(|(name, _)| name == anim).map(|(_, b)| b)
+        self.anims
+            .iter()
+            .find(|(name, _)| name == anim)
+            .map(|(_, b)| b)
     }
 
     pub fn resolve(&self, stateno: i32) -> &ClipBinding {

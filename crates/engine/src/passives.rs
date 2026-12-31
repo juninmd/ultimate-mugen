@@ -71,7 +71,10 @@ pub struct PassiveRules {
 
 impl PassiveRules {
     pub fn is_empty(&self) -> bool {
-        self.rage.is_none() && self.stacks.is_none() && self.time.is_none() && self.signature.is_none()
+        self.rage.is_none()
+            && self.stacks.is_none()
+            && self.time.is_none()
+            && self.signature.is_none()
     }
 }
 
@@ -136,7 +139,11 @@ impl Fighter {
     }
 
     pub fn effective_attack(&self) -> f32 {
-        self.passive_attack() * self.legacy_awakening_attack() * self.rush.attack_gain() * self.awakening_gift().attack * self.fury_gain()
+        self.passive_attack()
+            * self.legacy_awakening_attack()
+            * self.rush.attack_gain()
+            * self.awakening_gift().attack
+            * self.fury_gain()
     }
 
     fn passive_attack(&self) -> f32 {
@@ -144,13 +151,17 @@ impl Fighter {
             return self.attack_mul;
         }
         let boosted = self.attack_mul
-            * (self.rage_multiplier() * self.stack_damage_multiplier() * self.time_multiplier() * self.signature_attack())
-                .min(RAGE_MULTIPLIER_CAP * 2.0);
+            * (self.rage_multiplier()
+                * self.stack_damage_multiplier()
+                * self.time_multiplier()
+                * self.signature_attack())
+            .min(RAGE_MULTIPLIER_CAP * 2.0);
         boosted.min(TOTAL_ATTACK_CAP.max(self.attack_mul))
     }
 
     pub fn effective_defence(&self) -> f32 {
-        let base = self.defence_mul * self.super_defence_mul * self.signature_defence() * self.fury_gain();
+        let base =
+            self.defence_mul * self.super_defence_mul * self.signature_defence() * self.fury_gain();
         match &self.base_def.passives.stacks {
             Some(rule) => {
                 base * (1.0 + rule.defence_gain * self.passive.stacks as f32).min(STACK_DEFENCE_CAP)
@@ -160,12 +171,18 @@ impl Fighter {
     }
 
     pub fn passive_speed(&self) -> f32 {
-        self.signature_speed() * if self.move_type == 'H' { 1.0 } else { self.form_speed_multiplier() } * match &self.base_def.passives.stacks {
-            Some(rule) if self.move_type != 'H' => {
-                (1.0 + rule.speed_gain * self.passive.stacks as f32).min(STACK_SPEED_CAP)
+        self.signature_speed()
+            * if self.move_type == 'H' {
+                1.0
+            } else {
+                self.form_speed_multiplier()
             }
-            _ => 1.0,
-        }
+            * match &self.base_def.passives.stacks {
+                Some(rule) if self.move_type != 'H' => {
+                    (1.0 + rule.speed_gain * self.passive.stacks as f32).min(STACK_SPEED_CAP)
+                }
+                _ => 1.0,
+            }
     }
 
     pub fn tick_passive(&mut self, fighting: bool) {

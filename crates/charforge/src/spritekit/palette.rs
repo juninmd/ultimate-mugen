@@ -16,12 +16,19 @@ fn opaque_colors(crops: &[Rgba]) -> BTreeMap<[u8; 3], u64> {
 fn median_cut(colors: Vec<([u8; 3], u64)>, target: usize) -> Vec<[u8; 3]> {
     let mut boxes = vec![colors];
     while boxes.len() < target {
-        let splittable = boxes.iter().enumerate().filter(|(_, b)| b.len() > 1).max_by_key(|(_, b)| {
-            (0..3).map(|c| channel_range(b, c)).max().unwrap_or(0) as u64 * b.iter().map(|(_, n)| n).sum::<u64>()
-        });
+        let splittable = boxes
+            .iter()
+            .enumerate()
+            .filter(|(_, b)| b.len() > 1)
+            .max_by_key(|(_, b)| {
+                (0..3).map(|c| channel_range(b, c)).max().unwrap_or(0) as u64
+                    * b.iter().map(|(_, n)| n).sum::<u64>()
+            });
         let Some((index, _)) = splittable else { break };
         let mut chosen = boxes.swap_remove(index);
-        let channel = (0..3).max_by_key(|&c| channel_range(&chosen, c)).unwrap_or(0);
+        let channel = (0..3)
+            .max_by_key(|&c| channel_range(&chosen, c))
+            .unwrap_or(0);
         chosen.sort_by_key(|(color, _)| color[channel]);
         let half = chosen.len() / 2;
         let upper = chosen.split_off(half);
@@ -45,7 +52,11 @@ fn average(colors: &[([u8; 3], u64)]) -> [u8; 3] {
             sums[c] += color[c] as u64 * count;
         }
     }
-    [(sums[0] / total) as u8, (sums[1] / total) as u8, (sums[2] / total) as u8]
+    [
+        (sums[0] / total) as u8,
+        (sums[1] / total) as u8,
+        (sums[2] / total) as u8,
+    ]
 }
 
 pub fn shared_palette(crops: &[Rgba], max_colors: usize) -> (Vec<[u8; 3]>, bool) {
@@ -60,8 +71,18 @@ pub fn shared_palette(crops: &[Rgba], max_colors: usize) -> (Vec<[u8; 3]>, bool)
 }
 
 fn nearest(palette: &[[u8; 3]], color: [u8; 3]) -> u8 {
-    let distance = |p: &[u8; 3]| (0..3).map(|c| (p[c] as i32 - color[c] as i32).pow(2)).sum::<i32>();
-    palette.iter().enumerate().skip(1).min_by_key(|(_, p)| distance(p)).map(|(i, _)| i as u8).unwrap_or(0)
+    let distance = |p: &[u8; 3]| {
+        (0..3)
+            .map(|c| (p[c] as i32 - color[c] as i32).pow(2))
+            .sum::<i32>()
+    };
+    palette
+        .iter()
+        .enumerate()
+        .skip(1)
+        .min_by_key(|(_, p)| distance(p))
+        .map(|(i, _)| i as u8)
+        .unwrap_or(0)
 }
 
 pub fn to_indexed(crop: &Rgba, palette: &[[u8; 3]]) -> Vec<u8> {
@@ -73,7 +94,9 @@ pub fn to_indexed(crop: &Rgba, palette: &[[u8; 3]]) -> Vec<u8> {
                 return 0;
             }
             let color = [pixel[0], pixel[1], pixel[2]];
-            *cache.entry(color).or_insert_with(|| nearest(palette, color))
+            *cache
+                .entry(color)
+                .or_insert_with(|| nearest(palette, color))
         })
         .collect()
 }

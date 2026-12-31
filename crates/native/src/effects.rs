@@ -1,18 +1,19 @@
 //! Projectile and super-move effects: a small tiny-skia canvas emulation that draws the `effect` frames of a fighter.
 //! Fighters themselves are never drawn here; they come from pixel-art PNG sprites (see `pixel.rs`).
-#[path = "effects/dragon.rs"] mod dragon;
+#[path = "effects/dragon.rs"]
+mod dragon;
 mod getsuga;
 use super::types::Box4;
 type B4 = [f64; 4];
-use ume_engine::chardef::ImageData;
 use serde_json::Value;
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 use tiny_skia::{
-    BlendMode, Color, FillRule, GradientStop, LineCap, LineJoin, Mask, Paint, Path,
-    PathBuilder, Pixmap, Point, RadialGradient, Rect, Shader, SpreadMode, Stroke, Transform,
+    BlendMode, Color, FillRule, GradientStop, LineCap, LineJoin, Mask, Paint, Path, PathBuilder,
+    Pixmap, Point, RadialGradient, Rect, Shader, SpreadMode, Stroke, Transform,
 };
+use ume_engine::chardef::ImageData;
 
 pub struct FrameArt {
     pub image: Option<Arc<ImageData>>,
@@ -1148,13 +1149,17 @@ pub fn render_effect(effect: &Value, with_images: bool, palette: Option<&Value>)
     let image = with_images.then(|| {
         let (e, ty, r) = (e.clone(), ty.to_string(), res());
         let (w, h) = ((width as u32).max(1), (height as u32).max(1));
-        ImageData::lazy(w, h, move || super::effect_res::with_res(r, || {
-            let Some(mut ctx) = Ctx::new(w, h) else { return Arc::new(vec![0; w as usize * h as usize * 4]) };
-            ctx.translate(axis_x, axis_y);
-            ctx.scale(res(), res());
-            draw_effect(&mut ctx, &ty, size, ph, col, col2, &e);
-            to_image(ctx.pm).rgba().clone()
-        }))
+        ImageData::lazy(w, h, move || {
+            super::effect_res::with_res(r, || {
+                let Some(mut ctx) = Ctx::new(w, h) else {
+                    return Arc::new(vec![0; w as usize * h as usize * 4]);
+                };
+                ctx.translate(axis_x, axis_y);
+                ctx.scale(res(), res());
+                draw_effect(&mut ctx, &ty, size, ph, col, col2, &e);
+                to_image(ctx.pm).rgba().clone()
+            })
+        })
     });
     FrameArt {
         image,

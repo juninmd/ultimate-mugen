@@ -9,19 +9,44 @@ impl App {
     pub(super) fn market_repo_line(&self, key: &str, count: usize, listed: u64) -> String {
         let items = tr3("itens", "items", "elementos");
         match self.market.access(key) {
-            Access::Refused => tr3("sem acesso · T para o token", "no access · T for the token", "sin acceso · T para el token").into(),
-            Access::Token => format!("{count} {items} · {} · {}", ago(listed), tr3("com token", "with token", "con token")),
+            Access::Refused => tr3(
+                "sem acesso · T para o token",
+                "no access · T for the token",
+                "sin acceso · T para el token",
+            )
+            .into(),
+            Access::Token => format!(
+                "{count} {items} · {} · {}",
+                ago(listed),
+                tr3("com token", "with token", "con token")
+            ),
             Access::Open => format!("{count} {items} · {}", ago(listed)),
         }
     }
 
     pub(super) fn market_token_line(&self, x: f32, y: f32, modal: bool, acts: &mut Vec<Act>) {
         let line = if self.market.has_general_token() {
-            tr3("Token geral: ativo (H altera)", "General token: active (H changes it)", "Token general: activo (H lo cambia)")
+            tr3(
+                "Token geral: ativo (H altera)",
+                "General token: active (H changes it)",
+                "Token general: activo (H lo cambia)",
+            )
         } else {
-            tr3("60 consultas por hora (H aumenta o limite)", "60 requests per hour (H raises the limit)", "60 consultas por hora (H aumenta el límite)")
+            tr3(
+                "60 consultas por hora (H aumenta o limite)",
+                "60 requests per hour (H raises the limit)",
+                "60 consultas por hora (H aumenta el límite)",
+            )
         };
-        self.ui.text(line, x + 16.0, y + 482.0, 13.0, hex("#a49cc0"), Align::Left, false);
+        self.ui.text(
+            line,
+            x + 16.0,
+            y + 482.0,
+            13.0,
+            hex("#a49cc0"),
+            Align::Left,
+            false,
+        );
         if self.clicked_rect(x + 8.0, y + 470.0, 314.0, 14.0) && !modal {
             acts.push(Act::GeneralToken);
         }
@@ -32,7 +57,11 @@ impl App {
         crate::market::ask::show_form(&self.market_form(&ask));
         #[cfg(not(target_arch = "wasm32"))]
         {
-            self.market_ui.entry = Some(TextEntry { ask, buf: String::new(), suggestion: 0 });
+            self.market_ui.entry = Some(TextEntry {
+                ask,
+                buf: String::new(),
+                suggestion: 0,
+            });
         }
     }
 
@@ -63,7 +92,10 @@ impl App {
             Ask::RepoToken(key) => Some(key.as_str()),
             _ => None,
         };
-        copy_for(ask, key.and_then(|k| self.market.state.repo(k)).map(|r| &r.repo))
+        copy_for(
+            ask,
+            key.and_then(|k| self.market.state.repo(k)).map(|r| &r.repo),
+        )
     }
 
     #[cfg(target_arch = "wasm32")]
@@ -114,9 +146,25 @@ impl App {
         let copy = self.market_ask_copy(&e.ask);
         let token = e.ask.is_token();
         self.ui.adapted_modal(x, y, w, h, VW, VH);
-        self.ui.text(&short(&copy.title, 52), x + 30.0, y + 48.0, 26.0, hex("#ffcc33"), Align::Left, true);
+        self.ui.text(
+            &short(&copy.title, 52),
+            x + 30.0,
+            y + 48.0,
+            26.0,
+            hex("#ffcc33"),
+            Align::Left,
+            true,
+        );
         for (i, line) in copy.lines.iter().enumerate() {
-            self.ui.text(line, x + 30.0, y + 82.0 + i as f32 * 24.0, 17.0, hex("#a49cc0"), Align::Left, false);
+            self.ui.text(
+                line,
+                x + 30.0,
+                y + 82.0 + i as f32 * 24.0,
+                17.0,
+                hex("#a49cc0"),
+                Align::Left,
+                false,
+            );
         }
         let field = y + 90.0 + copy.lines.len() as f32 * 24.0;
         self.ui.adapted_field(x + 30.0, field, w - 60.0, 46.0);
@@ -126,8 +174,20 @@ impl App {
             (true, n) => format!("{}  ({n})", "•".repeat(n.min(48))),
             _ => short(&e.buf, 70),
         };
-        let caret = if (self.ui.t * 2.0) as i32 % 2 == 0 { "|" } else { "" };
-        self.ui.text(&format!("{shown}{caret}"), x + 44.0, field + 32.0, 24.0, WHITE, Align::Left, false);
+        let caret = if (self.ui.t * 2.0) as i32 % 2 == 0 {
+            "|"
+        } else {
+            ""
+        };
+        self.ui.text(
+            &format!("{shown}{caret}"),
+            x + 44.0,
+            field + 32.0,
+            24.0,
+            WHITE,
+            Align::Left,
+            false,
+        );
         let mut below = field + 74.0;
         if !typing_supported() {
             let line = if token {
@@ -135,7 +195,15 @@ impl App {
             } else {
                 mt("Este aparelho não tem teclado em jogo: escolha uma sugestão abaixo.")
             };
-            self.ui.text(line, x + 30.0, below, 17.0, hex("#ff9e6d"), Align::Left, false);
+            self.ui.text(
+                line,
+                x + 30.0,
+                below,
+                17.0,
+                hex("#ff9e6d"),
+                Align::Left,
+                false,
+            );
             below += 26.0;
         }
         if !token {
@@ -147,19 +215,64 @@ impl App {
                 crate::open_link::open(url);
             }
         }
-        if self.market_has_token(&e.ask) && self.market_button(x + 290.0, by, 150.0, tr3("Remover token", "Remove token", "Quitar token"), "", hex("#ff4d6d"), true) {
+        if self.market_has_token(&e.ask)
+            && self.market_button(
+                x + 290.0,
+                by,
+                150.0,
+                tr3("Remover token", "Remove token", "Quitar token"),
+                "",
+                hex("#ff4d6d"),
+                true,
+            )
+        {
             self.market_answer(&e.ask, None);
             return;
         }
-        let paste = crate::clipboard::SUPPORTED && self.market_button(x + w - 440.0, by, 130.0, tr3("Colar", "Paste", "Pegar"), "", hex("#22b8cf"), true);
+        let paste = crate::clipboard::SUPPORTED
+            && self.market_button(
+                x + w - 440.0,
+                by,
+                130.0,
+                tr3("Colar", "Paste", "Pegar"),
+                "",
+                hex("#22b8cf"),
+                true,
+            );
         if paste || paste_keys() {
-            e.buf.push_str(crate::clipboard::text().unwrap_or_default().trim());
+            e.buf
+                .push_str(crate::clipboard::text().unwrap_or_default().trim());
         }
         let empty = e.buf.trim().is_empty();
-        let ok = self.market_button(x + w - 300.0, by, 130.0, if token { tr3("Salvar", "Save", "Guardar") } else { "OK" }, "", hex("#2ecc71"), !token || !empty) || is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::KpEnter);
-        let cancel = self.market_button(x + w - 160.0, by, 130.0, mt("Cancelar"), "", hex("#ff4d6d"), true) || is_key_pressed(KeyCode::Escape);
+        let ok = self.market_button(
+            x + w - 300.0,
+            by,
+            130.0,
+            if token {
+                tr3("Salvar", "Save", "Guardar")
+            } else {
+                "OK"
+            },
+            "",
+            hex("#2ecc71"),
+            !token || !empty,
+        ) || is_key_pressed(KeyCode::Enter)
+            || is_key_pressed(KeyCode::KpEnter);
+        let cancel = self.market_button(
+            x + w - 160.0,
+            by,
+            130.0,
+            mt("Cancelar"),
+            "",
+            hex("#ff4d6d"),
+            true,
+        ) || is_key_pressed(KeyCode::Escape);
         if ok && !(token && empty) {
-            let text = if empty { SUGGESTED[e.suggestion].0.to_string() } else { e.buf };
+            let text = if empty {
+                SUGGESTED[e.suggestion].0.to_string()
+            } else {
+                e.buf
+            };
             self.market_answer(&e.ask, Some(&text));
         } else if !cancel {
             self.market_ui.entry = Some(e);
@@ -183,15 +296,33 @@ impl App {
     }
 
     fn market_suggestions(&mut self, e: &mut TextEntry, x: f32, y: f32, w: f32) {
-        self.ui.text(mt("Sugestões"), x + 30.0, y, 18.0, hex("#a49cc0"), Align::Left, true);
+        self.ui.text(
+            mt("Sugestões"),
+            x + 30.0,
+            y,
+            18.0,
+            hex("#a49cc0"),
+            Align::Left,
+            true,
+        );
         for (i, (repo, desc)) in SUGGESTED.iter().enumerate() {
             let ry = y + 12.0 + i as f32 * 46.0;
             self.ui.adapted_row(x + 30.0, ry, w - 60.0, 40.0, true);
             if i == e.suggestion {
-                self.ui.adapted_highlight(("mkt.sug.x", "mkt.sug.y"), x + 30.0, ry, w - 60.0, 40.0);
+                self.ui
+                    .adapted_highlight(("mkt.sug.x", "mkt.sug.y"), x + 30.0, ry, w - 60.0, 40.0);
             }
-            self.ui.text(repo, x + 44.0, ry + 26.0, 20.0, WHITE, Align::Left, true);
-            self.ui.text(desc, x + 330.0, ry + 26.0, 16.0, hex("#a49cc0"), Align::Left, false);
+            self.ui
+                .text(repo, x + 44.0, ry + 26.0, 20.0, WHITE, Align::Left, true);
+            self.ui.text(
+                desc,
+                x + 330.0,
+                ry + 26.0,
+                16.0,
+                hex("#a49cc0"),
+                Align::Left,
+                false,
+            );
             if self.clicked_rect(x + 30.0, ry, w - 60.0, 40.0) {
                 e.suggestion = i;
                 e.buf = repo.to_string();

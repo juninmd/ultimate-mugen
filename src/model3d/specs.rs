@@ -38,11 +38,15 @@ pub(super) struct Spec {
 }
 
 fn embedded(character: &str) -> Option<&'static [(&'static str, &'static [u8])]> {
-    MODELS.iter().find(|(id, _)| *id == character).map(|(_, files)| *files)
+    MODELS
+        .iter()
+        .find(|(id, _)| *id == character)
+        .map(|(_, files)| *files)
 }
 
 fn file(character: &str, name: &str) -> Option<Bytes> {
-    let built_in = embedded(character).and_then(|files| files.iter().find(|(file, _)| *file == name));
+    let built_in =
+        embedded(character).and_then(|files| files.iter().find(|(file, _)| *file == name));
     match built_in {
         Some((_, bytes)) => Some(Bytes::Embedded(bytes)),
         None => ume_native::sprite_pack_file(character, name).map(Bytes::Packed),
@@ -75,10 +79,18 @@ pub(super) fn spec(character: &str, awakened: bool) -> Option<Spec> {
     let about: Description = serde_json::from_slice(&states).ok()?;
     let height = about.height.unwrap_or(DEFAULT_HEIGHT);
     let transformed = awakened.then(|| file(character, AWAKENED_MODEL)).flatten();
-    let height = if transformed.is_some() { about.awakened_height.unwrap_or(height) } else { height };
+    let height = if transformed.is_some() {
+        about.awakened_height.unwrap_or(height)
+    } else {
+        height
+    };
     let glb = match transformed {
         Some(glb) => glb,
         None => file(character, MODEL)?,
     };
-    Some(Spec { glb, states, height })
+    Some(Spec {
+        glb,
+        states,
+        height,
+    })
 }

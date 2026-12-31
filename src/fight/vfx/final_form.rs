@@ -31,7 +31,8 @@ fn quad(m: &mut Mesh, a: Vec2, b: Vec2, w: f32, ca: Color, cb: Color) {
     for (p, c) in [(a - n, ca), (a + n, ca), (b + n, cb), (b - n, cb)] {
         m.vertices.push(Vertex::new(p.x, p.y, 0.0, 0.0, 0.0, c));
     }
-    m.indices.extend([base, base + 1, base + 2, base, base + 2, base + 3]);
+    m.indices
+        .extend([base, base + 1, base + 2, base, base + 2, base + 3]);
 }
 
 impl Vfx {
@@ -45,8 +46,18 @@ impl Vfx {
         self.glow(x, y, 120.0, 0.9, col);
         self.glow(x, y, 46.0, 0.5, [1.0, 1.0, 1.0]);
         self.light(x, y, 360.0, 1.4, col);
-        self.spark_burst(x, y, 1.0, quality::count(48), 13.0, col, std::f32::consts::PI);
-        if super::awakening::look_of(f).is_none() { self.sheets.final_form(f.pos.x, x, y, feet); }
+        self.spark_burst(
+            x,
+            y,
+            1.0,
+            quality::count(48),
+            13.0,
+            col,
+            std::f32::consts::PI,
+        );
+        if super::awakening::look_of(f).is_none() {
+            self.sheets.final_form(f.pos.x, x, y, feet);
+        }
         if quality::level() >= 1 {
             self.cracks(f.pos.x, feet, 1.0, 96.0);
             self.cracks(f.pos.x, feet, -1.0, 96.0);
@@ -55,29 +66,56 @@ impl Vfx {
         self.radial = 0.9;
     }
 
-    pub(super) fn draw_final_aura(&self, tp: &dyn Fn(f32, f32) -> Vec2, s: f32, f: &Fighter, at: super::aura_anchor::AuraAnchor, col: [f32; 3], hgt: f32) {
+    pub(super) fn draw_final_aura(
+        &self,
+        tp: &dyn Fn(f32, f32) -> Vec2,
+        s: f32,
+        f: &Fighter,
+        at: super::aura_anchor::AuraAnchor,
+        col: [f32; 3],
+        hgt: f32,
+    ) {
         let k = surge(f);
         let body = tp(at.x, at.y - hgt * 0.38);
         let rx = 30.0 * s * (1.0 + 0.2 * (k - 1.0));
         let ry = hgt * 0.72 * s;
         let pulse = 0.85 + 0.15 * (self.clock * 9.0).sin();
-        let mut halo = Mesh { vertices: Vec::with_capacity(34), indices: Vec::with_capacity(96), texture: None };
-        halo.vertices.push(Vertex::new(body.x, body.y, 0.0, 0.0, 0.0, Color::new(1.0, 1.0, 1.0, 0.65 * pulse)));
+        let mut halo = Mesh {
+            vertices: Vec::with_capacity(34),
+            indices: Vec::with_capacity(96),
+            texture: None,
+        };
+        halo.vertices.push(Vertex::new(
+            body.x,
+            body.y,
+            0.0,
+            0.0,
+            0.0,
+            Color::new(1.0, 1.0, 1.0, 0.65 * pulse),
+        ));
         for i in 0..32 {
             let a = i as f32 / 32.0 * std::f32::consts::TAU;
             let wob = 1.0 + 0.12 * (a * 5.0 + self.clock * 7.0).sin();
             halo.vertices.push(Vertex::new(
                 body.x + a.cos() * rx * 2.6 * wob,
                 body.y + a.sin() * ry * wob,
-                0.0, 0.0, 0.0,
+                0.0,
+                0.0,
+                0.0,
                 Color::new(col[0], col[1], col[2], 0.0),
             ));
-            halo.indices.extend([0u16, 1 + i as u16, 1 + ((i + 1) % 32) as u16]);
+            halo.indices
+                .extend([0u16, 1 + i as u16, 1 + ((i + 1) % 32) as u16]);
         }
         draw_mesh(&halo);
-        let mut m = Mesh { vertices: Vec::with_capacity(BOLTS * SEGMENTS * 8), indices: Vec::with_capacity(BOLTS * SEGMENTS * 12), texture: None };
+        let mut m = Mesh {
+            vertices: Vec::with_capacity(BOLTS * SEGMENTS * 8),
+            indices: Vec::with_capacity(BOLTS * SEGMENTS * 12),
+            texture: None,
+        };
         let tick = (self.clock * 16.0) as u32;
-        let bolts = ((BOLTS as f32 * (0.55 + 0.45 * quality::level() as f32 / 2.0)) as usize).max(3);
+        let bolts =
+            ((BOLTS as f32 * (0.55 + 0.45 * quality::level() as f32 / 2.0)) as usize).max(3);
         for b in 0..bolts {
             let seed = tick.wrapping_mul(131).wrapping_add(b as u32 * 977);
             if hash(seed ^ 0xA5) < 0.04 {
@@ -91,11 +129,28 @@ impl Vfx {
                 let t = sg as f32 / SEGMENTS as f32;
                 let jx = (hash(seed ^ (sg as u32 * 17 + 3)) - 0.5) * 13.0 * s;
                 let jy = (hash(seed ^ (sg as u32 * 29 + 7)) - 0.5) * 13.0 * s;
-                let step = vec2(out.x * rx * 0.2 * reach + jx, out.y * ry * 0.09 * reach + jy);
+                let step = vec2(
+                    out.x * rx * 0.2 * reach + jx,
+                    out.y * ry * 0.09 * reach + jy,
+                );
                 let q = p + step;
                 let fade = 1.0 - t;
-                quad(&mut m, p, q, 6.5 * s * fade + 1.0, Color::new(col[0], col[1], col[2], 0.35 * fade), Color::new(col[0], col[1], col[2], 0.25 * fade));
-                quad(&mut m, p, q, 2.2 * s * fade + 0.6, Color::new(1.0, 1.0, 1.0, 0.95 * fade), Color::new(1.0, 1.0, 1.0, 0.7 * fade));
+                quad(
+                    &mut m,
+                    p,
+                    q,
+                    6.5 * s * fade + 1.0,
+                    Color::new(col[0], col[1], col[2], 0.35 * fade),
+                    Color::new(col[0], col[1], col[2], 0.25 * fade),
+                );
+                quad(
+                    &mut m,
+                    p,
+                    q,
+                    2.2 * s * fade + 0.6,
+                    Color::new(1.0, 1.0, 1.0, 0.95 * fade),
+                    Color::new(1.0, 1.0, 1.0, 0.7 * fade),
+                );
                 p = q;
             }
         }

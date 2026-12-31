@@ -5,7 +5,11 @@ const TOP_LEVEL: i32 = 8;
 
 impl Session {
     pub(super) fn carry_grudge(&mut self, rule: Option<GrudgeRule>) {
-        let rival = self.m.root_indices().into_iter().find(|&i| self.m.fighters[i].side == 1);
+        let rival = self
+            .m
+            .root_indices()
+            .into_iter()
+            .find(|&i| self.m.fighters[i].side == 1);
         if let (Some(rule), Some(i)) = (rule, rival) {
             self.m.bear_grudge(i, rule);
         }

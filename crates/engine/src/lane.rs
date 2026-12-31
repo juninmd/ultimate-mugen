@@ -28,13 +28,24 @@ pub struct LaneRules {
 
 impl Default for LaneRules {
     fn default() -> Self {
-        LaneRules { active: false, far: -20.0, near: 10.0, show_foe_hud: true, target_x: 0.0, bound_span: 0.0, gate: false }
+        LaneRules {
+            active: false,
+            far: -20.0,
+            near: 10.0,
+            show_foe_hud: true,
+            target_x: 0.0,
+            bound_span: 0.0,
+            gate: false,
+        }
     }
 }
 
 impl LaneRules {
     pub fn is_scrolling(&self, stage: &StageInfo) -> bool {
-        self.active && !self.gate && self.bound_span > 0.0 && stage.bound_left < self.target_x - self.bound_span - 0.5
+        self.active
+            && !self.gate
+            && self.bound_span > 0.0
+            && stage.bound_left < self.target_x - self.bound_span - 0.5
     }
 }
 
@@ -44,7 +55,9 @@ impl Match {
         if !f.is_helper || f.drift.loose {
             return f.lane;
         }
-        self.idx(f.root).map(|r| self.fighters[r].lane).unwrap_or(f.lane)
+        self.idx(f.root)
+            .map(|r| self.fighters[r].lane)
+            .unwrap_or(f.lane)
     }
 
     pub fn same_lane(&self, a: usize, b: usize) -> bool {
@@ -60,15 +73,26 @@ impl Match {
             return false;
         }
         let hero_at_exit = self.fighters.iter().any(|f| {
-            !f.is_helper && !f.destroyed && f.side == 0 && f.pos.x >= self.stage.bound_right - EXIT_REACH
+            !f.is_helper
+                && !f.destroyed
+                && f.side == 0
+                && f.pos.x >= self.stage.bound_right - EXIT_REACH
         });
         if hero_at_exit {
             self.lanes.gate = false;
             return false;
         }
         self.round_time = 0;
-        self.timer = if self.round_ticks > 0 { self.round_ticks } else { 99 * 60 };
-        for f in self.fighters.iter_mut().filter(|f| !f.is_helper && !f.destroyed && f.side != 0) {
+        self.timer = if self.round_ticks > 0 {
+            self.round_ticks
+        } else {
+            99 * 60
+        };
+        for f in self
+            .fighters
+            .iter_mut()
+            .filter(|f| !f.is_helper && !f.destroyed && f.side != 0)
+        {
             f.vel = V2::default();
             f.ctrl = false;
         }
@@ -76,7 +100,11 @@ impl Match {
     }
 
     pub(crate) fn lane_scroll_step(&mut self) -> bool {
-        if self.lanes.active && !self.lanes.show_foe_hud && self.round_state == 3 && self.winner_side == 0 {
+        if self.lanes.active
+            && !self.lanes.show_foe_hud
+            && self.round_state == 3
+            && self.winner_side == 0
+        {
             self.announce = None;
             self.slow_mo = self.slow_mo.min(5);
             let settled = self.roots().all(|f| {
@@ -101,7 +129,11 @@ impl Match {
             return false;
         }
         self.round_time = 0;
-        self.timer = if self.round_ticks > 0 { self.round_ticks } else { 99 * 60 };
+        self.timer = if self.round_ticks > 0 {
+            self.round_ticks
+        } else {
+            99 * 60
+        };
         let center = self.lanes.target_x;
         let target_left = center - self.lanes.bound_span;
         let hero_target_x = self.stage.p1x;
@@ -112,7 +144,11 @@ impl Match {
         let foe_entry = center + self.view_w * 0.36;
         let mut hero_arrived = true;
         let mut foe_slot = 0usize;
-        for f in self.fighters.iter_mut().filter(|f| !f.is_helper && !f.destroyed) {
+        for f in self
+            .fighters
+            .iter_mut()
+            .filter(|f| !f.is_helper && !f.destroyed)
+        {
             if f.side == 0 {
                 if f.pos.x < hero_target_x {
                     f.pos.x = (f.pos.x + pace * 0.85).min(hero_target_x);

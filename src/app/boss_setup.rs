@@ -20,28 +20,75 @@ impl App {
         let cap = squad_cap();
         let squad = self.boss.squad.clamp(1, cap);
         let daily = self.daily_boss();
-        let daily_name = daily.map(|i| self.reg.chars[i].name.to_uppercase()).unwrap_or_else(|| "?".into());
-        self.ui.adapted_header(tr3("MODO BOSS", "BOSS MODE", "MODO JEFE"), &format!("{squad}v1"), VW);
+        let daily_name = daily
+            .map(|i| self.reg.chars[i].name.to_uppercase())
+            .unwrap_or_else(|| "?".into());
+        self.ui.adapted_header(
+            tr3("MODO BOSS", "BOSS MODE", "MODO JEFE"),
+            &format!("{squad}v1"),
+            VW,
+        );
 
-        let squads: Vec<(usize, String)> = BOSS_SQUADS.iter().filter(|&&n| n <= cap).map(|&n| (n, n.to_string())).collect();
+        let squads: Vec<(usize, String)> = BOSS_SQUADS
+            .iter()
+            .filter(|&&n| n <= cap)
+            .map(|&n| (n, n.to_string()))
+            .collect();
         let picks = self.boss.picks();
-        let choices: Vec<(usize, String)> = pick_choices(squad).into_iter().map(|n| (n, if n == squad { tr3("TODOS", "ALL", "TODOS").to_string() } else { n.to_string() })).collect();
+        let choices: Vec<(usize, String)> = pick_choices(squad)
+            .into_iter()
+            .map(|n| {
+                (
+                    n,
+                    if n == squad {
+                        tr3("TODOS", "ALL", "TODOS").to_string()
+                    } else {
+                        n.to_string()
+                    },
+                )
+            })
+            .collect();
         let kinds = [
-            (true, format!("{} · {}", tr3("DO DIA", "DAILY", "DEL DÍA"), self.fit_line(&daily_name, 24.0, 300.0))),
+            (
+                true,
+                format!(
+                    "{} · {}",
+                    tr3("DO DIA", "DAILY", "DEL DÍA"),
+                    self.fit_line(&daily_name, 24.0, 300.0)
+                ),
+            ),
             (false, tr3("ESCOLHER", "CHOOSE", "ELEGIR").to_string()),
         ];
         let mut changed = false;
-        if let Some(n) = self.arena_row(ROW_SQUAD, row, tr3("SUA EQUIPE", "YOUR SQUAD", "TU EQUIPO"), &squads, squad) {
+        if let Some(n) = self.arena_row(
+            ROW_SQUAD,
+            row,
+            tr3("SUA EQUIPE", "YOUR SQUAD", "TU EQUIPO"),
+            &squads,
+            squad,
+        ) {
             self.boss.squad = n;
             row = ROW_SQUAD;
             changed = true;
         }
-        if let Some(n) = self.arena_row(ROW_PICKS, row, tr3("VOCÊ ESCOLHE", "YOU PICK", "TÚ ELIGES"), &choices, picks) {
+        if let Some(n) = self.arena_row(
+            ROW_PICKS,
+            row,
+            tr3("VOCÊ ESCOLHE", "YOU PICK", "TÚ ELIGES"),
+            &choices,
+            picks,
+        ) {
             self.boss.choose_picks(n);
             row = ROW_PICKS;
             changed = true;
         }
-        if let Some(daily) = self.arena_row(ROW_BOSS, row, tr3("CHEFE", "BOSS", "JEFE"), &kinds, self.boss.daily) {
+        if let Some(daily) = self.arena_row(
+            ROW_BOSS,
+            row,
+            tr3("CHEFE", "BOSS", "JEFE"),
+            &kinds,
+            self.boss.daily,
+        ) {
             self.boss.daily = daily;
             row = ROW_BOSS;
             changed = true;
@@ -69,8 +116,20 @@ impl App {
         }
 
         let info_y = 400.0;
-        Panel::note(&self.ui, Rect::new(120.0, info_y, VW - 240.0, 180.0), hex("#e5213f"));
-        self.ui.text(&rules_line(), VW / 2.0, info_y + 44.0, 24.0, hex("#b3122c"), Align::Center, true);
+        Panel::note(
+            &self.ui,
+            Rect::new(120.0, info_y, VW - 240.0, 180.0),
+            hex("#e5213f"),
+        );
+        self.ui.text(
+            &rules_line(),
+            VW / 2.0,
+            info_y + 44.0,
+            24.0,
+            hex("#b3122c"),
+            Align::Center,
+            true,
+        );
         let wide = (BOSS_ARENA_HALF_WIDTH * 2.0) as u32;
         let stun = BOSS_STUN_TICKS / 60;
         let mut lines = vec![
@@ -94,13 +153,29 @@ impl App {
         for (n, text) in lines.iter().enumerate() {
             let shown = self.fit_line(text, 18.0, VW - 280.0);
             let ink = if n == 3 { hex("#8a3f00") } else { INK };
-            self.ui.text(&shown, 144.0, info_y + 86.0 + n as f32 * gap, 18.0, ink, Align::Left, false);
+            self.ui.text(
+                &shown,
+                144.0,
+                info_y + 86.0 + n as f32 * gap,
+                18.0,
+                ink,
+                Align::Left,
+                false,
+            );
         }
 
         let go = (VW / 2.0 - 170.0, 610.0, 340.0, 70.0);
         let hot = row == ROW_GO || self.hover_rect(go.0, go.1, go.2, go.3);
-        self.ui.adapted_button(go.0, go.1, go.2, go.3, tr3("ESCOLHER LUTADORES", "PICK FIGHTERS", "ELEGIR LUCHADORES"), hot);
-        let start = self.clicked_rect(go.0, go.1, go.2, go.3) || (self.c.pressed(nav::OK | nav::START) && row == ROW_GO);
+        self.ui.adapted_button(
+            go.0,
+            go.1,
+            go.2,
+            go.3,
+            tr3("ESCOLHER LUTADORES", "PICK FIGHTERS", "ELEGIR LUCHADORES"),
+            hot,
+        );
+        let start = self.clicked_rect(go.0, go.1, go.2, go.3)
+            || (self.c.pressed(nav::OK | nav::START) && row == ROW_GO);
         if self.c.pressed(nav::BACK) || is_key_pressed(KeyCode::Escape) {
             self.audio.sfx("cancel");
             self.screen = Screen::Menu { cur: 15 };
@@ -118,7 +193,10 @@ impl App {
 
     fn daily_record_line(&self, daily: Option<usize>) -> Option<String> {
         let boss = &self.reg.chars.get(daily?)?.id;
-        let best = self.player.boss_best.of(&crate::tower::utc_date_key(), boss)?;
+        let best = self
+            .player
+            .boss_best
+            .of(&crate::tower::utc_date_key(), boss)?;
         let (squad, time) = (best.squad, crate::player_card::clock(best.seconds));
         Some(
             tr3(
@@ -141,7 +219,9 @@ fn squad_line(picks: usize, cpu: usize) -> String {
         .to_string();
     }
     tr3(
-        &format!("Escolhidos por você: {picks}. Sorteados pela CPU para completar a equipe: {cpu}."),
+        &format!(
+            "Escolhidos por você: {picks}. Sorteados pela CPU para completar a equipe: {cpu}."
+        ),
         &format!("Picked by you: {picks}. Drawn by the CPU to fill the squad: {cpu}."),
         &format!("Elegidos por ti: {picks}. Sorteados por la CPU para completar el equipo: {cpu}."),
     )

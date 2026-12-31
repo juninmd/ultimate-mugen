@@ -1,9 +1,9 @@
 use crate::app::App;
 use crate::audio::Audio;
 use crate::controls::Controls;
+use crate::gfx::{is_key_pressed, KeyCode};
 use crate::i18n::tr3;
 use crate::session::Session;
-use crate::gfx::{is_key_pressed, KeyCode};
 
 pub(crate) const TOAST_SECONDS: f32 = 2.0;
 
@@ -22,7 +22,13 @@ pub(crate) fn step(s: &mut Session, c: &mut Controls, audio: &mut Audio) -> Stri
 
 impl App {
     pub(crate) fn training_step_frame(&mut self) {
-        let App { session, c, audio, pause, .. } = self;
+        let App {
+            session,
+            c,
+            audio,
+            pause,
+            ..
+        } = self;
         let Some(s) = session.as_mut() else { return };
         let label = step(s, c, audio);
         pause.toast = Some((label, TOAST_SECONDS));

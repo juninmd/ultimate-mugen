@@ -2,8 +2,7 @@ use crate::storm_form::{ordeal_match, run, storm_events, strike, HERO, VILLAIN};
 use ume_engine::ai::Ai;
 use ume_engine::input::{k, InputSource};
 use ume_engine::matchs::{
-    Match, Mirage, OrdealEvent, Rite, CLARITY_TICKS, ENGINE_STATE_BOSS_STUN, IMAGE_STEP,
-    MAX_IMAGES,
+    Match, Mirage, OrdealEvent, Rite, CLARITY_TICKS, ENGINE_STATE_BOSS_STUN, IMAGE_STEP, MAX_IMAGES,
 };
 
 const HOME: f32 = 260.0;
@@ -66,7 +65,9 @@ fn four_of_her_stand_in_a_row_and_she_may_be_any_of_them() {
         seats.insert(row.iter().filter(|x| **x < HOME).count());
         row.push(HOME);
         row.sort_by(f32::total_cmp);
-        assert!(row.windows(2).all(|p| (p[1] - p[0] - IMAGE_STEP).abs() < 0.1));
+        assert!(row
+            .windows(2)
+            .all(|p| (p[1] - p[0] - IMAGE_STEP).abs() < 0.1));
     }
     assert_eq!(seats.len(), MAX_IMAGES + 1);
 }
@@ -121,7 +122,11 @@ fn no_image_ever_stands_outside_the_map() {
     for x in [-edge, -edge + 200.0, 0.0, edge - 200.0, edge] {
         hold(&mut m, 0.0, x, 0);
         hold(&mut m, 0.0, x, 0);
-        assert!(images(&m).iter().all(|x| x.abs() < edge), "{:?}", images(&m));
+        assert!(
+            images(&m).iter().all(|x| x.abs() < edge),
+            "{:?}",
+            images(&m)
+        );
     }
     for rite in [Rite::Tempest, Rite::Moonless] {
         assert!(ordeal_match(rite).ordeal.unwrap().mirage.lamps().is_empty());
@@ -136,7 +141,9 @@ fn she_hides_among_new_images_after_the_wind_globe() {
     for _ in 0..500 {
         let events = run(&mut m, 1);
         m.fighters[HERO].life = m.fighters[HERO].life_max;
-        back |= events.iter().any(|e| matches!(e, OrdealEvent::Dealt { .. }));
+        back |= events
+            .iter()
+            .any(|e| matches!(e, OrdealEvent::Dealt { .. }));
         if back {
             break;
         }

@@ -25,7 +25,13 @@ pub(super) struct Placement {
 const VIEW_MARGIN: f32 = 96.0;
 
 pub(super) fn own_size(def: &CharDef) -> bool {
-    def.source == Source::Mugen && def.constants.get("size.proj.doscale").copied().unwrap_or(0.0) == 0.0
+    def.source == Source::Mugen
+        && def
+            .constants
+            .get("size.proj.doscale")
+            .copied()
+            .unwrap_or(0.0)
+            == 0.0
 }
 
 impl Placement {
@@ -37,19 +43,25 @@ impl Placement {
         pose: &Pose,
         shake: [f32; 2],
     ) -> Self {
-        let lscl = if !pose.explod && def.fills_view(spr, pose.scale) { pose.lscl / def.fit } else { pose.lscl };
+        let lscl = if !pose.explod && def.fills_view(spr, pose.scale) {
+            pose.lscl / def.fit
+        } else {
+            pose.lscl
+        };
         let k = spr.scale * lscl;
         let (size, offset) = if pose.explod {
             (pose.scale, pose.scale)
         } else {
-            ([def.scale_x * pose.scale[0], def.scale_y * pose.scale[1]], [def.scale_x, def.scale_y])
+            (
+                [def.scale_x * pose.scale[0], def.scale_y * pose.scale[1]],
+                [def.scale_x, def.scale_y],
+            )
         };
         let kx = k * size[0] * fr.xscale;
         let ky = k * size[1] * fr.yscale;
         let flip = (pose.facing < 0.0) ^ fr.flip_h;
         let vflip = fr.flip_v ^ pose.vflip;
-        let px =
-            MatchRenderer::sx(m, pose.x) + fr.x * lscl * offset[0] * pose.facing + shake[0];
+        let px = MatchRenderer::sx(m, pose.x) + fr.x * lscl * offset[0] * pose.facing + shake[0];
         let py = MatchRenderer::sy(m, pose.y) + fr.y * lscl * offset[1] + shake[1];
         let axis_x = if flip {
             spr.width - spr.axis_x
@@ -78,11 +90,14 @@ impl Placement {
             let reach = if turned { self.reach() } else { 0.0 };
             hi.max(pivot + reach) < -VIEW_MARGIN || lo.min(pivot - reach) > view + VIEW_MARGIN
         };
-        outside(self.left, self.w, self.anchor[0], view[0]) || outside(self.top, self.h, self.anchor[1], view[1])
+        outside(self.left, self.w, self.anchor[0], view[0])
+            || outside(self.top, self.h, self.anchor[1], view[1])
     }
 
     fn reach(&self) -> f32 {
-        let far = |start: f32, len: f32, pivot: f32| (start - pivot).abs().max((start + len - pivot).abs());
+        let far = |start: f32, len: f32, pivot: f32| {
+            (start - pivot).abs().max((start + len - pivot).abs())
+        };
         far(self.left, self.w, self.anchor[0]).hypot(far(self.top, self.h, self.anchor[1]))
     }
 
@@ -103,7 +118,15 @@ mod tests {
     const VIEW: [f32; 2] = [640.0, 360.0];
 
     fn standing_at(x: f32) -> Placement {
-        Placement { anchor: [x, 300.0], left: x - 40.0, top: 180.0, w: 80.0, h: 120.0, flip: false, vflip: false }
+        Placement {
+            anchor: [x, 300.0],
+            left: x - 40.0,
+            top: 180.0,
+            w: 80.0,
+            h: 120.0,
+            flip: false,
+            vflip: false,
+        }
     }
 
     #[test]
@@ -117,14 +140,30 @@ mod tests {
 
     #[test]
     fn a_long_beam_turned_toward_the_view_is_still_drawn() {
-        let beam = Placement { anchor: [320.0, -300.0], left: 320.0, top: -310.0, w: 900.0, h: 20.0, flip: false, vflip: false };
+        let beam = Placement {
+            anchor: [320.0, -300.0],
+            left: 320.0,
+            top: -310.0,
+            w: 900.0,
+            h: 20.0,
+            flip: false,
+            vflip: false,
+        };
         assert!(beam.off_view(VIEW, false));
         assert!(!beam.off_view(VIEW, true));
     }
 
     #[test]
     fn a_mirrored_sprite_with_a_negative_width_uses_both_of_its_edges() {
-        let mirrored = Placement { anchor: [800.0, 300.0], left: 800.0, top: 180.0, w: -300.0, h: 120.0, flip: true, vflip: false };
+        let mirrored = Placement {
+            anchor: [800.0, 300.0],
+            left: 800.0,
+            top: 180.0,
+            w: -300.0,
+            h: 120.0,
+            flip: true,
+            vflip: false,
+        };
         assert!(!mirrored.off_view(VIEW, false));
     }
 
@@ -132,15 +171,46 @@ mod tests {
     fn a_mugen_explod_ignores_the_body_size_of_its_owner() {
         let mut def = CharDef::empty("big");
         (def.scale_x, def.scale_y) = (1.8, 1.8);
-        let m = Match::new(ume_engine::common::common_def(), None, ume_engine::common::flat_stage());
-        let spr = Sprite { image: None, width: 100.0, height: 50.0, axis_x: 0.0, axis_y: 0.0, scale: 1.0 };
+        let m = Match::new(
+            ume_engine::common::common_def(),
+            None,
+            ume_engine::common::flat_stage(),
+        );
+        let spr = Sprite {
+            image: None,
+            width: 100.0,
+            height: 50.0,
+            axis_x: 0.0,
+            axis_y: 0.0,
+            scale: 1.0,
+        };
         let fr = AnimFrame {
-            group: 0, index: 0, x: 10.0, y: 0.0, time: 1, flip_h: false, flip_v: false,
-            blend: ume_engine::chardef::Blend::None, alpha: None, xscale: 1.0, yscale: 1.0, angle: 0.0, clsn1: vec![], clsn2: vec![],
+            group: 0,
+            index: 0,
+            x: 10.0,
+            y: 0.0,
+            time: 1,
+            flip_h: false,
+            flip_v: false,
+            blend: ume_engine::chardef::Blend::None,
+            alpha: None,
+            xscale: 1.0,
+            yscale: 1.0,
+            angle: 0.0,
+            clsn1: vec![],
+            clsn2: vec![],
             interp: None,
         };
         let place = |explod| {
-            let pose = Pose { x: 0.0, y: 0.0, facing: 1.0, lscl: 1.0, scale: [0.5, 0.5], vflip: false, explod };
+            let pose = Pose {
+                x: 0.0,
+                y: 0.0,
+                facing: 1.0,
+                lscl: 1.0,
+                scale: [0.5, 0.5],
+                vflip: false,
+                explod,
+            };
             Placement::new(&m, &def, &spr, &fr, &pose, [0.0, 0.0])
         };
         let (body, effect) = (place(false), place(true));

@@ -15,9 +15,17 @@ pub(super) struct Geo {
 
 pub(super) fn geo(grid: bool) -> Geo {
     if grid {
-        Geo { cols: GRID_COLS, vis: GRID_ROWS, line_h: CARD_H + CARD_GAP }
+        Geo {
+            cols: GRID_COLS,
+            vis: GRID_ROWS,
+            line_h: CARD_H + CARD_GAP,
+        }
     } else {
-        Geo { cols: 1, vis: LIST_ROWS, line_h: LIST_ROW_H }
+        Geo {
+            cols: 1,
+            vis: LIST_ROWS,
+            line_h: LIST_ROW_H,
+        }
     }
 }
 
@@ -42,17 +50,36 @@ impl App {
         let max = total.div_ceil(g.cols).saturating_sub(g.vis) as i64;
         self.market_ui.scroll = (self.market_ui.scroll as i64 + delta).clamp(0, max) as usize;
         let first = self.market_ui.scroll * g.cols;
-        let last = ((self.market_ui.scroll + g.vis) * g.cols).min(total).saturating_sub(1);
+        let last = ((self.market_ui.scroll + g.vis) * g.cols)
+            .min(total)
+            .saturating_sub(1);
         self.market_ui.cur = self.market_ui.cur.clamp(first, last.max(first));
     }
 
-    fn market_item_rect(g: Geo, grid: bool, rx: f32, ry: f32, rw: f32, slot: usize) -> (f32, f32, f32, f32) {
+    fn market_item_rect(
+        g: Geo,
+        grid: bool,
+        rx: f32,
+        ry: f32,
+        rw: f32,
+        slot: usize,
+    ) -> (f32, f32, f32, f32) {
         let top = ry + AREA_TOP;
         if grid {
             let (col, line) = (slot % g.cols, slot / g.cols);
-            (rx + 12.0 + col as f32 * (CARD_W + CARD_GAP), top + line as f32 * g.line_h, CARD_W, CARD_H)
+            (
+                rx + 12.0 + col as f32 * (CARD_W + CARD_GAP),
+                top + line as f32 * g.line_h,
+                CARD_W,
+                CARD_H,
+            )
         } else {
-            (rx + 8.0, top + slot as f32 * g.line_h, rw - 16.0, LIST_ROW_H - 2.0)
+            (
+                rx + 8.0,
+                top + slot as f32 * g.line_h,
+                rw - 16.0,
+                LIST_ROW_H - 2.0,
+            )
         }
     }
 
@@ -65,16 +92,28 @@ impl App {
         let in_area = self.hover_rect(rx, ry + AREA_TOP, rw, area_h);
         let wheel = mouse_wheel().1;
         if !modal && wheel != 0.0 && in_area {
-            self.market_scroll_by(g, total, -(wheel.signum() as i64) * if grid { 1 } else { 3 });
+            self.market_scroll_by(
+                g,
+                total,
+                -(wheel.signum() as i64) * if grid { 1 } else { 3 },
+            );
         }
         let pointer = self.ui.to_virtual(mouse_position().into());
-        let moving = mouse_delta_position().length() > 0.0 && self.market_ui.pointer.travelled <= DRAG_SLOP;
+        let moving =
+            mouse_delta_position().length() > 0.0 && self.market_ui.pointer.travelled <= DRAG_SLOP;
         let installing = self.market.current_name().filter(|_| self.market.busy());
         let mut hit: Option<usize> = None;
         let first = self.market_ui.scroll * g.cols;
-        for (slot, (vi, row)) in rows.iter().enumerate().skip(first).take(g.cols * g.vis).enumerate() {
+        for (slot, (vi, row)) in rows
+            .iter()
+            .enumerate()
+            .skip(first)
+            .take(g.cols * g.vis)
+            .enumerate()
+        {
             let (x, y, w, h) = Self::market_item_rect(g, grid, rx, ry, rw, slot);
-            let hover = pointer.x >= x && pointer.x <= x + w && pointer.y >= y && pointer.y <= y + h;
+            let hover =
+                pointer.x >= x && pointer.x <= x + w && pointer.y >= y && pointer.y <= y + h;
             if hover && !modal {
                 hit = Some(vi);
                 if moving {
@@ -93,11 +132,23 @@ impl App {
         self.market_scrollbar(g, total, rx, ry, rw, area_h);
     }
 
-    fn market_pointer(&mut self, rows: &[Row], g: Geo, hit: Option<usize>, in_area: bool, modal: bool) {
+    fn market_pointer(
+        &mut self,
+        rows: &[Row],
+        g: Geo,
+        hit: Option<usize>,
+        in_area: bool,
+        modal: bool,
+    ) {
         let y = self.ui.to_virtual(mouse_position().into()).y;
         let down = is_mouse_button_down(MouseButton::Left);
         if !modal && in_area && is_mouse_button_pressed(MouseButton::Left) {
-            self.market_ui.pointer = Pointer { active: true, hit, last_y: y, ..Default::default() };
+            self.market_ui.pointer = Pointer {
+                active: true,
+                hit,
+                last_y: y,
+                ..Default::default()
+            };
         }
         if !self.market_ui.pointer.active {
             return;
@@ -136,7 +187,19 @@ impl App {
         }
         let frac = self.market_ui.scroll as f32 / (lines - g.vis) as f32;
         let top = ry + AREA_TOP;
-        self.ui.rect(rx + rw - 6.0, top, 4.0, area_h, Color::new(1.0, 1.0, 1.0, 0.08));
-        self.ui.rect(rx + rw - 6.0, top + frac * (area_h - 40.0), 4.0, 40.0, hex("#ffcc33"));
+        self.ui.rect(
+            rx + rw - 6.0,
+            top,
+            4.0,
+            area_h,
+            Color::new(1.0, 1.0, 1.0, 0.08),
+        );
+        self.ui.rect(
+            rx + rw - 6.0,
+            top + frac * (area_h - 40.0),
+            4.0,
+            40.0,
+            hex("#ffcc33"),
+        );
     }
 }

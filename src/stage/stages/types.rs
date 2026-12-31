@@ -58,7 +58,12 @@ pub enum StageArt {
         particles: Vec<Particle>,
         tint: Option<[f32; 4]>,
     },
-    Illustrated { image: Arc<ImageData>, frames: Vec<Arc<ImageData>>, ambience: &'static ambience::Profile, span: f32 },
+    Illustrated {
+        image: Arc<ImageData>,
+        frames: Vec<Arc<ImageData>>,
+        ambience: &'static ambience::Profile,
+        span: f32,
+    },
     Mugen(Box<MugenBg>),
 }
 pub struct Stage {

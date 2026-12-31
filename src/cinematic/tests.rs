@@ -5,7 +5,11 @@ use super::{close_up, frame_with, Rig, Sample, Subject};
 use ume_engine::matchs::Match;
 
 fn duel() -> Match {
-    let mut m = Match::new(ume_engine::common::common_def(), None, ume_engine::common::flat_stage());
+    let mut m = Match::new(
+        ume_engine::common::common_def(),
+        None,
+        ume_engine::common::flat_stage(),
+    );
     m.add_player(ume_engine::common::common_def(), 0, 0, 1);
     m.add_player(ume_engine::common::common_def(), 1, 0, 2);
     m.fighters[0].pos.x = -60.0;
@@ -37,8 +41,14 @@ fn the_shipped_toml_parses_into_non_empty_shots_that_fit_the_round_windows() {
     let cfg = defaults();
     let total = |beats: &[Beat]| beats.iter().map(|b| b.duration).sum::<f32>();
     assert!(cfg.enabled);
-    assert!(total(&cfg.intro) <= (60.0 + 170.0) / 60.0 + 0.01, "intro must end before FIGHT");
-    assert!(total(&cfg.victory) <= 170.0 / 60.0, "victory must fit the shortest win pose");
+    assert!(
+        total(&cfg.intro) <= (60.0 + 170.0) / 60.0 + 0.01,
+        "intro must end before FIGHT"
+    );
+    assert!(
+        total(&cfg.victory) <= 170.0 / 60.0,
+        "victory must fit the shortest win pose"
+    );
 }
 
 #[test]
@@ -51,8 +61,14 @@ fn the_intro_hands_the_camera_from_p1_to_p2_then_pulls_back_to_neutral() {
     assert_eq!(frame_with(&m, &cfg).unwrap().subject, Subject::P2);
     intro_at(&mut m, 227);
     let end = frame_with(&m, &cfg).unwrap().sample;
-    assert!(end.zoom.abs() < 0.02 && end.focus < 0.02 && end.yaw == 0.0, "{end:?}");
-    assert!(end.pitch.abs() + end.lens + end.detail + end.sweep.abs() < 0.01, "{end:?}");
+    assert!(
+        end.zoom.abs() < 0.02 && end.focus < 0.02 && end.yaw == 0.0,
+        "{end:?}"
+    );
+    assert!(
+        end.pitch.abs() + end.lens + end.detail + end.sweep.abs() < 0.01,
+        "{end:?}"
+    );
 }
 
 #[test]
@@ -76,23 +92,38 @@ fn only_the_round_winner_orbits_a_full_turn_during_victory() {
     m.round_time = 169;
     let frame = frame_with(&m, &cfg).unwrap();
     assert!(frame.covers(1, m.winner_side) && !frame.covers(0, m.winner_side));
-    assert!((frame.sample.yaw - std::f32::consts::TAU).abs() < 0.05, "{:?}", frame.sample);
+    assert!(
+        (frame.sample.yaw - std::f32::consts::TAU).abs() < 0.05,
+        "{:?}",
+        frame.sample
+    );
     m.winner_side = -2;
     assert!(frame_with(&m, &cfg).is_none(), "a draw has no hero shot");
 }
 
 #[test]
 fn the_disabled_flag_and_user_overrides_are_honoured() {
-    let off = Config::parse(include_str!("../../assets/cinematic.toml"), Some("enabled = false"));
+    let off = Config::parse(
+        include_str!("../../assets/cinematic.toml"),
+        Some("enabled = false"),
+    );
     let mut m = duel();
     intro_at(&mut m, 30);
     assert!(frame_with(&m, &off).is_none());
     let custom = "[[victory]]\nsubject = \"both\"\nduration = 2.0\nzoom = [0.0, 0.3]\n";
     let cfg = Config::parse(include_str!("../../assets/cinematic.toml"), Some(custom));
     assert_eq!(cfg.victory.len(), 1);
-    assert_eq!(cfg.intro.len(), defaults().intro.len(), "untouched sections keep the defaults");
+    assert_eq!(
+        cfg.intro.len(),
+        defaults().intro.len(),
+        "untouched sections keep the defaults"
+    );
     let broken = Config::parse(include_str!("../../assets/cinematic.toml"), Some("[[intro"));
-    assert_eq!(broken.intro.len(), defaults().intro.len(), "invalid user file falls back to the defaults");
+    assert_eq!(
+        broken.intro.len(),
+        defaults().intro.len(),
+        "invalid user file falls back to the defaults"
+    );
 }
 
 #[test]
@@ -125,7 +156,10 @@ fn the_rig_eases_toward_the_subject_and_back_without_snapping() {
     }
     assert!(rig.zoom(1.0) > 0.3);
     let mid = (0.0, 0.0);
-    assert!(rig.focus(mid, 1.0).0 != mid.0, "focus must lean toward the subject");
+    assert!(
+        rig.focus(mid, 1.0).0 != mid.0,
+        "focus must lean toward the subject"
+    );
     assert_eq!(rig.focus(mid, 0.0), mid, "reduce motion disables the pan");
     m.round_state = 2;
     rig.retarget(&m);
@@ -137,7 +171,11 @@ fn the_rig_eases_toward_the_subject_and_back_without_snapping() {
 
 #[test]
 fn a_face_close_up_lands_the_aim_point_on_the_chest_line() {
-    let view = Sample { detail: 1.0, aim: 0.88, ..Default::default() };
+    let view = Sample {
+        detail: 1.0,
+        aim: 0.88,
+        ..Default::default()
+    };
     let (mut scale, mut feet) = (2.0, 500.0);
     let height = 100.0;
     let chest_line = feet - 0.55 * height * scale;
@@ -148,5 +186,9 @@ fn a_face_close_up_lands_the_aim_point_on_the_chest_line() {
     assert!((aim_y - chest_line).abs() < 1e-3, "{aim_y} vs {chest_line}");
     let (mut s2, mut f2) = (2.0, 500.0);
     assert_eq!(close_up(&mut s2, &mut f2, height, &Sample::default()), 0.0);
-    assert_eq!((s2, f2), (2.0, 500.0), "no detail leaves the placement untouched");
+    assert_eq!(
+        (s2, f2),
+        (2.0, 500.0),
+        "no detail leaves the placement untouched"
+    );
 }

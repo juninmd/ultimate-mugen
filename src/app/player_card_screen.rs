@@ -40,21 +40,29 @@ impl App {
         if self.replaying.is_some() || self.mode == Mode::Training {
             return;
         }
-        let (Some(me), Some(rival)) = (self.reg.chars.get(self.sel.0), self.reg.chars.get(self.sel.1)) else {
+        let (Some(me), Some(rival)) = (
+            self.reg.chars.get(self.sel.0),
+            self.reg.chars.get(self.sel.1),
+        ) else {
             return;
         };
         let (me, rival) = (me.id.clone(), rival.id.clone());
         let bout = self.bout_summary(winner == 0, &me);
         let (date, seed, roster) = self.daily_key();
         let reward = self.player.record_bout(&bout, &rival, &date, seed, &roster);
-        self.player.record_set_meta(self.mode.key(), bout.seconds, &date);
+        self.player
+            .record_set_meta(self.mode.key(), bout.seconds, &date);
         self.last_reward = Some(reward);
         self.difficulty_track(winner == 0);
     }
 
     pub(super) fn fighter_index(&self, id: &str) -> Option<usize> {
         let bare = |id: &str| id.strip_prefix("umf:").unwrap_or(id).to_ascii_lowercase();
-        self.reg.chars.iter().position(|c| c.id.eq_ignore_ascii_case(id)).or_else(|| self.reg.chars.iter().position(|c| bare(&c.id) == bare(id)))
+        self.reg
+            .chars
+            .iter()
+            .position(|c| c.id.eq_ignore_ascii_case(id))
+            .or_else(|| self.reg.chars.iter().position(|c| bare(&c.id) == bare(id)))
     }
 
     pub(super) fn fighter_name(&self, id: &str) -> String {
@@ -100,7 +108,9 @@ impl App {
                     tab = i;
                 }
             }
-            if tab == 0 && (self.c.pressed(nav::OK) || self.clicked_rect(EDIT_X, EDIT_Y, EDIT_W, EDIT_H)) {
+            if tab == 0
+                && (self.c.pressed(nav::OK) || self.clicked_rect(EDIT_X, EDIT_Y, EDIT_W, EDIT_H))
+            {
                 self.card_edit = Some(CardEdit::open(&self.player.card));
             }
             if self.c.pressed(nav::BACK) {
@@ -117,14 +127,26 @@ impl App {
         self.ui.motes(30, 0.8);
         self.ui.adapted_header(
             tr3("FICHA DO JOGADOR", "PLAYER CARD", "FICHA DEL JUGADOR"),
-            tr3("Salva neste aparelho", "Saved on this device", "Guardada en este dispositivo"),
+            tr3(
+                "Salva neste aparelho",
+                "Saved on this device",
+                "Guardada en este dispositivo",
+            ),
             VW,
         );
         for i in 0..TABS {
             let (x, active) = (TAB_X + i as f32 * TAB_STEP, i == tab);
             self.ui.adapted_tab(x, TAB_Y, TAB_W, TAB_H, active);
             let color = if active { WHITE } else { hex("#a49cc0") };
-            self.ui.text(tab_label(i), x + TAB_W / 2.0, TAB_Y + TAB_H * 0.68, 20.0, color, Align::Center, active);
+            self.ui.text(
+                tab_label(i),
+                x + TAB_W / 2.0,
+                TAB_Y + TAB_H * 0.68,
+                20.0,
+                color,
+                Align::Center,
+                active,
+            );
         }
         match tab {
             0 => self.card_tab(),
@@ -136,7 +158,11 @@ impl App {
         }
         self.card_edit_draw();
         self.ui.text(
-            tr3("Esq/Dir abas · OK editar ficha · Esc voltar", "Left/Right tabs · OK edit card · Esc back", "Izq/Der pestañas · OK editar ficha · Esc volver"),
+            tr3(
+                "Esq/Dir abas · OK editar ficha · Esc voltar",
+                "Left/Right tabs · OK edit card · Esc back",
+                "Izq/Der pestañas · OK editar ficha · Esc volver",
+            ),
             VW / 2.0,
             VH - 16.0,
             16.0,

@@ -40,13 +40,41 @@ impl Modifier {
 
     pub fn desc(self) -> &'static str {
         match self {
-            Self::Turbo => tr3("Velocidade de combate acelerada em 25%", "Combat speed increased by 25%", "Velocidad de combate +25%"),
-            Self::GlassCannon => tr3("Todos os golpes causam +60% de dano", "All strikes deal +60% damage", "Todos los golpes causan +60% de daño"),
-            Self::IronTitan => tr3("Oponente com +40% de vida máxima", "Opponent has +40% max life", "Rival con +40% de vida máxima"),
-            Self::BlitzTimer => tr3("Rounds rápidos de 30 segundos", "Fast 30-second rounds", "Asaltos rápidos de 30 segundos"),
-            Self::SuddenDeath => tr3("Round único · 55% de vida para ambos", "Single round · 55% life for both", "Un solo asalto · 55% de vida"),
-            Self::PowerSurge => tr3("Ambos começam com a super barra cheia", "Both fighters start with full meter", "Ambos empiezan con barra llena"),
-            Self::BossOverdrive => tr3("Chefe final · +35% vida e +15% dano", "Final boss · +35% life and +15% attack", "Jefe final · +35% vida y +15% ataque"),
+            Self::Turbo => tr3(
+                "Velocidade de combate acelerada em 25%",
+                "Combat speed increased by 25%",
+                "Velocidad de combate +25%",
+            ),
+            Self::GlassCannon => tr3(
+                "Todos os golpes causam +60% de dano",
+                "All strikes deal +60% damage",
+                "Todos los golpes causan +60% de daño",
+            ),
+            Self::IronTitan => tr3(
+                "Oponente com +40% de vida máxima",
+                "Opponent has +40% max life",
+                "Rival con +40% de vida máxima",
+            ),
+            Self::BlitzTimer => tr3(
+                "Rounds rápidos de 30 segundos",
+                "Fast 30-second rounds",
+                "Asaltos rápidos de 30 segundos",
+            ),
+            Self::SuddenDeath => tr3(
+                "Round único · 55% de vida para ambos",
+                "Single round · 55% life for both",
+                "Un solo asalto · 55% de vida",
+            ),
+            Self::PowerSurge => tr3(
+                "Ambos começam com a super barra cheia",
+                "Both fighters start with full meter",
+                "Ambos empiezan con barra llena",
+            ),
+            Self::BossOverdrive => tr3(
+                "Chefe final · +35% vida e +15% dano",
+                "Final boss · +35% life and +15% attack",
+                "Jefe final · +35% vida y +15% ataque",
+            ),
         }
     }
 
@@ -73,7 +101,12 @@ impl Modifier {
                 }
             }
             Self::IronTitan => {
-                for f in sess.m.fighters.iter_mut().filter(|f| !f.is_helper && f.side == 1) {
+                for f in sess
+                    .m
+                    .fighters
+                    .iter_mut()
+                    .filter(|f| !f.is_helper && f.side == 1)
+                {
                     f.life_max *= 1.4;
                     f.life = f.life_max;
                 }
@@ -95,7 +128,12 @@ impl Modifier {
                 }
             }
             Self::BossOverdrive => {
-                for f in sess.m.fighters.iter_mut().filter(|f| !f.is_helper && f.side == 1) {
+                for f in sess
+                    .m
+                    .fighters
+                    .iter_mut()
+                    .filter(|f| !f.is_helper && f.side == 1)
+                {
                     f.life_max *= 1.35;
                     f.life = f.life_max;
                     f.attack_mul *= 1.15;

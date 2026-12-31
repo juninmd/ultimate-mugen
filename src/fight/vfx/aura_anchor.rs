@@ -26,7 +26,10 @@ pub(crate) fn aura_anchor(f: &Fighter) -> Option<AuraAnchor> {
     }
     let dx = (f.draw_offset.x + fr.x * f.lscl * f.anim_def.scale_x) * f.facing;
     let dy = fr.y * f.lscl * f.anim_def.scale_y;
-    Some(AuraAnchor { x: f.pos.x + dx, y: f.pos.y + dy })
+    Some(AuraAnchor {
+        x: f.pos.x + dx,
+        y: f.pos.y + dy,
+    })
 }
 
 #[cfg(test)]

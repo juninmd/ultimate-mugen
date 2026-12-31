@@ -21,7 +21,13 @@ fn tinted(color: Color, alpha: f32) -> Color {
 }
 
 pub(crate) fn draw_marks(view: &View) {
-    for danger in view.m.objects.dangers.iter().filter(|d| d.warn > 0 && !d.quiet) {
+    for danger in view
+        .m
+        .objects
+        .dangers
+        .iter()
+        .filter(|d| d.warn > 0 && !d.quiet)
+    {
         let pulse = 0.5 + 0.5 * (danger.warn as f32 * 0.42).sin();
         match danger.course {
             Course::Rolls { speed, .. } => road_mark(view, danger, speed.signum(), pulse),

@@ -173,12 +173,21 @@ mod tests {
         assert_eq!(run.approach, 2);
         assert!(run.life > 1.0 - 0.01); // was 1.0, clamped
 
-        let mut run = StoryRun { stage: 2, life: 0.5, score: 0, ..StoryRun::default() };
+        let mut run = StoryRun {
+            stage: 2,
+            life: 0.5,
+            score: 0,
+            ..StoryRun::default()
+        };
         apply(&mut run, Approach::Blitz);
         assert_eq!(run.approach, 1);
         assert_eq!(run.score, 2250);
 
-        let mut run = StoryRun { stage: 1, score: 100, ..StoryRun::default() };
+        let mut run = StoryRun {
+            stage: 1,
+            score: 100,
+            ..StoryRun::default()
+        };
         apply(&mut run, Approach::Sabotage);
         assert_eq!(run.approach, 3);
         assert!(run.bonus);

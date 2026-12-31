@@ -33,10 +33,17 @@ pub fn compare_matches(a: &Match, b: &Match) -> Vec<String> {
         diffs.push(format!("game_time: {} vs {}", a.game_time, b.game_time));
     }
     if a.round_state != b.round_state {
-        diffs.push(format!("round_state: {} vs {}", a.round_state, b.round_state));
+        diffs.push(format!(
+            "round_state: {} vs {}",
+            a.round_state, b.round_state
+        ));
     }
     if a.fighters.len() != b.fighters.len() {
-        diffs.push(format!("fighters.len: {} vs {}", a.fighters.len(), b.fighters.len()));
+        diffs.push(format!(
+            "fighters.len: {} vs {}",
+            a.fighters.len(),
+            b.fighters.len()
+        ));
         return diffs;
     }
     for (i, (fa, fb)) in a.fighters.iter().zip(b.fighters.iter()).enumerate() {
@@ -80,7 +87,14 @@ mod tests {
         let local = [(1, 10), (2, 20), (3, 30), (4, 40)];
         let remote = [(0, 99), (2, 20), (3, 31), (4, 41)];
         let pt = first_mismatch(&local, &remote).expect("must find mismatch at frame 3");
-        assert_eq!(pt, DesyncPoint { frame: 3, local: 30, remote: 31 });
+        assert_eq!(
+            pt,
+            DesyncPoint {
+                frame: 3,
+                local: 30,
+                remote: 31
+            }
+        );
     }
 
     #[test]

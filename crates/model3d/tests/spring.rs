@@ -7,7 +7,11 @@ fn fox() -> Model {
 }
 
 fn tail(model: &Model) -> Springs {
-    let names: Vec<&String> = model.node_names().iter().filter(|n| n.contains("tail") || n.contains("Tail")).collect();
+    let names: Vec<&String> = model
+        .node_names()
+        .iter()
+        .filter(|n| n.contains("tail") || n.contains("Tail"))
+        .collect();
     let spec = serde_json::json!({ "chains": [names], "stiffness": 0.2 });
     Springs::from_json(model, &spec).expect("the fox has a tail chain")
 }
@@ -39,7 +43,13 @@ fn a_fresh_or_restarted_state_keeps_the_animated_pose() {
     springs.settle(&mut pose, &mut state, [0.0; 3], u32::MAX);
     m.pose_from(&pose, &mut b);
     let (a, b): (ume_model3d::model::Posed, ume_model3d::model::Posed) = (a, b);
-    let gap = a.positions.iter().flatten().zip(b.positions.iter().flatten()).map(|(p, q)| (0..3).map(|i| (p[i] - q[i]).abs()).fold(0.0, f32::max)).fold(0.0, f32::max);
+    let gap = a
+        .positions
+        .iter()
+        .flatten()
+        .zip(b.positions.iter().flatten())
+        .map(|(p, q)| (0..3).map(|i| (p[i] - q[i]).abs()).fold(0.0, f32::max))
+        .fold(0.0, f32::max);
     assert!(gap < 1e-3, "gap {gap}");
 }
 
@@ -58,6 +68,10 @@ fn moving_the_body_makes_the_chain_lag_and_stay_finite() {
         }
     }
     let (still, lagged): (ume_model3d::model::Posed, ume_model3d::model::Posed) = (still, lagged);
-    assert!(lagged.positions.iter().flatten().all(|p| p.iter().all(|v| v.is_finite())));
+    assert!(lagged
+        .positions
+        .iter()
+        .flatten()
+        .all(|p| p.iter().all(|v| v.is_finite())));
     assert_ne!(still.positions, lagged.positions);
 }

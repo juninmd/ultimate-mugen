@@ -42,7 +42,13 @@ fn sweep(out: &mut [f32], at: f32, f0: f32, f1: f32, dur: f32, g: f32, wave: u8)
             0 => (ph * 2.0 * PI).sin(),
             1 => 4.0 * (ph - 0.5).abs() - 1.0,
             2 => ph * 2.0 - 1.0,
-            _ => if ph < 0.5 { 1.0 } else { -1.0 },
+            _ => {
+                if ph < 0.5 {
+                    1.0
+                } else {
+                    -1.0
+                }
+            }
         };
         let env = (t / 0.03).min(1.0) * (1.0 - t).powi(2);
         out[o + i] += w * g * env;
@@ -103,9 +109,20 @@ pub fn render(kind: &str) -> Vec<f32> {
             sweep(&mut out, 0.08, 2637.02, 2637.02, 0.24, 0.12, 0);
         }
         "easter_crown" => {
-            for (i, f) in [523.25f32, 659.25, 783.99, 987.77, 1046.5].iter().enumerate() {
+            for (i, f) in [523.25f32, 659.25, 783.99, 987.77, 1046.5]
+                .iter()
+                .enumerate()
+            {
                 sweep(&mut out, i as f32 * 0.065, *f, *f, 0.26, 0.2, 1);
-                sweep(&mut out, i as f32 * 0.065, *f * 2.0, *f * 2.0, 0.18, 0.08, 0);
+                sweep(
+                    &mut out,
+                    i as f32 * 0.065,
+                    *f * 2.0,
+                    *f * 2.0,
+                    0.18,
+                    0.08,
+                    0,
+                );
             }
             echo(&mut out, 0.11, 0.35);
         }
@@ -128,7 +145,12 @@ pub fn render(kind: &str) -> Vec<f32> {
         }
         "easter_kitsune" => {
             sweep(&mut out, 0.0, 1480.0, 1480.0, 0.04, 0.26, 3);
-            for (f, g) in [(740.0, 0.22), (1110.0, 0.16), (1760.0, 0.12), (2420.0, 0.08)] {
+            for (f, g) in [
+                (740.0, 0.22),
+                (1110.0, 0.16),
+                (1760.0, 0.12),
+                (2420.0, 0.08),
+            ] {
                 sweep(&mut out, 0.06, f, f * 0.995, 0.56, g, 0);
             }
             echo(&mut out, 0.12, 0.3);

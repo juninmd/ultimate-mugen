@@ -20,12 +20,17 @@ impl DashStates {
             let mut entries = Vec::new();
             for (_, controller) in command_controllers(def, command) {
                 if controller.kind == "changestate" {
-                    if let Some(value) = controller.param("value").and_then(|value| value.exprs.first()) {
+                    if let Some(value) = controller
+                        .param("value")
+                        .and_then(|value| value.exprs.first())
+                    {
                         outcomes(&value.node, &mut entries);
                     }
                 }
             }
-            entries.retain(|state| def.states.get(state).map_or(*state == usual, only_moves) && !is_basic(*state));
+            entries.retain(|state| {
+                def.states.get(state).map_or(*state == usual, only_moves) && !is_basic(*state)
+            });
             if entries.is_empty() {
                 entries.push(usual);
             }
@@ -41,7 +46,11 @@ impl DashStates {
                 }
             }
         }
-        found.extend(BUILT_IN_AIR_DASHES.into_iter().filter(|state| !def.states.contains_key(state)));
+        found.extend(
+            BUILT_IN_AIR_DASHES
+                .into_iter()
+                .filter(|state| !def.states.contains_key(state)),
+        );
         found.sort_unstable();
         found.dedup();
         Self(found)
@@ -61,8 +70,16 @@ fn is_basic(state: i32) -> bool {
 }
 
 fn only_moves(state: &StateDef) -> bool {
-    let strikes = || state.controllers.iter().any(|c| matches!(c.kind.as_str(), "hitdef" | "projectile" | "reversaldef"));
-    match state.param("movetype").and_then(|kind| kind.raw.chars().next()) {
+    let strikes = || {
+        state
+            .controllers
+            .iter()
+            .any(|c| matches!(c.kind.as_str(), "hitdef" | "projectile" | "reversaldef"))
+    };
+    match state
+        .param("movetype")
+        .and_then(|kind| kind.raw.chars().next())
+    {
         Some('H' | 'h') => false,
         Some('A' | 'a') => !strikes(),
         _ => true,
@@ -81,14 +98,26 @@ fn outcomes(node: &Node, out: &mut Vec<i32>) {
 
 fn followers(def: &CharDef, from: i32) -> Vec<i32> {
     let mut next = Vec::new();
-    for controller in def.states.get(&from).into_iter().flat_map(|state| &state.controllers) {
+    for controller in def
+        .states
+        .get(&from)
+        .into_iter()
+        .flat_map(|state| &state.controllers)
+    {
         if controller.kind == "changestate" {
-            if let Some(value) = controller.param("value").and_then(|value| value.exprs.first()) {
+            if let Some(value) = controller
+                .param("value")
+                .and_then(|value| value.exprs.first())
+            {
                 outcomes(&value.node, &mut next);
             }
         }
     }
-    next.retain(|to| (to - from).abs() < SAME_FAMILY && !is_basic(*to) && def.states.get(to).is_some_and(only_moves));
+    next.retain(|to| {
+        (to - from).abs() < SAME_FAMILY
+            && !is_basic(*to)
+            && def.states.get(to).is_some_and(only_moves)
+    });
     next
 }
 
@@ -119,14 +148,28 @@ impl Match {
         if !runner.can_be_pushed() {
             return lead;
         }
-        let (top, bottom) = (runner.pos.y - runner.height_top(), runner.pos.y + runner.height_bottom());
+        let (top, bottom) = (
+            runner.pos.y - runner.height_top(),
+            runner.pos.y + runner.height_bottom(),
+        );
         let way = step.signum();
         let reached = (runner.pos.x + step) * way;
         let in_the_way = |(e, rival): (usize, &Fighter)| {
-            let level = rival.pos.y - rival.height_top() <= bottom && top <= rival.pos.y + rival.height_bottom();
-            (rival.faction != runner.faction && rival.can_be_pushed() && level && self.same_lane(i, e)).then_some(rival.pos.x * way - reached)
+            let level = rival.pos.y - rival.height_top() <= bottom
+                && top <= rival.pos.y + rival.height_bottom();
+            (rival.faction != runner.faction
+                && rival.can_be_pushed()
+                && level
+                && self.same_lane(i, e))
+            .then_some(rival.pos.x * way - reached)
         };
-        let room = self.fighters.iter().enumerate().filter_map(in_the_way).filter(|gap| *gap > 0.0).fold(f32::MAX, f32::min);
+        let room = self
+            .fighters
+            .iter()
+            .enumerate()
+            .filter_map(in_the_way)
+            .filter(|gap| *gap > 0.0)
+            .fold(f32::MAX, f32::min);
         lead.abs().min((room - SHORT_OF_RIVAL).max(0.0)) * way
     }
 }

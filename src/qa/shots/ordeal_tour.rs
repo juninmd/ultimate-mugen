@@ -6,29 +6,54 @@ use crate::shots::find;
 use ume_engine::ai::Ai;
 use ume_engine::matchs::{Ordeal, PerilKind};
 
-const SCENES: [(u8, usize, f32); 8] = [(21, 0, 4.0), (21, 1, 3.0), (21, 2, 1.9), (21, 3, 2.6), (21, 4, 3.0), (21, 5, 4.0), (21, 6, 4.0), (5, 0, 0.85)];
+const SCENES: [(u8, usize, f32); 8] = [
+    (21, 0, 4.0),
+    (21, 1, 3.0),
+    (21, 2, 1.9),
+    (21, 3, 2.6),
+    (21, 4, 3.0),
+    (21, 5, 4.0),
+    (21, 6, 4.0),
+    (5, 0, 0.85),
+];
 const TRIAL: u8 = 21;
 const AUDIENCE: u8 = 22;
 const WATCH_TICKS: usize = 7000;
 const HERO_LEVEL: i32 = 8;
 const OPEN_EARLY: i32 = 349;
 const OPEN_LATE: i32 = 300;
-const TRIALS: [(&str, usize); 10] = [("court", 2), ("storm", 0), ("caldera", 1), ("deck", 6), ("throne", 2), ("whiteout", 4), ("moonless", 8), ("mirage", 3), ("toll", 5), ("bloom", 7)];
+const TRIALS: [(&str, usize); 10] = [
+    ("court", 2),
+    ("storm", 0),
+    ("caldera", 1),
+    ("deck", 6),
+    ("throne", 2),
+    ("whiteout", 4),
+    ("moonless", 8),
+    ("mirage", 3),
+    ("toll", 5),
+    ("bloom", 7),
+];
 
 pub fn boss_of(only: &str) -> Option<usize> {
-    TRIALS.iter().find(|(name, _)| *name == only).map(|&(_, boss)| boss)
+    TRIALS
+        .iter()
+        .find(|(name, _)| *name == only)
+        .map(|&(_, boss)| boss)
 }
 
 fn peril_shot(ordeal: &Ordeal, hero: f32) -> Option<&'static str> {
-    ordeal.live_perils().find_map(|peril| match (peril.kind, peril.loose()) {
-        (PerilKind::Ray, false) if peril.warning() > 0.8 => Some("ray-warning"),
-        (PerilKind::Ray, true) if peril.ahead_of(hero) < 150.0 => Some("ray"),
-        (PerilKind::Blade, false) if peril.warning() > 0.8 => Some("blade-warning"),
-        (PerilKind::Blade, true) if peril.ahead_of(hero) < 120.0 => Some("blade"),
-        (PerilKind::Bolt, false) if peril.warning() > 0.8 => Some("bolt-warning"),
-        (PerilKind::Bolt, true) if peril.age * 4 > peril.nature.ticks => Some("bolt"),
-        _ => None,
-    })
+    ordeal
+        .live_perils()
+        .find_map(|peril| match (peril.kind, peril.loose()) {
+            (PerilKind::Ray, false) if peril.warning() > 0.8 => Some("ray-warning"),
+            (PerilKind::Ray, true) if peril.ahead_of(hero) < 150.0 => Some("ray"),
+            (PerilKind::Blade, false) if peril.warning() > 0.8 => Some("blade-warning"),
+            (PerilKind::Blade, true) if peril.ahead_of(hero) < 120.0 => Some("blade"),
+            (PerilKind::Bolt, false) if peril.warning() > 0.8 => Some("bolt-warning"),
+            (PerilKind::Bolt, true) if peril.age * 4 > peril.nature.ticks => Some("bolt"),
+            _ => None,
+        })
 }
 
 fn gun_shot(ordeal: &Ordeal) -> Option<&'static str> {
@@ -68,7 +93,10 @@ fn moment(ordeal: &Ordeal, hero: f32) -> Option<&'static str> {
         (None, 3) => Some("three-hits"),
         (None, _) if (1..=OPEN_LATE).contains(&ordeal.crack) => Some("cracked"),
         (None, _) if (OPEN_LATE..OPEN_EARLY).contains(&ordeal.crack) => Some("burst"),
-        _ => gun_shot(ordeal).or_else(|| court_shot(ordeal)).or_else(|| duel_shot(ordeal)).or_else(|| peril_shot(ordeal, hero)),
+        _ => gun_shot(ordeal)
+            .or_else(|| court_shot(ordeal))
+            .or_else(|| duel_shot(ordeal))
+            .or_else(|| peril_shot(ordeal, hero)),
     }
 }
 
@@ -91,7 +119,11 @@ async fn cutscene(app: &mut App, dir: &str, name: &str, kind: u8) {
 pub async fn run(app: &mut App, dir: &str, trial: &str, boss: usize) {
     let rungs = crate::boss::phases(crate::boss::FINAL_BOSSES[boss]);
     let held = trial == "court";
-    let (rung, kind) = if held { (rungs - 2, AUDIENCE) } else { (rungs - 1, TRIAL) };
+    let (rung, kind) = if held {
+        (rungs - 2, AUDIENCE)
+    } else {
+        (rungs - 1, TRIAL)
+    };
     let boss = find(app, crate::boss::FINAL_BOSSES[boss]);
     if let Ok(code) = std::env::var("UME_LANG") {
         app.settings.lang = crate::i18n::Lang::from_code(&code);
@@ -113,17 +145,23 @@ pub async fn run(app: &mut App, dir: &str, trial: &str, boss: usize) {
     }
     let mut seen: Vec<&'static str> = Vec::new();
     for tick in 0..WATCH_TICKS {
-        let App { session, c, audio, .. } = &mut *app;
+        let App {
+            session, c, audio, ..
+        } = &mut *app;
         let Some(s) = session.as_mut() else { return };
         s.m.fighters[0].life = s.m.fighters[0].life_max;
         s.step_visual(c, audio);
-        let Some(ordeal) = s.m.ordeal.as_ref() else { return };
+        let Some(ordeal) = s.m.ordeal.as_ref() else {
+            return;
+        };
         let name = match s.m.round_state {
             2 if s.m.round_time < 60 => Some("opening"),
             2 => moment(ordeal, s.m.fighters[0].pos.x),
             _ => None,
         };
-        let Some(name) = name.filter(|name| !seen.contains(name)) else { continue };
+        let Some(name) = name.filter(|name| !seen.contains(name)) else {
+            continue;
+        };
         seen.push(name);
         let (life, foe) = (s.m.fighters[0].life, s.m.fighters[1].life);
         println!("{name} at tick {tick}: hero {life}, boss {foe}");

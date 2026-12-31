@@ -53,24 +53,61 @@ impl Layout {
     pub fn new(scale: f32) -> Self {
         let compact = scale < COMPACT_BELOW;
         let (panel, header, tab_w, tab_h, slot_h, row_h, footer_h, font) = if compact {
-            (Rect::new(12.0, HUD_TOP, 1256.0, HUD_BOTTOM - HUD_TOP), 80.0, 190.0, 54.0, 80.0, 62.0, 46.0, 1.25)
+            (
+                Rect::new(12.0, HUD_TOP, 1256.0, HUD_BOTTOM - HUD_TOP),
+                80.0,
+                190.0,
+                54.0,
+                80.0,
+                62.0,
+                46.0,
+                1.25,
+            )
         } else {
-            (Rect::new(80.0, HUD_TOP, 1120.0, HUD_BOTTOM - HUD_TOP), 70.0, 150.0, 42.0, 66.0, 44.0, 46.0, 1.0)
+            (
+                Rect::new(80.0, HUD_TOP, 1120.0, HUD_BOTTOM - HUD_TOP),
+                70.0,
+                150.0,
+                42.0,
+                66.0,
+                44.0,
+                46.0,
+                1.0,
+            )
         };
         let pad = 24.0;
         let gap = 8.0;
         let tab_total = tab_w * 3.0 + gap * 2.0;
         let tab_x = panel.right() - pad - tab_total;
         let tab_y = panel.y + (header - tab_h) / 2.0;
-        let tabs = std::array::from_fn(|i| Rect::new(tab_x + i as f32 * (tab_w + gap), tab_y, tab_w, tab_h));
+        let tabs = std::array::from_fn(|i| {
+            Rect::new(tab_x + i as f32 * (tab_w + gap), tab_y, tab_w, tab_h)
+        });
         let slot_gap = 12.0;
         let slot_w = (panel.w - pad * 2.0 - slot_gap * 3.0) / 4.0;
         let slot_y = panel.y + header + 6.0;
-        let slots = std::array::from_fn(|i| Rect::new(panel.x + pad + i as f32 * (slot_w + slot_gap), slot_y, slot_w, slot_h));
+        let slots = std::array::from_fn(|i| {
+            Rect::new(
+                panel.x + pad + i as f32 * (slot_w + slot_gap),
+                slot_y,
+                slot_w,
+                slot_h,
+            )
+        });
         let heading_y = slot_y + slot_h + 28.0;
         let list_y = heading_y + 14.0;
-        let footer = Rect::new(panel.x + pad, panel.bottom() - footer_h, panel.w - pad * 2.0, footer_h - 10.0);
-        let list = Rect::new(panel.x + pad, list_y, panel.w - pad * 2.0, footer.y - 6.0 - list_y);
+        let footer = Rect::new(
+            panel.x + pad,
+            panel.bottom() - footer_h,
+            panel.w - pad * 2.0,
+            footer_h - 10.0,
+        );
+        let list = Rect::new(
+            panel.x + pad,
+            list_y,
+            panel.w - pad * 2.0,
+            footer.y - 6.0 - list_y,
+        );
         Layout {
             compact,
             panel,
@@ -113,15 +150,31 @@ impl Layout {
     pub fn action_row(&self, i: usize, count: usize) -> Rect {
         let rows = count.max(3) as f32;
         let h = self.action_h(count);
-        let w = if self.one_line(count) { self.list.w } else { self.list.w.min(640.0) };
+        let w = if self.one_line(count) {
+            self.list.w
+        } else {
+            self.list.w.min(640.0)
+        };
         let block = rows * (h + 10.0);
         let top = self.list.y + ((self.list.h - block) / 3.0).max(4.0);
-        Rect::new(self.list.x + (self.list.w - w) / 2.0, top + i as f32 * (h + 10.0), w, h)
+        Rect::new(
+            self.list.x + (self.list.w - w) / 2.0,
+            top + i as f32 * (h + 10.0),
+            w,
+            h,
+        )
     }
 
     pub fn action_type(&self, row_h: f32, count: usize) -> (f32, f32) {
-        let shrink = if self.one_line(count) { (row_h / (30.0 * self.font)).min(1.0) } else { 1.0 };
-        (24.0 * self.font * shrink, 15.0 * self.font * shrink.max(0.8))
+        let shrink = if self.one_line(count) {
+            (row_h / (30.0 * self.font)).min(1.0)
+        } else {
+            1.0
+        };
+        (
+            24.0 * self.font * shrink,
+            15.0 * self.font * shrink.max(0.8),
+        )
     }
 
     #[cfg(test)]
@@ -157,7 +210,15 @@ impl Columns {
         let input_x = name_x + name_w + 16.0;
         let cost_right = row_w - SCROLLBAR_W - 18.0;
         let input_w = (cost_right - cost_w - 12.0 - input_x).max(0.0);
-        Columns { badge_x, name_x, name_w, input_x, input_w, cost_w, cost_right }
+        Columns {
+            badge_x,
+            name_x,
+            name_w,
+            input_x,
+            input_w,
+            cost_w,
+            cost_right,
+        }
     }
 }
 
@@ -175,7 +236,10 @@ mod tests {
             parts.extend(l.tabs);
             parts.extend(l.slots);
             for (i, a) in parts.iter().enumerate() {
-                assert!(l.panel.contains(a.x, a.y) && l.panel.contains(a.right(), a.bottom()), "{s} {i} inside panel");
+                assert!(
+                    l.panel.contains(a.x, a.y) && l.panel.contains(a.right(), a.bottom()),
+                    "{s} {i} inside panel"
+                );
                 for b in &parts[i + 1..] {
                     assert!(!a.overlaps(b), "{s}: {a:?} overlaps {b:?}");
                 }
@@ -187,7 +251,10 @@ mod tests {
     fn panel_stays_between_the_top_and_bottom_hud() {
         for s in SCALES {
             let l = Layout::new(s);
-            assert!(l.panel.y >= HUD_TOP && l.panel.bottom() <= HUD_BOTTOM, "{s}");
+            assert!(
+                l.panel.y >= HUD_TOP && l.panel.bottom() <= HUD_BOTTOM,
+                "{s}"
+            );
         }
     }
 
@@ -232,10 +299,21 @@ mod tests {
             let l = Layout::new(s);
             for count in [3, 4, 7, 8] {
                 let last = l.action_row(count - 1, count);
-                assert!(last.bottom() <= l.list.bottom() && last.h > 0.0, "{s} {count}");
+                assert!(
+                    last.bottom() <= l.list.bottom() && last.h > 0.0,
+                    "{s} {count}"
+                );
                 let (title, note) = l.action_type(last.h, count);
-                let lines = if l.one_line(count) { title.max(note) } else { title + note };
-                assert!(lines <= last.h, "{s} {count}: {lines} of text in a {} row", last.h);
+                let lines = if l.one_line(count) {
+                    title.max(note)
+                } else {
+                    title + note
+                };
+                assert!(
+                    lines <= last.h,
+                    "{s} {count}: {lines} of text in a {} row",
+                    last.h
+                );
             }
         }
     }

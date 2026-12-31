@@ -1,5 +1,5 @@
-use super::shapes::{arc, padlock, spark};
 use super::bust::Bust;
+use super::shapes::{arc, padlock, spark};
 use super::{info, Pen, Wheel, GOLD, INK, ORBIT};
 use crate::gfx::*;
 use crate::poly;
@@ -25,9 +25,16 @@ fn size_for(slots: usize) -> f32 {
     RADIUS.min(room)
 }
 
-impl<P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Color, Align, bool), O: Fn(&str, f32, f32, f32, Color, Align)> Pen<'_, P, T, O> {
+impl<
+        P: Fn(f32, f32) -> Vec2,
+        T: Fn(&str, f32, f32, f32, Color, Align, bool),
+        O: Fn(&str, f32, f32, f32, Color, Align),
+    > Pen<'_, P, T, O>
+{
     pub(super) fn medallion(&mut self, w: &Wheel, slot: usize, slots: usize) {
-        let Some(option) = w.f.wheel_option(slot) else { return };
+        let Some(option) = w.f.wheel_option(slot) else {
+            return;
+        };
         let (s, open, swell) = (self.s, w.motion.open, w.motion.swell(slot));
         let way = Vec2::from_angle(slot_angle(slot, slots).to_radians());
         let reach = ORBIT * open + swell * 1.5;
@@ -43,15 +50,29 @@ impl<P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Color, Align, bool), O:
         poly::circle(center, radius + 1.6 * s, INK);
         let disc = poly::regular(center, radius, poly::facets(radius), 0.0);
         let light = if usable { 0.75 } else { 0.3 };
-        poly::grad_v(&disc, poly::shade(color, light), poly::shade(color, light * 0.28));
+        poly::grad_v(
+            &disc,
+            poly::shade(color, light),
+            poly::shade(color, light * 0.28),
+        );
         if let Some(bust) = Bust::of(self.g, w.m, w.f, option.choice) {
             bust.draw(center, radius, w.side == 1, tone(option.reach));
         }
-        let rim = poly::lerp_c(poly::with_a(color, if usable { 0.95 } else { 0.45 }), WHITE, swell * 0.9);
+        let rim = poly::lerp_c(
+            poly::with_a(color, if usable { 0.95 } else { 0.45 }),
+            WHITE,
+            swell * 0.9,
+        );
         poly::ring(center, radius, (0.9 + 0.7 * swell) * s, rim);
         if let Reach::Missing(lack) = option.reach {
             let ready = 1.0 - lack / option.cost.max(1.0);
-            arc(center, (radius - 0.5 * s, radius + 1.1 * s), -FRAC_PI_2, -FRAC_PI_2 + TAU * ready.clamp(0.0, 1.0), color);
+            arc(
+                center,
+                (radius - 0.5 * s, radius + 1.1 * s),
+                -FRAC_PI_2,
+                -FRAC_PI_2 + TAU * ready.clamp(0.0, 1.0),
+                color,
+            );
         }
         if open < 0.9 {
             return;
@@ -80,7 +101,15 @@ impl<P: Fn(f32, f32) -> Vec2, T: Fn(&str, f32, f32, f32, Color, Align, bool), O:
         let ink = if usable { hex(GOLD) } else { hex("#ff9d8a") };
         poly::solid(&plate, INK);
         poly::outline(&plate, 0.45 * s, poly::with_a(ink, 0.8));
-        (self.text)(&label, at.0, y + size * 0.36, size, ink, Align::Center, true);
+        (self.text)(
+            &label,
+            at.0,
+            y + size * 0.36,
+            size,
+            ink,
+            Align::Center,
+            true,
+        );
     }
 }
 
@@ -92,7 +121,11 @@ mod tests {
     fn neighbours_never_touch_however_many_forms_there_are() {
         for slots in 2..=9 {
             let gap = 2.0 * ORBIT * (TAU / slots as f32 / 2.0).sin();
-            assert!(size_for(slots) * 2.0 <= gap + 0.01, "{slots} slots: {} in {gap}", size_for(slots) * 2.0);
+            assert!(
+                size_for(slots) * 2.0 <= gap + 0.01,
+                "{slots} slots: {} in {gap}",
+                size_for(slots) * 2.0
+            );
         }
     }
 }

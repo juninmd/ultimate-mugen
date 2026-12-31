@@ -80,7 +80,11 @@ fn struck_minion() -> Match {
     let mut m = duel(mugen_char("puncher", PUNCH), mugen_char("horde", HORDE));
     face_off(&mut m, 200.0);
     ticks(&mut m, 2);
-    let minion = m.fighters.iter().position(|f| f.is_helper).expect("a minion");
+    let minion = m
+        .fighters
+        .iter()
+        .position(|f| f.is_helper)
+        .expect("a minion");
     m.fighters[minion].pos.x = m.fighters[0].pos.x + 40.0;
     enter(&mut m, 0, 200);
     m
@@ -90,9 +94,16 @@ fn struck_minion() -> Match {
 fn a_minion_that_takes_its_own_damage_from_the_hit_loses_it_once() {
     let mut m = struck_minion();
     ticks(&mut m, 40);
-    let minion = m.fighters.iter().find(|f| f.is_helper).expect("the minion is still there");
+    let minion = m
+        .fighters
+        .iter()
+        .find(|f| f.is_helper)
+        .expect("the minion is still there");
     assert_eq!(minion.life, minion.life_max - 40.0);
-    assert_eq!(minion.vars[1], 22, "animtype hard and ground type low reach the script");
+    assert_eq!(
+        minion.vars[1], 22,
+        "animtype hard and ground type low reach the script"
+    );
     assert_eq!(minion.state_no, 1060, "the stun of the hit ends");
 }
 

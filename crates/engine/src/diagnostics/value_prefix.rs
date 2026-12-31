@@ -2,8 +2,13 @@ use super::trigger_problem;
 
 pub(super) fn is_value_prefix_artifact(name: &str) -> bool {
     let lower = name.to_ascii_lowercase();
-    let Some(rest) = lower.strip_prefix(['s', 'f']) else { return false };
-    rest.is_empty() || rest.bytes().all(|b| b.is_ascii_digit()) || matches!(rest, "ifelse" | "cond") || trigger_problem(rest, None).is_none() && !rest.contains('(')
+    let Some(rest) = lower.strip_prefix(['s', 'f']) else {
+        return false;
+    };
+    rest.is_empty()
+        || rest.bytes().all(|b| b.is_ascii_digit())
+        || matches!(rest, "ifelse" | "cond")
+        || trigger_problem(rest, None).is_none() && !rest.contains('(')
 }
 
 #[cfg(test)]

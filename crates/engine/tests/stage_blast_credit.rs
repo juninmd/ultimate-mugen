@@ -38,7 +38,13 @@ fn a_chain_reaction_scores_for_the_fighter_who_lit_it() {
         m.tick(&[0, 0]);
     }
 
-    assert!(m.objects.breakables.iter().all(|b| b.broken), "the whole chain must break");
-    assert_eq!(m.fighters[1].score_total, 60.0, "the slammed fighter lit every breakable in the chain");
+    assert!(
+        m.objects.breakables.iter().all(|b| b.broken),
+        "the whole chain must break"
+    );
+    assert_eq!(
+        m.fighters[1].score_total, 60.0,
+        "the slammed fighter lit every breakable in the chain"
+    );
     assert_eq!(m.fighters[0].score_total, 0.0, "the bystander gets nothing");
 }

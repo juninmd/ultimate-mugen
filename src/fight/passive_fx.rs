@@ -9,7 +9,9 @@ const POTENTIAL_COLOR: [f32; 3] = [0.45, 0.85, 1.0];
 const FURY_COLOR: [f32; 3] = [1.0, 0.3, 0.2];
 
 pub fn aura(f: &Fighter) -> f32 {
-    let passive = f.passive_view().map_or(0.0, |view| view.aura * AURA_STRENGTH);
+    let passive = f
+        .passive_view()
+        .map_or(0.0, |view| view.aura * AURA_STRENGTH);
     passive.max(f.potential.level.intensity())
 }
 

@@ -1,8 +1,8 @@
 //! Replay browser, on-disk persistence and playback controls.
 use crate::app::{App, Replay, Screen, Team};
 use crate::controls::nav;
-use crate::gfx::*;
 use crate::data::replay_store as store;
+use crate::gfx::*;
 use crate::replays::{self, StoredReplay, StoredRules};
 use crate::settings::Rules;
 use crate::ui::*;
@@ -21,7 +21,9 @@ fn rules_of(r: StoredRules) -> Rules {
         knockdown: r.knockdown,
         team_life_share: r.team_life_share,
         game_speed: r.game_speed,
-        final_boss: r.final_boss, grudge: r.grudge, fate: r.fate,
+        final_boss: r.final_boss,
+        grudge: r.grudge,
+        fate: r.fate,
     }
 }
 
@@ -35,7 +37,9 @@ fn stored_rules(r: Rules) -> StoredRules {
         knockdown: r.knockdown,
         team_life_share: r.team_life_share,
         game_speed: r.game_speed,
-        final_boss: r.final_boss, grudge: r.grudge, fate: r.fate,
+        final_boss: r.final_boss,
+        grudge: r.grudge,
+        fate: r.fate,
     }
 }
 
@@ -112,35 +116,69 @@ impl App {
                 .iter()
                 .position(|c| c.id.eq_ignore_ascii_case(id) || c.name.eq_ignore_ascii_case(id))
         };
-        let first = find(&s.chars[0])
-            .ok_or_else(|| format!("{} ({})", crate::i18n::tr3("Replay: personagem não encontrado", "Replay: character not found", "Repetición: personaje no encontrado"), s.chars[0]))?;
-        let second = find(&s.chars[1])
-            .ok_or_else(|| format!("{} ({})", crate::i18n::tr3("Replay: personagem não encontrado", "Replay: character not found", "Repetición: personaje no encontrado"), s.chars[1]))?;
+        let first = find(&s.chars[0]).ok_or_else(|| {
+            format!(
+                "{} ({})",
+                crate::i18n::tr3(
+                    "Replay: personagem não encontrado",
+                    "Replay: character not found",
+                    "Repetición: personaje no encontrado"
+                ),
+                s.chars[0]
+            )
+        })?;
+        let second = find(&s.chars[1]).ok_or_else(|| {
+            format!(
+                "{} ({})",
+                crate::i18n::tr3(
+                    "Replay: personagem não encontrado",
+                    "Replay: character not found",
+                    "Repetición: personaje no encontrado"
+                ),
+                s.chars[1]
+            )
+        })?;
         let stage = self
             .reg
             .stages
             .iter()
             .position(|st| st.id.eq_ignore_ascii_case(&s.stage))
-            .ok_or_else(|| format!("{} ({})", crate::i18n::tr3("Replay: cenário não encontrado", "Replay: stage not found", "Repetición: escenario no encontrado"), s.stage))?;
-        let team =
-            match &s.teams {
-                None => None,
-                Some(t) => {
-                    let mut members = [vec![], vec![]];
-                    for side in 0..2 {
-                        for id in &t[side] {
-                            members[side].push(find(id).ok_or_else(|| {
-                                format!("{} ({id})", crate::i18n::tr3("Replay: personagem não encontrado", "Replay: character not found", "Repetición: personaje no encontrado"))
-                            })?);
-                        }
+            .ok_or_else(|| {
+                format!(
+                    "{} ({})",
+                    crate::i18n::tr3(
+                        "Replay: cenário não encontrado",
+                        "Replay: stage not found",
+                        "Repetición: escenario no encontrado"
+                    ),
+                    s.stage
+                )
+            })?;
+        let team = match &s.teams {
+            None => None,
+            Some(t) => {
+                let mut members = [vec![], vec![]];
+                for side in 0..2 {
+                    for id in &t[side] {
+                        members[side].push(find(id).ok_or_else(|| {
+                            format!(
+                                "{} ({id})",
+                                crate::i18n::tr3(
+                                    "Replay: personagem não encontrado",
+                                    "Replay: character not found",
+                                    "Repetición: personaje no encontrado"
+                                )
+                            )
+                        })?);
                     }
-                    Some(if s.tag {
-                        Team::tagged(members[0].clone(), members[1].clone())
-                    } else {
-                        Team::new(members[0].clone(), members[1].clone(), s.simul)
-                    })
                 }
-            };
+                Some(if s.tag {
+                    Team::tagged(members[0].clone(), members[1].clone())
+                } else {
+                    Team::new(members[0].clone(), members[1].clone(), s.simul)
+                })
+            }
+        };
         Ok(Replay {
             sel: (first, second, stage),
             mode: crate::app::Mode::from_key(&s.mode),
@@ -182,7 +220,8 @@ impl App {
         self.screen = Screen::Replays { cur: 0 };
     }
 
-    fn play_stored(&mut self, index: usize) { self.audio.sfx("confirm");
+    fn play_stored(&mut self, index: usize) {
+        self.audio.sfx("confirm");
         let Some(entry) = self.replay_list.get(index) else {
             return;
         };
@@ -198,7 +237,8 @@ impl App {
         };
         crate::screen_art::ScreenArt::Records.background(&self.ui);
         self.ui.motes(30, 0.8);
-        self.ui.adapted_title(40.0, 56.0, crate::i18n::t("replays.title"));
+        self.ui
+            .adapted_title(40.0, 56.0, crate::i18n::t("replays.title"));
         let typing = self.replay_rename.is_none() && self.replay_typing();
         let visible = self.replay_visible();
         if self.replay_rename.is_none() {
@@ -255,7 +295,13 @@ impl App {
                 || self.clicked_rect(x + w - 330.0, y + h - 64.0, 150.0, 44.0);
             let cancel = is_key_pressed(KeyCode::Escape)
                 || self.clicked_rect(x + w - 170.0, y + h - 64.0, 140.0, 44.0);
-            self.ui.adapted_plate(x + w - 330.0, y + h - 64.0, 150.0, 44.0, Some(alpha(hex("#2ecc71"), 0.8)));
+            self.ui.adapted_plate(
+                x + w - 330.0,
+                y + h - 64.0,
+                150.0,
+                44.0,
+                Some(alpha(hex("#2ecc71"), 0.8)),
+            );
             self.ui.text(
                 crate::i18n::t("common.ok"),
                 x + w - 255.0,
@@ -265,7 +311,13 @@ impl App {
                 Align::Center,
                 true,
             );
-            self.ui.adapted_plate(x + w - 170.0, y + h - 64.0, 140.0, 44.0, Some(alpha(hex("#ff4d6d"), 0.8)));
+            self.ui.adapted_plate(
+                x + w - 170.0,
+                y + h - 64.0,
+                140.0,
+                44.0,
+                Some(alpha(hex("#ff4d6d"), 0.8)),
+            );
             self.ui.text(
                 crate::i18n::t("common.cancel"),
                 x + w - 100.0,
@@ -286,10 +338,7 @@ impl App {
                 Some(commit) => {
                     let label = self.replay_rename.take().unwrap_or_default();
                     if commit {
-                        if let Some(e) = visible
-                            .get(cur)
-                            .and_then(|&i| self.replay_list.get(i))
-                        {
+                        if let Some(e) = visible.get(cur).and_then(|&i| self.replay_list.get(i)) {
                             match store::rename(&e.path, &label) {
                                 Ok(_) => {
                                     self.refresh_replays();
@@ -313,7 +362,10 @@ impl App {
             let e = &self.replay_list[i];
             let y = 100.0 + (slot - first) as f32 * 46.0;
             let selected = slot == cur;
-            if self.hover_rect(50.0, y, 1180.0, 40.0) && mouse_delta_position().length() > 0.0 && cur != slot {
+            if self.hover_rect(50.0, y, 1180.0, 40.0)
+                && mouse_delta_position().length() > 0.0
+                && cur != slot
+            {
                 cur = slot;
                 self.replay_confirm = false;
             }
@@ -375,7 +427,11 @@ impl App {
         }
         if count > 12 {
             self.ui.text(
-                &format!("{} replays · {}", count, crate::i18n::tr3("use ↑/↓", "use ↑/↓", "usa ↑/↓")),
+                &format!(
+                    "{} replays · {}",
+                    count,
+                    crate::i18n::tr3("use ↑/↓", "use ↑/↓", "usa ↑/↓")
+                ),
                 VW / 2.0,
                 660.0,
                 16.0,
@@ -386,7 +442,15 @@ impl App {
         }
         if let Some(first) = self.replay_problems.first() {
             self.ui.text(
-                &format!("{} {}: {first}", self.replay_problems.len(), crate::i18n::tr3("replay(s) ilegível(is)", "unreadable replay(s)", "repetición(es) ilegible(s)")),
+                &format!(
+                    "{} {}: {first}",
+                    self.replay_problems.len(),
+                    crate::i18n::tr3(
+                        "replay(s) ilegível(is)",
+                        "unreadable replay(s)",
+                        "repetición(es) ilegible(s)"
+                    )
+                ),
                 156.0,
                 652.0,
                 15.0,
@@ -406,9 +470,22 @@ impl App {
         for (i, (label, key)) in buttons.iter().enumerate() {
             let x = 150.0 + i as f32 * 212.0;
             let hover = count > 0 && self.hover_rect(x, 668.0, 200.0, 44.0);
-            self.ui.adapted_plate(x, 668.0, 200.0, 44.0, hover.then(|| crate::tweaks::accent(0.9)));
-            self.ui
-                .text(label, x + 100.0, 690.0, 17.0, if count > 0 { WHITE } else { hex("#6a6484") }, Align::Center, true);
+            self.ui.adapted_plate(
+                x,
+                668.0,
+                200.0,
+                44.0,
+                hover.then(|| crate::tweaks::accent(0.9)),
+            );
+            self.ui.text(
+                label,
+                x + 100.0,
+                690.0,
+                17.0,
+                if count > 0 { WHITE } else { hex("#6a6484") },
+                Align::Center,
+                true,
+            );
             self.ui.text(
                 key,
                 x + 100.0,
@@ -514,7 +591,8 @@ impl App {
             }
             _ => {}
         }
-        if !typing && (self.c.pressed(nav::BACK) || is_key_pressed(KeyCode::Escape)) { self.audio.sfx("back");
+        if !typing && (self.c.pressed(nav::BACK) || is_key_pressed(KeyCode::Escape)) {
+            self.audio.sfx("back");
             self.screen = Screen::Menu { cur: 8 };
             return;
         }

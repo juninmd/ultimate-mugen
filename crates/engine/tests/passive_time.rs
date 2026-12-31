@@ -3,8 +3,8 @@ use std::sync::Arc;
 use ume_engine::chardef::CharDef;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::matchs::Match;
-use ume_native::{compile_native, PassiveSpec, RageSpec, TimeSpec};
 use ume_engine::passives::TOTAL_ATTACK_CAP;
+use ume_native::{compile_native, PassiveSpec, RageSpec, TimeSpec};
 
 fn compiled(id: &str, passives: Option<PassiveSpec>) -> Arc<CharDef> {
     let mut nc = native(id);

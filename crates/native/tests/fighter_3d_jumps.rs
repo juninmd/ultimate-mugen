@@ -55,7 +55,9 @@ fn shunpo_double_taps_follow_screen_direction_and_leave_a_trail() {
             m.add_player(def.clone(), 1, 0, 2);
             m.start_round();
             for _ in 0..240 {
-                if m.round_state == 2 { break; }
+                if m.round_state == 2 {
+                    break;
+                }
                 m.tick(&[0, 0]);
             }
             assert_eq!(m.round_state, 2);

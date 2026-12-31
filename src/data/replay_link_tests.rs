@@ -1,8 +1,15 @@
-use super::*;
 use super::super::replays::{NetplayConfig, StoredRules};
+use super::*;
 
 fn sample(frames: u32) -> StoredReplay {
-    let rec: Vec<Vec<u32>> = (0..frames).map(|i| vec![if i % 7 == 0 { 4 } else { 0 }, if i % 11 == 0 { 8 } else { 1 << 20 }]).collect();
+    let rec: Vec<Vec<u32>> = (0..frames)
+        .map(|i| {
+            vec![
+                if i % 7 == 0 { 4 } else { 0 },
+                if i % 11 == 0 { 8 } else { 1 << 20 },
+            ]
+        })
+        .collect();
     StoredReplay {
         label: "Kaito vs Sylene".into(),
         saved_at: 1_765_000_000,
@@ -17,7 +24,15 @@ fn sample(frames: u32) -> StoredReplay {
         simul: false,
         tag: false,
         rules: StoredRules::from_json(None),
-        netplay: Some(NetplayConfig { side: 0, peer: "203.0.113.7:7001".into(), port: 7000, delay: 2, rollback_window: 12, players: 2, spectate: false }),
+        netplay: Some(NetplayConfig {
+            side: 0,
+            peer: "203.0.113.7:7001".into(),
+            port: 7000,
+            delay: 2,
+            rollback_window: 12,
+            players: 2,
+            spectate: false,
+        }),
         runs: StoredReplay::from_stream(&rec),
     }
 }
@@ -26,10 +41,15 @@ fn sample(frames: u32) -> StoredReplay {
 fn round_trip_keeps_the_fight_and_drops_the_peer_address() {
     let replay = sample(3600);
     let link = encode(&replay);
-    assert!(link.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_'));
+    assert!(link
+        .bytes()
+        .all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_'));
     let back = decode(&link).expect("valid link");
     assert_eq!(back.stream(), replay.stream());
-    assert_eq!((back.seed, back.chars.clone(), back.stage.clone()), (replay.seed, replay.chars.clone(), replay.stage.clone()));
+    assert_eq!(
+        (back.seed, back.chars.clone(), back.stage.clone()),
+        (replay.seed, replay.chars.clone(), replay.stage.clone())
+    );
     assert_eq!(back.netplay, None);
 }
 

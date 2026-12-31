@@ -2,7 +2,14 @@ use crate::boss_arena::glow::faded;
 use crate::gfx::*;
 use crate::poly;
 
-pub(crate) fn petal(base: Vec2, way: Vec2, long: f32, wide: f32, tones: (Color, Color), alpha: f32) {
+pub(crate) fn petal(
+    base: Vec2,
+    way: Vec2,
+    long: f32,
+    wide: f32,
+    tones: (Color, Color),
+    alpha: f32,
+) {
     let side = vec2(-way.y, way.x) * wide;
     let belly = base + way * long * 0.55;
     let tip = base + way * long;

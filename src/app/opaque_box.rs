@@ -16,11 +16,26 @@ pub(crate) fn opaque_box(d: &CharDef, key: (i32, i32), s: &Sprite) -> (f32, f32,
     opaque_box_above(d, key, s, s.height)
 }
 
-pub(crate) fn opaque_box_above(d: &CharDef, key: (i32, i32), s: &Sprite, floor: f32) -> (f32, f32, f32, f32) {
+pub(crate) fn opaque_box_above(
+    d: &CharDef,
+    key: (i32, i32),
+    s: &Sprite,
+    floor: f32,
+) -> (f32, f32, f32, f32) {
     let whole = (0.0, 0.0, s.width, s.height);
-    let dims = s.image.as_ref().map(|im| (im.w as usize, im.h as usize)).or_else(|| d.indexed.get(&key).map(|ix| (ix.w as usize, ix.h as usize)));
-    let Some((iw, ih)) = dims.filter(|&(w, h)| w > 0 && h > 0) else { return whole };
-    let pixels = d.indexed.get(&key).filter(|_| s.image.is_none()).map(|ix| ix.pixels.read());
+    let dims = s
+        .image
+        .as_ref()
+        .map(|im| (im.w as usize, im.h as usize))
+        .or_else(|| d.indexed.get(&key).map(|ix| (ix.w as usize, ix.h as usize)));
+    let Some((iw, ih)) = dims.filter(|&(w, h)| w > 0 && h > 0) else {
+        return whole;
+    };
+    let pixels = d
+        .indexed
+        .get(&key)
+        .filter(|_| s.image.is_none())
+        .map(|ix| ix.pixels.read());
     let visible = |x: usize, y: usize| match (&s.image, &pixels) {
         (Some(im), _) => im.rgba()[(y * iw + x) * 4 + 3] > 16,
         (None, Some(pixels)) => pixels.get(y * iw + x).is_some_and(|&p| p != 0),
@@ -28,8 +43,15 @@ pub(crate) fn opaque_box_above(d: &CharDef, key: (i32, i32), s: &Sprite, floor: 
     };
     let (kx, ky) = (s.width / iw as f32, s.height / ih as f32);
     let rows = ((floor / ky).ceil() as usize).min(ih);
-    let Some([x0, y0, x1, y1]) = bounds(iw, rows, visible) else { return whole };
-    (x0 as f32 * kx, y0 as f32 * ky, (x1 - x0) as f32 * kx, (y1 - y0) as f32 * ky)
+    let Some([x0, y0, x1, y1]) = bounds(iw, rows, visible) else {
+        return whole;
+    };
+    (
+        x0 as f32 * kx,
+        y0 as f32 * ky,
+        (x1 - x0) as f32 * kx,
+        (y1 - y0) as f32 * ky,
+    )
 }
 
 #[cfg(test)]
@@ -38,12 +60,17 @@ mod tests {
     use std::cell::Cell;
 
     fn of(rows: &[&str]) -> Option<[usize; 4]> {
-        bounds(rows[0].len(), rows.len(), |x, y| rows[y].as_bytes()[x] == b'#')
+        bounds(rows[0].len(), rows.len(), |x, y| {
+            rows[y].as_bytes()[x] == b'#'
+        })
     }
 
     #[test]
     fn the_box_wraps_every_painted_pixel() {
-        assert_eq!(of(&[".....", "...#.", "..#..", "....."]), Some([2, 1, 4, 3]));
+        assert_eq!(
+            of(&[".....", "...#.", "..#..", "....."]),
+            Some([2, 1, 4, 3])
+        );
         assert_eq!(of(&["#....", ".....", "....#"]), Some([0, 0, 5, 3]));
         assert_eq!(of(&["...", "..."]), None);
     }

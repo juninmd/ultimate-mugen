@@ -2,7 +2,13 @@ use crate::Reader;
 
 pub(crate) fn expand(plte: &[u8], trns: Option<&[u8]>) -> Vec<u8> {
     let mut pal = vec![0u8; 1024];
-    for (c, (rgb, out)) in plte.as_chunks::<3>().0.iter().zip(pal.as_chunks_mut::<4>().0).enumerate() {
+    for (c, (rgb, out)) in plte
+        .as_chunks::<3>()
+        .0
+        .iter()
+        .zip(pal.as_chunks_mut::<4>().0)
+        .enumerate()
+    {
         out[..3].copy_from_slice(rgb);
         out[3] = trns.and_then(|t| t.get(c).copied()).unwrap_or(255);
     }
@@ -41,7 +47,8 @@ mod tests {
 
     #[test]
     fn the_palette_read_from_the_header_is_the_decoded_one() {
-        let colors: [[u8; 4]; 256] = std::array::from_fn(|k| [k as u8, 255 - k as u8, 7, if k == 0 { 0 } else { 255 }]);
+        let colors: [[u8; 4]; 256] =
+            std::array::from_fn(|k| [k as u8, 255 - k as u8, 7, if k == 0 { 0 } else { 255 }]);
         let file = encode_palette_png(2, 1, &[1, 2], &colors, 9);
         assert_eq!(palette_of(&file), decode_png(&file).unwrap().palette);
     }

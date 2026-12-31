@@ -17,12 +17,21 @@ const SPRING: [f32; 3] = [1.0, 0.62, 0.82];
 
 pub(super) fn title(form: u8) -> (&'static str, [f32; 3]) {
     if form >= CLIMAX_FORM {
-        return (tr3("CLÍMAX SUPREMO", "SUPREME CLIMAX", "CLÍMAX SUPREMO"), [0.15, 0.92, 1.0]);
+        return (
+            tr3("CLÍMAX SUPREMO", "SUPREME CLIMAX", "CLÍMAX SUPREMO"),
+            [0.15, 0.92, 1.0],
+        );
     }
     if form >= FIRST_CHALLENGE_FORM {
-        return (tr3("DESAFIO FINAL", "FINAL CHALLENGE", "DESAFÍO FINAL"), [1.0, 0.78, 0.22]);
+        return (
+            tr3("DESAFIO FINAL", "FINAL CHALLENGE", "DESAFÍO FINAL"),
+            [1.0, 0.78, 0.22],
+        );
     }
-    (tr3("CHEFE FINAL", "FINAL BOSS", "JEFE FINAL"), [1.0, 0.15, 0.3])
+    (
+        tr3("CHEFE FINAL", "FINAL BOSS", "JEFE FINAL"),
+        [1.0, 0.15, 0.3],
+    )
 }
 
 fn trial(rite: Rite) -> (&'static str, String, [f32; 3]) {
@@ -37,7 +46,11 @@ fn trial(rite: Rite) -> (&'static str, String, [f32; 3]) {
             STORM,
         ),
         Rite::Caldera => (
-            tr3("CORAÇÃO DO VULCÃO", "HEART OF THE VOLCANO", "CORAZÓN DEL VOLCÁN"),
+            tr3(
+                "CORAÇÃO DO VULCÃO",
+                "HEART OF THE VOLCANO",
+                "CORAZÓN DEL VOLCÁN",
+            ),
             tr3(
                 "NADA FERE A ARMADURA · ATRAIA-O PARA CIMA DE UM GÊISER",
                 "NOTHING HURTS THE ARMOR · LURE HIM ONTO A GEYSER",
@@ -82,7 +95,11 @@ fn trial(rite: Rite) -> (&'static str, String, [f32; 3]) {
             LUNAR,
         ),
         Rite::Mirage => (
-            tr3("JARDIM DOS ESPELHOS", "GARDEN OF MIRRORS", "JARDÍN DE LOS ESPEJOS"),
+            tr3(
+                "JARDIM DOS ESPELHOS",
+                "GARDEN OF MIRRORS",
+                "JARDÍN DE LOS ESPEJOS",
+            ),
             tr3(
                 "SÓ A VERDADEIRA TEM REFLEXO NA ÁGUA · A LANTERNA REVELA",
                 "ONLY THE TRUE ONE IS REFLECTED IN THE WATER · A LANTERN REVEALS HER",
@@ -91,7 +108,11 @@ fn trial(rite: Rite) -> (&'static str, String, [f32; 3]) {
             DAWN,
         ),
         Rite::Toll => (
-            tr3("CAMPO DO ÚLTIMO SINO", "FIELD OF THE LAST BELL", "CAMPO DE LA ÚLTIMA CAMPANA"),
+            tr3(
+                "CAMPO DO ÚLTIMO SINO",
+                "FIELD OF THE LAST BELL",
+                "CAMPO DE LA ÚLTIMA CAMPANA",
+            ),
             tr3(
                 "GOLPEIE O SINO · DEFENDA SÓ QUANDO O CÍRCULO SE FECHAR",
                 "STRIKE THE BELL · GUARD ONLY WHEN THE CIRCLE CLOSES",
@@ -109,7 +130,11 @@ fn trial(rite: Rite) -> (&'static str, String, [f32; 3]) {
             IRON,
         ),
         Rite::Bloom => (
-            tr3("O OLHO DAS MIL PÉTALAS", "THE EYE OF A THOUSAND PETALS", "EL OJO DE LOS MIL PÉTALOS"),
+            tr3(
+                "O OLHO DAS MIL PÉTALAS",
+                "THE EYE OF A THOUSAND PETALS",
+                "EL OJO DE LOS MIL PÉTALOS",
+            ),
             tr3(
                 "GOLPEIE AS CEREJEIRAS PARA TRAZER O OLHO · LUTE DENTRO DELE",
                 "STRIKE THE CHERRY TREES TO BRING THE EYE · FIGHT INSIDE IT",

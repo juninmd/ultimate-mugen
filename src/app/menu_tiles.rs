@@ -13,7 +13,10 @@ const SLANT: f32 = 12.0;
 const GROW: f32 = 4.0;
 
 pub(super) fn tile_rect(item: usize) -> (f32, f32) {
-    (LIST_X + (item / ROWS) as f32 * (TILE_W + GAP), TOP + (item % ROWS) as f32 * PITCH)
+    (
+        LIST_X + (item / ROWS) as f32 * (TILE_W + GAP),
+        TOP + (item % ROWS) as f32 * PITCH,
+    )
 }
 
 pub(super) fn step_right(cur: usize, count: usize) -> usize {
@@ -37,7 +40,12 @@ pub(super) fn next_difficulty(level: i32) -> i32 {
 }
 
 fn tile_shape(x: f32, y: f32, w: f32, h: f32) -> [Vec2; 4] {
-    [vec2(x + SLANT, y), vec2(x + w, y), vec2(x + w - SLANT, y + h), vec2(x, y + h)]
+    [
+        vec2(x + SLANT, y),
+        vec2(x + w, y),
+        vec2(x + w - SLANT, y + h),
+        vec2(x, y + h),
+    ]
 }
 
 impl App {
@@ -83,24 +91,55 @@ impl App {
         let shape = tile_shape(x, y, w, h);
         let corners = shape.map(|q| vec2(ui.x(q.x), ui.y(q.y)));
         if lit > 0.01 {
-            ui.quad(tile_shape(x - 5.0, y - 5.0, w + 10.0, h + 10.0), tint(1.0, 0.2 * lit));
+            ui.quad(
+                tile_shape(x - 5.0, y - 5.0, w + 10.0, h + 10.0),
+                tint(1.0, 0.2 * lit),
+            );
         }
-        crate::poly::grad_v(&corners, Color::new(0.16, 0.13, 0.27, 0.86 * shown), Color::new(0.07, 0.05, 0.15, 0.9 * shown));
+        crate::poly::grad_v(
+            &corners,
+            Color::new(0.16, 0.13, 0.27, 0.86 * shown),
+            Color::new(0.07, 0.05, 0.15, 0.9 * shown),
+        );
         if lit > 0.01 {
             let pulse = 0.88 + 0.12 * (ui.t * 5.0).sin();
             crate::poly::grad_v(&corners, tint(1.12 * pulse, lit), tint(0.72 * pulse, lit));
             self.menu_epic_sweep(x, y, w, h, shown * lit);
         }
-        crate::poly::outline(&corners, ui.s.max(1.0), Color::new(1.0, 1.0, 1.0, mix(0.1, 0.75, lit) * shown));
+        crate::poly::outline(
+            &corners,
+            ui.s.max(1.0),
+            Color::new(1.0, 1.0, 1.0, mix(0.1, 0.75, lit) * shown),
+        );
         let edge = mix(4.0, 7.0, lit);
         let bar = crate::poly::lerp_c(tint(1.0, 0.9), Color::new(1.0, 1.0, 1.0, shown), lit);
-        ui.quad([vec2(x + SLANT, y), vec2(x + SLANT + edge, y), vec2(x + edge, y + h), vec2(x, y + h)], bar);
+        ui.quad(
+            [
+                vec2(x + SLANT, y),
+                vec2(x + SLANT + edge, y),
+                vec2(x + edge, y + h),
+                vec2(x, y + h),
+            ],
+            bar,
+        );
         let ink = hex("#12051f");
-        let label_color = crate::poly::lerp_c(Color::new(1.0, 1.0, 1.0, 0.92 * shown), Color { a: shown, ..ink }, lit);
+        let label_color = crate::poly::lerp_c(
+            Color::new(1.0, 1.0, 1.0, 0.92 * shown),
+            Color { a: shown, ..ink },
+            lit,
+        );
         self.menu_icon(ICON_OF[item], x + 34.0, y + h * 0.5, label_color);
         let label = self.menu_tile_label(item);
         let size = self.fit_size(&label, mix(19.0, 21.0, lit), 13.0, TILE_W - 74.0);
-        ui.text(&label, x + 56.0, y + h * 0.5 + size * 0.36, size, label_color, Align::Left, true);
+        ui.text(
+            &label,
+            x + 56.0,
+            y + h * 0.5 + size * 0.36,
+            size,
+            label_color,
+            Align::Left,
+            true,
+        );
         if MENU[item].0 == "menu.player_card" {
             self.daily_badge(x + w - 64.0, y + h * 0.5 - 12.0, shown);
         }
@@ -133,10 +172,12 @@ mod tests {
     #[test]
     fn difficulty_cycles_through_every_level() {
         let mut level = 1;
-        let seen: Vec<i32> = (0..8).map(|_| {
-            let next = next_difficulty(level);
-            std::mem::replace(&mut level, next)
-        }).collect();
+        let seen: Vec<i32> = (0..8)
+            .map(|_| {
+                let next = next_difficulty(level);
+                std::mem::replace(&mut level, next)
+            })
+            .collect();
         assert_eq!(seen, (1..=8).collect::<Vec<_>>());
         assert_eq!(level, 1);
     }

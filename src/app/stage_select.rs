@@ -3,11 +3,11 @@ use std::cell::Cell;
 
 mod card;
 mod carousel;
-mod hero;
 mod cursor;
 mod epic;
 mod filter;
 mod footer;
+mod hero;
 mod marks;
 
 const COLS: usize = 4;
@@ -37,18 +37,37 @@ impl App {
         let typing = self.stage_typing();
         let view = self.stage_view();
         let n = view.len();
-        let mut pos = view.iter().position(|&v| v == cur).unwrap_or(usize::from(n > 1));
+        let mut pos = view
+            .iter()
+            .position(|&v| v == cur)
+            .unwrap_or(usize::from(n > 1));
         let old = pos;
         if !typing {
             let mut jump = |by: isize| pos = (pos as isize + by).rem_euclid(n as isize) as usize;
-            if self.c.pressed(nav::RIGHT) { jump(1) }
-            if self.c.pressed(nav::LEFT) { jump(-1) }
-            if self.c.pressed(nav::DOWN) { pos = (pos + COLS).min(n - 1) }
-            if self.c.pressed(nav::UP) { pos = pos.saturating_sub(COLS) }
-            if is_key_pressed(KeyCode::PageDown) { pos = (pos + PAGE).min(n - 1) }
-            if is_key_pressed(KeyCode::PageUp) { pos = pos.saturating_sub(PAGE) }
-            if is_key_pressed(KeyCode::Home) { pos = 0 }
-            if is_key_pressed(KeyCode::End) { pos = n - 1 }
+            if self.c.pressed(nav::RIGHT) {
+                jump(1)
+            }
+            if self.c.pressed(nav::LEFT) {
+                jump(-1)
+            }
+            if self.c.pressed(nav::DOWN) {
+                pos = (pos + COLS).min(n - 1)
+            }
+            if self.c.pressed(nav::UP) {
+                pos = pos.saturating_sub(COLS)
+            }
+            if is_key_pressed(KeyCode::PageDown) {
+                pos = (pos + PAGE).min(n - 1)
+            }
+            if is_key_pressed(KeyCode::PageUp) {
+                pos = pos.saturating_sub(PAGE)
+            }
+            if is_key_pressed(KeyCode::Home) {
+                pos = 0
+            }
+            if is_key_pressed(KeyCode::End) {
+                pos = n - 1
+            }
         }
         let wheel = mouse_wheel().1;
         if wheel > 0.0 {

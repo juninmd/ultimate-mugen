@@ -53,7 +53,12 @@ pub(super) fn ripples(view: &View, m: &Match) {
         let x = view.x((slot + scatter(own, 73)) * LAP);
         let r = (6.0 + 46.0 * life) * s;
         if view.shows(x - r, x + r) {
-            ring(vec2(x, view.y(6.0 + 6.0 * scatter(own, 74))), r, s, 0.5 * (1.0 - life));
+            ring(
+                vec2(x, view.y(6.0 + 6.0 * scatter(own, 74))),
+                r,
+                s,
+                0.5 * (1.0 - life),
+            );
         }
     }
     for f in m.roots().filter(|f| f.alive && f.pos.y > -3.0) {

@@ -1,7 +1,7 @@
-use serde::{Deserialize, Serialize};
-use std::collections::{BTreeMap, HashMap, HashSet};
 use super::detail::{densities, sharpest, Detail};
 use super::shared::{self, Pixels};
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
 use ume_formats::png::decode_png;
 use ume_formats::png_encode::{encode_palette_png, encode_rgba_png};
@@ -79,15 +79,27 @@ fn sprite_png(s: &DecodedSprite) -> Option<(Vec<u8>, bool, bool)> {
     }
     if let Some(px) = &s.indexed {
         let pal: Vec<[u8; 4]> = match &s.palette {
-            Some(p) => (0..256).map(|k| std::array::from_fn(|c| p.get(k * 4 + c).copied().unwrap_or(0))).collect(),
+            Some(p) => (0..256)
+                .map(|k| std::array::from_fn(|c| p.get(k * 4 + c).copied().unwrap_or(0)))
+                .collect(),
             None => vec![[0, 0, 0, 255]; 256],
         };
-        return Some((encode_palette_png(w, h, px, &pal, 9), false, s.palette.is_none()));
+        return Some((
+            encode_palette_png(w, h, px, &pal, 9),
+            false,
+            s.palette.is_none(),
+        ));
     }
-    s.rgba.as_ref().map(|px| (encode_rgba_png(w, h, px, 9), true, false))
+    s.rgba
+        .as_ref()
+        .map(|px| (encode_rgba_png(w, h, px, 9), true, false))
 }
 
-pub fn encode_pack(sff: &DecodedSff, sounds: &HashMap<(i32, i32), Vec<u8>>, acts: &[Option<Vec<u8>>]) -> (PackMeta, Vec<(String, Vec<u8>)>) {
+pub fn encode_pack(
+    sff: &DecodedSff,
+    sounds: &HashMap<(i32, i32), Vec<u8>>,
+    acts: &[Option<Vec<u8>>],
+) -> (PackMeta, Vec<(String, Vec<u8>)>) {
     let mut files: Vec<(String, Vec<u8>)> = vec![];
     let mut by_bytes: HashMap<Vec<u8>, String> = HashMap::new();
     let mut seen = HashSet::new();
@@ -97,8 +109,16 @@ pub fn encode_pack(sff: &DecodedSff, sounds: &HashMap<(i32, i32), Vec<u8>>, acts
         .iter()
         .zip(encoded)
         .map(|(s, png)| {
-            let mut meta = SpriteMeta { g: s.group, i: s.index, axis: [s.axis_x, s.axis_y], size: [s.width, s.height], pal: s.palette_index, ..Default::default() };
-            if let (true, Some((bytes, rgba, no_palette))) = (seen.insert((s.group, s.index)), png) {
+            let mut meta = SpriteMeta {
+                g: s.group,
+                i: s.index,
+                axis: [s.axis_x, s.axis_y],
+                size: [s.width, s.height],
+                pal: s.palette_index,
+                ..Default::default()
+            };
+            if let (true, Some((bytes, rgba, no_palette))) = (seen.insert((s.group, s.index)), png)
+            {
                 let name = by_bytes.entry(bytes.clone()).or_insert_with(|| {
                     let name = format!("s{}_{}.png", s.group, s.index);
                     files.push((name.clone(), bytes));
@@ -129,7 +149,11 @@ pub fn encode_pack(sff: &DecodedSff, sounds: &HashMap<(i32, i32), Vec<u8>>, acts
         }
     }
     let meta = PackMeta {
-        sff: SffMeta { version: sff.version, palettes: sff.palettes.iter().map(|p| [p.group, p.index]).collect(), sprites },
+        sff: SffMeta {
+            version: sff.version,
+            palettes: sff.palettes.iter().map(|p| [p.group, p.index]).collect(),
+            sprites,
+        },
         sounds: keys.iter().map(|&(g, i)| [g, i]).collect(),
         acts: act_list,
     };
@@ -155,25 +179,75 @@ type Unpacked = (DecodedSprite, Option<Arc<Vec<u8>>>);
 fn unpack_sprite(m: &SpriteMeta, file: Option<&Arc<Vec<u8>>>, art: Art) -> Unpacked {
     let waits = art == Art::OnDraw && !m.rgba && m.g != 9000;
     match file.and_then(|file| Some((file, shared::palette(file).filter(|_| waits)?))) {
-        Some((file, palette)) => (sprite_of(m, Pixels { palette: Some(palette), ..Default::default() }), Some(shared::same_file(file))),
-        None => (sprite_of(m, file.map(|file| shared::decode(file, m.rgba)).unwrap_or_default()), None),
+        Some((file, palette)) => (
+            sprite_of(
+                m,
+                Pixels {
+                    palette: Some(palette),
+                    ..Default::default()
+                },
+            ),
+            Some(shared::same_file(file)),
+        ),
+        None => (
+            sprite_of(
+                m,
+                file.map(|file| shared::decode(file, m.rgba))
+                    .unwrap_or_default(),
+            ),
+            None,
+        ),
     }
 }
 
-fn sprite_of(m: &SpriteMeta, Pixels { indexed, rgba, palette }: Pixels) -> DecodedSprite {
+fn sprite_of(
+    m: &SpriteMeta,
+    Pixels {
+        indexed,
+        rgba,
+        palette,
+    }: Pixels,
+) -> DecodedSprite {
     let palette = palette.filter(|_| !m.no_palette);
-    DecodedSprite { group: m.g, index: m.i, axis_x: m.axis[0], axis_y: m.axis[1], width: m.size[0], height: m.size[1], indexed, rgba, palette, palette_index: m.pal }
+    DecodedSprite {
+        group: m.g,
+        index: m.i,
+        axis_x: m.axis[0],
+        axis_y: m.axis[1],
+        width: m.size[0],
+        height: m.size[1],
+        indexed,
+        rgba,
+        palette,
+        palette_index: m.pal,
+    }
 }
 
 fn palettes_of(sprites: &[SpriteMeta], wanted: &HashSet<(i32, i32)>) -> HashSet<i32> {
-    sprites.iter().filter(|s| wanted.contains(&(s.g, s.i))).map(|s| s.pal).chain([0]).collect()
+    sprites
+        .iter()
+        .filter(|s| wanted.contains(&(s.g, s.i)))
+        .map(|s| s.pal)
+        .chain([0])
+        .collect()
 }
 
-pub fn decode_pack(meta: &PackMeta, read: &(dyn Fn(&str) -> Option<Arc<Vec<u8>>> + Sync), wanted: Option<&HashSet<(i32, i32)>>, with_sounds: bool) -> DecodedPack {
+pub fn decode_pack(
+    meta: &PackMeta,
+    read: &(dyn Fn(&str) -> Option<Arc<Vec<u8>>> + Sync),
+    wanted: Option<&HashSet<(i32, i32)>>,
+    with_sounds: bool,
+) -> DecodedPack {
     unpack(meta, read, wanted, Art::Now, with_sounds)
 }
 
-pub fn unpack(meta: &PackMeta, read: &(dyn Fn(&str) -> Option<Arc<Vec<u8>>> + Sync), wanted: Option<&HashSet<(i32, i32)>>, art: Art, with_sounds: bool) -> DecodedPack {
+pub fn unpack(
+    meta: &PackMeta,
+    read: &(dyn Fn(&str) -> Option<Arc<Vec<u8>>> + Sync),
+    wanted: Option<&HashSet<(i32, i32)>>,
+    art: Art,
+    with_sounds: bool,
+) -> DecodedPack {
     let blank = Arc::new(vec![0; 1024]);
     let needed = wanted.map(|wanted| palettes_of(&meta.sff.sprites, wanted));
     let palettes: Vec<Palette> = meta
@@ -182,8 +256,18 @@ pub fn unpack(meta: &PackMeta, read: &(dyn Fn(&str) -> Option<Arc<Vec<u8>>> + Sy
         .iter()
         .enumerate()
         .map(|(k, [group, index])| {
-            let stored = needed.as_ref().is_none_or(|needed| *group == 1 || needed.contains(&(k as i32))).then(|| read(&palette_name(k))).flatten();
-            Palette { group: *group, index: *index, data: stored.and_then(|b| decode_png(&b).ok()?.rgba).map_or_else(|| blank.clone(), Arc::new) }
+            let stored = needed
+                .as_ref()
+                .is_none_or(|needed| *group == 1 || needed.contains(&(k as i32)))
+                .then(|| read(&palette_name(k)))
+                .flatten();
+            Palette {
+                group: *group,
+                index: *index,
+                data: stored
+                    .and_then(|b| decode_png(&b).ok()?.rgba)
+                    .map_or_else(|| blank.clone(), Arc::new),
+            }
         })
         .collect();
     let pictures: Vec<SpriteMeta> = meta.sff.sprites.iter().map(sharpest).collect();
@@ -196,7 +280,16 @@ pub fn unpack(meta: &PackMeta, read: &(dyn Fn(&str) -> Option<Arc<Vec<u8>>> + Sy
         }
     }
     shared::forget_the_dead();
-    let unpacked = ume_formats::par::map(&pictures, |m| unpack_sprite(m, m.file.as_deref().and_then(|f| cache.get(f)).and_then(Option::as_ref), art));
+    let unpacked = ume_formats::par::map(&pictures, |m| {
+        unpack_sprite(
+            m,
+            m.file
+                .as_deref()
+                .and_then(|f| cache.get(f))
+                .and_then(Option::as_ref),
+            art,
+        )
+    });
     let mut packed = HashMap::new();
     let mut sprites = Vec::with_capacity(unpacked.len());
     for (sprite, file) in unpacked {
@@ -205,12 +298,34 @@ pub fn unpack(meta: &PackMeta, read: &(dyn Fn(&str) -> Option<Arc<Vec<u8>>> + Sy
         }
         sprites.push(sprite);
     }
-    let sounds = meta.sounds.iter().filter(|_| with_sounds).filter_map(|&[g, i]| Some(((g, i), read(&sound_name(g, i)).or_else(|| read(&ogg_name(g, i)))?.to_vec()))).collect();
+    let sounds = meta
+        .sounds
+        .iter()
+        .filter(|_| with_sounds)
+        .filter_map(|&[g, i]| {
+            Some((
+                (g, i),
+                read(&sound_name(g, i))
+                    .or_else(|| read(&ogg_name(g, i)))?
+                    .to_vec(),
+            ))
+        })
+        .collect();
     let mut acts = vec![None; 12];
     for &k in &meta.acts {
         if let Some(slot) = k.checked_sub(1).and_then(|i| acts.get_mut(i)) {
             *slot = read(&act_name(k)).map(|b| b.to_vec());
         }
     }
-    DecodedPack { sff: DecodedSff { version: meta.sff.version, sprites, palettes }, sounds, acts, packed, densities: densities(&meta.sff.sprites) }
+    DecodedPack {
+        sff: DecodedSff {
+            version: meta.sff.version,
+            sprites,
+            palettes,
+        },
+        sounds,
+        acts,
+        packed,
+        densities: densities(&meta.sff.sprites),
+    }
 }

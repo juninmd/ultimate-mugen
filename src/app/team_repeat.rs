@@ -6,7 +6,11 @@ fn refuses(picked: &[usize], roster: &[usize], candidate: usize) -> bool {
 
 impl App {
     pub(crate) fn already_on_team(&self, candidate: usize) -> bool {
-        let roster: Vec<usize> = self.playable().into_iter().filter(|&i| !self.reg.chars[i].broken.get()).collect();
+        let roster: Vec<usize> = self
+            .playable()
+            .into_iter()
+            .filter(|&i| !self.reg.chars[i].broken.get())
+            .collect();
         refuses(&self.team_pick, &roster, candidate)
     }
 }

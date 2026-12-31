@@ -9,13 +9,19 @@ fn striped(top: [u8; 4], rest: [u8; 4]) -> std::sync::Arc<ImageData> {
 #[test]
 fn the_sky_continues_the_colour_at_the_top_of_the_stage() {
     let sky = top_colour(&striped([0, 128, 255, 255], [255, 0, 0, 255])).unwrap();
-    assert!(sky[0] < 0.01 && (sky[1] - 0.5).abs() < 0.01 && sky[2] > 0.99, "{sky:?}");
+    assert!(
+        sky[0] < 0.01 && (sky[1] - 0.5).abs() < 0.01 && sky[2] > 0.99,
+        "{sky:?}"
+    );
     assert_eq!(colour_at(sky, 0.0), sky);
 }
 
 #[test]
 fn a_transparent_backdrop_has_no_colour_to_continue() {
-    assert_eq!(top_colour(&striped([255, 255, 255, 0], [9, 9, 9, 255])), None);
+    assert_eq!(
+        top_colour(&striped([255, 255, 255, 0], [9, 9, 9, 255])),
+        None
+    );
     assert_eq!(top_colour(&ImageData::new(0, 0, vec![])), None);
 }
 

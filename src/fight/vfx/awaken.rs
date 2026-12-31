@@ -35,9 +35,14 @@ impl Vfx {
                 self.cracks(f.pos.x, feet, -1.0, 54.0);
             }
             self.sfx.push("super");
-            if spotlight { self.comic.form.clear(); self.cinema.trigger_cutin(fighter, f.side, gold, 0.92); }
+            if spotlight {
+                self.comic.form.clear();
+                self.cinema.trigger_cutin(fighter, f.side, gold, 0.92);
+            }
             let nm = f.def.display_name.to_uppercase();
-            if !(spotlight && self.comic.on) { self.tag(x, y - 46.0, &format!("SUPER · {nm}"), gold); }
+            if !(spotlight && self.comic.on) {
+                self.tag(x, y - 46.0, &format!("SUPER · {nm}"), gold);
+            }
         }
         if !spotlight {
             return;
@@ -52,7 +57,11 @@ impl Vfx {
     }
 
     pub(super) fn on_transform(&mut self, fighter: u32, m: &Match) {
-        if let Some(f) = m.fighters.iter().find(|f| f.id == fighter && f.form == 0 && f.potential.level != ume_engine::potential::PotentialLevel::Idle) {
+        if let Some(f) = m.fighters.iter().find(|f| {
+            f.id == fighter
+                && f.form == 0
+                && f.potential.level != ume_engine::potential::PotentialLevel::Idle
+        }) {
             self.on_potential(f);
             return;
         }
@@ -65,9 +74,23 @@ impl Vfx {
             let feet = f.pos.y + f.lane;
             let wave_scale = 1.0 + 0.18 * f.form.saturating_sub(1).min(3) as f32;
             for (i, r) in [70.0f32, 140.0, 210.0].iter().enumerate() {
-                self.ring(x, y, *r * wave_scale, 0.55 + i as f32 * 0.2, 2.8 - i as f32 * 0.7, col);
+                self.ring(
+                    x,
+                    y,
+                    *r * wave_scale,
+                    0.55 + i as f32 * 0.2,
+                    2.8 - i as f32 * 0.7,
+                    col,
+                );
             }
-            self.ring(f.pos.x, feet - 1.0, 190.0 * wave_scale, 0.9, 2.4, [1.0, 1.0, 1.0]);
+            self.ring(
+                f.pos.x,
+                feet - 1.0,
+                190.0 * wave_scale,
+                0.9,
+                2.4,
+                [1.0, 1.0, 1.0],
+            );
             if f.form >= 2 {
                 self.ring(f.pos.x, feet - 1.0, 260.0 * wave_scale, 1.15, 3.6, col);
             }
@@ -88,17 +111,32 @@ impl Vfx {
                 self.comic.form.clone_from(&nm);
             }
             if !(panel && self.comic.on) {
-                self.tag(x, y - 46.0, if nm.is_empty() { crate::i18n::tr3("DESPERTAR", "AWAKEN", "DESPERTAR") } else { &nm }, col);
+                self.tag(
+                    x,
+                    y - 46.0,
+                    if nm.is_empty() {
+                        crate::i18n::tr3("DESPERTAR", "AWAKEN", "DESPERTAR")
+                    } else {
+                        &nm
+                    },
+                    col,
+                );
             }
             let named = panel && self.comic.on && !nm.is_empty();
             if !named && f.def.boss && f.form >= 2 && !nm.is_empty() {
                 self.banner(&nm, &super::boss_banner::form_line(f), col);
             } else if !named {
                 let risk = (f.exposed_damage_multiplier() - 1.0) * 100.0;
-                let exposed = crate::i18n::tr3("DANO SEM GUARDA", "UNGUARDED DAMAGE", "DAÑO SIN GUARDIA");
+                let exposed =
+                    crate::i18n::tr3("DANO SEM GUARDA", "UNGUARDED DAMAGE", "DAÑO SIN GUARDIA");
                 let cost = format!("+{risk:.0}% {exposed}");
-                let detail = super::awakening::perk_line(f).map_or(cost.clone(), |perk| format!("{perk} · {cost}"));
-                let title = if nm.is_empty() { crate::i18n::tr3("DESPERTAR", "AWAKENING", "DESPERTAR") } else { &nm };
+                let detail = super::awakening::perk_line(f)
+                    .map_or(cost.clone(), |perk| format!("{perk} · {cost}"));
+                let title = if nm.is_empty() {
+                    crate::i18n::tr3("DESPERTAR", "AWAKENING", "DESPERTAR")
+                } else {
+                    &nm
+                };
                 self.banner(title, &detail, col);
             }
         }
@@ -109,7 +147,18 @@ impl Vfx {
         self.vig = 0.3;
         self.lines = 0.8;
         self.lines_col = col;
-        self.sfx.push(match m.fighters.iter().find(|f| f.id == fighter).map_or(1, |f| f.form) { 0..=1 => "transform", 2 => "transform2", _ => "transform3" });
+        self.sfx.push(
+            match m
+                .fighters
+                .iter()
+                .find(|f| f.id == fighter)
+                .map_or(1, |f| f.form)
+            {
+                0..=1 => "transform",
+                2 => "transform2",
+                _ => "transform3",
+            },
+        );
     }
 
     fn plain_burst(&mut self, f: &ume_engine::fighter::Fighter, col: [f32; 3]) {
@@ -143,20 +192,36 @@ impl Vfx {
 
     fn on_potential(&mut self, f: &ume_engine::fighter::Fighter) {
         let fury = f.potential.level == ume_engine::potential::PotentialLevel::Fury;
-        let col = if fury { [1.0, 0.3, 0.2] } else { [0.45, 0.85, 1.0] };
+        let col = if fury {
+            [1.0, 0.3, 0.2]
+        } else {
+            [0.45, 0.85, 1.0]
+        };
         let (x, y, _) = Self::chest_of(f);
         let feet = f.pos.y + f.lane;
         for (i, r) in [60.0f32, 120.0].iter().enumerate() {
             self.ring(x, y, *r, 0.5 + i as f32 * 0.15, 2.4 - i as f32 * 0.6, col);
         }
         self.glow(x, y, if fury { 70.0 } else { 50.0 }, 0.6, col);
-        self.spark_burst(x, y, 1.0, quality::count(if fury { 26 } else { 16 }), 8.0, col, std::f32::consts::PI);
+        self.spark_burst(
+            x,
+            y,
+            1.0,
+            quality::count(if fury { 26 } else { 16 }),
+            8.0,
+            col,
+            std::f32::consts::PI,
+        );
         self.pillar(f.pos.x, feet, col, quality::count(10));
         self.sheets.transform(f.pos.x, feet);
         let text = if fury {
             crate::i18n::tr3("MODO FÚRIA", "FURY MODE", "MODO FURIA")
         } else {
-            crate::i18n::tr3("POTENCIAL LIBERADO", "UNLEASHED POTENTIAL", "POTENCIAL LIBERADO")
+            crate::i18n::tr3(
+                "POTENCIAL LIBERADO",
+                "UNLEASHED POTENTIAL",
+                "POTENCIAL LIBERADO",
+            )
         };
         self.tag(x, y - 46.0, text, col);
         self.flash_add(0.25);

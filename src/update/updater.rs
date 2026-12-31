@@ -189,7 +189,11 @@ impl Updater {
             };
             let version = update.version.clone();
             let (tx, rx) = std::sync::mpsc::channel();
-            self.state = State::Downloading { version: version.clone(), done: 0, total: binary.size };
+            self.state = State::Downloading {
+                version: version.clone(),
+                done: 0,
+                total: binary.size,
+            };
             self.rx = Some(rx);
             let _ = std::thread::Builder::new()
                 .name("update-download".into())
@@ -219,7 +223,11 @@ fn download_work(version: String, binary: super::manifest::Asset, tx: Sender<Eve
     let progress_tx = tx.clone();
     let mut last_bucket = u64::MAX;
     let result = download::download_and_stage(&version, &binary, |done, total| {
-        let percent = if total > 0 { done.saturating_mul(100) / total } else { 0 };
+        let percent = if total > 0 {
+            done.saturating_mul(100) / total
+        } else {
+            0
+        };
         if percent / 5 != last_bucket {
             last_bucket = percent / 5;
             let _ = progress_tx.send(Event::Progress { done, total });

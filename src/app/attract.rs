@@ -153,7 +153,11 @@ impl App {
 }
 
 fn banner_top(on_vs: bool) -> f32 {
-    if on_vs { VH - 44.0 } else { 104.0 }
+    if on_vs {
+        VH - 44.0
+    } else {
+        104.0
+    }
 }
 
 #[cfg(test)]

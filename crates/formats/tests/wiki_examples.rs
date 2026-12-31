@@ -33,21 +33,34 @@ fn ini_blocks(markdown: &str) -> Vec<String> {
 fn def_blocks() -> Vec<String> {
     PAGES
         .iter()
-        .flat_map(|p| ini_blocks(&std::fs::read_to_string(root().join(p)).unwrap_or_else(|e| panic!("{p}: {e}"))))
-        .filter(|b| ["[BGdef]", "[Info]", "[Camera]", "[Music]", "[Sky]", "[BG "].iter().any(|k| b.contains(k)))
+        .flat_map(|p| {
+            ini_blocks(
+                &std::fs::read_to_string(root().join(p)).unwrap_or_else(|e| panic!("{p}: {e}")),
+            )
+        })
+        .filter(|b| {
+            ["[BGdef]", "[Info]", "[Camera]", "[Music]", "[Sky]", "[BG "]
+                .iter()
+                .any(|k| b.contains(k))
+        })
         .collect()
 }
 
 fn load(def: &str) -> ume_formats::stage::MugenStage {
     let mut vfs = Vfs::new();
     vfs.insert(norm_path("stage/stage.def"), def.as_bytes().to_vec());
-    load_stage(&vfs, "stage/stage.def").unwrap_or_else(|e| panic!("example failed to load: {e}\n{def}"))
+    load_stage(&vfs, "stage/stage.def")
+        .unwrap_or_else(|e| panic!("example failed to load: {e}\n{def}"))
 }
 
 #[test]
 fn every_wiki_stage_example_loads() {
     let blocks = def_blocks();
-    assert!(blocks.len() >= 4, "expected stage examples in the wiki, found {}", blocks.len());
+    assert!(
+        blocks.len() >= 4,
+        "expected stage examples in the wiki, found {}",
+        blocks.len()
+    );
     for b in &blocks {
         load(b);
     }
@@ -60,14 +73,21 @@ fn sky_and_parallax_examples_take_effect() {
     let sky = load(&with("[Sky]").expect("[Sky] example in the wiki"));
     assert!(sky.sky.is_some(), "[Sky] example must set the sky");
     let para = load(&with("type = parallax").expect("parallax example in the wiki"));
-    let layer = para.layers.iter().find(|l| l.kind == "parallax").expect("parallax layer");
+    let layer = para
+        .layers
+        .iter()
+        .find(|l| l.kind == "parallax")
+        .expect("parallax layer");
     assert_eq!(layer.tile, [1, 0]);
 }
 
 #[test]
 fn music_example_sets_gain_and_file() {
     let blocks = def_blocks();
-    let music = blocks.iter().find(|b| b.contains("[Music]")).expect("[Music] example in the wiki");
+    let music = blocks
+        .iter()
+        .find(|b| b.contains("[Music]"))
+        .expect("[Music] example in the wiki");
     let m = load(music);
     let music = m.music.expect("[Music] section");
     assert!(!music.file.is_empty());

@@ -125,7 +125,11 @@ impl StoryRun {
             }
         } else {
             let def = self.stage_def();
-            if def.boss == player_id { def.alt_boss } else { def.boss }
+            if def.boss == player_id {
+                def.alt_boss
+            } else {
+                def.boss
+            }
         }
     }
 
@@ -167,7 +171,12 @@ impl StoryRun {
         self.life = remaining_life.clamp(MIN_CARRIED_LIFE, 1.0);
         let bonus = WAVE_BONUS * (self.stage as i64 + 1);
         let boss_fight = self.is_boss_fight();
-        self.score += fight_score.max(0) + if boss_fight { bonus * BOSS_BONUS_FACTOR } else { bonus };
+        self.score += fight_score.max(0)
+            + if boss_fight {
+                bonus * BOSS_BONUS_FACTOR
+            } else {
+                bonus
+            };
         if !boss_fight {
             self.wave += 1;
             self.recover(meta.wave_recovery);

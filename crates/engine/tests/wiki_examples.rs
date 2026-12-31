@@ -19,7 +19,15 @@ fn the_wiki_hello_fighter_inherits_kaito_and_compiles() {
 #[test]
 fn the_wiki_stage_example_has_the_sections_the_loader_reads() {
     let secs = ume_formats::ini::parse_ini(MY_STAGE);
-    for section in ["Info", "Camera", "PlayerInfo", "StageInfo", "BGdef", "BG Sky", "BG Floor"] {
+    for section in [
+        "Info",
+        "Camera",
+        "PlayerInfo",
+        "StageInfo",
+        "BGdef",
+        "BG Sky",
+        "BG Floor",
+    ] {
         assert!(
             ume_formats::ini::find_section(&secs, section).is_some(),
             "missing [{section}]"

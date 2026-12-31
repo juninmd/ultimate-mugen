@@ -5,7 +5,15 @@ pub(super) fn sec(s: f32) -> usize {
     (s * SR as f32) as usize
 }
 
-pub(super) fn tone(out: &mut [f32], at: f32, f0: f32, f1: f32, dur: f32, gain: f32, harmonics: u32) {
+pub(super) fn tone(
+    out: &mut [f32],
+    at: f32,
+    f0: f32,
+    f1: f32,
+    dur: f32,
+    gain: f32,
+    harmonics: u32,
+) {
     let (start, count) = (sec(at), sec(dur));
     let mut phase = 0.0f32;
     for i in 0..count {

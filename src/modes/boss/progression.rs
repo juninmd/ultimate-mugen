@@ -74,14 +74,22 @@ impl BossProgression {
         }
     }
 
-    pub fn is_final_gauntlet(&self) -> bool { self.clears % super::saga::SAGA_STEPS == FINAL_BOSSES.len() }
+    pub fn is_final_gauntlet(&self) -> bool {
+        self.clears % super::saga::SAGA_STEPS == FINAL_BOSSES.len()
+    }
 
     pub fn current_boss_id(&self, player_id: &str) -> &'static str {
         let clean = clean_id(player_id);
         let step = self.clears % super::saga::SAGA_STEPS;
-        if step == FINAL_BOSSES.len() { return super::saga::final_summit_boss(clean); }
+        if step == FINAL_BOSSES.len() {
+            return super::saga::final_summit_boss(clean);
+        }
         let boss = FINAL_BOSSES[step];
-        if boss == clean { FINAL_BOSSES[(step + 1) % FINAL_BOSSES.len()] } else { boss }
+        if boss == clean {
+            FINAL_BOSSES[(step + 1) % FINAL_BOSSES.len()]
+        } else {
+            boss
+        }
     }
 
     pub fn boss_stage(boss_id: &str) -> &'static str {

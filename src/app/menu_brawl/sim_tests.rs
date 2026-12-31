@@ -15,5 +15,8 @@ fn run(seconds: f32) -> (MenuBrawl, bool, bool) {
 fn the_brawl_keeps_everyone_on_the_stage_and_trades_blows() {
     let (brawl, hurt, fell) = run(60.0);
     assert!(hurt && fell, "a background brawl needs hits and knockdowns");
-    assert!(brawl.fighters.iter().all(|f| (X_MIN..=X_MAX).contains(&f.x)));
+    assert!(brawl
+        .fighters
+        .iter()
+        .all(|f| (X_MIN..=X_MAX).contains(&f.x)));
 }

@@ -65,7 +65,11 @@ pub(crate) fn check(
         let bit = (112u8.saturating_add((idx as u8) % 14)).min(126);
         if tr.trigger(bit, false, egg_a, audio, sfx) {
             if !line_b.is_empty() {
-                let delay = if entry.delay_ticks > 0 { entry.delay_ticks } else { 130 };
+                let delay = if entry.delay_ticks > 0 {
+                    entry.delay_ticks
+                } else {
+                    130
+                };
                 let egg_b = build_egg("speech", "", spk_b, line_b, "", entry.color_b, second_side);
                 tr.queue_delayed(delay, egg_b, sfx);
             }

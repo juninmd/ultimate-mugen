@@ -16,7 +16,18 @@ pub struct Grade {
 
 impl Default for Grade {
     fn default() -> Self {
-        Grade { tonemap: 0.0, exposure: 1.0, split: 0.0, heat: 0.0, threshold: 0.58, knee: 0.0, sharpen: 0.0, bloom_tint: [1.0; 3], shadows: [1.0; 3], highlights: [1.0; 3] }
+        Grade {
+            tonemap: 0.0,
+            exposure: 1.0,
+            split: 0.0,
+            heat: 0.0,
+            threshold: 0.58,
+            knee: 0.0,
+            sharpen: 0.0,
+            bloom_tint: [1.0; 3],
+            shadows: [1.0; 3],
+            highlights: [1.0; 3],
+        }
     }
 }
 

@@ -67,7 +67,12 @@ impl App {
     pub(super) fn stage_view(&self) -> Vec<usize> {
         let kind = KIND.with(|k| k.get());
         let q = query();
-        let key = (kind, q.clone(), self.reg.stages.len(), super::marks::stage_marks_revision());
+        let key = (
+            kind,
+            q.clone(),
+            self.reg.stages.len(),
+            super::marks::stage_marks_revision(),
+        );
         if let Some(v) = VIEW.with(|c| {
             c.borrow()
                 .as_ref()
@@ -206,13 +211,23 @@ mod tests {
         let stage = |mugen, favorite, recent| (mugen, favorite, recent);
         let all = [stage(false, true, true), stage(true, false, false)];
         for kind in 0..FILTERS {
-            assert_eq!(all.iter().filter(|&&(m, f, r)| stage_kind_admits(kind, m, f, r)).count(), match kind {
-                1 | 2 | STAGE_FILTER_FAVORITES | STAGE_FILTER_RECENT => 1,
-                _ => 2,
-            });
+            assert_eq!(
+                all.iter()
+                    .filter(|&&(m, f, r)| stage_kind_admits(kind, m, f, r))
+                    .count(),
+                match kind {
+                    1 | 2 | STAGE_FILTER_FAVORITES | STAGE_FILTER_RECENT => 1,
+                    _ => 2,
+                }
+            );
         }
         assert!(stage_kind_admits(STAGE_FILTER_FAVORITES, true, true, false));
-        assert!(!stage_kind_admits(STAGE_FILTER_FAVORITES, true, false, true));
+        assert!(!stage_kind_admits(
+            STAGE_FILTER_FAVORITES,
+            true,
+            false,
+            true
+        ));
         assert!(stage_kind_admits(STAGE_FILTER_RECENT, false, false, true));
         assert!(!stage_kind_admits(STAGE_FILTER_RECENT, false, true, false));
     }
@@ -227,17 +242,52 @@ mod tests {
             .map(|stage| stage.id.as_str())
             .collect();
         for id in crate::stages::frontiers::FRONTIER_IDS {
-            assert!(shown.contains(&format!("native:{id}").as_str()), "stage select missing {id}");
+            assert!(
+                shown.contains(&format!("native:{id}").as_str()),
+                "stage select missing {id}"
+            );
         }
-        for core in ["dojo", "neon", "bamboo", "plains", "spirit", "volcano", "brazil", "great_wall", "lighthouse_alexandria", "example"] {
-            assert!(shown.contains(&format!("native:{core}").as_str()), "stage select missing {core}");
+        for core in [
+            "dojo",
+            "neon",
+            "bamboo",
+            "plains",
+            "spirit",
+            "volcano",
+            "brazil",
+            "great_wall",
+            "lighthouse_alexandria",
+            "example",
+        ] {
+            assert!(
+                shown.contains(&format!("native:{core}").as_str()),
+                "stage select missing {core}"
+            );
         }
         assert_eq!(shown.len(), registry.stages.len());
-        assert!(registry.stages.iter().all(|stage| stage_admitted(stage, 1, false, false, "")));
-        assert!(registry.stages.iter().any(|stage| stage_admitted(stage, 1, false, false, "glacial")));
-        assert!(registry.stages.iter().any(|stage| stage_admitted(stage, 1, false, false, "foundry")));
-        assert!(registry.stages.iter().any(|stage| stage_admitted(stage, 1, false, false, "atlantis")));
-        assert!(registry.stages.iter().any(|stage| stage_admitted(stage, 1, false, false, "orbital")));
-        assert!(registry.stages.iter().any(|stage| stage_admitted(stage, 1, false, false, "hollow")));
+        assert!(registry
+            .stages
+            .iter()
+            .all(|stage| stage_admitted(stage, 1, false, false, "")));
+        assert!(registry
+            .stages
+            .iter()
+            .any(|stage| stage_admitted(stage, 1, false, false, "glacial")));
+        assert!(registry
+            .stages
+            .iter()
+            .any(|stage| stage_admitted(stage, 1, false, false, "foundry")));
+        assert!(registry
+            .stages
+            .iter()
+            .any(|stage| stage_admitted(stage, 1, false, false, "atlantis")));
+        assert!(registry
+            .stages
+            .iter()
+            .any(|stage| stage_admitted(stage, 1, false, false, "orbital")));
+        assert!(registry
+            .stages
+            .iter()
+            .any(|stage| stage_admitted(stage, 1, false, false, "hollow")));
     }
 }

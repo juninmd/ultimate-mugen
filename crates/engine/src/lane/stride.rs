@@ -58,7 +58,11 @@ impl Stride {
         if self.held == 0 && self.owed <= 0.0 {
             return 0.0;
         }
-        let pace = if self.held == 0 { WALK.min(self.owed) } else { WALK };
+        let pace = if self.held == 0 {
+            WALK.min(self.owed)
+        } else {
+            WALK
+        };
         self.owed = (self.owed - pace).max(0.0);
         pace
     }
@@ -77,10 +81,15 @@ impl Fighter {
         if rules.is_scrolling(stage) {
             if self.side == 0 {
                 self.stride.read(*bits);
-                let reach = self.stride.advance() * f32::from(self.stride.toward) * self.passive_speed();
+                let reach =
+                    self.stride.advance() * f32::from(self.stride.toward) * self.passive_speed();
                 let before = self.lane;
                 self.lane = crate::clamp::ordered(before + reach, rules.far, rules.near);
-                self.stride.ticks = if self.lane == before { 0 } else { self.stride.ticks + 1 };
+                self.stride.ticks = if self.lane == before {
+                    0
+                } else {
+                    self.stride.ticks + 1
+                };
                 *bits = k::R;
                 self.facing = 1.0;
             } else {
@@ -113,7 +122,11 @@ impl Fighter {
             }
         }
         if fresh_dodge && self.stride.rest == 0 && self.free_feet() {
-            let roomier = if self.lane - rules.far > rules.near - self.lane { -1 } else { 1 };
+            let roomier = if self.lane - rules.far > rules.near - self.lane {
+                -1
+            } else {
+                1
+            };
             self.stride.begin_hop(roomier);
             self.unhittable = self.unhittable.max(HOP_SAFE);
         }
@@ -122,6 +135,10 @@ impl Fighter {
         let reach = pace * f32::from(self.stride.toward);
         let before = self.lane;
         self.lane = crate::clamp::ordered(before + reach, rules.far, rules.near);
-        self.stride.ticks = if self.lane == before { 0 } else { self.stride.ticks + 1 };
+        self.stride.ticks = if self.lane == before {
+            0
+        } else {
+            self.stride.ticks + 1
+        };
     }
 }

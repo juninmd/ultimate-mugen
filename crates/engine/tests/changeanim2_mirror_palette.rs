@@ -11,7 +11,10 @@ fn changeanim2_in_a_mirror_match_keeps_the_victims_own_palette() {
     let mut m = duel(atk.clone(), vic.clone());
     ticks(&mut m, 2);
     m.fighters[1].change_anim(5000, &atk, 1);
-    assert!(Arc::ptr_eq(&m.fighters[1].anim_def, &m.fighters[1].def), "victim drew the attacker's palette in a mirror match");
+    assert!(
+        Arc::ptr_eq(&m.fighters[1].anim_def, &m.fighters[1].def),
+        "victim drew the attacker's palette in a mirror match"
+    );
 }
 
 #[test]

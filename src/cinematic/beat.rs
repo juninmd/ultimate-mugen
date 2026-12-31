@@ -95,7 +95,11 @@ impl Beat {
         self.detail = clamp_pair(self.detail, 0.0, 2.0);
         self.aim = clamp_pair(self.aim, 0.0, 1.0);
         self.sweep = clamp_pair(self.sweep, -MAX_SWEEP, MAX_SWEEP);
-        self.glide = if self.glide.is_finite() { self.glide.clamp(0.02, 2.0) } else { DEFAULT_GLIDE };
+        self.glide = if self.glide.is_finite() {
+            self.glide.clamp(0.02, 2.0)
+        } else {
+            DEFAULT_GLIDE
+        };
         self
     }
 

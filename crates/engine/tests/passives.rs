@@ -5,8 +5,8 @@ use support::*;
 use ume_engine::chardef::CharDef;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::matchs::Match;
-use ume_native::{compile_native, PassiveSpec, RageSpec, StackSpec};
 use ume_engine::passives::{RageRule, TOTAL_ATTACK_CAP};
+use ume_native::{compile_native, PassiveSpec, RageSpec, StackSpec};
 
 fn with_passives(id: &str, passives: PassiveSpec) -> Arc<CharDef> {
     let mut nc = native(id);
@@ -78,10 +78,7 @@ fn rage_parameters_shape_the_curve() {
 
 #[test]
 fn bruno_scales_damage_with_missing_life() {
-    let mut m = duel(
-        compiled("bruno"),
-        compiled("sylene"),
-    );
+    let mut m = duel(compiled("bruno"), compiled("sylene"));
     let base = m.fighters[0].attack_mul;
     assert_eq!(m.fighters[0].effective_attack(), base);
     for (ratio, expected) in [(0.5, 2.515), (0.1, 3.727), (0.01, 4.0)] {
@@ -94,10 +91,7 @@ fn bruno_scales_damage_with_missing_life() {
 
 #[test]
 fn stacks_grow_per_special_cap_and_decay() {
-    let mut m = duel(
-        compiled("sylene"),
-        compiled("bruno"),
-    );
+    let mut m = duel(compiled("sylene"), compiled("bruno"));
     let base = m.fighters[0].attack_mul;
     cast(&mut m, 0, 200);
     assert_eq!(m.fighters[0].passive.stacks, 0, "normals do not stack");

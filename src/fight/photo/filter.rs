@@ -10,7 +10,13 @@ pub enum Filter {
 }
 
 impl Filter {
-    pub const ALL: [Filter; 5] = [Filter::Off, Filter::Cinema, Filter::Noir, Filter::Vivid, Filter::Retro];
+    pub const ALL: [Filter; 5] = [
+        Filter::Off,
+        Filter::Cinema,
+        Filter::Noir,
+        Filter::Vivid,
+        Filter::Retro,
+    ];
 
     pub fn next(self) -> Filter {
         let at = Filter::ALL.iter().position(|f| *f == self).unwrap_or(0);

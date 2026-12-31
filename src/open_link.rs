@@ -18,12 +18,18 @@ fn launch(url: &str) -> bool {
     true
 }
 
-#[cfg(all(not(target_arch = "wasm32"), any(target_os = "android", target_os = "ios")))]
+#[cfg(all(
+    not(target_arch = "wasm32"),
+    any(target_os = "android", target_os = "ios")
+))]
 fn launch(_url: &str) -> bool {
     false
 }
 
-#[cfg(all(not(target_arch = "wasm32"), not(any(target_os = "android", target_os = "ios"))))]
+#[cfg(all(
+    not(target_arch = "wasm32"),
+    not(any(target_os = "android", target_os = "ios"))
+))]
 fn launch(url: &str) -> bool {
     use std::process::{Command, Stdio};
     let mut cmd = if cfg!(target_os = "windows") {
@@ -39,7 +45,11 @@ fn launch(url: &str) -> bool {
         c.arg(url);
         c
     };
-    cmd.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().is_ok()
+    cmd.stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .is_ok()
 }
 
 #[cfg(test)]

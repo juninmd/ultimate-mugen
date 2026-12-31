@@ -84,25 +84,120 @@ impl EggSprite {
     pub(crate) fn spec(self) -> Option<SpriteSpec> {
         match self {
             EggSprite::None => None,
-            EggSprite::ToastyRef => Some(SpriteSpec { png: TOASTY_PNG, cell: (48.0, 48.0), frames: 2, fps: 7.0 }),
-            EggSprite::Tumbleweed => Some(SpriteSpec { png: TUMBLEWEED_PNG, cell: (32.0, 32.0), frames: 4, fps: 10.0 }),
-            EggSprite::ArcadeCoin => Some(SpriteSpec { png: COIN_PNG, cell: (32.0, 32.0), frames: 4, fps: 10.0 }),
-            EggSprite::CrownPerfect => Some(SpriteSpec { png: CROWN_PNG, cell: (32.0, 32.0), frames: 2, fps: 5.0 }),
-            EggSprite::Stopwatch => Some(SpriteSpec { png: STOPWATCH_PNG, cell: (32.0, 32.0), frames: 2, fps: 8.0 }),
-            EggSprite::ShieldFortress => Some(SpriteSpec { png: SHIELD_PNG, cell: (32.0, 32.0), frames: 2, fps: 6.0 }),
-            EggSprite::OrigamiCrane => Some(SpriteSpec { png: CRANE_PNG, cell: (32.0, 32.0), frames: 2, fps: 6.0 }),
-            EggSprite::UfoNeon => Some(SpriteSpec { png: UFO_PNG, cell: (32.0, 32.0), frames: 4, fps: 9.0 }),
-            EggSprite::KitsuneMask => Some(SpriteSpec { png: KITSUNE_PNG, cell: (32.0, 32.0), frames: 2, fps: 4.0 }),
-            EggSprite::Capybara => Some(SpriteSpec { png: CAPYBARA_PNG, cell: (32.0, 32.0), frames: 4, fps: 7.0 }),
-            EggSprite::Toucan => Some(SpriteSpec { png: TOUCAN_PNG, cell: (32.0, 32.0), frames: 2, fps: 7.0 }),
-            EggSprite::ScarabLaurel => Some(SpriteSpec { png: SCARAB_PNG, cell: (32.0, 32.0), frames: 2, fps: 5.0 }),
-            EggSprite::PirateParrot => Some(SpriteSpec { png: PARROT_PNG, cell: (32.0, 32.0), frames: 2, fps: 8.0 }),
-            EggSprite::RamenBowl => Some(SpriteSpec { png: RAMEN_PNG, cell: (32.0, 32.0), frames: 2, fps: 4.0 }),
-            EggSprite::CrossedBlades => Some(SpriteSpec { png: BLADES_PNG, cell: (32.0, 32.0), frames: 2, fps: 6.0 }),
-            EggSprite::EclipseMoon => Some(SpriteSpec { png: ECLIPSE_PNG, cell: (32.0, 32.0), frames: 2, fps: 4.0 }),
-            EggSprite::SakuraPetals => Some(SpriteSpec { png: SAKURA_PNG, cell: (32.0, 32.0), frames: 2, fps: 6.0 }),
-            EggSprite::HollowMask => Some(SpriteSpec { png: HOLLOW_PNG, cell: (32.0, 32.0), frames: 2, fps: 5.0 }),
-            EggSprite::ReiatsuBadge => Some(SpriteSpec { png: REIATSU_PNG, cell: (32.0, 32.0), frames: 2, fps: 6.0 }),
+            EggSprite::ToastyRef => Some(SpriteSpec {
+                png: TOASTY_PNG,
+                cell: (48.0, 48.0),
+                frames: 2,
+                fps: 7.0,
+            }),
+            EggSprite::Tumbleweed => Some(SpriteSpec {
+                png: TUMBLEWEED_PNG,
+                cell: (32.0, 32.0),
+                frames: 4,
+                fps: 10.0,
+            }),
+            EggSprite::ArcadeCoin => Some(SpriteSpec {
+                png: COIN_PNG,
+                cell: (32.0, 32.0),
+                frames: 4,
+                fps: 10.0,
+            }),
+            EggSprite::CrownPerfect => Some(SpriteSpec {
+                png: CROWN_PNG,
+                cell: (32.0, 32.0),
+                frames: 2,
+                fps: 5.0,
+            }),
+            EggSprite::Stopwatch => Some(SpriteSpec {
+                png: STOPWATCH_PNG,
+                cell: (32.0, 32.0),
+                frames: 2,
+                fps: 8.0,
+            }),
+            EggSprite::ShieldFortress => Some(SpriteSpec {
+                png: SHIELD_PNG,
+                cell: (32.0, 32.0),
+                frames: 2,
+                fps: 6.0,
+            }),
+            EggSprite::OrigamiCrane => Some(SpriteSpec {
+                png: CRANE_PNG,
+                cell: (32.0, 32.0),
+                frames: 2,
+                fps: 6.0,
+            }),
+            EggSprite::UfoNeon => Some(SpriteSpec {
+                png: UFO_PNG,
+                cell: (32.0, 32.0),
+                frames: 4,
+                fps: 9.0,
+            }),
+            EggSprite::KitsuneMask => Some(SpriteSpec {
+                png: KITSUNE_PNG,
+                cell: (32.0, 32.0),
+                frames: 2,
+                fps: 4.0,
+            }),
+            EggSprite::Capybara => Some(SpriteSpec {
+                png: CAPYBARA_PNG,
+                cell: (32.0, 32.0),
+                frames: 4,
+                fps: 7.0,
+            }),
+            EggSprite::Toucan => Some(SpriteSpec {
+                png: TOUCAN_PNG,
+                cell: (32.0, 32.0),
+                frames: 2,
+                fps: 7.0,
+            }),
+            EggSprite::ScarabLaurel => Some(SpriteSpec {
+                png: SCARAB_PNG,
+                cell: (32.0, 32.0),
+                frames: 2,
+                fps: 5.0,
+            }),
+            EggSprite::PirateParrot => Some(SpriteSpec {
+                png: PARROT_PNG,
+                cell: (32.0, 32.0),
+                frames: 2,
+                fps: 8.0,
+            }),
+            EggSprite::RamenBowl => Some(SpriteSpec {
+                png: RAMEN_PNG,
+                cell: (32.0, 32.0),
+                frames: 2,
+                fps: 4.0,
+            }),
+            EggSprite::CrossedBlades => Some(SpriteSpec {
+                png: BLADES_PNG,
+                cell: (32.0, 32.0),
+                frames: 2,
+                fps: 6.0,
+            }),
+            EggSprite::EclipseMoon => Some(SpriteSpec {
+                png: ECLIPSE_PNG,
+                cell: (32.0, 32.0),
+                frames: 2,
+                fps: 4.0,
+            }),
+            EggSprite::SakuraPetals => Some(SpriteSpec {
+                png: SAKURA_PNG,
+                cell: (32.0, 32.0),
+                frames: 2,
+                fps: 6.0,
+            }),
+            EggSprite::HollowMask => Some(SpriteSpec {
+                png: HOLLOW_PNG,
+                cell: (32.0, 32.0),
+                frames: 2,
+                fps: 5.0,
+            }),
+            EggSprite::ReiatsuBadge => Some(SpriteSpec {
+                png: REIATSU_PNG,
+                cell: (32.0, 32.0),
+                frames: 2,
+                fps: 6.0,
+            }),
         }
     }
 }
@@ -122,7 +217,16 @@ fn load_texture(png: &[u8]) -> Option<Texture2D> {
     Some(tex)
 }
 
-pub(crate) fn draw_sprite(kind: EggSprite, x: f32, y: f32, size: f32, t: f32, alpha: f32, flip: bool, rot: f32) {
+pub(crate) fn draw_sprite(
+    kind: EggSprite,
+    x: f32,
+    y: f32,
+    size: f32,
+    t: f32,
+    alpha: f32,
+    flip: bool,
+    rot: f32,
+) {
     let (Some(idx), Some(spec)) = (kind.index(), kind.spec()) else {
         return;
     };
@@ -139,7 +243,12 @@ pub(crate) fn draw_sprite(kind: EggSprite, x: f32, y: f32, size: f32, t: f32, al
             Color::new(1.0, 1.0, 1.0, alpha.clamp(0.0, 1.0)),
             DrawTextureParams {
                 dest_size: Some(vec2(size, size)),
-                source: Some(Rect::new(frame as f32 * spec.cell.0, 0.0, spec.cell.0, spec.cell.1)),
+                source: Some(Rect::new(
+                    frame as f32 * spec.cell.0,
+                    0.0,
+                    spec.cell.0,
+                    spec.cell.1,
+                )),
                 rotation: rot,
                 flip_x: flip,
                 ..Default::default()

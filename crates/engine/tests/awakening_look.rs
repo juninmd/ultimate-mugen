@@ -8,13 +8,28 @@ use ume_engine::matchs::Match;
 use ume_native::compile_native;
 
 fn look(aura: Aura) -> AwakeningLook {
-    AwakeningLook { aura, emblem: Some(Emblem::Star), color: [255, 0, 0], accent: [255; 3] }
+    AwakeningLook {
+        aura,
+        emblem: Some(Emblem::Star),
+        color: [255, 0, 0],
+        accent: [255; 3],
+    }
 }
 
 fn elemental(aura: Option<Aura>, cns: &str) -> Arc<CharDef> {
     let mut def = Arc::try_unwrap(native_char("elemental", cns)).ok().unwrap();
     def.awakening = aura.map(look);
-    def.forms = (1..=2).map(|n| FormInfo { name: format!("Form {n}"), cost: 0.0, attack: 1.3, defense: 1.25, target: None, target_form: 0, look: None }).collect();
+    def.forms = (1..=2)
+        .map(|n| FormInfo {
+            name: format!("Form {n}"),
+            cost: 0.0,
+            attack: 1.3,
+            defense: 1.25,
+            target: None,
+            target_form: 0,
+            look: None,
+        })
+        .collect();
     Arc::new(def)
 }
 
@@ -31,16 +46,27 @@ fn every_playable_fighter_awakens_with_its_own_emblem_in_its_own_element() {
     for (fighter, _) in roster().filter(|(fighter, _)| !fighter.npc && !is_3d(&fighter.id)) {
         let id = &fighter.id;
         let def = compile_native(&fighter, 1, false);
-        let found = def.awakening.unwrap_or_else(|| panic!("{id} has no awakening look"));
+        let found = def
+            .awakening
+            .unwrap_or_else(|| panic!("{id} has no awakening look"));
         let emblem = found.emblem.unwrap_or_else(|| panic!("{id} has no emblem"));
         if let Some(owner) = owners.insert(emblem, id.clone()) {
             panic!("{id} and {owner} share the emblem {emblem:?}");
         }
-        let declared = fighter.profile.as_ref().and_then(|profile| profile.element.clone());
+        let declared = fighter
+            .profile
+            .as_ref()
+            .and_then(|profile| profile.element.clone());
         let mut only_profile = (*fighter).clone();
         only_profile.awakening = None;
         if declared.is_some() {
-            assert_eq!(compile_native(&only_profile, 1, false).awakening.map(|look| look.aura), Some(found.aura), "{id} awakens outside its element");
+            assert_eq!(
+                compile_native(&only_profile, 1, false)
+                    .awakening
+                    .map(|look| look.aura),
+                Some(found.aura),
+                "{id} awakens outside its element"
+            );
         }
     }
 }
@@ -71,8 +97,22 @@ fn each_element_changes_the_number_it_promises() {
     let base = &plain.fighters[0];
     let with = |aura: Aura| awakened(Some(aura));
     let ratio = |ours: f32, theirs: f32| ours / theirs;
-    assert!((ratio(with(Aura::Fire).fighters[0].effective_attack(), base.effective_attack()) - 1.05).abs() < 1e-3);
-    assert!((ratio(with(Aura::Wind).fighters[0].form_speed_multiplier(), base.form_speed_multiplier()) - 1.05).abs() < 1e-3);
+    assert!(
+        (ratio(
+            with(Aura::Fire).fighters[0].effective_attack(),
+            base.effective_attack()
+        ) - 1.05)
+            .abs()
+            < 1e-3
+    );
+    assert!(
+        (ratio(
+            with(Aura::Wind).fighters[0].form_speed_multiplier(),
+            base.form_speed_multiplier()
+        ) - 1.05)
+            .abs()
+            < 1e-3
+    );
     assert!((with(Aura::Earth).fighters[0].exposed_damage_multiplier() - 1.075).abs() < 1e-3);
     assert!(with(Aura::Lightning).fighters[0].power > base.power + 5.0);
 }
@@ -82,7 +122,11 @@ fn water_heals_without_passing_the_maximum() {
     let mut m = awakened(Some(Aura::Water));
     m.fighters[0].life = 500.0;
     ticks(&mut m, 100);
-    assert!((m.fighters[0].life - 505.0).abs() < 0.5, "{}", m.fighters[0].life);
+    assert!(
+        (m.fighters[0].life - 505.0).abs() < 0.5,
+        "{}",
+        m.fighters[0].life
+    );
     m.fighters[0].life = m.fighters[0].life_max - 0.01;
     ticks(&mut m, 60);
     assert_eq!(m.fighters[0].life, m.fighters[0].life_max);
@@ -105,6 +149,9 @@ fn shadow_steals_life_on_hit_and_ice_softens_the_hits_taken() {
     let (kept, _) = trade(None, 0);
     let (stolen, rival) = trade(Some(Aura::Shadow), 0);
     assert!(rival < 1000.0, "the punch must land");
-    assert!((stolen - kept - (1000.0 - rival) * 0.04).abs() < 0.1, "{kept} -> {stolen}");
+    assert!(
+        (stolen - kept - (1000.0 - rival) * 0.04).abs() < 0.1,
+        "{kept} -> {stolen}"
+    );
     assert!(trade(Some(Aura::Ice), 1).0 > trade(None, 1).0);
 }

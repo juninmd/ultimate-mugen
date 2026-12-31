@@ -3,13 +3,35 @@ use crate::audio::{Audio, SoundOpts};
 use crate::controls::Controls;
 use crate::hud::Hud;
 use crate::render::{Gfx, MatchRenderer};
-#[path = "session/awakening.rs"] mod awakening;
-#[path = "session/tension.rs"] mod tension;
-mod shortcut; mod scene_hold; mod grudge; mod street_events; mod ring_input; mod street_input; mod replay_cursor; mod intro_skip; mod training_refill; mod driver; mod pilot_bits; #[cfg(test)] mod arena_tests; #[cfg(test)] mod driver_tests; pub mod debug_ctrl; pub mod dummy; pub mod dummy_tape; pub mod dummy_learn; mod training_snapshot; pub use training_snapshot::TrainingSnapshot;
+#[cfg(test)]
+mod arena_tests;
+#[path = "session/awakening.rs"]
+mod awakening;
+pub mod debug_ctrl;
+mod driver;
+#[cfg(test)]
+mod driver_tests;
+pub mod dummy;
+pub mod dummy_learn;
+pub mod dummy_tape;
+mod grudge;
+mod intro_skip;
+mod pilot_bits;
+mod replay_cursor;
+mod ring_input;
+mod scene_hold;
+mod shortcut;
+mod street_events;
+mod street_input;
+#[path = "session/tension.rs"]
+mod tension;
+mod training_refill;
+mod training_snapshot;
 use crate::stages::Stage;
 use crate::ui::Ui;
 use crate::vfx::Vfx;
 use std::sync::Arc;
+pub use training_snapshot::TrainingSnapshot;
 use ume_engine::ai::Ai;
 use ume_engine::chardef::CharDef;
 use ume_engine::common::common_def;
@@ -37,7 +59,8 @@ pub struct Session {
     pub hud: Hud,
     pub vfx: Vfx,
     pub pilots: Vec<Pilot>,
-    pub duo: bool, pub events: Option<Box<crate::story::events::StreetEvents>>,
+    pub duo: bool,
+    pub events: Option<Box<crate::story::events::StreetEvents>>,
     pub paused: bool,
     acc: f32,
     pub over: Option<usize>,
@@ -53,12 +76,13 @@ pub struct Session {
     speed: f32,
     /// initial RNG seed of the match (stored in replays so a recorded fight rebuilds identically)
     pub seed: u32,
-    tag_last: [Option<usize>; 2], tension_tick: u32, learner: dummy_learn::PlayerModel,
+    tag_last: [Option<usize>; 2],
+    tension_tick: u32,
+    learner: dummy_learn::PlayerModel,
     pub training_snap: Option<TrainingSnapshot>,
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     pub net: Option<crate::netlink::NetLink>,
 }
-
 
 impl Session {
     /// Netplay settings a replay stores; the browser and mobile builds never open a socket.
@@ -166,7 +190,8 @@ impl Session {
             hud: Hud::new(),
             vfx,
             pilots,
-            duo, events: None,
+            duo,
+            events: None,
             paused: false,
             acc: 0.0,
             over: None,
@@ -179,7 +204,9 @@ impl Session {
             flag_sounds: vec![],
             speed: 1.0,
             seed,
-            tag_last: [None; 2], tension_tick: 0, learner: Default::default(),
+            tag_last: [None; 2],
+            tension_tick: 0,
+            learner: Default::default(),
             training_snap: None,
             #[cfg(not(any(target_os = "android", target_os = "ios")))]
             net: None,
@@ -206,7 +233,8 @@ impl Session {
 
     pub fn apply_rules(&mut self, r: crate::settings::Rules) {
         self.m.rounds_to_win = if r.single_round { 1 } else { r.rounds_to_win };
-        self.m.classic_pushbox = r.classic_pushbox; self.m.final_boss = r.final_boss;
+        self.m.classic_pushbox = r.classic_pushbox;
+        self.m.final_boss = r.final_boss;
         self.m.knockdown = r.knockdown;
         self.speed = r.game_speed.clamp(0.5, 2.0);
         self.m.round_ticks = r.round_ticks;
@@ -219,7 +247,9 @@ impl Session {
         for f in self.m.fighters.iter_mut().filter(|f| !f.is_helper) {
             f.life_max *= k;
             f.life *= k;
-        } self.carry_grudge(r.grudge); self.m.seal_fate(r.fate);
+        }
+        self.carry_grudge(r.grudge);
+        self.m.seal_fate(r.fate);
     }
 
     pub fn step(&mut self, c: &mut Controls, audio: &mut Audio) {
@@ -251,7 +281,9 @@ impl Session {
             training_refill::refill(&mut self.m);
         }
         self.vfx.human = self.human_ids();
-        self.vfx.tick(&self.m); self.step_street_events(); self.vfx.stage_objects(&mut self.m);
+        self.vfx.tick(&self.m);
+        self.step_street_events();
+        self.vfx.stage_objects(&mut self.m);
         crate::match_stats::observe(&self.m);
         self.drain_events(c, audio);
     }
@@ -349,14 +381,12 @@ impl Session {
                     }
                     if !played {
                         let kind = builtin.unwrap_or(match group {
-                            5 => {
-                                match index {
-                                    0 => "hitlight",
-                                    1 => "hit",
-                                    2..=3 => "hitheavy",
-                                    _ => "burst",
-                                }
-                            }
+                            5 => match index {
+                                0 => "hitlight",
+                                1 => "hit",
+                                2..=3 => "hitheavy",
+                                _ => "burst",
+                            },
                             6 => "guard",
                             7 => "land",
                             _ => {
@@ -586,10 +616,7 @@ impl Session {
             return self.pilots.iter().any(|p| matches!(p, Pilot::Human(0)));
         }
         let roots = self.m.root_indices();
-        let Some(p1_slot) = roots
-            .iter()
-            .position(|&fi| self.m.fighters[fi].side == 0)
-        else {
+        let Some(p1_slot) = roots.iter().position(|&fi| self.m.fighters[fi].side == 0) else {
             return false;
         };
         match &self.pilots[p1_slot] {
@@ -617,16 +644,33 @@ impl Session {
             return;
         }
         self.vfx.scenes.open = self.scenes_allowed();
-        self.vfx.update(dt * if self.r.debug { debug_ctrl::speed_mul() } else { 1.0 });
-        if self.held_by_scene(c, audio) { return; }
-        self.acc += dt.min(0.1) * self.vfx.time_scale() * self.speed * if self.r.debug { debug_ctrl::speed_mul() } else { 1.0 };
+        self.vfx.update(
+            dt * if self.r.debug {
+                debug_ctrl::speed_mul()
+            } else {
+                1.0
+            },
+        );
+        if self.held_by_scene(c, audio) {
+            return;
+        }
+        self.acc += dt.min(0.1)
+            * self.vfx.time_scale()
+            * self.speed
+            * if self.r.debug {
+                debug_ctrl::speed_mul()
+            } else {
+                1.0
+            };
         let step = 1.0 / 60.0;
         let mut n = 0;
         while self.acc >= step - 1e-4 && n < 5 {
             self.step(c, audio);
             self.acc -= step;
             n += 1;
-            if self.vfx.scenes.playing() { self.acc = 0.0; }
+            if self.vfx.scenes.playing() {
+                self.acc = 0.0;
+            }
         }
         if n == 5 {
             self.acc = 0.0;
@@ -644,25 +688,51 @@ impl Session {
         }
     }
     pub fn draw(&mut self, g: &mut Gfx, ui: &Ui) {
-        self.r.human = self.human_ids(); self.stage.join_late_frames();
+        self.r.human = self.human_ids();
+        self.stage.join_late_frames();
         g.post.begin();
-        let camera_gain = if crate::tweaks::current().reduce_motion { 0.0 } else { g.fx_gain };
+        let camera_gain = if crate::tweaks::current().reduce_motion {
+            0.0
+        } else {
+            g.fx_gain
+        };
         let resting = self.vfx.shot.travel(&mut self.m, camera_gain);
         let p = self.r.draw(g, &self.m, &self.stage, &mut self.vfx, ui);
         self.m.camera.x = resting;
         g.post.end(&p, ui.t);
         crate::cinematic::draw_curtain(&self.m);
-        if self.hud.hidden { return; }
+        if self.hud.hidden {
+            return;
+        }
         let human = self.human_ids();
-        self.hud.replay = self.is_replay; self.hud.heads = self.vfx.comic.heads(ui, &self.m); self.hud.comic = self.vfx.comic.on.then_some(self.hud.heads);
+        self.hud.replay = self.is_replay;
+        self.hud.heads = self.vfx.comic.heads(ui, &self.m);
+        self.hud.comic = self.vfx.comic.on.then_some(self.hud.heads);
         self.hud.paused = self.paused;
-        self.hud.inputs = if self.m.training { self.inputs.clone() } else { vec![] };
+        self.hud.inputs = if self.m.training {
+            self.inputs.clone()
+        } else {
+            vec![]
+        };
         self.vfx.draw_cinema_bars(ui);
         let cpu = self.cpu_ids();
         let dummy = self.dummy_plan();
-        self.hud.draw(ui, g, &self.m, ui.t, self.team.as_ref(), &human, &cpu, dummy, self.training_infinite);
+        self.hud.draw(
+            ui,
+            g,
+            &self.m,
+            ui.t,
+            self.team.as_ref(),
+            &human,
+            &cpu,
+            dummy,
+            self.training_infinite,
+        );
         crate::hud::opacity::hud(|| crate::power_arena::minimap(ui, &self.m, &human));
         self.hud.draw_kill_feed(ui, &self.m);
-        if !self.paused && !self.vfx.draw_scene(ui, g) { self.vfx.draw_cutin(ui, g, &self.m); self.vfx.draw_banners(ui); }
+        if !self.paused && !self.vfx.draw_scene(ui, g) {
+            self.vfx.draw_cutin(ui, g, &self.m);
+            self.vfx.draw_banners(ui);
+        }
     }
 }

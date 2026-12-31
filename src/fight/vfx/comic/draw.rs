@@ -23,7 +23,10 @@ fn place(at: Vec2, dir: f32, wide: f32, size: f32) -> (f32, f32) {
     let middle = at.x + dir * (wide * 0.5 + size * 0.7);
     let (edge, top, bottom) = SAFE;
     let room = wide * 0.5 + edge;
-    (middle.clamp(room, (VW - room).max(room)), at.y.clamp(top, bottom))
+    (
+        middle.clamp(room, (VW - room).max(room)),
+        at.y.clamp(top, bottom),
+    )
 }
 
 fn write(ui: &Ui, word: &Word, at: Vec2) {
@@ -32,8 +35,16 @@ fn write(ui: &Ui, word: &Word, at: Vec2) {
     let (x, y) = place(at, word.dir, wide, word.size);
     let y = y - DRIFT * crate::comic::ease_out(word.age / LIFE);
     let opened = crate::comic::spring_in(word.age / 0.16);
-    let reach = ((wide * 0.62 + word.size * 0.35) * opened, word.size * 1.02 * opened);
-    burst::splash(ui, (x, y - word.size * 0.34), reach, with_a(word.fill, SPLASH * seen));
+    let reach = (
+        (wide * 0.62 + word.size * 0.35) * opened,
+        word.size * 1.02 * opened,
+    );
+    burst::splash(
+        ui,
+        (x, y - word.size * 0.34),
+        reach,
+        with_a(word.fill, SPLASH * seen),
+    );
     let letters = lettering::Sfx {
         text: word.text,
         x: x - wide * 0.5,
@@ -43,7 +54,11 @@ fn write(ui: &Ui, word: &Word, at: Vec2) {
         fill: with_a(word.fill, 0.95 * seen),
         edge: with_a(INK, 0.9 * seen),
     };
-    let since = if crate::tweaks::current().reduce_motion { LIFE } else { word.age };
+    let since = if crate::tweaks::current().reduce_motion {
+        LIFE
+    } else {
+        word.age
+    };
     lettering::sfx(ui, &letters, since * PACE);
 }
 

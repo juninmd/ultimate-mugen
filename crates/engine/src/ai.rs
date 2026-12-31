@@ -3,13 +3,13 @@ use crate::matchs::Match;
 
 mod arena;
 mod arena_wait;
+mod beam_mash;
 mod charge;
 mod guard_budget;
 mod ordeal;
 mod reading;
 mod stance;
 mod tactics;
-mod beam_mash;
 
 use guard_budget::GuardBudget;
 
@@ -92,7 +92,9 @@ impl InputSource for Ai {
         if let Some(bits) = crate::lane::ai_brawler_step(m, me) {
             return bits;
         }
-        self.poll_fight(m, me) | crate::lane::ai_lane_bits(m, me) | crate::ring3d::ring_bits(m, me, self.level)
+        self.poll_fight(m, me)
+            | crate::lane::ai_lane_bits(m, me)
+            | crate::ring3d::ring_bits(m, me, self.level)
     }
 }
 
@@ -107,7 +109,10 @@ impl Ai {
             self.ranged_attack.clear();
             let mask = 1u32 << (f.script_form() as u32).min(31);
             for (idx, c) in f.def.commands.iter().enumerate() {
-                if matches!(c.name.as_str(), "fly_toggle" | "speed_toggle" | "teleport_cmd" | "charge_cmd") {
+                if matches!(
+                    c.name.as_str(),
+                    "fly_toggle" | "speed_toggle" | "teleport_cmd" | "charge_cmd"
+                ) {
                     continue;
                 }
                 let form_ok = f
@@ -116,7 +121,10 @@ impl Ai {
                     .iter()
                     .find(|mv| mv.command == c.name)
                     .is_none_or(|mv| (mv.forms & mask) != 0);
-                if form_ok && f.def.ai_commands.contains(&c.name) && c.steps.iter().any(|s| s.btns != 0) {
+                if form_ok
+                    && f.def.ai_commands.contains(&c.name)
+                    && c.steps.iter().any(|s| s.btns != 0)
+                {
                     self.attack.push(idx);
                     if c.steps.len() > 1 {
                         self.ranged_attack.push(idx);
@@ -124,7 +132,11 @@ impl Ai {
                 }
             }
         }
-        if let Some(bits) = self.arena_wait(m, me).or_else(|| self.ordeal_stance(m, me)).or_else(|| self.arena_opening(m, me)) {
+        if let Some(bits) = self
+            .arena_wait(m, me)
+            .or_else(|| self.ordeal_stance(m, me))
+            .or_else(|| self.arena_opening(m, me))
+        {
             return bits;
         }
         if let Some(b) = self.queue.pop_front() {
@@ -133,7 +145,9 @@ impl Ai {
         if m.round_state != 2 {
             return 0;
         }
-        let Some(ei) = m.duel_partner(me).or_else(|| m.enemy(me, 0)) else { return 0 };
+        let Some(ei) = m.duel_partner(me).or_else(|| m.enemy(me, 0)) else {
+            return 0;
+        };
         let e = &m.fighters[ei];
         let foe_wins = m.wins[e.side.min(1)];
         let max_form = f.base_def.forms.len().max(1) as u8;
@@ -183,12 +197,16 @@ impl Ai {
         let r = self.r();
         self.profile.observe(e);
         let threat = self.sees_attack(e) || m.projectiles.iter().any(|p| p.faction == e.faction);
-        let guard_rate = (0.25 + skill * 0.6).min(if primordial { 0.75 } else if final_boss { 0.68 } else if boss { 0.55 } else { 1.0 }) * if m.lanes.active && !boss { 0.25 } else { 1.0 };
-        if threat
-            && dist < 140.0
-            && self.guard.can_guard()
-            && r < guard_rate
-            && f.move_type != 'H'
+        let guard_rate = (0.25 + skill * 0.6).min(if primordial {
+            0.75
+        } else if final_boss {
+            0.68
+        } else if boss {
+            0.55
+        } else {
+            1.0
+        }) * if m.lanes.active && !boss { 0.25 } else { 1.0 };
+        if threat && dist < 140.0 && self.guard.can_guard() && r < guard_rate && f.move_type != 'H'
         {
             self.hold = self.block_hold(e, back);
             self.hold_ticks = 3 + (self.r() * 3.0) as i32;
@@ -196,10 +214,22 @@ impl Ai {
             return self.hold;
         }
         self.guard.on_free();
-        let near = if primordial { 135.0 } else if final_boss { 120.0 } else if boss { 105.0 } else { 70.0 };
+        let near = if primordial {
+            135.0
+        } else if final_boss {
+            120.0
+        } else if boss {
+            105.0
+        } else {
+            70.0
+        };
         let scale = (f.def.local_w / 320.0).clamp(0.5, 2.0);
         let near = near * scale;
-        let reply = if self.level >= 3 { self.punish_guarded(m, me, ei, near) } else { None };
+        let reply = if self.level >= 3 {
+            self.punish_guarded(m, me, ei, near)
+        } else {
+            None
+        };
         if let Some(cmd_idx) = reply.or_else(|| self.reaction(m, me, ei, near, skill)) {
             Self::append_seq(&mut self.queue, &f.def.commands[cmd_idx], f.facing);
             return self.queue.pop_front().unwrap_or(0);
@@ -213,7 +243,17 @@ impl Ai {
         }
         if !self.attack.is_empty()
             && (dist < near
-                || (dist > 110.0 * scale && self.r() < 0.08 + skill * if final_boss { 0.28 } else if boss { 0.2 } else { 0.06 }))
+                || (dist > 110.0 * scale
+                    && self.r()
+                        < 0.08
+                            + skill
+                                * if final_boss {
+                                    0.28
+                                } else if boss {
+                                    0.2
+                                } else {
+                                    0.06
+                                }))
             && self.r() < 0.2 + skill * 0.5 + self.profile.pressure_bonus()
         {
             if let Some(cmd_idx) = self.pick_attack(m, me, ei, dist >= near) {

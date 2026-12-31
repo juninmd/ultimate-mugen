@@ -26,14 +26,22 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     app.note_recent_stage(stage(app, "bamboo"));
     app.note_recent_stage(stage(app, "neon"));
     app.set_stage_filter(3, "");
-    app.screen = Screen::Stages { cur: stage(app, "dojo") + 1 };
+    app.screen = Screen::Stages {
+        cur: stage(app, "dojo") + 1,
+    };
     screen(app, dir, "stage-favorites", 8).await;
     app.set_stage_filter(4, "");
-    app.screen = Screen::Stages { cur: stage(app, "neon") + 1 };
+    app.screen = Screen::Stages {
+        cur: stage(app, "neon") + 1,
+    };
     screen(app, dir, "stage-recent", 8).await;
     app.set_stage_filter(0, "");
-    app.screen = Screen::Stages { cur: stage(app, "glacier_lagoon") + 1 };
+    app.screen = Screen::Stages {
+        cur: stage(app, "glacier_lagoon") + 1,
+    };
     screen(app, dir, "stage-frontier-lagoon", 60).await;
-    app.screen = Screen::Stages { cur: stage(app, "orbital_station") + 1 };
+    app.screen = Screen::Stages {
+        cur: stage(app, "orbital_station") + 1,
+    };
     screen(app, dir, "stage-frontier-orbital", 60).await;
 }

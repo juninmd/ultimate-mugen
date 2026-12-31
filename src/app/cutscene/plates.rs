@@ -14,7 +14,11 @@ pub(super) struct Set {
 const ECLIPSE: Set = Set {
     wide: "finale/eclipse_gate.png",
     close: "finale/eclipse_throne.png",
-    arena: ["finale/eclipse_moon.png", "finale/eclipse_sun.png", "finale/eclipse_void.png"],
+    arena: [
+        "finale/eclipse_moon.png",
+        "finale/eclipse_sun.png",
+        "finale/eclipse_void.png",
+    ],
     dawn: "finale/eclipse_dawn.png",
     path: [[715.0, 552.0, 118.0], [622.0, 498.0, 64.0]],
 };
@@ -36,7 +40,11 @@ const CROWN: Set = Set {
 const LOTUS: Set = Set {
     wide: "finale/lotus_temple.png",
     close: "finale/lotus_crimson.png",
-    arena: ["finale/lotus_temple.png", "finale/lotus_crimson.png", "finale/lotus_spectral.png"],
+    arena: [
+        "finale/lotus_temple.png",
+        "finale/lotus_crimson.png",
+        "finale/lotus_spectral.png",
+    ],
     dawn: "finale/eclipse_dawn.png",
     path: [[715.0, 552.0, 118.0], [622.0, 498.0, 64.0]],
 };
@@ -92,7 +100,14 @@ pub(super) fn set(boss: &str) -> &'static Set {
 
 impl Set {
     pub(super) fn files(&self) -> [&'static str; 6] {
-        [self.wide, self.close, self.arena[0], self.arena[1], self.arena[2], self.dawn]
+        [
+            self.wide,
+            self.close,
+            self.arena[0],
+            self.arena[1],
+            self.arena[2],
+            self.dawn,
+        ]
     }
 }
 
@@ -143,7 +158,12 @@ fn bytes(file: &str) -> &'static [u8] {
 
 #[cfg(not(target_arch = "wasm32"))]
 pub(super) fn get(file: &'static str) -> Option<Texture2D> {
-    HELD.with(|held| held.borrow_mut().entry(file).or_insert_with(|| crate::screen_art::decode(bytes(file))).clone())
+    HELD.with(|held| {
+        held.borrow_mut()
+            .entry(file)
+            .or_insert_with(|| crate::screen_art::decode(bytes(file)))
+            .clone()
+    })
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -178,17 +198,44 @@ mod tests {
 
     #[test]
     fn the_nightmare_is_fought_in_the_hall_the_dream_showed() {
-        for boss in crate::boss::FINAL_BOSSES.into_iter().chain(["someone_else"]) {
-            assert_eq!(set(boss).arena[2], format!("{}.png", crate::boss::dream_arena(boss).id), "{boss}");
+        for boss in crate::boss::FINAL_BOSSES
+            .into_iter()
+            .chain(["someone_else"])
+        {
+            assert_eq!(
+                set(boss).arena[2],
+                format!("{}.png", crate::boss::dream_arena(boss).id),
+                "{boss}"
+            );
         }
     }
 
     #[test]
     fn every_camera_angle_of_every_boss_is_shipped() {
-        for boss in ["oboro", "umf:garan", "valdric", "suzume", "sylene", "kaname", "marlow", "byakuren", "shion", "someone_else"] {
-            for file in set(boss).files().into_iter().chain(for_scene(boss, 5).files()).chain(for_scene(boss, AUDIENCE).files()) {
-                let image = crate::stages::decode_illustration(bytes(file)).unwrap_or_else(|error| panic!("{file}: {error}"));
-                assert!(image.w >= 1280 && image.h >= 720, "{file} is too small for a full screen shot");
+        for boss in [
+            "oboro",
+            "umf:garan",
+            "valdric",
+            "suzume",
+            "sylene",
+            "kaname",
+            "marlow",
+            "byakuren",
+            "shion",
+            "someone_else",
+        ] {
+            for file in set(boss)
+                .files()
+                .into_iter()
+                .chain(for_scene(boss, 5).files())
+                .chain(for_scene(boss, AUDIENCE).files())
+            {
+                let image = crate::stages::decode_illustration(bytes(file))
+                    .unwrap_or_else(|error| panic!("{file}: {error}"));
+                assert!(
+                    image.w >= 1280 && image.h >= 720,
+                    "{file} is too small for a full screen shot"
+                );
             }
         }
     }

@@ -12,7 +12,16 @@ const PUPPET: usize = 2;
 
 fn shaper(name: &str) -> Arc<CharDef> {
     let mut def = Arc::into_inner(mugen_char(name, "")).unwrap();
-    def.forms = [FormInfo { name: "Unsealed".into(), cost: 1000.0, attack: 1.3, defense: 1.25, target: None, target_form: 0, look: None }].into();
+    def.forms = [FormInfo {
+        name: "Unsealed".into(),
+        cost: 1000.0,
+        attack: 1.3,
+        defense: 1.25,
+        target: None,
+        target_form: 0,
+        look: None,
+    }]
+    .into();
     Arc::new(def)
 }
 
@@ -43,11 +52,21 @@ fn the_puppet_beside_the_boss_is_not_a_second_boss() {
     m.grant_arcade_boss_life();
     for round in [1, 2] {
         open_round(&mut m, round);
-        assert_eq!((m.fighters[BOSS].form, m.fighters[PUPPET].form), (1, 0), "round {round}");
-        assert_eq!((m.fighters[BOSS].life_bars, m.fighters[PUPPET].life_bars), (ARCADE_BOSS_BARS, 1));
+        assert_eq!(
+            (m.fighters[BOSS].form, m.fighters[PUPPET].form),
+            (1, 0),
+            "round {round}"
+        );
+        assert_eq!(
+            (m.fighters[BOSS].life_bars, m.fighters[PUPPET].life_bars),
+            (ARCADE_BOSS_BARS, 1)
+        );
         assert!(m.fighters[BOSS].life >= boss * ARCADE_BOSS_BARS as f32);
         assert_eq!(m.fighters[PUPPET].life, puppet);
-        assert_eq!((m.fighters[BOSS].fury, m.fighters[PUPPET].fury), (round == 2, false));
+        assert_eq!(
+            (m.fighters[BOSS].fury, m.fighters[PUPPET].fury),
+            (round == 2, false)
+        );
     }
 }
 
@@ -67,10 +86,14 @@ fn the_round_only_ends_when_the_boss_and_the_puppet_are_both_down() {
         let mut m = two_against_one();
         open_round(&mut m, 1);
         m.fighters[first].life = 0.0;
-        for _ in 0..120 { m.tick(&[0, 0, 0]); }
+        for _ in 0..120 {
+            m.tick(&[0, 0, 0]);
+        }
         assert_eq!(m.round_state, 2, "one of the two is still standing");
         m.fighters[BOSS + PUPPET - first].life = 0.0;
-        for _ in 0..240 { m.tick(&[0, 0, 0]); }
+        for _ in 0..240 {
+            m.tick(&[0, 0, 0]);
+        }
         assert_ne!(m.round_state, 2);
     }
 }

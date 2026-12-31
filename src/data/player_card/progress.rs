@@ -17,7 +17,11 @@ pub(crate) const STREAK_STEP: u32 = 3;
 pub(crate) const STREAK_CAP: u32 = 15;
 
 pub(crate) fn streak_bonus(won: bool, streak: u32) -> u32 {
-    if won && streak >= 2 { ((streak - 1) * STREAK_STEP).min(STREAK_CAP) } else { 0 }
+    if won && streak >= 2 {
+        ((streak - 1) * STREAK_STEP).min(STREAK_CAP)
+    } else {
+        0
+    }
 }
 
 impl Record {
@@ -53,7 +57,9 @@ impl Record {
         let xp_after = xp_before + gained;
         self.fighter_xp.insert(bout.fighter.clone(), xp_after);
         self.xp += bonus / 2;
-        let boss_record = (bout.won && bout.daily_boss).then(|| self.boss_best.offer(date, rival, bout.squad, bout.seconds)).flatten();
+        let boss_record = (bout.won && bout.daily_boss)
+            .then(|| self.boss_best.offer(date, rival, bout.squad, bout.seconds))
+            .flatten();
         BoutReward {
             fighter: bout.fighter.clone(),
             xp_before,

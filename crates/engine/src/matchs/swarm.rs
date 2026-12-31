@@ -43,7 +43,11 @@ impl Swarm {
     }
 
     pub(super) fn band(&self, fighter: usize) -> usize {
-        self.slots.iter().position(|s| s.fighter == fighter).unwrap_or(0) / WAIT_BAND
+        self.slots
+            .iter()
+            .position(|s| s.fighter == fighter)
+            .unwrap_or(0)
+            / WAIT_BAND
     }
 }
 
@@ -54,8 +58,16 @@ pub fn arena_tiles(fighters: usize) -> u32 {
 
 impl Match {
     pub fn enable_swarm(&mut self, total: u32) {
-        let foes: Vec<usize> = self.root_indices().into_iter().filter(|&i| self.fighters[i].side == 1).collect();
-        let players: Vec<usize> = self.root_indices().into_iter().filter(|&i| self.fighters[i].side == 0).collect();
+        let foes: Vec<usize> = self
+            .root_indices()
+            .into_iter()
+            .filter(|&i| self.fighters[i].side == 1)
+            .collect();
+        let players: Vec<usize> = self
+            .root_indices()
+            .into_iter()
+            .filter(|&i| self.fighters[i].side == 0)
+            .collect();
         if foes.is_empty() || players.is_empty() {
             return;
         }
@@ -70,7 +82,14 @@ impl Match {
             total,
             spawned: foes.len() as u32,
             kills: 0,
-            slots: foes.iter().map(|&fighter| Slot { fighter, counted: false, cooldown: 0 }).collect(),
+            slots: foes
+                .iter()
+                .map(|&fighter| Slot {
+                    fighter,
+                    counted: false,
+                    cooldown: 0,
+                })
+                .collect(),
             duels: Default::default(),
             teams: 2,
         });
@@ -106,7 +125,9 @@ impl Match {
             self.roots()
                 .filter(|f| f.side == 0 && !f.destroyed && (f.alive || !only_alive))
                 .fold(None, |acc: Option<(f32, f32)>, f| {
-                    Some(acc.map_or((f.pos.x, f.pos.x), |(lo, hi)| (lo.min(f.pos.x), hi.max(f.pos.x))))
+                    Some(acc.map_or((f.pos.x, f.pos.x), |(lo, hi)| {
+                        (lo.min(f.pos.x), hi.max(f.pos.x))
+                    }))
                 })
         };
         spread(true).or_else(|| spread(false))
@@ -121,7 +142,8 @@ impl Match {
         let mut respawn: Vec<usize> = Vec::new();
         if let Some(swarm) = self.swarm.as_mut() {
             for slot in swarm.slots.iter_mut() {
-                let down = !self.fighters[slot.fighter].alive || self.fighters[slot.fighter].life <= 0.0;
+                let down =
+                    !self.fighters[slot.fighter].alive || self.fighters[slot.fighter].life <= 0.0;
                 if !down {
                     continue;
                 }
@@ -149,11 +171,17 @@ impl Match {
     fn spawn_point(&mut self, spawning: usize) -> (f32, f32) {
         let half = self.arena_half - 70.0;
         let (lo, hi) = self.swarm_focus().unwrap_or((0.0, 0.0));
-        let far = SPAWN_FAR.max(SPAWN_NEAR + self.swarm.as_ref().map_or(0, |s| s.on_field()) as f32 * SPAWN_ROOM);
+        let far = SPAWN_FAR
+            .max(SPAWN_NEAR + self.swarm.as_ref().map_or(0, |s| s.on_field()) as f32 * SPAWN_ROOM);
         let (mut x, mut widest) = (0.0, f32::MIN);
         for _ in 0..SPAWN_TRIES {
             let reach = SPAWN_NEAR + self.random() * (far - SPAWN_NEAR);
-            let candidate = (if self.random() < 0.5 { lo - reach } else { hi + reach }).clamp(-half, half);
+            let candidate = (if self.random() < 0.5 {
+                lo - reach
+            } else {
+                hi + reach
+            })
+            .clamp(-half, half);
             let gap = self
                 .roots()
                 .filter(|f| f.alive && !f.destroyed && f.id != self.fighters[spawning].id)
@@ -168,13 +196,27 @@ impl Match {
         let fits = |&&(l, r, _): &&(f32, f32, f32)| local >= l && local <= r;
         let choices = 1 + layout.platforms.iter().filter(fits).count();
         let pick = ((self.random() * choices as f32) as usize).min(choices - 1);
-        let top = if pick == 0 { 0.0 } else { layout.platforms.iter().filter(fits).nth(pick - 1).map_or(0.0, |p| p.2) };
+        let top = if pick == 0 {
+            0.0
+        } else {
+            layout
+                .platforms
+                .iter()
+                .filter(fits)
+                .nth(pick - 1)
+                .map_or(0.0, |p| p.2)
+        };
         (x, top)
     }
 
     pub(super) fn place_foe(&mut self, i: usize, x: f32, y: f32) {
         self.elixir_release(i);
-        let toward = self.roots().filter(|f| f.side == 0 && f.alive).map(|f| f.pos.x).min_by(|a, b| (a - x).abs().total_cmp(&(b - x).abs())).unwrap_or(0.0);
+        let toward = self
+            .roots()
+            .filter(|f| f.side == 0 && f.alive)
+            .map(|f| f.pos.x)
+            .min_by(|a, b| (a - x).abs().total_cmp(&(b - x).abs()))
+            .unwrap_or(0.0);
         let in_play = self.round_state == 2;
         {
             let f = &mut self.fighters[i];

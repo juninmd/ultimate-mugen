@@ -1,10 +1,10 @@
 pub mod atlas;
-mod grade;
 pub mod batch;
 pub mod canvas;
 mod card;
 mod clip;
 pub mod gpu;
+mod grade;
 pub mod large;
 pub mod palette;
 pub mod post;
@@ -12,13 +12,13 @@ pub mod scene3d;
 mod sprite_pipes;
 
 pub use atlas::{Atlas, Rect};
+pub use batch::{Batch, Blend, DrawCall, PalFx, Quad, Vertex};
 pub use canvas::{Canvas, Color};
 pub use card::Card;
 pub use clip::Clip;
-pub use batch::{Batch, Blend, DrawCall, PalFx, Quad, Vertex};
 pub use gpu::{Renderer, Target};
-pub use palette::{PaletteColors, PaletteRows};
 pub use grade::{Grade, Waves, MAX_WAVES};
+pub use palette::{PaletteColors, PaletteRows};
 pub use post::{Glass, PostFx, PostParams, MAX_GLASS, POST_SHADER};
 
 pub const SHADER: &str = include_str!("sprite.wgsl");

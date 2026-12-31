@@ -4,7 +4,18 @@ use ume_engine::taunt::is_taunt;
 
 fn asks(node: &Node, buttons: &[String]) -> bool {
     match node {
-        Node::CmpStr { name, neg: false, values } => name == "command" && values.iter().any(|value| buttons.iter().any(|button| button.eq_ignore_ascii_case(value))),
+        Node::CmpStr {
+            name,
+            neg: false,
+            values,
+        } => {
+            name == "command"
+                && values.iter().any(|value| {
+                    buttons
+                        .iter()
+                        .any(|button| button.eq_ignore_ascii_case(value))
+                })
+        }
         Node::Bin(_, a, b) => asks(a, buttons) || asks(b, buttons),
         Node::Un(_, a) => asks(a, buttons),
         _ => false,
@@ -22,7 +33,9 @@ fn keep_other_triggers(route: &mut Controller, buttons: &[String]) -> bool {
 
 pub(super) fn free_from_taunts(buttons: &[String], d: &mut CharDef) {
     if let Some(routes) = d.states.get_mut(&-1) {
-        routes.controllers.retain_mut(|route| !is_taunt(route) || keep_other_triggers(route, buttons));
+        routes
+            .controllers
+            .retain_mut(|route| !is_taunt(route) || keep_other_triggers(route, buttons));
     }
 }
 
@@ -35,7 +48,11 @@ mod tests {
         let mut d = CharDef::empty("teaser");
         parse_states(&format!("[Statedef -1]\n{cns}"), &mut d.states, true);
         free_from_taunts(&["start".into()], &mut d);
-        d.states[&-1].controllers.iter().map(|route| route.triggers.len()).sum()
+        d.states[&-1]
+            .controllers
+            .iter()
+            .map(|route| route.triggers.len())
+            .sum()
     }
 
     #[test]

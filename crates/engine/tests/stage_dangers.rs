@@ -197,7 +197,10 @@ fn a_quake_topples_whoever_stands_and_spares_whoever_jumps() {
     m.quake(0.04, 4.0);
     assert_eq!(m.fighters[0].life, life, "a jump escapes it");
     assert!(m.fighters[1].life < m.fighters[1].life_max);
-    assert!(m.objects.events.contains(&ObjectEvent::Quaked { struck: 1 }));
+    assert!(m
+        .objects
+        .events
+        .contains(&ObjectEvent::Quaked { struck: 1 }));
     m.fighters[1].life = 1.0;
     m.fighters[1].pos.y = 0.0;
     m.fighters[0].life = 1.0;

@@ -21,7 +21,17 @@ fn duel(final_boss: bool) -> Match {
 
 fn villain() -> Arc<CharDef> {
     let mut def = Arc::into_inner(mugen_char("boss", "")).unwrap();
-    def.forms = FORMS.map(|name| FormInfo { name: name.into(), cost: 1000.0, attack: 1.3, defense: 1.25, target: None, target_form: 0, look: None }).into();
+    def.forms = FORMS
+        .map(|name| FormInfo {
+            name: name.into(),
+            cost: 1000.0,
+            attack: 1.3,
+            defense: 1.25,
+            target: None,
+            target_form: 0,
+            look: None,
+        })
+        .into();
     Arc::new(def)
 }
 
@@ -29,7 +39,9 @@ fn form_after_losing_a_round(m: &mut Match) -> u8 {
     open_round(m, 1);
     m.wins = [1, 0];
     open_round(m, 2);
-    for _ in 0..120 { m.tick(&[0, 0]); }
+    for _ in 0..120 {
+        m.tick(&[0, 0]);
+    }
     m.fighters[BOSS].form
 }
 
@@ -40,13 +52,22 @@ fn open_round(m: &mut Match, round: i32) -> usize {
     while m.round_state != 2 {
         m.events.clear();
         m.tick(&[0, 0]);
-        warnings += m.events.iter().filter(|e| matches!(e, Event::BossPhase { .. })).count();
+        warnings += m
+            .events
+            .iter()
+            .filter(|e| matches!(e, Event::BossPhase { .. }))
+            .count();
     }
     warnings
 }
 
 fn damage(m: &mut Match, attacker: usize, victim: usize) -> f32 {
-    let strike = HitDefData { damage: 100.0, hitflag: "MAFD".into(), attr_state: "S".into(), ..Default::default() };
+    let strike = HitDefData {
+        damage: 100.0,
+        hitflag: "MAFD".into(),
+        attr_state: "S".into(),
+        ..Default::default()
+    };
     let before = m.fighters[victim].life;
     m.apply_hit(attacker, victim, &strike, (0.0, -50.0), None);
     before - m.fighters[victim].life
@@ -58,7 +79,11 @@ fn the_final_boss_hits_harder_and_resists_more_from_the_second_round_on() {
     assert_eq!(open_round(&mut m, 1), 0);
     let (dealt, taken) = (damage(&mut m, BOSS, HERO), damage(&mut m, HERO, BOSS));
     for round in [2, 3] {
-        assert_eq!(open_round(&mut m, round), 1, "round {round} warns the player once");
+        assert_eq!(
+            open_round(&mut m, round),
+            1,
+            "round {round} warns the player once"
+        );
         assert_eq!(m.fighters[BOSS].power, m.fighters[BOSS].power_max);
         assert_eq!(damage(&mut m, BOSS, HERO), (dealt * FURY_GAIN).round());
         assert_eq!(damage(&mut m, HERO, BOSS), (taken / FURY_GAIN).round());
@@ -100,7 +125,11 @@ fn a_later_phase_opens_every_round_in_its_form_and_leaves_the_player_alone() {
     m.open_every_round_in_form(2);
     for round in [1, 2] {
         open_round(&mut m, round);
-        assert_eq!((m.fighters[HERO].form, m.fighters[BOSS].form), (0, 2), "round {round}");
+        assert_eq!(
+            (m.fighters[HERO].form, m.fighters[BOSS].form),
+            (0, 2),
+            "round {round}"
+        );
     }
 }
 
@@ -118,7 +147,11 @@ fn lose_bars(m: &mut Match, bars: u32) -> usize {
     for _ in 0..400 {
         m.events.clear();
         m.tick(&[0, 0]);
-        transforms += m.events.iter().filter(|e| matches!(e, Event::Transform { .. })).count();
+        transforms += m
+            .events
+            .iter()
+            .filter(|e| matches!(e, Event::Transform { .. }))
+            .count();
     }
     transforms
 }
@@ -126,13 +159,24 @@ fn lose_bars(m: &mut Match, bars: u32) -> usize {
 #[test]
 fn an_arcade_boss_has_five_times_the_life_and_the_time_to_lose_it() {
     let mut m = duel(true);
-    let (hero, boss, clock) = (m.fighters[HERO].life_max, m.fighters[BOSS].life_max, m.round_ticks);
+    let (hero, boss, clock) = (
+        m.fighters[HERO].life_max,
+        m.fighters[BOSS].life_max,
+        m.round_ticks,
+    );
     m.grant_arcade_boss_life();
-    assert_eq!((m.fighters[HERO].life_max, m.fighters[BOSS].life_max), (hero, boss * 5.0));
+    assert_eq!(
+        (m.fighters[HERO].life_max, m.fighters[BOSS].life_max),
+        (hero, boss * 5.0)
+    );
     assert_eq!((m.round_ticks, m.timer), (clock * 5, clock * 5));
     for round in [1, 2] {
         open_round(&mut m, round);
-        assert_eq!((m.fighters[BOSS].life, m.fighters[BOSS].life_max), (boss * 5.0, boss * 5.0), "round {round}");
+        assert_eq!(
+            (m.fighters[BOSS].life, m.fighters[BOSS].life_max),
+            (boss * 5.0, boss * 5.0),
+            "round {round}"
+        );
     }
 }
 
@@ -149,7 +193,11 @@ fn every_lost_bar_brings_the_next_of_the_four_transformations() {
     let mut m = climbing_duel();
     m.fighters[BOSS].power = 0.0;
     for form in 1..=FORMS.len() as u32 {
-        assert_eq!(lose_bars(&mut m, form), 1, "bar {form} raises one transformation");
+        assert_eq!(
+            lose_bars(&mut m, form),
+            1,
+            "bar {form} raises one transformation"
+        );
         assert_eq!(m.fighters[BOSS].form, form as u8);
     }
 }

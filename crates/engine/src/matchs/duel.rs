@@ -44,10 +44,16 @@ impl Match {
         };
         for p in 0..self.fighters.len() {
             let f = &self.fighters[p];
-            let Some(foe) = f.aim.foe.filter(|_| f.side == 0).and_then(|id| self.idx(id)) else {
+            let Some(foe) = f
+                .aim
+                .foe
+                .filter(|_| f.side == 0)
+                .and_then(|id| self.idx(id))
+            else {
                 continue;
             };
-            if duels.len < MAX_DUELS && in_play(self, p) && in_play(self, foe) && !duels.holds(foe) {
+            if duels.len < MAX_DUELS && in_play(self, p) && in_play(self, foe) && !duels.holds(foe)
+            {
                 duels.pairs[duels.len] = (p, foe);
                 duels.len += 1;
             }

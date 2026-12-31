@@ -92,14 +92,25 @@ pub(crate) fn check(m: &Match, stage_name: &str, tr: &mut FightTracker, audio: &
     }
 }
 
-fn check_classical_wonders(name: &str, t: i32, heavy: bool, super_fired: bool, tr: &mut FightTracker, audio: &mut Audio) {
+fn check_classical_wonders(
+    name: &str,
+    t: i32,
+    heavy: bool,
+    super_fired: bool,
+    tr: &mut FightTracker,
+    audio: &mut Audio,
+) {
     if name.contains("zeus") && (heavy || super_fired) {
         tr.trigger(
             39,
             true,
             sc::ancient_wonder(
                 tr3("RAIO DE ZEUS!", "ZEUS'S THUNDERBOLT!", "¡RAYO DE ZEUS!"),
-                tr3("OLÍMPIA RESPONDE AO COMBATE", "OLYMPIA ANSWERS THE CLASH", "OLIMPIA RESPONDE AL CHOQUE"),
+                tr3(
+                    "OLÍMPIA RESPONDE AO COMBATE",
+                    "OLYMPIA ANSWERS THE CLASH",
+                    "OLIMPIA RESPONDE AL CHOQUE",
+                ),
                 [1.0, 0.86, 0.3],
             ),
             audio,
@@ -110,8 +121,16 @@ fn check_classical_wonders(name: &str, t: i32, heavy: bool, super_fired: bool, t
             39,
             false,
             sc::ancient_wonder(
-                tr3("FEIXE DE PHAROS!", "PHAROS BEACON SWEEP!", "¡HAZ DE PHAROS!"),
-                tr3("A LUZ DE ALEXANDRIA ILUMINA A ARENA", "ALEXANDRIA'S BEACON LIGHTS THE FIGHT", "EL FARO ILUMINA LA ARENA"),
+                tr3(
+                    "FEIXE DE PHAROS!",
+                    "PHAROS BEACON SWEEP!",
+                    "¡HAZ DE PHAROS!",
+                ),
+                tr3(
+                    "A LUZ DE ALEXANDRIA ILUMINA A ARENA",
+                    "ALEXANDRIA'S BEACON LIGHTS THE FIGHT",
+                    "EL FARO ILUMINA LA ARENA",
+                ),
                 [0.98, 0.92, 0.62],
             ),
             audio,
@@ -122,8 +141,16 @@ fn check_classical_wonders(name: &str, t: i32, heavy: bool, super_fired: bool, t
             39,
             false,
             sc::ancient_wonder(
-                tr3("LUA DE ÁRTEMIS!", "SILVER CRESCENT OF ARTEMIS!", "¡LUNA DE ARTEMISA!"),
-                tr3("CAÇADORA DE ÉFESO OBSERVA", "EPHESUS WATCHES FROM ABOVE", "ÉFESO OBSERVA DESDE LO ALTO"),
+                tr3(
+                    "LUA DE ÁRTEMIS!",
+                    "SILVER CRESCENT OF ARTEMIS!",
+                    "¡LUNA DE ARTEMISA!",
+                ),
+                tr3(
+                    "CAÇADORA DE ÉFESO OBSERVA",
+                    "EPHESUS WATCHES FROM ABOVE",
+                    "ÉFESO OBSERVA DESDE LO ALTO",
+                ),
                 [0.64, 0.92, 1.0],
             ),
             audio,
@@ -134,8 +161,16 @@ fn check_classical_wonders(name: &str, t: i32, heavy: bool, super_fired: bool, t
             39,
             true,
             sc::ancient_wonder(
-                tr3("BRONZE DE RODES!", "COLOSSUS HARBOR ROAR!", "¡BRONCE DE RODAS!"),
-                tr3("O GIGANTE DO PORTO ECOA!", "THE HARBOR TITAN ECHOES!", "¡EL COLOSO DEL PUERTO RESUENA!"),
+                tr3(
+                    "BRONZE DE RODES!",
+                    "COLOSSUS HARBOR ROAR!",
+                    "¡BRONCE DE RODAS!",
+                ),
+                tr3(
+                    "O GIGANTE DO PORTO ECOA!",
+                    "THE HARBOR TITAN ECHOES!",
+                    "¡EL COLOSO DEL PUERTO RESUENA!",
+                ),
                 [0.92, 0.66, 0.32],
             ),
             audio,
@@ -146,8 +181,16 @@ fn check_classical_wonders(name: &str, t: i32, heavy: bool, super_fired: bool, t
             39,
             false,
             sc::ancient_wonder(
-                tr3("CHAMA DE HALICARNASSO!", "ETERNAL FLAME OF HALICARNASSUS!", "¡LLAMA DE HALICARNASO!"),
-                tr3("MARAVILHA ANTIGA DESPERTA", "ANCIENT WONDER AWAKENS", "MARAVILLA ANTIGUA DESPIERTA"),
+                tr3(
+                    "CHAMA DE HALICARNASSO!",
+                    "ETERNAL FLAME OF HALICARNASSUS!",
+                    "¡LLAMA DE HALICARNASO!",
+                ),
+                tr3(
+                    "MARAVILHA ANTIGA DESPERTA",
+                    "ANCIENT WONDER AWAKENS",
+                    "MARAVILLA ANTIGUA DESPIERTA",
+                ),
                 [1.0, 0.78, 0.44],
             ),
             audio,

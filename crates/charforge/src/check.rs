@@ -10,10 +10,16 @@ pub struct CheckReport {
 }
 
 pub fn check_directory(dir: &Path) -> CheckReport {
-    let mut report = CheckReport { lines: Vec::new(), unsupported: 0, failed: 0 };
+    let mut report = CheckReport {
+        lines: Vec::new(),
+        unsupported: 0,
+        failed: 0,
+    };
     let mut vfs = Vfs::new();
     if let Err(error) = add_dir(&mut vfs, dir, "c") {
-        report.lines.push(format!("{}: io error {error}", dir.display()));
+        report
+            .lines
+            .push(format!("{}: io error {error}", dir.display()));
         report.failed += 1;
         return report;
     }
@@ -26,10 +32,17 @@ pub fn check_directory(dir: &Path) -> CheckReport {
                     report.lines.push(format!("DIAG {def}: clean"));
                 } else {
                     report.unsupported += 1;
-                    report.lines.push(format!("DIAG {def}: {}", diagnostics.summary()));
+                    report
+                        .lines
+                        .push(format!("DIAG {def}: {}", diagnostics.summary()));
                     report.lines.push(diagnostics.detail());
                 }
-                report.lines.push(format!("OK {def} | anims={} states={} sprites={}", character.anims.len(), character.states.len(), character.sprites.len()));
+                report.lines.push(format!(
+                    "OK {def} | anims={} states={} sprites={}",
+                    character.anims.len(),
+                    character.states.len(),
+                    character.sprites.len()
+                ));
             }
             Err(error) => {
                 report.failed += 1;

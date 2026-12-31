@@ -110,7 +110,9 @@ impl Vfx {
                     }
                     self.sfx.push("guardbreak");
                 }
-                ObjectEvent::Blast { x, lane, radius, .. } => {
+                ObjectEvent::Blast {
+                    x, lane, radius, ..
+                } => {
                     let mid = lane - 26.0;
                     self.ring(x, mid, radius.max(60.0), 0.45, 2.2, [1.0, 0.72, 0.22]);
                     self.ring(x, mid, radius * 0.65, 0.32, 1.4, [1.0, 0.96, 0.75]);
@@ -161,7 +163,10 @@ impl Vfx {
                     self.sfx.push("back");
                 }
                 ObjectEvent::Quaked { .. } => {}
-                ev @ (ObjectEvent::Defused { .. } | ObjectEvent::DangerStruck { .. } | ObjectEvent::DangerArrived { .. } | ObjectEvent::DangerHit { .. }) => self.street_danger(ev),
+                ev @ (ObjectEvent::Defused { .. }
+                | ObjectEvent::DangerStruck { .. }
+                | ObjectEvent::DangerArrived { .. }
+                | ObjectEvent::DangerHit { .. }) => self.street_danger(ev),
                 ObjectEvent::ZoneTriggered { index, x, lane, .. } => {
                     let color = m
                         .objects

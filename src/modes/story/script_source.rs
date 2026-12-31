@@ -3,7 +3,9 @@ pub const STORE_KEY: &str = "story-campaign.toml";
 
 #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
 fn from_env() -> Option<String> {
-    let path = std::env::var("UME_STORY_SCRIPT").ok().filter(|p| !p.trim().is_empty())?;
+    let path = std::env::var("UME_STORY_SCRIPT")
+        .ok()
+        .filter(|p| !p.trim().is_empty())?;
     std::fs::read_to_string(path).ok()
 }
 

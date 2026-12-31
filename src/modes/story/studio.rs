@@ -27,8 +27,16 @@ impl Rule {
     pub fn label(self) -> (&'static str, &'static str, &'static str) {
         match self {
             Self::Credits => ("Créditos", "Credits", "Créditos"),
-            Self::WaveRecovery => ("Vida recuperada por onda", "Life regained per wave", "Vida recuperada por oleada"),
-            Self::StageRecovery => ("Vida recuperada por fase", "Life regained per stage", "Vida recuperada por fase"),
+            Self::WaveRecovery => (
+                "Vida recuperada por onda",
+                "Life regained per wave",
+                "Vida recuperada por oleada",
+            ),
+            Self::StageRecovery => (
+                "Vida recuperada por fase",
+                "Life regained per stage",
+                "Vida recuperada por fase",
+            ),
             Self::BossLife => ("Vida do chefe", "Boss life", "Vida del jefe"),
             Self::BossAttack => ("Ataque do chefe", "Boss attack", "Ataque del jefe"),
         }
@@ -48,10 +56,18 @@ impl Rule {
         let d = dir.signum() as f32;
         match self {
             Self::Credits => meta.credits = (meta.credits as i32 + dir.signum()).clamp(1, 9) as u8,
-            Self::WaveRecovery => meta.wave_recovery = nudge(meta.wave_recovery, d * 0.05, 0.0, 1.0),
-            Self::StageRecovery => meta.stage_recovery = nudge(meta.stage_recovery, d * 0.05, 0.0, 1.0),
-            Self::BossLife => meta.boss_life_factor = nudge(meta.boss_life_factor, d * 0.1, 0.5, 3.0),
-            Self::BossAttack => meta.boss_attack_factor = nudge(meta.boss_attack_factor, d * 0.1, 0.5, 2.0),
+            Self::WaveRecovery => {
+                meta.wave_recovery = nudge(meta.wave_recovery, d * 0.05, 0.0, 1.0)
+            }
+            Self::StageRecovery => {
+                meta.stage_recovery = nudge(meta.stage_recovery, d * 0.05, 0.0, 1.0)
+            }
+            Self::BossLife => {
+                meta.boss_life_factor = nudge(meta.boss_life_factor, d * 0.1, 0.5, 3.0)
+            }
+            Self::BossAttack => {
+                meta.boss_attack_factor = nudge(meta.boss_attack_factor, d * 0.1, 0.5, 2.0)
+            }
         }
     }
 }
@@ -74,7 +90,9 @@ fn expanded(lines: &LocalizedLines) -> [Vec<String>; 3] {
 }
 
 pub fn set_beat(script: &mut StoryScript, stage: usize, beat: usize, lang: Lang, text: &str) {
-    let Some(st) = script.stages.get_mut(stage) else { return };
+    let Some(st) = script.stages.get_mut(stage) else {
+        return;
+    };
     let [mut en, mut pt, mut es] = expanded(&st.beats);
     let target = match lang {
         Lang::En => &mut en,
@@ -88,7 +106,9 @@ pub fn set_beat(script: &mut StoryScript, stage: usize, beat: usize, lang: Lang,
 }
 
 pub fn set_title(script: &mut StoryScript, stage: usize, lang: Lang, text: &str) {
-    let Some(st) = script.stages.get_mut(stage) else { return };
+    let Some(st) = script.stages.get_mut(stage) else {
+        return;
+    };
     let clean: String = text.trim().chars().take(TITLE_MAX_CHARS).collect();
     let mut map = [Lang::En, Lang::Pt, Lang::Es].map(|l| st.title.pick(l).to_string());
     map[lang_slot(lang)] = clean;
@@ -105,7 +125,9 @@ fn lang_slot(lang: Lang) -> usize {
 }
 
 pub fn cycle_boss(script: &mut StoryScript, stage: usize, roster: &[String], dir: i32) {
-    let Some(st) = script.stages.get_mut(stage) else { return };
+    let Some(st) = script.stages.get_mut(stage) else {
+        return;
+    };
     if roster.is_empty() {
         return;
     }
@@ -121,7 +143,9 @@ pub const FOES_MIN: usize = 1;
 pub const FOES_MAX: usize = 4;
 
 pub fn adjust_foes(script: &mut StoryScript, stage: usize, dir: i32) {
-    let Some(st) = script.stages.get_mut(stage) else { return };
+    let Some(st) = script.stages.get_mut(stage) else {
+        return;
+    };
     for wave in st.waves.iter_mut() {
         if dir > 0 && wave.len() < FOES_MAX {
             if let Some(last) = wave.last().cloned() {
@@ -134,8 +158,14 @@ pub fn adjust_foes(script: &mut StoryScript, stage: usize, dir: i32) {
 }
 
 pub fn foe_range(script: &StoryScript, stage: usize) -> (usize, usize) {
-    let sizes = script.stage(stage).map(|st| st.waves.iter().map(Vec::len).collect::<Vec<_>>()).unwrap_or_default();
-    (sizes.iter().copied().min().unwrap_or(0), sizes.iter().copied().max().unwrap_or(0))
+    let sizes = script
+        .stage(stage)
+        .map(|st| st.waves.iter().map(Vec::len).collect::<Vec<_>>())
+        .unwrap_or_default();
+    (
+        sizes.iter().copied().min().unwrap_or(0),
+        sizes.iter().copied().max().unwrap_or(0),
+    )
 }
 
 pub fn to_toml(script: &StoryScript) -> Result<String, String> {

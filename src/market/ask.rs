@@ -22,7 +22,9 @@ impl Ask {
         match code {
             "repo" => Some(Ask::Repo),
             "general" => Some(Ask::GeneralToken),
-            _ => code.strip_prefix("token ").map(|key| Ask::RepoToken(key.to_string())),
+            _ => code
+                .strip_prefix("token ")
+                .map(|key| Ask::RepoToken(key.to_string())),
         }
     }
 }
@@ -52,7 +54,11 @@ mod tests {
 
     #[test]
     fn a_form_code_comes_back_as_the_same_question() {
-        for ask in [Ask::Repo, Ask::GeneralToken, Ask::RepoToken("own/fighters@dev:mugen/chars".into())] {
+        for ask in [
+            Ask::Repo,
+            Ask::GeneralToken,
+            Ask::RepoToken("own/fighters@dev:mugen/chars".into()),
+        ] {
             assert_eq!(Ask::from_code(&ask.code()), Some(ask));
         }
         assert_eq!(Ask::from_code("other"), None);

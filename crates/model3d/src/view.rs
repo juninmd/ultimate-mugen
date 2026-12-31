@@ -31,7 +31,11 @@ impl View {
         let (x, z) = (p[0] * c + p[2] * s, -p[0] * s + p[2] * c);
         let dy = p[1] - self.camera.pivot;
         let (y, z) = (dy * cp - z * sp, dy * sp + z * cp);
-        let near = if self.reach == 0.0 { 1.0 } else { 1.0 / (1.0 - z * self.reach).max(0.35) };
+        let near = if self.reach == 0.0 {
+            1.0
+        } else {
+            1.0 / (1.0 - z * self.reach).max(0.35)
+        };
         [x * near, y * near + self.camera.pivot, z]
     }
 

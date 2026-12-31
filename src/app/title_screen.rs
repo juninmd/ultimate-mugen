@@ -38,7 +38,9 @@ impl App {
                 || is_mouse_button_pressed(MouseButton::Left)
                 || !touches().is_empty() && touches()[0].phase == TouchPhase::Started)
         {
-            self.go(Screen::Menu { cur: menu_return::slot() });
+            self.go(Screen::Menu {
+                cur: menu_return::slot(),
+            });
         }
     }
 }
@@ -59,7 +61,12 @@ fn draw_title_backdrop(ui: &Ui) -> bool {
             return false;
         };
         draw_rectangle(0.0, 0.0, screen_width(), screen_height(), hex("#100a19"));
-        crate::wide_art::extend(ui, texture, Rect::new(0.0, 0.0, texture.width(), texture.height()), WHITE);
+        crate::wide_art::extend(
+            ui,
+            texture,
+            Rect::new(0.0, 0.0, texture.width(), texture.height()),
+            WHITE,
+        );
         draw_texture_ex(
             texture,
             ui.x(0.0),

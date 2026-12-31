@@ -111,7 +111,9 @@ impl CharEntry {
         let preview = Arc::new(preview.inspect_err(|error| self.fail(pal, error))?);
         self.adopt_portrait(&preview);
         let bytes = super::trim::art_bytes(&preview);
-        self.preview.borrow_mut().insert(pal, (preview.clone(), bytes));
+        self.preview
+            .borrow_mut()
+            .insert(pal, (preview.clone(), bytes));
         self.touch();
         Ok(preview)
     }

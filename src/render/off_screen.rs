@@ -7,18 +7,45 @@ const SIDE_MARGIN: f32 = 16.0;
 const BELOW: f32 = 0.88;
 const ABOVE: f32 = 0.27;
 
-pub(super) fn draw(m: &Match, human: &[u32], ui: &Ui, scale: f32, on_screen: impl Fn((f32, f32)) -> (f32, f32)) {
+pub(super) fn draw(
+    m: &Match,
+    human: &[u32],
+    ui: &Ui,
+    scale: f32,
+    on_screen: impl Fn((f32, f32)) -> (f32, f32),
+) {
     if m.power_arena {
         return;
     }
-    for f in m.roots().filter(|f| shown(m, f) && (m.sky_lift > 0.0 || f.super_jumping())) {
+    for f in m
+        .roots()
+        .filter(|f| shown(m, f) && (m.sky_lift > 0.0 || f.super_jumping()))
+    {
         let feet = MatchRenderer::sy(m, f.pos.y + f.lane) + m.sky_lift;
-        let Some(heading) = lost(feet, f.height_top(), m.view_h) else { continue };
+        let Some(heading) = lost(feet, f.height_top(), m.view_h) else {
+            continue;
+        };
         let x = MatchRenderer::sx(m, f.pos.x).clamp(SIDE_MARGIN, m.view_w - SIDE_MARGIN);
-        let y = m.view_h * if heading == Heading::Down { BELOW } else { ABOVE };
+        let y = m.view_h
+            * if heading == Heading::Down {
+                BELOW
+            } else {
+                ABOVE
+            };
         let (cx, cy) = on_screen((x, y));
-        let label = human.iter().position(|&h| h == f.id).map(|slot| if slot == 0 { "P1" } else { "P2" });
-        pointer((cx, cy), scale * 1.5, m.game_time, label, team_color(f.faction, 1.0), ui, heading);
+        let label = human
+            .iter()
+            .position(|&h| h == f.id)
+            .map(|slot| if slot == 0 { "P1" } else { "P2" });
+        pointer(
+            (cx, cy),
+            scale * 1.5,
+            m.game_time,
+            label,
+            team_color(f.faction, 1.0),
+            ui,
+            heading,
+        );
     }
 }
 

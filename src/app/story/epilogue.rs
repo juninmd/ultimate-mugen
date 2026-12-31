@@ -3,8 +3,8 @@ use crate::controls::nav;
 use crate::gfx::*;
 use crate::story::epilogue::Epilogue;
 use crate::story::{epilogue, epilogue_music};
-use std::borrow::Cow;
 use crate::story::{HelperPick, Phase, StoryRun};
+use std::borrow::Cow;
 
 const INPUT_DELAY: f32 = 0.25;
 const TEXT_REVEALED: f32 = 99.0;
@@ -24,7 +24,10 @@ impl App {
         }
         let boss = self.story_char(epilogue::final_boss(&player));
         let revealed = self.draw_story_epilogue(&script, &beats, run.epilogue, t, boss);
-        if self.skip_chip() || self.c.pressed(nav::BACK | nav::START) || is_key_pressed(KeyCode::Escape) {
+        if self.skip_chip()
+            || self.c.pressed(nav::BACK | nav::START)
+            || is_key_pressed(KeyCode::Escape)
+        {
             self.story_epilogue_goto(beats.len() + 1);
             return true;
         }
@@ -61,7 +64,11 @@ impl App {
     }
 
     fn epilogue_script(&self, player: &str, run: &StoryRun) -> Option<Cow<'static, Epilogue>> {
-        let name = self.reg.chars.get(self.sel.0).map_or("", |entry| entry.name.as_str());
+        let name = self
+            .reg
+            .chars
+            .get(self.sel.0)
+            .map_or("", |entry| entry.name.as_str());
         let script = epilogue::of_named(player, name, run.mercy)?;
         let mut owned = script.into_owned();
         if let HelperPick::Chosen(id) = &run.helper {
@@ -70,7 +77,9 @@ impl App {
             }
         }
         if crate::story::pact::complete(&run.pacts) {
-            owned.pages.push(crate::story::pact::ending_page(&run.pacts));
+            owned
+                .pages
+                .push(crate::story::pact::ending_page(&run.pacts));
         }
         Some(Cow::Owned(owned))
     }

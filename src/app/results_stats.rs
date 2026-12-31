@@ -4,7 +4,11 @@ mod actions;
 mod stat_tile;
 use crate::match_stats::{clock_text, snapshot, MatchStats};
 
-pub(crate) fn performance_rank(life_pct: i32, best_combo: i32, ticks: i64) -> (&'static str, Color) {
+pub(crate) fn performance_rank(
+    life_pct: i32,
+    best_combo: i32,
+    ticks: i64,
+) -> (&'static str, Color) {
     let mut pts = 0i32;
     if life_pct >= 75 {
         pts += 3;
@@ -51,7 +55,9 @@ impl App {
                 .m
                 .roots()
                 .filter(|f| f.side == side)
-                .fold((0.0f32, 0.0f32), |a, f| (a.0 + f.life.max(0.0), a.1 + f.life_max));
+                .fold((0.0f32, 0.0f32), |a, f| {
+                    (a.0 + f.life.max(0.0), a.1 + f.life_max)
+                });
             if max > 0.0 {
                 (life / max * 100.0).round() as i32
             } else {
@@ -59,10 +65,14 @@ impl App {
             }
         };
         let winner_side = if life_pct(0) >= life_pct(1) { 0 } else { 1 };
-        let (rank, rank_color) =
-            performance_rank(life_pct(winner_side), stats.best_combo[winner_side], stats.ticks);
+        let (rank, rank_color) = performance_rank(
+            life_pct(winner_side),
+            stats.best_combo[winner_side],
+            stats.ticks,
+        );
         let (rx, ry, rw, rh) = (1034.0, 212.0, 72.0, 72.0);
-        self.ui.rect(rx, ry, rw, rh, Color::new(0.05, 0.03, 0.12, 0.85));
+        self.ui
+            .rect(rx, ry, rw, rh, Color::new(0.05, 0.03, 0.12, 0.85));
         self.ui.rect(rx, ry, rw, 3.0, rank_color);
         self.ui.text(
             crate::i18n::tr3("NOTA", "RANK", "RANGO"),
@@ -73,10 +83,21 @@ impl App {
             Align::Center,
             true,
         );
-        self.ui
-            .text_bold(rank, rx + rw * 0.5, ry + 58.0, 42.0, rank_color, BLACK, Align::Center);
+        self.ui.text_bold(
+            rank,
+            rx + rw * 0.5,
+            ry + 58.0,
+            42.0,
+            rank_color,
+            BLACK,
+            Align::Center,
+        );
         let tiles = [
-            (crate::i18n::t("results.time"), clock_text(stats.ticks), None),
+            (
+                crate::i18n::t("results.time"),
+                clock_text(stats.ticks),
+                None,
+            ),
             (
                 crate::i18n::t("results.best_combo"),
                 pair_value(stats.best_combo),
@@ -129,8 +150,14 @@ impl App {
     pub(super) fn results_panel(&self, accent: Color) {
         let k = self.results_enter();
         let (x, y, w, h) = (160.0, 200.0 + (1.0 - k) * 24.0, 960.0, 300.0);
-        self.ui
-            .gradient_v(x, y, w, h, alpha(accent, 0.55 * k), Color::new(0.06, 0.04, 0.14, 0.92 * k));
+        self.ui.gradient_v(
+            x,
+            y,
+            w,
+            h,
+            alpha(accent, 0.55 * k),
+            Color::new(0.06, 0.04, 0.14, 0.92 * k),
+        );
         crate::menu_art::glass(&self.ui, x, y, w, h, k);
         self.ui.rect(x, y, 6.0, h, alpha(accent, k));
         self.ui.rect(x, y, w, 3.0, alpha(accent, 0.9 * k));

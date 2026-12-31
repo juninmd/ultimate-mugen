@@ -2,7 +2,11 @@ use super::Match;
 
 pub(super) const MAX_HITS_PER_TICK: usize = 32;
 
-pub(super) fn keep(m: &Match, pending: &[(usize, usize, (f32, f32))], count: usize) -> [bool; MAX_HITS_PER_TICK] {
+pub(super) fn keep(
+    m: &Match,
+    pending: &[(usize, usize, (f32, f32))],
+    count: usize,
+) -> [bool; MAX_HITS_PER_TICK] {
     let mut keep = [true; MAX_HITS_PER_TICK];
     let mut dodge = [false; MAX_HITS_PER_TICK];
     for i in 0..count {
@@ -20,8 +24,14 @@ pub(super) fn keep(m: &Match, pending: &[(usize, usize, (f32, f32))], count: usi
             if ai != dj || aj != di {
                 continue;
             }
-            let ci = m.fighters[ai].hitdef.as_ref().map_or(0, |h| h.priority_type);
-            let cj = m.fighters[aj].hitdef.as_ref().map_or(0, |h| h.priority_type);
+            let ci = m.fighters[ai]
+                .hitdef
+                .as_ref()
+                .map_or(0, |h| h.priority_type);
+            let cj = m.fighters[aj]
+                .hitdef
+                .as_ref()
+                .map_or(0, |h| h.priority_type);
             if dodge[i] || dodge[j] || (ci == 1 && cj == 1) {
                 keep[i] = false;
                 keep[j] = false;

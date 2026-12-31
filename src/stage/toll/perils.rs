@@ -62,7 +62,15 @@ fn marked(view: &View, m: &Match, peril: &Peril) {
         draw_line(top.x, top.y, x, foot, (0.8 + 1.6 * near) * s, ink);
         glow(x, foot, half * 1.3, faded(STEEL, 0.2 + 0.4 * near));
     });
-    draw_ellipse_segments(x, foot, half, 7.0 * s, 0.0, 26, faded(STEEL, 0.16 + 0.24 * near));
+    draw_ellipse_segments(
+        x,
+        foot,
+        half,
+        7.0 * s,
+        0.0,
+        26,
+        faded(STEEL, 0.16 + 0.24 * near),
+    );
     for way in [-1.0, 1.0] {
         let at = x + way * half;
         let ink = faded(WHITE, 0.4 + 0.6 * near);
@@ -90,7 +98,14 @@ fn falling_cut(view: &View, peril: &Peril) {
         }
         glow(x, foot, 86.0 * s, faded(STEEL, 0.85 * fade));
         let long = peril.nature.half * 1.5 * s;
-        draw_line(x - long, foot + 2.0 * s, x + long, foot - 2.0 * s, 3.0 * s * fade, WHITE);
+        draw_line(
+            x - long,
+            foot + 2.0 * s,
+            x + long,
+            foot - 2.0 * s,
+            3.0 * s * fade,
+            WHITE,
+        );
     });
 }
 

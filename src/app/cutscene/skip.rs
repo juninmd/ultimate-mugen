@@ -8,7 +8,11 @@ const SKIP_HIT_BOX: (f32, f32, f32, f32) = (985.0, 0.0, 180.0, 44.0);
 
 impl App {
     pub(crate) fn skip_chip(&mut self) -> bool {
-        self.skip_chip_label(tr3("PULAR · ESC/START", "SKIP · ESC/START", "SALTAR · ESC/START"))
+        self.skip_chip_label(tr3(
+            "PULAR · ESC/START",
+            "SKIP · ESC/START",
+            "SALTAR · ESC/START",
+        ))
     }
 
     pub(crate) fn skip_chip_start(&mut self) -> bool {
@@ -43,9 +47,7 @@ impl App {
 
     pub(crate) fn tap_any(&self) -> bool {
         is_mouse_button_pressed(MouseButton::Left)
-            || touches()
-                .iter()
-                .any(|t| t.phase == TouchPhase::Started)
+            || touches().iter().any(|t| t.phase == TouchPhase::Started)
     }
 
     pub(crate) fn tapped_in(&self, x: f32, y: f32, w: f32, h: f32) -> bool {

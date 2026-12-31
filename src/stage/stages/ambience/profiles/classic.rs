@@ -14,7 +14,16 @@ static DOJO: Profile = Profile {
         motes(Firefly, 8, 3.0, 4.0, 1.4, [0.5, 0.8], 0xffb060, 0.8),
         in_front(motes(Petal, 6, -16.0, 16.0, 6.0, [0.0, 1.0], 0xffd6e2, 0.7)),
         motes(Firefly, 10, 4.0, 5.0, 1.5, [0.3, 0.85], 0xffd070, 0.8),
-        in_front(motes(Petal, 10, -20.0, 22.0, 6.5, [0.0, 1.0], 0xffe0ea, 0.55)),
+        in_front(motes(
+            Petal,
+            10,
+            -20.0,
+            22.0,
+            6.5,
+            [0.0, 1.0],
+            0xffe0ea,
+            0.55,
+        )),
     ],
     glows: &[
         glow(0.147, 0.34, 0.035, 0xffa040, 0.50, 0.30, 2.6),
@@ -41,7 +50,16 @@ static NEON: Profile = Profile {
     motes: &[
         motes(Dust, 36, -26.0, 24.0, 1.2, [0.0, 0.9], 0x9ad8ff, 0.5),
         motes(Spark, 8, 6.0, 6.0, 1.3, [0.5, 0.95], 0xff60d0, 0.8),
-        in_front(motes(Spark, 8, -20.0, 26.0, 2.2, [0.05, 0.95], 0x9ae8ff, 0.5)),
+        in_front(motes(
+            Spark,
+            8,
+            -20.0,
+            26.0,
+            2.2,
+            [0.05, 0.95],
+            0x9ae8ff,
+            0.5,
+        )),
     ],
     glows: &[
         glow(0.25, 0.16, 0.05, 0x30e8ff, 0.30, 0.5, 1.7),
@@ -85,7 +103,8 @@ static BAMBOO: Profile = Profile {
         glow(0.62, 0.12, 0.12, 0xd8f4ff, 0.16, 0.1, 8.0),
     ],
     beams: &[
-        beam(0.60, 0.10, -0.10, 0xd8f0ff, 0.10, 11.0), beam(0.72, 0.07, -0.06, 0xd8f0ff, 0.07, 8.0),
+        beam(0.60, 0.10, -0.10, 0xd8f0ff, 0.10, 11.0),
+        beam(0.72, 0.07, -0.06, 0xd8f0ff, 0.07, 8.0),
         beam(0.50, 0.06, -0.04, 0xc8f0ff, 0.06, 9.5),
     ],
 };
@@ -100,9 +119,7 @@ static PLAINS: Profile = Profile {
         motes(Dust, 20, 4.0, 20.0, 1.6, [0.4, 0.98], 0xfff0c8, 0.45),
         motes(Bird, 3, 0.0, 26.0, 5.2, [0.10, 0.34], 0x303040, 0.65),
     ],
-    glows: &[
-        glow(0.78, 0.20, 0.10, 0xfff0c0, 0.18, 0.15, 8.0),
-    ],
+    glows: &[glow(0.78, 0.20, 0.10, 0xfff0c0, 0.18, 0.15, 8.0)],
     beams: &[
         beam(0.30, 0.14, 0.12, 0xfff2c8, 0.10, 12.0),
         beam(0.62, 0.08, 0.10, 0xfff2cc, 0.07, 10.0),

@@ -1,10 +1,10 @@
 use super::types::OneOrMany;
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use ume_engine::chardef::{MoveInfo, StateDef};
 use ume_engine::cns::parse_states;
 use ume_engine::commands::{parse_command, CommandDef};
 use ume_engine::zss::parse_state_file;
-use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct ScriptCommandSpec {

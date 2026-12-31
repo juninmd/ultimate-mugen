@@ -1,6 +1,11 @@
 use crate::matchs::Match;
 
-pub fn parse_sound_ref_expr(m: &Match, i: usize, raw: Option<&str>, default_own: bool) -> Option<(i32, i32, bool)> {
+pub fn parse_sound_ref_expr(
+    m: &Match,
+    i: usize,
+    raw: Option<&str>,
+    default_own: bool,
+) -> Option<(i32, i32, bool)> {
     let text = raw?.trim();
     if text.is_empty() {
         return None;
@@ -8,7 +13,9 @@ pub fn parse_sound_ref_expr(m: &Match, i: usize, raw: Option<&str>, default_own:
     let (own, rest) = crate::value_ref::split(text, default_own);
     let mut parts = rest.splitn(2, ',');
     let group = m.ev(i, &crate::chardef::safe_expr(parts.next()?.trim())) as i32;
-    let index = parts.next().map_or(0, |part| m.ev(i, &crate::chardef::safe_expr(part.trim())) as i32);
+    let index = parts.next().map_or(0, |part| {
+        m.ev(i, &crate::chardef::safe_expr(part.trim())) as i32
+    });
     Some((group, index, own))
 }
 

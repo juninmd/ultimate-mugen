@@ -6,7 +6,15 @@ use std::sync::{OnceLock, RwLock};
 pub const KIT_FORMAT: &str = "umf-kit/1";
 pub(super) const LIBRARY_MARK: &str = "library";
 const MAX_DEPTH: usize = 8;
-const PERSONAL_KEYS: [&str; 7] = ["name", "boss", "npc", "description", "author", "profile", "awakeningSound"];
+const PERSONAL_KEYS: [&str; 7] = [
+    "name",
+    "boss",
+    "npc",
+    "description",
+    "author",
+    "profile",
+    "awakeningSound",
+];
 const BUILT_IN: [&str; 5] = [
     include_str!("kits/core.json"),
     include_str!("kits/ki_fighter.json"),
@@ -118,7 +126,12 @@ pub fn expand(value: Value) -> Result<Value, String> {
 }
 
 fn tag_library(kit: &mut Map<String, Value>) {
-    for entry in kit.get_mut("moves").and_then(Value::as_array_mut).into_iter().flatten() {
+    for entry in kit
+        .get_mut("moves")
+        .and_then(Value::as_array_mut)
+        .into_iter()
+        .flatten()
+    {
         if let Some(fields) = entry.as_object_mut() {
             fields.insert(LIBRARY_MARK.to_string(), Value::Bool(true));
         }

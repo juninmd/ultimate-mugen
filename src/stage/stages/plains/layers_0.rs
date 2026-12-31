@@ -69,7 +69,6 @@ pub(super) fn layers() -> Vec<Layer> {
                 );
             },
         ),
-
         // 1 far mesas
         lay(
             2.0,
@@ -116,7 +115,6 @@ pub(super) fn layers() -> Vec<Layer> {
                 haze(pm, t.sx, (0.0, 120.0, w, 120.0), "#e8e0d0", 0.2, 0.7);
             },
         ),
-
         // 2 mid canyon walls: lit / shadow faces, strata, erosion grooves
         lay(
             3.5,

@@ -102,12 +102,24 @@ pub(crate) fn config() -> &'static InteractionsConfig {
 }
 
 fn merge_config(base: &mut InteractionsConfig, extra: InteractionsConfig) {
-    if !extra.taunts.opening_pt.is_empty() { base.taunts.opening_pt = extra.taunts.opening_pt; }
-    if !extra.taunts.opening_en.is_empty() { base.taunts.opening_en = extra.taunts.opening_en; }
-    if !extra.taunts.opening_es.is_empty() { base.taunts.opening_es = extra.taunts.opening_es; }
-    if !extra.taunts.answer_pt.is_empty() { base.taunts.answer_pt = extra.taunts.answer_pt; }
-    if !extra.taunts.answer_en.is_empty() { base.taunts.answer_en = extra.taunts.answer_en; }
-    if !extra.taunts.answer_es.is_empty() { base.taunts.answer_es = extra.taunts.answer_es; }
+    if !extra.taunts.opening_pt.is_empty() {
+        base.taunts.opening_pt = extra.taunts.opening_pt;
+    }
+    if !extra.taunts.opening_en.is_empty() {
+        base.taunts.opening_en = extra.taunts.opening_en;
+    }
+    if !extra.taunts.opening_es.is_empty() {
+        base.taunts.opening_es = extra.taunts.opening_es;
+    }
+    if !extra.taunts.answer_pt.is_empty() {
+        base.taunts.answer_pt = extra.taunts.answer_pt;
+    }
+    if !extra.taunts.answer_en.is_empty() {
+        base.taunts.answer_en = extra.taunts.answer_en;
+    }
+    if !extra.taunts.answer_es.is_empty() {
+        base.taunts.answer_es = extra.taunts.answer_es;
+    }
     base.matchup.extend(extra.matchup);
     base.exchange.extend(extra.exchange);
     base.stage_interaction.extend(extra.stage_interaction);
@@ -124,7 +136,9 @@ pub(crate) fn generic_taunt(answer: bool, pick: usize) -> &'static str {
         (true, Lang::En) => &t.answer_en,
         (true, Lang::Es) => &t.answer_es,
     };
-    list.get(pick % list.len().max(1)).map(String::as_str).unwrap_or("!")
+    list.get(pick % list.len().max(1))
+        .map(String::as_str)
+        .unwrap_or("!")
 }
 
 pub(crate) fn pick_text<'a>(pt: &'a str, en: &'a str, es: &'a str) -> &'a str {
@@ -133,7 +147,13 @@ pub(crate) fn pick_text<'a>(pt: &'a str, en: &'a str, es: &'a str) -> &'a str {
         Lang::En => en,
         Lang::Es => es,
     };
-    if !chosen.is_empty() { chosen } else if !en.is_empty() { en } else { pt }
+    if !chosen.is_empty() {
+        chosen
+    } else if !en.is_empty() {
+        en
+    } else {
+        pt
+    }
 }
 
 pub(crate) fn parse_sprite(name: &str) -> EggSprite {
@@ -208,7 +228,11 @@ pub(crate) fn build_egg(
         EggStyle::SpeechBubble => 2.9,
         EggStyle::TopRibbon => 2.8,
     };
-    let col = if color == [0.0, 0.0, 0.0] { [1.0, 0.82, 0.32] } else { color };
+    let col = if color == [0.0, 0.0, 0.0] {
+        [1.0, 0.82, 0.32]
+    } else {
+        color
+    };
     ActiveEgg {
         style,
         sprite: parse_sprite(sprite_name),

@@ -120,7 +120,9 @@ fn skip_match(d: Arc<CharDef>) -> Match {
 fn ticks_to_fight(m: &mut Match, press: u32, from: usize) -> usize {
     for t in 0..1200 {
         m.tick(&[if t >= from { press } else { 0 }, 0]);
-        if m.round_state == 2 { return t; }
+        if m.round_state == 2 {
+            return t;
+        }
     }
     usize::MAX
 }
@@ -132,7 +134,12 @@ fn a_button_press_skips_a_custom_intro_that_asserts_the_intro_flag() {
     assert!(fight_at < 160, "FIGHT started at {fight_at}");
     assert!(m.explods.is_empty(), "the intro bubble is gone");
     for f in &m.fighters {
-        assert!(f.ctrl && f.state_no == 0, "state {} ctrl {}", f.state_no, f.ctrl);
+        assert!(
+            f.ctrl && f.state_no == 0,
+            "state {} ctrl {}",
+            f.state_no,
+            f.ctrl
+        );
         assert!(Arc::ptr_eq(&f.st_def, &f.def));
     }
 }

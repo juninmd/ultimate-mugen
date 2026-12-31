@@ -37,7 +37,9 @@ fn hz(note: i32) -> f32 {
 
 pub fn pcm() -> Pcm {
     let len = (BARS as f32 * 4.0 * BEAT * RATE as f32) as usize;
-    let mut s = Score { buf: vec![0.0; len] };
+    let mut s = Score {
+        buf: vec![0.0; len],
+    };
     for bar in 0..BARS {
         let at = bar as f32 * 4.0 * BEAT;
         let chord = CHORDS[PROGRESSION[bar]];
@@ -60,9 +62,11 @@ pub fn pcm() -> Pcm {
             for half in 0..2 {
                 let note = chord[(beat * 2 + half) % 3] + 12;
                 let f = hz(note);
-                s.at(at + (beat as f32 + half as f32 * 0.5) * BEAT, 0.6 * BEAT, |t| {
-                    (TAU * f * t).sin() * 0.035 * (t / 0.01).min(1.0) * (-t * 9.0).exp()
-                });
+                s.at(
+                    at + (beat as f32 + half as f32 * 0.5) * BEAT,
+                    0.6 * BEAT,
+                    |t| (TAU * f * t).sin() * 0.035 * (t / 0.01).min(1.0) * (-t * 9.0).exp(),
+                );
             }
             let f = hz(62 + MELODY[bar][beat]);
             s.at(at + beat as f32 * BEAT, 2.0 * BEAT, |t| {

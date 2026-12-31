@@ -6,11 +6,24 @@ impl App {
         let (x, y, w, h) = (36.0, 24.0, 390.0, 44.0);
         let accent = hex("#ffcc33");
         ui.quad(
-            [vec2(x, y), vec2(x + w, y), vec2(x + w - 16.0, y + h), vec2(x - 16.0, y + h)],
+            [
+                vec2(x, y),
+                vec2(x + w, y),
+                vec2(x + w - 16.0, y + h),
+                vec2(x - 16.0, y + h),
+            ],
             Color::new(0.06, 0.04, 0.12, 0.88),
         );
         ui.rect(x - 4.0, y, 5.0, h, accent);
-        ui.text_bold(crate::i18n::t("select.choose_stage"), x + 12.0, y + 32.0, 28.0, accent, hex("#12051f"), Align::Left);
+        ui.text_bold(
+            crate::i18n::t("select.choose_stage"),
+            x + 12.0,
+            y + 32.0,
+            28.0,
+            accent,
+            hex("#12051f"),
+            Align::Left,
+        );
     }
 
     pub(super) fn stage_epic_tile_shine(&self, x: f32, y: f32, w: f32, h: f32) {
@@ -24,6 +37,9 @@ impl App {
             vec2(clamp(head - 44.0), y + h),
             vec2(clamp(head - 84.0), y + h),
         ];
-        ui.quad(band, Color::new(1.0, 0.94, 0.72, 0.24 * (std::f32::consts::PI * p).sin()));
+        ui.quad(
+            band,
+            Color::new(1.0, 0.94, 0.72, 0.24 * (std::f32::consts::PI * p).sin()),
+        );
     }
 }

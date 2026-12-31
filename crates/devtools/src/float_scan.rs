@@ -1,5 +1,5 @@
-use std::collections::BTreeMap;
 use serde_json::{json, Value};
+use std::collections::BTreeMap;
 use ume_engine::ai::Ai;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::input::InputSource;
@@ -9,7 +9,14 @@ pub const HOVER_TICKS: i32 = 30;
 pub const AIRBORNE_TICKS: i32 = 300;
 pub const FROZEN_TICKS: i32 = 90;
 
-fn scan_pair(roster: &[String], a: usize, b: usize, frames: usize, seed: u32, out: &mut BTreeMap<String, Value>) -> Result<(), String> {
+fn scan_pair(
+    roster: &[String],
+    a: usize,
+    b: usize,
+    frames: usize,
+    seed: u32,
+    out: &mut BTreeMap<String, Value>,
+) -> Result<(), String> {
     let p1 = crate::debug_fight::load_fighter(&roster[a])?;
     let p2 = crate::debug_fight::load_fighter(&roster[b])?;
     let mut m = Match::new(common_def(), None, flat_stage());
@@ -30,14 +37,29 @@ fn scan_pair(roster: &[String], a: usize, b: usize, frames: usize, seed: u32, ou
         m.tick(&[i0, i1]);
         for k in 0..2 {
             let f = &m.fighters[k];
-            let frozen = f.hit_shake > 0 || f.hit_pause > 0 || m.pause.is_some() || f.bind.is_some();
+            let frozen =
+                f.hit_shake > 0 || f.hit_pause > 0 || m.pause.is_some() || f.bind.is_some();
             let airborne_hit = f.move_type == 'H' && f.pos.y < -1.0;
-            freeze[k] = if airborne_hit && frozen { freeze[k] + 1 } else { 0 };
+            freeze[k] = if airborne_hit && frozen {
+                freeze[k] + 1
+            } else {
+                0
+            };
             let hit_air = f.move_type == 'H' && f.pos.y < -1.0 && !frozen;
-            hover[k] = if hit_air && f.vel.y.abs() < 0.01 { hover[k] + 1 } else { 0 };
+            hover[k] = if hit_air && f.vel.y.abs() < 0.01 {
+                hover[k] + 1
+            } else {
+                0
+            };
             air[k] = if hit_air { air[k] + 1 } else { 0 };
             if hover[k] == HOVER_TICKS || air[k] == AIRBORNE_TICKS || freeze[k] == FROZEN_TICKS {
-                let kind = if hover[k] == HOVER_TICKS { "hover" } else if freeze[k] == FROZEN_TICKS { "frozen" } else { "airborne" };
+                let kind = if hover[k] == HOVER_TICKS {
+                    "hover"
+                } else if freeze[k] == FROZEN_TICKS {
+                    "frozen"
+                } else {
+                    "airborne"
+                };
                 let key = format!("{}|{}|{kind}|st{}", roster[k], roster[1 - k], f.state_no);
                 out.entry(key).or_insert_with(|| json!({
                     "tick": m.game_time, "state": f.state_no, "anim": f.anim_no, "y": f.pos.y,

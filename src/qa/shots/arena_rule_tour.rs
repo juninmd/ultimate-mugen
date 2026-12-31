@@ -51,7 +51,9 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     app.sel = (me, foe, stage(app, "dojo"));
     app.start_fight().await;
     {
-        let App { session, c, audio, .. } = app;
+        let App {
+            session, c, audio, ..
+        } = app;
         let s = session.as_mut().unwrap();
         for _ in 0..900 {
             if s.m.round_state == 2 && s.m.fighters[0].ctrl {
@@ -65,7 +67,15 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     run_hit(app, dir, "vida-baixa", 0.08).await;
     screen(app, dir, "arena-queda-fim", 90).await;
     let bout = app.bout_summary(true, "umf:kaito");
-    println!("arena-queda bout: teams {} · ring outs {}", bout.teams, bout.ring_outs);
+    println!(
+        "arena-queda bout: teams {} · ring outs {}",
+        bout.teams, bout.ring_outs
+    );
     let m = &app.session.as_ref().unwrap().m;
-    println!("arena-queda: winner {} · p2 alive {} · announce {:?}", m.winner_side, m.fighters[1].alive, m.announce.as_ref().map(|a| a.text.clone()));
+    println!(
+        "arena-queda: winner {} · p2 alive {} · announce {:?}",
+        m.winner_side,
+        m.fighters[1].alive,
+        m.announce.as_ref().map(|a| a.text.clone())
+    );
 }

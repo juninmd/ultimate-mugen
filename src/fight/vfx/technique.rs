@@ -49,7 +49,16 @@ struct Watched {
 
 impl Watched {
     fn meet(f: &Fighter) -> Self {
-        Watched { id: f.id, state: f.state_no, form: f.form, def: f.anim_def.clone(), remap: f.remap.clone(), body: Actor::cast(f, IDLE), rising: None, shown: vec![] }
+        Watched {
+            id: f.id,
+            state: f.state_no,
+            form: f.form,
+            def: f.anim_def.clone(),
+            remap: f.remap.clone(),
+            body: Actor::cast(f, IDLE),
+            rising: None,
+            shown: vec![],
+        }
     }
 
     fn dress(&mut self, f: &Fighter) {
@@ -83,19 +92,31 @@ impl Theater {
     }
 
     pub fn skip(&mut self) {
-        if self.playing.as_ref().is_some_and(|playing| playing.t >= UNSKIPPABLE) {
+        if self
+            .playing
+            .as_ref()
+            .is_some_and(|playing| playing.t >= UNSKIPPABLE)
+        {
             self.playing = None;
         }
     }
 
     pub fn rehearse(&mut self, m: &Match, name: &str) {
-        let technique = naming::technique_called(name).or_else(|| naming::ascent_called(name).map(Technique::Ascend));
-        let Some((technique, f)) = technique.zip(m.roots().next()) else { return };
+        let technique = naming::technique_called(name)
+            .or_else(|| naming::ascent_called(name).map(Technique::Ascend));
+        let Some((technique, f)) = technique.zip(m.roots().next()) else {
+            return;
+        };
         self.playing = bill(technique, name, f, f.anim_no, Actor::cast(f, IDLE), m);
     }
 
     pub fn known_states(&self, f: &Fighter) -> Vec<i32> {
-        self.repertoires.iter().filter(|known| Arc::ptr_eq(&known.def, &f.def)).flat_map(|known| &known.moves).map(|listed| listed.state).collect()
+        self.repertoires
+            .iter()
+            .filter(|known| Arc::ptr_eq(&known.def, &f.def))
+            .flat_map(|known| &known.moves)
+            .map(|listed| listed.state)
+            .collect()
     }
 
     pub(super) fn clear(&mut self) {
@@ -104,10 +125,17 @@ impl Theater {
     }
 
     pub(super) fn update(&mut self, dt: f32, sfx: &mut Vec<&'static str>) {
-        let Some(playing) = self.playing.as_mut() else { return };
+        let Some(playing) = self.playing.as_mut() else {
+            return;
+        };
         let before = playing.t;
         playing.t += dt.min(0.1);
-        sfx.extend(stage::cues(playing.technique).iter().filter(|(at, _)| (before..playing.t).contains(at)).map(|(_, key)| *key));
+        sfx.extend(
+            stage::cues(playing.technique)
+                .iter()
+                .filter(|(at, _)| (before..playing.t).contains(at))
+                .map(|(_, key)| *key),
+        );
         if playing.t >= stage::length(playing.technique) {
             self.playing = None;
         }
@@ -125,11 +153,21 @@ impl Theater {
     }
 
     fn listed(&mut self, f: &Fighter) -> Option<(Technique, String)> {
-        if !self.repertoires.iter().any(|known| Arc::ptr_eq(&known.def, &f.def)) {
+        if !self
+            .repertoires
+            .iter()
+            .any(|known| Arc::ptr_eq(&known.def, &f.def))
+        {
             self.repertoires.push(Repertoire::of(&f.def));
         }
-        let known = self.repertoires.iter().find(|known| Arc::ptr_eq(&known.def, &f.def))?;
-        let listed = known.moves.iter().find(|listed| listed.state == f.state_no)?;
+        let known = self
+            .repertoires
+            .iter()
+            .find(|known| Arc::ptr_eq(&known.def, &f.def))?;
+        let listed = known
+            .moves
+            .iter()
+            .find(|listed| listed.state == f.state_no)?;
         Some((listed.technique, listed.name.clone()))
     }
 
@@ -143,7 +181,11 @@ impl Theater {
         watched.state = f.state_no;
         if f.form > watched.form {
             let ascent = naming::ascent_called(f.active_form_name()).map(Technique::Ascend);
-            watched.rising = ascent.map(|technique| Rising { technique, before: watched.body.take(), wait: SETTLING });
+            watched.rising = ascent.map(|technique| Rising {
+                technique,
+                before: watched.body.take(),
+                wait: SETTLING,
+            });
         }
         watched.form = f.form;
         if let Some(rising) = watched.rising.as_mut() {
@@ -151,21 +193,39 @@ impl Theater {
             if rising.wait > 0 {
                 return None;
             }
-            let Rising { technique, before, .. } = watched.rising.take()?;
+            let Rising {
+                technique, before, ..
+            } = watched.rising.take()?;
             watched.def = f.anim_def.clone();
             watched.remap.clone_from(&f.remap);
             watched.body = Actor::cast(f, IDLE);
             let name = f.active_form_name().to_string();
-            return watched.first_time(technique).then(|| bill(technique, &name, f, IDLE, before, m)).flatten();
+            return watched
+                .first_time(technique)
+                .then(|| bill(technique, &name, f, IDLE, before, m))
+                .flatten();
         }
         watched.dress(f);
         let (technique, name) = listed.filter(|_| entered && f.alive && f.move_type != 'H')?;
-        watched.first_time(technique).then(|| bill(technique, &name, f, f.anim_no, None, m)).flatten()
+        watched
+            .first_time(technique)
+            .then(|| bill(technique, &name, f, f.anim_no, None, m))
+            .flatten()
     }
 }
 
-fn bill(technique: Technique, name: &str, f: &Fighter, anim: i32, before: Option<Actor>, m: &Match) -> Option<Playing> {
-    let foe = m.roots().find(|other| other.side != f.side && other.alive).and_then(|other| Actor::cast(other, IDLE));
+fn bill(
+    technique: Technique,
+    name: &str,
+    f: &Fighter,
+    anim: i32,
+    before: Option<Actor>,
+    m: &Match,
+) -> Option<Playing> {
+    let foe = m
+        .roots()
+        .find(|other| other.side != f.side && other.alive)
+        .and_then(|other| Actor::cast(other, IDLE));
     Some(Playing {
         technique,
         name: crate::i18n::fighter_lines::shown(&name.replace('_', " ")).to_uppercase(),
@@ -180,7 +240,9 @@ fn bill(technique: Technique, name: &str, f: &Fighter, anim: i32, before: Option
 
 impl Vfx {
     pub fn draw_scene(&self, ui: &Ui, g: &mut Gfx) -> bool {
-        let Some(playing) = &self.scenes.playing else { return false };
+        let Some(playing) = &self.scenes.playing else {
+            return false;
+        };
         playing.draw(ui, g);
         true
     }

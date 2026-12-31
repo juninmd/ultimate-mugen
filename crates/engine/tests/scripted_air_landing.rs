@@ -49,7 +49,13 @@ fn scripted_air_hit_state_lands_when_its_own_trigger_fires() {
     m.change_state(b, 5050, cd.clone());
     for _ in 0..600 {
         m.tick(&[0, 0]);
-        if m.fighters[b].state_no == 5100 { break; }
+        if m.fighters[b].state_no == 5100 {
+            break;
+        }
     }
-    assert_eq!(m.fighters[b].state_no, 5100, "pos y {} vel y {}", m.fighters[b].pos.y, m.fighters[b].vel.y);
+    assert_eq!(
+        m.fighters[b].state_no, 5100,
+        "pos y {} vel y {}",
+        m.fighters[b].pos.y, m.fighters[b].vel.y
+    );
 }

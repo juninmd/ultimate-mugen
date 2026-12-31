@@ -34,9 +34,17 @@ fn flying() -> Match {
 #[test]
 fn an_unbound_fighter_leaves_the_screen_and_returns_when_the_controller_stops() {
     let mut m = flying();
-    assert!(m.fighters[0].pos.x > right_edge(&m) + 100.0, "x {}", m.fighters[0].pos.x);
+    assert!(
+        m.fighters[0].pos.x > right_edge(&m) + 100.0,
+        "x {}",
+        m.fighters[0].pos.x
+    );
     ticks(&mut m, 15);
-    assert!(m.fighters[0].pos.x <= right_edge(&m), "x {}", m.fighters[0].pos.x);
+    assert!(
+        m.fighters[0].pos.x <= right_edge(&m),
+        "x {}",
+        m.fighters[0].pos.x
+    );
 }
 
 #[test]

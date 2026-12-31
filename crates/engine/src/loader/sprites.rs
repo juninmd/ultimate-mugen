@@ -14,9 +14,19 @@ fn needs_image(s: &ume_formats::sff::DecodedSprite) -> bool {
     s.rgba.is_some() || (s.indexed.is_some() && s.group == 9000)
 }
 
-pub(super) fn sprite_tables(sff: &DecodedSff, packed: &HashMap<(i32, i32), Arc<Vec<u8>>>, pal_files: &[Option<Vec<u8>>], pal_no: i32, with_images: bool) -> SpriteTables {
+pub(super) fn sprite_tables(
+    sff: &DecodedSff,
+    packed: &HashMap<(i32, i32), Arc<Vec<u8>>>,
+    pal_files: &[Option<Vec<u8>>],
+    pal_no: i32,
+    with_images: bool,
+) -> SpriteTables {
     let pal_file = |n: i32| -> Option<&[u8]> {
-        usize::try_from(n - 1).ok().and_then(|i| pal_files.get(i)).and_then(|p| p.as_deref()).filter(|a| a.len() >= 768)
+        usize::try_from(n - 1)
+            .ok()
+            .and_then(|i| pal_files.get(i))
+            .and_then(|p| p.as_deref())
+            .filter(|a| a.len() >= 768)
     };
     let mut sprites = HashMap::new();
     let mut palettes = HashMap::new();
@@ -48,9 +58,7 @@ pub(super) fn sprite_tables(sff: &DecodedSff, packed: &HashMap<(i32, i32), Arc<V
             .find(|p| p.group == 1 && p.index == pal_no)
         {
             over = Some(p.data.to_vec());
-        } else if let Some(a) =
-            pal_file(pal_no)
-        {
+        } else if let Some(a) = pal_file(pal_no) {
             if a.len() >= 768 {
                 over = Some(decode_act(&a));
             }
@@ -59,13 +67,11 @@ pub(super) fn sprite_tables(sff: &DecodedSff, packed: &HashMap<(i32, i32), Arc<V
     // v1 sprites without an embedded PCX palette rely on the character's own palette (the .act / first SFF palette)
     let fallback: Option<Vec<u8>> = over
         .clone()
-        .or_else(|| {
-            pal_file(1)
-                .map(|a| decode_act(&a))
-        })
+        .or_else(|| pal_file(1).map(|a| decode_act(&a)))
         .or_else(|| sff.palettes.first().map(|p| p.data.to_vec()));
-    let overrides_palette = |s: &ume_formats::sff::DecodedSprite|
-        over.is_some() && s.group != 9000 && s.palette_index == target;
+    let overrides_palette = |s: &ume_formats::sff::DecodedSprite| {
+        over.is_some() && s.group != 9000 && s.palette_index == target
+    };
     let shared_key = |s: &ume_formats::sff::DecodedSprite| -> (i32, i32) {
         if sff.version == 1 {
             return if overrides_palette(s) || s.palette_index == target || s.palette.is_none() {
@@ -94,8 +100,7 @@ pub(super) fn sprite_tables(sff: &DecodedSff, packed: &HashMap<(i32, i32), Arc<V
             if palettes.contains_key(&(1, k)) {
                 continue;
             }
-            if let Some(a) = pal_file(k)
-            {
+            if let Some(a) = pal_file(k) {
                 palettes.insert((1, k), Arc::new(decode_act(&a)));
             }
         }
@@ -168,22 +173,36 @@ pub(super) fn sprite_tables(sff: &DecodedSff, packed: &HashMap<(i32, i32), Arc<V
             None => i,
         });
     }
-    let renders: Vec<usize> = (0..unique.len()).filter(|&i| with_images && owner_of[i] == i && unique[i].width > 0 && unique[i].height > 0 && needs_image(unique[i])).collect();
-    let images = crate::perf::time("sff:rgba", || ume_formats::par::map(&renders, |&i| ImageData::new(unique[i].width, unique[i].height, sprite_to_rgba(unique[i], pal_of(unique[i])))));
+    let renders: Vec<usize> = (0..unique.len())
+        .filter(|&i| {
+            with_images
+                && owner_of[i] == i
+                && unique[i].width > 0
+                && unique[i].height > 0
+                && needs_image(unique[i])
+        })
+        .collect();
+    let images = crate::perf::time("sff:rgba", || {
+        ume_formats::par::map(&renders, |&i| {
+            ImageData::new(
+                unique[i].width,
+                unique[i].height,
+                sprite_to_rgba(unique[i], pal_of(unique[i])),
+            )
+        })
+    });
     let image_of: HashMap<usize, Arc<ImageData>> = renders.into_iter().zip(images).collect();
     for (i, s) in unique.iter().enumerate() {
         let key = (s.group, s.index);
-        let pixels = s.indexed.clone().map(IndexPixels::Raw).or_else(|| packed.get(&key).cloned().map(IndexPixels::Packed));
+        let pixels = s
+            .indexed
+            .clone()
+            .map(IndexPixels::Raw)
+            .or_else(|| packed.get(&key).cloned().map(IndexPixels::Packed));
         if let Some(pixels) = pixels.filter(|_| with_images) {
             indexed.insert(
                 key,
-                IndexedSprite::new(
-                    s.width,
-                    s.height,
-                    pixels,
-                    shared_key(s),
-                    draw_palette(s),
-                ),
+                IndexedSprite::new(s.width, s.height, pixels, shared_key(s), draw_palette(s)),
             );
         }
         let image = if with_images && s.width > 0 && s.height > 0 {
@@ -203,7 +222,11 @@ pub(super) fn sprite_tables(sff: &DecodedSff, packed: &HashMap<(i32, i32), Arc<V
             },
         );
     }
-    SpriteTables { sprites, palettes, indexed }
+    SpriteTables {
+        sprites,
+        palettes,
+        indexed,
+    }
 }
 
 #[cfg(test)]
@@ -228,10 +251,28 @@ mod tests {
 
     #[test]
     fn a_sprite_that_was_not_decoded_costs_no_pixels() {
-        let sff = DecodedSff { version: 2, sprites: vec![sprite(0, false, false), sprite(1, true, false), sprite(2, false, true), sprite(9000, true, false)], palettes: vec![] };
+        let sff = DecodedSff {
+            version: 2,
+            sprites: vec![
+                sprite(0, false, false),
+                sprite(1, true, false),
+                sprite(2, false, true),
+                sprite(9000, true, false),
+            ],
+            palettes: vec![],
+        };
         let tables = sprite_tables(&sff, &HashMap::new(), &[], 1, true);
-        let pixels = |group: i32| tables.sprites[&(group, 0)].image.as_ref().map(|image| image.rgba().len());
-        assert_eq!(pixels(0), None, "a blank picture of every skipped sprite is what froze the select screen");
+        let pixels = |group: i32| {
+            tables.sprites[&(group, 0)]
+                .image
+                .as_ref()
+                .map(|image| image.rgba().len())
+        };
+        assert_eq!(
+            pixels(0),
+            None,
+            "a blank picture of every skipped sprite is what froze the select screen"
+        );
         assert_eq!((pixels(2), pixels(9000)), (Some(16), Some(16)));
         assert!(tables.indexed.contains_key(&(1, 0)));
         assert_eq!(tables.sprites[&(0, 0)].width, 2.0, "its size stays known");

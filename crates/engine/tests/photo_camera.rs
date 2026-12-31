@@ -13,14 +13,34 @@ fn arena() -> ume_engine::matchs::Match {
 fn framing_is_display_only_and_restores_every_field() {
     let mut m = arena();
     m.camera.x = 30.0;
-    let before = (m.camera.x, m.camera.y, m.zoom, m.view_w, m.view_h, m.stage.zoffset);
+    let before = (
+        m.camera.x,
+        m.camera.y,
+        m.zoom,
+        m.view_w,
+        m.view_h,
+        m.stage.zoffset,
+    );
     let mut view = PhotoView::default();
     view.pan(80.0, 40.0);
     view.zoom_by(1.8);
     let saved = frame(&mut m, &view).expect("valid view");
-    assert_eq!(m.view_w, before.3, "close-ups are drawn by the renderer, the field never shrinks");
+    assert_eq!(
+        m.view_w, before.3,
+        "close-ups are drawn by the renderer, the field never shrinks"
+    );
     unframe(&mut m, saved);
-    assert_eq!(before, (m.camera.x, m.camera.y, m.zoom, m.view_w, m.view_h, m.stage.zoffset));
+    assert_eq!(
+        before,
+        (
+            m.camera.x,
+            m.camera.y,
+            m.zoom,
+            m.view_w,
+            m.view_h,
+            m.stage.zoffset
+        )
+    );
 }
 
 #[test]

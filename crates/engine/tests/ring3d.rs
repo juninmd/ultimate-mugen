@@ -26,7 +26,10 @@ fn ring(ids: [&str; 2]) -> Match {
 }
 
 fn place(m: &Match, i: usize) -> [f32; 2] {
-    m.ring3d.as_ref().unwrap().point(m.fighters[i].pos.x, m.fighters[i].drift.side)
+    m.ring3d
+        .as_ref()
+        .unwrap()
+        .point(m.fighters[i].pos.x, m.fighters[i].drift.side)
 }
 
 fn gap(a: [f32; 2], b: [f32; 2]) -> f32 {
@@ -41,19 +44,32 @@ fn walking_sideways_circles_the_rival_without_moving_him() {
         m.tick(&[k::LANE_DOWN, 0]);
     }
     assert!(gap(place(&m, 1), foe) < 0.5, "the rival stays where he was");
-    assert!(gap(place(&m, 0), me) > 100.0, "the fighter really moved in depth");
-    assert!((gap(place(&m, 0), foe) - gap(me, foe)).abs() < 1.0, "the distance is the same");
+    assert!(
+        gap(place(&m, 0), me) > 100.0,
+        "the fighter really moved in depth"
+    );
+    assert!(
+        (gap(place(&m, 0), foe) - gap(me, foe)).abs() < 1.0,
+        "the distance is the same"
+    );
 }
 
 #[test]
 fn nobody_walks_out_of_the_ring() {
     let mut m = ring(["kaito", "kaito"]);
     for turn in 0..1500 {
-        let side = if turn / 200 % 2 == 0 { k::LANE_DOWN } else { k::LANE_UP };
+        let side = if turn / 200 % 2 == 0 {
+            k::LANE_DOWN
+        } else {
+            k::LANE_UP
+        };
         m.tick(&[k::L | side, k::R | k::LANE_UP]);
         for i in 0..2 {
             let [x, z] = place(&m, i);
-            assert!(x.hypot(z) <= RING_RADIUS + 1.0, "fighter {i} left the ring at tick {turn}: {x} {z}");
+            assert!(
+                x.hypot(z) <= RING_RADIUS + 1.0,
+                "fighter {i} left the ring at tick {turn}: {x} {z}"
+            );
         }
     }
 }
@@ -72,7 +88,10 @@ fn jab_damage(dodge: u32) -> f32 {
 
 #[test]
 fn a_side_dodge_makes_a_strike_miss() {
-    assert!(jab_damage(0) > 0.0, "the strike lands on a rival who stands still");
+    assert!(
+        jab_damage(0) > 0.0,
+        "the strike lands on a rival who stands still"
+    );
     assert_eq!(jab_damage(k::DODGE | k::LANE_DOWN), 0.0);
 }
 
@@ -98,7 +117,10 @@ fn shot_damage(walk: u32) -> f32 {
 
 #[test]
 fn a_shot_flies_straight_and_misses_who_walked_aside() {
-    assert!(shot_damage(0) > 0.0, "the shot reaches a rival who stands still");
+    assert!(
+        shot_damage(0) > 0.0,
+        "the shot reaches a rival who stands still"
+    );
     assert_eq!(shot_damage(k::LANE_UP), 0.0);
 }
 
@@ -128,7 +150,11 @@ fn two_cpus_finish_a_round_and_use_the_depth() {
         let before = m.ring3d.as_ref().unwrap().angle;
         m.tick(&bits);
         turned += (m.ring3d.as_ref().unwrap().angle - before).abs().min(1.0);
-        hits += m.events.drain(..).filter(|e| matches!(e, ume_engine::matchs::Event::Hit { .. })).count();
+        hits += m
+            .events
+            .drain(..)
+            .filter(|e| matches!(e, ume_engine::matchs::Event::Hit { .. }))
+            .count();
         if m.round_state != 2 {
             break;
         }

@@ -77,7 +77,11 @@ pub fn knocked_out() -> &'static str {
 }
 
 pub fn continue_with_credit() -> &'static str {
-    crate::i18n::tr3("Continuar (usa 1 crédito)", "Continue (uses 1 credit)", "Continuar (usa 1 crédito)")
+    crate::i18n::tr3(
+        "Continuar (usa 1 crédito)",
+        "Continue (uses 1 credit)",
+        "Continuar (usa 1 crédito)",
+    )
 }
 
 pub fn quit_label() -> &'static str {
@@ -136,5 +140,10 @@ pub fn bonus_time_left(seconds: i32) -> String {
 }
 
 pub fn bonus_hud(left: usize, total: usize) -> String {
-    format!("{} · {}/{}", tr("BÔNUS", "BONUS"), total - left.min(total), total)
+    format!(
+        "{} · {}/{}",
+        tr("BÔNUS", "BONUS"),
+        total - left.min(total),
+        total
+    )
 }

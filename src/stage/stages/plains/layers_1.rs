@@ -46,7 +46,6 @@ pub(super) fn layers() -> Vec<Layer> {
                 haze(pm, t.sx, (0.0, 160.0, w, 60.0), "#f4e4c8", 0.0, 0.25);
             },
         ),
-
         // 4 cracked dry earth
         layer(1100.0, 120.0, 175.0, 1.0, 35, 1.0, &|pm, t, w, h, r| {
             let rr = t.sx;
@@ -168,7 +167,6 @@ pub(super) fn layers() -> Vec<Layer> {
             }
             rect(pm, t, 0.0, 29.0, w, 1.0, &solid(rgba("#fff0cc", 0.3)));
         }),
-
         // 5 dynamic foreground grass
         dynamic(560.0, 240.0, 0.0, 1.25, 1.0, true),
     ]

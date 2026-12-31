@@ -79,10 +79,22 @@ pub struct ExplodAnchor {
 }
 
 impl Match {
-    pub(crate) fn explod_anchor(&self, i: usize, postype: &str, px: f32, py: f32, fac: f32) -> ExplodAnchor {
+    pub(crate) fn explod_anchor(
+        &self,
+        i: usize,
+        postype: &str,
+        px: f32,
+        py: f32,
+        fac: f32,
+    ) -> ExplodAnchor {
         let f = &self.fighters[i];
         let half = self.view_w / 2.0;
-        let edge = |x: f32, y: f32, facing: f32| ExplodAnchor { x, y, facing, bind_to: None };
+        let edge = |x: f32, y: f32, facing: f32| ExplodAnchor {
+            x,
+            y,
+            facing,
+            bind_to: None,
+        };
         let on = |t: &Fighter| ExplodAnchor {
             x: t.pos.x + px * t.facing,
             y: t.pos.y + py,

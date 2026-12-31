@@ -14,7 +14,10 @@ impl Glow<'_> {
         let near = ((place.distance(self.eye) - DIM) / (FULL - DIM)).clamp(0.0, 1.0);
         let dim = |v: u8| (f32::from(v) * near) as u8;
         let [r, g, b, a] = color;
-        self.out.push(FxVertex { position: place.to_array(), color: [dim(r), dim(g), dim(b), a] });
+        self.out.push(FxVertex {
+            position: place.to_array(),
+            color: [dim(r), dim(g), dim(b), a],
+        });
     }
 
     pub fn quad(&mut self, corners: [(Vec3, [u8; 4]); 4]) {
@@ -31,7 +34,10 @@ mod tests {
     #[test]
     fn a_burst_against_the_lens_does_not_flash_the_screen() {
         let mut out = Vec::new();
-        let mut glow = Glow { eye: Vec3::ZERO, out: &mut out };
+        let mut glow = Glow {
+            eye: Vec3::ZERO,
+            out: &mut out,
+        };
         for reach in [0.5, 3.0, 8.0] {
             glow.corner(Vec3::Z * reach, [200, 200, 200, 0]);
         }

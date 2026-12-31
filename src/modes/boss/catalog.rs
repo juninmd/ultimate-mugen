@@ -81,7 +81,17 @@ pub const FINAL_BOSSES: [&str; 9] = [
 const BODY_THIEVES: [&str; 2] = ["oboro", "suzume"];
 const PHASES_OF_A_THEFT: usize = 3;
 
-const RITES: [(&str, &[Rite]); 9] = [("oboro", &[Rite::Tempest]), ("garan", &[Rite::Caldera]), ("marlow", &[Rite::Deck]), ("valdric", &[Rite::Court, Rite::Throne]), ("sylene", &[Rite::Whiteout]), ("shion", &[Rite::Moonless]), ("suzume", &[Rite::Mirage]), ("kaname", &[Rite::Toll]), ("byakuren", &[Rite::Bloom])];
+const RITES: [(&str, &[Rite]); 9] = [
+    ("oboro", &[Rite::Tempest]),
+    ("garan", &[Rite::Caldera]),
+    ("marlow", &[Rite::Deck]),
+    ("valdric", &[Rite::Court, Rite::Throne]),
+    ("sylene", &[Rite::Whiteout]),
+    ("shion", &[Rite::Moonless]),
+    ("suzume", &[Rite::Mirage]),
+    ("kaname", &[Rite::Toll]),
+    ("byakuren", &[Rite::Bloom]),
+];
 
 pub fn clean_id(id: &str) -> &str {
     id.strip_prefix("umf:").unwrap_or(id)
@@ -147,7 +157,10 @@ pub fn challenge_line(boss: &str) -> String {
 
 pub fn rites(boss: &str) -> &'static [Rite] {
     let id = clean_id(boss);
-    RITES.iter().find(|(owner, _)| *owner == id).map_or(&[], |&(_, rites)| rites)
+    RITES
+        .iter()
+        .find(|(owner, _)| *owner == id)
+        .map_or(&[], |&(_, rites)| rites)
 }
 
 pub fn rite(boss: &str, phase: usize) -> Option<Rite> {

@@ -4,7 +4,15 @@ use ume_engine::matchs::{Match, StageInfo};
 use ume_engine::mutators::Mutators;
 
 fn state(id: i32, ty: &str, mv: &str, phys: &str) -> StateDef {
-    StateDef { id, params: vec![("type".into(), Param::new(ty)), ("movetype".into(), Param::new(mv)), ("physics".into(), Param::new(phys))], controllers: vec![] }
+    StateDef {
+        id,
+        params: vec![
+            ("type".into(), Param::new(ty)),
+            ("movetype".into(), Param::new(mv)),
+            ("physics".into(), Param::new(phys)),
+        ],
+        controllers: vec![],
+    }
 }
 
 fn duel(gravity: f32) -> (Match, usize) {
@@ -47,7 +55,10 @@ fn default_gravity_is_neutral() {
 #[test]
 fn out_of_range_or_non_finite_gravity_is_rejected() {
     for bad in [0.0, -1.0, 0.1, 4.5, f32::NAN, f32::INFINITY] {
-        assert!(Mutators::with_gravity(bad).is_none(), "{bad} must not become a mutator");
+        assert!(
+            Mutators::with_gravity(bad).is_none(),
+            "{bad} must not become a mutator"
+        );
     }
 }
 
@@ -56,5 +67,8 @@ fn stronger_gravity_lands_the_fighter_sooner() {
     let light = ticks_to_land(0.5);
     let normal = ticks_to_land(1.0);
     let heavy = ticks_to_land(2.0);
-    assert!(light > normal && normal > heavy, "fall time must shrink as gravity grows: {light} {normal} {heavy}");
+    assert!(
+        light > normal && normal > heavy,
+        "fall time must shrink as gravity grows: {light} {normal} {heavy}"
+    );
 }

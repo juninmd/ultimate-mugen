@@ -71,9 +71,13 @@ impl<'a> SpriteMask<'a> {
         let (x1, y1) = (x1.min(self.width), y1.min(self.height));
         let mut found: Option<[usize; 4]> = None;
         for y in y0..y1 {
-            let Some(row) = self.alpha.get(y * self.width * 4..(y + 1) * self.width * 4) else { break };
+            let Some(row) = self.alpha.get(y * self.width * 4..(y + 1) * self.width * 4) else {
+                break;
+            };
             let solid = |x: &usize| row[*x * 4 + 3] >= OPAQUE;
-            let Some(first) = (x0..x1).find(solid) else { continue };
+            let Some(first) = (x0..x1).find(solid) else {
+                continue;
+            };
             let last = (x0..x1).rev().find(solid).unwrap_or(first);
             found = Some(match found {
                 Some([left, top, right, _]) => [left.min(first), top, right.max(last + 1), y + 1],
@@ -176,13 +180,26 @@ mod tests {
                 seed ^= seed << 13;
                 seed ^= seed >> 17;
                 seed ^= seed << 5;
-                pixel[3] = if seed % (2 + round % 40) == 0 { (seed >> 8) as u8 } else { 0 };
+                pixel[3] = if seed % (2 + round % 40) == 0 {
+                    (seed >> 8) as u8
+                } else {
+                    0
+                };
             }
             let image = ImageData::new(width as u32, height as u32, rgba);
             let mask = SpriteMask::new(&image, [0.0, 0.0], 1.0, [0.0, 0.0]);
             let (a, b) = ((seed >> 4) as usize % width, (seed >> 12) as usize % height);
-            for rect in [[0, 0, width, height], [a, b, width, height], [0, 0, a, b], [a / 2, b / 2, a, b]] {
-                assert_eq!(mask.trim_pixels(rect), slow_trim(&mask, rect), "round {round} rect {rect:?}");
+            for rect in [
+                [0, 0, width, height],
+                [a, b, width, height],
+                [0, 0, a, b],
+                [a / 2, b / 2, a, b],
+            ] {
+                assert_eq!(
+                    mask.trim_pixels(rect),
+                    slow_trim(&mask, rect),
+                    "round {round} rect {rect:?}"
+                );
             }
         }
     }

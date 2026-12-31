@@ -20,7 +20,9 @@ impl App {
             return;
         };
         for line in lines {
-            let mouth = self.ui.to_virtual(self.g.shown(&session.m, line.x, line.lane - line.tall));
+            let mouth = self
+                .ui
+                .to_virtual(self.g.shown(&session.m, line.x, line.lane - line.tall));
             let t = line.age as f32 * TICK;
             if line.loud {
                 let wide = line.text.chars().count() as f32 * LETTERS * 0.62;

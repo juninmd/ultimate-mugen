@@ -40,7 +40,12 @@ impl Model {
         }
         let names = parsed.json["nodes"]
             .as_array()
-            .map(|nodes| nodes.iter().map(|n| n["name"].as_str().unwrap_or("").to_string()).collect())
+            .map(|nodes| {
+                nodes
+                    .iter()
+                    .map(|n| n["name"].as_str().unwrap_or("").to_string())
+                    .collect()
+            })
             .unwrap_or_default();
         Ok(Model {
             nodes: read_nodes(&parsed.json),
@@ -70,7 +75,12 @@ impl Model {
         Pose(self.binding_locals(binding, ticks))
     }
 
-    pub fn sample_blend(&self, from: (&ClipBinding, i32), to: (&ClipBinding, i32), weight: f32) -> Pose {
+    pub fn sample_blend(
+        &self,
+        from: (&ClipBinding, i32),
+        to: (&ClipBinding, i32),
+        weight: f32,
+    ) -> Pose {
         let from = self.binding_locals(from.0, from.1);
         let mut to = self.binding_locals(to.0, to.1);
         mix(&from, &mut to, weight);
@@ -81,7 +91,13 @@ impl Model {
         self.pose_world(&world(&pose.0), out);
     }
 
-    pub fn pose_blend(&self, from: (&ClipBinding, i32), to: (&ClipBinding, i32), weight: f32, out: &mut Posed) {
+    pub fn pose_blend(
+        &self,
+        from: (&ClipBinding, i32),
+        to: (&ClipBinding, i32),
+        weight: f32,
+        out: &mut Posed,
+    ) {
         let from = self.binding_locals(from.0, from.1);
         let mut to = self.binding_locals(to.0, to.1);
         mix(&from, &mut to, weight);

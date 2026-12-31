@@ -39,7 +39,9 @@ impl HighSky {
     }
 
     fn horizon(&mut self, art: &StageArt) -> [f32; 3] {
-        let Some(image) = backdrop(art) else { return UNKNOWN };
+        let Some(image) = backdrop(art) else {
+            return UNKNOWN;
+        };
         if let Some((id, colour)) = self.horizon {
             if id == image.id {
                 return colour;
@@ -55,7 +57,13 @@ fn backdrop(art: &StageArt) -> Option<&ImageData> {
     match art {
         StageArt::Illustrated { image, .. } => Some(image),
         StageArt::Procedural { back, .. } => back.first().map(|layer| &*layer.image),
-        StageArt::Mugen(bg) => bg.stage.layers.iter().filter(|l| l.layer != 1).find_map(|l| bg.images.get(&l.sprite)).map(|image| &**image),
+        StageArt::Mugen(bg) => bg
+            .stage
+            .layers
+            .iter()
+            .filter(|l| l.layer != 1)
+            .find_map(|l| bg.images.get(&l.sprite))
+            .map(|image| &**image),
     }
 }
 
@@ -65,13 +73,30 @@ fn top_edge(m: &Match, art: &StageArt, shy: f32) -> f32 {
         StageArt::Illustrated { image, span, .. } => {
             let top_ground = m.stage.zoffset - m.stage.bound_high.min(0.0);
             let bottom_ground = m.stage.zoffset - m.stage.bound_low.max(0.0);
-            let fitted = (top_ground / 0.85).max((m.view_h - bottom_ground) / 0.15).max(m.view_h);
+            let fitted = (top_ground / 0.85)
+                .max((m.view_h - bottom_ground) / 0.15)
+                .max(m.view_h);
             let reach = m.stage.bound_left.abs().max(m.stage.bound_right.abs());
-            let (h, _, _) = illustration_layout(*span, image.w as f32 / image.h as f32, fitted, m.view_w, m.camera.x, reach);
+            let (h, _, _) = illustration_layout(
+                *span,
+                image.w as f32 / image.h as f32,
+                fitted,
+                m.view_w,
+                m.camera.x,
+                reach,
+            );
             m.stage.zoffset - m.camera.y - h * 0.85 + shy
         }
-        StageArt::Procedural { back, .. } => shy + rise * back.first().map_or(0.0, |layer| layer.dy),
-        StageArt::Mugen(bg) => shy + rise * bg.stage.layers.first().map_or(0.0, |layer| layer.delta[1].clamp(0.0, 1.0)),
+        StageArt::Procedural { back, .. } => {
+            shy + rise * back.first().map_or(0.0, |layer| layer.dy)
+        }
+        StageArt::Mugen(bg) => {
+            shy + rise
+                * bg.stage
+                    .layers
+                    .first()
+                    .map_or(0.0, |layer| layer.delta[1].clamp(0.0, 1.0))
+        }
     }
 }
 
@@ -83,7 +108,9 @@ fn top_colour(image: &ImageData) -> Option<[f32; 3]> {
     for row in 0..rows {
         for x in (0..w).step_by(step) {
             let at = (row * w + x) * 4;
-            let Some(px) = pixels.get(at..at + 4) else { continue };
+            let Some(px) = pixels.get(at..at + 4) else {
+                continue;
+            };
             let a = f32::from(px[3]) / 255.0;
             weight += a;
             for (total, c) in sum.iter_mut().zip(px) {
@@ -124,11 +151,18 @@ fn gradient(g: &Gfx, m: &Match, edge: f32, horizon: [f32; 3]) {
             indices.extend([b - 2, b - 1, b, b - 1, b + 1, b]);
         }
     }
-    draw_mesh(&Mesh { vertices, indices, texture: None });
+    draw_mesh(&Mesh {
+        vertices,
+        indices,
+        texture: None,
+    });
 }
 
 fn hash(x: i32, y: i32, seed: u32) -> f32 {
-    let mut h = (x as u32).wrapping_mul(374_761_393).wrapping_add((y as u32).wrapping_mul(668_265_263)) ^ seed.wrapping_mul(2_246_822_519);
+    let mut h = (x as u32)
+        .wrapping_mul(374_761_393)
+        .wrapping_add((y as u32).wrapping_mul(668_265_263))
+        ^ seed.wrapping_mul(2_246_822_519);
     h = (h ^ (h >> 13)).wrapping_mul(1_274_126_177);
     (h ^ (h >> 16)) as f32 / u32::MAX as f32
 }
@@ -144,7 +178,13 @@ fn stars(g: &Gfx, m: &Match, edge: f32) {
         }
         let twinkle = 0.7 + 0.3 * (m.bg_time as f32 * 0.05 + n as f32).sin();
         let size = (0.5 + hash(n as i32, 3, 11) * 0.7) * s;
-        draw_rectangle(g.ox + x * s, g.oy + y * s, size, size, Color::new(1.0, 1.0, 1.0, height * twinkle));
+        draw_rectangle(
+            g.ox + x * s,
+            g.oy + y * s,
+            size,
+            size,
+            Color::new(1.0, 1.0, 1.0, height * twinkle),
+        );
     }
 }
 
@@ -152,8 +192,14 @@ fn clouds(g: &Gfx, m: &Match, edge: f32, horizon: [f32; 3]) {
     let [wide, tall] = CLOUD_SPACING;
     let base = edge * CLOUD_DEPTH;
     let across = m.camera.x * CLOUD_DEPTH - m.bg_time as f32 * 0.12;
-    let (first, last) = (((base - m.view_h) / tall).floor().max(0.0) as i32, (base / tall).ceil() as i32);
-    let (left, right) = ((across / wide).floor() as i32 - 1, ((across + m.view_w) / wide).ceil() as i32);
+    let (first, last) = (
+        ((base - m.view_h) / tall).floor().max(0.0) as i32,
+        (base / tall).ceil() as i32,
+    );
+    let (left, right) = (
+        (across / wide).floor() as i32 - 1,
+        ((across + m.view_w) / wide).ceil() as i32,
+    );
     let (mut vertices, mut indices) = (Vec::new(), Vec::new());
     for row in first..=last {
         for column in left..=right {
@@ -163,35 +209,73 @@ fn clouds(g: &Gfx, m: &Match, edge: f32, horizon: [f32; 3]) {
             let x = (column as f32 + hash(column, row, 6)) * wide - across;
             let y = base - (row as f32 + 0.3 + hash(column, row, 7) * 0.5) * tall;
             let above = edge - y;
-            let a = 0.62 * ((above - 20.0) / 60.0).clamp(0.0, 1.0) * (1.0 - above / (DEEPENS_OVER * 1.8)).clamp(0.3, 1.0);
+            let a = 0.62
+                * ((above - 20.0) / 60.0).clamp(0.0, 1.0)
+                * (1.0 - above / (DEEPENS_OVER * 1.8)).clamp(0.3, 1.0);
             if a <= 0.01 {
                 continue;
             }
             let sky = colour_at(horizon, above);
-            let lit = |glow: f32| std::array::from_fn(|i| sky[i] + ((horizon[i] + 1.0) * 0.5 - sky[i]) * glow);
+            let lit = |glow: f32| {
+                std::array::from_fn(|i| sky[i] + ((horizon[i] + 1.0) * 0.5 - sky[i]) * glow)
+            };
             let size = 0.6 + 0.6 * hash(column, row, 10);
             for puff in 0..PUFFS {
                 let from_middle = (puff as f32 - (PUFFS - 1) as f32 * 0.5) / PUFFS as f32 * 2.0;
-                let r = (30.0 - 15.0 * from_middle * from_middle + 8.0 * hash(column * 7 + puff, row, 8)) * size;
+                let r = (30.0 - 15.0 * from_middle * from_middle
+                    + 8.0 * hash(column * 7 + puff, row, 8))
+                    * size;
                 let at = [x + from_middle * 62.0 * size, y - (r * 0.35 - 6.0)];
-                blob(g, &mut vertices, &mut indices, at, r, [paint(lit(0.75), a), paint(lit(0.3), a)]);
+                blob(
+                    g,
+                    &mut vertices,
+                    &mut indices,
+                    at,
+                    r,
+                    [paint(lit(0.75), a), paint(lit(0.3), a)],
+                );
             }
         }
     }
     if !indices.is_empty() {
-        draw_mesh(&Mesh { vertices, indices, texture: None });
+        draw_mesh(&Mesh {
+            vertices,
+            indices,
+            texture: None,
+        });
     }
 }
 
-fn blob(g: &Gfx, vertices: &mut Vec<Vertex>, indices: &mut Vec<u16>, at: [f32; 2], r: f32, [crown, belly]: [Color; 2]) {
+fn blob(
+    g: &Gfx,
+    vertices: &mut Vec<Vertex>,
+    indices: &mut Vec<u16>,
+    at: [f32; 2],
+    r: f32,
+    [crown, belly]: [Color; 2],
+) {
     let s = g.view_scale;
     let first = vertices.len() as u16;
     let shade = |up: f32, a: f32| {
         let k = (up * 0.5 + 0.5).clamp(0.0, 1.0);
         let mix = |low: f32, high: f32| low + (high - low) * k;
-        Color::new(mix(belly.r, crown.r), mix(belly.g, crown.g), mix(belly.b, crown.b), crown.a * a)
+        Color::new(
+            mix(belly.r, crown.r),
+            mix(belly.g, crown.g),
+            mix(belly.b, crown.b),
+            crown.a * a,
+        )
     };
-    let mut place = |x: f32, y: f32, c: Color| vertices.push(Vertex::new(g.ox + (at[0] + x) * s, g.oy + (at[1] + y) * s, 0.0, 0.0, 0.0, c));
+    let mut place = |x: f32, y: f32, c: Color| {
+        vertices.push(Vertex::new(
+            g.ox + (at[0] + x) * s,
+            g.oy + (at[1] + y) * s,
+            0.0,
+            0.0,
+            0.0,
+            c,
+        ))
+    };
     place(0.0, 0.0, shade(0.0, 1.0));
     let sides = PUFF_SIDES as u16;
     for k in 0..PUFF_SIDES {
@@ -202,7 +286,17 @@ fn blob(g: &Gfx, vertices: &mut Vec<Vertex>, indices: &mut Vec<u16>, at: [f32; 2
     }
     for k in 0..sides {
         let (core, next) = (first + 1 + k * 2, first + 1 + (k + 1) % sides * 2);
-        indices.extend([first, core, next, core, core + 1, next, core + 1, next + 1, next]);
+        indices.extend([
+            first,
+            core,
+            next,
+            core,
+            core + 1,
+            next,
+            core + 1,
+            next + 1,
+            next,
+        ]);
     }
 }
 

@@ -1,6 +1,5 @@
 use super::*;
 
-
 /// A stage being loaded off the render thread (MUGEN stages decode a whole SFF).
 pub struct StageJob {
     pub(super) index: usize,
@@ -30,9 +29,26 @@ impl StageJob {
     #[cfg(not(target_arch = "wasm32"))]
     pub(super) fn spawn_builtin(index: usize, build: Arc<dyn Fn() -> Stage + Send + Sync>) -> Self {
         let again = build.clone();
-        match std::thread::Builder::new().name("stage-build".into()).spawn(move || Ok(StageBuild { stage: build(), preview: None })) {
-            Ok(thread) => StageJob { index, thread: Some(thread), immediate: None },
-            Err(_) => StageJob::ready(index, StageBuild { stage: again(), preview: None }),
+        match std::thread::Builder::new()
+            .name("stage-build".into())
+            .spawn(move || {
+                Ok(StageBuild {
+                    stage: build(),
+                    preview: None,
+                })
+            }) {
+            Ok(thread) => StageJob {
+                index,
+                thread: Some(thread),
+                immediate: None,
+            },
+            Err(_) => StageJob::ready(
+                index,
+                StageBuild {
+                    stage: again(),
+                    preview: None,
+                },
+            ),
         }
     }
     pub fn finale(index: usize, arena: stages::finale::Arena) -> Self {
@@ -44,9 +60,16 @@ impl StageJob {
         {
             let build = async move {
                 let _ = stages::prepare_illustration(arena.id).await;
-                StageBuild { stage: arena.build(), preview: None }
+                StageBuild {
+                    stage: arena.build(),
+                    preview: None,
+                }
             };
-            StageJob { index, future: Some(Box::pin(build)), immediate: None }
+            StageJob {
+                index,
+                future: Some(Box::pin(build)),
+                immediate: None,
+            }
         }
     }
     pub fn index(&self) -> usize {
@@ -90,7 +113,10 @@ impl StageJob {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn join_stage_thread(thread: Option<std::thread::JoinHandle<Result<StageBuild, String>>>) -> Result<StageBuild, String> {
+fn join_stage_thread(
+    thread: Option<std::thread::JoinHandle<Result<StageBuild, String>>>,
+) -> Result<StageBuild, String> {
     let h = thread.ok_or("stage job already collected")?;
-    h.join().unwrap_or_else(|_| Err("stage loader thread panicked".into()))
+    h.join()
+        .unwrap_or_else(|_| Err("stage loader thread panicked".into()))
 }

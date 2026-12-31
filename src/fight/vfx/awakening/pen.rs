@@ -5,7 +5,11 @@ pub(in crate::fight::vfx) type Rgb = [f32; 3];
 pub(in crate::fight::vfx) const WHITE: Rgb = [1.0, 1.0, 1.0];
 
 pub(in crate::fight::vfx) fn mix(a: Rgb, b: Rgb, t: f32) -> Rgb {
-    [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
+    [
+        a[0] + (b[0] - a[0]) * t,
+        a[1] + (b[1] - a[1]) * t,
+        a[2] + (b[2] - a[2]) * t,
+    ]
 }
 
 pub(in crate::fight::vfx) fn shade(c: Rgb, k: f32) -> Rgb {
@@ -37,14 +41,30 @@ impl Pen {
     }
 
     pub fn facing(origin: Vec2, scale: Vec2, fade: f32) -> Self {
-        let mesh = Mesh { vertices: Vec::with_capacity(1024), indices: Vec::with_capacity(2048), texture: None };
-        Pen { mesh, origin, scale, fade }
+        let mesh = Mesh {
+            vertices: Vec::with_capacity(1024),
+            indices: Vec::with_capacity(2048),
+            texture: None,
+        };
+        Pen {
+            mesh,
+            origin,
+            scale,
+            fade,
+        }
     }
 
     fn vertex(&mut self, at: Vec2, color: Rgb, alpha: f32) -> u16 {
         let p = self.origin + at * self.scale;
-        let color = Color::new(color[0], color[1], color[2], (alpha * self.fade).clamp(0.0, 1.0));
-        self.mesh.vertices.push(Vertex::new(p.x, p.y, 0.0, 0.0, 0.0, color));
+        let color = Color::new(
+            color[0],
+            color[1],
+            color[2],
+            (alpha * self.fade).clamp(0.0, 1.0),
+        );
+        self.mesh
+            .vertices
+            .push(Vertex::new(p.x, p.y, 0.0, 0.0, 0.0, color));
         (self.mesh.vertices.len() - 1) as u16
     }
 
@@ -59,7 +79,10 @@ impl Pen {
     }
 
     pub fn fan(&mut self, points: &[Vec2], color: Rgb, alpha: f32) {
-        let ids: Vec<u16> = points.iter().map(|p| self.vertex(*p, color, alpha)).collect();
+        let ids: Vec<u16> = points
+            .iter()
+            .map(|p| self.vertex(*p, color, alpha))
+            .collect();
         for pair in ids[1..].windows(2) {
             self.mesh.indices.extend([ids[0], pair[0], pair[1]]);
         }
@@ -69,7 +92,12 @@ impl Pen {
         let along = (to - from).normalize_or_zero();
         let side = vec2(-along.y, along.x) * 0.5;
         self.quad(
-            [from - side * widths[0], from + side * widths[0], to + side * widths[1], to - side * widths[1]],
+            [
+                from - side * widths[0],
+                from + side * widths[0],
+                to + side * widths[1],
+                to - side * widths[1],
+            ],
             [color; 4],
             [alphas[0], alphas[0], alphas[1], alphas[1]],
         );
@@ -88,7 +116,15 @@ impl Pen {
         }
     }
 
-    pub fn arc(&mut self, center: Vec2, radii: Vec2, span: [f32; 2], width: f32, color: Rgb, alphas: [f32; 2]) {
+    pub fn arc(
+        &mut self,
+        center: Vec2,
+        radii: Vec2,
+        span: [f32; 2],
+        width: f32,
+        color: Rgb,
+        alphas: [f32; 2],
+    ) {
         let steps = (((span[1] - span[0]).abs() * 6.0) as usize).clamp(3, 40);
         let mut last = None;
         for i in 0..=steps {
@@ -97,7 +133,10 @@ impl Pen {
             let at = center + vec2(cos * radii.x, sin * radii.y);
             let side = vec2(cos * radii.y, sin * radii.x).normalize_or_zero() * width * 0.5;
             let alpha = alphas[0] + (alphas[1] - alphas[0]) * t;
-            let (inner, outer) = (self.vertex(at - side, color, alpha), self.vertex(at + side, color, alpha));
+            let (inner, outer) = (
+                self.vertex(at - side, color, alpha),
+                self.vertex(at + side, color, alpha),
+            );
             if let Some((a, b)) = last {
                 self.mesh.indices.extend([a, b, outer, a, outer, inner]);
             }
@@ -106,7 +145,14 @@ impl Pen {
     }
 
     pub fn ring(&mut self, center: Vec2, radius: f32, width: f32, color: Rgb, alpha: f32) {
-        self.arc(center, vec2(radius, radius), [0.0, std::f32::consts::TAU], width, color, [alpha; 2]);
+        self.arc(
+            center,
+            vec2(radius, radius),
+            [0.0, std::f32::consts::TAU],
+            width,
+            color,
+            [alpha; 2],
+        );
     }
 
     pub fn disc(&mut self, center: Vec2, radii: Vec2, colors: [Rgb; 2], alphas: [f32; 2]) {
@@ -115,11 +161,17 @@ impl Pen {
         let rim: Vec<u16> = (0..steps)
             .map(|i| {
                 let angle = i as f32 / steps as f32 * std::f32::consts::TAU;
-                self.vertex(center + vec2(angle.cos() * radii.x, angle.sin() * radii.y), colors[1], alphas[1])
+                self.vertex(
+                    center + vec2(angle.cos() * radii.x, angle.sin() * radii.y),
+                    colors[1],
+                    alphas[1],
+                )
             })
             .collect();
         for i in 0..steps {
-            self.mesh.indices.extend([middle, rim[i], rim[(i + 1) % steps]]);
+            self.mesh
+                .indices
+                .extend([middle, rim[i], rim[(i + 1) % steps]]);
         }
     }
 
@@ -130,11 +182,24 @@ impl Pen {
         let edge = |i: usize, inner: bool| {
             let t = i as f32 / STEPS as f32 * 2.0 - 1.0;
             let angle = lean + std::f32::consts::PI + t * half;
-            let depth = if inner { bite.length() * (1.0 - t * t) } else { 0.0 };
+            let depth = if inner {
+                bite.length() * (1.0 - t * t)
+            } else {
+                0.0
+            };
             center + polar(angle, radius - depth)
         };
         for i in 0..STEPS {
-            self.quad([edge(i, false), edge(i + 1, false), edge(i + 1, true), edge(i, true)], [color; 4], [alpha, alpha, alpha * 0.55, alpha * 0.55]);
+            self.quad(
+                [
+                    edge(i, false),
+                    edge(i + 1, false),
+                    edge(i + 1, true),
+                    edge(i, true),
+                ],
+                [color; 4],
+                [alpha, alpha, alpha * 0.55, alpha * 0.55],
+            );
         }
     }
 
@@ -142,14 +207,23 @@ impl Pen {
         let along = tip - base;
         let side = vec2(-along.y, along.x).normalize_or_zero() * width * 0.5;
         let shoulder = base + along * 0.72;
-        self.fan(&[base - side * 0.6, shoulder - side, tip, shoulder, base], colors[0], alpha);
-        self.fan(&[base + side * 0.6, base, shoulder, tip, shoulder + side], colors[1], alpha);
+        self.fan(
+            &[base - side * 0.6, shoulder - side, tip, shoulder, base],
+            colors[0],
+            alpha,
+        );
+        self.fan(
+            &[base + side * 0.6, base, shoulder, tip, shoulder + side],
+            colors[1],
+            alpha,
+        );
     }
 
     pub fn keep_within(&mut self, center: Vec2, radius: f32) {
         for vertex in &mut self.mesh.vertices {
             let away = vec2(vertex.position.x, vertex.position.y).distance(center) / radius;
-            vertex.color[3] = (f32::from(vertex.color[3]) * ((1.0 - away) * 5.0).clamp(0.0, 1.0)) as u8;
+            vertex.color[3] =
+                (f32::from(vertex.color[3]) * ((1.0 - away) * 5.0).clamp(0.0, 1.0)) as u8;
         }
     }
 

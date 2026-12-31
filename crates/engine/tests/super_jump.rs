@@ -14,10 +14,22 @@ const TAP: usize = 6;
 fn with(cns: &str, constants: &[(&str, f64)]) -> Arc<CharDef> {
     let mut def = Arc::try_unwrap(mugen_char("jumper", cns)).ok().unwrap();
     for id in [10, 11, 12, 40, 41, 42, 43, 47] {
-        def.anims.insert(id, anim(id, vec![frame(3, vec![], vec![HURT])]));
+        def.anims
+            .insert(id, anim(id, vec![frame(3, vec![], vec![HURT])]));
     }
-    def.commands = [("holdfwd", "/$F"), ("holdback", "/$B"), ("holdup", "/$U"), ("holddown", "/$D")].map(|(name, keys)| parse_command(name, keys, 1, 1)).into();
-    def.constants.extend(constants.iter().map(|(key, value)| (key.to_string(), *value)));
+    def.commands = [
+        ("holdfwd", "/$F"),
+        ("holdback", "/$B"),
+        ("holdup", "/$U"),
+        ("holddown", "/$D"),
+    ]
+    .map(|(name, keys)| parse_command(name, keys, 1, 1))
+    .into();
+    def.constants.extend(
+        constants
+            .iter()
+            .map(|(key, value)| (key.to_string(), *value)),
+    );
     Arc::new(def)
 }
 
@@ -40,8 +52,16 @@ struct Leap {
 fn leap(def: &Arc<CharDef>, keys: &[(u32, usize)]) -> Leap {
     let mut m = wide_duel(def.clone());
     let from = m.fighters[0].pos;
-    let mut out = Leap { height: 0.0, distance: 0.0, soared: false, states: vec![] };
-    let held = keys.iter().flat_map(|&(bits, n)| std::iter::repeat_n(bits, n)).chain(std::iter::repeat_n(0, 500));
+    let mut out = Leap {
+        height: 0.0,
+        distance: 0.0,
+        soared: false,
+        states: vec![],
+    };
+    let held = keys
+        .iter()
+        .flat_map(|&(bits, n)| std::iter::repeat_n(bits, n))
+        .chain(std::iter::repeat_n(0, 500));
     for bits in held {
         m.tick(&[bits, 0]);
         let f = &m.fighters[0];
@@ -64,14 +84,20 @@ fn near(got: f32, want: f32, slack: f32) -> bool {
 
 fn kung_fu_man() -> Arc<CharDef> {
     let mut vfs = Vfs::new();
-    add_zip(&mut vfs, include_bytes!("../../../assets/mugen/elecbyte.zip"), "").unwrap();
+    add_zip(
+        &mut vfs,
+        include_bytes!("../../../assets/mugen/elecbyte.zip"),
+        "",
+    )
+    .unwrap();
     let path = find_char_defs(&vfs).into_iter().next().unwrap();
     Arc::new(load_mugen_char(&vfs, &path, 1, false).unwrap())
 }
 
 #[test]
 fn the_reach_grows_from_three_to_ten_times_with_the_strength() {
-    let of = |attack: f64, life: f64| reach(&with("", &[("data.attack", attack), ("data.life", life)]));
+    let of =
+        |attack: f64, life: f64| reach(&with("", &[("data.attack", attack), ("data.life", life)]));
     assert_eq!(of(40.0, 900.0), SHORTEST);
     assert_eq!(of(200.0, 1000.0), LONGEST);
     assert_eq!(of(300.0, 3000.0), LONGEST);
@@ -83,19 +109,43 @@ fn down_then_up_multiplies_the_height_and_the_distance_of_the_jump() {
     for attack in [50.0, 100.0, 200.0] {
         let def = with("", &[("data.attack", attack)]);
         let times = reach(&def);
-        let (plain, ahead) = (leap(&def, &[(k::U, TAP)]), leap(&def, &[(k::U | k::R, TAP)]));
-        let (up, far) = (leap(&def, &[(k::D, TAP), (k::U, TAP)]), leap(&def, &[(k::D, TAP), (k::U | k::R, TAP)]));
+        let (plain, ahead) = (
+            leap(&def, &[(k::U, TAP)]),
+            leap(&def, &[(k::U | k::R, TAP)]),
+        );
+        let (up, far) = (
+            leap(&def, &[(k::D, TAP), (k::U, TAP)]),
+            leap(&def, &[(k::D, TAP), (k::U | k::R, TAP)]),
+        );
         assert!(!plain.soared && !ahead.soared && up.soared && far.soared);
-        assert!(near(up.height, plain.height * times, 0.1), "{times}x of {} is not {}", plain.height, up.height);
-        assert!(near(far.distance, ahead.distance * times, 0.15), "{times}x of {} is not {}", ahead.distance, far.distance);
+        assert!(
+            near(up.height, plain.height * times, 0.1),
+            "{times}x of {} is not {}",
+            plain.height,
+            up.height
+        );
+        assert!(
+            near(far.distance, ahead.distance * times, 0.15),
+            "{times}x of {} is not {}",
+            ahead.distance,
+            far.distance
+        );
     }
 }
 
 #[test]
 fn kung_fu_man_super_jumps_without_a_line_of_script_for_it() {
     let def = kung_fu_man();
-    let (plain, up) = (leap(&def, &[(k::U, TAP)]), leap(&def, &[(k::D, TAP), (k::U, TAP)]));
-    assert!(near(up.height, plain.height * reach(&def), 0.1), "{} from {}", up.height, plain.height);
+    let (plain, up) = (
+        leap(&def, &[(k::U, TAP)]),
+        leap(&def, &[(k::D, TAP), (k::U, TAP)]),
+    );
+    assert!(
+        near(up.height, plain.height * reach(&def), 0.1),
+        "{} from {}",
+        up.height,
+        plain.height
+    );
 }
 
 #[test]
@@ -126,7 +176,11 @@ trigger1 = Command = \"rise\"
     def.commands.push(parse_command("rise", "~D, U, x", 20, 1));
     let def = Arc::new(def);
     let attack = leap(&def, &[(k::D, 3), (k::U, 3), (0, 2), (k::X, 3)]);
-    assert!(attack.states.contains(&800) && !attack.soared, "{:?}", attack.states);
+    assert!(
+        attack.states.contains(&800) && !attack.soared,
+        "{:?}",
+        attack.states
+    );
     assert!(leap(&def, &[(k::D, 3), (k::U, 3)]).soared);
     assert!(leap(&def, &[(k::D, 30), (k::U, 10)]).soared);
 }
@@ -153,9 +207,17 @@ value = 700
 trigger1 = Command = \"holdup\" && StateType = C
 ";
     let def = with(own, &[]);
-    let (plain, up) = (leap(&with("", &[]), &[(k::U, TAP)]), leap(&def, &[(k::D, TAP), (k::U, TAP)]));
+    let (plain, up) = (
+        leap(&with("", &[]), &[(k::U, TAP)]),
+        leap(&def, &[(k::D, TAP), (k::U, TAP)]),
+    );
     assert!(up.states.contains(&700), "{:?}", up.states);
-    assert!(near(up.height, plain.height * reach(&def), 0.12), "{} from {}", up.height, plain.height);
+    assert!(
+        near(up.height, plain.height * reach(&def), 0.12),
+        "{} from {}",
+        up.height,
+        plain.height
+    );
 }
 
 #[test]
@@ -164,11 +226,24 @@ fn the_camera_goes_up_with_the_jumper_and_comes_back() {
     let resting = m.view_top();
     let mut highest = 0.0f32;
     for t in 0..260 {
-        m.tick(&[if t < TAP { k::D } else if t < TAP * 2 { k::U } else { 0 }, 0]);
+        m.tick(&[
+            if t < TAP {
+                k::D
+            } else if t < TAP * 2 {
+                k::U
+            } else {
+                0
+            },
+            0,
+        ]);
         let f = &m.fighters[0];
         highest = highest.max(m.sky_lift);
         let feet = f.pos.y - m.view_top() + m.stage.zoffset;
-        assert!(feet > 0.0 && feet <= m.view_h, "tick {t}: feet at {feet} of {}", m.view_h);
+        assert!(
+            feet > 0.0 && feet <= m.view_h,
+            "tick {t}: feet at {feet} of {}",
+            m.view_h
+        );
     }
     assert!(highest > m.view_h, "went up only {highest}");
     assert_eq!(m.sky_lift, 0.0);
@@ -189,7 +264,11 @@ fn a_hit_ends_the_climb() {
     assert!(!m.fighters[0].super_jump_climbing());
     let y = m.fighters[0].pos.y;
     ticks(&mut m, 12);
-    assert!(m.fighters[0].pos.y > y - 40.0, "kept climbing to {}", m.fighters[0].pos.y);
+    assert!(
+        m.fighters[0].pos.y > y - 40.0,
+        "kept climbing to {}",
+        m.fighters[0].pos.y
+    );
 }
 
 #[test]
@@ -229,12 +308,19 @@ fn in_the_3d_arena_down_then_the_jump_button_springs() {
         m.enable_ring3d();
         ticks(&mut m, 10);
         let mut top = 0.0f32;
-        for bits in keys.iter().flat_map(|&bits| std::iter::repeat_n(bits, TAP)).chain(std::iter::repeat_n(0, 200)) {
+        for bits in keys
+            .iter()
+            .flat_map(|&bits| std::iter::repeat_n(bits, TAP))
+            .chain(std::iter::repeat_n(0, 200))
+        {
             m.tick(&[bits | k::MOTION, 0]);
             top = top.max(-m.fighters[0].pos.y);
         }
         top
     };
     let (plain, up) = (height(&[k::JUMP]), height(&[k::D, k::JUMP]));
-    assert!(plain > 20.0 && near(up, plain * reach(&with("", &[])), 0.12), "{up} from {plain}");
+    assert!(
+        plain > 20.0 && near(up, plain * reach(&with("", &[])), 0.12),
+        "{up} from {plain}"
+    );
 }

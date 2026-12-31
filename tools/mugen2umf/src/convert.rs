@@ -13,12 +13,26 @@ pub struct Bundle {
 }
 
 fn file(t: &MugenText) -> MugenFile {
-    MugenFile { name: t.name.clone(), text: t.text.clone() }
+    MugenFile {
+        name: t.name.clone(),
+        text: t.text.clone(),
+    }
 }
 
 fn info_section(src: &Source) -> BTreeMap<String, String> {
-    let secs = src.vfs.get(&src.def).map(|b| parse_ini_no_lines(&text(b))).unwrap_or_default();
-    find_section(&secs, "info").map(|s| s.entries.iter().map(|(k, v)| (k.clone(), v.trim_matches('"').to_string())).collect()).unwrap_or_default()
+    let secs = src
+        .vfs
+        .get(&src.def)
+        .map(|b| parse_ini_no_lines(&text(b)))
+        .unwrap_or_default();
+    find_section(&secs, "info")
+        .map(|s| {
+            s.entries
+                .iter()
+                .map(|(k, v)| (k.clone(), v.trim_matches('"').to_string()))
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 pub fn spec_of(src: &MugenSources, info: BTreeMap<String, String>) -> MugenSpec {
@@ -55,28 +69,46 @@ pub fn convert(src: &Source, id: &str, name: Option<&str>) -> Result<Bundle, Str
     let sources = read_mugen_sources(&src.vfs, &src.def)?;
     let info = info_section(src);
     let def = ume_engine::loader::assemble_mugen_char(sources.clone(), 1, false);
-    let display = name.map(str::to_string).unwrap_or_else(|| sources.display_name.clone());
+    let display = name
+        .map(str::to_string)
+        .unwrap_or_else(|| sources.display_name.clone());
     let (meta, mut files) = match &sources.sff {
         Some(sff) => encode_pack(sff, &sources.sounds, &sources.pal_files),
         None => return Err("the character has no readable .sff".into()),
     };
-    files.push((META.into(), serde_json::to_vec(&meta).map_err(|e| e.to_string())?));
+    files.push((
+        META.into(),
+        serde_json::to_vec(&meta).map_err(|e| e.to_string())?,
+    ));
     let spec = spec_of(&sources, info);
-    let author = Some(sources.author.trim()).filter(|a| !a.is_empty()).unwrap_or("M.U.G.E.N");
+    let author = Some(sources.author.trim())
+        .filter(|a| !a.is_empty())
+        .unwrap_or("M.U.G.E.N");
     let mut fighter = Map::new();
     fighter.insert("format".into(), json!("umf/2"));
     fighter.insert("id".into(), json!(id));
     fighter.insert("name".into(), json!(display));
     fighter.insert("series".into(), json!("M.U.G.E.N"));
     fighter.insert("author".into(), json!(author));
-    fighter.insert("description".into(), json!(format!("{display} migrated from M.U.G.E.N to UMF with identical behavior.")));
+    fighter.insert(
+        "description".into(),
+        json!(format!(
+            "{display} migrated from M.U.G.E.N to UMF with identical behavior."
+        )),
+    );
     fighter.insert("color".into(), json!("#c8321e"));
     fighter.insert("stats".into(), stats(&def));
     fighter.insert("art".into(), json!({"type": "mugen"}));
     fighter.insert("anims".into(), json!({}));
     fighter.insert("moves".into(), json!([]));
-    fighter.insert("mugen".into(), serde_json::to_value(&spec).map_err(|e| e.to_string())?);
-    Ok(Bundle { json: Value::Object(fighter), files })
+    fighter.insert(
+        "mugen".into(),
+        serde_json::to_value(&spec).map_err(|e| e.to_string())?,
+    );
+    Ok(Bundle {
+        json: Value::Object(fighter),
+        files,
+    })
 }
 
 pub fn write(bundle: &Bundle, out: &Path, id: &str) -> Result<(), String> {

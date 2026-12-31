@@ -97,7 +97,6 @@ pub(super) fn layers(signs: &[(f32, f32, f32, f32, usize)]) -> Vec<Layer> {
                 );
             },
         ),
-
         // 1 far skyline
         lay(
             2.5,
@@ -115,7 +114,6 @@ pub(super) fn layers(signs: &[(f32, f32, f32, f32, usize)]) -> Vec<Layer> {
                 haze(pm, t.sx, (0.0, 60.0, w, 160.0), "#7a1c88", 0.0, 0.55);
             },
         ),
-
         // 2 mid city with neon sign boards
         lay(
             3.5,

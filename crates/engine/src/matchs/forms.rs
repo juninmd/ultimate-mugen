@@ -3,31 +3,50 @@ use super::*;
 pub(crate) const LEGACY_COST: f32 = 1000.0;
 const LEGACY_ATTACK: f32 = 1.3;
 
-
 fn form_defence(def: &CharDef, entered: u8) -> f32 {
-    if let Some(link) = linked_form::entered_link(def, entered) { return link.defense; }
-    def.forms.iter().take(entered as usize).fold(1.0, |defence, form| defence * form.defense)
+    if let Some(link) = linked_form::entered_link(def, entered) {
+        return link.defense;
+    }
+    def.forms
+        .iter()
+        .take(entered as usize)
+        .fold(1.0, |defence, form| defence * form.defense)
 }
 
 fn stored_form_attack(def: &CharDef, entered: u8) -> f32 {
-    if def.rules().legacy_awakening && def.forms.is_empty() { return 1.0; }
-    if let Some(link) = linked_form::entered_link(def, entered) { return link.attack; }
+    if def.rules().legacy_awakening && def.forms.is_empty() {
+        return 1.0;
+    }
+    if let Some(link) = linked_form::entered_link(def, entered) {
+        return link.attack;
+    }
     let minimum = 1.0 + (LEGACY_ATTACK - 1.0) * f32::from(entered.min(6));
-    def.forms.iter().take(entered as usize).fold(1.0, |attack, form| attack * form.attack).max(minimum)
+    def.forms
+        .iter()
+        .take(entered as usize)
+        .fold(1.0, |attack, form| attack * form.attack)
+        .max(minimum)
 }
 
 impl Fighter {
     pub fn next_form_cost(&self) -> Option<f32> {
         let forms = &self.base_def.forms;
         let next = self.form as usize;
-        if forms.is_empty() { return (next < self.form_count()).then_some(LEGACY_COST); }
+        if forms.is_empty() {
+            return (next < self.form_count()).then_some(LEGACY_COST);
+        }
         forms.get(next).map(|form| form.cost)
     }
 
     pub fn form_count(&self) -> usize {
         let forms = &self.base_def.forms;
-        if !forms.is_empty() { return forms.len(); }
-        usize::from(self.base_def.anims.contains_key(&196) || self.base_def.rules().legacy_awakening && self.power_max >= LEGACY_COST)
+        if !forms.is_empty() {
+            return forms.len();
+        }
+        usize::from(
+            self.base_def.anims.contains_key(&196)
+                || self.base_def.rules().legacy_awakening && self.power_max >= LEGACY_COST,
+        )
     }
 
     pub fn active_form_name(&self) -> &str {
@@ -43,7 +62,8 @@ impl Fighter {
     }
 
     pub(crate) fn legacy_awakening_attack(&self) -> f32 {
-        if self.form > 0 && self.base_def.rules().legacy_awakening && self.base_def.forms.is_empty() {
+        if self.form > 0 && self.base_def.rules().legacy_awakening && self.base_def.forms.is_empty()
+        {
             LEGACY_ATTACK
         } else {
             1.0
@@ -63,7 +83,11 @@ impl Fighter {
     }
 
     pub(crate) fn set_defence_mul(&mut self, value: f32) {
-        self.defence_mul = if value == 1.0 { form_defence(&self.base_def, self.form) } else { value };
+        self.defence_mul = if value == 1.0 {
+            form_defence(&self.base_def, self.form)
+        } else {
+            value
+        };
     }
 
     pub fn unguarded_damage(&self) -> f32 {
@@ -80,7 +104,9 @@ impl Fighter {
     }
 
     pub fn revert_form(&mut self) {
-        if self.form == 0 { return; }
+        if self.form == 0 {
+            return;
+        }
         self.attack_mul /= stored_form_attack(&self.base_def, self.form);
         self.defence_mul /= form_defence(&self.base_def, self.form);
         self.form = 0;
@@ -93,14 +119,25 @@ impl Fighter {
 impl Match {
     pub fn try_transform(&mut self, i: usize) -> bool {
         let f = &self.fighters[i];
-        let Some(cost) = f.next_form_cost() else { return false };
+        let Some(cost) = f.next_form_cost() else {
+            return false;
+        };
         let next = (f.form + 1).min(f.base_def.forms.len().max(1) as u8);
         self.awaken_into(i, next, cost)
     }
 
     pub(super) fn awaken_into(&mut self, i: usize, form: u8, cost: f32) -> bool {
         let f = &self.fighters[i];
-        if f.is_helper || !f.alive || !f.ctrl || f.state_type == 'A' || f.power < cost || self.round_state != 2 || self.pause.is_some() { return false; }
+        if f.is_helper
+            || !f.alive
+            || !f.ctrl
+            || f.state_type == 'A'
+            || f.power < cost
+            || self.round_state != 2
+            || self.pause.is_some()
+        {
+            return false;
+        }
         let id = f.id;
         self.fighters[i].power = (f.power - cost).max(0.0);
         self.wear_form(i, form);
@@ -109,7 +146,9 @@ impl Match {
         f.ctrl = false;
         if f.def.rules().own_awakening_anim && f.def.anims.contains_key(&196) {
             f.change_anim_own(196, 1);
-            f.anim_loop_start = f.anim().map_or(0, |animation| animation.frames.len().saturating_sub(1));
+            f.anim_loop_start = f
+                .anim()
+                .map_or(0, |animation| animation.frames.len().saturating_sub(1));
         }
         self.awakening_flare(i);
         self.events.push(Event::Transform { fighter: id });
@@ -118,11 +157,14 @@ impl Match {
 
     pub(super) fn wear_form(&mut self, i: usize, form: u8) {
         let f = &mut self.fighters[i];
-        f.attack_mul = f.attack_mul / stored_form_attack(&f.base_def, f.form) * stored_form_attack(&f.base_def, form);
+        f.attack_mul = f.attack_mul / stored_form_attack(&f.base_def, f.form)
+            * stored_form_attack(&f.base_def, form);
         f.defence_mul *= form_defence(&f.base_def, form) / form_defence(&f.base_def, f.form);
         f.form = form;
         f.form_time = 0;
-        let body = linked_form::entered_link(&f.base_def, form).and_then(|link| link.target.clone()).unwrap_or_else(|| f.base_def.clone());
+        let body = linked_form::entered_link(&f.base_def, form)
+            .and_then(|link| link.target.clone())
+            .unwrap_or_else(|| f.base_def.clone());
         if !Arc::ptr_eq(&body, &f.def) {
             f.put_on(body);
             self.leave_the_old_body_behind(i);
@@ -133,7 +175,14 @@ impl Match {
         let (buf, len) = self.root_index_buf();
         for &i in &buf[..len] {
             let f = &self.fighters[i];
-            if f.is_villain(self.final_boss) && f.alive && f.ctrl && f.state_type != 'A' && f.form == 0 && self.wins[1 - f.side.min(1)] >= 1 && f.form_count() > 0 {
+            if f.is_villain(self.final_boss)
+                && f.alive
+                && f.ctrl
+                && f.state_type != 'A'
+                && f.form == 0
+                && self.wins[1 - f.side.min(1)] >= 1
+                && f.form_count() > 0
+            {
                 self.fighters[i].power = self.fighters[i].power_max;
                 self.try_transform(i);
             }
@@ -147,12 +196,17 @@ impl Match {
 
     pub fn awaken_boss_phase(&mut self, phase: u8) {
         let final_boss = self.final_boss;
-        for f in self.fighters.iter_mut().filter(|f| !f.is_helper && f.is_villain(final_boss)) {
+        for f in self
+            .fighters
+            .iter_mut()
+            .filter(|f| !f.is_helper && f.is_villain(final_boss))
+        {
             let max_form = f.base_def.forms.len().max(1) as u8;
             let target_form = phase.clamp(1, max_form);
             let old_a = stored_form_attack(&f.base_def, f.form);
             let new_a = stored_form_attack(&f.base_def, target_form);
-            let defence_gain = form_defence(&f.base_def, target_form) / form_defence(&f.base_def, f.form);
+            let defence_gain =
+                form_defence(&f.base_def, target_form) / form_defence(&f.base_def, f.form);
             let base_life = f.base_def.c("data.life", 1000.0) as f32;
             f.form = target_form;
             f.form_time = 1;

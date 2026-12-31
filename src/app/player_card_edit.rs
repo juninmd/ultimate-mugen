@@ -46,7 +46,10 @@ impl CardEdit {
         if list.is_empty() {
             return;
         }
-        let at = list.iter().position(|c| *c == self.flag.as_str()).unwrap_or(0) as isize;
+        let at = list
+            .iter()
+            .position(|c| *c == self.flag.as_str())
+            .unwrap_or(0) as isize;
         self.flag = list[(at + step).rem_euclid(list.len() as isize) as usize].to_string();
     }
 }
@@ -86,12 +89,15 @@ impl App {
             match edit.field {
                 2 => edit.shift_flag(step),
                 3 => {
-                    edit.seeking = ((edit.seeking as isize + step).rem_euclid(SEEKING_COUNT as isize)) as u8
+                    edit.seeking =
+                        ((edit.seeking as isize + step).rem_euclid(SEEKING_COUNT as isize)) as u8
                 }
                 _ => {}
             }
         }
-        let save = is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::KpEnter) || clicked_save(self);
+        let save = is_key_pressed(KeyCode::Enter)
+            || is_key_pressed(KeyCode::KpEnter)
+            || clicked_save(self);
         if save {
             self.player.card = Card {
                 name: edit.name.trim().to_string(),
@@ -117,40 +123,122 @@ impl App {
         let ui = &self.ui;
         let (x, y, w, h) = (MODAL_X, MODAL_Y, MODAL_W, MODAL_H);
         ui.adapted_modal(x, y, w, h, VW, VH);
-        ui.text(tr3("Editar ficha", "Edit card", "Editar ficha"), x + 40.0, y + 52.0, 30.0, hex("#ffcc33"), Align::Left, true);
+        ui.text(
+            tr3("Editar ficha", "Edit card", "Editar ficha"),
+            x + 40.0,
+            y + 52.0,
+            30.0,
+            hex("#ffcc33"),
+            Align::Left,
+            true,
+        );
         let labels = [
             tr3("Nome", "Name", "Nombre"),
             tr3("Título", "Title", "Título"),
             tr3("Bandeira", "Flag", "Bandera"),
             tr3("Procurando", "Looking for", "Buscando"),
         ];
-        let caret = if (ui.t * 2.0) as i32 % 2 == 0 { "|" } else { "" };
+        let caret = if (ui.t * 2.0) as i32 % 2 == 0 {
+            "|"
+        } else {
+            ""
+        };
         for (i, label) in labels.iter().enumerate() {
             let row = ROW_Y + i as f32 * ROW_STEP;
             let focus = edit.field as usize == i;
             if focus {
-                ui.adapted_plate(x + 230.0, row, 500.0, 46.0, Some(crate::tweaks::accent(0.45)));
+                ui.adapted_plate(
+                    x + 230.0,
+                    row,
+                    500.0,
+                    46.0,
+                    Some(crate::tweaks::accent(0.45)),
+                );
             } else {
                 ui.adapted_field(x + 230.0, row, 500.0, 46.0);
             }
-            ui.text(label, x + 40.0, row + 30.0, 22.0, hex("#a49cc0"), Align::Left, false);
+            ui.text(
+                label,
+                x + 40.0,
+                row + 30.0,
+                22.0,
+                hex("#a49cc0"),
+                Align::Left,
+                false,
+            );
             let (tx, ty) = (x + 250.0, row + 31.0);
             match i {
-                0 => drop(ui.text(&format!("{}{}", edit.name, if focus { caret } else { "" }), tx, ty, 24.0, WHITE, Align::Left, false)),
-                1 => drop(ui.text(&format!("{}{}", edit.title, if focus { caret } else { "" }), tx, ty, 24.0, WHITE, Align::Left, false)),
+                0 => drop(ui.text(
+                    &format!("{}{}", edit.name, if focus { caret } else { "" }),
+                    tx,
+                    ty,
+                    24.0,
+                    WHITE,
+                    Align::Left,
+                    false,
+                )),
+                1 => drop(ui.text(
+                    &format!("{}{}", edit.title, if focus { caret } else { "" }),
+                    tx,
+                    ty,
+                    24.0,
+                    WHITE,
+                    Align::Left,
+                    false,
+                )),
                 2 => {
                     ui.flag(&edit.flag, tx, row + 8.0, 54.0, 1.0);
                     ui.text(&edit.flag, tx + 70.0, ty, 22.0, WHITE, Align::Left, true);
                 }
-                _ => drop(ui.text(seeking_label(edit.seeking), tx, ty, 22.0, WHITE, Align::Left, false)),
+                _ => drop(ui.text(
+                    seeking_label(edit.seeking),
+                    tx,
+                    ty,
+                    22.0,
+                    WHITE,
+                    Align::Left,
+                    false,
+                )),
             }
         }
-        ui.adapted_plate(x + w - 330.0, y + h - 72.0, 150.0, 44.0, Some(alpha(hex("#2ecc71"), 0.8)));
-        ui.text(crate::i18n::t("common.ok"), x + w - 255.0, y + h - 44.0, 20.0, WHITE, Align::Center, true);
-        ui.adapted_plate(x + w - 170.0, y + h - 72.0, 140.0, 44.0, Some(alpha(hex("#ff4d6d"), 0.8)));
-        ui.text(crate::i18n::t("common.cancel"), x + w - 100.0, y + h - 44.0, 20.0, WHITE, Align::Center, true);
+        ui.adapted_plate(
+            x + w - 330.0,
+            y + h - 72.0,
+            150.0,
+            44.0,
+            Some(alpha(hex("#2ecc71"), 0.8)),
+        );
         ui.text(
-            tr3("Tab/Cima/Baixo campo · Esq/Dir escolhe · Enter salva · Esc cancela", "Tab/Up/Down field · Left/Right choose · Enter saves · Esc cancels", "Tab/Arriba/Abajo campo · Izq/Der elige · Enter guarda · Esc cancela"),
+            crate::i18n::t("common.ok"),
+            x + w - 255.0,
+            y + h - 44.0,
+            20.0,
+            WHITE,
+            Align::Center,
+            true,
+        );
+        ui.adapted_plate(
+            x + w - 170.0,
+            y + h - 72.0,
+            140.0,
+            44.0,
+            Some(alpha(hex("#ff4d6d"), 0.8)),
+        );
+        ui.text(
+            crate::i18n::t("common.cancel"),
+            x + w - 100.0,
+            y + h - 44.0,
+            20.0,
+            WHITE,
+            Align::Center,
+            true,
+        );
+        ui.text(
+            tr3(
+                "Tab/Cima/Baixo campo · Esq/Dir escolhe · Enter salva · Esc cancela",
+                "Tab/Up/Down field · Left/Right choose · Enter saves · Esc cancels",
+                "Tab/Arriba/Abajo campo · Izq/Der elige · Enter guarda · Esc cancela",
+            ),
             x + w / 2.0,
             y + h - 14.0,
             15.0,

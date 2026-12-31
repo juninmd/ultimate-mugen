@@ -10,7 +10,11 @@ const BLUE: [f32; 3] = [0.25, 0.68, 1.0];
 const RED: [f32; 3] = [1.0, 0.22, 0.16];
 
 pub(super) fn color(crimson: bool) -> [f32; 3] {
-    if crimson { RED } else { BLUE }
+    if crimson {
+        RED
+    } else {
+        BLUE
+    }
 }
 
 pub(super) fn draw(set: &mut Set) {
@@ -27,13 +31,31 @@ pub(super) fn draw(set: &mut Set) {
             gather(pen, hands, 60, [760.0, 40.0], t * 1.5, hue, 0.95);
         });
         set.ink(1.0, |pen| rocks(pen, 700.0, half, 26, t, hue, 0.9));
-        set.show(star, &Stand { phase: 0.04 + 0.12 * k, at: feet, tall: 640.0 + 40.0 * k, turned: false }, WHITE, Some((hue, 0.35 + 0.5 * k)));
+        set.show(
+            star,
+            &Stand {
+                phase: 0.04 + 0.12 * k,
+                at: feet,
+                tall: 640.0 + 40.0 * k,
+                turned: false,
+            },
+            WHITE,
+            Some((hue, 0.35 + 0.5 * k)),
+        );
         set.light(1.0, |pen| {
             orb(pen, hands, 14.0 + 74.0 * k, t, hue, 1.0);
             for i in 0..3 {
                 let seed = (t * 18.0) as u32 * 7 + i;
                 let angle = crate::fight::vfx::awakening::pen::hash(seed) * std::f32::consts::TAU;
-                bolt(pen, hands, hands + vec2(angle.cos(), angle.sin()) * (120.0 + 190.0 * k), seed, 4.0, hue, 0.8 * k);
+                bolt(
+                    pen,
+                    hands,
+                    hands + vec2(angle.cos(), angle.sin()) * (120.0 + 190.0 * k),
+                    seed,
+                    4.0,
+                    hue,
+                    0.8 * k,
+                );
             }
         });
         title::syllables(set, &SPOKEN, hue, FIRE);
@@ -48,14 +70,42 @@ pub(super) fn draw(set: &mut Set) {
         dashes(pen, [70.0, 650.0], half, 46, t, hue, 0.6);
     });
     set.shadow(vec2(-430.0, FLOOR), 190.0);
-    set.show(star, &Stand { phase: 0.6 + 0.25 * ramp(since, 0.0, 0.8), at: vec2(-430.0 - 18.0 * bump(since, 0.05, 0.2), FLOOR), tall: 400.0, turned: false }, WHITE, Some((hue, 0.9)));
+    set.show(
+        star,
+        &Stand {
+            phase: 0.6 + 0.25 * ramp(since, 0.0, 0.8),
+            at: vec2(-430.0 - 18.0 * bump(since, 0.05, 0.2), FLOOR),
+            tall: 400.0,
+            turned: false,
+        },
+        WHITE,
+        Some((hue, 0.9)),
+    );
     set.light(1.0, |pen| {
         let thick = 86.0 * ramp(since, 0.0, 0.12) + 34.0 * ramp(since, 0.2, 0.9);
-        beam(pen, &Beam { from: muzzle, to: head, half: thick, wobble: 0.08 }, t, hue, 1.0);
+        beam(
+            pen,
+            &Beam {
+                from: muzzle,
+                to: head,
+                half: thick,
+                wobble: 0.08,
+            },
+            t,
+            hue,
+            1.0,
+        );
         for i in 0..4 {
             let x = muzzle.x + 130.0 + ((since * 1500.0 + i as f32 * 380.0) % 1500.0);
             if x < head {
-                pen.arc(vec2(x, muzzle.y), vec2(34.0, thick * 1.7), [0.0, std::f32::consts::TAU], 7.0, [0.85, 0.95, 1.0], [0.55; 2]);
+                pen.arc(
+                    vec2(x, muzzle.y),
+                    vec2(34.0, thick * 1.7),
+                    [0.0, std::f32::consts::TAU],
+                    7.0,
+                    [0.85, 0.95, 1.0],
+                    [0.55; 2],
+                );
             }
         }
         orb(pen, muzzle, thick * 0.95, t, hue, 1.0);

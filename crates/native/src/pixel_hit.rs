@@ -10,11 +10,20 @@ const BACK_STRIKE_CENTER: f32 = -0.30;
 pub const HIGHEST_TOP: f32 = -0.95;
 
 pub fn standing_height(nc: &NativeChar) -> f32 {
-    let declared = nc.stats.height.filter(|height| height.is_finite() && *height > 0.0).unwrap_or(100.0) as f32;
+    let declared = nc
+        .stats
+        .height
+        .filter(|height| height.is_finite() && *height > 0.0)
+        .unwrap_or(100.0) as f32;
     STANDING_UNITS * declared / 100.0
 }
 
-pub(super) fn fit_to_character(nc: &NativeChar, fr: &NativeFrame, render: &mut FrameArt, height_ratio: f32) {
+pub(super) fn fit_to_character(
+    nc: &NativeChar,
+    fr: &NativeFrame,
+    render: &mut FrameArt,
+    height_ratio: f32,
+) {
     if let Some(boxes) = declared_strike_boxes(nc, fr, render) {
         render.hit = boxes;
     }
@@ -25,7 +34,11 @@ pub(super) fn fit_to_character(nc: &NativeChar, fr: &NativeFrame, render: &mut F
     }
 }
 
-fn declared_strike_boxes(nc: &NativeChar, fr: &NativeFrame, render: &FrameArt) -> Option<Vec<Box4>> {
+fn declared_strike_boxes(
+    nc: &NativeChar,
+    fr: &NativeFrame,
+    render: &FrameArt,
+) -> Option<Vec<Box4>> {
     let active = fr.hit.as_ref()?;
     if let Some(explicit) = active.bx {
         return Some(vec![explicit]);
@@ -48,7 +61,10 @@ fn front_strip(render: &FrameArt, fr: &NativeFrame) -> Option<Box4> {
 
 fn seed_strike_box(active: &ActiveSpec, height: f32) -> Box4 {
     let part = active.part.to_ascii_lowercase();
-    let (top, bottom) = if ["foot", "knee", "shin", "leg", "ankle"].iter().any(|low| part.contains(low)) {
+    let (top, bottom) = if ["foot", "knee", "shin", "leg", "ankle"]
+        .iter()
+        .any(|low| part.contains(low))
+    {
         (-0.42, -0.02)
     } else if part.contains("head") {
         (-0.95, -0.70)

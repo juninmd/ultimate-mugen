@@ -11,7 +11,11 @@ const PREVIEW_BYTES: usize = if cfg!(target_arch = "wasm32") {
 };
 
 pub(super) fn art_bytes(d: &CharDef) -> usize {
-    let indexed: usize = d.indexed.values().map(|sheet| sheet.pixels.held_bytes()).sum();
+    let indexed: usize = d
+        .indexed
+        .values()
+        .map(|sheet| sheet.pixels.held_bytes())
+        .sum();
     let painted: usize = d
         .sprites
         .values()
@@ -77,7 +81,11 @@ impl Registry {
     }
 
     fn stop_unpacking(&self, keep: &[usize]) {
-        let others = self.chars.iter().enumerate().filter(|(i, _)| !keep.contains(i));
+        let others = self
+            .chars
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| !keep.contains(i));
         others.for_each(|(_, entry)| entry.drop_art());
     }
 

@@ -38,22 +38,75 @@ pub(super) fn length(technique: Technique) -> f32 {
 pub(super) fn cues(technique: Technique) -> &'static [Cue] {
     use super::naming::Ascent::*;
     match technique {
-        Technique::Clones => &[(0.12, "lockin"), (0.55, "burst"), (0.75, "gust"), (0.95, "gust"), (1.15, "burst")],
-        Technique::Wave => &[(0.05, "aura_light"), (0.5, "aura_light"), (1.3, "burst"), (1.34, "quake")],
-        Technique::Void => &[(0.1, "aura_shadow"), (0.85, "transform3"), (1.3, "aura_wind")],
-        Technique::SpiritSphere => &[(0.05, "aura_light"), (0.8, "aura_wind"), (1.95, "swingh"), (2.3, "quake")],
+        Technique::Clones => &[
+            (0.12, "lockin"),
+            (0.55, "burst"),
+            (0.75, "gust"),
+            (0.95, "gust"),
+            (1.15, "burst"),
+        ],
+        Technique::Wave => &[
+            (0.05, "aura_light"),
+            (0.5, "aura_light"),
+            (1.3, "burst"),
+            (1.34, "quake"),
+        ],
+        Technique::Void => &[
+            (0.1, "aura_shadow"),
+            (0.85, "transform3"),
+            (1.3, "aura_wind"),
+        ],
+        Technique::SpiritSphere => &[
+            (0.05, "aura_light"),
+            (0.8, "aura_wind"),
+            (1.95, "swingh"),
+            (2.3, "quake"),
+        ],
         Technique::FingerShot => &[(0.05, "aura_light"), (0.95, "burst"), (1.0, "gust")],
-        Technique::Drill => &[(0.05, "aura_lightning"), (0.55, "thunder"), (1.05, "burst"), (1.1, "swingh")],
-        Technique::Sacrifice => &[(0.05, "quake"), (0.7, "aura_light"), (1.3, "ko"), (1.36, "quake")],
+        Technique::Drill => &[
+            (0.05, "aura_lightning"),
+            (0.55, "thunder"),
+            (1.05, "burst"),
+            (1.1, "swingh"),
+        ],
+        Technique::Sacrifice => &[
+            (0.05, "quake"),
+            (0.7, "aura_light"),
+            (1.3, "ko"),
+            (1.36, "quake"),
+        ],
         Technique::Ascend(ascent) => match ascent {
             Golden => &[(0.1, "quake"), (1.0, "transform")],
-            Sparking => &[(0.1, "aura_lightning"), (0.6, "thunder"), (1.0, "transform2"), (1.3, "aura_lightning")],
-            Unbound => &[(0.05, "quake"), (0.55, "quake"), (1.0, "transform3"), (1.05, "thunder")],
-            Primal => &[(0.1, "aura_shadow"), (1.0, "transform3"), (1.1, "aura_fire")],
+            Sparking => &[
+                (0.1, "aura_lightning"),
+                (0.6, "thunder"),
+                (1.0, "transform2"),
+                (1.3, "aura_lightning"),
+            ],
+            Unbound => &[
+                (0.05, "quake"),
+                (0.55, "quake"),
+                (1.0, "transform3"),
+                (1.05, "thunder"),
+            ],
+            Primal => &[
+                (0.1, "aura_shadow"),
+                (1.0, "transform3"),
+                (1.1, "aura_fire"),
+            ],
             Divine => &[(0.1, "aura_light"), (1.0, "transform2"), (1.1, "aura_fire")],
-            Azure => &[(0.1, "aura_light"), (1.0, "guardbreak"), (1.02, "transform3")],
+            Azure => &[
+                (0.1, "aura_light"),
+                (1.0, "guardbreak"),
+                (1.02, "transform3"),
+            ],
             Instinct => &[(0.1, "aura_water"), (1.0, "aura_wind"), (1.05, "transform")],
-            Ego => &[(0.1, "quake"), (0.6, "aura_shadow"), (1.0, "transform3"), (1.05, "quake")],
+            Ego => &[
+                (0.1, "quake"),
+                (0.6, "aura_shadow"),
+                (1.0, "transform3"),
+                (1.05, "quake"),
+            ],
             Branded => &[(0.1, "aura_shadow"), (0.5, "thunder"), (1.0, "transform3")],
         },
     }
@@ -77,14 +130,23 @@ fn shutter(ui: &Ui, open: f32) -> [Vec2; 4] {
     let lean = tall * 0.22 * (1.0 - open);
     let half = (tall * 0.5 + 8.0 * ui.s) * open;
     let middle = tall * 0.5;
-    [vec2(0.0, middle - half + lean), vec2(wide, middle - half - lean), vec2(wide, middle + half - lean), vec2(0.0, middle + half + lean)]
+    [
+        vec2(0.0, middle - half + lean),
+        vec2(wide, middle - half - lean),
+        vec2(wide, middle + half - lean),
+        vec2(0.0, middle + half + lean),
+    ]
 }
 
 impl Playing {
     pub fn draw(&self, ui: &Ui, g: &mut Gfx) {
         let looks = crate::tweaks::current();
         let length = length(self.technique);
-        let open = if looks.reduce_motion { 1.0 } else { ramp(self.t, 0.0, SHUTTER) * (1.0 - ramp(self.t, length - SHUTTER, length)) };
+        let open = if looks.reduce_motion {
+            1.0
+        } else {
+            ramp(self.t, 0.0, SHUTTER) * (1.0 - ramp(self.t, length - SHUTTER, length))
+        };
         if open <= 0.01 {
             return;
         }

@@ -32,7 +32,10 @@ fn a_defender_without_guard_input_is_hit_not_blocked() {
         m.tick(&[0, 0]);
     }
     m.apply_hit(0, 1, &mid_hit(), (0.0, 0.0), None);
-    assert!(!m.fighters[1].ghv.guarded, "idle defender must take the hit");
+    assert!(
+        !m.fighters[1].ghv.guarded,
+        "idle defender must take the hit"
+    );
 }
 
 #[test]

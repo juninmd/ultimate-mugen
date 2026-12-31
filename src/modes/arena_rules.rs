@@ -39,8 +39,17 @@ pub(crate) fn teams_line(teams: usize) -> String {
 }
 
 pub(crate) fn teams_title(teams: usize, ring_out: bool) -> String {
-    let base = tr3(&format!("BATALHA DE {teams} TIMES"), &format!("{teams}-TEAM BATTLE"), &format!("BATALLA DE {teams} EQUIPOS")).to_string();
-    if ring_out { format!("{base} · {}", banner_title()) } else { base }
+    let base = tr3(
+        &format!("BATALHA DE {teams} TIMES"),
+        &format!("{teams}-TEAM BATTLE"),
+        &format!("BATALLA DE {teams} EQUIPOS"),
+    )
+    .to_string();
+    if ring_out {
+        format!("{base} · {}", banner_title())
+    } else {
+        base
+    }
 }
 
 #[cfg(test)]

@@ -38,7 +38,9 @@ pub fn tick(m: &mut Match) -> Vec<OrdealEvent> {
 }
 
 pub fn standing(m: &Match) -> Vec<usize> {
-    (FIRST..FIRST + GUARDS).filter(|&i| court(m).fields(m.fighters[i].id)).collect()
+    (FIRST..FIRST + GUARDS)
+        .filter(|&i| court(m).fields(m.fighters[i].id))
+        .collect()
 }
 
 pub fn crowd_in(m: &mut Match) -> Vec<usize> {
@@ -122,12 +124,21 @@ fn he_watches_from_the_throne_out_of_reach_while_guards_come() {
     }
     assert_eq!(m.fighters[VILLAIN].life, life);
     let aimed = m.enemy(HERO, 0).unwrap();
-    assert!(guards.contains(&aimed), "the player faces a guard, not the throne");
+    assert!(
+        guards.contains(&aimed),
+        "the player faces a guard, not the throne"
+    );
 }
 
 #[test]
 fn a_blow_from_a_guard_hurts_without_stopping_the_player() {
-    for (attr, shot, custom) in [("NA", false, -1), ("SA", false, -1), ("HA", false, -1), ("SP", true, -1), ("NT", false, 820)] {
+    for (attr, shot, custom) in [
+        ("NA", false, -1),
+        ("SA", false, -1),
+        ("HA", false, -1),
+        ("SP", true, -1),
+        ("NT", false, 820),
+    ] {
         let mut m = hall();
         let guard = crowd_in(&mut m)[0];
         let mut hit = blow(attr);
@@ -138,8 +149,16 @@ fn a_blow_from_a_guard_hurts_without_stopping_the_player() {
         m.apply_hit(guard, HERO, &hit, (0.0, -50.0), shot.then_some((1, 1.0)));
         let f = &m.fighters[HERO];
         assert!(f.life < life, "{attr} still hurts");
-        assert!(life - f.life <= f.life_max * 0.04, "{attr} took {}", life - f.life);
-        assert_eq!((f.ctrl, f.move_type, f.state_no, f.hit_shake, f.hit_pause), (true, 'I', state, 0, 0), "{attr}");
+        assert!(
+            life - f.life <= f.life_max * 0.04,
+            "{attr} took {}",
+            life - f.life
+        );
+        assert_eq!(
+            (f.ctrl, f.move_type, f.state_no, f.hit_shake, f.hit_pause),
+            (true, 'I', state, 0, 0),
+            "{attr}"
+        );
         assert_eq!((f.vel.x, f.vel.y), (vel.x, vel.y), "{attr} does not push");
     }
 }
@@ -155,7 +174,13 @@ fn the_player_finishes_a_strike_while_the_horde_beats_on_him() {
     let (state, start) = (m.fighters[HERO].state_no, m.fighters[HERO].state_time);
     assert_eq!(m.fighters[HERO].move_type, 'A');
     for turn in 0..6 {
-        m.apply_hit(guards[turn % guards.len()], HERO, &blow("NA"), (0.0, -50.0), None);
+        m.apply_hit(
+            guards[turn % guards.len()],
+            HERO,
+            &blow("NA"),
+            (0.0, -50.0),
+            None,
+        );
         tick(&mut m);
     }
     let f = &m.fighters[HERO];
@@ -212,9 +237,18 @@ fn every_fallen_guard_takes_a_piece_of_his_life_and_the_last_one_ends_the_round(
     let (life, total) = (m.fighters[VILLAIN].life_max, court(&m).total());
     fell(&mut m, guard);
     let events = tick(&mut m);
-    assert!(events.contains(&OrdealEvent::Felled { x: m.fighters[guard].pos.x, left: total - 1 }), "{events:?}");
+    assert!(
+        events.contains(&OrdealEvent::Felled {
+            x: m.fighters[guard].pos.x,
+            left: total - 1
+        }),
+        "{events:?}"
+    );
     let share = m.fighters[VILLAIN].life / life;
-    assert!((share - (total - 1) as f32 / total as f32).abs() < 0.01, "{share}");
+    assert!(
+        (share - (total - 1) as f32 / total as f32).abs() < 0.01,
+        "{share}"
+    );
     let (felled, crowd) = clear_the_hall(&mut m);
     assert_eq!(felled, total - 1);
     assert!((3..=GUARDS).contains(&crowd));

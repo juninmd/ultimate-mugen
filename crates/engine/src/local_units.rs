@@ -7,7 +7,11 @@ pub(crate) fn to_local(world: f32, scale: f32) -> f64 {
         return local;
     }
     let step = (local * STEPS).round() / STEPS;
-    if (local - step).abs() < DRIFT { step } else { local }
+    if (local - step).abs() < DRIFT {
+        step
+    } else {
+        local
+    }
 }
 
 fn is_power_of_two(scale: f32) -> bool {
@@ -22,7 +26,10 @@ mod tests {
     fn a_resized_fighter_reads_back_the_number_its_script_wrote() {
         for scale in [0.836_f32, 0.952, 1.05, 1.241, 1.65, 1.85] {
             for script in [-200.0_f32, -80.0, -4.7, 0.25, 2.5, 300.0] {
-                assert_eq!(to_local(script * scale, scale), (script as f64 * STEPS).round() / STEPS);
+                assert_eq!(
+                    to_local(script * scale, scale),
+                    (script as f64 * STEPS).round() / STEPS
+                );
             }
         }
     }
@@ -30,7 +37,10 @@ mod tests {
     #[test]
     fn a_fighter_at_an_exact_scale_reads_its_own_bits() {
         for scale in [0.25_f32, 0.5, 1.0, 2.0] {
-            assert_eq!(to_local(0.300_000_04, scale), 0.300_000_04_f32 as f64 / scale as f64);
+            assert_eq!(
+                to_local(0.300_000_04, scale),
+                0.300_000_04_f32 as f64 / scale as f64
+            );
         }
     }
 

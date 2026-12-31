@@ -24,7 +24,14 @@ impl Match {
         }
     }
 
-    fn grudge_danger(&self, i: usize, course: Course, x: f32, warn: i32, rule: GrudgeRule) -> Danger {
+    fn grudge_danger(
+        &self,
+        i: usize,
+        course: Course,
+        x: f32,
+        warn: i32,
+        rule: GrudgeRule,
+    ) -> Danger {
         let f = &self.fighters[i];
         let mut danger = Danger::new(GRUDGE_KIND, course, x, f.lane, warn);
         danger.quiet = true;
@@ -35,11 +42,24 @@ impl Match {
 
     fn grudge_wave(&mut self, i: usize, rule: GrudgeRule) {
         let (x, facing) = (self.fighters[i].pos.x, self.fighters[i].facing);
-        let ways: &[f32] = if rule.level >= 4 { &[1.0, -1.0] } else { &[1.0] };
+        let ways: &[f32] = if rule.level >= 4 {
+            &[1.0, -1.0]
+        } else {
+            &[1.0]
+        };
         for way in ways {
             let toward = facing * way;
             let until = x + toward * self.view_w * 1.2;
-            let mut wave = self.grudge_danger(i, Course::Rolls { speed: toward * WAVE_SPEED, until }, x + toward * 26.0, 1, rule);
+            let mut wave = self.grudge_danger(
+                i,
+                Course::Rolls {
+                    speed: toward * WAVE_SPEED,
+                    until,
+                },
+                x + toward * 26.0,
+                1,
+                rule,
+            );
             wave.half_width = 12.0;
             wave.height = WAVE_HEIGHT;
             wave.depth = 10.0;
@@ -49,11 +69,24 @@ impl Match {
     }
 
     fn grudge_rain(&mut self, i: usize, rule: GrudgeRule) {
-        let Some(target) = self.grudge_target(i) else { return };
-        let (x, lane, facing) = (self.fighters[target].pos.x, self.fighters[target].lane, self.fighters[target].facing);
+        let Some(target) = self.grudge_target(i) else {
+            return;
+        };
+        let (x, lane, facing) = (
+            self.fighters[target].pos.x,
+            self.fighters[target].lane,
+            self.fighters[target].facing,
+        );
         for shard in 0..RAIN_SHARDS + i32::from(rule.level >= 4) {
-            let spread = [0.0, -RAIN_SPREAD, RAIN_SPREAD, -2.0 * RAIN_SPREAD][shard as usize % 4] * facing;
-            let mut drop = self.grudge_danger(i, Course::Falls, x + spread, RAIN_WARNING + RAIN_GAP * shard, rule);
+            let spread =
+                [0.0, -RAIN_SPREAD, RAIN_SPREAD, -2.0 * RAIN_SPREAD][shard as usize % 4] * facing;
+            let mut drop = self.grudge_danger(
+                i,
+                Course::Falls,
+                x + spread,
+                RAIN_WARNING + RAIN_GAP * shard,
+                rule,
+            );
             drop.lane = lane;
             drop.half_width = 13.0;
             drop.height = 60.0;
@@ -63,13 +96,26 @@ impl Match {
     }
 
     fn grudge_shadow_step(&mut self, i: usize) {
-        let Some(target) = self.grudge_target(i) else { return };
-        let (tx, lane, facing) = (self.fighters[target].pos.x, self.fighters[target].lane, self.fighters[target].facing);
+        let Some(target) = self.grudge_target(i) else {
+            return;
+        };
+        let (tx, lane, facing) = (
+            self.fighters[target].pos.x,
+            self.fighters[target].lane,
+            self.fighters[target].facing,
+        );
         let (left, right) = (self.stage.bound_left + 12.0, self.stage.bound_right - 12.0);
         let behind = tx - facing * STEP_BEHIND;
-        let x = if behind < left || behind > right { tx + facing * STEP_BEHIND } else { behind };
+        let x = if behind < left || behind > right {
+            tx + facing * STEP_BEHIND
+        } else {
+            behind
+        };
         let f = &mut self.fighters[i];
-        f.pos = V2 { x: crate::clamp::ordered(x, left, right), y: 0.0 };
+        f.pos = V2 {
+            x: crate::clamp::ordered(x, left, right),
+            y: 0.0,
+        };
         f.lane = lane;
         f.facing = if tx >= f.pos.x { 1.0 } else { -1.0 };
         f.assert_input = (k::Y, 2);
@@ -82,8 +128,11 @@ impl Match {
         self.shake_with_dir(12, 8.0, 4.0, 0.0, 0);
         for at in 0..self.fighters.len() {
             let f = &self.fighters[at];
-            let near = (f.pos.x - x).abs() <= BLAST_REACH && f.pos.y >= -BLAST_REACH && (f.lane - lane).abs() <= 24.0;
-            if f.side == side || f.is_helper || f.destroyed || !f.alive || f.unhittable > 0 || !near {
+            let near = (f.pos.x - x).abs() <= BLAST_REACH
+                && f.pos.y >= -BLAST_REACH
+                && (f.lane - lane).abs() <= 24.0;
+            if f.side == side || f.is_helper || f.destroyed || !f.alive || f.unhittable > 0 || !near
+            {
                 continue;
             }
             let push = if f.pos.x >= x { 1.0 } else { -1.0 };

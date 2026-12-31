@@ -91,8 +91,14 @@ fn mugen_fighters_get_an_invented_epilogue_with_their_name() {
     assert_ne!(Some(tale.as_ref()), table.get(FALLBACK));
     for lang in LANGS {
         let beats = tale.beats(lang);
-        assert!(beats.iter().any(|beat| beat.text.contains("Goku SSJ4")), "{lang}");
-        assert!(beats.iter().all(|beat| !beat.text.contains("{name}")), "{lang}");
+        assert!(
+            beats.iter().any(|beat| beat.text.contains("Goku SSJ4")),
+            "{lang}"
+        );
+        assert!(
+            beats.iter().all(|beat| !beat.text.contains("{name}")),
+            "{lang}"
+        );
     }
 }
 
@@ -110,6 +116,12 @@ fn the_invented_epilogue_is_stable_and_varies_across_fighters() {
 #[test]
 fn own_epilogues_win_over_invented_ones_and_nameless_fighters_use_the_fallback() {
     let table = merged(None);
-    assert_eq!(pick_named(&table, "umf:kaito", "Other").unwrap().as_ref(), table.get("kaito").unwrap());
-    assert_eq!(pick_named(&table, "mystery", "").unwrap().as_ref(), table.get(FALLBACK).unwrap());
+    assert_eq!(
+        pick_named(&table, "umf:kaito", "Other").unwrap().as_ref(),
+        table.get("kaito").unwrap()
+    );
+    assert_eq!(
+        pick_named(&table, "mystery", "").unwrap().as_ref(),
+        table.get(FALLBACK).unwrap()
+    );
 }

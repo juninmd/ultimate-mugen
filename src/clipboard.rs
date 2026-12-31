@@ -1,4 +1,8 @@
-pub const SUPPORTED: bool = cfg!(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")));
+pub const SUPPORTED: bool = cfg!(not(any(
+    target_arch = "wasm32",
+    target_os = "android",
+    target_os = "ios"
+)));
 
 #[cfg(not(any(target_arch = "wasm32", target_os = "android", target_os = "ios")))]
 pub fn text() -> Option<String> {

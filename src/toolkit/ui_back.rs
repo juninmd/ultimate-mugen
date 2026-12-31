@@ -58,7 +58,11 @@ fn layout_in(s: f32, ox: f32, oy: f32, screen_w: f32, screen_h: f32, safe: [f32;
     let touch = roomy.max(MIN_TOUCH_PX);
     let edge = EDGE_PX * s.min(1.0);
     let beside = ox >= touch * RATIO + EDGE_PX + left || oy >= touch + EDGE_PX + bottom;
-    let (h_px, edge) = if beside { (touch, EDGE_PX) } else { (roomy.max(MIN_POINTER_PX), edge) };
+    let (h_px, edge) = if beside {
+        (touch, EDGE_PX)
+    } else {
+        (roomy.max(MIN_POINTER_PX), edge)
+    };
     let w_px = h_px * RATIO;
     let x_px = left + edge;
     let y_px = screen_h - bottom - edge - h_px;
@@ -71,7 +75,14 @@ fn layout_in(s: f32, ox: f32, oy: f32, screen_w: f32, screen_h: f32, safe: [f32;
 }
 
 pub fn layout(ui: &Ui) -> BackChip {
-    layout_in(ui.s, ui.ox, ui.oy, screen_width(), screen_height(), insets())
+    layout_in(
+        ui.s,
+        ui.ox,
+        ui.oy,
+        screen_width(),
+        screen_height(),
+        insets(),
+    )
 }
 
 impl BackChip {
@@ -110,11 +121,13 @@ impl BackChip {
 
 impl crate::app::App {
     pub(crate) fn back_chip_visible(&self) -> bool {
-        let first_storyboard =
-            matches!(&self.screen, Screen::Cutscene { kind: 6, .. }) && self.arcade_first_storyboard_active();
+        let first_storyboard = matches!(&self.screen, Screen::Cutscene { kind: 6, .. })
+            && self.arcade_first_storyboard_active();
         let arcade_back = self.mode == Mode::Arcade
-            && (matches!(&self.screen, Screen::Cutscene { kind: 0, .. } | Screen::Vs { .. })
-                || first_storyboard);
+            && (matches!(
+                &self.screen,
+                Screen::Cutscene { kind: 0, .. } | Screen::Vs { .. }
+            ) || first_storyboard);
         (has_chip(&self.screen) || arcade_back) && !self.c.touch.enabled && self.trans <= 0.0
     }
 
@@ -155,7 +168,15 @@ mod tests {
 
     #[test]
     fn a_small_window_keeps_the_chip_off_the_footer_of_the_screen() {
-        for (w, h) in [(640.0, 360.0), (854.0, 480.0), (960.0, 540.0), (1024.0, 576.0), (1366.0, 768.0), (1920.0, 1080.0), (3840.0, 2160.0)] {
+        for (w, h) in [
+            (640.0, 360.0),
+            (854.0, 480.0),
+            (960.0, 540.0),
+            (1024.0, 576.0),
+            (1366.0, 768.0),
+            (1920.0, 1080.0),
+            (3840.0, 2160.0),
+        ] {
             let (c, s, _) = chip(w, h);
             assert!(c.x + c.w <= FOOTER_STARTS, "{w}x{h}: ends at {}", c.x + c.w);
             assert!(c.h * s >= MIN_POINTER_PX - 0.01);
@@ -164,7 +185,12 @@ mod tests {
 
     #[test]
     fn a_free_border_gives_the_chip_a_touch_sized_target_outside_the_picture() {
-        for (w, h) in [(640.0, 480.0), (800.0, 600.0), (1024.0, 768.0), (1080.0, 1920.0)] {
+        for (w, h) in [
+            (640.0, 480.0),
+            (800.0, 600.0),
+            (1024.0, 768.0),
+            (1080.0, 1920.0),
+        ] {
             let (c, s, oy) = chip(w, h);
             assert!(c.h * s >= MIN_TOUCH_PX - 0.01, "{w}x{h}");
             assert!(c.y * s + oy >= oy + 720.0 * s, "{w}x{h}: over the picture");

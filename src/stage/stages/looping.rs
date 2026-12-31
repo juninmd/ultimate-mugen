@@ -1,12 +1,12 @@
-use std::sync::Arc;
 use super::Stage;
 #[cfg(any(target_arch = "wasm32", test))]
 use super::StageArt;
+use std::sync::Arc;
 use ume_engine::chardef::ImageData;
 
-pub use ume_content::STAGE_LOOP_IDS;
 #[cfg(not(target_arch = "wasm32"))]
 pub use ume_content::STAGE_LOOP_FRAMES;
+pub use ume_content::STAGE_LOOP_IDS;
 
 pub(super) const KEYFRAME_COUNT: usize = 8;
 const LOOP_TICKS: usize = 64;
@@ -16,14 +16,22 @@ const SMOOTH_LOOP_TICKS: usize = 96;
 pub fn frames(id: &str) -> Vec<Arc<ImageData>> {
     static FRAMES: std::sync::OnceLock<std::sync::Mutex<Option<(String, Vec<Arc<ImageData>>)>>> =
         std::sync::OnceLock::new();
-    let mut cache = FRAMES.get_or_init(|| std::sync::Mutex::new(None)).lock().unwrap();
+    let mut cache = FRAMES
+        .get_or_init(|| std::sync::Mutex::new(None))
+        .lock()
+        .unwrap();
     if let Some((_, images)) = cache.as_ref().filter(|(cached_id, _)| cached_id == id) {
         return images.clone();
     }
-    let Some((_, bytes)) = STAGE_LOOP_FRAMES.iter().find(|(stage_id, _)| *stage_id == id) else {
+    let Some((_, bytes)) = STAGE_LOOP_FRAMES
+        .iter()
+        .find(|(stage_id, _)| *stage_id == id)
+    else {
         return Vec::new();
     };
-    let images = ume_formats::par::map(bytes, |raw| decode_loop_frame(raw).expect("stage loop frame"));
+    let images = ume_formats::par::map(bytes, |raw| {
+        decode_loop_frame(raw).expect("stage loop frame")
+    });
     *cache = Some((id.to_string(), images.clone()));
     images
 }
@@ -43,7 +51,11 @@ pub use super::web_loop::{frames, stream};
 impl Stage {
     #[cfg(target_arch = "wasm32")]
     pub fn loop_frames(&self) -> usize {
-        if let StageArt::Illustrated { frames, .. } = &self.art { frames.len() } else { 0 }
+        if let StageArt::Illustrated { frames, .. } = &self.art {
+            frames.len()
+        } else {
+            0
+        }
     }
 
     pub fn join_late_frames(&mut self) {
@@ -112,12 +124,24 @@ mod tests {
     #[test]
     fn a_loop_that_arrives_during_the_fight_starts_moving_the_still_backdrop_once() {
         let picture = |shade: u8| ImageData::new(1, 1, vec![shade, 0, 0, 255]);
-        let mut art = StageArt::Illustrated { image: picture(0), frames: vec![], ambience: super::super::ambience::profile_for("dojo"), span: 0.0 };
+        let mut art = StageArt::Illustrated {
+            image: picture(0),
+            frames: vec![],
+            ambience: super::super::ambience::profile_for("dojo"),
+            span: 0.0,
+        };
         join_late(&mut art, Vec::new);
         join_late(&mut art, || vec![picture(1), picture(2)]);
-        join_late(&mut art, || panic!("a moving backdrop never asks for its frames again"));
-        let StageArt::Illustrated { frames, .. } = &art else { unreachable!() };
-        assert_eq!(frames.iter().map(|f| f.rgba()[0]).collect::<Vec<_>>(), [1, 2]);
+        join_late(&mut art, || {
+            panic!("a moving backdrop never asks for its frames again")
+        });
+        let StageArt::Illustrated { frames, .. } = &art else {
+            unreachable!()
+        };
+        assert_eq!(
+            frames.iter().map(|f| f.rgba()[0]).collect::<Vec<_>>(),
+            [1, 2]
+        );
     }
 
     #[test]
@@ -125,14 +149,21 @@ mod tests {
         let images = frames("great_wall");
         assert_eq!(images.len(), KEYFRAME_COUNT * 2);
         assert!(images.iter().all(|frame| (frame.w, frame.h) == (1672, 941)));
-        assert!(images.windows(2).all(|pair| pair[0].rgba() != pair[1].rgba()));
-        assert_ne!(images.first().unwrap().rgba(), images.last().unwrap().rgba());
+        assert!(images
+            .windows(2)
+            .all(|pair| pair[0].rgba() != pair[1].rgba()));
+        assert_ne!(
+            images.first().unwrap().rgba(),
+            images.last().unwrap().rgba()
+        );
     }
 
     #[test]
     fn every_builtin_stage_has_a_complete_motion_loop() {
         assert_eq!(STAGE_LOOP_FRAMES.len(), 28);
-        assert!(STAGE_LOOP_FRAMES.iter().all(|(_, frames)| frames.len() == KEYFRAME_COUNT * 2));
+        assert!(STAGE_LOOP_FRAMES
+            .iter()
+            .all(|(_, frames)| frames.len() == KEYFRAME_COUNT * 2));
         for id in super::super::frontiers::FRONTIER_IDS {
             assert!(STAGE_LOOP_IDS.contains(&id), "missing loop for {id}");
         }

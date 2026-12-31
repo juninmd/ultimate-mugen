@@ -171,7 +171,6 @@ pub(super) fn layers() -> Vec<Layer> {
             }
             rect(pm, t, 0.0, 29.0, w, 1.4, &solid(rgba("#b0fff0", 0.25)));
         }),
-
         // 5 dynamic foreground stalks
         dynamic(560.0, 260.0, -10.0, 1.28, 1.0, true),
     ]

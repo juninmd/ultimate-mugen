@@ -5,7 +5,9 @@ const LINKED_RANK: u8 = 3;
 const OWN_RANK: u8 = 6;
 
 pub(super) fn entered_link(def: &CharDef, entered: u8) -> Option<&FormInfo> {
-    def.forms.get((entered as usize).checked_sub(1)?).filter(|form| form.target.is_some())
+    def.forms
+        .get((entered as usize).checked_sub(1)?)
+        .filter(|form| form.target.is_some())
 }
 
 impl Fighter {
@@ -18,7 +20,12 @@ impl Fighter {
     }
 
     pub(super) fn form_rank(&self) -> u8 {
-        self.form.min(if entered_link(&self.base_def, self.form).is_some() { LINKED_RANK } else { OWN_RANK })
+        self.form
+            .min(if entered_link(&self.base_def, self.form).is_some() {
+                LINKED_RANK
+            } else {
+                OWN_RANK
+            })
     }
 
     pub(crate) fn linked_attack(&self) -> f32 {
@@ -31,7 +38,11 @@ impl Fighter {
         }
         let strength = self.base_attack() * self.script_attack;
         self.def = body;
-        self.attack_mul = if strength == 0.0 { self.base_attack() * self.linked_attack() } else { self.attack_mul * self.base_attack() / strength };
+        self.attack_mul = if strength == 0.0 {
+            self.base_attack() * self.linked_attack()
+        } else {
+            self.attack_mul * self.base_attack() / strength
+        };
         self.script_attack = 1.0;
         self.lscl = self.def.units();
         self.size_overrides.clear();
@@ -66,10 +77,18 @@ impl Match {
     pub(super) fn leave_the_old_body_behind(&mut self, i: usize) {
         let root = self.fighters[i].id;
         self.fighters[i].forget_scripted_state();
-        let helpers = self.fighters.iter().filter(|f| f.is_helper && f.root == root).map(|f| f.id).collect::<Vec<_>>();
-        self.explods.retain(|explod| explod.owner != root && !helpers.contains(&explod.owner));
+        let helpers = self
+            .fighters
+            .iter()
+            .filter(|f| f.is_helper && f.root == root)
+            .map(|f| f.id)
+            .collect::<Vec<_>>();
+        self.explods
+            .retain(|explod| explod.owner != root && !helpers.contains(&explod.owner));
         for helper in helpers {
-            if let Some(at) = self.idx(helper) { self.destroy_helper(at); }
+            if let Some(at) = self.idx(helper) {
+                self.destroy_helper(at);
+            }
         }
     }
 }

@@ -16,7 +16,11 @@ where
     let pulse = 0.75 + 0.25 * (gt * 14.0).sin().abs();
     let (w, h) = (BADGE_W, 5.2);
     let shape = super::slant::quad(p, side, x, y, w, h);
-    poly::grad_h(&shape, Color::new(0.9, 0.12, 0.2, 0.95 * pulse), Color::new(1.0, 0.42, 0.12, 0.95 * pulse));
+    poly::grad_h(
+        &shape,
+        Color::new(0.9, 0.12, 0.2, 0.95 * pulse),
+        Color::new(1.0, 0.42, 0.12, 0.95 * pulse),
+    );
     poly::outline(&shape, 0.45 * s, Color::new(1.0, 0.9, 0.8, 0.9 * pulse));
     let label = crate::i18n::tr3("PERIGO", "DANGER", "PELIGRO");
     text(label, x + w / 2.0, y + 4.0, 4.0, WHITE, Align::Center, true);

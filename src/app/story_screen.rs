@@ -31,18 +31,47 @@ impl App {
         crate::screen_art::ScreenArt::Story.background(&self.ui);
         self.ui.motes(40, 1.2);
         let reveal = (t * 2.5).min(1.0);
-        self.ui.adapted_glass(-20.0, 230.0, VW + 40.0, 220.0, accent, reveal);
+        self.ui
+            .adapted_glass(-20.0, 230.0, VW + 40.0, 220.0, accent, reveal);
         self.ui.rect(0.0, 230.0, VW * reveal, 3.0, accent);
-        self.ui.text(&text::stage_label(run.stage), VW / 2.0, 296.0, 26.0, accent, Align::Center, true);
-        self.ui.text_bold(text::stage_title(run.stage), VW / 2.0, 360.0, 56.0, WHITE, BLACK, Align::Center);
-        self.ui.text(helper::prompt(), VW / 2.0, 410.0, 20.0, hex("#d8d0f0"), Align::Center, false);
+        self.ui.text(
+            &text::stage_label(run.stage),
+            VW / 2.0,
+            296.0,
+            26.0,
+            accent,
+            Align::Center,
+            true,
+        );
+        self.ui.text_bold(
+            text::stage_title(run.stage),
+            VW / 2.0,
+            360.0,
+            56.0,
+            WHITE,
+            BLACK,
+            Align::Center,
+        );
+        self.ui.text(
+            helper::prompt(),
+            VW / 2.0,
+            410.0,
+            20.0,
+            hex("#d8d0f0"),
+            Align::Center,
+            false,
+        );
         self.draw_story_helper_pick(run, accent);
     }
 
     pub(crate) async fn story_screen(&mut self, dt: f32) {
-        let Screen::Story { t } = self.screen else { return };
+        let Screen::Story { t } = self.screen else {
+            return;
+        };
         let Some(run) = self.story.clone() else {
-            self.screen = Screen::Menu { cur: crate::app::menu_return::slot() };
+            self.screen = Screen::Menu {
+                cur: crate::app::menu_return::slot(),
+            };
             return;
         };
         self.story_epilogue_music(&run, t).await;
@@ -54,7 +83,8 @@ impl App {
         let briefing_choice = briefing && crate::story::briefing::choosing(&run);
         let pacting = !talking && !briefing && pact::pending(&run);
         let choosing_helper = !talking && !briefing && helper::pending(&run);
-        let deciding = !talking && (choice::pending(&run) || pacting || choosing_helper || briefing_choice);
+        let deciding =
+            !talking && (choice::pending(&run) || pacting || choosing_helper || briefing_choice);
         if choosing_helper {
             let confirmed = self.c.pressed(nav::OK | nav::START) && t > 0.35;
             if self.story_helper_input(&run, confirmed) {
@@ -74,9 +104,27 @@ impl App {
             let picked = self.story_briefing_page(&run, accent, t);
             if briefing_choice {
                 let choice = picked
-                    .or_else(|| if self.c.pressed(nav::LEFT) { Some(1) } else { None })
-                    .or_else(|| if self.c.pressed(nav::UP) { Some(2) } else { None })
-                    .or_else(|| if self.c.pressed(nav::RIGHT) { Some(3) } else { None });
+                    .or_else(|| {
+                        if self.c.pressed(nav::LEFT) {
+                            Some(1)
+                        } else {
+                            None
+                        }
+                    })
+                    .or_else(|| {
+                        if self.c.pressed(nav::UP) {
+                            Some(2)
+                        } else {
+                            None
+                        }
+                    })
+                    .or_else(|| {
+                        if self.c.pressed(nav::RIGHT) {
+                            Some(3)
+                        } else {
+                            None
+                        }
+                    });
                 if let Some(side) = choice {
                     if let Some(run) = self.story.as_mut() {
                         if let Some(a) = crate::story::briefing::Approach::from_u8(side) {
@@ -107,13 +155,18 @@ impl App {
         }
         let prompt = match run.phase {
             _ if talking => crate::i18n::tr3("OK para avançar", "OK to advance", "OK para avanzar"),
-            _ if briefing && !briefing_choice => crate::i18n::tr3("OK para avançar", "OK to advance", "OK para avanzar"),
+            _ if briefing && !briefing_choice => {
+                crate::i18n::tr3("OK para avançar", "OK to advance", "OK para avanzar")
+            }
             Phase::Defeated if run.can_continue() => text::continue_with_credit(),
             Phase::Defeated | Phase::Victory => text::quit_label(),
             _ => text::press_start(),
         };
         let confirmed = self.c.pressed(nav::OK | nav::START) && t > 0.35;
-        let advances = !deciding && (self.story_page_prompt(prompt, accent) || confirmed || self.tapped_in(0.0, 0.0, VW, 650.0));
+        let advances = !deciding
+            && (self.story_page_prompt(prompt, accent)
+                || confirmed
+                || self.tapped_in(0.0, 0.0, VW, 650.0));
         if talking && advances {
             self.audio.sfx("select");
             if let Some(run) = self.story.as_mut() {
@@ -145,15 +198,28 @@ impl App {
     }
 
     fn save_story_progress(&self) {
-        let Some(run) = self.story.as_ref() else { return };
-        let Some(entry) = self.reg.chars.get(self.sel.0) else { return };
-        crate::story::checkpoint::record(crate::story::Next::StageCleared, run, &entry.key, self.pal[0]);
+        let Some(run) = self.story.as_ref() else {
+            return;
+        };
+        let Some(entry) = self.reg.chars.get(self.sel.0) else {
+            return;
+        };
+        crate::story::checkpoint::record(
+            crate::story::Next::StageCleared,
+            run,
+            &entry.key,
+            self.pal[0],
+        );
     }
 
     pub(crate) fn decide_pact(&mut self, side: u8) {
-        let Some(run) = self.story.as_mut() else { return };
+        let Some(run) = self.story.as_mut() else {
+            return;
+        };
         let stage = run.stage.saturating_sub(1);
-        let Some(consequence) = pact::choose(&mut run.pacts, stage, side) else { return };
+        let Some(consequence) = pact::choose(&mut run.pacts, stage, side) else {
+            return;
+        };
         run.life = (run.life + consequence.life_delta).clamp(0.0, 1.0);
         run.score += consequence.score_bonus;
         self.save_story_progress();

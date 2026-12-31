@@ -26,7 +26,11 @@ pub(super) async fn scene(app: &mut App, dir: &str, expected: u8, pages: usize) 
     assert_eq!(kind(app), expected, "the arcade reached another scene");
     frames(app, 45).await;
     for page in 0..pages {
-        app.screen = Screen::Cutscene { kind: expected, page, t: 3.0 };
+        app.screen = Screen::Cutscene {
+            kind: expected,
+            page,
+            t: 3.0,
+        };
         shoot(app, dir, &format!("scene-{expected}-{page}")).await;
     }
     app.cutscene_done(expected);
@@ -34,20 +38,42 @@ pub(super) async fn scene(app: &mut App, dir: &str, expected: u8, pages: usize) 
 
 pub(super) async fn win(app: &mut App, dir: &str, name: &str, ticks: usize) {
     app.start_fight().await;
-    let App { session, c, audio, .. } = app;
+    let App {
+        session, c, audio, ..
+    } = app;
     let Some(s) = session.as_mut() else { return };
     s.auto_skip_intro = true;
     for _ in 0..ticks {
         s.step_visual(c, audio);
     }
-    let roster: Vec<_> = s.m.fighters.iter().filter(|f| !f.is_helper).map(|f| format!("{}{} life {} bars {} form {}", f.def.id, if f.possessed { "*" } else { "" }, f.life_max, f.life_bars, f.form)).collect();
+    let roster: Vec<_> =
+        s.m.fighters
+            .iter()
+            .filter(|f| !f.is_helper)
+            .map(|f| {
+                format!(
+                    "{}{} life {} bars {} form {}",
+                    f.def.id,
+                    if f.possessed { "*" } else { "" },
+                    f.life_max,
+                    f.life_bars,
+                    f.form
+                )
+            })
+            .collect();
     println!("fight {name}: {}", roster.join(" | "));
     app.screen = Screen::Fight;
     shoot(app, dir, name).await;
-    let App { session, c, audio, .. } = app;
+    let App {
+        session, c, audio, ..
+    } = app;
     let Some(s) = session.as_mut() else { return };
     for _ in 0..FALL_TICKS {
-        for f in s.m.fighters.iter_mut().filter(|f| f.side == 1 && s.m.round_state == 2) {
+        for f in
+            s.m.fighters
+                .iter_mut()
+                .filter(|f| f.side == 1 && s.m.round_state == 2)
+        {
             f.life = 0.0;
         }
         s.step_visual(c, audio);
@@ -64,7 +90,10 @@ pub async fn run(app: &mut App, dir: &str) {
     app.mode = Mode::Arcade;
     app.sel = (hero, boss, stage(app, "volcano"));
     app.team = None;
-    app.arcade = Some(ArcadeRun::at(vec![boss; crate::boss::phases(&app.reg.chars[boss].id)], 0).facing(Some(boss)));
+    app.arcade = Some(
+        ArcadeRun::at(vec![boss; crate::boss::phases(&app.reg.chars[boss].id)], 0)
+            .facing(Some(boss)),
+    );
     if let Ok(ally) = std::env::var("UME_ALLY") {
         let ally = find(app, &ally);
         app.answer_ally(Some(ally));
@@ -84,5 +113,9 @@ pub async fn run(app: &mut App, dir: &str) {
     scene(app, dir, 19, 5).await;
     win(app, dir, "together", PLAYED_TICKS).await;
     scene(app, dir, 20, 3).await;
-    assert_eq!((app.sel.0, app.team.is_some(), kind(app)), (hero, std::env::var("UME_ALLY").is_ok(), 4), "the hero is back for the last phase");
+    assert_eq!(
+        (app.sel.0, app.team.is_some(), kind(app)),
+        (hero, std::env::var("UME_ALLY").is_ok(), 4),
+        "the hero is back for the last phase"
+    );
 }

@@ -17,7 +17,13 @@ pub fn native(id: &str) -> NativeChar {
 
 pub fn fighter(id: &str) -> Fighter {
     static CACHE: OnceLock<Mutex<HashMap<String, Arc<OnceLock<Fighter>>>>> = OnceLock::new();
-    let slot = CACHE.get_or_init(Default::default).lock().unwrap().entry(id.into()).or_default().clone();
+    let slot = CACHE
+        .get_or_init(Default::default)
+        .lock()
+        .unwrap()
+        .entry(id.into())
+        .or_default()
+        .clone();
     slot.get_or_init(|| {
         let spec = native(id);
         let def = Arc::new(compile_native(&spec, 1, true));

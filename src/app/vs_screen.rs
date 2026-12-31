@@ -25,7 +25,9 @@ impl App {
                     return;
                 }
                 Ok(true) => {
-                    step_now = step_v + 1; self.audio.sfx(if step_now >= total { "load" } else { "tick" });
+                    step_now = step_v + 1;
+                    self.audio
+                        .sfx(if step_now >= total { "load" } else { "tick" });
                     if let Screen::Vs { step, .. } = &mut self.screen {
                         *step = step_now;
                     }
@@ -45,7 +47,11 @@ impl App {
         }
         if !ready {
             self.holo_chips(step_now, 10.0, 50.0, 62.0);
-            let within = if step_now + 1 == total { self.warm_progress() } else { 0.0 };
+            let within = if step_now + 1 == total {
+                self.warm_progress()
+            } else {
+                0.0
+            };
             self.ui.progress_bar(
                 440.0,
                 75.0,
@@ -56,7 +62,11 @@ impl App {
         } else {
             let blink = 0.55 + 0.45 * (self.ui.t * 6.0).sin().abs();
             self.ui.text(
-                crate::i18n::tr3("PRONTO · PRESSIONE QUALQUER TECLA", "READY · PRESS ANY KEY", "LISTO · PULSA UNA TECLA"),
+                crate::i18n::tr3(
+                    "PRONTO · PRESSIONE QUALQUER TECLA",
+                    "READY · PRESS ANY KEY",
+                    "LISTO · PULSA UNA TECLA",
+                ),
                 640.0,
                 104.0,
                 18.0,
@@ -64,7 +74,10 @@ impl App {
                 Align::Center,
                 true,
             );
-            if t > READ_SECS || self.c.pressed(nav::OK | nav::START) || is_mouse_button_pressed(MouseButton::Left) {
+            if t > READ_SECS
+                || self.c.pressed(nav::OK | nav::START)
+                || is_mouse_button_pressed(MouseButton::Left)
+            {
                 self.finish_fight().await;
             }
         }
@@ -91,7 +104,11 @@ impl App {
                     Ok(true) => break,
                     Ok(false) => {
                         self.ui.begin();
-                        self.holo_loading_screen(st, (st as f32 + 0.5) / total as f32, &self.load_label(st));
+                        self.holo_loading_screen(
+                            st,
+                            (st as f32 + 0.5) / total as f32,
+                            &self.load_label(st),
+                        );
                         next_frame().await;
                     }
                     Err(e) => {
@@ -106,11 +123,22 @@ impl App {
 
     pub(super) async fn finish_fight(&mut self) {
         let Some(sess) = self.pending.sess.take() else {
-            self.screen = Screen::Menu { cur: menu_return::slot() };
+            self.screen = Screen::Menu {
+                cur: menu_return::slot(),
+            };
             return;
         };
         let music = super::music_pick::resolve(sess.stage.music);
-        let bgm = if super::music_pick::picked().is_some() { None } else { self.reg.stages.get(self.sel.2).and_then(|stage| crate::tweaks::track_for(&stage.id)).or_else(|| sess.stage.bgm.clone()).or_else(|| self.market.pick_track()) };
+        let bgm = if super::music_pick::picked().is_some() {
+            None
+        } else {
+            self.reg
+                .stages
+                .get(self.sel.2)
+                .and_then(|stage| crate::tweaks::track_for(&stage.id))
+                .or_else(|| sess.stage.bgm.clone())
+                .or_else(|| self.market.pick_track())
+        };
         // DualShock/DualSense lightbars: P1 blue, P2 red
         self.c.pads.set_light(0, [30, 90, 255]);
         self.c.pads.set_light(1, [255, 40, 60]);

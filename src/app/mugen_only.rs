@@ -16,8 +16,19 @@ impl App {
         if !self.reg.has_bundled_fighters() {
             return false;
         }
-        if matches!(self.screen, Screen::Settings { from_fight: true, .. }) {
-            self.msg = tr3("Termine a luta antes de mudar o elenco.", "Finish the fight before changing the roster.", "Termina el combate antes de cambiar el plantel.").into();
+        if matches!(
+            self.screen,
+            Screen::Settings {
+                from_fight: true,
+                ..
+            }
+        ) {
+            self.msg = tr3(
+                "Termine a luta antes de mudar o elenco.",
+                "Finish the fight before changing the roster.",
+                "Termina el combate antes de cambiar el plantel.",
+            )
+            .into();
             return false;
         }
         let want = !self.settings.mugen_only;
@@ -41,7 +52,10 @@ impl App {
             return None;
         }
         let pool: Vec<usize> = (0..self.reg.chars.len())
-            .filter(|&i| !self.reg.chars[i].broken.get() && (!cfg!(target_arch = "wasm32") || self.reg.showcase(i)))
+            .filter(|&i| {
+                !self.reg.chars[i].broken.get()
+                    && (!cfg!(target_arch = "wasm32") || self.reg.showcase(i))
+            })
             .collect();
         (!pool.is_empty()).then(|| pool[item % pool.len()])
     }

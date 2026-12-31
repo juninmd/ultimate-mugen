@@ -1,5 +1,5 @@
-use super::*;
 use super::record::SETS_KEPT;
+use super::*;
 
 #[test]
 fn rank_moves_through_thresholds() {
@@ -54,7 +54,9 @@ fn match_history_keeps_mode_duration_and_date() {
 
 #[test]
 fn old_sets_without_mode_or_duration_still_load() {
-    let old = Record::parse(r#"{"wins":1,"matches":1,"sets":[{"won":true,"fighter":"kaito","rival":"garan"}]}"#);
+    let old = Record::parse(
+        r#"{"wins":1,"matches":1,"sets":[{"won":true,"fighter":"kaito","rival":"garan"}]}"#,
+    );
     assert_eq!(old.sets.len(), 1);
     assert_eq!(old.sets[0].mode, "");
     assert_eq!(old.sets[0].seconds, 0);
@@ -85,7 +87,9 @@ fn broken_saved_text_falls_back_to_empty_record() {
 #[test]
 fn a_corrupt_card_is_kept_aside_before_starting_over() {
     let mut kept = None;
-    let r = Record::parse_or_keep("{\"wins\": 12, \"matches\": ", |bad| kept = Some(bad.to_string()));
+    let r = Record::parse_or_keep("{\"wins\": 12, \"matches\": ", |bad| {
+        kept = Some(bad.to_string())
+    });
     assert_eq!(r, Record::default());
     assert_eq!(kept.as_deref(), Some("{\"wins\": 12, \"matches\": "));
     let mut touched = false;

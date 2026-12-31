@@ -26,10 +26,7 @@ pub(super) fn posed(d: &CharDef, anim: i32, t: f32) -> Option<(&AnimFrame, (i32,
         acc += f.time;
     }
     let fr = &a.frames[idx];
-    let key = if form_g > 1
-        && fr.group == 1
-        && d.sprites.contains_key(&(form_g, fr.index))
-    {
+    let key = if form_g > 1 && fr.group == 1 && d.sprites.contains_key(&(form_g, fr.index)) {
         (form_g, fr.index)
     } else {
         (fr.group, fr.index)
@@ -88,8 +85,17 @@ impl App {
         let h = spr.height * ks;
         let px = self.ui.x(x) + fr.x * l * k * if mirror { -1.0 } else { 1.0 };
         let py = self.ui.y(y) + fr.y * l * k;
-        let left = if flip { px - (spr.width - spr.axis_x) * ks } else { px - spr.axis_x * ks };
-        Some(PlacedSprite { tex, at: vec2(left, py - spr.axis_y * ks), size: vec2(w, h), flip })
+        let left = if flip {
+            px - (spr.width - spr.axis_x) * ks
+        } else {
+            px - spr.axis_x * ks
+        };
+        Some(PlacedSprite {
+            tex,
+            at: vec2(left, py - spr.axis_y * ks),
+            size: vec2(w, h),
+            flip,
+        })
     }
 
     pub(super) fn char_extent(&mut self, d: &Arc<CharDef>) -> [f32; 4] {
@@ -107,8 +113,20 @@ impl App {
                 measured &= s.image.is_some() || d.indexed.contains_key(&(fr.group, fr.index));
                 let sc = s.scale * l;
                 let (ox, oy, ow, oh) = opaque_box(d, (fr.group, fr.index), s);
-                let (top, left) = (fr.y * l + (oy - s.axis_y) * sc, if fr.flip_h { fr.x * l + (s.width - ow - ox - s.axis_x) * sc } else { fr.x * l + (ox - s.axis_x) * sc });
-                e = [e[0].min(top), e[1].max(top + oh * sc), e[2].min(left), e[3].max(left + ow * sc)];
+                let (top, left) = (
+                    fr.y * l + (oy - s.axis_y) * sc,
+                    if fr.flip_h {
+                        fr.x * l + (s.width - ow - ox - s.axis_x) * sc
+                    } else {
+                        fr.x * l + (ox - s.axis_x) * sc
+                    },
+                );
+                e = [
+                    e[0].min(top),
+                    e[1].max(top + oh * sc),
+                    e[2].min(left),
+                    e[3].max(left + ow * sc),
+                ];
             }
         }
         if e[0] >= e[1] || e[2] >= e[3] {
@@ -131,14 +149,29 @@ impl App {
         fh: f32,
         mirror: bool,
     ) {
-        if crate::model3d::draw_fit(&d.id, anim, (t * 60.0) as i32, self.ui.x(cx), self.ui.y(bottom), fh * self.ui.s, mirror) {
+        if crate::model3d::draw_fit(
+            &d.id,
+            anim,
+            (t * 60.0) as i32,
+            self.ui.x(cx),
+            self.ui.y(bottom),
+            fh * self.ui.s,
+            mirror,
+        ) {
             return;
         }
         let (x, y, k) = self.fit_char(d, cx, bottom, (fw, fh), mirror);
         self.draw_char_k(d, anim, t, x, y, k, mirror);
     }
 
-    pub(super) fn fit_char(&mut self, d: &Arc<CharDef>, cx: f32, bottom: f32, (fw, fh): (f32, f32), mirror: bool) -> (f32, f32, f32) {
+    pub(super) fn fit_char(
+        &mut self,
+        d: &Arc<CharDef>,
+        cx: f32,
+        bottom: f32,
+        (fw, fh): (f32, f32),
+        mirror: bool,
+    ) -> (f32, f32, f32) {
         let e = self.char_extent(d);
         let k = (fh / (e[1] - e[0])).min(fw / (e[3] - e[2])).min(6.0);
         let sgn = if mirror { -1.0 } else { 1.0 };

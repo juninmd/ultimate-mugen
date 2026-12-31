@@ -19,10 +19,18 @@ struct Look {
 
 fn look(kind: AnnounceKind, letters: usize) -> Look {
     if kind == AnnounceKind::Ko {
-        return Look { size: 19.0, accent: Color::new(1.0, 0.22, 0.28, 1.0), ink: Color::new(1.0, 0.93, 0.85, 1.0) };
+        return Look {
+            size: 19.0,
+            accent: Color::new(1.0, 0.22, 0.28, 1.0),
+            ink: Color::new(1.0, 0.93, 0.85, 1.0),
+        };
     }
     let size = if letters > 7 { 10.0 } else { 14.0 };
-    Look { size, accent: Color::new(1.0, 0.74, 0.25, 1.0), ink: Color::new(1.0, 0.97, 0.9, 1.0) }
+    Look {
+        size,
+        accent: Color::new(1.0, 0.74, 0.25, 1.0),
+        ink: Color::new(1.0, 0.97, 0.9, 1.0),
+    }
 }
 
 pub(super) fn height(kind: AnnounceKind) -> f32 {
@@ -38,7 +46,12 @@ fn band<P: Fn(f32, f32) -> Vec2>(p: &P, center: (f32, f32), half_w: f32, half_h:
     let shift = LEAN * half_h;
     let clear = poly::with_a(core, 0.0);
     let half = |from: f32, to: f32| {
-        [p(from + shift, cy - half_h), p(to + shift, cy - half_h), p(to - shift, cy + half_h), p(from - shift, cy + half_h)]
+        [
+            p(from + shift, cy - half_h),
+            p(to + shift, cy - half_h),
+            p(to - shift, cy + half_h),
+            p(from - shift, cy + half_h),
+        ]
     };
     let solid = half_w * 0.45;
     poly::grad_h(&half(cx - half_w, cx - solid), clear, core);
@@ -59,16 +72,38 @@ pub(super) fn draw(ui: &Ui, p: impl Fn(f32, f32) -> Vec2, s: f32, w: f32, a: &An
     let (cx, cy) = (w / 2.0, BASE_H * height(a.kind));
     let half_h = look.size * fit * 0.7;
     let half_w = (measure(look.size * fit) * 0.5 + 34.0) * (0.5 + 0.5 * ease);
-    band(&p, (cx, cy), half_w, half_h, Color::new(0.03, 0.02, 0.09, 0.72 * alpha));
+    band(
+        &p,
+        (cx, cy),
+        half_w,
+        half_h,
+        Color::new(0.03, 0.02, 0.09, 0.72 * alpha),
+    );
     for edge in [-half_h, half_h] {
-        band(&p, (cx - edge * LEAN, cy + edge), half_w * 0.92, 0.4, poly::with_a(look.accent, 0.95 * alpha));
+        band(
+            &p,
+            (cx - edge * LEAN, cy + edge),
+            half_w * 0.92,
+            0.4,
+            poly::with_a(look.accent, 0.95 * alpha),
+        );
     }
     let fs = (size * s).max(9.0) as u16;
     let d = measure_text(&label, font, fs, 1.0);
     let c = p(cx, cy);
     let (x, y) = (c.x - d.width * 0.5, c.y + size * 0.35 * s);
     let put = |dx: f32, dy: f32, color: Color| {
-        draw_text_ex(&label, x + dx, y + dy, TextParams { font, font_size: fs, color, ..Default::default() });
+        draw_text_ex(
+            &label,
+            x + dx,
+            y + dy,
+            TextParams {
+                font,
+                font_size: fs,
+                color,
+                ..Default::default()
+            },
+        );
     };
     let o = size * 0.045 * s;
     put(o * 1.6, o * 2.2, Color::new(0.0, 0.0, 0.03, 0.6 * alpha));

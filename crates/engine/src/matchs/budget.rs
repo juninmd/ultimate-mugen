@@ -7,11 +7,17 @@ const CROWD_PROJECTILES_RESERVED: usize = 64;
 
 impl Match {
     fn priority_spawner(&self, i: usize) -> bool {
-        self.fighters.get(i).is_some_and(|f| f.side == 0 || f.piloted)
+        self.fighters
+            .get(i)
+            .is_some_and(|f| f.side == 0 || f.piloted)
     }
 
     fn crowd_room(&self, i: usize, used: usize, max: usize, reserved: usize) -> bool {
-        let limit = if self.crowded() && !self.priority_spawner(i) { max.saturating_sub(reserved) } else { max };
+        let limit = if self.crowded() && !self.priority_spawner(i) {
+            max.saturating_sub(reserved)
+        } else {
+            max
+        };
         used < limit
     }
 
@@ -25,7 +31,12 @@ impl Match {
     }
 
     pub(super) fn projectile_room(&self, i: usize) -> bool {
-        self.crowd_room(i, self.projectiles.len(), MAX_PROJECTILES, CROWD_PROJECTILES_RESERVED)
+        self.crowd_room(
+            i,
+            self.projectiles.len(),
+            MAX_PROJECTILES,
+            CROWD_PROJECTILES_RESERVED,
+        )
     }
 
     pub(super) fn push_explod(&mut self, e: Explod, i: usize) {

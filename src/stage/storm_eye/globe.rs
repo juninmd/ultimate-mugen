@@ -18,7 +18,13 @@ pub(crate) fn draw(view: &View, m: &Match, tone: Color) {
         glow(x, y, radius * 0.35, faded(WHITE, 0.55 * fade));
     });
     for (share, width, alpha) in [(1.0, 5.0, 0.9), (0.86, 2.4, 0.6), (0.66, 1.6, 0.4)] {
-        draw_circle_lines(x, y, radius * share, width * s * fade, faded(tone, alpha * fade));
+        draw_circle_lines(
+            x,
+            y,
+            radius * share,
+            width * s * fade,
+            faded(tone, alpha * fade),
+        );
     }
     let turn = if still() { 0.0 } else { life * 5.0 };
     for k in 0..7 {
@@ -28,10 +34,20 @@ pub(crate) fn draw(view: &View, m: &Match, tone: Color) {
         let mut last = None;
         for step in 0..=12 {
             let angle = start + step as f32 * 0.22;
-            let at = vec2(x + angle.cos() * wide, y + radius * tilt + angle.sin() * wide * 0.16);
+            let at = vec2(
+                x + angle.cos() * wide,
+                y + radius * tilt + angle.sin() * wide * 0.16,
+            );
             if let Some(from) = last.replace(at) {
                 let from: Vec2 = from;
-                draw_line(from.x, from.y, at.x, at.y, 2.6 * s * fade, faded(WHITE, 0.75 * fade));
+                draw_line(
+                    from.x,
+                    from.y,
+                    at.x,
+                    at.y,
+                    2.6 * s * fade,
+                    faded(WHITE, 0.75 * fade),
+                );
             }
         }
     }

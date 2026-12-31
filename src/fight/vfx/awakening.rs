@@ -74,12 +74,31 @@ pub(super) fn color_of(f: &Fighter) -> Option<Rgb> {
 }
 
 pub(super) fn color_as(f: &Fighter, form: u8) -> Option<Rgb> {
-    f.awakening_look_as(form).filter(|_| form > 0).map(|look| unit(look.color))
+    f.awakening_look_as(form)
+        .filter(|_| form > 0)
+        .map(|look| unit(look.color))
 }
 
-pub(crate) fn draw_emblem(center: Vec2, [radius, reach]: [f32; 2], look: &AwakeningLook, form: u8, clock: f32, fade: f32) {
+pub(crate) fn draw_emblem(
+    center: Vec2,
+    [radius, reach]: [f32; 2],
+    look: &AwakeningLook,
+    form: u8,
+    clock: f32,
+    fade: f32,
+) {
     let Some(emblem) = look.emblem else { return };
-    let scene = Scene { t: clock, k: 1.0, grow: 1.0, h: BODY, form, facing: 1.0, main: unit(look.color), accent: unit(look.accent), front: false };
+    let scene = Scene {
+        t: clock,
+        k: 1.0,
+        grow: 1.0,
+        h: BODY,
+        form,
+        facing: 1.0,
+        main: unit(look.color),
+        accent: unit(look.accent),
+        front: false,
+    };
     let scale = radius / scene.radius();
     let mut pen = Pen::new(center - scene.halo() * scale, scale, fade);
     emblem::draw(&mut pen, &scene, emblem);
@@ -92,7 +111,14 @@ fn ease_out(t: f32) -> f32 {
 }
 
 impl Vfx {
-    pub(super) fn draw_awakening(&self, tp: &dyn Fn(f32, f32) -> Vec2, scale: f32, f: &Fighter, at: AuraAnchor, front: bool) {
+    pub(super) fn draw_awakening(
+        &self,
+        tp: &dyn Fn(f32, f32) -> Vec2,
+        scale: f32,
+        f: &Fighter,
+        at: AuraAnchor,
+        front: bool,
+    ) {
         let Some(look) = look_of(f) else { return };
         let ticks = f.form_time as f32;
         let settled = ((ticks - ENTRANCE_TICKS) / SETTLE_TICKS).clamp(0.0, 1.0);

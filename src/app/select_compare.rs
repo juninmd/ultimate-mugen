@@ -23,8 +23,12 @@ thread_local! {
 }
 
 fn stepped(view: &[usize], current: usize, by: isize) -> usize {
-    let Some(last) = view.len().checked_sub(1) else { return current };
-    let at = view.iter().position(|&i| i == current).map_or(0, |at| (at as isize + by).rem_euclid(last as isize + 1) as usize);
+    let Some(last) = view.len().checked_sub(1) else {
+        return current;
+    };
+    let at = view.iter().position(|&i| i == current).map_or(0, |at| {
+        (at as isize + by).rem_euclid(last as isize + 1) as usize
+    });
     view[at]
 }
 
@@ -34,9 +38,21 @@ impl App {
     }
 
     pub(super) fn compare_chip(&mut self) {
-        let Screen::Select { cur, picking, picked } = self.screen else { return };
-        let label = format!("{}{}", self.key_tag("C"), tr3("COMPARAR CARTAS", "COMPARE CARDS", "COMPARAR CARTAS"));
-        if !self.select_chip_w(CHIP.0, CHIP.1, CHIP.2, &label, false) && !is_key_pressed(KeyCode::C) {
+        let Screen::Select {
+            cur,
+            picking,
+            picked,
+        } = self.screen
+        else {
+            return;
+        };
+        let label = format!(
+            "{}{}",
+            self.key_tag("C"),
+            tr3("COMPARAR CARTAS", "COMPARE CARDS", "COMPARAR CARTAS")
+        );
+        if !self.select_chip_w(CHIP.0, CHIP.1, CHIP.2, &label, false) && !is_key_pressed(KeyCode::C)
+        {
             return;
         }
         let side = picking.min(1);
@@ -50,7 +66,9 @@ impl App {
     }
 
     pub(super) fn compare_page(&mut self) -> bool {
-        let Some(mut duel) = DUEL.with(Cell::get) else { return false };
+        let Some(mut duel) = DUEL.with(Cell::get) else {
+            return false;
+        };
         let dt = get_frame_time();
         duel.age += dt;
         let leave = is_key_pressed(KeyCode::C) || self.c.pressed(nav::BACK);
@@ -70,15 +88,39 @@ impl App {
         self.compare_previews(duel, dt);
         self.select_backdrop(duel.ids[duel.side]);
         crate::wide_art::veil(Color::new(0.02, 0.01, 0.06, 0.6));
-        self.ui.text(tr3("CARTAS DOS LUTADORES", "FIGHTER CARDS", "CARTAS DE LOS LUCHADORES"), VW / 2.0, 48.0, 30.0, hex("#ffcc33"), Align::Center, true);
+        self.ui.text(
+            tr3(
+                "CARTAS DOS LUTADORES",
+                "FIGHTER CARDS",
+                "CARTAS DE LOS LUCHADORES",
+            ),
+            VW / 2.0,
+            48.0,
+            30.0,
+            hex("#ffcc33"),
+            Align::Center,
+            true,
+        );
         for side in 0..2 {
             self.compare_card(side, duel.ids[side], duel.age, duel.side == side);
             self.compare_arrows(side, duel.side == side);
         }
         self.compare_verdict(duel.ids, duel.age);
         if !self.c.touch.enabled {
-            let hint = tr3("ESQ/DIR trocam o lutador  ·  CIMA/BAIXO mudam de carta  ·  ENTER escolhe", "LEFT/RIGHT change the fighter  ·  UP/DOWN switch cards  ·  ENTER picks", "IZQ/DER cambian el luchador  ·  ARRIBA/ABAJO cambian de carta  ·  ENTER elige");
-            self.ui.text(hint, VW / 2.0, 700.0, 15.0, hex("#a79fc4"), Align::Center, false);
+            let hint = tr3(
+                "ESQ/DIR trocam o lutador  ·  CIMA/BAIXO mudam de carta  ·  ENTER escolhe",
+                "LEFT/RIGHT change the fighter  ·  UP/DOWN switch cards  ·  ENTER picks",
+                "IZQ/DER cambian el luchador  ·  ARRIBA/ABAJO cambian de carta  ·  ENTER elige",
+            );
+            self.ui.text(
+                hint,
+                VW / 2.0,
+                700.0,
+                15.0,
+                hex("#a79fc4"),
+                Align::Center,
+                false,
+            );
         }
         DUEL.with(|open| open.set(Some(duel)));
         true
@@ -100,7 +142,11 @@ impl App {
                 duel.side = side;
             }
         }
-        duel.ids[duel.side] = if by == 0 { duel.ids[duel.side] } else { stepped(&self.char_view(), duel.ids[duel.side], by as isize) };
+        duel.ids[duel.side] = if by == 0 {
+            duel.ids[duel.side]
+        } else {
+            stepped(&self.char_view(), duel.ids[duel.side], by as isize)
+        };
         if duel.ids != before.0 {
             self.sel_dwell = 0.0;
             duel.age = duel.age.min(0.35);
@@ -116,8 +162,14 @@ impl App {
         for i in duel.ids {
             let entry = &self.reg.chars[i];
             #[cfg(target_arch = "wasm32")]
-            if self.sel_dwell >= 0.25 { let _ = crate::web_sprites::ready(entry); }
-            if self.sel_dwell < 0.12 || entry.preview_in_use(1) || entry.broken.get() || !entry.tile_art_ready() {
+            if self.sel_dwell >= 0.25 {
+                let _ = crate::web_sprites::ready(entry);
+            }
+            if self.sel_dwell < 0.12
+                || entry.preview_in_use(1)
+                || entry.broken.get()
+                || !entry.tile_art_ready()
+            {
                 continue;
             }
             entry.stream_preview(1);
@@ -125,10 +177,24 @@ impl App {
     }
 
     fn compare_arrows(&self, side: usize, active: bool) {
-        let color = alpha(if active { side_accent(side) } else { WHITE }, if active { 1.0 } else { 0.4 });
-        for (x, out) in [(CARD_X[side] - 34.0, -1.0), (CARD_X[side] + CARD_W + 34.0, 1.0)] {
-            let nudge = if active { (self.ui.t * 5.0).sin() * 3.0 * out } else { 0.0 };
-            let points = [vec2(x + 14.0 * out + nudge, 335.0), vec2(x - 9.0 * out + nudge, 313.0), vec2(x - 9.0 * out + nudge, 357.0)];
+        let color = alpha(
+            if active { side_accent(side) } else { WHITE },
+            if active { 1.0 } else { 0.4 },
+        );
+        for (x, out) in [
+            (CARD_X[side] - 34.0, -1.0),
+            (CARD_X[side] + CARD_W + 34.0, 1.0),
+        ] {
+            let nudge = if active {
+                (self.ui.t * 5.0).sin() * 3.0 * out
+            } else {
+                0.0
+            };
+            let points = [
+                vec2(x + 14.0 * out + nudge, 335.0),
+                vec2(x - 9.0 * out + nudge, 313.0),
+                vec2(x - 9.0 * out + nudge, 357.0),
+            ];
             crate::poly::solid(&points.map(|p| self.sp(p.x, p.y)), color);
         }
     }
@@ -141,7 +207,14 @@ mod tests {
     #[test]
     fn the_arrows_go_around_the_list_the_player_filtered() {
         let view = [4, 9, 2];
-        assert_eq!((stepped(&view, 2, 1), stepped(&view, 4, -1), stepped(&view, 4, 1)), (4, 2, 9));
+        assert_eq!(
+            (
+                stepped(&view, 2, 1),
+                stepped(&view, 4, -1),
+                stepped(&view, 4, 1)
+            ),
+            (4, 2, 9)
+        );
         assert_eq!((stepped(&view, 77, 1), stepped(&[], 5, 1)), (4, 5));
     }
 }

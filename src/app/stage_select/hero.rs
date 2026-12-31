@@ -40,14 +40,17 @@ impl App {
         let [a, b, c] = card.theme;
         let (left, right) = crate::wide_art::span(&self.ui);
         let wide = right - left;
-        self.ui.gradient_v(left, 0.0, wide, VH * 0.5, rgb(a), rgb(b));
-        self.ui.gradient_v(left, VH * 0.5, wide, VH * 0.5, rgb(b), rgb(c));
+        self.ui
+            .gradient_v(left, 0.0, wide, VH * 0.5, rgb(a), rgb(b));
+        self.ui
+            .gradient_v(left, VH * 0.5, wide, VH * 0.5, rgb(b), rgb(c));
         let index = i.checked_sub(1);
         let hero = index.and_then(|idx| self.reg.stage_hero_image(idx));
         let hero = hero.or_else(|| self.stage_preview_gated(i, requested, true));
         if let Some(image) = hero {
             let zoom = 1.06 + 0.03 * (self.ui.t * 0.25).sin();
-            let (texture, source) = self.stage_image(&image, (0.0, 0.0, VW, VH), zoom, WHITE, false);
+            let (texture, source) =
+                self.stage_image(&image, (0.0, 0.0, VW, VH), zoom, WHITE, false);
             crate::wide_art::extend(&self.ui, &texture, source, WHITE);
         }
         let shade = |a: f32| Color::new(0.0, 0.0, 0.02, a);

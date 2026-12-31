@@ -144,7 +144,11 @@ impl Fighter {
         let rule = self.base_def.passives.signature.as_ref()?;
         let meter = self.passive.signature.meter;
         Some(SignatureView {
-            ratio: if rule.max > 0.0 { (meter / rule.max).clamp(0.0, 1.0) } else { 0.0 },
+            ratio: if rule.max > 0.0 {
+                (meter / rule.max).clamp(0.0, 1.0)
+            } else {
+                0.0
+            },
             tier: rule.tier_index(meter),
             tiers: rule.tiers.len(),
         })

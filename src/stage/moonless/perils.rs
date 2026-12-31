@@ -59,7 +59,13 @@ fn pool(view: &View, m: &Match, peril: &Peril) {
         let side = (k as f32 + 0.5) / CLAWS as f32 * 2.0 - 1.0;
         let twitch = wave(m, 0.32, k as f32 * 1.7);
         let tall = (6.0 + 15.0 * near * twitch) * s;
-        finger(vec2(x + side * half * 0.8 * grown, y), side, tall, 4.0 * s, near);
+        finger(
+            vec2(x + side * half * 0.8 * grown, y),
+            side,
+            tall,
+            4.0 * s,
+            near,
+        );
     }
     let edge = faded(BLOOD, 0.35 + 0.6 * near);
     for way in [-1.0, 1.0] {
@@ -93,14 +99,17 @@ fn claws(view: &View, peril: &Peril) {
     let (x, y) = (view.x(peril.x), view.y(5.0));
     let half = peril.nature.half * s;
     let grown = (peril.age as f32 / 5.0).min(1.0) * (1.0 - ((life - 0.6) / 0.4).max(0.0));
-    draw_ellipse_segments(x, y, half, 9.0 * s, 0.0, 28, faded(NIGHT, 1.0 - life * life));
+    draw_ellipse_segments(
+        x,
+        y,
+        half,
+        9.0 * s,
+        0.0,
+        28,
+        faded(NIGHT, 1.0 - life * life),
+    );
     additive(|| {
-        glow(
-            x,
-            y - 40.0 * s,
-            92.0 * s,
-            faded(VIOLET, 0.55 * grown),
-        );
+        glow(x, y - 40.0 * s, 92.0 * s, faded(VIOLET, 0.55 * grown));
         glow(x, y, 60.0 * s, faded(BLOOD, 0.45 * grown));
     });
     for k in 0..CLAWS {

@@ -47,7 +47,10 @@ impl Set<'_> {
         if self.calm || self.quake <= 0.0 {
             return Vec2::ZERO;
         }
-        vec2((self.t * 91.0).sin() + (self.t * 57.0).cos(), (self.t * 77.0).cos()) * self.quake
+        vec2(
+            (self.t * 91.0).sin() + (self.t * 57.0).cos(),
+            (self.t * 77.0).cos(),
+        ) * self.quake
     }
 
     pub fn half_wide(&self) -> f32 {
@@ -64,7 +67,11 @@ impl Set<'_> {
     }
 
     pub fn pen(&self, fade: f32) -> Pen {
-        Pen::facing(self.screen(Vec2::ZERO), vec2(self.dir, 1.0) * self.ui.s, fade)
+        Pen::facing(
+            self.screen(Vec2::ZERO),
+            vec2(self.dir, 1.0) * self.ui.s,
+            fade,
+        )
     }
 
     pub fn light(&self, fade: f32, draw: impl FnOnce(&mut Pen)) {
@@ -89,15 +96,38 @@ impl Set<'_> {
     pub fn sky(&self, top: Rgb, middle: Rgb, bottom: Rgb) {
         let (wide, up) = (self.half_wide() + 20.0, self.reach_up() + 20.0);
         self.ink(1.0, |pen| {
-            for (y0, y1, a, b) in [(-up, VH * 0.55, top, middle), (VH * 0.55, VH + up, middle, bottom)] {
-                pen.quad([vec2(-wide, y0), vec2(wide, y0), vec2(wide, y1), vec2(-wide, y1)], [a, a, b, b], [1.0; 4]);
+            for (y0, y1, a, b) in [
+                (-up, VH * 0.55, top, middle),
+                (VH * 0.55, VH + up, middle, bottom),
+            ] {
+                pen.quad(
+                    [
+                        vec2(-wide, y0),
+                        vec2(wide, y0),
+                        vec2(wide, y1),
+                        vec2(-wide, y1),
+                    ],
+                    [a, a, b, b],
+                    [1.0; 4],
+                );
             }
         });
     }
 
     pub fn veil(&self, color: Rgb, alpha: f32) {
         let (wide, up) = (self.half_wide() + 20.0, self.reach_up() + 20.0);
-        self.ink(alpha, |pen| pen.quad([vec2(-wide, -up), vec2(wide, -up), vec2(wide, VH + up), vec2(-wide, VH + up)], [color; 4], [1.0; 4]));
+        self.ink(alpha, |pen| {
+            pen.quad(
+                [
+                    vec2(-wide, -up),
+                    vec2(wide, -up),
+                    vec2(wide, VH + up),
+                    vec2(-wide, VH + up),
+                ],
+                [color; 4],
+                [1.0; 4],
+            )
+        });
     }
 
     pub fn flash(&self, at: f32, secs: f32, color: Rgb) {
@@ -121,18 +151,34 @@ impl Set<'_> {
         let x = |screen: f32| ((screen - self.ui.x(0.0)) / s - MIDDLE) * self.dir - jolt.x;
         let y = |screen: f32| (screen - self.ui.y(0.0)) / s - jolt.y;
         let (a, b) = (x(sprite.at.x), x(sprite.at.x + sprite.size.x));
-        Some([vec2(a.min(b), y(sprite.at.y)), vec2(a.max(b), y(sprite.at.y + sprite.size.y))])
+        Some([
+            vec2(a.min(b), y(sprite.at.y)),
+            vec2(a.max(b), y(sprite.at.y + sprite.size.y)),
+        ])
     }
 
     pub fn close_up(&mut self, actor: &Actor, stand: Stand, room: f32) -> (Stand, Vec2) {
-        let Some([low, high]) = self.bounds(actor, &stand) else { return (stand, vec2(0.0, 300.0)) };
+        let Some([low, high]) = self.bounds(actor, &stand) else {
+            return (stand, vec2(0.0, 300.0));
+        };
         let shift = stand.at - vec2((low.x + high.x) * 0.5, low.y - room);
-        let tip = vec2((high.x - low.x) * 0.5 + stand.at.x, room + (high.y - low.y) * 0.3);
-        (Stand { at: stand.at + shift, ..stand }, tip)
+        let tip = vec2(
+            (high.x - low.x) * 0.5 + stand.at.x,
+            room + (high.y - low.y) * 0.3,
+        );
+        (
+            Stand {
+                at: stand.at + shift,
+                ..stand
+            },
+            tip,
+        )
     }
 
     pub fn show(&mut self, actor: &Actor, stand: &Stand, tint: Color, rim: Option<(Rgb, f32)>) {
-        let Some(sprite) = self.place(actor, stand) else { return };
+        let Some(sprite) = self.place(actor, stand) else {
+            return;
+        };
         if let Some((color, alpha)) = rim {
             sprite.contour(stand.tall * 0.011 * self.ui.s, paint(color, alpha));
         }
@@ -146,6 +192,8 @@ impl Set<'_> {
     }
 
     pub fn shadow(&self, at: Vec2, wide: f32) {
-        self.ink(1.0, |pen| pen.disc(at, vec2(wide, wide * 0.16), [[0.0; 3]; 2], [0.55, 0.0]));
+        self.ink(1.0, |pen| {
+            pen.disc(at, vec2(wide, wide * 0.16), [[0.0; 3]; 2], [0.55, 0.0])
+        });
     }
 }

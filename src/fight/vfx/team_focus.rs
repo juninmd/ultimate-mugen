@@ -9,7 +9,10 @@ impl Vfx {
         if !m.crowded() {
             return None;
         }
-        let humans: Vec<&Fighter> = m.roots().filter(|f| !f.destroyed && self.human.contains(&f.id)).collect();
+        let humans: Vec<&Fighter> = m
+            .roots()
+            .filter(|f| !f.destroyed && self.human.contains(&f.id))
+            .collect();
         let live: Vec<&Fighter> = humans.iter().copied().filter(|f| f.alive).collect();
         let framed = if live.is_empty() { humans } else { live };
         if framed.is_empty() {

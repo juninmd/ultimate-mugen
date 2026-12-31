@@ -25,7 +25,8 @@ pub struct Footwork {
 
 impl Footwork {
     pub(crate) fn read(&mut self, bits: u32, facing: f32) {
-        let axis = |plus: u32, minus: u32| i32::from(bits & plus != 0) - i32::from(bits & minus != 0);
+        let axis =
+            |plus: u32, minus: u32| i32::from(bits & plus != 0) - i32::from(bits & minus != 0);
         if self.leap == 0 {
             self.side = axis(k::LANE_DOWN, k::LANE_UP) as f32;
         }
@@ -35,14 +36,22 @@ impl Footwork {
     }
 
     fn read_spring(&mut self, bits: u32) {
-        let low = if bits & k::MOTION != 0 { bits & k::D != 0 } else { self.radial < 0 };
+        let low = if bits & k::MOTION != 0 {
+            bits & k::D != 0
+        } else {
+            self.radial < 0
+        };
         let jump = bits & k::JUMP != 0;
         self.spring = match (jump, self.jumping) {
             (true, false) if !low && self.crouched > 0 => FRESH_PRESS,
             (true, _) => (self.spring - 1).max(0),
             (false, _) => 0,
         };
-        self.crouched = if low { TAP_GAP } else { (self.crouched - 1).max(0) };
+        self.crouched = if low {
+            TAP_GAP
+        } else {
+            (self.crouched - 1).max(0)
+        };
         self.jumping = jump;
     }
 
@@ -53,12 +62,19 @@ impl Footwork {
 
 impl Fighter {
     pub(crate) fn free_feet(&self) -> bool {
-        self.alive && self.ctrl && self.state_type == 'S' && self.move_type == 'I' && self.hit_pause == 0 && self.hit_shake == 0
+        self.alive
+            && self.ctrl
+            && self.state_type == 'S'
+            && self.move_type == 'I'
+            && self.hit_pause == 0
+            && self.hit_shake == 0
     }
 
     pub(crate) fn read_ring_buttons(&mut self, raw: u32) {
         if raw & k::MOTION != 0 {
-            self.cmd.active.retain(|name| &**name != "holdup" && &**name != "holddown");
+            self.cmd
+                .active
+                .retain(|name| &**name != "holdup" && &**name != "holddown");
         }
         if raw & k::JUMP != 0 {
             self.cmd.active.insert("holdup".into());
@@ -66,7 +82,11 @@ impl Fighter {
     }
 
     pub fn strafe(&self) -> f32 {
-        if self.footwork.leap > 0 || self.free_feet() { self.footwork.side } else { 0.0 }
+        if self.footwork.leap > 0 || self.free_feet() {
+            self.footwork.side
+        } else {
+            0.0
+        }
     }
 }
 
@@ -74,7 +94,9 @@ impl Match {
     pub(super) fn walk_around(&mut self) {
         let held = self.pause.is_some() || !(1..=2).contains(&self.round_state);
         for i in self.root_indices() {
-            let Some(rival) = self.enemy(i, 0) else { continue };
+            let Some(rival) = self.enemy(i, 0) else {
+                continue;
+            };
             let free = self.fighters[i].free_feet() && !held;
             let f = &mut self.fighters[i];
             f.footwork.rest = (f.footwork.rest - 1).max(0);
@@ -104,8 +126,16 @@ impl Match {
     fn begin_dodge(&mut self, i: usize) {
         let f = &mut self.fighters[i];
         f.footwork.rest = LEAP_REST;
-        let state = if f.footwork.side != 0.0 || f.footwork.radial == 0 { 0 } else if f.footwork.radial > 0 { RUN } else { BACKDASH };
-        if state != 0 && (f.def.states.contains_key(&state) || self.common.states.contains_key(&state)) {
+        let state = if f.footwork.side != 0.0 || f.footwork.radial == 0 {
+            0
+        } else if f.footwork.radial > 0 {
+            RUN
+        } else {
+            BACKDASH
+        };
+        if state != 0
+            && (f.def.states.contains_key(&state) || self.common.states.contains_key(&state))
+        {
             let own = self.fighters[i].def.clone();
             self.change_state(i, state, own);
             return;

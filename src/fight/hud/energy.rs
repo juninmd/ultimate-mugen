@@ -66,7 +66,19 @@ impl EnergyFx {
         let dir = if side == 0 { 1.0 } else { -1.0 };
         let cell = |x: f32, w: f32| slant::quad(p, side, x, c.y, w, h);
         let seg = ((c.w - GAP * (SEGMENTS as f32 - 1.0)) / SEGMENTS as f32).max(4.0);
-        slant::plate(p, s, side, &Plate { x: c.x, y: c.y, w: c.w, h, rim: 0.7, accent: WHITE });
+        slant::plate(
+            p,
+            s,
+            side,
+            &Plate {
+                x: c.x,
+                y: c.y,
+                w: c.w,
+                h,
+                rim: 0.7,
+                accent: WHITE,
+            },
+        );
         for i in 0..SEGMENTS {
             let sx = if side == 0 {
                 c.x + i as f32 * (seg + GAP)
@@ -97,7 +109,14 @@ impl EnergyFx {
                 let body = cell(fx, fw);
                 poly::grad_v(&body, poly::shade(col, 1.6), poly::shade(col, 0.5));
                 poly::grad_v(
-                    &slant::quad(p, side, fx + slant::lean(side) * h * 0.6, c.y + 0.3, fw, h * 0.36),
+                    &slant::quad(
+                        p,
+                        side,
+                        fx + slant::lean(side) * h * 0.6,
+                        c.y + 0.3,
+                        fw,
+                        h * 0.36,
+                    ),
                     Color::new(1.0, 1.0, 1.0, 0.55),
                     Color::new(1.0, 1.0, 1.0, 0.0),
                 );
@@ -109,7 +128,10 @@ impl EnergyFx {
                     let x0 = fx - STRIPE_PITCH + k as f32 * STRIPE_PITCH + dir * base;
                     let (from, to) = (x0.max(lo), (x0 + 1.8).min(hi));
                     if to - from > 0.3 {
-                        poly::solid(&cell(from, to - from), Color::new(1.0, 1.0, 1.0, 0.12 + 0.1 * charging));
+                        poly::solid(
+                            &cell(from, to - from),
+                            Color::new(1.0, 1.0, 1.0, 0.12 + 0.1 * charging),
+                        );
                     }
                 }
                 if !full {
@@ -133,15 +155,17 @@ impl EnergyFx {
                         p(tip_x, c.y + h * 0.5),
                         s * 0.85,
                         gt + i as f32 * 0.3,
-                        Color::new(1.0, 0.96, 0.78, (0.45 + 0.35 * pulse + 0.4 * flash).min(1.0)),
+                        Color::new(
+                            1.0,
+                            0.96,
+                            0.78,
+                            (0.45 + 0.35 * pulse + 0.4 * flash).min(1.0),
+                        ),
                     );
                 }
             }
             if flash > 0.0 && lvl as usize == i + 1 {
-                poly::solid(
-                    &cell(sx, seg),
-                    Color::new(1.0, 1.0, 1.0, 0.7 * flash),
-                );
+                poly::solid(&cell(sx, seg), Color::new(1.0, 1.0, 1.0, 0.7 * flash));
             }
         }
     }

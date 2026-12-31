@@ -10,7 +10,9 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
     app.team = None;
     app.start_fight().await;
     {
-        let App { session, c, audio, .. } = app;
+        let App {
+            session, c, audio, ..
+        } = app;
         let s = session.as_mut().unwrap();
         for _ in 0..600 {
             if s.m.round_state == 2 && s.m.fighters[0].ctrl {

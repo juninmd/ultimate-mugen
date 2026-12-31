@@ -1,4 +1,4 @@
-use super::{ArenaLayout, Fighter, Match, V2, asf};
+use super::{asf, ArenaLayout, Fighter, Match, V2};
 
 pub const ARENA_HALF_WIDTH: f32 = 554.0;
 pub const ENGINE_STATE_ARENA_EXIT: i32 = 19903;
@@ -11,7 +11,13 @@ const ARENA_KNOCKOUT_SLACK: f32 = 120.0;
 const ARENA_ZOOM_SLACK: f32 = 1.25;
 const COURT_ZOOM: f32 = 1.14;
 const FOCUS_EASE: f32 = 0.35;
-pub(super) fn platform_floor(layout: &ArenaLayout, x: f32, previous_y: f32, vertical_speed: f32, half: f32) -> f32 {
+pub(super) fn platform_floor(
+    layout: &ArenaLayout,
+    x: f32,
+    previous_y: f32,
+    vertical_speed: f32,
+    half: f32,
+) -> f32 {
     if x.abs() > half {
         return ARENA_EXIT_DEPTH;
     }
@@ -27,10 +33,17 @@ impl Match {
         self.stage.bound_left = -self.arena_half;
         self.stage.bound_right = self.arena_half;
         self.zoom_max = (ARENA_HALF_WIDTH * 2.0 + 48.0) / super::BASE_W;
-        let spawn_offsets = [ARENA_P1_SPAWN_X - self.stage.p1x, ARENA_P2_SPAWN_X - self.stage.p2x];
+        let spawn_offsets = [
+            ARENA_P1_SPAWN_X - self.stage.p1x,
+            ARENA_P2_SPAWN_X - self.stage.p2x,
+        ];
         self.stage.p1x = ARENA_P1_SPAWN_X;
         self.stage.p2x = ARENA_P2_SPAWN_X;
-        for fighter in self.fighters.iter_mut().filter(|fighter| !fighter.is_helper) {
+        for fighter in self
+            .fighters
+            .iter_mut()
+            .filter(|fighter| !fighter.is_helper)
+        {
             fighter.pos.x += spawn_offsets[fighter.side.min(1)];
         }
         self.place_elixir();
@@ -43,10 +56,18 @@ impl Match {
 
     pub(crate) fn mugen_screen_edge(&self, right: bool) -> f32 {
         if self.ring3d.is_some() {
-            return if right { self.stage.bound_right } else { self.stage.bound_left };
+            return if right {
+                self.stage.bound_right
+            } else {
+                self.stage.bound_left
+            };
         }
         let half = self.view_w / 2.0;
-        let edge = if right { self.camera.x + half } else { self.camera.x - half };
+        let edge = if right {
+            self.camera.x + half
+        } else {
+            self.camera.x - half
+        };
         match (self.power_arena, right) {
             (false, _) => edge,
             (true, true) => edge.min(self.arena_half),
@@ -55,7 +76,10 @@ impl Match {
     }
 
     pub(super) fn arena_exit_pending(&self) -> bool {
-        self.power_arena && self.roots().any(|f| f.state_no == ENGINE_STATE_ARENA_EXIT && f.alive)
+        self.power_arena
+            && self
+                .roots()
+                .any(|f| f.state_no == ENGINE_STATE_ARENA_EXIT && f.alive)
     }
 
     pub(super) fn power_arena_ring_outs(&mut self) {
@@ -93,8 +117,14 @@ impl Match {
             f.hit_pause = 0;
             f.hit_shake = 0;
             f.unhittable = 120;
-            f.vel = V2 { x: (f.vel.x.abs() * 0.7).clamp(2.5, 5.0), y: f.vel.y.clamp(1.0, 3.2) };
-            if let Some(animation) = [5050, 5030, 41, 40].into_iter().find(|anim| f.def.anims.contains_key(anim)) {
+            f.vel = V2 {
+                x: (f.vel.x.abs() * 0.7).clamp(2.5, 5.0),
+                y: f.vel.y.clamp(1.0, 3.2),
+            };
+            if let Some(animation) = [5050, 5030, 41, 40]
+                .into_iter()
+                .find(|anim| f.def.anims.contains_key(anim))
+            {
                 f.change_anim_own(animation, 1);
             }
         }
@@ -112,30 +142,59 @@ impl Match {
         let span = (right - left).max(0.0);
         let overview = ((span - 160.0) / (ARENA_HALF_WIDTH * 1.4)).clamp(0.0, 1.0);
         let target = 1.0 + (self.zoom_max - 1.0) * overview;
-        let (highest, lowest) = self.roots()
-            .filter(|fighter| !fighter.destroyed && !fighter.ikemen.standby && fighter.move_camera[1] && followed(self, fighter.side))
-            .fold((f32::INFINITY, f32::NEG_INFINITY), |(high, low), fighter| {
-                let y = if fighter.state_no == ENGINE_STATE_ARENA_EXIT { fighter.pos.y.min(90.0) } else { fighter.pos.y };
-                (high.min(y), low.max(y))
-            });
+        let (highest, lowest) = self
+            .roots()
+            .filter(|fighter| {
+                !fighter.destroyed
+                    && !fighter.ikemen.standby
+                    && fighter.move_camera[1]
+                    && followed(self, fighter.side)
+            })
+            .fold(
+                (f32::INFINITY, f32::NEG_INFINITY),
+                |(high, low), fighter| {
+                    let y = if fighter.state_no == ENGINE_STATE_ARENA_EXIT {
+                        fighter.pos.y.min(90.0)
+                    } else {
+                        fighter.pos.y
+                    };
+                    (high.min(y), low.max(y))
+                },
+            );
         let focus = self.requested_focus();
         let highest = focus.map_or(highest, |point| highest.min(point.y));
-        let vertical_zoom = (lowest - highest + CAMERA_HEADROOM + CAMERA_FLOOR_MARGIN) / super::BASE_H;
-        let needed = vertical_zoom.max((span + 112.0) / super::BASE_W).min(self.zoom_max * ARENA_ZOOM_SLACK);
-        let target = target.max(needed).max(self.requested_width().unwrap_or(1.0)).min(self.zoom_max * ARENA_ZOOM_SLACK);
-        let target = if self.holds_court() { target.max(COURT_ZOOM) } else { target };
+        let vertical_zoom =
+            (lowest - highest + CAMERA_HEADROOM + CAMERA_FLOOR_MARGIN) / super::BASE_H;
+        let needed = vertical_zoom
+            .max((span + 112.0) / super::BASE_W)
+            .min(self.zoom_max * ARENA_ZOOM_SLACK);
+        let target = target
+            .max(needed)
+            .max(self.requested_width().unwrap_or(1.0))
+            .min(self.zoom_max * ARENA_ZOOM_SLACK);
+        let target = if self.holds_court() {
+            target.max(COURT_ZOOM)
+        } else {
+            target
+        };
         self.zoom = (self.zoom + (target - self.zoom) * 0.15).max(needed);
         self.apply_zoom();
         let extent = (self.arena_half + 24.0).max(left.abs().max(right.abs()) + 74.0);
         let margin = (extent - self.view_w / 2.0).max(0.0);
-        let center = focus.map_or((left + right) * 0.5, |point| point.x).clamp(-margin, margin);
+        let center = focus
+            .map_or((left + right) * 0.5, |point| point.x)
+            .clamp(-margin, margin);
         self.camera.x += (center - self.camera.x) * if focus.is_some() { FOCUS_EASE } else { 0.22 };
         let camera_left = right - self.view_w / 2.0 + 56.0;
         let camera_right = left + self.view_w / 2.0 - 56.0;
         if focus.is_none() {
-            self.camera.x = self.camera.x.clamp(camera_left, camera_right.max(camera_left));
+            self.camera.x = self
+                .camera
+                .x
+                .clamp(camera_left, camera_right.max(camera_left));
         }
-        let top = (highest - CAMERA_HEADROOM).min(self.arena_layout().roof * overview - 18.0) + self.stage.zoffset;
+        let top = (highest - CAMERA_HEADROOM).min(self.arena_layout().roof * overview - 18.0)
+            + self.stage.zoffset;
         let bottom = lowest + self.stage.zoffset - self.view_h + CAMERA_FLOOR_MARGIN;
         let target_y = 0.0_f32.clamp(bottom, top.max(bottom));
         self.camera.y += (target_y - self.camera.y) * 0.22;

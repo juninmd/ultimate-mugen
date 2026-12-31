@@ -22,5 +22,9 @@ pub(super) fn way_out(m: &Match, me: usize) -> Option<u32> {
     }
     let turn = (f.state_time - PATIENCE - 1) / PRESS_EVERY;
     let pressed = (f.state_time - PATIENCE - 1) % PRESS_EVERY < 2;
-    Some(if pressed { WAYS_OUT[turn as usize % WAYS_OUT.len()] } else { 0 })
+    Some(if pressed {
+        WAYS_OUT[turn as usize % WAYS_OUT.len()]
+    } else {
+        0
+    })
 }

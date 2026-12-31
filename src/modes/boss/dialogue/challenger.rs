@@ -34,7 +34,11 @@ pub(super) fn script(
         return vec![pg(
             2,
             if boss_line.is_empty() {
-                tr3("Então mostre por que chegou até aqui.", "Then show me why you made it this far.", "Entonces muéstrame por qué llegaste hasta aquí.")
+                tr3(
+                    "Então mostre por que chegou até aqui.",
+                    "Then show me why you made it this far.",
+                    "Entonces muéstrame por qué llegaste hasta aquí.",
+                )
             } else {
                 boss_line
             },

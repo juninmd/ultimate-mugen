@@ -24,7 +24,12 @@ impl App {
             let (w, h) = (p.width, p.height);
             p.image.clone().map(|im| (self.g.texture(&im, true), w, h))
         });
-        Card { tex, name, side, state }
+        Card {
+            tex,
+            name,
+            side,
+            state,
+        }
     }
 
     fn holo_card_data(&mut self, plan: &[(usize, usize, usize)], step: usize) -> Vec<Card> {
@@ -51,7 +56,12 @@ impl App {
                 card.state = state;
                 card
             }
-            None => Card { tex: None, name: name.to_string(), side, state },
+            None => Card {
+                tex: None,
+                name: name.to_string(),
+                side,
+                state,
+            },
         }
     }
 
@@ -63,7 +73,11 @@ impl App {
         for side in 0..2 {
             let group: Vec<&Card> = cards.iter().filter(|c| c.side == side).collect();
             let total = group.len() as f32 * (w + gap) - gap;
-            let mut x = if side == 0 { VW / 2.0 - header_half - total } else { VW / 2.0 + header_half };
+            let mut x = if side == 0 {
+                VW / 2.0 - header_half - total
+            } else {
+                VW / 2.0 + header_half
+            };
             for c in group {
                 self.holo_paint(c, x, cy, w, h, false);
                 x += w + gap;
@@ -76,7 +90,13 @@ impl App {
         self.holo_mosaic_screen(&plan, step as usize, p, label);
     }
 
-    pub(crate) fn holo_mosaic_screen(&mut self, plan: &[(usize, usize, usize)], step: usize, p: f32, label: &str) {
+    pub(crate) fn holo_mosaic_screen(
+        &mut self,
+        plan: &[(usize, usize, usize)],
+        step: usize,
+        p: f32,
+        label: &str,
+    ) {
         crate::screen_art::ScreenArt::Loading.background(&self.ui);
         self.ui.logo(VW / 2.0, 150.0, 84.0);
         let shown = holo::revealed(step, plan.len());
@@ -89,8 +109,17 @@ impl App {
         }
         let done = plan.len().min(step);
         let count = format!("{done} / {}", plan.len());
-        self.ui.text(&count, VW / 2.0, 574.0, 16.0, hex("#a49cc0"), Align::Center, false);
-        self.ui.progress_bar(VW / 2.0 - 260.0, 600.0, 520.0, p, label);
+        self.ui.text(
+            &count,
+            VW / 2.0,
+            574.0,
+            16.0,
+            hex("#a49cc0"),
+            Align::Center,
+            false,
+        );
+        self.ui
+            .progress_bar(VW / 2.0 - 260.0, 600.0, 520.0, p, label);
         let tweaks = crate::tweaks::current();
         if tweaks.title_crt {
             crate::title_crt::draw(&self.ui, self.ui.t, !tweaks.reduce_motion);
@@ -99,17 +128,36 @@ impl App {
 
     pub(super) fn holo_paint(&self, c: &Card, x: f32, y: f32, w: f32, h: f32, labels: bool) {
         let ui = &self.ui;
-        let frame = if crate::tweaks::current().reduce_motion { 0 } else { (ui.t * 30.0) as u32 };
-        let level = if frame == 0 { 1.0 } else { crate::title_crt::flicker(frame) };
+        let frame = if crate::tweaks::current().reduce_motion {
+            0
+        } else {
+            (ui.t * 30.0) as u32
+        };
+        let level = if frame == 0 {
+            1.0
+        } else {
+            crate::title_crt::flicker(frame)
+        };
         let reveal = holo::card_reveal(c.state, ui.t);
-        let accent = if c.side == 0 { hex("#4db8ff") } else { hex("#ff6b8a") };
+        let accent = if c.side == 0 {
+            hex("#4db8ff")
+        } else {
+            hex("#ff6b8a")
+        };
         ui.rect(x, y, w, h, Color::new(0.02, 0.05, 0.1, 0.55));
         let glow = match c.state {
             CardState::Pending => 0.25,
             CardState::Loading => 0.55 + 0.25 * (ui.t * 6.0).sin(),
             CardState::Ready => 0.8,
         };
-        ui.rect_lines(x, y, w, h, 2.0, Color::new(accent.r, accent.g, accent.b, glow));
+        ui.rect_lines(
+            x,
+            y,
+            w,
+            h,
+            2.0,
+            Color::new(accent.r, accent.g, accent.b, glow),
+        );
         if let Some((tex, pw, ph)) = &c.tex {
             let k = ((w - 12.0) / pw).min((h - 12.0) / ph);
             let (dw, dh) = (pw * k, ph * k);
@@ -118,18 +166,35 @@ impl App {
             let (sh, dsh) = (ph / rows as f32, dh / rows as f32);
             for s in 0..rows {
                 let a = holo::strip_alpha(reveal, s);
-                let a = if c.state == CardState::Pending { 0.1 } else { a };
+                let a = if c.state == CardState::Pending {
+                    0.1
+                } else {
+                    a
+                };
                 if a <= 0.0 {
                     continue;
                 }
-                let solid = if c.state == CardState::Ready { 1.0 } else { 0.0 };
+                let solid = if c.state == CardState::Ready {
+                    1.0
+                } else {
+                    0.0
+                };
                 let tint = crate::poly::lerp_c(CYAN, WHITE, solid);
-                let jit = if c.state == CardState::Loading { holo::jitter(s, frame) * 6.0 } else { 0.0 };
+                let jit = if c.state == CardState::Loading {
+                    holo::jitter(s, frame) * 6.0
+                } else {
+                    0.0
+                };
                 draw_texture_ex(
                     tex,
                     ui.x(dx + jit),
                     ui.y(dy + s as f32 * dsh),
-                    Color::new(tint.r * level, tint.g * level, tint.b * level, a * if solid > 0.0 { 1.0 } else { 0.7 }),
+                    Color::new(
+                        tint.r * level,
+                        tint.g * level,
+                        tint.b * level,
+                        a * if solid > 0.0 { 1.0 } else { 0.7 },
+                    ),
                     DrawTextureParams {
                         dest_size: Some(vec2(dw * ui.s, (dsh + 0.6) * ui.s)),
                         source: Some(Rect::new(0.0, s as f32 * sh, *pw, sh)),
@@ -139,14 +204,39 @@ impl App {
             }
             if c.state == CardState::Loading {
                 let ey = dy + dh * holo::edge_fraction(reveal);
-                ui.rect(x + 4.0, ey - 1.0, w - 8.0, 2.0, Color::new(0.8, 1.0, 1.0, 0.9));
-                ui.gradient_v(x + 4.0, ey - 14.0, w - 8.0, 14.0, Color::new(0.35, 0.9, 1.0, 0.0), Color::new(0.35, 0.9, 1.0, 0.35));
+                ui.rect(
+                    x + 4.0,
+                    ey - 1.0,
+                    w - 8.0,
+                    2.0,
+                    Color::new(0.8, 1.0, 1.0, 0.9),
+                );
+                ui.gradient_v(
+                    x + 4.0,
+                    ey - 14.0,
+                    w - 8.0,
+                    14.0,
+                    Color::new(0.35, 0.9, 1.0, 0.0),
+                    Color::new(0.35, 0.9, 1.0, 0.35),
+                );
             }
         }
         if c.tex.is_none() {
             let initial: String = c.name.chars().take(1).collect::<String>().to_uppercase();
-            let a = if c.state == CardState::Pending { 0.25 } else { 0.7 };
-            ui.text(&initial, x + w / 2.0, y + h * 0.62, (w * 0.55).max(12.0), Color::new(CYAN.r, CYAN.g, CYAN.b, a), Align::Center, true);
+            let a = if c.state == CardState::Pending {
+                0.25
+            } else {
+                0.7
+            };
+            ui.text(
+                &initial,
+                x + w / 2.0,
+                y + h * 0.62,
+                (w * 0.55).max(12.0),
+                Color::new(CYAN.r, CYAN.g, CYAN.b, a),
+                Align::Center,
+                true,
+            );
         }
         let mut sy = y;
         while sy < y + h {
@@ -157,13 +247,32 @@ impl App {
         ui.rect(x, y + beam * h, w, 6.0, Color::new(0.6, 0.95, 1.0, 0.07));
         if labels {
             let (word, col) = match c.state {
-                CardState::Pending => (crate::i18n::tr3("NA FILA", "QUEUED", "EN COLA"), hex("#6f7a99")),
+                CardState::Pending => (
+                    crate::i18n::tr3("NA FILA", "QUEUED", "EN COLA"),
+                    hex("#6f7a99"),
+                ),
                 CardState::Loading => (crate::i18n::tr3("CARREGANDO", "LOADING", "CARGANDO"), CYAN),
                 CardState::Ready => (crate::i18n::tr3("PRONTO", "READY", "LISTO"), hex("#9dffb0")),
             };
             let name: String = c.name.chars().take(18).collect();
-            ui.text(&name, x + w / 2.0, y + h + 24.0, 18.0, WHITE, Align::Center, true);
-            ui.text(word, x + w / 2.0, y + h + 46.0, 14.0, col, Align::Center, true);
+            ui.text(
+                &name,
+                x + w / 2.0,
+                y + h + 24.0,
+                18.0,
+                WHITE,
+                Align::Center,
+                true,
+            );
+            ui.text(
+                word,
+                x + w / 2.0,
+                y + h + 46.0,
+                14.0,
+                col,
+                Align::Center,
+                true,
+            );
         }
     }
 }

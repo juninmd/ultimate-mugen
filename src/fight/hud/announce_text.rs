@@ -45,7 +45,10 @@ fn win(text: &str, lang: Lang) -> String {
     if text == "DRAW" {
         return pick(lang, "EMPATE", "DRAW", "EMPATE").to_string();
     }
-    if let Some(team) = text.strip_prefix("TEAM ").and_then(|t| t.strip_suffix(" WINS")) {
+    if let Some(team) = text
+        .strip_prefix("TEAM ")
+        .and_then(|t| t.strip_suffix(" WINS"))
+    {
         return format!(
             "{} {team} {}",
             pick(lang, "EQUIPE", "TEAM", "EQUIPO"),
@@ -71,7 +74,12 @@ mod tests {
     use super::*;
 
     fn announce(text: &str, kind: AnnounceKind) -> Announce {
-        Announce { text: text.into(), time: 1, total: 1, kind }
+        Announce {
+            text: text.into(),
+            time: 1,
+            total: 1,
+            kind,
+        }
     }
 
     #[test]
@@ -90,18 +98,27 @@ mod tests {
 
     #[test]
     fn knockouts_and_wins_are_localized() {
-        assert_eq!(label_for(&announce("K.O.", AnnounceKind::Ko), Lang::Pt), "K.O.");
+        assert_eq!(
+            label_for(&announce("K.O.", AnnounceKind::Ko), Lang::Pt),
+            "K.O."
+        );
         let double = announce("DOUBLE K.O.", AnnounceKind::Ko);
         assert_eq!(label_for(&double, Lang::Pt), "K.O. DUPLO");
         assert_eq!(label_for(&double, Lang::Es), "K.O. DOBLE");
-        assert_eq!(label_for(&announce("RING OUT", AnnounceKind::Ko), Lang::Pt), "FORA DA ARENA");
+        assert_eq!(
+            label_for(&announce("RING OUT", AnnounceKind::Ko), Lang::Pt),
+            "FORA DA ARENA"
+        );
         let win = announce("KAITO WINS", AnnounceKind::Win);
         assert_eq!(label_for(&win, Lang::Pt), "KAITO VENCE");
         assert_eq!(label_for(&win, Lang::Es), "KAITO GANA");
         let team = announce("TEAM NINJA WINS", AnnounceKind::Win);
         assert_eq!(label_for(&team, Lang::Pt), "EQUIPE NINJA VENCE");
         assert_eq!(label_for(&team, Lang::Es), "EQUIPO NINJA GANA");
-        assert_eq!(label_for(&announce("DRAW", AnnounceKind::Win), Lang::Es), "EMPATE");
+        assert_eq!(
+            label_for(&announce("DRAW", AnnounceKind::Win), Lang::Es),
+            "EMPATE"
+        );
     }
 
     #[test]

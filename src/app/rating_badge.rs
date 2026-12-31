@@ -25,16 +25,33 @@ pub(super) fn long_names() -> [&'static str; 4] {
 }
 
 pub(super) fn short_names() -> [&'static str; 4] {
-    ["select.stat_force", "select.stat_life", "select.stat_speed", "select.stat_power"].map(crate::i18n::t)
+    [
+        "select.stat_force",
+        "select.stat_life",
+        "select.stat_speed",
+        "select.stat_power",
+    ]
+    .map(crate::i18n::t)
 }
 
 impl App {
     pub(super) fn rating_box(&self, (x, y, w, h): (f32, f32, f32, f32), value: f32, a: f32) {
         let color = tone(value);
-        let shape: Vec<Vec2> = poly::chamfer(x, y, w, h, h * 0.2).iter().map(|p| self.sp(p.x, p.y)).collect();
+        let shape: Vec<Vec2> = poly::chamfer(x, y, w, h, h * 0.2)
+            .iter()
+            .map(|p| self.sp(p.x, p.y))
+            .collect();
         poly::grad_v(&shape, alpha(color, a), alpha(poly::shade(color, 0.72), a));
         let size = h * 0.74;
-        self.ui.text(&format!("{value:.0}"), x + w / 2.0, y + h / 2.0 + size * 0.36, size, alpha(hex(INK), a), Align::Center, true);
+        self.ui.text(
+            &format!("{value:.0}"),
+            x + w / 2.0,
+            y + h / 2.0 + size * 0.36,
+            size,
+            alpha(hex(INK), a),
+            Align::Center,
+            true,
+        );
     }
 
     pub(super) fn rating_strip(&self, x: f32, y: f32, w: f32, i: usize) {
@@ -43,11 +60,39 @@ impl App {
         self.rating_box((x, y, 58.0, 40.0), rating.overall(), 1.0);
         for (k, (name, value)) in short_names().iter().zip(rating.rows()).enumerate() {
             let left = x + 74.0 + k as f32 * step;
-            self.ui.text(&format!("{value:.0}"), left, y + 21.0, 23.0, tone(value), Align::Left, true);
+            self.ui.text(
+                &format!("{value:.0}"),
+                left,
+                y + 21.0,
+                23.0,
+                tone(value),
+                Align::Left,
+                true,
+            );
             let gap = self.ui.measure("88", 23.0, true) + 5.0;
-            self.ui.text(name, left + gap, y + 20.0, 13.0, alpha(WHITE, 0.75), Align::Left, true);
-            self.ui.rect(left, y + 29.0, step - 12.0, 5.0, Color::new(0.0, 0.0, 0.0, 0.6));
-            self.ui.rect(left, y + 29.0, (step - 12.0) * value / 99.0, 5.0, tone(value));
+            self.ui.text(
+                name,
+                left + gap,
+                y + 20.0,
+                13.0,
+                alpha(WHITE, 0.75),
+                Align::Left,
+                true,
+            );
+            self.ui.rect(
+                left,
+                y + 29.0,
+                step - 12.0,
+                5.0,
+                Color::new(0.0, 0.0, 0.0, 0.6),
+            );
+            self.ui.rect(
+                left,
+                y + 29.0,
+                (step - 12.0) * value / 99.0,
+                5.0,
+                tone(value),
+            );
         }
     }
 

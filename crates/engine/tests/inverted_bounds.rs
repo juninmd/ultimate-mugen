@@ -38,7 +38,12 @@ fn inverted_camera_bounds_survive_the_camera_tick() {
 #[test]
 fn inverted_lane_limits_survive_the_lane_step() {
     let mut m = build();
-    m.lanes = ume_engine::lane::LaneRules { active: true, far: 10.0, near: -5.0, ..Default::default() };
+    m.lanes = ume_engine::lane::LaneRules {
+        active: true,
+        far: 10.0,
+        near: -5.0,
+        ..Default::default()
+    };
     ticks(&mut m, 30);
     assert!(m.fighters.iter().all(|f| f.lane.is_finite()));
 }

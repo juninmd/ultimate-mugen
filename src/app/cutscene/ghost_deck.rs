@@ -7,7 +7,9 @@ pub(super) fn script(hero_id: &str, boss: &str) -> Vec<Page> {
         "garan" => "Eu devoro demônios no café da manhã. Um polvo não vai fazer falta.",
         "bruno" => "Nunca treinei tiro ao alvo, mas um alvo desse tamanho até eu acerto!",
         "sylene" => "O mar inteiro congela quando a artilharia certa fala primeiro.",
-        _ => "Se os meus golpes atravessam você, os canhões do seu próprio navio não vão atravessar.",
+        _ => {
+            "Se os meus golpes atravessam você, os canhões do seu próprio navio não vão atravessar."
+        }
     };
     vec![
         pg(0, fill("O convés se parte ao meio. {boss} afunda rindo, e o mar fica quieto demais.", "", boss)),

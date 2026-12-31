@@ -12,7 +12,13 @@ struct Scene {
 }
 
 const fn scene(name: &'static str, kind: u8, page: usize, at: f32, rung: usize) -> Scene {
-    Scene { name, kind, page, at, rung }
+    Scene {
+        name,
+        kind,
+        page,
+        at,
+        rung,
+    }
 }
 
 const OBORO: [Scene; 22] = [
@@ -72,7 +78,9 @@ pub(super) fn place(app: &mut App, boss: usize, rung: usize, rungs: usize, ally:
 
 async fn fight(app: &mut App, dir: &str, name: &str, round: i32) {
     app.start_fight().await;
-    let App { session, c, audio, .. } = app;
+    let App {
+        session, c, audio, ..
+    } = app;
     let Some(s) = session.as_mut() else { return };
     if round > 1 {
         s.m.wins = [round - 1, 0];
@@ -102,7 +110,11 @@ async fn boss_choice(app: &mut App, dir: &str) {
         let pages = app.final_bosses(hero, mate).len();
         for cursor in 0..pages {
             app.arcade_start(hero, mate);
-            app.screen = Screen::Cutscene { kind: BOSS_PICK, page: cursor, t: 3.0 };
+            app.screen = Screen::Cutscene {
+                kind: BOSS_PICK,
+                page: cursor,
+                t: 3.0,
+            };
             app.trans = 0.0;
             for _ in 0..40 {
                 app.frame().await;
@@ -124,13 +136,21 @@ async fn story_rival(app: &mut App, dir: &str) {
     app.sel = (hero, rival, stage(app, "dojo"));
     app.ending_shown = false;
     app.arcade = Some(ArcadeRun::new(vec![rival], None, None).facing(None));
-    app.screen = Screen::Cutscene { kind: 10, page: 1, t: 3.0 };
+    app.screen = Screen::Cutscene {
+        kind: 10,
+        page: 1,
+        t: 3.0,
+    };
     app.trans = 0.0;
     for _ in 0..40 {
         app.frame().await;
         next_frame().await;
     }
-    app.screen = Screen::Cutscene { kind: 10, page: 1, t: 3.0 };
+    app.screen = Screen::Cutscene {
+        kind: 10,
+        page: 1,
+        t: 3.0,
+    };
     app.trans = 0.0;
     app.frame().await;
     export(dir, "story-rival-kaito-akio").await;
@@ -156,19 +176,33 @@ pub async fn run(app: &mut App, dir: &str) {
         let rungs = crate::boss::phases(boss);
         let scenes: &[Scene] = if rungs >= 3 { &OBORO[..] } else { &OTHERS[..] };
         for s in scenes {
-            place(app, index, s.rung.min(rungs - 1), rungs, (s.kind != 8 && s.kind != 0).then_some(ally));
+            place(
+                app,
+                index,
+                s.rung.min(rungs - 1),
+                rungs,
+                (s.kind != 8 && s.kind != 0).then_some(ally),
+            );
             if s.kind == 8 {
                 if let Some(run) = app.arcade.as_mut() {
                     run.ally = Ally::Unasked;
                 }
             }
-            app.screen = Screen::Cutscene { kind: s.kind, page: s.page, t: s.at };
+            app.screen = Screen::Cutscene {
+                kind: s.kind,
+                page: s.page,
+                t: s.at,
+            };
             app.trans = 0.0;
             for _ in 0..40 {
                 app.frame().await;
                 next_frame().await;
             }
-            app.screen = Screen::Cutscene { kind: s.kind, page: s.page, t: s.at };
+            app.screen = Screen::Cutscene {
+                kind: s.kind,
+                page: s.page,
+                t: s.at,
+            };
             app.trans = 0.0;
             app.frame().await;
             export(dir, &format!("{boss}-{}", s.name)).await;
@@ -176,7 +210,17 @@ pub async fn run(app: &mut App, dir: &str) {
         for rung in 0..rungs {
             for ally in [None, Some(ally)] {
                 place(app, index, rung, rungs, ally);
-                fight(app, dir, &format!("{boss}-fight{}{}", rung + 1, if ally.is_some() { "-ally" } else { "" }), 1).await;
+                fight(
+                    app,
+                    dir,
+                    &format!(
+                        "{boss}-fight{}{}",
+                        rung + 1,
+                        if ally.is_some() { "-ally" } else { "" }
+                    ),
+                    1,
+                )
+                .await;
             }
         }
         place(app, index, 0, rungs, None);

@@ -62,7 +62,6 @@ pub(super) fn layers() -> Vec<Layer> {
                 );
             },
         ),
-
         // 1 far volcano cone with crater glow and lava streaks
         lay(
             2.0,
@@ -113,7 +112,6 @@ pub(super) fn layers() -> Vec<Layer> {
                 haze(pm, t.sx, (0.0, 150.0, w, 90.0), "#c8381a", 0.0, 0.5);
             },
         ),
-
         // 2 lava river + jagged ridge
         lay(
             3.5,
@@ -189,7 +187,6 @@ pub(super) fn layers() -> Vec<Layer> {
                 grain(pm, t.sx, (0.0, 100.0, w, 120.0), 3.0, 3.0, 0.4, 7.0);
             },
         ),
-
         // 3 near basalt pillars with glowing seams
         lay(
             3.5,

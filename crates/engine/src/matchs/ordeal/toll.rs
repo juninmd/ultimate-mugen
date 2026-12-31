@@ -36,7 +36,9 @@ impl Duel {
     }
 
     pub fn spent(&self, slot: usize) -> bool {
-        self.grips.get(slot).is_some_and(|&grip| grip == LOOSE || grip > PARRY_TICKS)
+        self.grips
+            .get(slot)
+            .is_some_and(|&grip| grip == LOOSE || grip > PARRY_TICKS)
     }
 
     fn feel(&mut self, slot: usize, held: bool) {
@@ -52,7 +54,9 @@ impl Duel {
     }
 
     fn parries(&self, slot: usize) -> bool {
-        self.grips.get(slot).is_some_and(|grip| (1..=PARRY_TICKS).contains(grip))
+        self.grips
+            .get(slot)
+            .is_some_and(|grip| (1..=PARRY_TICKS).contains(grip))
     }
 
     fn braced(&self, slot: usize) -> bool {
@@ -113,11 +117,10 @@ impl Match {
 
     fn await_toll(&mut self, ordeal: &mut Ordeal, villain: usize) {
         ordeal.toll.rest -= 1;
-        let struck = ordeal
-            .toll
-            .bells
-            .iter()
-            .position(|bell| bell.rest == 0 && self.strikes_beside(bell.x, BELL_REACH, villain));
+        let struck =
+            ordeal.toll.bells.iter().position(|bell| {
+                bell.rest == 0 && self.strikes_beside(bell.x, BELL_REACH, villain)
+            });
         let x = match struck {
             Some(slot) => {
                 ordeal.toll.bells[slot].rest = BELL_REST;

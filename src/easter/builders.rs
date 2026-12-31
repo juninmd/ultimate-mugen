@@ -1,6 +1,12 @@
 use super::{ActiveEgg, EggSprite, EggStyle};
 
-pub(crate) fn ribbon(sprite: EggSprite, title: &str, sub: &str, color: [f32; 3], side: usize) -> ActiveEgg {
+pub(crate) fn ribbon(
+    sprite: EggSprite,
+    title: &str,
+    sub: &str,
+    color: [f32; 3],
+    side: usize,
+) -> ActiveEgg {
     ActiveEgg {
         style: EggStyle::TopRibbon,
         sprite,
@@ -30,7 +36,13 @@ pub(crate) fn corner_pop(sprite: EggSprite, title: &str, sub: &str, color: [f32;
     }
 }
 
-pub(crate) fn floor_roll(sprite: EggSprite, title: &str, sub: &str, color: [f32; 3], flip: bool) -> ActiveEgg {
+pub(crate) fn floor_roll(
+    sprite: EggSprite,
+    title: &str,
+    sub: &str,
+    color: [f32; 3],
+    flip: bool,
+) -> ActiveEgg {
     ActiveEgg {
         style: EggStyle::FloorRoll,
         sprite,
@@ -45,7 +57,13 @@ pub(crate) fn floor_roll(sprite: EggSprite, title: &str, sub: &str, color: [f32;
     }
 }
 
-pub(crate) fn flyby(sprite: EggSprite, title: &str, sub: &str, color: [f32; 3], flip: bool) -> ActiveEgg {
+pub(crate) fn flyby(
+    sprite: EggSprite,
+    title: &str,
+    sub: &str,
+    color: [f32; 3],
+    flip: bool,
+) -> ActiveEgg {
     ActiveEgg {
         style: EggStyle::Flyby,
         sprite,

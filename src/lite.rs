@@ -25,7 +25,16 @@ pub struct Lite {
 
 impl Default for Lite {
     fn default() -> Self {
-        Lite { scale: 0, particles: 2, afterimage: true, glass: true, shadows: true, backdrop: true, crt: true, auto: cfg!(target_arch = "wasm32") }
+        Lite {
+            scale: 0,
+            particles: 2,
+            afterimage: true,
+            glass: true,
+            shadows: true,
+            backdrop: true,
+            crt: true,
+            auto: cfg!(target_arch = "wasm32"),
+        }
     }
 }
 
@@ -44,19 +53,49 @@ impl Lite {
 
 impl Settings {
     pub fn preset(&self) -> usize {
-        (0..PRESET_COUNT).find(|&p| self.matches_preset(p)).unwrap_or(CUSTOM)
+        (0..PRESET_COUNT)
+            .find(|&p| self.matches_preset(p))
+            .unwrap_or(CUSTOM)
     }
 
     fn matches_preset(&self, p: usize) -> bool {
         let (scale, fx, particles, afterimage, glass, shadows, backdrop, crt) = PRESETS[p];
         let l = &self.lite;
-        (l.scale, self.fx, l.particles, l.afterimage, l.glass, l.shadows, l.backdrop, l.crt) == (scale, fx as usize, particles, afterimage, glass, shadows, backdrop, crt)
+        (
+            l.scale,
+            self.fx,
+            l.particles,
+            l.afterimage,
+            l.glass,
+            l.shadows,
+            l.backdrop,
+            l.crt,
+        ) == (
+            scale,
+            fx as usize,
+            particles,
+            afterimage,
+            glass,
+            shadows,
+            backdrop,
+            crt,
+        )
     }
 
     pub fn set_preset(&mut self, preset: usize) {
-        let (scale, fx, particles, afterimage, glass, shadows, backdrop, crt) = PRESETS[preset.min(PRESET_COUNT - 1)];
+        let (scale, fx, particles, afterimage, glass, shadows, backdrop, crt) =
+            PRESETS[preset.min(PRESET_COUNT - 1)];
         let auto = self.lite.auto;
-        self.lite = Lite { scale, particles, afterimage, glass, shadows, backdrop, crt, auto };
+        self.lite = Lite {
+            scale,
+            particles,
+            afterimage,
+            glass,
+            shadows,
+            backdrop,
+            crt,
+            auto,
+        };
         self.fx = fx as usize;
     }
 

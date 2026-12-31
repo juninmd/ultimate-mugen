@@ -22,11 +22,17 @@ fn decode(bytes: &[u8]) -> Option<Sprite> {
 pub(super) fn portrait(character: &str) -> Option<Sprite> {
     let revision = super::specs::revision(character);
     PORTRAITS.with(|cache| {
-        if let Some((_, found)) = cache.borrow().get(character).filter(|(seen, _)| *seen == revision) {
+        if let Some((_, found)) = cache
+            .borrow()
+            .get(character)
+            .filter(|(seen, _)| *seen == revision)
+        {
             return found.clone();
         }
         let found = super::specs::portrait(character).and_then(|png| decode(&png));
-        cache.borrow_mut().insert(character.to_string(), (revision, found.clone()));
+        cache
+            .borrow_mut()
+            .insert(character.to_string(), (revision, found.clone()));
         found
     })
 }

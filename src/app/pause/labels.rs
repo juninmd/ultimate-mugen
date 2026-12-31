@@ -7,7 +7,11 @@ pub fn cost_badge(mv: &MoveInfo) -> String {
 }
 
 pub fn cost_label(mv: &MoveInfo) -> Option<String> {
-    cost_text(mv, crate::i18n::tr3("BARRA", "BAR", "BARRA"), crate::i18n::tr3("BARRAS", "BARS", "BARRAS"))
+    cost_text(
+        mv,
+        crate::i18n::tr3("BARRA", "BAR", "BARRA"),
+        crate::i18n::tr3("BARRAS", "BARS", "BARRAS"),
+    )
 }
 
 pub fn is_bar_cost(mv: &MoveInfo) -> bool {
@@ -32,8 +36,16 @@ fn cost_text(mv: &MoveInfo, bar: &str, bars: &str) -> Option<String> {
 
 pub fn input_heading(glyphs: Glyphs) -> &'static str {
     match glyphs {
-        Glyphs::Keyboard => crate::i18n::tr3("COMANDO (SUAS TECLAS)", "INPUT (YOUR KEYS)", "COMANDO (TUS TECLAS)"),
-        _ => crate::i18n::tr3("COMANDO (SEUS BOTÕES)", "INPUT (YOUR BUTTONS)", "COMANDO (TUS BOTONES)"),
+        Glyphs::Keyboard => crate::i18n::tr3(
+            "COMANDO (SUAS TECLAS)",
+            "INPUT (YOUR KEYS)",
+            "COMANDO (TUS TECLAS)",
+        ),
+        _ => crate::i18n::tr3(
+            "COMANDO (SEUS BOTÕES)",
+            "INPUT (YOUR BUTTONS)",
+            "COMANDO (TUS BOTONES)",
+        ),
     }
 }
 
@@ -64,7 +76,16 @@ mod tests {
     use super::*;
 
     fn mv(cost: f32, drain: bool) -> MoveInfo {
-        MoveInfo { name: "m".into(), input: "x".into(), command: "m".into(), cost, drain, forms: u32::MAX, state: -1, description: String::new() }
+        MoveInfo {
+            name: "m".into(),
+            input: "x".into(),
+            command: "m".into(),
+            cost,
+            drain,
+            forms: u32::MAX,
+            state: -1,
+            description: String::new(),
+        }
     }
 
     #[test]
@@ -75,7 +96,11 @@ mod tests {
         assert_eq!(text(3000.0, false).as_deref(), Some("3 BARS"));
         assert_eq!(text(250.0, false).as_deref(), Some("250 PWR"));
         assert_eq!(text(40.0, true).as_deref(), Some("40/s PWR"));
-        assert!(is_bar_cost(&mv(2000.0, false)) && !is_bar_cost(&mv(2000.0, true)) && !is_bar_cost(&mv(250.0, false)));
+        assert!(
+            is_bar_cost(&mv(2000.0, false))
+                && !is_bar_cost(&mv(2000.0, true))
+                && !is_bar_cost(&mv(250.0, false))
+        );
         assert_eq!(cost_badge(&mv(0.0, false)), "0 PWR");
         assert_eq!(cost_badge(&mv(1000.0, false)), "1 BAR");
     }
@@ -91,8 +116,14 @@ mod tests {
 
     #[test]
     fn input_heading_names_the_device_in_use() {
-        assert!(input_heading(Glyphs::Keyboard).contains("TECLAS") || input_heading(Glyphs::Keyboard).contains("KEYS"));
-        assert_ne!(input_heading(Glyphs::Keyboard), input_heading(Glyphs::Touch));
+        assert!(
+            input_heading(Glyphs::Keyboard).contains("TECLAS")
+                || input_heading(Glyphs::Keyboard).contains("KEYS")
+        );
+        assert_ne!(
+            input_heading(Glyphs::Keyboard),
+            input_heading(Glyphs::Touch)
+        );
     }
 
     #[test]

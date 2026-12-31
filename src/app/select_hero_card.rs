@@ -123,7 +123,13 @@ mod tests {
         let overlap = |a: (f32, f32, f32, f32), b: (f32, f32, f32, f32)| {
             a.0 < b.0 + b.2 && b.0 < a.0 + a.2 && a.1 < b.1 + b.3 && b.1 < a.1 + a.3
         };
-        for other in [compare, commands, CARD, select_hero::RATING, (0.0, 652.0, VW, 68.0)] {
+        for other in [
+            compare,
+            commands,
+            CARD,
+            select_hero::RATING,
+            (0.0, 652.0, VW, 68.0),
+        ] {
             assert!(!overlap(rules, other), "{rules:?} overlaps {other:?}");
         }
         assert!(rules.1 + rules.3 <= compare.1);

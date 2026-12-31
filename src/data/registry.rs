@@ -6,16 +6,27 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use ume_engine::chardef::{CharDef, Sprite};
 use ume_engine::loader::{load_mugen_char, load_mugen_portrait};
-use ume_native::{compile_native, NativeChar};
 use ume_formats::ini::{find_section, parse_ini, unquote};
 use ume_formats::stage::load_stage;
 use ume_formats::vfs::{char_key, find_char_defs, find_stage_defs, stage_key, text, Vfs};
+use ume_native::{compile_native, NativeChar};
 
-mod bgm; mod roster_gate; mod umf_bundle; mod kits; mod stress; mod preview_gate; mod tuning; pub mod warnings; #[cfg(all(test, fighters))] mod umf_roundtrip_tests; #[cfg(test)] mod installed_catalog_tests;
+mod bgm;
+#[cfg(test)]
+mod installed_catalog_tests;
+mod kits;
+mod preview_gate;
+mod preview_stream;
+mod roster_gate;
 #[path = "registry_sprite_cache.rs"]
 mod sprite_cache;
-mod preview_stream;
+mod stress;
 mod trim;
+mod tuning;
+mod umf_bundle;
+#[cfg(all(test, fighters))]
+mod umf_roundtrip_tests;
+pub mod warnings;
 pub use bgm::stage_bgm;
 
 pub use ume_content::BUILTIN;
@@ -42,7 +53,6 @@ pub enum Src {
     Native(Arc<NativeChar>),
     Mugen { vfs: Arc<Vfs>, def: String },
 }
-
 
 fn build(src: &Src, pal: i32, name: &str) -> Result<CharDef, String> {
     match src {
@@ -251,7 +261,11 @@ fn drop_off_thread<T: Send + 'static>(value: T) {
     }
     #[cfg(not(target_arch = "wasm32"))]
     {
-        if std::thread::Builder::new().name("char-free".into()).spawn(move || drop(value)).is_err() {}
+        if std::thread::Builder::new()
+            .name("char-free".into())
+            .spawn(move || drop(value))
+            .is_err()
+        {}
     }
 }
 
@@ -279,7 +293,10 @@ pub enum StageSrc {
     Mugen { vfs: Arc<Vfs>, def: String },
 }
 
-type StagePreviewPayload = (Option<Arc<ume_engine::chardef::ImageData>>, Option<Arc<ume_formats::stage::MugenStage>>);
+type StagePreviewPayload = (
+    Option<Arc<ume_engine::chardef::ImageData>>,
+    Option<Arc<ume_formats::stage::MugenStage>>,
+);
 
 enum Preview {
     Unknown,
@@ -381,14 +398,21 @@ impl Registry {
     /// Bundled, redistributable MUGEN content (Elecbyte Kung Fu Man + stages, CC BY-NC).
     pub fn add_bundled_mugen(&mut self) {
         let mut vfs = Vfs::new();
-        if ume_formats::vfs::add_zip(&mut vfs, include_bytes!("../../assets/mugen/elecbyte.zip"), "")
-            .is_ok()
+        if ume_formats::vfs::add_zip(
+            &mut vfs,
+            include_bytes!("../../assets/mugen/elecbyte.zip"),
+            "",
+        )
+        .is_ok()
         {
             self.add_vfs_lazy(vfs, "bundled");
         }
     }
     pub fn add_native_json(&mut self, json: &str) -> Result<String, String> {
-        if ume_native::is_kit_text(json) { return ume_native::register_kit(json); } let nc: NativeChar = ume_native::parse_char(json)?;
+        if ume_native::is_kit_text(json) {
+            return ume_native::register_kit(json);
+        }
+        let nc: NativeChar = ume_native::parse_char(json)?;
         let id = format!("umf:{}", nc.id);
         if let Some(old) = self.chars.iter().find(|c| c.id == id) {
             eprintln!(
@@ -527,8 +551,9 @@ impl Registry {
     }
     pub fn stage_hero_image(&self, i: usize) -> Option<Arc<ume_engine::chardef::ImageData>> {
         match self.stages.get(i)?.src {
-            StageSrc::Builtin(b) => stages::illustration(&self.builtin_stages[b].id)
-                .or_else(|| self.stage_preview(i)),
+            StageSrc::Builtin(b) => {
+                stages::illustration(&self.builtin_stages[b].id).or_else(|| self.stage_preview(i))
+            }
             StageSrc::Mugen { .. } => self.stage_preview(i),
         }
     }
@@ -580,15 +605,15 @@ impl Registry {
                 #[cfg(not(target_arch = "wasm32"))]
                 {
                     let (vfs, def) = (vfs.clone(), def.clone());
-                    let job = std::thread::Builder::new().name("stage-preview".into()).spawn(move || {
-                        match load_stage(&vfs, &def) {
+                    let job = std::thread::Builder::new()
+                        .name("stage-preview".into())
+                        .spawn(move || match load_stage(&vfs, &def) {
                             Ok(st) => {
                                 let arc = Arc::new(st);
                                 (stages::mugen_preview(&arc), Some(arc))
                             }
                             Err(_) => (None, None),
-                        }
-                    });
+                        });
                     if let Ok(job) = job {
                         *entry.preview.borrow_mut() = Preview::Loading(job);
                     }
@@ -609,7 +634,10 @@ impl Registry {
                         index: i,
                         future: Some(Box::pin(async move {
                             let _ = stages::prepare_illustration(&id).await;
-                            StageBuild { stage: (crate::stage_data::builtin_all()[idx].build)(), preview: None }
+                            StageBuild {
+                                stage: (crate::stage_data::builtin_all()[idx].build)(),
+                                preview: None,
+                            }
                         })),
                         immediate: None,
                     };
@@ -624,26 +652,45 @@ impl Registry {
                 if let Some(cached) = self.stages[i].stage.borrow().as_ref() {
                     let mut st = stages::from_mugen((**cached).clone());
                     st.bgm = stage_bgm(vfs, def).map(Arc::new);
-                    return StageJob::ready(i, StageBuild { stage: st, preview: None });
+                    return StageJob::ready(
+                        i,
+                        StageBuild {
+                            stage: st,
+                            preview: None,
+                        },
+                    );
                 }
                 let (vfs, def) = (vfs.clone(), def.clone());
                 #[cfg(not(target_arch = "wasm32"))]
                 {
-                    let job = std::thread::Builder::new().name("stage-load".into()).spawn(move || {
-                        let mugen = match load_stage(&vfs, &def) {
-                            Ok(s) => s,
-                            Err(e) => return Err(e),
-                        };
-                        let preview = stages::mugen_preview(&mugen);
-                        let mut stage = stages::from_mugen(mugen);
-                        stage.bgm = stage_bgm(&vfs, &def).map(Arc::new);
-                        Ok(StageBuild { stage, preview })
-                    });
+                    let job =
+                        std::thread::Builder::new()
+                            .name("stage-load".into())
+                            .spawn(move || {
+                                let mugen = match load_stage(&vfs, &def) {
+                                    Ok(s) => s,
+                                    Err(e) => return Err(e),
+                                };
+                                let preview = stages::mugen_preview(&mugen);
+                                let mut stage = stages::from_mugen(mugen);
+                                stage.bgm = stage_bgm(&vfs, &def).map(Arc::new);
+                                Ok(StageBuild { stage, preview })
+                            });
                     return match job {
-                        Ok(thread) => StageJob { index: i, thread: Some(thread), immediate: None },
+                        Ok(thread) => StageJob {
+                            index: i,
+                            thread: Some(thread),
+                            immediate: None,
+                        },
                         Err(e) => {
                             eprintln!("stage thread: {e}");
-                            StageJob::ready(i, StageBuild { stage: (self.builtin_stages[0].build)(), preview: None })
+                            StageJob::ready(
+                                i,
+                                StageBuild {
+                                    stage: (self.builtin_stages[0].build)(),
+                                    preview: None,
+                                },
+                            )
                         }
                     };
                 }
@@ -653,13 +700,23 @@ impl Registry {
                         Ok(s) => stages::from_mugen(s),
                         Err(_) => (self.builtin_stages[0].build)(),
                     };
-                    StageJob::ready(i, StageBuild { stage, preview: None })
+                    StageJob::ready(
+                        i,
+                        StageBuild {
+                            stage,
+                            preview: None,
+                        },
+                    )
                 }
             }
         }
     }
     /// Registered once a [`StageJob`] finishes, so the stage grid reuses it.
-    pub fn adopt_stage_preview(&self, i: usize, preview: Option<Arc<ume_engine::chardef::ImageData>>) {
+    pub fn adopt_stage_preview(
+        &self,
+        i: usize,
+        preview: Option<Arc<ume_engine::chardef::ImageData>>,
+    ) {
         if let Some(e) = self.stages.get(i) {
             if preview.is_some() {
                 *e.preview.borrow_mut() = Preview::Ready(preview);
@@ -669,7 +726,9 @@ impl Registry {
     /// True once the thumbnail job finished (with or without art), so callers can
     /// tell "still decoding" from "this stage has no preview".
     pub fn preview_settled(&self, i: usize) -> bool {
-        let Some(e) = self.stages.get(i) else { return false };
+        let Some(e) = self.stages.get(i) else {
+            return false;
+        };
         let settled = matches!(&*e.preview.borrow(), Preview::Ready(_));
         settled
     }
@@ -759,7 +818,6 @@ impl Registry {
         n
     }
 }
-
 
 #[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests;

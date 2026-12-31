@@ -67,16 +67,66 @@ pub fn daily_seed(date_key: &str) -> u64 {
 
 pub fn tower_theme(seed: u64) -> (&'static str, [f32; 3]) {
     let themes: [(&str, &str, &str, [f32; 3]); 10] = [
-        ("TORRE CARMESIM", "CRIMSON SPIRE", "TORRE CARMESÍ", [1.0, 0.28, 0.42]),
-        ("MANOPLA DE FERRO", "IRON GAUNTLET", "GUANTELETE DE HIERRO", [1.0, 0.72, 0.2]),
-        ("ASCENSÃO SOMBRIA", "SHADOW ASCENT", "ASCENSO SOMBRÍO", [0.75, 0.42, 1.0]),
-        ("CIDADELA DO TROVÃO", "THUNDER CITADEL", "CIUDADELA DEL TRUENO", [0.35, 0.88, 1.0]),
-        ("TORRE DA LUA DE SANGUE", "BLOOD MOON TOWER", "TORRE LUNA DE SANGRE", [0.95, 0.22, 0.35]),
-        ("ESPIRAL CIBER", "CYBER SPIRE", "ESPIRAL CIBER", [0.25, 0.95, 0.72]),
-        ("PICO OBSIDIANA", "OBSIDIAN PEAK", "PICO OBSIDIANA", [0.95, 0.52, 0.2]),
-        ("PROVAÇÃO DO DRAGÃO", "DRAGON'S TRIAL", "PRUEBA DEL DRAGÓN", [1.0, 0.42, 0.22]),
-        ("BASTIÃO FANTASMA", "PHANTOM BASTION", "BASTIÓN FANTASMA", [0.55, 0.72, 1.0]),
-        ("CUME DO ÁPICE", "APEX SUMMIT", "CIMA DEL ÁPICE", [1.0, 0.82, 0.3]),
+        (
+            "TORRE CARMESIM",
+            "CRIMSON SPIRE",
+            "TORRE CARMESÍ",
+            [1.0, 0.28, 0.42],
+        ),
+        (
+            "MANOPLA DE FERRO",
+            "IRON GAUNTLET",
+            "GUANTELETE DE HIERRO",
+            [1.0, 0.72, 0.2],
+        ),
+        (
+            "ASCENSÃO SOMBRIA",
+            "SHADOW ASCENT",
+            "ASCENSO SOMBRÍO",
+            [0.75, 0.42, 1.0],
+        ),
+        (
+            "CIDADELA DO TROVÃO",
+            "THUNDER CITADEL",
+            "CIUDADELA DEL TRUENO",
+            [0.35, 0.88, 1.0],
+        ),
+        (
+            "TORRE DA LUA DE SANGUE",
+            "BLOOD MOON TOWER",
+            "TORRE LUNA DE SANGRE",
+            [0.95, 0.22, 0.35],
+        ),
+        (
+            "ESPIRAL CIBER",
+            "CYBER SPIRE",
+            "ESPIRAL CIBER",
+            [0.25, 0.95, 0.72],
+        ),
+        (
+            "PICO OBSIDIANA",
+            "OBSIDIAN PEAK",
+            "PICO OBSIDIANA",
+            [0.95, 0.52, 0.2],
+        ),
+        (
+            "PROVAÇÃO DO DRAGÃO",
+            "DRAGON'S TRIAL",
+            "PRUEBA DEL DRAGÓN",
+            [1.0, 0.42, 0.22],
+        ),
+        (
+            "BASTIÃO FANTASMA",
+            "PHANTOM BASTION",
+            "BASTIÓN FANTASMA",
+            [0.55, 0.72, 1.0],
+        ),
+        (
+            "CUME DO ÁPICE",
+            "APEX SUMMIT",
+            "CIMA DEL ÁPICE",
+            [1.0, 0.82, 0.3],
+        ),
     ];
     let (pt, en, es, accent) = themes[(seed as usize) % themes.len()];
     (tr3(pt, en, es), accent)
@@ -84,11 +134,16 @@ pub fn tower_theme(seed: u64) -> (&'static str, [f32; 3]) {
 
 pub fn load_daily_record(date_key: &str) -> DailyRecord {
     let Some(raw) = crate::storage::read(RECORD_FILE) else {
-        return DailyRecord { date_key: date_key.into(), ..DailyRecord::default() };
+        return DailyRecord {
+            date_key: date_key.into(),
+            ..DailyRecord::default()
+        };
     };
     let mut rec = DailyRecord::default();
     for line in raw.lines() {
-        let Some((k, v)) = line.split_once('=') else { continue };
+        let Some((k, v)) = line.split_once('=') else {
+            continue;
+        };
         match k.trim() {
             "date" => rec.date_key = v.trim().into(),
             "cleared" => rec.cleared = v.trim() == "1",
@@ -98,7 +153,10 @@ pub fn load_daily_record(date_key: &str) -> DailyRecord {
         }
     }
     if rec.date_key != date_key {
-        return DailyRecord { date_key: date_key.into(), ..DailyRecord::default() };
+        return DailyRecord {
+            date_key: date_key.into(),
+            ..DailyRecord::default()
+        };
     }
     rec
 }

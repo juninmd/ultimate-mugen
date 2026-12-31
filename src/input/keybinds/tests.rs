@@ -17,12 +17,20 @@ fn depth_buttons_have_defaults_and_old_files_keep_their_keys() {
     assert_eq!(m.bits(0, |k| k == KeyCode::Z), k::LANE_UP);
     assert_eq!(m.bits(0, |k| k == KeyCode::X), k::LANE_DOWN);
     assert_eq!(m.bits(1, |k| k == KeyCode::KpSubtract), k::LANE_UP);
-    let legacy = KeyMap::from_text("p1.4=Z
+    let legacy = KeyMap::from_text(
+        "p1.4=Z
 p1.5=X
-");
-    assert_eq!(legacy.bits(0, |k| k == KeyCode::Z), k::X, "a user key is never stolen by the new defaults");
+",
+    );
+    assert_eq!(
+        legacy.bits(0, |k| k == KeyCode::Z),
+        k::X,
+        "a user key is never stolen by the new defaults"
+    );
     let lane_keys: Vec<_> = legacy.slots[0][16..].to_vec();
-    assert!(lane_keys.iter().all(|key| !legacy.slots[0][..16].contains(key)));
+    assert!(lane_keys
+        .iter()
+        .all(|key| !legacy.slots[0][..16].contains(key)));
 }
 
 #[test]
@@ -86,14 +94,23 @@ fn saved_before_the_taunt(change: impl Fn(&mut KeyMap)) -> KeyMap {
     let mut old = KeyMap::default();
     old.slots[0][TAG] = KeyCode::F;
     change(&mut old);
-    let text: String = old.to_text().lines().filter(|line| !line.contains(".19=")).map(|line| format!("{line}\n")).collect();
+    let text: String = old
+        .to_text()
+        .lines()
+        .filter(|line| !line.contains(".19="))
+        .map(|line| format!("{line}\n"))
+        .collect();
     KeyMap::from_text(&text)
 }
 
 #[test]
 fn the_taunt_takes_f_from_a_tag_key_that_was_never_changed() {
     let m = saved_before_the_taunt(|old| old.slots[0][4] = KeyCode::Space);
-    assert_eq!(m.slots[0][4], KeyCode::Space, "the rest of a custom layout survives");
+    assert_eq!(
+        m.slots[0][4],
+        KeyCode::Space,
+        "the rest of a custom layout survives"
+    );
     assert_eq!(m.bits(0, |k| k == KeyCode::G), k::TAG);
     assert_eq!(m.bits(0, |k| k == KeyCode::F), k::TAUNT);
     assert_eq!(m.bits(1, |k| k == KeyCode::KpDivide), k::TAUNT);
@@ -103,6 +120,10 @@ fn the_taunt_takes_f_from_a_tag_key_that_was_never_changed() {
 fn the_taunt_never_steals_a_key_the_player_chose() {
     let m = saved_before_the_taunt(|old| old.slots[0][4] = KeyCode::G);
     assert_eq!(m.bits(0, |k| k == KeyCode::G), k::X);
-    assert_eq!(m.bits(0, |k| k == KeyCode::F), k::TAG, "with G taken the tag keeps F");
+    assert_eq!(
+        m.bits(0, |k| k == KeyCode::F),
+        k::TAG,
+        "with G taken the tag keeps F"
+    );
     assert!(!m.slots[0][..TAUNT].contains(&m.slots[0][TAUNT]));
 }

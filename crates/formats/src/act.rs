@@ -108,4 +108,3 @@ mod tests {
         assert!(palette_average_luma(&dark) < 0.1);
     }
 }
-

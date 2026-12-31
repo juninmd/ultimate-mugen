@@ -4,7 +4,11 @@ use crate::stages::StageArt;
 use ume_engine::fighter::V2;
 use ume_engine::matchs::{AnimCursor, Match, STAGE_SHADOW};
 
-const PAINTED_FLOOR: Floor = Floor { tint: BLACK, alpha: 0.3, yscale: 0.35 };
+const PAINTED_FLOOR: Floor = Floor {
+    tint: BLACK,
+    alpha: 0.3,
+    yscale: 0.35,
+};
 
 struct Floor {
     tint: Color,
@@ -14,10 +18,16 @@ struct Floor {
 
 impl Floor {
     fn of(stage: &StageArt) -> Self {
-        let StageArt::Mugen(bg) = stage else { return PAINTED_FLOOR };
+        let StageArt::Mugen(bg) = stage else {
+            return PAINTED_FLOOR;
+        };
         let shadow = &bg.stage.shadow;
         let [r, g, b] = shadow.color.map(|c| c / 255.0);
-        Floor { tint: Color::new(r, g, b, 1.0), alpha: shadow.intensity / 256.0, yscale: shadow.yscale }
+        Floor {
+            tint: Color::new(r, g, b, 1.0),
+            alpha: shadow.intensity / 256.0,
+            yscale: shadow.yscale,
+        }
     }
 
     fn cast(&self, rgb: [f32; 3]) -> (Color, f32) {
@@ -35,21 +45,64 @@ pub(super) fn draw_object_shadows(g: &mut Gfx, m: &Match, stage: &StageArt, shx:
     if floor.alpha <= 0.0 {
         return;
     }
-    let mut draw = |cur: &AnimCursor, rgb: [f32; 3], opacity: f32, pos: V2, lane: f32, facing: f32, lscl: f32, scale: [f32; 2]| {
+    let mut draw = |cur: &AnimCursor,
+                    rgb: [f32; 3],
+                    opacity: f32,
+                    pos: V2,
+                    lane: f32,
+                    facing: f32,
+                    lscl: f32,
+                    scale: [f32; 2]| {
         let Some(frame) = cur.frame() else { return };
         let (tint, alpha) = floor.cast(rgb);
-        let o = DrawOpts { alpha: alpha * opacity, tint, vflip: true, ..Default::default() };
+        let o = DrawOpts {
+            alpha: alpha * opacity,
+            tint,
+            vflip: true,
+            ..Default::default()
+        };
         let squashed = [scale[0], scale[1] * floor.yscale.abs()];
-        MatchRenderer::draw_sprite(g, m, &cur.def, frame, pos.x, -pos.y * floor.yscale + lane, facing, lscl, squashed, &o, shx, shy);
+        MatchRenderer::draw_sprite(
+            g,
+            m,
+            &cur.def,
+            frame,
+            pos.x,
+            -pos.y * floor.yscale + lane,
+            facing,
+            lscl,
+            squashed,
+            &o,
+            shx,
+            shy,
+        );
     };
     for e in m.explods.iter().filter(|e| !e.screen) {
         if let Some(rgb) = e.shadow {
-            draw(&e.cur, rgb, e.alpha, e.pos, m.depth_of(&e.drift), e.facing, e.lscl, e.scale);
+            draw(
+                &e.cur,
+                rgb,
+                e.alpha,
+                e.pos,
+                m.depth_of(&e.drift),
+                e.facing,
+                e.lscl,
+                e.scale,
+            );
         }
     }
     for p in &m.projectiles {
         if let Some(rgb) = p.shadow {
-            draw(&p.cur, rgb, 1.0, p.pos, m.depth_of(&p.drift), p.facing, p.lscl, p.scale);
+            draw(
+                &p.cur,
+                rgb,
+                1.0,
+                p.pos,
+                m.depth_of(&p.drift),
+                p.facing,
+                p.lscl,
+                p.scale,
+            );
         }
     }
 }

@@ -24,15 +24,27 @@ impl App {
             .as_ref()
             .is_some_and(|r| destiny::Path::from_u8(r.destiny).is_none());
         if needs {
-            self.screen = Screen::Cutscene { kind: DESTINY_PICK, page: 0, t: 0.0 };
+            self.screen = Screen::Cutscene {
+                kind: DESTINY_PICK,
+                page: 0,
+                t: 0.0,
+            };
         } else {
-            self.screen = Screen::Cutscene { kind: fallback_kind, page: 0, t: 0.0 };
+            self.screen = Screen::Cutscene {
+                kind: fallback_kind,
+                page: 0,
+                t: 0.0,
+            };
         }
     }
 
     pub(crate) fn destiny_pick_screen(&mut self, cursor: usize, t: f32) {
         let Some(run) = self.arcade.as_ref() else {
-            self.screen = Screen::Cutscene { kind: 2, page: 0, t: 0.0 };
+            self.screen = Screen::Cutscene {
+                kind: 2,
+                page: 0,
+                t: 0.0,
+            };
             return;
         };
         let mut t = t + get_frame_time();
@@ -44,9 +56,16 @@ impl App {
         let options = [Path::Guardian, Path::Conqueror];
         let _ = run;
 
-        self.ui.rect(0.0, 0.0, VW, VH, Color::new(0.04, 0.03, 0.08, 1.0));
+        self.ui
+            .rect(0.0, 0.0, VW, VH, Color::new(0.04, 0.03, 0.08, 1.0));
         let glow = Rect::new(0.0, 0.0, VW, VH);
-        self.ui.rect(glow.x, glow.y, glow.w, glow.h, Color::new(0.10, 0.06, 0.16, 0.35));
+        self.ui.rect(
+            glow.x,
+            glow.y,
+            glow.w,
+            glow.h,
+            Color::new(0.10, 0.06, 0.16, 0.35),
+        );
         self.ui.text(
             crate::i18n::tr3("DESTINO", "DESTINY", "DESTINO"),
             VW / 2.0,
@@ -90,12 +109,43 @@ impl App {
             let reach = if hot { 16.0 } else { 0.0 };
             let x = r.x - reach;
             let w = r.w + reach;
-            let bg = if hot { Color::new(0.20, 0.14, 0.28, 0.96) } else { Color::new(0.08, 0.06, 0.14, 0.92) };
+            let bg = if hot {
+                Color::new(0.20, 0.14, 0.28, 0.96)
+            } else {
+                Color::new(0.08, 0.06, 0.14, 0.92)
+            };
             self.ui.rect(x, r.y, w, r.h, bg);
-            self.ui.rect_lines(x, r.y, w, r.h, if hot { 3.0 } else { 2.0 }, if hot { hero_col } else { alpha(hero_col, 0.45) });
-            let col = if hot { WHITE } else { Color::new(0.86, 0.82, 0.78, 1.0) };
-            self.ui.text(path.label(), x + 24.0, r.y + 38.0, 30.0, col, Align::Left, hot);
-            self.ui.text(path.hint(), x + 24.0, r.y + 66.0, 16.0, alpha(WHITE, 0.72), Align::Left, false);
+            self.ui.rect_lines(
+                x,
+                r.y,
+                w,
+                r.h,
+                if hot { 3.0 } else { 2.0 },
+                if hot { hero_col } else { alpha(hero_col, 0.45) },
+            );
+            let col = if hot {
+                WHITE
+            } else {
+                Color::new(0.86, 0.82, 0.78, 1.0)
+            };
+            self.ui.text(
+                path.label(),
+                x + 24.0,
+                r.y + 38.0,
+                30.0,
+                col,
+                Align::Left,
+                hot,
+            );
+            self.ui.text(
+                path.hint(),
+                x + 24.0,
+                r.y + 66.0,
+                16.0,
+                alpha(WHITE, 0.72),
+                Align::Left,
+                false,
+            );
         }
         self.ui.text(
             crate::i18n::tr3(
@@ -112,21 +162,38 @@ impl App {
         );
 
         let mut pick = cursor;
-        if self.c.pressed(nav::DOWN | nav::RIGHT) { pick = (cursor + 1) % options.len(); }
-        if self.c.pressed(nav::UP | nav::LEFT) { pick = (cursor + options.len() - 1) % options.len(); }
-        let touched = (0..options.len()).find(|&i| { let r = slot(i); self.tapped_in(r.x, r.y, r.w, r.h) });
+        if self.c.pressed(nav::DOWN | nav::RIGHT) {
+            pick = (cursor + 1) % options.len();
+        }
+        if self.c.pressed(nav::UP | nav::LEFT) {
+            pick = (cursor + options.len() - 1) % options.len();
+        }
+        let touched = (0..options.len()).find(|&i| {
+            let r = slot(i);
+            self.tapped_in(r.x, r.y, r.w, r.h)
+        });
         let confirmed = self.c.pressed(nav::OK | nav::START) || touched.is_some();
-        if pick != cursor { self.audio.sfx("select"); }
+        if pick != cursor {
+            self.audio.sfx("select");
+        }
         let pick = touched.unwrap_or(pick);
         if confirmed {
             self.audio.sfx("confirm");
             if let Some(run) = self.arcade.as_mut() {
                 run.destiny = options[pick].key();
             }
-            self.screen = Screen::Cutscene { kind: 2, page: 0, t: 0.0 };
+            self.screen = Screen::Cutscene {
+                kind: 2,
+                page: 0,
+                t: 0.0,
+            };
             return;
         }
-        self.screen = Screen::Cutscene { kind: DESTINY_PICK, page: pick, t };
+        self.screen = Screen::Cutscene {
+            kind: DESTINY_PICK,
+            page: pick,
+            t,
+        };
     }
 
     pub(crate) fn destiny_ending_script(&self) -> Option<Vec<crate::app::cutscene::Page>> {
@@ -143,7 +210,10 @@ impl App {
             crate::app::cutscene::pg(0, lines[1].to_string()),
             crate::app::cutscene::pg(0, lines[2].to_string()),
         ];
-        pages.push(crate::app::cutscene::pg(0, destiny::final_line(&hero, path)));
+        pages.push(crate::app::cutscene::pg(
+            0,
+            destiny::final_line(&hero, path),
+        ));
         Some(pages)
     }
 }

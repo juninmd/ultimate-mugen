@@ -10,7 +10,12 @@ impl Vfx {
         self.ring(x, CROWN, 150.0, 0.6, 4.0, SAKURA);
         self.debris(x, CROWN, quality::count(26), SAKURA);
         self.dust(x, CROWN, quality::count(14), 60.0, 2.4, PEARL);
-        self.tag(x, CROWN - 62.0, tr3("O OLHO VEM!", "THE EYE COMES!", "¡EL OJO VIENE!"), PEARL);
+        self.tag(
+            x,
+            CROWN - 62.0,
+            tr3("O OLHO VEM!", "THE EYE COMES!", "¡EL OJO VIENE!"),
+            PEARL,
+        );
         self.sfx.extend(["gust", "meter"]);
     }
 
@@ -25,7 +30,12 @@ impl Vfx {
     pub(super) fn eye_catches(&mut self, x: f32) {
         self.light(x, CHEST, 190.0, 0.4, PEARL);
         self.ring(x, CHEST, 74.0, 0.4, 2.8, PEARL);
-        self.tag(x, CHEST - 86.0, tr3("NO OLHO!", "IN THE EYE!", "¡EN EL OJO!"), PEARL);
+        self.tag(
+            x,
+            CHEST - 86.0,
+            tr3("NO OLHO!", "IN THE EYE!", "¡EN EL OJO!"),
+            PEARL,
+        );
         self.sfx.push("meter");
     }
 

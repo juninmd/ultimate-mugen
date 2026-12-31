@@ -1,4 +1,13 @@
-pub const KINDS: [&str; 8] = ["normal", "crouch", "air", "special", "air_special", "super", "projectile", "throw"];
+pub const KINDS: [&str; 8] = [
+    "normal",
+    "crouch",
+    "air",
+    "special",
+    "air_special",
+    "super",
+    "projectile",
+    "throw",
+];
 
 pub struct KindDefaults {
     pub damage: &'static str,

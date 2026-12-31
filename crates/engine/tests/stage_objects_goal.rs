@@ -3,9 +3,7 @@ use crate::support::fighters::compiled;
 use support::*;
 use ume_engine::common::{common_def, flat_stage};
 use ume_engine::matchs::Match;
-use ume_engine::stage_objects::{
-    Breakable, Goal, PickupSpec,
-};
+use ume_engine::stage_objects::{Breakable, Goal, PickupSpec};
 
 const JAB_STATE: i32 = 201;
 const MEAL: PickupSpec = PickupSpec {

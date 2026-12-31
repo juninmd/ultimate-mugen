@@ -25,7 +25,10 @@ impl App {
     pub(crate) fn rating(&self, i: usize) -> Rating {
         let entry = &self.reg.chars[i];
         let now = seen(entry);
-        if let Some((_, known)) = CACHE.with(|cache| cache.borrow().get(entry.key.as_str()).copied()).filter(|(then, _)| *then == now) {
+        if let Some((_, known)) = CACHE
+            .with(|cache| cache.borrow().get(entry.key.as_str()).copied())
+            .filter(|(then, _)| *then == now)
+        {
             return known;
         }
         let rating = Rating::of(entry.stats());
@@ -77,7 +80,8 @@ impl App {
 
     pub(crate) fn draw_tile_force(&self, cx: f32, cy: f32, cw: f32, ch: f32, i: usize) {
         let f = ((self.rating(i).overall() - 40.0) / 59.0).clamp(0.0, 1.0);
-        self.ui.rect(cx, cy + ch - 3.0, cw, 3.0, Color::new(0.0, 0.0, 0.0, 0.5));
+        self.ui
+            .rect(cx, cy + ch - 3.0, cw, 3.0, Color::new(0.0, 0.0, 0.0, 0.5));
         self.ui.rect(cx, cy + ch - 3.0, cw * f, 3.0, hex("#ffcc33"));
     }
 }

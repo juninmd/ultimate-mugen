@@ -2,7 +2,9 @@ use super::pixel::sprite_roots;
 use std::sync::Arc;
 
 pub fn fighter_file(id: &str, name: &str) -> Option<Arc<Vec<u8>>> {
-    sprite_roots(id).iter().find_map(|root| super::pack::read_sprite(root, name))
+    sprite_roots(id)
+        .iter()
+        .find_map(|root| super::pack::read_sprite(root, name))
 }
 
 pub fn sprite_assets_found(id: &str) -> bool {

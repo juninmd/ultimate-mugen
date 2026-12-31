@@ -25,7 +25,14 @@ pub struct PortraitCache<T> {
 
 impl<T: Clone> PortraitCache<T> {
     pub fn new(max_inflight: usize, max_ready: usize) -> Self {
-        PortraitCache { slots: HashMap::new(), index: HashMap::new(), inflight: 0, tick: 0, max_inflight, max_ready }
+        PortraitCache {
+            slots: HashMap::new(),
+            index: HashMap::new(),
+            inflight: 0,
+            tick: 0,
+            max_inflight,
+            max_ready,
+        }
     }
 
     pub fn index(&self, repo_key: &str) -> Option<&HashMap<String, TreeEntry>> {
@@ -38,7 +45,8 @@ impl<T: Clone> PortraitCache<T> {
 
     pub fn forget(&mut self, repo_key: &str) {
         self.index.remove(repo_key);
-        self.slots.retain(|k, s| !(matches!(s, Slot::Failed) && k.starts_with(repo_key)));
+        self.slots
+            .retain(|k, s| !(matches!(s, Slot::Failed) && k.starts_with(repo_key)));
     }
 
     pub fn lookup(&mut self, key: &str) -> Lookup<T> {
@@ -66,9 +74,23 @@ impl<T: Clone> PortraitCache<T> {
             Err(_) => Slot::Failed,
         };
         self.slots.insert(key.to_string(), slot);
-        let ready = self.slots.values().filter(|s| matches!(s, Slot::Ready(..))).count();
+        let ready = self
+            .slots
+            .values()
+            .filter(|s| matches!(s, Slot::Ready(..)))
+            .count();
         if ready > self.max_ready {
-            let oldest = self.slots.iter().filter_map(|(k, s)| if let Slot::Ready(_, t) = s { Some((*t, k.clone())) } else { None }).min();
+            let oldest = self
+                .slots
+                .iter()
+                .filter_map(|(k, s)| {
+                    if let Slot::Ready(_, t) = s {
+                        Some((*t, k.clone()))
+                    } else {
+                        None
+                    }
+                })
+                .min();
             if let Some((_, k)) = oldest {
                 self.slots.remove(&k);
             }

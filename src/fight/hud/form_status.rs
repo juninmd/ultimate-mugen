@@ -7,7 +7,11 @@ pub(super) fn chip(fighter: &Fighter, ready: bool, mine: bool) -> String {
         return format!("T · {form} {}/{total}", usize::from(fighter.form) + 2);
     }
     match fighter.next_form_cost() {
-        Some(cost) => format!("{form} {}/{total} · {}", usize::from(fighter.form) + 1, cost as u32),
+        Some(cost) => format!(
+            "{form} {}/{total} · {}",
+            usize::from(fighter.form) + 1,
+            cost as u32
+        ),
         None => format!("{form} {total}/{total} · MAX"),
     }
 }

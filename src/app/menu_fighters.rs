@@ -3,8 +3,8 @@ use crate::gfx::*;
 use crate::ui::*;
 
 const FEATURED: [&str; 18] = [
-    "kaito", "suzume", "bruno", "akio", "shion", "daichi", "jin", "lian", "garan", "marlow", "kaname", "volta", "sylene",
-    "haruki", "valdric", "garan", "shion", "oboro",
+    "kaito", "suzume", "bruno", "akio", "shion", "daichi", "jin", "lian", "garan", "marlow",
+    "kaname", "volta", "sylene", "haruki", "valdric", "garan", "shion", "oboro",
 ];
 const STAGE_CX: f32 = 860.0;
 const STAGE_BOTTOM: f32 = 545.0;
@@ -35,7 +35,11 @@ impl App {
 
     pub(super) fn menu_fighter_index(&self, item: usize) -> Option<usize> {
         let id = FEATURED[item % FEATURED.len()];
-        self.reg.chars.iter().position(|c| !c.mugen && c.id.ends_with(id)).or_else(|| self.menu_stand_in(item))
+        self.reg
+            .chars
+            .iter()
+            .position(|c| !c.mugen && c.id.ends_with(id))
+            .or_else(|| self.menu_stand_in(item))
     }
 
     pub(super) fn menu_fighter_load(&mut self, item: usize, e: f32) {
@@ -43,7 +47,9 @@ impl App {
         let wanted = [item, (item + 1) % n, (item + n - 1) % n];
         let count = if e >= 1.0 { 3 } else { 1 };
         for &slot in wanted.iter().take(count) {
-            let Some(i) = self.menu_fighter_index(slot) else { continue };
+            let Some(i) = self.menu_fighter_index(slot) else {
+                continue;
+            };
             if self.reg.chars[i].peek(1).is_none() && !self.reg.chars[i].broken.get() {
                 self.reg.chars[i].stream_preview(1);
                 return;
@@ -55,13 +61,29 @@ impl App {
         if alpha_k <= 0.01 {
             return;
         }
-        let Some(i) = self.menu_fighter_index(item) else { return };
-        let Some(def) = self.reg.chars[i].peek(1) else { return };
+        let Some(i) = self.menu_fighter_index(item) else {
+            return;
+        };
+        let Some(def) = self.reg.chars[i].peek(1) else {
+            return;
+        };
         let col = rgb(self.reg.chars[i].color);
         let s = self.ui.s;
         let cx = STAGE_CX + slide;
-        glow(self.ui.x(cx), self.ui.y(STAGE_BOTTOM - FIT_H * 0.5), 300.0 * s, alpha(col, 0.42 * alpha_k));
-        draw_ellipse(self.ui.x(cx), self.ui.y(STAGE_BOTTOM + 6.0), 150.0 * s, 16.0 * s, 0.0, Color::new(0.0, 0.0, 0.0, 0.45 * alpha_k));
+        glow(
+            self.ui.x(cx),
+            self.ui.y(STAGE_BOTTOM - FIT_H * 0.5),
+            300.0 * s,
+            alpha(col, 0.42 * alpha_k),
+        );
+        draw_ellipse(
+            self.ui.x(cx),
+            self.ui.y(STAGE_BOTTOM + 6.0),
+            150.0 * s,
+            16.0 * s,
+            0.0,
+            Color::new(0.0, 0.0, 0.0, 0.45 * alpha_k),
+        );
         self.char_tint = Color::new(1.0, 1.0, 1.0, alpha_k);
         let t = self.preview_t;
         self.draw_char_fit(&def, 0, t, cx, STAGE_BOTTOM, FIT_W, FIT_H, true);
@@ -71,6 +93,10 @@ impl App {
 
 impl crate::menu_art::MenuArt {
     pub fn transition(&self) -> (usize, usize, f32) {
-        (self.prev, self.cur, self.fade * self.fade * (3.0 - 2.0 * self.fade))
+        (
+            self.prev,
+            self.cur,
+            self.fade * self.fade * (3.0 - 2.0 * self.fade),
+        )
     }
 }

@@ -16,69 +16,178 @@ use ume_engine::chardef::CharDef;
 pub(crate) mod arcade;
 pub(crate) mod cutscene;
 mod fight_seed;
-mod keyedit; pub(crate) mod keyedit_note;
-mod loading; mod opaque_box; pub(crate) use opaque_box::{opaque_box, opaque_box_above};
-mod pause; mod photo_mode; mod photo_overlay; mod trials_hud; mod tutorial_hud; mod simple_hud; mod time_attack_hud;
+mod keyedit;
+pub(crate) mod keyedit_note;
+mod loading;
+mod opaque_box;
+pub(crate) use opaque_box::{opaque_box, opaque_box_above};
+mod attract;
+mod char_tuning_screen;
+mod lite_tick;
 mod market;
-mod market_text; mod market_links;
-mod menu_fighters;
-mod menu_epic; mod menu_epic_front;
-mod tournament; mod tournament_screen;
+mod market_links;
+mod market_text;
 mod menu_brawl;
+mod menu_epic;
+mod menu_epic_front;
+mod menu_fighters;
 mod mugen_catalog;
 mod mugen_gallery;
+mod pause;
+mod photo_mode;
+mod photo_overlay;
+mod portrait_bust;
+mod portrait_shrink;
+mod rating;
+mod rating_badge;
 mod replay_browser;
-mod lite_tick;
+mod results_record;
+mod results_stats;
+mod select_author;
+mod select_backdrop;
+mod select_category;
+mod select_chip_layout;
+mod select_chips;
+mod select_commands;
+mod select_compare;
+mod select_cursor;
+mod select_grid;
+mod select_grid_fx;
+mod select_hero;
+mod select_hero_art;
+mod select_hero_card;
+mod select_marks;
+mod select_mode;
+mod select_palette;
+mod select_panel_fx;
+mod select_profile;
+mod select_roster;
+mod select_rules;
+mod select_scroll;
+mod select_search;
+mod select_slam;
+mod select_squad;
+mod select_stats;
+mod select_tags;
+mod select_team_chips;
+mod select_thumb;
+mod select_view;
 mod settings_screen;
-mod char_tuning_screen;
+mod simple_hud;
 mod story;
 mod story_screen;
+mod survival;
+mod text_fit;
+mod time_attack_hud;
+mod tournament;
+mod tournament_screen;
 mod tower;
 mod tower_screen;
-mod survival;
+mod trials_hud;
+mod tutorial_hud;
 mod update_banner;
-mod results_stats; mod results_record;
-mod attract; mod select_backdrop; mod select_category; mod select_hero; mod select_hero_art; mod select_hero_card;
-mod select_grid;
-mod portrait_bust; mod portrait_shrink; mod select_grid_fx;
-mod select_panel_fx;
-mod select_slam;
-mod select_roster; mod select_cursor; mod select_scroll;
-mod select_palette; mod select_squad; mod select_stats; mod select_search; mod select_mode; mod select_team_chips; mod select_chips; mod select_chip_layout; mod select_profile; mod select_tags; mod select_view; mod select_thumb; mod text_fit; mod select_marks; mod select_author;
-mod versus; mod versus_score; mod vs_epic; mod vs_emblem; mod vs_lightning; mod rating; mod rating_badge; mod select_compare; mod select_commands; mod select_rules;
+mod versus;
+mod versus_score;
+mod vs_emblem;
+mod vs_epic;
+mod vs_lightning;
 pub(crate) use select_rules::cycle_rules;
-mod menu_view; mod menu_device; mod menu_icons;
-mod face_tile; mod menu_focus; mod menu_tiles;
+pub(crate) mod arena_limits;
+mod arena_pick;
+mod arena_rows;
+pub(crate) mod arena_setup;
+pub(crate) mod boss_pick;
+mod boss_setup;
+pub(crate) mod boss_squad;
+mod difficulty;
+mod face_tile;
+mod fight_prompts;
+mod first_fight_hint;
+mod menu_device;
+mod menu_focus;
+mod menu_icons;
 mod menu_return;
-mod select_lockin;
-mod first_fight_hint; mod onboarding; mod fight_prompts; mod difficulty; mod results_progress;
-mod screen_fade;
+mod menu_tiles;
+mod menu_view;
 mod mode;
+mod onboarding;
+mod results_progress;
 mod screen;
-mod team; pub(crate) mod arena_setup; pub(crate) mod arena_limits; mod arena_rows; mod arena_pick; pub(crate) mod boss_pick; mod boss_setup; pub(crate) mod boss_squad;
+mod screen_fade;
+mod select_lockin;
+mod team;
 pub use mode::Mode;
 pub use screen::Screen;
 pub use team::Team;
-mod netplay_session;
-mod results_screen; mod results_epic; mod results_comic;
-mod fight_screen;
-mod vs_screen; mod win_pose; mod vs_profile; mod vs_bond; mod win_line; mod mugen_sheet_story;
-mod boss_load; mod load_plan; mod load_queue; mod warm_order;
-mod stage_select;
-mod fighter_draw; mod comic_cast; mod journey; pub(crate) mod nemesis;
-mod menu_screen;
-mod story_studio_screen;
+mod boss_load;
+mod comic_cast;
 mod epilogue_studio_screen;
-pub(crate) use story_studio_screen::StudioState;
+mod fight_screen;
+mod fighter_draw;
+mod journey;
+mod load_plan;
+mod load_queue;
+mod menu_screen;
+mod mugen_sheet_story;
+pub(crate) mod nemesis;
+mod netplay_session;
+mod results_comic;
+mod results_epic;
+mod results_screen;
+mod stage_select;
+mod story_studio_screen;
+mod vs_bond;
+mod vs_profile;
+mod vs_screen;
+mod warm_order;
+mod win_line;
+mod win_pose;
 pub(crate) use epilogue_studio_screen::EpiState;
-mod player_card_card; mod player_card_daily; mod player_card_progress; pub(crate) mod player_card_edit; mod player_card_fighter; mod player_card_lists; mod player_card_screen;
-mod title_screen; mod title_epic;
+pub(crate) use story_studio_screen::StudioState;
+pub(crate) mod arena3d;
+mod boot_holo;
+mod controls_guide;
+mod controls_screen;
+mod empty_art;
+mod ghost;
+mod holo_loading;
+mod key_hint;
+mod market_holo;
+mod menu_bgm;
+mod more_fighters;
+mod mugen_only;
+mod mugen_roster;
+mod mugen_roster_nav;
+mod mugen_sheet;
+mod mugen_sheet_compat;
+mod mugen_sheet_moves;
+mod mugen_sheet_preview;
+mod music_pick;
+mod online_lobby;
+#[cfg(target_arch = "wasm32")]
+mod online_match;
+#[cfg(any(target_arch = "wasm32", test))]
+mod online_note;
+#[cfg(target_arch = "wasm32")]
+mod online_pick;
+#[cfg(target_arch = "wasm32")]
+mod online_wait;
+mod player_card_card;
+mod player_card_daily;
+pub(crate) mod player_card_edit;
+mod player_card_fighter;
+mod player_card_lists;
+mod player_card_progress;
+mod player_card_screen;
+mod replay_link;
+pub(crate) mod replay_seek;
+mod replay_transport;
+mod team_repeat;
+mod title_epic;
+mod title_screen;
 #[cfg(target_arch = "wasm32")]
 mod web_import;
-mod mugen_roster; mod mugen_roster_nav; mod mugen_sheet; mod mugen_sheet_compat; mod mugen_sheet_moves; mod mugen_sheet_preview; mod online_lobby; #[cfg(target_arch = "wasm32")] mod online_match; #[cfg(any(target_arch = "wasm32", test))] mod online_note; #[cfg(target_arch = "wasm32")] mod online_pick; #[cfg(target_arch = "wasm32")] mod online_wait; mod replay_link; mod ghost; mod controls_screen; mod controls_guide; mod holo_loading; mod market_holo; mod boot_holo;
-pub(crate) mod arena3d; mod empty_art; mod menu_bgm; mod music_pick; mod key_hint; mod mugen_only; mod more_fighters; mod team_repeat; mod replay_transport; pub(crate) mod replay_seek;
 pub(crate) use keyedit::KeyEdit;
-
 
 /// Fight assets prepared step by step behind the VS screen.
 #[derive(Default)]
@@ -164,21 +273,39 @@ pub struct App {
     pub team_pal: Vec<i32>,
     /// last finished fight (replayable) and the replay being played now
     last_fight: Option<Replay>,
-    pub replaying: Option<Replay>, pub(super) ghost: Option<Replay>, pub(crate) photo: Option<crate::photo::Photo>, pub(crate) trials: Option<(String, crate::trials::Tracker)>, pub(crate) tutorial: Option<crate::tutorial::Tracker>,
+    pub replaying: Option<Replay>,
+    pub(super) ghost: Option<Replay>,
+    pub(crate) photo: Option<crate::photo::Photo>,
+    pub(crate) trials: Option<(String, crate::trials::Tracker)>,
+    pub(crate) tutorial: Option<crate::tutorial::Tracker>,
     pub(crate) time_attack_best_ms: Option<u64>,
     pub(crate) time_attack_last_ms: Option<u64>,
     /// web deep link waiting for the imported packs to land in the registry
     #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
-    deep: Option<(Option<String>, Option<String>, Option<usize>, Mode, bool, Option<String>, f32)>,
+    deep: Option<(
+        Option<String>,
+        Option<String>,
+        Option<usize>,
+        Mode,
+        bool,
+        Option<String>,
+        f32,
+    )>,
     /// fighters per team in the team modes (2..=5)
     pub team_n: usize,
     pub team_pick: Vec<usize>,
-    pub arena: arena_limits::ArenaCfg, pub boss: boss_squad::BossCfg, pub last_reward: Option<crate::player_card::BoutReward>, pub(crate) ring_side_view: bool,
+    pub arena: arena_limits::ArenaCfg,
+    pub boss: boss_squad::BossCfg,
+    pub last_reward: Option<crate::player_card::BoutReward>,
+    pub(crate) ring_side_view: bool,
     /// select-screen state: filter (0 all · 1 originals · 2 MUGEN), first visible row, cursor dwell timer
     sel_filter: u8,
     pub ending_shown: bool,
     /// colour multiplier for `draw_char` (cutscenes dim the character who is not speaking)
-    char_tint: Color, journey: journey::Journey, pub(crate) nemesis: nemesis::Memoir, scene_clip: Vec<Vec2>,
+    char_tint: Color,
+    journey: journey::Journey,
+    pub(crate) nemesis: nemesis::Memoir,
+    scene_clip: Vec<Vec2>,
     sel_row: usize,
     sel_last: [usize; 2],
     sel_dwell: f32,
@@ -227,7 +354,14 @@ const MENU: [(&str, &str); 18] = [
     ("menu.settings", "desc.settings"),
     ("menu.replays", "desc.replays"),
     ("menu.player_card", "desc.player_card"),
-    ("menu.power_arena", "desc.power_arena"), ("menu.tower", "desc.tower"), ("menu.tournament", "desc.tournament"), ("menu.online", "desc.online"), ("menu.sheets", "desc.sheets"), ("menu.boss", "desc.boss"), ("menu.arena3d", "desc.arena3d"), ("menu.quit", menu_screen::QUIT_DESC),
+    ("menu.power_arena", "desc.power_arena"),
+    ("menu.tower", "desc.tower"),
+    ("menu.tournament", "desc.tournament"),
+    ("menu.online", "desc.online"),
+    ("menu.sheets", "desc.sheets"),
+    ("menu.boss", "desc.boss"),
+    ("menu.arena3d", "desc.arena3d"),
+    ("menu.quit", menu_screen::QUIT_DESC),
 ];
 
 impl App {
@@ -252,14 +386,16 @@ impl App {
             let progress = Arc::new(crate::registry::ScanProgress::default());
             let worker = {
                 let progress = progress.clone();
-                std::thread::Builder::new().name("registry-scan".into()).spawn(move || {
-                    let mut reg = Registry::new();
-                    reg.add_bundled_mugen();
-                    reg.scan_folders_with(&progress);
-                    reg.dedupe();
-                    reg.sort_mugen();
-                    reg
-                })
+                std::thread::Builder::new()
+                    .name("registry-scan".into())
+                    .spawn(move || {
+                        let mut reg = Registry::new();
+                        reg.add_bundled_mugen();
+                        reg.scan_folders_with(&progress);
+                        reg.dedupe();
+                        reg.sort_mugen();
+                        reg
+                    })
             };
             match worker {
                 Ok(worker) => {
@@ -305,7 +441,9 @@ impl App {
             reg.sort_mugen();
             reg
         };
-        reg.set_mugen_only(settings.mugen_only); reg.add_stress_roster(); let import_msg = if reg.import_errors.is_empty() {
+        reg.set_mugen_only(settings.mugen_only);
+        reg.add_stress_roster();
+        let import_msg = if reg.import_errors.is_empty() {
             String::new()
         } else {
             let first: Vec<&str> = reg
@@ -317,7 +455,11 @@ impl App {
             format!(
                 "{} {}: {}",
                 reg.import_errors.len(),
-                crate::i18n::tr3("erro(s) ao ler mugen/", "error(s) reading mugen/", "error(es) al leer mugen/"),
+                crate::i18n::tr3(
+                    "erro(s) ao ler mugen/",
+                    "error(s) reading mugen/",
+                    "error(es) al leer mugen/"
+                ),
                 first.join(" | ")
             )
         };
@@ -362,12 +504,25 @@ impl App {
             window_pinned: false,
             team: None,
             last_fight: None,
-            replaying: None, ghost: None, photo: None, trials: None, tutorial: None, time_attack_best_ms: None, time_attack_last_ms: None,
+            replaying: None,
+            ghost: None,
+            photo: None,
+            trials: None,
+            tutorial: None,
+            time_attack_best_ms: None,
+            time_attack_last_ms: None,
             team_n: 3,
-            team_pick: vec![], arena: Default::default(), boss: Default::default(), last_reward: None, ring_side_view: false,
+            team_pick: vec![],
+            arena: Default::default(),
+            boss: Default::default(),
+            last_reward: None,
+            ring_side_view: false,
             sel_filter: 0,
             ending_shown: false,
-            char_tint: WHITE, journey: Default::default(), nemesis: nemesis::Memoir::load(), scene_clip: vec![],
+            char_tint: WHITE,
+            journey: Default::default(),
+            nemesis: nemesis::Memoir::load(),
+            scene_clip: vec![],
             sel_row: 0,
             sel_last: [usize::MAX; 2],
             sel_dwell: 0.0,
@@ -409,10 +564,14 @@ impl App {
             updater: crate::update::Updater::start(&std::env::args().collect::<Vec<_>>()),
         };
         #[cfg(not(target_arch = "wasm32"))]
-        if crate::registry::BUILTIN.first().is_some_and(|(id, _)| !ume_native::sprite_assets_found(id)) {
+        if crate::registry::BUILTIN
+            .first()
+            .is_some_and(|(id, _)| !ume_native::sprite_assets_found(id))
+        {
             eprintln!("native fighter sprites not found: copy assets/chars/sprites next to the executable (or run from the repository root)");
         }
-        app.boot_mosaic().await; app
+        app.boot_mosaic().await;
+        app
     }
 
     /// Re-rasterize art when the effective quality changes (resolution switch, fullscreen, setting change).
@@ -496,7 +655,8 @@ impl App {
                 return;
             }
         }
-        self.updater.poll(); self.menu_bgm_tick().await;
+        self.updater.poll();
+        self.menu_bgm_tick().await;
         self.back_chip_input();
         match &mut self.screen {
             Screen::Title => self.title(),
@@ -523,7 +683,9 @@ impl App {
             Screen::PlayerCard { .. } => self.player_card_screen(),
             Screen::Cutscene { .. } => self.cutscene(),
         }
-        self.back_chip_draw(); self.attract_banner(); self.screen_fade_tick(dt);
+        self.back_chip_draw();
+        self.attract_banner();
+        self.screen_fade_tick(dt);
         crate::e2e::publish(self);
         if is_key_pressed(KeyCode::F11) {
             self.toggle_fullscreen();
@@ -548,9 +710,12 @@ impl App {
                     | Screen::Stages { .. }
             )
         {
-            self.quality_check = 0.0; self.apply_quality();
+            self.quality_check = 0.0;
+            self.apply_quality();
         }
-        if let Some(note) = crate::tweaks::poll(dt) { self.msg = note; }
+        if let Some(note) = crate::tweaks::poll(dt) {
+            self.msg = note;
+        }
         if self.msg != self.msg_seen {
             self.msg_seen.clone_from(&self.msg);
             self.msg_ttl = if self.msg.is_empty() { 0.0 } else { 6.0 };
@@ -592,7 +757,23 @@ impl App {
                 false,
             );
             let st = stats();
-            self.ui.text(&format!("{} v · {} dc · {} up/{} KB · atlas {:.0}%/{:.0}%", st.vertices, st.draw_calls, st.uploads, st.upload_kb, st.rgba_fill * 100.0, st.index_fill * 100.0), 10.0, 42.0, 14.0, col, Align::Left, false);
+            self.ui.text(
+                &format!(
+                    "{} v · {} dc · {} up/{} KB · atlas {:.0}%/{:.0}%",
+                    st.vertices,
+                    st.draw_calls,
+                    st.uploads,
+                    st.upload_kb,
+                    st.rgba_fill * 100.0,
+                    st.index_fill * 100.0
+                ),
+                10.0,
+                42.0,
+                14.0,
+                col,
+                Align::Left,
+                false,
+            );
         }
         // screen transition: diagonal wipe whenever the screen changes (not into/out of the fight itself)
         let disc = std::mem::discriminant(&self.screen);
@@ -641,7 +822,12 @@ impl App {
                 .spawn(move || crate::registry::read_zip_with_progress(&zip, Some(&prog)))
             {
                 self.import_jobs.push(h);
-                self.msg = crate::i18n::tr3("Importando recursos MUGEN…", "Importing MUGEN resources…", "Importando recursos MUGEN…").into();
+                self.msg = crate::i18n::tr3(
+                    "Importando recursos MUGEN…",
+                    "Importing MUGEN resources…",
+                    "Importando recursos MUGEN…",
+                )
+                .into();
             }
         }
         #[cfg(target_arch = "wasm32")]
@@ -658,9 +844,15 @@ impl App {
             {
                 ume_shell::watchdog::label("import");
                 self.wasm_import = Some(web_import::WasmImport::new());
-                self.msg = crate::i18n::tr3("Importando recursos MUGEN…", "Importing MUGEN resources…", "Importando recursos MUGEN…").into();
+                self.msg = crate::i18n::tr3(
+                    "Importando recursos MUGEN…",
+                    "Importing MUGEN resources…",
+                    "Importando recursos MUGEN…",
+                )
+                .into();
             }
-            self.resolve_deep_link(dt); self.resolve_replay_link(dt);
+            self.resolve_deep_link(dt);
+            self.resolve_replay_link(dt);
         }
         if self.import_jobs.iter().any(|h| h.is_finished()) {
             ume_shell::watchdog::label("import");
@@ -729,53 +921,104 @@ impl App {
         let get = |k: &str| q.iter().find(|(a, _)| a == k).map(|(_, b)| b.clone());
         let (p1, p2) = (get("p1"), get("p2"));
         let screen = get("tela");
-        if p1.is_none() && p2.is_none() && screen.is_none() { return; }
+        if p1.is_none() && p2.is_none() && screen.is_none() {
+            return;
+        }
         let mode = match get("modo").as_deref() {
-            Some("versus") => Mode::Versus, Some("arena") => Mode::PowerArena, Some("boss") => Mode::Boss, Some("arena3d") => Mode::Arena3d,
+            Some("versus") => Mode::Versus,
+            Some("arena") => Mode::PowerArena,
+            Some("boss") => Mode::Boss,
+            Some("arena3d") => Mode::Arena3d,
             Some("treino") => Mode::Training,
             Some("watch") => Mode::Watch,
             _ => Mode::Cpu,
         };
         let stage = get("cenario").and_then(|v| v.parse::<usize>().ok());
-        self.arena_link_params(get("inimigos").and_then(|v| v.parse().ok()), get("time").and_then(|v| v.parse().ok()), get("juntos").and_then(|v| v.parse().ok()));
-        self.deep = Some((p1, p2, stage, mode, get("luta").is_some_and(|v| v != "0"), screen, 0.0));
+        self.arena_link_params(
+            get("inimigos").and_then(|v| v.parse().ok()),
+            get("time").and_then(|v| v.parse().ok()),
+            get("juntos").and_then(|v| v.parse().ok()),
+        );
+        self.deep = Some((
+            p1,
+            p2,
+            stage,
+            mode,
+            get("luta").is_some_and(|v| v != "0"),
+            screen,
+            0.0,
+        ));
     }
 
     #[cfg(target_arch = "wasm32")]
     fn resolve_deep_link(&mut self, dt: f32) {
-        let Some(deep) = self.deep.as_mut() else { return };
+        let Some(deep) = self.deep.as_mut() else {
+            return;
+        };
         deep.6 += dt;
-        let (p1, p2, stage, mode, fight, screen, waited) = (deep.0.clone(), deep.1.clone(), deep.2, deep.3, deep.4, deep.5.clone(), deep.6);
+        let (p1, p2, stage, mode, fight, screen, waited) = (
+            deep.0.clone(),
+            deep.1.clone(),
+            deep.2,
+            deep.3,
+            deep.4,
+            deep.5.clone(),
+            deep.6,
+        );
         let find = |needle: &str| {
             let n = needle.to_lowercase();
             self.reg.chars.iter().position(|c| {
-                c.id.to_lowercase().contains(&n) || c.key.to_lowercase().contains(&n) || c.name.to_lowercase().contains(&n)
+                c.id.to_lowercase().contains(&n)
+                    || c.key.to_lowercase().contains(&n)
+                    || c.name.to_lowercase().contains(&n)
             })
         };
-        let first = p1.as_deref().and_then(find).or_else(|| p2.as_deref().and_then(find));
+        let first = p1
+            .as_deref()
+            .and_then(find)
+            .or_else(|| p2.as_deref().and_then(find));
         let screen_only = p1.is_none() && p2.is_none();
-        if first.is_none() && !screen_only && waited < 20.0 { return; }
+        if first.is_none() && !screen_only && waited < 20.0 {
+            return;
+        }
         let p1 = p1.as_deref().and_then(find).or(first);
         let p2 = p2.as_deref().and_then(find).or(first);
-        if let Some(i) = p1 { self.sel.0 = i; }
-        if let Some(i) = p2 { self.sel.1 = i; }
-        if let Some(s) = stage.filter(|&s| s < self.reg.stages.len()) { self.sel.2 = s; }
+        if let Some(i) = p1 {
+            self.sel.0 = i;
+        }
+        if let Some(i) = p2 {
+            self.sel.1 = i;
+        }
+        if let Some(s) = stage.filter(|&s| s < self.reg.stages.len()) {
+            self.sel.2 = s;
+        }
         self.mode = mode;
         self.team = None;
         self.arcade = None;
         match screen.as_deref() {
             Some("select") => {
                 self.sel_filter = 2;
-                self.screen = Screen::Select { cur: [self.sel.0, self.sel.1], picking: 0, picked: [None, None] };
+                self.screen = Screen::Select {
+                    cur: [self.sel.0, self.sel.1],
+                    picking: 0,
+                    picked: [None, None],
+                };
             }
-            Some("stages") => self.open_stages(self.sel.2 + 1), Some("arena3d") => self.open_arena3d(),
-            _ if fight => { self.arena_link_team(); self.screen = Screen::Vs { t: 0.0, step: 0 } }
+            Some("stages") => self.open_stages(self.sel.2 + 1),
+            Some("arena3d") => self.open_arena3d(),
+            _ if fight => {
+                self.arena_link_team();
+                self.screen = Screen::Vs { t: 0.0, step: 0 }
+            }
             _ => self.open_stages(self.sel.2 + 1),
         }
         self.deep = None;
     }
 
-    fn go(&mut self, s: Screen) { self.audio.sfx("confirm"); self.screen = s; }
+    fn go(&mut self, s: Screen) {
+        self.audio.sfx("confirm");
+        self.screen = s;
+    }
 
     /// Registry indices visible under the current filter (never empty).
     fn char_view(&self) -> Vec<usize> {
@@ -783,7 +1026,9 @@ impl App {
     }
 
     fn menu_text(&self, key: &'static str) -> String {
-        if let Some(label) = crate::tweaks::label(key) { return label; }
+        if let Some(label) = crate::tweaks::label(key) {
+            return label;
+        }
         let mugen = match key {
             "menu.arcade" => "arcade",
             "menu.survival" => "survival",
@@ -815,7 +1060,9 @@ impl App {
         else {
             return;
         };
-        if self.search_page() || self.compare_page() || self.commands_page() || self.rules_page() { return; }
+        if self.search_page() || self.compare_page() || self.commands_page() || self.rules_page() {
+            return;
+        }
         let dt = get_frame_time();
         let mut view = self.char_view();
         if self.sel_filter != 0 && view.len() == self.playable().len() {
@@ -865,7 +1112,9 @@ impl App {
                 pos = pos.saturating_sub(cols * self.grid_rows());
             }
         }
-        if self.handle_select_keys() { return; }
+        if self.handle_select_keys() {
+            return;
+        }
         if m > 0 {
             if is_key_pressed(KeyCode::Home) {
                 pos = 0;
@@ -926,7 +1175,9 @@ impl App {
         if crow >= self.sel_row + self.grid_rows() {
             self.sel_row = crow + 1 - self.grid_rows();
         }
-        self.sel_row = self.sel_row.min(total_rows.saturating_sub(self.grid_rows()));
+        self.sel_row = self
+            .sel_row
+            .min(total_rows.saturating_sub(self.grid_rows()));
 
         self.select_backdrop(cur[picking.min(1)]);
         if self.mode.is_team() {
@@ -966,7 +1217,8 @@ impl App {
         }
 
         crate::menu_art::glass(&self.ui, 0.0, 0.0, VW, 84.0, 1.0);
-        self.ui.rect(0.0, 82.0, VW, 2.0, alpha(accents[picking.min(1)], 0.85));
+        self.ui
+            .rect(0.0, 82.0, VW, 2.0, alpha(accents[picking.min(1)], 0.85));
         let team_mode = self.mode.is_team();
         let pal_dir = if is_key_pressed(KeyCode::Period) {
             1
@@ -1046,7 +1298,10 @@ impl App {
             Align::Right,
             false,
         );
-        if self.select_chips() || self.select_team_chips() || (m > 0 && self.offer_more_fighters()) { return; }
+        if self.select_chips() || self.select_team_chips() || (m > 0 && self.offer_more_fighters())
+        {
+            return;
+        }
 
         let focus = cur[picking];
         if self.sel_last[picking] != focus {
@@ -1071,16 +1326,28 @@ impl App {
             }
             let e = &self.reg.chars[i];
             #[cfg(target_arch = "wasm32")]
-            if self.sel_dwell >= 0.25 { let _ = crate::web_sprites::ready(e); }
+            if self.sel_dwell >= 0.25 {
+                let _ = crate::web_sprites::ready(e);
+            }
             if e.preview_in_use(pal) || e.broken.get() || !e.tile_art_ready() {
                 continue;
             }
-            if self.sel_dwell < if cfg!(target_arch = "wasm32") { 0.18 } else { 0.03 } {
+            if self.sel_dwell
+                < if cfg!(target_arch = "wasm32") {
+                    0.18
+                } else {
+                    0.03
+                }
+            {
                 continue;
             }
             e.stream_preview(pal);
             if e.errs_has(pal) {
-                self.msg = format!("{} {}", crate::i18n::tr3("Falha ao carregar", "Failed to load", "Error al cargar"), e.name);
+                self.msg = format!(
+                    "{} {}",
+                    crate::i18n::tr3("Falha ao carregar", "Failed to load", "Error al cargar"),
+                    e.name
+                );
             }
             loaded_one = true;
         }
@@ -1098,20 +1365,31 @@ impl App {
         let gh = if m == 0 {
             self.grid_rows() as f32 * (ch + gap) - gap
         } else {
-            m.div_ceil(cols).saturating_sub(self.sel_row).clamp(1, self.grid_rows()) as f32 * (ch + gap) - gap
+            m.div_ceil(cols)
+                .saturating_sub(self.sel_row)
+                .clamp(1, self.grid_rows()) as f32
+                * (ch + gap)
+                - gap
         };
         self.draw_roster_panel(gx, gy, gw, gh, picking);
         if m == 0 {
             self.draw_empty_search(gx, gy, gw, gh);
         }
         self.select_fx_frame();
-        let fx_cursor = [0, 1].map(|sd| { let kp = pos_of(&view, cur[sd]); self.select_fx_note_cursor(sd, kp); ((kp / cols).wrapping_sub(self.sel_row), kp % cols) });
+        let fx_cursor = [0, 1].map(|sd| {
+            let kp = pos_of(&view, cur[sd]);
+            self.select_fx_note_cursor(sd, kp);
+            ((kp / cols).wrapping_sub(self.sel_row), kp % cols)
+        });
         let mut click = None;
         let first = self.sel_row * cols;
         let last = ((self.sel_row + self.grid_rows()) * cols).min(m);
         let is_focus = |k: usize| (0..2).any(|sd| active[sd] && view[k] == cur[sd]);
         let mut thumbs = select_thumb::ThumbBudget::new(loaded_one);
-        for k in (first..last).filter(|&k| !is_focus(k)).chain((first..last).filter(|&k| is_focus(k))) {
+        for k in (first..last)
+            .filter(|&k| !is_focus(k))
+            .chain((first..last).filter(|&k| is_focus(k)))
+        {
             let i = view[k];
             let (cx, cy) = (
                 gx + (k % cols) as f32 * (cw + gap),
@@ -1120,7 +1398,10 @@ impl App {
             if self.clicked_rect(cx, cy, cw, ch) {
                 click = Some(i);
             }
-            let (cx, cy, cw, ch) = self.select_pop((0..2).find(|&sd| is_focus(k) && cur[sd] == i && active[sd]), (cx, cy, cw, ch));
+            let (cx, cy, cw, ch) = self.select_pop(
+                (0..2).find(|&sd| is_focus(k) && cur[sd] == i && active[sd]),
+                (cx, cy, cw, ch),
+            );
             let (ecol, emugen, broken) = {
                 let e = &self.reg.chars[i];
                 (e.color, e.mugen, e.broken.get())
@@ -1129,7 +1410,11 @@ impl App {
             self.draw_roster_tile(cx, cy, cw, ch, col);
             self.draw_tile_force(cx, cy, cw, ch, i);
             let thumb = self.roster_thumb(i, &mut thumbs);
-            let got = if thumb.is_none() { self.reg.chars[i].peek(1) } else { None };
+            let got = if thumb.is_none() {
+                self.reg.chars[i].peek(1)
+            } else {
+                None
+            };
             if thumb.is_some() || got.is_some() {
                 let por = thumb.and_then(|p| p.image.clone().map(|im| (im, p.width, p.height)));
                 let slot = Rect::new(cx + 4.0, cy + 4.0, cw - 8.0, ch - 26.0);
@@ -1182,7 +1467,8 @@ impl App {
                 );
             }
             self.ui
-                .rect(cx, cy + ch - 18.0, cw, 18.0, Color::new(0.0, 0.0, 0.0, 0.7)); self.draw_tile_flag(i, cx, cy, cw, cy + ch - 18.0);
+                .rect(cx, cy + ch - 18.0, cw, 18.0, Color::new(0.0, 0.0, 0.0, 0.7));
+            self.draw_tile_flag(i, cx, cy, cw, cy + ch - 18.0);
             let up = self.names_up[i].as_str();
             let (nm, name_size) = self.tile_name(up, cw);
             self.ui.text(
@@ -1194,15 +1480,28 @@ impl App {
                 Align::Center,
                 true,
             );
-            if self.is_favorite(i) { self.draw_favorite_mark(cx, cy); }
-            if emugen { self.draw_mugen_mark(cx + cw, cy + ch - 18.0); }
+            if self.is_favorite(i) {
+                self.draw_favorite_mark(cx, cy);
+            }
+            if emugen {
+                self.draw_mugen_mark(cx + cw, cy + ch - 18.0);
+            }
             let cursored = (cur[0] == i && active[0]) || (cur[1] == i && active[1]);
             if !cursored {
                 self.ui
                     .rect(cx, cy, cw, ch, Color::new(0.0, 0.0, 0.08, 0.25));
             }
-            let focus = (0..2).find(|&sd| cur[sd] == i && active[sd]).map(|sd| (sd, accents[sd]));
-            self.select_fx_tile(k / cols - self.sel_row, k % cols, (cx, cy, cw, ch), focus, fx_cursor, active);
+            let focus = (0..2)
+                .find(|&sd| cur[sd] == i && active[sd])
+                .map(|sd| (sd, accents[sd]));
+            self.select_fx_tile(
+                k / cols - self.sel_row,
+                k % cols,
+                (cx, cy, cw, ch),
+                focus,
+                fx_cursor,
+                active,
+            );
             for side in 0..2 {
                 if picked[side] == Some(i) {
                     let tx = if side == 0 { cx } else { cx + cw - 24.0 };
@@ -1260,8 +1559,18 @@ impl App {
             self.draw_select_cursor(rx, ry, cw, ch, a, pulse, side);
             self.lock_in_draw(side, rx, ry, cw, ch, a);
             if picked[side].is_none() {
-                let tag_w = if side == 0 { 26.0 } else if two { 26.0 } else { 32.0 };
-                let (tag_x, tag_y) = if side == 0 { (rx, ry) } else { (rx, ry + ch - 33.0) };
+                let tag_w = if side == 0 {
+                    26.0
+                } else if two {
+                    26.0
+                } else {
+                    32.0
+                };
+                let (tag_x, tag_y) = if side == 0 {
+                    (rx, ry)
+                } else {
+                    (rx, ry + ch - 33.0)
+                };
                 self.ui.rect(tag_x, tag_y, tag_w, 15.0, a);
                 self.ui.text(
                     if side == 0 {
@@ -1312,7 +1621,8 @@ impl App {
                 label,
             );
             if idx.is_some() && side == picking {
-                self.select_palette_strip(side, pal, team_mode); self.select_level_strip(idx);
+                self.select_palette_strip(side, pal, team_mode);
+                self.select_level_strip(idx);
             }
         }
         self.sel_flash.1 = (self.sel_flash.1 - dt * 3.0).max(0.0);
@@ -1363,9 +1673,15 @@ impl App {
         let _ = write!(
             self.sel_buf,
             "{}{flabel} · {}/{m} · {}{} · {}{} · {}{} · {}",
-            self.key_tag("Tab"), shown_pos,
-            self.key_tag("R"), crate::i18n::t("select.random").to_lowercase(),
-            self.key_tag("G"), self.grid_label(), self.key_tag("O"), self.sort_label(), self.select_tail()
+            self.key_tag("Tab"),
+            shown_pos,
+            self.key_tag("R"),
+            crate::i18n::t("select.random").to_lowercase(),
+            self.key_tag("G"),
+            self.grid_label(),
+            self.key_tag("O"),
+            self.sort_label(),
+            self.select_tail()
         );
         self.ui.text(
             &self.sel_buf,
@@ -1383,7 +1699,12 @@ impl App {
         self.reg.trim_cache(&keep);
         if confirm && m > 0 {
             if self.reg.chars[cur[picking]].broken.get() {
-                self.msg = crate::i18n::tr3("Este personagem não pôde ser carregado.", "This character could not be loaded.", "No se pudo cargar este personaje.").into();
+                self.msg = crate::i18n::tr3(
+                    "Este personagem não pôde ser carregado.",
+                    "This character could not be loaded.",
+                    "No se pudo cargar este personaje.",
+                )
+                .into();
                 self.screen = Screen::Select {
                     cur,
                     picking,
@@ -1400,7 +1721,12 @@ impl App {
             if self.mode.is_team() {
                 let me = cur[0];
                 if self.already_on_team(me) {
-                    self.msg = crate::i18n::tr3("Este lutador já está na equipe.", "This fighter is already on the team.", "Este luchador ya está en el equipo.").into();
+                    self.msg = crate::i18n::tr3(
+                        "Este lutador já está na equipe.",
+                        "This fighter is already on the team.",
+                        "Este luchador ya está en el equipo.",
+                    )
+                    .into();
                     self.screen = Screen::Select {
                         cur,
                         picking: 0,
@@ -1408,7 +1734,8 @@ impl App {
                     };
                     return;
                 }
-                self.team_pick.push(me); self.note_recent(me);
+                self.team_pick.push(me);
+                self.note_recent(me);
                 self.team_pal.push(
                     self.pal_pick
                         .clamp(1, crate::settings::PALETTE_COUNT as i32),
@@ -1450,7 +1777,9 @@ impl App {
                 self.open_stages(1);
                 return;
             }
-            picked[picking] = Some(cur[picking]); self.note_recent(cur[picking]); self.lock_in(picking, cur[picking]);
+            picked[picking] = Some(cur[picking]);
+            self.note_recent(cur[picking]);
+            self.lock_in(picking, cur[picking]);
             let coop = self.coop && matches!(self.mode, Mode::Arcade | Mode::Survival);
             if picking == 0 && coop {
                 picking = 1;
@@ -1521,7 +1850,9 @@ impl App {
                 picking = 0;
                 picked = [None, None];
             } else {
-                self.screen = Screen::Menu { cur: menu_return::slot() };
+                self.screen = Screen::Menu {
+                    cur: menu_return::slot(),
+                };
                 return;
             }
         }
@@ -1532,8 +1863,6 @@ impl App {
         };
         self.draw_boss_toast(dt);
     }
-
-
 
     fn portrait_fit(&mut self, i: usize, x: f32, y: f32, w: f32, h: f32) {
         let e = &self.reg.chars[i];
@@ -1596,11 +1925,18 @@ impl App {
         let st = step as usize;
         if st < n {
             #[cfg(target_arch = "wasm32")]
-            for p in &plan { let _ = crate::web_sprites::ready(&self.reg.chars[p.2]); }
+            for p in &plan {
+                let _ = crate::web_sprites::ready(&self.reg.chars[p.2]);
+            }
             #[cfg(target_arch = "wasm32")]
-            if !crate::web_sprites::ready(&self.reg.chars[plan[st].2])? { return Ok(false); }
+            if !crate::web_sprites::ready(&self.reg.chars[plan[st].2])? {
+                return Ok(false);
+            }
             ume_shell::watchdog::label("load:character");
-            if st == 0 { self.queue_load(&plan); } self.advance_stage();
+            if st == 0 {
+                self.queue_load(&plan);
+            }
+            self.advance_stage();
             if !wait
                 && self
                     .pending
@@ -1614,7 +1950,10 @@ impl App {
             let d = self.finish_fighter(&plan, st, job)?;
             self.pending.defs[plan[st].0].push(d);
         } else if st == n {
-            ume_shell::watchdog::label("load:stage"); if !self.arena3d_ready()? { return Ok(false); }
+            ume_shell::watchdog::label("load:stage");
+            if !self.arena3d_ready()? {
+                return Ok(false);
+            }
             self.pending.jobs.clear();
             let next = match self.pending.stage_job.take() {
                 Some(job) => job,
@@ -1675,7 +2014,10 @@ impl App {
                         pilots.push(if k == 0 {
                             leader(side)
                         } else {
-                            Pilot::Cpu(Ai::new(self.partner_level(side, lvl), 31 + (side * 7 + k) as u32))
+                            Pilot::Cpu(Ai::new(
+                                self.partner_level(side, lvl),
+                                31 + (side * 7 + k) as u32,
+                            ))
                         });
                     }
                 }
@@ -1775,8 +2117,13 @@ impl App {
             self.fight_rules = source
                 .map(|r| r.rules)
                 .unwrap_or_else(|| self.arcade_rules(self.settings.rules()));
-            sess.apply_rules(self.fight_rules); self.arena_session(&mut sess);
-            if self.mode.arena_props() { crate::stages::interactive::populate(&mut sess.m, &sess.stage); } else { sess.r.fx.keep_floor_clean(); }
+            sess.apply_rules(self.fight_rules);
+            self.arena_session(&mut sess);
+            if self.mode.arena_props() {
+                crate::stages::interactive::populate(&mut sess.m, &sess.stage);
+            } else {
+                sess.r.fx.keep_floor_clean();
+            }
             self.story_tune(&mut sess);
             self.tower_tune(&mut sess);
             self.finale_tune(&mut sess, boss_phase);
@@ -1794,7 +2141,8 @@ impl App {
                     }
                 }
             }
-            sess.r.debug = self.debug_boxes; crate::hud::debug_panel::set(self.debug_boxes);
+            sess.r.debug = self.debug_boxes;
+            crate::hud::debug_panel::set(self.debug_boxes);
             if seq && self.team.as_ref().is_some_and(|t| t.idx != [0, 0]) {
                 sess.vfx.banner(
                     crate::i18n::tr3("PRÓXIMO LUTADOR", "NEXT FIGHTER", "SIGUIENTE LUCHADOR"),
@@ -1847,7 +2195,12 @@ impl App {
     fn finish_import(&mut self, read: Result<(String, ume_formats::vfs::Vfs), String>) {
         match read.map(|(pack, vfs)| self.reg.finish_import(pack, vfs)) {
             Ok(r) if r.duplicate_pack || (r.chars + r.stages == 0 && r.errors == 0) => {
-                self.msg = crate::i18n::tr3("Pacote já importado", "Pack already imported", "Paquete ya importado").into()
+                self.msg = crate::i18n::tr3(
+                    "Pacote já importado",
+                    "Pack already imported",
+                    "Paquete ya importado",
+                )
+                .into()
             }
             Ok(r) => {
                 boot_holo::request_warm();
@@ -1858,21 +2211,49 @@ impl App {
                     self.sel.2.min(self.reg.stages.len() - 1),
                 );
                 self.msg = crate::i18n::fill(
-                    crate::i18n::tr3("Importado: {c} personagem(ns), {s} cenário(s){e}", "Imported: {c} character(s), {s} stage(s){e}", "Importado: {c} personaje(s), {s} escenario(s){e}"),
-                    &[("c", &r.chars.to_string()), ("s", &r.stages.to_string()), ("e", &if r.errors == 0 { String::new() } else { format!(" · {} {}", r.errors, crate::i18n::tr3("erro(s)", "error(s)", "error(es)")) })],
+                    crate::i18n::tr3(
+                        "Importado: {c} personagem(ns), {s} cenário(s){e}",
+                        "Imported: {c} character(s), {s} stage(s){e}",
+                        "Importado: {c} personaje(s), {s} escenario(s){e}",
+                    ),
+                    &[
+                        ("c", &r.chars.to_string()),
+                        ("s", &r.stages.to_string()),
+                        (
+                            "e",
+                            &if r.errors == 0 {
+                                String::new()
+                            } else {
+                                format!(
+                                    " · {} {}",
+                                    r.errors,
+                                    crate::i18n::tr3("erro(s)", "error(s)", "error(es)")
+                                )
+                            },
+                        ),
+                    ],
                 );
             }
-            Err(e) => self.msg = format!("{}: {e}", crate::i18n::tr3("Zip inválido", "Invalid zip", "Zip no válido")),
+            Err(e) => {
+                self.msg = format!(
+                    "{}: {e}",
+                    crate::i18n::tr3("Zip inválido", "Invalid zip", "Zip no válido")
+                )
+            }
         }
     }
 
     fn abort_load(&mut self, e: String) {
         self.msg = e;
         self.pending = Pending::default();
-        self.screen = Screen::Menu { cur: menu_return::slot() };
+        self.screen = Screen::Menu {
+            cur: menu_return::slot(),
+        };
     }
 
-    fn mugen_screen(&mut self) { self.mugen_screen_step(); }
+    fn mugen_screen(&mut self) {
+        self.mugen_screen_step();
+    }
 
     // used by the screenshot tour
     pub fn draw_session_only(&mut self) {

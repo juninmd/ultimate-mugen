@@ -17,7 +17,14 @@ impl App {
             (stats.attack * stats.life / 100.0) as f32
         };
         let seed = (get_time() * 1000.0) as u64;
-        self.tournament = Some(Bracket::new(me, &pool, self.reg.stages.len(), self.ai_level, seed, power));
+        self.tournament = Some(Bracket::new(
+            me,
+            &pool,
+            self.reg.stages.len(),
+            self.ai_level,
+            seed,
+            power,
+        ));
         self.sel.0 = me;
         self.story = None;
         self.survival = None;
@@ -29,7 +36,9 @@ impl App {
     }
 
     pub(crate) fn tournament_prepare_fight(&mut self) {
-        let Some(bracket) = self.tournament.as_ref() else { return };
+        let Some(bracket) = self.tournament.as_ref() else {
+            return;
+        };
         let Some(foe) = bracket.foe() else { return };
         self.sel = (bracket.player(), foe, bracket.stage());
         self.team = None;

@@ -25,7 +25,9 @@ impl Mode {
             Mode::Survival => "mode.survival",
             Mode::Cpu => "mode.cpu",
             Mode::Versus => "mode.versus",
-            Mode::PowerArena => return crate::i18n::tr3("ARENA DO PODER", "POWER ARENA", "ARENA DEL PODER"),
+            Mode::PowerArena => {
+                return crate::i18n::tr3("ARENA DO PODER", "POWER ARENA", "ARENA DEL PODER")
+            }
             Mode::Boss => return crate::i18n::tr3("MODO BOSS", "BOSS MODE", "MODO JEFE"),
             Mode::Arena3d => return crate::i18n::tr3("ARENA 3D", "3D ARENA", "ARENA 3D"),
             Mode::Tower => "mode.tower",
@@ -40,13 +42,29 @@ impl Mode {
     }
     /// Team size (1 for the regular modes).
     pub fn is_team(self) -> bool {
-        matches!(self, Mode::TeamSeq | Mode::TeamSimul | Mode::TeamTag | Mode::PowerArena | Mode::Boss)
+        matches!(
+            self,
+            Mode::TeamSeq | Mode::TeamSimul | Mode::TeamTag | Mode::PowerArena | Mode::Boss
+        )
     }
     pub fn told_as_a_comic(self) -> bool {
-        matches!(self, Mode::Arcade | Mode::Story | Mode::PowerArena | Mode::Boss)
+        matches!(
+            self,
+            Mode::Arcade | Mode::Story | Mode::PowerArena | Mode::Boss
+        )
     }
     pub fn arena_props(self) -> bool {
-        !matches!(self, Mode::Cpu | Mode::Versus | Mode::Arena3d | Mode::Watch | Mode::TeamSeq | Mode::TeamSimul | Mode::TeamTag | Mode::TimeAttack)
+        !matches!(
+            self,
+            Mode::Cpu
+                | Mode::Versus
+                | Mode::Arena3d
+                | Mode::Watch
+                | Mode::TeamSeq
+                | Mode::TeamSimul
+                | Mode::TeamTag
+                | Mode::TimeAttack
+        )
     }
     /// Stable key used by replay files.
     pub fn key(self) -> &'static str {
@@ -97,10 +115,24 @@ mod tests {
 
     #[test]
     fn versus_family_fights_on_a_clean_stage_while_campaigns_keep_their_props() {
-        for mode in [Mode::Cpu, Mode::Versus, Mode::Watch, Mode::TeamSeq, Mode::TeamSimul, Mode::TeamTag, Mode::TimeAttack] {
+        for mode in [
+            Mode::Cpu,
+            Mode::Versus,
+            Mode::Watch,
+            Mode::TeamSeq,
+            Mode::TeamSimul,
+            Mode::TeamTag,
+            Mode::TimeAttack,
+        ] {
             assert!(!mode.arena_props(), "{mode:?}");
         }
-        for mode in [Mode::Arcade, Mode::Story, Mode::Survival, Mode::Tower, Mode::Tournament] {
+        for mode in [
+            Mode::Arcade,
+            Mode::Story,
+            Mode::Survival,
+            Mode::Tower,
+            Mode::Tournament,
+        ] {
             assert!(mode.arena_props(), "{mode:?}");
         }
     }

@@ -7,7 +7,11 @@ mod tests {
     const LOW_KICKS: [&str; 2] = ["lowKick", "airLowKick"];
 
     fn drawing(frame: &NativeFrame) -> &str {
-        frame.sprite.as_deref().or(frame.pose.as_ref().and_then(|pose| pose.as_str())).unwrap_or_default()
+        frame
+            .sprite
+            .as_deref()
+            .or(frame.pose.as_ref().and_then(|pose| pose.as_str()))
+            .unwrap_or_default()
     }
 
     fn akio() -> NativeChar {
@@ -23,17 +27,31 @@ mod tests {
             {
                 continue;
             }
-            let is_3d = format!("../../assets/chars/sprites/{}/model.json", path.file_stem().unwrap().to_string_lossy());
+            let is_3d = format!(
+                "../../assets/chars/sprites/{}/model.json",
+                path.file_stem().unwrap().to_string_lossy()
+            );
             if std::path::Path::new(&is_3d).exists() {
                 continue;
             }
             let json = std::fs::read_to_string(path).unwrap();
             let character: NativeChar = serde_json::from_str(&json).unwrap();
             let mut character = complete(air_normals::complete(character));
-            character.anims.0.retain(|(name, _)| LOW_KICKS.contains(&name.as_str()));
+            character
+                .anims
+                .0
+                .retain(|(name, _)| LOW_KICKS.contains(&name.as_str()));
             let animation = character.anims.get("lowKick").unwrap();
-            let kick = animation.frames.iter().find(|frame| frame.hit.is_some()).map(drawing);
-            assert!(kick.is_some_and(|name| !name.is_empty()), "{} low kick never hits", character.id);
+            let kick = animation
+                .frames
+                .iter()
+                .find(|frame| frame.hit.is_some())
+                .map(drawing);
+            assert!(
+                kick.is_some_and(|name| !name.is_empty()),
+                "{} low kick never hits",
+                character.id
+            );
             let audit = audit_native_sprite_frames(&character);
             for name in LOW_KICKS {
                 let report = audit["animations"]

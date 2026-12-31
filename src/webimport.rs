@@ -37,7 +37,9 @@ pub fn ume_import(bytes: js_sys::Uint8Array, id: String) -> bool {
     if DISCARD.load(Ordering::Relaxed) {
         return false;
     }
-    let (Ok(mut q), Ok(mut ids)) = (QUEUE.lock(), IDS.lock()) else { return false };
+    let (Ok(mut q), Ok(mut ids)) = (QUEUE.lock(), IDS.lock()) else {
+        return false;
+    };
     q.push_back(ume_market::web_blob::park(bytes));
     ids.push_back(id);
     true
@@ -80,7 +82,11 @@ pub fn ume_import_pending() -> usize {
 /// Next pack for the incremental web importer (one per frame, never the whole batch).
 pub fn take_import() -> Option<(Blob, String)> {
     let bytes = QUEUE.lock().ok().and_then(|mut q| q.pop_front())?;
-    let id = IDS.lock().ok().and_then(|mut ids| ids.pop_front()).unwrap_or_default();
+    let id = IDS
+        .lock()
+        .ok()
+        .and_then(|mut ids| ids.pop_front())
+        .unwrap_or_default();
     Some((bytes, id))
 }
 

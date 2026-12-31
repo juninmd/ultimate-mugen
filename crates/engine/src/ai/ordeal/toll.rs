@@ -24,7 +24,11 @@ impl Ai {
             if duel.left == duel.ticks - 1 {
                 self.hold_ticks = 3 + (self.r() * HASTE) as i32;
             }
-            return Some(if duel.left <= self.hold_ticks.max(2) { back } else { 0 });
+            return Some(if duel.left <= self.hold_ticks.max(2) {
+                back
+            } else {
+                0
+            });
         }
         if let Some(step) = dodge(ordeal, f, |_| true) {
             self.queue.clear();

@@ -3,7 +3,9 @@ use ume_formats::stage::{load_stage, StageImage};
 use ume_formats::vfs::Vfs;
 
 fn preview_of(layer_extra: &str) -> Vec<u8> {
-    let def = format!("[BGdef]\n\n[BG square]\ntype = normal\nspriteno = 0, 0\nstart = 0, 120\n{layer_extra}\n");
+    let def = format!(
+        "[BGdef]\n\n[BG square]\ntype = normal\nspriteno = 0, 0\nstart = 0, 120\n{layer_extra}\n"
+    );
     let mut vfs = Vfs::new();
     vfs.insert("stages/t.def".into(), def.into_bytes());
     let mut st = load_stage(&vfs, "stages/t.def").unwrap();

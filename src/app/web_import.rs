@@ -21,7 +21,16 @@ pub(crate) struct WasmImport {
 
 impl WasmImport {
     pub(super) fn new() -> Self {
-        WasmImport { job: None, pack: String::new(), pack_id: String::new(), ready: None, packs_done: 0, stalled: 0.0, problems: 0, registering: false }
+        WasmImport {
+            job: None,
+            pack: String::new(),
+            pack_id: String::new(),
+            ready: None,
+            packs_done: 0,
+            stalled: 0.0,
+            problems: 0,
+            registering: false,
+        }
     }
 }
 
@@ -58,7 +67,10 @@ impl App {
                 Err(e) => {
                     state.job = None;
                     state.problems += 1;
-                    self.msg = format!("{}: {e}", crate::i18n::tr3("Zip inválido", "Invalid zip", "Zip no válido"));
+                    self.msg = format!(
+                        "{}: {e}",
+                        crate::i18n::tr3("Zip inválido", "Invalid zip", "Zip no válido")
+                    );
                 }
             }
             return;
@@ -71,7 +83,10 @@ impl App {
                 Ok(job) => state.job = Some(job),
                 Err(e) => {
                     state.problems += 1;
-                    self.msg = format!("{}: {e}", crate::i18n::tr3("Zip inválido", "Invalid zip", "Zip no válido"));
+                    self.msg = format!(
+                        "{}: {e}",
+                        crate::i18n::tr3("Zip inválido", "Invalid zip", "Zip no válido")
+                    );
                 }
             }
             return;
@@ -80,7 +95,11 @@ impl App {
             let problems = state.problems;
             self.wasm_import = None;
             if problems > 0 && self.msg.is_empty() {
-                self.msg = tr("Importação terminou com erros", "Import finished with errors").into();
+                self.msg = tr(
+                    "Importação terminou com erros",
+                    "Import finished with errors",
+                )
+                .into();
             }
             return;
         }
@@ -97,22 +116,51 @@ impl App {
     }
 
     pub(super) fn draw_import_overlay(&mut self) {
-        let Some(state) = self.wasm_import.as_ref() else { return };
+        let Some(state) = self.wasm_import.as_ref() else {
+            return;
+        };
         let queued = crate::webimport::queued_imports();
         let (ratio, detail) = match (&state.job, state.registering) {
             (Some(job), _) => (
                 job.fraction(),
-                format!("{} ({}/{})", job.current(), job.entries_done(), job.entries_total()),
+                format!(
+                    "{} ({}/{})",
+                    job.current(),
+                    job.entries_done(),
+                    job.entries_total()
+                ),
             ),
-            (None, true) => (1.0, tr("registrando personagens e cenários...", "registering fighters and stages...").to_string()),
-            _ => (0.0, tr("lendo o arquivo...", "reading the file...").to_string()),
+            (None, true) => (
+                1.0,
+                tr(
+                    "registrando personagens e cenários...",
+                    "registering fighters and stages...",
+                )
+                .to_string(),
+            ),
+            _ => (
+                0.0,
+                tr("lendo o arquivo...", "reading the file...").to_string(),
+            ),
         };
-        let total_packs = state.packs_done + queued + usize::from(state.job.is_some() || state.ready.is_some());
-        let label = format!("{} {}/{}", tr("pacote", "pack"), (state.packs_done + 1).min(total_packs.max(1)), total_packs.max(1));
-        let full = format!("{} · {label} · {detail}", crate::i18n::tr3("IMPORTANDO", "IMPORTING", "IMPORTANDO"));
+        let total_packs =
+            state.packs_done + queued + usize::from(state.job.is_some() || state.ready.is_some());
+        let label = format!(
+            "{} {}/{}",
+            tr("pacote", "pack"),
+            (state.packs_done + 1).min(total_packs.max(1)),
+            total_packs.max(1)
+        );
+        let full = format!(
+            "{} · {label} · {detail}",
+            crate::i18n::tr3("IMPORTANDO", "IMPORTING", "IMPORTANDO")
+        );
         self.holo_gate_draw(ratio.clamp(0.0, 1.0), &full);
         self.ui.text(
-            tr("ESC cancela · o jogo volta sozinho ao terminar", "ESC cancels · the game returns when done"),
+            tr(
+                "ESC cancela · o jogo volta sozinho ao terminar",
+                "ESC cancels · the game returns when done",
+            ),
             VW / 2.0,
             VH - 40.0,
             16.0,

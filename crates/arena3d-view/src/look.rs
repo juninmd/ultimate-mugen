@@ -18,7 +18,13 @@ fn tone(value: &serde_json::Value) -> Option<Tone> {
 
 impl Look {
     pub fn plain(glow: Tone) -> Look {
-        Look { glow, rim: glow.map(|v| 0.5 + v * 0.5), outline: INK, cloth: glow.map(|v| v * 0.4), cloth_edge: glow }
+        Look {
+            glow,
+            rim: glow.map(|v| 0.5 + v * 0.5),
+            outline: INK,
+            cloth: glow.map(|v| v * 0.4),
+            cloth_edge: glow,
+        }
     }
 
     pub fn read(value: &serde_json::Value, glow: Tone) -> Look {
@@ -39,9 +45,15 @@ mod tests {
 
     #[test]
     fn a_look_keeps_what_the_file_says_and_derives_the_rest() {
-        let look = Look::read(&serde_json::json!({ "glow": "#ff0000", "cloth": "#00ff00", "rim": "red" }), [0.0; 3]);
+        let look = Look::read(
+            &serde_json::json!({ "glow": "#ff0000", "cloth": "#00ff00", "rim": "red" }),
+            [0.0; 3],
+        );
         assert_eq!((look.glow, look.cloth), ([1.0, 0.0, 0.0], [0.0, 1.0, 0.0]));
         assert_eq!(look.rim, [1.0, 0.5, 0.5]);
-        assert_eq!(Look::read(&serde_json::Value::Null, [0.2, 0.4, 0.6]).glow, [0.2, 0.4, 0.6]);
+        assert_eq!(
+            Look::read(&serde_json::Value::Null, [0.2, 0.4, 0.6]).glow,
+            [0.2, 0.4, 0.6]
+        );
     }
 }

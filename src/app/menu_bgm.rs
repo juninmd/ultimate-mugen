@@ -36,7 +36,9 @@ fn theme_for(screen: &Screen) -> Option<u32> {
         Screen::Vs { .. } => Some(VERSUS_THEME),
         Screen::Results { .. } | Screen::SurvivalOver { .. } => Some(RESULTS_THEME),
         Screen::Fight => Some(KEEP),
-        Screen::Settings { from_fight: true, .. } => Some(KEEP),
+        Screen::Settings {
+            from_fight: true, ..
+        } => Some(KEEP),
         Screen::Settings { .. } => Some(MENU_THEME),
         Screen::Cutscene { .. } => Some(CUTSCENE_THEME),
         _ => None,
@@ -67,8 +69,14 @@ mod tests {
 
     #[test]
     fn every_non_fight_screen_has_music() {
-        assert_eq!(theme_for(&Screen::Vs { t: 0.0, step: 0 }), Some(VERSUS_THEME));
-        assert_eq!(theme_for(&Screen::Results { winner: 0, cur: 0 }), Some(RESULTS_THEME));
+        assert_eq!(
+            theme_for(&Screen::Vs { t: 0.0, step: 0 }),
+            Some(VERSUS_THEME)
+        );
+        assert_eq!(
+            theme_for(&Screen::Results { winner: 0, cur: 0 }),
+            Some(RESULTS_THEME)
+        );
         assert_eq!(theme_for(&Screen::Story { t: 0.0 }), Some(MENU_THEME));
         assert_eq!(theme_for(&Screen::PlayerCard { tab: 0 }), Some(MENU_THEME));
         assert_eq!(theme_for(&Screen::Fight), Some(KEEP));

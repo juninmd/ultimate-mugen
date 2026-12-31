@@ -16,7 +16,10 @@ impl App {
         };
         Context::default()
             .with_int("stats.arcade.clear", self.boss_progression.clears as i64)
-            .with_int("stats.story.clear", self.boss_progression.story_clears as i64)
+            .with_int(
+                "stats.story.clear",
+                self.boss_progression.story_clears as i64,
+            )
             .with_text("mode", mode)
             .with_int("netplay", 0)
             .with_text("player", &self.player_char_id())
@@ -156,21 +159,39 @@ mod tests {
             .filter(|stage| !stage.mugen)
             .map(|stage| (stage.id.as_str(), stage.name.as_str()))
             .collect();
-        assert!(stages.len() >= 29, "28 native stages plus the example stage");
+        assert!(
+            stages.len() >= 29,
+            "28 native stages plus the example stage"
+        );
         for id in crate::stages::frontiers::FRONTIER_IDS {
             let native = format!("native:{id}");
-            assert!(super::stage_selection(&native, 0, stages.iter().copied()).is_some(), "arcade route cannot resolve {native}");
-            assert!(super::stage_selection(id, 0, stages.iter().copied()).is_some(), "arcade route cannot resolve {id}");
+            assert!(
+                super::stage_selection(&native, 0, stages.iter().copied()).is_some(),
+                "arcade route cannot resolve {native}"
+            );
+            assert!(
+                super::stage_selection(id, 0, stages.iter().copied()).is_some(),
+                "arcade route cannot resolve {id}"
+            );
             let name = crate::stages::builtin()
                 .into_iter()
                 .find(|entry| entry.id == id)
                 .map(|entry| entry.name)
                 .unwrap();
-            assert!(super::stage_selection(&name, 0, stages.iter().copied()).is_some(), "arcade route cannot resolve {name}");
+            assert!(
+                super::stage_selection(&name, 0, stages.iter().copied()).is_some(),
+                "arcade route cannot resolve {name}"
+            );
         }
         for index in 0..stages.len() {
-            assert_eq!(super::stage_selection("random", index, stages.iter().copied()), Some(index));
-            assert_eq!(super::stage_selection(" Random ", index, stages.iter().copied()), Some(index));
+            assert_eq!(
+                super::stage_selection("random", index, stages.iter().copied()),
+                Some(index)
+            );
+            assert_eq!(
+                super::stage_selection(" Random ", index, stages.iter().copied()),
+                Some(index)
+            );
         }
     }
 }

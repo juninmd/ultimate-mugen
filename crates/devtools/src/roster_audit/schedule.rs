@@ -15,11 +15,22 @@ impl Plan {
     pub fn new(char_jobs: &[Job], stage_jobs: &[Job], opts: &Options) -> Plan {
         let forced = opts.opponent.as_ref().and_then(|needle| {
             let needle = needle.to_lowercase();
-            char_jobs.iter().find(|j| j.def.to_lowercase().contains(&needle) || j.dir.to_lowercase().contains(&needle)).map(|j| (j.def.clone(), j.dir.clone()))
+            char_jobs
+                .iter()
+                .find(|j| {
+                    j.def.to_lowercase().contains(&needle) || j.dir.to_lowercase().contains(&needle)
+                })
+                .map(|j| (j.def.clone(), j.dir.clone()))
         });
         Plan {
-            chars: char_jobs.iter().map(|j| (j.def.clone(), j.dir.clone())).collect(),
-            stages: stage_jobs.iter().map(|j| (j.def.clone(), j.dir.clone())).collect(),
+            chars: char_jobs
+                .iter()
+                .map(|j| (j.def.clone(), j.dir.clone()))
+                .collect(),
+            stages: stage_jobs
+                .iter()
+                .map(|j| (j.def.clone(), j.dir.clone()))
+                .collect(),
             stage_fights: opts.stage_fights.max(1),
             forced,
         }

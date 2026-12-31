@@ -58,7 +58,10 @@ fn clean_floor_keeps_impact_feedback_but_leaves_no_lasting_marks() {
         strength: 1.0,
         kind: ImpulseKind::Hit,
     });
-    assert!(fx.decals.is_empty(), "no cracks or scorch marks left behind");
+    assert!(
+        fx.decals.is_empty(),
+        "no cracks or scorch marks left behind"
+    );
     assert!(!fx.shocks.is_empty(), "the hit still sends a shock wave");
 }
 
@@ -80,12 +83,18 @@ fn frontier_stage_kinds_are_reactive_and_accept_their_ids() {
         assert!(gloss > 0.0 && wobble >= 0.0, "{id} floor look");
         let mut p = crate::vfx::FxParams::default();
         fx.grade(&mut p, 1.0);
-        assert!(p.vignette > 0.0 && p.tint.iter().all(|v| v.is_finite()), "{id} grade");
+        assert!(
+            p.vignette > 0.0 && p.tint.iter().all(|v| v.is_finite()),
+            "{id} grade"
+        );
         fx.react(&[Impulse {
             x: 0.0,
             strength: 0.9,
             kind: ImpulseKind::Hit,
         }]);
-        assert!(fx.explicit && fx.queue.len() == 1, "{id} reacts to impulses");
+        assert!(
+            fx.explicit && fx.queue.len() == 1,
+            "{id} reacts to impulses"
+        );
     }
 }

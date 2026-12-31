@@ -15,7 +15,9 @@ pub fn first_epic() -> u32 {
 
 fn theme_at(seed: u32) -> &'static Theme {
     let i = seed as usize % theme_count() as usize;
-    THEMES.get(i).unwrap_or_else(|| &epic::EPIC[i - THEMES.len()])
+    THEMES
+        .get(i)
+        .unwrap_or_else(|| &epic::EPIC[i - THEMES.len()])
 }
 
 fn midi(n: i32) -> f32 {

@@ -21,15 +21,27 @@ pub(super) fn extra_stun(element: Option<&str>, stun: Option<i32>) -> i32 {
     lookup(element).map_or(0, |e| e.stun) + stun.unwrap_or(0).max(0)
 }
 
-pub(super) fn hitdef_lines(element: Option<&str>, stun: Option<i32>, explicit_shake: Option<i32>) -> String {
+pub(super) fn hitdef_lines(
+    element: Option<&str>,
+    stun: Option<i32>,
+    explicit_shake: Option<i32>,
+) -> String {
     let mut out = String::new();
     let found = lookup(element);
-    let shake = explicit_shake.unwrap_or_else(|| found.as_ref().map_or(0, |e| e.shake).max(if stun.unwrap_or(0) > 0 { 5 } else { 0 }));
+    let shake = explicit_shake.unwrap_or_else(|| {
+        found
+            .as_ref()
+            .map_or(0, |e| e.shake)
+            .max(if stun.unwrap_or(0) > 0 { 5 } else { 0 })
+    });
     if explicit_shake.is_none() && shake > 0 {
         out += &format!("envshake.time = {shake}\n");
     }
     if let Some((time, add, mul)) = found.and_then(|e| e.palfx) {
-        out += &format!("palfx.time = {time}\npalfx.add = {}, {}, {}\npalfx.mul = {}, {}, {}\n", add[0], add[1], add[2], mul[0], mul[1], mul[2]);
+        out += &format!(
+            "palfx.time = {time}\npalfx.add = {}, {}, {}\npalfx.mul = {}, {}, {}\n",
+            add[0], add[1], add[2], mul[0], mul[1], mul[2]
+        );
     }
     out
 }

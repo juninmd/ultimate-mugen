@@ -11,7 +11,10 @@ pub struct MugenText {
 
 impl MugenText {
     pub fn new(name: impl Into<String>, text: impl Into<String>) -> Self {
-        MugenText { name: name.into(), text: text.into() }
+        MugenText {
+            name: name.into(),
+            text: text.into(),
+        }
     }
 }
 

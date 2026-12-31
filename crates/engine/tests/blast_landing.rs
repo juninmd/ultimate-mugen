@@ -27,15 +27,27 @@ fn blast_duel() -> ume_engine::matchs::Match {
 fn standing_fighter_launched_by_a_blast_falls_back_to_the_floor() {
     let mut m = blast_duel();
     m.tick(&[0, 0]);
-    assert!(m.fighters[0].state_no == 5030 || m.fighters[0].state_no == 5020, "launch must enter a hit-fall state, got {}", m.fighters[0].state_no);
+    assert!(
+        m.fighters[0].state_no == 5030 || m.fighters[0].state_no == 5020,
+        "launch must enter a hit-fall state, got {}",
+        m.fighters[0].state_no
+    );
     let mut peak = 0.0f32;
     for _ in 0..240 {
         m.tick(&[0, 0]);
         peak = peak.min(m.fighters[0].pos.y);
     }
-    assert!(peak < -20.0, "the blast must actually lift the fighter, peak {peak}");
+    assert!(
+        peak < -20.0,
+        "the blast must actually lift the fighter, peak {peak}"
+    );
     let f = &m.fighters[0];
-    assert!(f.pos.y >= -0.01, "fighter left floating at y={} state={}", f.pos.y, f.state_no);
+    assert!(
+        f.pos.y >= -0.01,
+        "fighter left floating at y={} state={}",
+        f.pos.y,
+        f.state_no
+    );
 }
 
 #[test]
@@ -56,5 +68,10 @@ fn watchdog_frees_a_fighter_hovering_in_a_hit_state() {
         m.tick(&[0, 0]);
     }
     let f = &m.fighters[0];
-    assert!(f.pos.y >= -0.01, "hovering fighter never recovered: y={} state={}", f.pos.y, f.state_no);
+    assert!(
+        f.pos.y >= -0.01,
+        "hovering fighter never recovered: y={} state={}",
+        f.pos.y,
+        f.state_no
+    );
 }

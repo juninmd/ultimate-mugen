@@ -10,10 +10,19 @@ const STAND_NORMAL_ANIMS: [&str; 4] = ["jab", "strong", "lkick", "hkick"];
 const MAX_GAP: i32 = 150;
 
 fn state_of(nc: &NativeChar, def: &ume_engine::chardef::CharDef, anim: &str) -> i32 {
-    let name = &nc.moves.iter().find(|m| m.anim == anim).unwrap_or_else(|| panic!("{}: no {anim} move", nc.id)).name;
+    let name = &nc
+        .moves
+        .iter()
+        .find(|m| m.anim == anim)
+        .unwrap_or_else(|| panic!("{}: no {anim} move", nc.id))
+        .name;
     let label = format!("State -1, {name}");
     let minus_one = def.states.get(&-1).unwrap();
-    let controller = minus_one.controllers.iter().find(|c| c.label == label).unwrap();
+    let controller = minus_one
+        .controllers
+        .iter()
+        .find(|c| c.label == label)
+        .unwrap();
     controller.raw("value").unwrap().trim().parse().unwrap()
 }
 
@@ -44,13 +53,28 @@ fn every_fighter_has_its_own_normal_reach_table() {
         m.add_player(def.clone(), 0, 0, 1);
         m.add_player(def.clone(), 1, 0, 2);
         m.start_round();
-        while m.round_state != 2 { m.tick(&[0, 0]); }
-        let row: Vec<(i32, i32)> = STAND_NORMAL_ANIMS.iter().map(|a| reach(&m, state_of(&nc, &def, a))).collect();
-        println!("{:8} reach/damage jab {:?} strong {:?} lkick {:?} hkick {:?}", nc.id, row[0], row[1], row[2], row[3]);
-        assert!(row.iter().all(|(r, d)| *r > 0 && *d > 0), "{}: a stand normal never connects", nc.id);
+        while m.round_state != 2 {
+            m.tick(&[0, 0]);
+        }
+        let row: Vec<(i32, i32)> = STAND_NORMAL_ANIMS
+            .iter()
+            .map(|a| reach(&m, state_of(&nc, &def, a)))
+            .collect();
+        println!(
+            "{:8} reach/damage jab {:?} strong {:?} lkick {:?} hkick {:?}",
+            nc.id, row[0], row[1], row[2], row[3]
+        );
+        assert!(
+            row.iter().all(|(r, d)| *r > 0 && *d > 0),
+            "{}: a stand normal never connects",
+            nc.id
+        );
         let key: Vec<i32> = row.iter().flat_map(|(r, d)| [*r, *d]).collect();
         if let Some(other) = tables.insert(key, nc.id.clone()) {
-            panic!("{} and {} share the same normal reach and damage table", nc.id, other);
+            panic!(
+                "{} and {} share the same normal reach and damage table",
+                nc.id, other
+            );
         }
     }
 }

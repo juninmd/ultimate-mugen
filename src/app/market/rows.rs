@@ -27,7 +27,12 @@ impl Row {
 
 impl App {
     pub(super) fn market_filter(&self) -> Filter {
-        Filter { kind: self.market_ui.filter, format: self.market_ui.format, outdated_only: self.market_ui.outdated_only, missing_only: self.market_ui.missing_only }
+        Filter {
+            kind: self.market_ui.filter,
+            format: self.market_ui.format,
+            outdated_only: self.market_ui.outdated_only,
+            missing_only: self.market_ui.missing_only,
+        }
     }
 
     pub(super) fn market_rows(&mut self) -> Vec<Row> {
@@ -35,8 +40,16 @@ impl App {
         let mut outdated: HashMap<String, HashSet<String>> = HashMap::new();
         let mut rows: Vec<Row> = match self.market_ui.view {
             View::Installed => {
-                for key in self.market.state.installed.iter().map(|i| i.repo_key.clone()) {
-                    outdated.entry(key.clone()).or_insert_with(|| self.market.outdated(&key).into_iter().collect());
+                for key in self
+                    .market
+                    .state
+                    .installed
+                    .iter()
+                    .map(|i| i.repo_key.clone())
+                {
+                    outdated
+                        .entry(key.clone())
+                        .or_insert_with(|| self.market.outdated(&key).into_iter().collect());
                 }
                 self.market
                     .state
@@ -51,19 +64,34 @@ impl App {
                         installable: true,
                         installed: Some(i.active),
                         format: format_of(i.kind, &i.item_id, &i.name),
-                        outdated: outdated.get(&i.repo_key).is_some_and(|set| set.contains(&i.item_id)),
+                        outdated: outdated
+                            .get(&i.repo_key)
+                            .is_some_and(|set| set.contains(&i.item_id)),
                         listed_kind: i.kind,
                         info: None,
                     })
                     .collect()
             }
             View::Browse => {
-                let Some(key) = self.market.state.repos.get(self.market_ui.repo).map(|r| r.key.clone()) else {
+                let Some(key) = self
+                    .market
+                    .state
+                    .repos
+                    .get(self.market_ui.repo)
+                    .map(|r| r.key.clone())
+                else {
                     return vec![];
                 };
                 self.market.catalog(&key);
                 let stale: HashSet<String> = self.market.outdated(&key).into_iter().collect();
-                let installed: HashMap<&str, bool> = self.market.state.installed.iter().filter(|i| i.repo_key == key).map(|i| (i.item_id.as_str(), i.active)).collect();
+                let installed: HashMap<&str, bool> = self
+                    .market
+                    .state
+                    .installed
+                    .iter()
+                    .filter(|i| i.repo_key == key)
+                    .map(|i| (i.item_id.as_str(), i.active))
+                    .collect();
                 let Some(cat) = self.market.catalog_cached(&key) else {
                     return vec![];
                 };

@@ -39,9 +39,17 @@ fn head_in(w: usize, h: usize, solid: impl Fn(usize, usize) -> bool) -> Option<H
     let near = |x: usize| (x as f32 + 0.5 - torso).abs() <= tall * NEAR_TORSO;
     let nape = middle(top..row(HEAD_ROWS), &near).unwrap_or(torso);
     let level = row(EYES);
-    let front = (nape as usize..w).take((tall * REACH) as usize).take_while(|&x| solid(x, level)).last().unwrap_or(nape as usize);
+    let front = (nape as usize..w)
+        .take((tall * REACH) as usize)
+        .take_while(|&x| solid(x, level))
+        .last()
+        .unwrap_or(nape as usize);
     let x = (front as f32 + 1.0 - tall * FACE).max(nape - tall * FACE);
-    Some(Head { x, y: top as f32 + tall * EYES, half: tall * HEAD_ROWS * 0.5 })
+    Some(Head {
+        x,
+        y: top as f32 + tall * EYES,
+        half: tall * HEAD_ROWS * 0.5,
+    })
 }
 
 fn head_of(def: &CharDef) -> Option<Head> {
@@ -50,11 +58,17 @@ fn head_of(def: &CharDef) -> Option<Head> {
     let (sprite, image) = (def.sprites.get(&key)?, def.rgba_sprite(key)?);
     let (w, h) = (image.w as usize, image.h as usize);
     let pixels = image.rgba();
-    let seen = head_in(w, h, |x, y| pixels.get((y * w + x) * 4 + 3).is_some_and(|&a| a > 40))?;
+    let seen = head_in(w, h, |x, y| {
+        pixels.get((y * w + x) * 4 + 3).is_some_and(|&a| a > 40)
+    })?;
     let l = 320.0 / def.local_w;
     let k = sprite.scale * l * if w > 0 { sprite.width / w as f32 } else { 1.0 };
     let x = seen.x * k - sprite.axis_x * sprite.scale * l;
-    Some(Head { x: if frame.flip_h { -x } else { x } + frame.x * l, y: seen.y * k - sprite.axis_y * sprite.scale * l + frame.y * l, half: seen.half * k })
+    Some(Head {
+        x: if frame.flip_h { -x } else { x } + frame.x * l,
+        y: seen.y * k - sprite.axis_y * sprite.scale * l + frame.y * l,
+        half: seen.half * k,
+    })
 }
 
 fn slash(ui: &Ui, from: (f32, f32), to: (f32, f32), wide: f32) {
@@ -63,9 +77,24 @@ fn slash(ui: &Ui, from: (f32, f32), to: (f32, f32), wide: f32) {
     let (nx, ny) = (-dy / long, dx / long);
     let blade = |half: f32, reach: f32, color: Color| {
         let (ex, ey) = (dx / long * reach, dy / long * reach);
-        let at = |k: f32, side: f32| vec2(ui.x(from.0 + dx * k + nx * half * side), ui.y(from.1 + dy * k + ny * half * side));
+        let at = |k: f32, side: f32| {
+            vec2(
+                ui.x(from.0 + dx * k + nx * half * side),
+                ui.y(from.1 + dy * k + ny * half * side),
+            )
+        };
         let tip = |p: (f32, f32), way: f32| vec2(ui.x(p.0 + ex * way), ui.y(p.1 + ey * way));
-        crate::poly::solid(&[tip(from, -1.0), at(0.3, 1.0), at(0.7, 1.0), tip(to, 1.0), at(0.7, -1.0), at(0.3, -1.0)], color);
+        crate::poly::solid(
+            &[
+                tip(from, -1.0),
+                at(0.3, 1.0),
+                at(0.7, 1.0),
+                tip(to, 1.0),
+                at(0.7, -1.0),
+                at(0.3, -1.0),
+            ],
+            color,
+        );
     };
     blade(wide * 1.7, wide * 1.4, INK);
     blade(wide, 0.0, FLESH);
@@ -79,7 +108,14 @@ fn stitched(ui: &Ui, from: (f32, f32), to: (f32, f32), wide: f32) {
     let (nx, ny) = (-dy / long * wide * 3.2, dx / long * wide * 3.2);
     for k in [0.25, 0.5, 0.75] {
         let (x, y) = (from.0 + dx * k, from.1 + dy * k);
-        draw_line(ui.x(x - nx), ui.y(y - ny), ui.x(x + nx), ui.y(y + ny), wide * 0.8 * ui.s, INK);
+        draw_line(
+            ui.x(x - nx),
+            ui.y(y - ny),
+            ui.x(x + nx),
+            ui.y(y + ny),
+            wide * 0.8 * ui.s,
+            INK,
+        );
     }
 }
 
@@ -108,10 +144,30 @@ pub(super) fn glare(ui: &Ui, (x, y): (f32, f32), r: f32, mirror: bool, t: f32) {
     let way = if mirror { -1.0 } else { 1.0 };
     let (cx, cy) = (ui.x(x + 0.28 * r * way), ui.y(y));
     let pulse = 0.8 + 0.2 * (t * 7.0).sin();
-    for (reach, color) in [(0.62, Color::new(1.0, 0.1, 0.12, 0.35)), (0.34, Color::new(1.0, 0.2, 0.16, 0.8)), (0.14, WHITE)] {
+    for (reach, color) in [
+        (0.62, Color::new(1.0, 0.1, 0.12, 0.35)),
+        (0.34, Color::new(1.0, 0.2, 0.16, 0.8)),
+        (0.14, WHITE),
+    ] {
         let (long, short) = (reach * r * ui.s * pulse, reach * r * ui.s * 0.16);
-        crate::poly::solid(&[vec2(cx - long * 1.7, cy), vec2(cx, cy - short), vec2(cx + long * 1.7, cy), vec2(cx, cy + short)], color);
-        crate::poly::solid(&[vec2(cx, cy - long), vec2(cx + short, cy), vec2(cx, cy + long), vec2(cx - short, cy)], color);
+        crate::poly::solid(
+            &[
+                vec2(cx - long * 1.7, cy),
+                vec2(cx, cy - short),
+                vec2(cx + long * 1.7, cy),
+                vec2(cx, cy + short),
+            ],
+            color,
+        );
+        crate::poly::solid(
+            &[
+                vec2(cx, cy - long),
+                vec2(cx + short, cy),
+                vec2(cx, cy + long),
+                vec2(cx - short, cy),
+            ],
+            color,
+        );
     }
 }
 
@@ -127,14 +183,32 @@ impl App {
         head
     }
 
-    pub(super) fn nemesis_portrait(&mut self, who: usize, (cx, cy): (f32, f32), r: f32, nemesis: &Nemesis) {
-        let Some(def) = self.comic_fighter(who, 0) else { return };
+    pub(super) fn nemesis_portrait(
+        &mut self,
+        who: usize,
+        (cx, cy): (f32, f32),
+        r: f32,
+        nemesis: &Nemesis,
+    ) {
+        let Some(def) = self.comic_fighter(who, 0) else {
+            return;
+        };
         let Some(head) = self.nemesis_head(&def) else {
-            let figure = Figure { who, pose: 0, x: cx, bottom: cy + r * 4.6, tall: r * 7.4, mirror: true, look: Look::Inked(WHITE) };
+            let figure = Figure {
+                who,
+                pose: 0,
+                x: cx,
+                bottom: cy + r * 4.6,
+                tall: r * 7.4,
+                mirror: true,
+                look: Look::Inked(WHITE),
+            };
             return self.comic_figure(&figure, 0.0);
         };
         let k = r / head.half.max(0.5);
-        if let Some(sprite) = self.place_char_k(&def, 0, 0.0, cx + head.x * k, cy - head.y * k, k, true) {
+        if let Some(sprite) =
+            self.place_char_k(&def, 0, 0.0, cx + head.x * k, cy - head.y * k, k, true)
+        {
             sprite.contour(OUTLINE * self.ui.s, INK);
             sprite.draw(WHITE);
             scar(&self.ui, (cx, cy), r, nemesis, true);
@@ -143,9 +217,19 @@ impl App {
 
     pub(super) fn nemesis_figure(&mut self, figure: &Figure, nemesis: &Nemesis, clock: f32) {
         self.comic_figure(figure, clock);
-        let Some(def) = self.comic_fighter(figure.who, figure.pose) else { return };
-        let (x, y, k) = self.fit_char(&def, figure.x, figure.bottom, (f32::MAX, figure.tall), figure.mirror);
-        let Some(head) = self.nemesis_head(&def) else { return };
+        let Some(def) = self.comic_fighter(figure.who, figure.pose) else {
+            return;
+        };
+        let (x, y, k) = self.fit_char(
+            &def,
+            figure.x,
+            figure.bottom,
+            (f32::MAX, figure.tall),
+            figure.mirror,
+        );
+        let Some(head) = self.nemesis_head(&def) else {
+            return;
+        };
         let way = if figure.mirror { -1.0 } else { 1.0 };
         let (at, r) = ((x + head.x * k * way, y + head.y * k), head.half * k);
         if matches!(figure.look, Look::Shadow(_)) {
@@ -162,10 +246,19 @@ mod tests {
 
     #[test]
     fn the_head_is_found_above_the_torso_even_with_a_raised_weapon() {
-        let body = |x: usize, y: usize| (30..50).contains(&x) && (20..100).contains(&y) || (34..46).contains(&x) && (4..20).contains(&y);
+        let body = |x: usize, y: usize| {
+            (30..50).contains(&x) && (20..100).contains(&y)
+                || (34..46).contains(&x) && (4..20).contains(&y)
+        };
         let armed = |x: usize, y: usize| body(x, y) || (72..76).contains(&x) && y < 40;
-        let (bare, armed) = (head_in(80, 100, body).unwrap(), head_in(80, 100, armed).unwrap());
-        assert!((bare.x - 41.2).abs() < 1.0 && (armed.x - bare.x).abs() < 1.0, "{bare:?} {armed:?}");
+        let (bare, armed) = (
+            head_in(80, 100, body).unwrap(),
+            head_in(80, 100, armed).unwrap(),
+        );
+        assert!(
+            (bare.x - 41.2).abs() < 1.0 && (armed.x - bare.x).abs() < 1.0,
+            "{bare:?} {armed:?}"
+        );
         assert!(bare.y > 4.0 && bare.y < 20.0);
         assert!(head_in(10, 10, |_, _| false).is_none());
     }

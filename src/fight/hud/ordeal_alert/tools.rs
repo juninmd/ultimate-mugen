@@ -1,6 +1,6 @@
 use crate::gfx::Color;
 use crate::i18n::tr3;
-use crate::{bloom, ghost_deck, mirage, moonless, toll, skyfall, whiteout};
+use crate::{bloom, ghost_deck, mirage, moonless, skyfall, toll, whiteout};
 use ume_engine::matchs::{Match, Ordeal, PerilKind, Rite, KINDLED, NUMB, PARRY_TICKS};
 
 const NEAR: f32 = 66.0;
@@ -59,7 +59,10 @@ fn eye_call(m: &Match, ordeal: &Ordeal, x: f32) -> Option<Call> {
     let (call, ink) = if caught && inside || tree && !caught {
         (strike(), bloom::PEARL)
     } else if !inside {
-        (tr3("PARA O OLHO!", "TO THE EYE!", "¡AL OJO!"), bloom::SAKURA)
+        (
+            tr3("PARA O OLHO!", "TO THE EYE!", "¡AL OJO!"),
+            bloom::SAKURA,
+        )
     } else {
         (tr3("ATRAIA-O!", "LURE HIM!", "¡ATRÁELO!"), bloom::PEARL)
     };
@@ -72,9 +75,15 @@ fn bell_call(ordeal: &Ordeal, slot: usize, x: f32) -> Option<Call> {
     }
     if let Some(duel) = ordeal.toll.duel.as_ref() {
         let (call, ink) = if duel.spent(slot) {
-            (tr3("CEDO DEMAIS!", "TOO EARLY!", "¡MUY PRONTO!"), toll::EMBER)
+            (
+                tr3("CEDO DEMAIS!", "TOO EARLY!", "¡MUY PRONTO!"),
+                toll::EMBER,
+            )
         } else if duel.left <= PARRY_TICKS {
-            (tr3("DEFENDA!", "GUARD!", "¡DEFIENDE!"), Color::new(1.0, 1.0, 1.0, 1.0))
+            (
+                tr3("DEFENDA!", "GUARD!", "¡DEFIENDE!"),
+                Color::new(1.0, 1.0, 1.0, 1.0),
+            )
         } else {
             (tr3("ESPERE...", "WAIT...", "ESPERA..."), toll::GOLD)
         };
@@ -102,7 +111,11 @@ fn glass_call(ordeal: &Ordeal, x: f32) -> Option<Call> {
     } else {
         tr3("OLHE A ÁGUA!", "WATCH THE WATER!", "¡MIRA EL AGUA!")
     };
-    Some((call, if ready { mirage::LAMP } else { mirage::AQUA }, PerilKind::Bolt))
+    Some((
+        call,
+        if ready { mirage::LAMP } else { mirage::AQUA },
+        PerilKind::Bolt,
+    ))
 }
 
 fn moon_call(ordeal: &Ordeal, x: f32) -> Option<Call> {

@@ -1,11 +1,11 @@
 use super::*;
 
+mod action_icons;
 mod binding;
 mod confirm;
 mod confirm_draw;
 #[cfg(test)]
 mod confirm_tests;
-mod action_icons;
 mod draw_chrome;
 mod draw_list;
 mod draw_slots;
@@ -15,13 +15,13 @@ mod input_fit;
 pub(super) mod labels;
 pub(super) use move_list::accent;
 pub(super) use preview::frame_line;
-mod preview;
 mod layout;
+mod match_card;
 mod move_heading;
 mod move_input;
 mod move_list;
 mod move_row;
-mod match_card;
+mod preview;
 mod rows;
 mod rows_geom;
 mod skin;
@@ -30,8 +30,8 @@ mod state;
 use draw_slots::SlotCard;
 use input::Outcome;
 use layout::Layout;
-use state::{Action, Tab};
 pub(super) use state::PauseState;
+use state::{Action, Tab};
 
 impl App {
     pub(super) async fn pause_menu(&mut self, accept_nav: bool) {
@@ -41,14 +41,24 @@ impl App {
         let (name, moves) = (def.display_name.clone(), &def.movelist[..]);
         let author = def.author.clone();
         let base = Layout::new(self.ui.s);
-        let base = if self.pause.tab == Tab::Moves { base.with_preview() } else { base };
+        let base = if self.pause.tab == Tab::Moves {
+            base.with_preview()
+        } else {
+            base
+        };
         let input_sections = ume_engine::move_order::organize(&def, moves);
         let input_menu = rows::MenuRows::new(&def, &base, &input_sections, self.pause.ai_open);
         let outcome = self.pause_input(&base, &name, &input_menu, accept_nav);
         let lay = base.shifted((1.0 - ease) * 22.0);
         let sections = ume_engine::move_order::organize(&def, moves);
         let menu = rows::MenuRows::new(&def, &lay, &sections, self.pause.ai_open);
-        draw_rectangle(0.0, 0.0, screen_width(), screen_height(), Color::new(0.02, 0.01, 0.06, 0.55 * ease));
+        draw_rectangle(
+            0.0,
+            0.0,
+            screen_width(),
+            screen_height(),
+            Color::new(0.02, 0.01, 0.06, 0.55 * ease),
+        );
         self.pause_chrome(&lay, self.pause.tab, &name, &author, ease);
         let selected = menu.selected(&self.pause).map(|entry| entry.mv);
         let cards: [SlotCard; 4] = std::array::from_fn(|i| {
@@ -57,7 +67,8 @@ impl App {
             SlotCard {
                 mv,
                 selected: self.pause.tab == Tab::Moves
-                    && selected.is_some_and(|s| self.c.shortcuts.slot_of(&name, &s.command) == Some(i)),
+                    && selected
+                        .is_some_and(|s| self.c.shortcuts.slot_of(&name, &s.command) == Some(i)),
                 bindable: self.pause.tab == Tab::Moves,
             }
         });
@@ -71,7 +82,11 @@ impl App {
             self.pause_moves_list(&lay, &menu, &slot_of, ease);
             self.pause_move_preview(&lay, &def, selected, ease);
         } else {
-            self.pause_actions_list(&lay, self.pause.tab.actions(self.mode == Mode::Training), ease);
+            self.pause_actions_list(
+                &lay,
+                self.pause.tab.actions(self.mode == Mode::Training),
+                ease,
+            );
         }
         self.pause_footer(lay.footer, &lay, self.pause.tab, ease);
         if self.pause.confirm.is_some() {
@@ -144,12 +159,23 @@ impl App {
     }
 
     pub(crate) fn training_save_state(&mut self) {
-        let ok = self.session.as_mut().is_some_and(|s| s.save_training_snapshot());
+        let ok = self
+            .session
+            .as_mut()
+            .is_some_and(|s| s.save_training_snapshot());
         self.pause.toast = Some((
             if ok {
-                crate::i18n::tr3("Estado do treino salvo", "Training state saved", "Estado de entrenamiento guardado")
+                crate::i18n::tr3(
+                    "Estado do treino salvo",
+                    "Training state saved",
+                    "Estado de entrenamiento guardado",
+                )
             } else {
-                crate::i18n::tr3("Não foi possível salvar o estado", "Could not save state", "No se pudo guardar el estado")
+                crate::i18n::tr3(
+                    "Não foi possível salvar o estado",
+                    "Could not save state",
+                    "No se pudo guardar el estado",
+                )
             }
             .to_string(),
             2.0,
@@ -157,7 +183,10 @@ impl App {
     }
 
     pub(crate) fn training_load_state(&mut self) {
-        let ok = self.session.as_mut().is_some_and(|s| s.load_training_snapshot());
+        let ok = self
+            .session
+            .as_mut()
+            .is_some_and(|s| s.load_training_snapshot());
         if ok {
             if let Some(s) = self.session.as_mut() {
                 s.paused = false;
@@ -165,9 +194,17 @@ impl App {
         }
         self.pause.toast = Some((
             if ok {
-                crate::i18n::tr3("Estado do treino carregado", "Training state loaded", "Estado de entrenamiento cargado")
+                crate::i18n::tr3(
+                    "Estado do treino carregado",
+                    "Training state loaded",
+                    "Estado de entrenamiento cargado",
+                )
             } else {
-                crate::i18n::tr3("Nenhum estado salvo ainda", "No saved state yet", "Aún no hay estado guardado")
+                crate::i18n::tr3(
+                    "Nenhum estado salvo ainda",
+                    "No saved state yet",
+                    "Aún no hay estado guardado",
+                )
             }
             .to_string(),
             2.0,
@@ -187,9 +224,16 @@ impl App {
             Action::Continue => self.session.as_mut().unwrap().paused = false,
             Action::Dummy => {
                 self.dummy_plan = self.dummy_plan.next();
-                if let Some(s) = self.session.as_mut() { s.set_dummy_plan(self.dummy_plan); }
+                if let Some(s) = self.session.as_mut() {
+                    s.set_dummy_plan(self.dummy_plan);
+                }
             }
-            Action::InfiniteTraining => { self.training_infinite = !self.training_infinite; if let Some(s) = self.session.as_mut() { s.set_training_infinite(self.training_infinite); } }
+            Action::InfiniteTraining => {
+                self.training_infinite = !self.training_infinite;
+                if let Some(s) = self.session.as_mut() {
+                    s.set_training_infinite(self.training_infinite);
+                }
+            }
             Action::TrainingSpeed => self.cycle_training_speed(),
             Action::ResetPositions => {
                 if let Some(s) = self.session.as_mut() {
@@ -202,13 +246,18 @@ impl App {
             Action::ResetStats => self.reset_training_stats(),
             Action::FrameStep => self.training_step_frame(),
             Action::Tutorial => {
-                self.tutorial = if self.tutorial.is_some() { None } else { Some(crate::tutorial::Tracker::new()) };
+                self.tutorial = if self.tutorial.is_some() {
+                    None
+                } else {
+                    Some(crate::tutorial::Tracker::new())
+                };
                 self.session.as_mut().unwrap().paused = false;
             }
             Action::Hitboxes => {
                 let s = self.session.as_mut().unwrap();
                 s.r.debug = !s.r.debug;
-                self.debug_boxes = s.r.debug; crate::hud::debug_panel::set(s.r.debug);
+                self.debug_boxes = s.r.debug;
+                crate::hud::debug_panel::set(s.r.debug);
             }
             Action::InputHistory => self.set_input_history(!self.settings.input_history),
             Action::Restart => {
@@ -221,7 +270,9 @@ impl App {
                 self.ghost = None;
                 self.team = None;
                 self.team_pick.clear();
-                if self.mode == Mode::Arcade { self.arcade_end_run(); }
+                if self.mode == Mode::Arcade {
+                    self.arcade_end_run();
+                }
                 self.screen = Screen::Select {
                     cur: [self.sel.0, self.sel.1],
                     picking: 0,
@@ -240,8 +291,12 @@ impl App {
                 self.session = None;
                 self.ghost = None;
                 self.team = None;
-                if self.mode == Mode::Arcade { self.arcade_end_run(); }
-                self.screen = Screen::Menu { cur: menu_return::slot() };
+                if self.mode == Mode::Arcade {
+                    self.arcade_end_run();
+                }
+                self.screen = Screen::Menu {
+                    cur: menu_return::slot(),
+                };
             }
         }
     }

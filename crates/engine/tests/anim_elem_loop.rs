@@ -30,7 +30,10 @@ fn hits_per_element(times: [i32; 3], loop_start: usize, ran: usize) -> [i32; 3] 
     let mut def = mugen_char("a", CNS);
     let mut a = anim(700, times.map(|t| frame(t, vec![], vec![HURT])).to_vec());
     a.loop_start = loop_start;
-    Arc::get_mut(&mut def).expect("unshared").anims.insert(700, a);
+    Arc::get_mut(&mut def)
+        .expect("unshared")
+        .anims
+        .insert(700, a);
     let mut m = duel(def, mugen_char("b", ""));
     face_off(&mut m, 200.0);
     enter(&mut m, 0, 700);

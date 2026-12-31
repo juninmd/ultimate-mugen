@@ -10,8 +10,14 @@ pub struct Card {
 
 impl Card {
     pub fn from_clip([across, down, corner]: [[f32; 4]; 3], screen: [f32; 2], world: bool) -> Card {
-        let pixels = |[x, y, z, w]: [f32; 4]| [(x + w) * 0.5 * screen[0], (w - y) * 0.5 * screen[1], z, w];
-        Card { across: pixels(across), down: pixels(down), corner: pixels(corner), world }
+        let pixels =
+            |[x, y, z, w]: [f32; 4]| [(x + w) * 0.5 * screen[0], (w - y) * 0.5 * screen[1], z, w];
+        Card {
+            across: pixels(across),
+            down: pixels(down),
+            corner: pixels(corner),
+            world,
+        }
     }
 
     pub fn at(&self, [x, y]: [f32; 2]) -> [f32; 4] {
@@ -20,7 +26,11 @@ impl Card {
 
     pub fn place(&self, vertex: Vertex) -> Vertex {
         let [x, y, z, w] = self.at(vertex.pos);
-        Vertex { pos: [x, y], depth: [z, w], ..vertex }
+        Vertex {
+            pos: [x, y],
+            depth: [z, w],
+            ..vertex
+        }
     }
 }
 
@@ -39,7 +49,15 @@ mod tests {
     const SCREEN: [f32; 2] = [200.0, 100.0];
 
     fn card(world: bool) -> Card {
-        Card::from_clip([[0.02, 0.0, 0.0, 0.01], [0.0, -0.02, 0.0, 0.0], [0.0, 0.0, 0.5, 1.0]], SCREEN, world)
+        Card::from_clip(
+            [
+                [0.02, 0.0, 0.0, 0.01],
+                [0.0, -0.02, 0.0, 0.0],
+                [0.0, 0.0, 0.5, 1.0],
+            ],
+            SCREEN,
+            world,
+        )
     }
 
     #[test]
@@ -58,7 +76,10 @@ mod tests {
         batch.push_quad_verts(&quad, Blend::Alpha);
         batch.card = Some(card(false));
         batch.push_quad_verts(&quad, Blend::Alpha);
-        assert_eq!(batch.calls.iter().map(|c| c.world).collect::<Vec<_>>(), [false, true, false]);
+        assert_eq!(
+            batch.calls.iter().map(|c| c.world).collect::<Vec<_>>(),
+            [false, true, false]
+        );
         assert_eq!(batch.vertices[0].depth, [0.0, 1.0]);
         assert_ne!(batch.vertices[4].depth, [0.0, 1.0]);
         batch.clear();

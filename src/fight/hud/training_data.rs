@@ -105,7 +105,14 @@ pub fn anim_frame_data(anim: &Animation) -> FrameData {
         .map(|frame| (frame.time, !frame.clsn1.is_empty()))
         .collect();
     let (startup, active, recovery, total) = analyze(&frames);
-    FrameData { state: 0, anim: anim.id, startup, active, recovery, total }
+    FrameData {
+        state: 0,
+        anim: anim.id,
+        startup,
+        active,
+        recovery,
+        total,
+    }
 }
 
 pub fn from_fighter(fighter: &Fighter) -> Option<FrameData> {

@@ -75,8 +75,14 @@ mod tests {
 
     #[test]
     fn the_next_boss_phase_never_reuses_the_previous_arena() {
-        let red_moon = LoadOrder { arena: Some("moon"), ..order(&[(0, 1), (9, 1)], 4) };
-        let black_sun = LoadOrder { arena: Some("sun"), ..red_moon.clone() };
+        let red_moon = LoadOrder {
+            arena: Some("moon"),
+            ..order(&[(0, 1), (9, 1)], 4)
+        };
+        let black_sun = LoadOrder {
+            arena: Some("sun"),
+            ..red_moon.clone()
+        };
         assert!(must_restart(&red_moon, &black_sun, false, 0));
     }
 

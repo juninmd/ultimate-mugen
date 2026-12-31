@@ -19,7 +19,16 @@ pub enum Aura {
 }
 
 impl Aura {
-    pub const ALL: [Aura; 8] = [Aura::Fire, Aura::Ice, Aura::Lightning, Aura::Water, Aura::Earth, Aura::Wind, Aura::Shadow, Aura::Light];
+    pub const ALL: [Aura; 8] = [
+        Aura::Fire,
+        Aura::Ice,
+        Aura::Lightning,
+        Aura::Water,
+        Aura::Earth,
+        Aura::Wind,
+        Aura::Shadow,
+        Aura::Light,
+    ];
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, Hash, PartialEq, Serialize)]
@@ -90,7 +99,10 @@ impl Fighter {
     pub fn awakening_look_as(&self, form: u8) -> Option<AwakeningLook> {
         let own = self.base_def.awakening;
         let entered = (form as usize).checked_sub(1);
-        entered.and_then(|index| self.base_def.forms.get(index)).and_then(|form| form.look).or(own)
+        entered
+            .and_then(|index| self.base_def.forms.get(index))
+            .and_then(|form| form.look)
+            .or(own)
     }
 
     pub fn awakening_gift(&self) -> Gift {

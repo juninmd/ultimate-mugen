@@ -20,7 +20,10 @@ impl App {
                 .flat_map(|w| w.iter().copied())
                 .chain([def.boss, def.alt_boss]);
             for id in ids {
-                if let Some(idx) = self.story_char(id).filter(|&idx| !self.reg.chars[idx].mugen) {
+                if let Some(idx) = self
+                    .story_char(id)
+                    .filter(|&idx| !self.reg.chars[idx].mugen)
+                {
                     let pack = crate::web_sprites::pack_name(&self.reg.chars[idx]);
                     if !packs.contains(&pack) {
                         packs.push(pack);
@@ -51,7 +54,8 @@ impl App {
         if self.session.is_none() {
             return false;
         }
-        self.nemesis_picks_a_corner(); let foes = self.story_foes(&run);
+        self.nemesis_picks_a_corner();
+        let foes = self.story_foes(&run);
         let Some(&first) = foes.first() else {
             return false;
         };
@@ -75,7 +79,11 @@ impl App {
         self.sel.1 = first;
         self.team = Some(Team::new(vec![hero_idx], foes, true));
         let life_k = (self.fight_rules.life_percent as f32 / 100.0).max(0.1);
-        let (lvl, events, joining) = (run.ai_level(self.ai_level), self.story_events(&run, true), self.nemesis_joining(&run));
+        let (lvl, events, joining) = (
+            run.ai_level(self.ai_level),
+            self.story_events(&run, true),
+            self.nemesis_joining(&run),
+        );
         let Some(sess) = self.session.as_mut() else {
             return false;
         };
@@ -185,7 +193,8 @@ impl App {
                 f.lane =
                     FOE_START_LANES[k % FOE_START_LANES.len()].clamp(def.lane_far, def.lane_near);
                 if run.is_boss_fight() {
-                    f.life_max = f.life_max * life_k * crate::story::pact::boss_life(&run, BOSS_LIFE_FACTOR);
+                    f.life_max =
+                        f.life_max * life_k * crate::story::pact::boss_life(&run, BOSS_LIFE_FACTOR);
                     f.life = f.life_max;
                     f.attack_mul *= BOSS_ATTACK_FACTOR;
                 } else {
@@ -196,7 +205,8 @@ impl App {
             }
             sess.m.change_state(fi, 0, foe_def);
             sess.m.fighters[fi].ctrl = false;
-        } joining.enter(sess);
+        }
+        joining.enter(sess);
         let accent = def.accent;
         if run.is_boss_fight() {
             sess.vfx.banner(

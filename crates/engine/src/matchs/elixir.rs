@@ -25,7 +25,14 @@ struct Taker {
 
 impl Elixir {
     pub(super) fn bean(x: f32, y: f32, spot: usize) -> Self {
-        Elixir { x, y, taker: None, bean: true, respawn: 0, spot }
+        Elixir {
+            x,
+            y,
+            taker: None,
+            bean: true,
+            respawn: 0,
+            spot,
+        }
     }
 
     pub fn taken(&self) -> bool {
@@ -35,7 +42,14 @@ impl Elixir {
 
 impl Match {
     pub(super) fn place_elixir(&mut self) {
-        self.elixir = Some(Elixir { x: SPOT_X, y: ARENA_ROOF_Y, taker: None, bean: false, respawn: 0, spot: 0 });
+        self.elixir = Some(Elixir {
+            x: SPOT_X,
+            y: ARENA_ROOF_Y,
+            taker: None,
+            bean: false,
+            respawn: 0,
+            spot: 0,
+        });
     }
 
     pub(super) fn elixir_release(&mut self, fighter: usize) {
@@ -65,7 +79,11 @@ impl Match {
         let (x, y, taken) = spot;
         if self.round_state == 0 {
             if taken {
-                let fighter = self.elixir.as_ref().and_then(|e| e.taker.as_ref()).map_or(0, |t| t.fighter);
+                let fighter = self
+                    .elixir
+                    .as_ref()
+                    .and_then(|e| e.taker.as_ref())
+                    .map_or(0, |t| t.fighter);
                 self.elixir_release(fighter);
             }
             return;
@@ -94,7 +112,10 @@ impl Match {
         f.ikemen.red_life = f.life_max;
         let id = f.id;
         if let Some(e) = self.elixir.as_mut() {
-            e.taker = Some(Taker { fighter: i, original_max });
+            e.taker = Some(Taker {
+                fighter: i,
+                original_max,
+            });
         }
         self.events.push(Event::Elixir { fighter: id });
         self.sound(i, 5, 0, false, Some("transform"));

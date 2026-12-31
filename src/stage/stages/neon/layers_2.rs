@@ -156,7 +156,6 @@ pub(super) fn layers() -> Vec<Layer> {
                 x += 15.0;
             }
         }),
-
         // 5 dynamic: hanging cables + street lamps in front
         dynamic(560.0, 240.0, 0.0, 1.2, 1.0, true),
     ]

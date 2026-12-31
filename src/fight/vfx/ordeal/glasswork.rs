@@ -21,7 +21,12 @@ impl Vfx {
         self.debris(x, CHEST, quality::count(20), AQUA);
         self.spark_burst(x, CHEST, 1.0, quality::count(26), 12.0, BLUSH, PI);
         self.ring(x, CHEST, 104.0, 0.4, 4.0, ROSE);
-        self.tag(x, CHEST - 84.0, tr3("REFLEXO!", "A REFLECTION!", "¡UN REFLEJO!"), ROSE);
+        self.tag(
+            x,
+            CHEST - 84.0,
+            tr3("REFLEXO!", "A REFLECTION!", "¡UN REFLEJO!"),
+            ROSE,
+        );
         self.trauma = self.trauma.max(0.55);
         self.sfx.extend(["guardbreak", "hitheavy"]);
     }
@@ -30,7 +35,12 @@ impl Vfx {
         self.light(x, FLAME, 420.0, 0.7, LAMP);
         self.ring(x, FLAME, 150.0, 0.6, 4.0, LAMP);
         self.spark_burst(x, FLAME, 1.0, quality::count(24), 9.0, LAMP, PI);
-        self.tag(x, FLAME - 84.0, tr3("A VERDADE!", "THE TRUTH!", "¡LA VERDAD!"), LAMP);
+        self.tag(
+            x,
+            FLAME - 84.0,
+            tr3("A VERDADE!", "THE TRUTH!", "¡LA VERDAD!"),
+            LAMP,
+        );
         self.radial = self.radial.max(0.25);
         self.sfx.extend(["super", "meter"]);
     }

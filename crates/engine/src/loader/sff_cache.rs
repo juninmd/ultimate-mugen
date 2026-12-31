@@ -74,4 +74,3 @@ pub fn decode_cached(buf: &[u8], wanted: &HashSet<(i32, i32)>) -> Result<Decoded
     }
     Ok((*decoded).clone())
 }
-

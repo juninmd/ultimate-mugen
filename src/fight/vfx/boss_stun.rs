@@ -49,7 +49,11 @@ pub(super) fn draw_stars(tp: &impl Fn(f32, f32) -> Vec2, scale: f32, m: &Match) 
     let Some(f) = m.fighters.iter().find(|f| f.id == rules.id) else {
         return;
     };
-    let clock = if crate::tweaks::current().reduce_motion { 0 } else { rules.stun };
+    let clock = if crate::tweaks::current().reduce_motion {
+        0
+    } else {
+        rules.stun
+    };
     let head = f.pos.y + f.lane - crate::cinematic::standing_height(f) - HEAD_GAP;
     for k in 0..STARS {
         let (offset, depth) = orbit(k, clock);

@@ -39,7 +39,10 @@ fn the_charge_button_charges_at_once_and_the_taunt_has_its_own() {
     let mut m = fight(&loaded);
     let charge = m.fighters[0].def.charge_state;
     assert_eq!(hold(&mut m, k::S, 3), charge, "no taunt before the charge");
-    assert!(![195, 196].contains(&m.fighters[0].anim_no), "charging never borrows the taunt");
+    assert!(
+        ![195, 196].contains(&m.fighters[0].anim_no),
+        "charging never borrows the taunt"
+    );
     assert_eq!(hold(&mut m, k::S, 57), charge);
     assert!(m.fighters[0].power > 500.0, "{}", m.fighters[0].power);
     hold(&mut m, 0, 20);
@@ -50,11 +53,21 @@ fn the_charge_button_charges_at_once_and_the_taunt_has_its_own() {
 fn a_charge_the_author_locked_works_again_and_speeds_up() {
     let (_folder, mut loaded) = layered("locked-charge", json!({})).unwrap();
     let spec = loaded.fighter.mugen.as_mut().unwrap();
-    let cmd = spec.cmd.text.replace("command = \"start\"", "command = \"nothing\"");
+    let cmd = spec
+        .cmd
+        .text
+        .replace("command = \"start\"", "command = \"nothing\"");
     spec.cmd.text = format!("{HOLD_COMMAND}{cmd}{LOCKED_ROUTE}");
-    spec.st.push(MugenFile { name: "charge.st".into(), text: OWN_CHARGE.into() });
+    spec.st.push(MugenFile {
+        name: "charge.st".into(),
+        text: OWN_CHARGE.into(),
+    });
     let mut m = fight(&loaded);
-    assert_eq!(hold(&mut m, k::S, 60), 9500, "the author's own state, with its own look");
+    assert_eq!(
+        hold(&mut m, k::S, 60),
+        9500,
+        "the author's own state, with its own look"
+    );
     assert!(m.fighters[0].power > 700.0, "{}", m.fighters[0].power);
     assert_eq!(hold(&mut m, 0, 3), 0);
 }

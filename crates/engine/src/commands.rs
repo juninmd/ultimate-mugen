@@ -213,9 +213,9 @@ pub fn match_command(h: &InputHistory, c: &CommandDef) -> bool {
 mod macros;
 pub use macros::input_macro;
 
+mod digest;
 #[cfg(test)]
 mod tests;
-mod digest;
 
 #[derive(Clone, Default)]
 pub struct CommandState {
@@ -246,4 +246,3 @@ impl CommandState {
         }
     }
 }
-

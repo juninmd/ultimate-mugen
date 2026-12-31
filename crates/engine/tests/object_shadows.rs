@@ -3,7 +3,9 @@ use support::*;
 use ume_engine::matchs::{Match, STAGE_SHADOW};
 
 fn fight(controllers: &str) -> Match {
-    let cns = format!("[Statedef 700]\ntype = S\nmovetype = I\nphysics = N\nanim = 0\nctrl = 0\n{controllers}");
+    let cns = format!(
+        "[Statedef 700]\ntype = S\nmovetype = I\nphysics = N\nanim = 0\nctrl = 0\n{controllers}"
+    );
     let mut m = duel(mugen_char("a", &cns), mugen_char("b", ""));
     enter(&mut m, 0, 700);
     ticks(&mut m, 2);
@@ -11,7 +13,9 @@ fn fight(controllers: &str) -> Match {
 }
 
 fn explod_shadow(value: &str) -> Option<[f32; 3]> {
-    let m = fight(&format!("[State 700, fx]\ntype = Explod\ntrigger1 = Time = 0\nanim = 0\nid = 5\n{value}"));
+    let m = fight(&format!(
+        "[State 700, fx]\ntype = Explod\ntrigger1 = Time = 0\nanim = 0\nid = 5\n{value}"
+    ));
     m.explods.iter().find(|e| e.id == 5).expect("explod").shadow
 }
 

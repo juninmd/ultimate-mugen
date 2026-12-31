@@ -139,23 +139,58 @@ fn fighter_levels_climb_slower_the_higher_they_go() {
 #[test]
 fn only_a_win_against_the_daily_boss_can_set_the_daily_boss_record() {
     let mut r = Record::default();
-    let bout = |won: bool, daily_boss: bool, squad: u32, seconds: u32| Bout { won, fighter: "umf:lian".into(), boss: true, daily_boss, squad, seconds, ..Bout::default() };
-    assert!(r.apply_bout(&bout(false, true, 5, 90), "umf:garan", "d", 1, &roster()).boss_record.is_none());
-    assert!(r.apply_bout(&bout(true, false, 5, 90), "umf:garan", "d", 1, &roster()).boss_record.is_none());
-    let first = r.apply_bout(&bout(true, true, 5, 90), "umf:garan", "d", 1, &roster()).boss_record;
+    let bout = |won: bool, daily_boss: bool, squad: u32, seconds: u32| Bout {
+        won,
+        fighter: "umf:lian".into(),
+        boss: true,
+        daily_boss,
+        squad,
+        seconds,
+        ..Bout::default()
+    };
+    assert!(r
+        .apply_bout(&bout(false, true, 5, 90), "umf:garan", "d", 1, &roster())
+        .boss_record
+        .is_none());
+    assert!(r
+        .apply_bout(&bout(true, false, 5, 90), "umf:garan", "d", 1, &roster())
+        .boss_record
+        .is_none());
+    let first = r
+        .apply_bout(&bout(true, true, 5, 90), "umf:garan", "d", 1, &roster())
+        .boss_record;
     assert_eq!(first.map(|b| (b.squad, b.seconds)), Some((5, 90)));
-    assert!(r.apply_bout(&bout(true, true, 5, 120), "umf:garan", "d", 1, &roster()).boss_record.is_none());
-    assert_eq!(r.boss_best.of("d", "umf:garan").map(|b| b.seconds), Some(90));
+    assert!(r
+        .apply_bout(&bout(true, true, 5, 120), "umf:garan", "d", 1, &roster())
+        .boss_record
+        .is_none());
+    assert_eq!(
+        r.boss_best.of("d", "umf:garan").map(|b| b.seconds),
+        Some(90)
+    );
     let text = serde_json::to_string(&r).unwrap();
-    assert_eq!(Record::parse(&text).boss_best, r.boss_best, "the record survives a save and load");
+    assert_eq!(
+        Record::parse(&text).boss_best,
+        r.boss_best,
+        "the record survives a save and load"
+    );
 }
 
 #[test]
 fn the_arena_goals_count_team_battles_and_ring_outs() {
-    let pick = |goal: Goal| (0..2000u64).find_map(|s| todays(s, &roster()).into_iter().find(|c| c.goal == goal)).unwrap();
+    let pick = |goal: Goal| {
+        (0..2000u64)
+            .find_map(|s| todays(s, &roster()).into_iter().find(|c| c.goal == goal))
+            .unwrap()
+    };
     let teams = pick(Goal::TeamsWin);
     let rings = pick(Goal::RingOuts);
-    let bout = |won, teams, ring_outs| Bout { won, teams, ring_outs, ..Bout::default() };
+    let bout = |won, teams, ring_outs| Bout {
+        won,
+        teams,
+        ring_outs,
+        ..Bout::default()
+    };
     assert_eq!(teams.gain(&bout(true, 3, 0)), 1);
     assert_eq!(teams.gain(&bout(true, 2, 0)), 0);
     assert_eq!(teams.gain(&bout(false, 4, 0)), 0);

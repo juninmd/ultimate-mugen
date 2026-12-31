@@ -62,12 +62,33 @@ impl App {
         }
         let pulse = 0.55 + 0.45 * (self.ui.t * 7.0).sin().abs();
         let slide = (self.ui.t * 3.0).fract() * 18.0;
-        crate::comic::burst::splash(&self.ui, (VW - 98.0, 320.0), (104.0, 52.0), Color::new(1.0, 0.62, 0.12, 0.42 * pulse));
+        crate::comic::burst::splash(
+            &self.ui,
+            (VW - 98.0, 320.0),
+            (104.0, 52.0),
+            Color::new(1.0, 0.62, 0.12, 0.42 * pulse),
+        );
         let ink = |a: f32| alpha(INK, a);
-        self.ui.text_bold(text::go(), VW - 120.0, 330.0, 32.0, Color::new(1.0, 0.86, 0.3, pulse), ink(pulse), Align::Center);
+        self.ui.text_bold(
+            text::go(),
+            VW - 120.0,
+            330.0,
+            32.0,
+            Color::new(1.0, 0.86, 0.3, pulse),
+            ink(pulse),
+            Align::Center,
+        );
         for k in 0..3 {
             let fade = pulse * (1.0 - k as f32 * 0.28);
-            self.ui.text_bold(">", VW - 72.0 + k as f32 * 14.0 + slide, 334.0, 34.0, Color::new(1.0, 0.86, 0.3, fade), ink(fade), Align::Center);
+            self.ui.text_bold(
+                ">",
+                VW - 72.0 + k as f32 * 14.0 + slide,
+                334.0,
+                34.0,
+                Color::new(1.0, 0.86, 0.3, fade),
+                ink(fade),
+                Align::Center,
+            );
         }
     }
 

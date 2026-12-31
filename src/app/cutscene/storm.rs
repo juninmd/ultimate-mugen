@@ -5,7 +5,9 @@ use crate::i18n::cutscene_lines::fill;
 pub(super) fn script(hero_id: &str, boss: &str) -> Vec<Page> {
     let vow = match clean_id(hero_id) {
         "bruno" => "Só boxe? Agora sim você está lutando na minha casa!",
-        "kaname" | "shion" | "byakuren" => "Lâmina, vento ou deus, tanto faz. Eu só preciso chegar perto o bastante.",
+        "kaname" | "shion" | "byakuren" => {
+            "Lâmina, vento ou deus, tanto faz. Eu só preciso chegar perto o bastante."
+        }
         "jin" | "garan" => "Você tirou o meu fogo da luta. Não tirou os meus punhos!",
         _ => "Punhos e pernas, então. Foi assim que eu comecei, e é assim que isso termina.",
     };

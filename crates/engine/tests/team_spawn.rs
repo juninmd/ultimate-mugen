@@ -28,40 +28,72 @@ fn seven_a_side_spawns_spread_out_and_apart() {
     sorted.sort_by(|a, b| a.partial_cmp(b).unwrap());
     assert_eq!(sorted.len(), 14);
     for pair in sorted.windows(2) {
-        assert!(pair[1] - pair[0] >= 8.0, "fighters never spawn on top of each other: {sorted:?}");
+        assert!(
+            pair[1] - pair[0] >= 8.0,
+            "fighters never spawn on top of each other: {sorted:?}"
+        );
     }
-    let (lo, hi) = (m.stage.bound_left - m.view_w / 2.0, m.stage.bound_right + m.view_w / 2.0);
-    assert!(sorted.iter().all(|&x| x >= lo && x <= hi), "spawns stay inside the playable stage");
+    let (lo, hi) = (
+        m.stage.bound_left - m.view_w / 2.0,
+        m.stage.bound_right + m.view_w / 2.0,
+    );
+    assert!(
+        sorted.iter().all(|&x| x >= lo && x <= hi),
+        "spawns stay inside the playable stage"
+    );
 }
 
 #[test]
 fn spawns_are_random_but_reproducible_from_the_seed() {
-    assert_eq!(xs(&squad(5, true, 7)), xs(&squad(5, true, 7)), "same seed, same spawn (replays and rollback)");
-    assert_ne!(xs(&squad(5, true, 7)), xs(&squad(5, true, 99)), "another seed gives another layout");
+    assert_eq!(
+        xs(&squad(5, true, 7)),
+        xs(&squad(5, true, 7)),
+        "same seed, same spawn (replays and rollback)"
+    );
+    assert_ne!(
+        xs(&squad(5, true, 7)),
+        xs(&squad(5, true, 99)),
+        "another seed gives another layout"
+    );
 }
 
 #[test]
 fn everyone_faces_the_opposing_team() {
     let m = squad(4, true, 31);
     let centre = |side: usize| {
-        let v: Vec<f32> = m.roots().filter(|f| f.side == side).map(|f| f.pos.x).collect();
+        let v: Vec<f32> = m
+            .roots()
+            .filter(|f| f.side == side)
+            .map(|f| f.pos.x)
+            .collect();
         v.iter().sum::<f32>() / v.len() as f32
     };
     for f in m.roots() {
         let foe = centre(1 - f.side);
-        assert_eq!(f.facing > 0.0, foe >= f.pos.x, "{} faces its foes", f.def.name);
+        assert_eq!(
+            f.facing > 0.0,
+            foe >= f.pos.x,
+            "{} faces its foes",
+            f.def.name
+        );
     }
 }
 
 #[test]
 fn classic_one_on_one_keeps_the_fixed_spots() {
     let m = squad(1, false, 5);
-    let (a, b) = (m.roots().next().unwrap().pos.x, m.roots().nth(1).unwrap().pos.x);
+    let (a, b) = (
+        m.roots().next().unwrap().pos.x,
+        m.roots().nth(1).unwrap().pos.x,
+    );
     assert_eq!((a, b), (m.stage.p1x, m.stage.p2x));
 }
 
 fn side_xs(m: &Match, side: usize) -> Vec<f32> {
-    m.roots().filter(|f| f.side == side).map(|f| f.pos.x).collect()
+    m.roots()
+        .filter(|f| f.side == side)
+        .map(|f| f.pos.x)
+        .collect()
 }
 
 #[test]
@@ -86,7 +118,10 @@ fn whole_squads_start_inside_the_opening_camera() {
         let m = squad(per_side, true, 21);
         let half = m.view_w / 2.0;
         for x in xs(&m) {
-            assert!((x - m.camera.x).abs() <= half - 20.0, "{per_side}v{per_side}: {x} is visible at FIGHT");
+            assert!(
+                (x - m.camera.x).abs() <= half - 20.0,
+                "{per_side}v{per_side}: {x} is visible at FIGHT"
+            );
         }
     }
 }
@@ -97,8 +132,15 @@ fn each_leader_starts_at_the_front_of_its_team() {
         let m = squad(5, true, seed);
         for side in 0..2 {
             let v = side_xs(&m, side);
-            let front = if side == 0 { v.iter().cloned().fold(f32::MIN, f32::max) } else { v.iter().cloned().fold(f32::MAX, f32::min) };
-            assert_eq!(v[0], front, "side {side} leader leads the charge (seed {seed}): {v:?}");
+            let front = if side == 0 {
+                v.iter().cloned().fold(f32::MIN, f32::max)
+            } else {
+                v.iter().cloned().fold(f32::MAX, f32::min)
+            };
+            assert_eq!(
+                v[0], front,
+                "side {side} leader leads the charge (seed {seed}): {v:?}"
+            );
         }
     }
 }

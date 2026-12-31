@@ -5,17 +5,17 @@ mod nav_keys;
 mod nav_repeat;
 #[cfg(test)]
 mod pad_labels_tests;
-mod touch;
 pub mod shortcuts;
-pub use face::face;
+mod touch;
 use crate::gfx::*;
 use crate::keybinds::KeyMap;
-use shortcuts::Shortcuts;
 use crate::ui::Face;
+pub use face::face;
+use shortcuts::Shortcuts;
 use ume_engine::input::k;
 
-pub use touch::{TouchPad, PAUSE_LABEL};
 use super::simple::Mapper;
+pub use touch::{TouchPad, PAUSE_LABEL};
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Glyphs {
@@ -59,10 +59,18 @@ fn kb_bits(keys: &KeyMap, slot: usize, solo: bool) -> u32 {
 }
 
 fn pad_nav(b: u32) -> u32 {
-    [(k::U, nav::UP), (k::D, nav::DOWN), (k::L, nav::LEFT), (k::R, nav::RIGHT), (k::A, nav::OK), (k::B, nav::BACK), (k::S, nav::START)]
-        .iter()
-        .filter(|(bit, _)| b & bit != 0)
-        .fold(0, |m, (_, n)| m | n)
+    [
+        (k::U, nav::UP),
+        (k::D, nav::DOWN),
+        (k::L, nav::LEFT),
+        (k::R, nav::RIGHT),
+        (k::A, nav::OK),
+        (k::B, nav::BACK),
+        (k::S, nav::START),
+    ]
+    .iter()
+    .filter(|(bit, _)| b & bit != 0)
+    .fold(0, |m, (_, n)| m | n)
 }
 
 /// Menu actions
@@ -148,7 +156,12 @@ impl Controls {
         if key(nav_keys::AUX) {
             m |= nav::AUX;
         }
-        for b in self.pad_info.iter().map(|p| p.bits).chain([self.touch.bits]) {
+        for b in self
+            .pad_info
+            .iter()
+            .map(|p| p.bits)
+            .chain([self.touch.bits])
+        {
             m |= pad_nav(b);
         }
         m |= self.touch.nav | std::mem::take(&mut self.pending_nav);
@@ -186,7 +199,9 @@ impl Controls {
     }
     pub fn rumble(&mut self, slot: usize, strong: f32, weak: f32, ms: u32) {
         if slot < self.pad_info.len() {
-            if let Some((strong, weak)) = super::rumble::scaled(super::rumble::enabled(), strong, weak) {
+            if let Some((strong, weak)) =
+                super::rumble::scaled(super::rumble::enabled(), strong, weak)
+            {
                 self.pads.rumble(slot, strong, weak, ms);
             }
         }

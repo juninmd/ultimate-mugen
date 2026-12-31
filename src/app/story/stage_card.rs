@@ -24,8 +24,14 @@ impl App {
         let slide = (1.0 - ease_out(t / 0.5)) * 760.0;
         self.vs_backdrop(
             [
-                Side { col: crate::app::rgb(hero.color), off: -slide },
-                Side { col: accent_color, off: slide },
+                Side {
+                    col: crate::app::rgb(hero.color),
+                    off: -slide,
+                },
+                Side {
+                    col: accent_color,
+                    off: slide,
+                },
             ],
             VW / 2.0,
             110.0,
@@ -33,7 +39,8 @@ impl App {
         let reveal = ease_out((t - 0.2) / 0.4);
         let alpha = reveal.clamp(0.0, 1.0);
         let waves = run.stage_def().waves.len();
-        self.ui.adapted_glass(VW / 2.0 - 340.0, 214.0, 680.0, 220.0, accent_color, alpha);
+        self.ui
+            .adapted_glass(VW / 2.0 - 340.0, 214.0, 680.0, 220.0, accent_color, alpha);
         self.ui.text(
             &text::stage_label(run.stage),
             VW / 2.0,
@@ -79,8 +86,17 @@ impl App {
         let accent = run.stage_def().accent;
         let alpha = ease_out((t - 0.5) / 0.4).clamp(0.0, 1.0);
         let color = Color::new(accent[0], accent[1], accent[2], alpha);
-        self.ui.adapted_glass(VW / 2.0 - 260.0, 600.0, 520.0, 84.0, color, alpha);
-        self.ui.text(text::boss_banner(), VW / 2.0, 634.0, 30.0, color, Align::Center, true);
+        self.ui
+            .adapted_glass(VW / 2.0 - 260.0, 600.0, 520.0, 84.0, color, alpha);
+        self.ui.text(
+            text::boss_banner(),
+            VW / 2.0,
+            634.0,
+            30.0,
+            color,
+            Align::Center,
+            true,
+        );
         self.ui.text(
             text::stage_title(run.stage),
             VW / 2.0,

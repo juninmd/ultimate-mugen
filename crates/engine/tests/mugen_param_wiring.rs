@@ -18,9 +18,18 @@ fn played_volume(line: &str) -> f32 {
 
 #[test]
 fn playsnd_volume_offsets_from_full_scale() {
-    assert!((played_volume("") - 1.0).abs() < 1e-6, "no volume parameter plays at full scale");
-    assert!((played_volume("volume = -255")).abs() < 1e-6, "volume -255 is silent");
-    assert!((played_volume("volume = -128") - 127.0 / 255.0).abs() < 1e-3, "volume is an offset on the 255 scale");
+    assert!(
+        (played_volume("") - 1.0).abs() < 1e-6,
+        "no volume parameter plays at full scale"
+    );
+    assert!(
+        (played_volume("volume = -255")).abs() < 1e-6,
+        "volume -255 is silent"
+    );
+    assert!(
+        (played_volume("volume = -128") - 127.0 / 255.0).abs() < 1e-3,
+        "volume is an offset on the 255 scale"
+    );
 }
 
 #[test]
@@ -42,8 +51,16 @@ movecamera = 0, 0
     let mut m = duel(mugen_char("p1", cns), mugen_char("p2", ""));
     enter(&mut m, 0, 360);
     m.tick(&[0, 0]);
-    assert_eq!(m.fighters[0].move_camera, [false, false], "movecamera = 0, 0 stops the fighter driving the camera");
-    assert_eq!(m.fighters[1].move_camera, [true, true], "the other fighter keeps tracking");
+    assert_eq!(
+        m.fighters[0].move_camera,
+        [false, false],
+        "movecamera = 0, 0 stops the fighter driving the camera"
+    );
+    assert_eq!(
+        m.fighters[1].move_camera,
+        [true, true],
+        "the other fighter keeps tracking"
+    );
 }
 
 #[test]
@@ -73,6 +90,10 @@ ctrl = 0
     let mut m = duel(mugen_char("p1", cns), mugen_char("p2", ""));
     enter(&mut m, 0, 380);
     m.tick(&[0, 0]);
-    let helper = m.fighters.iter().find(|f| f.is_helper && f.helper_id == 7).expect("helper spawned");
+    let helper = m
+        .fighters
+        .iter()
+        .find(|f| f.is_helper && f.helper_id == 7)
+        .expect("helper spawned");
     assert_eq!(helper.spr_priority, 2);
 }

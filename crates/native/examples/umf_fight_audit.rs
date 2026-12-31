@@ -17,15 +17,29 @@ const FAR_AWAY: f32 = 900.0;
 
 fn open_zip(path: &str) -> Result<Vfs, String> {
     let mut vfs = Vfs::new();
-    add_zip(&mut vfs, &std::fs::read(path).map_err(|e| e.to_string())?, "").map_err(|e| e.to_string())?;
+    add_zip(
+        &mut vfs,
+        &std::fs::read(path).map_err(|e| e.to_string())?,
+        "",
+    )
+    .map_err(|e| e.to_string())?;
     Ok(vfs)
 }
 
 fn read_pack(path: &str) -> Result<NativeChar, String> {
     let vfs = open_zip(path)?;
-    let sheet = vfs.keys().find(|key| key.ends_with(".json") && !key.contains("/sprites/")).cloned().ok_or("no fighter json")?;
-    let fighter = parse_char(&String::from_utf8_lossy(&vfs.get(&sheet).ok_or("unreadable json")?))?;
-    let art = vfs.keys().filter_map(|key| Some((key.split_once("/sprites/")?.1.to_string(), vfs.handle(key)?))).collect();
+    let sheet = vfs
+        .keys()
+        .find(|key| key.ends_with(".json") && !key.contains("/sprites/"))
+        .cloned()
+        .ok_or("no fighter json")?;
+    let fighter = parse_char(&String::from_utf8_lossy(
+        &vfs.get(&sheet).ok_or("unreadable json")?,
+    ))?;
+    let art = vfs
+        .keys()
+        .filter_map(|key| Some((key.split_once("/sprites/")?.1.to_string(), vfs.handle(key)?)))
+        .collect();
     insert_installed_sprites(fighter.sprite_dir(), art)?;
     Ok(fighter)
 }
@@ -33,7 +47,9 @@ fn read_pack(path: &str) -> Result<NativeChar, String> {
 fn read_rival() -> Result<Arc<CharDef>, String> {
     let bundled = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/mugen/elecbyte.zip");
     let vfs = open_zip(&bundled.to_string_lossy())?;
-    let def = find_char_defs(&vfs).into_iter().find_map(|def| ume_engine::loader::load_mugen_char(&vfs, &def, 1, true).ok());
+    let def = find_char_defs(&vfs)
+        .into_iter()
+        .find_map(|def| ume_engine::loader::load_mugen_char(&vfs, &def, 1, true).ok());
     def.map(Arc::new).ok_or_else(|| "no bundled rival".into())
 }
 
@@ -70,13 +86,16 @@ fn fight(left: &Arc<CharDef>, right: &Arc<CharDef>) -> Fight {
             let f = &m.fighters[root];
             seen.damage[1 - side] += (last_life[side] - f.life).max(0.0);
             last_life[side] = f.life;
-            let held = m.round_state == 2 && f.alive && !f.ctrl && m.pause.is_none() && f.bind.is_none();
+            let held =
+                m.round_state == 2 && f.alive && !f.ctrl && m.pause.is_none() && f.bind.is_none();
             without_control[side] = if held { without_control[side] + 1 } else { 0 };
             if without_control[side] > STUCK_TICKS {
                 let longest = seen.stuck.entry((side, f.state_no)).or_default();
                 *longest = (*longest).max(without_control[side]);
             }
-            seen.off_stage += (f.pos.y > UNDER_FLOOR || f.pos.x.abs() > FAR_AWAY || !f.pos.y.is_finite()) as usize;
+            seen.off_stage += (f.pos.y > UNDER_FLOOR
+                || f.pos.x.abs() > FAR_AWAY
+                || !f.pos.y.is_finite()) as usize;
         }
         if m.match_over {
             break;
@@ -106,9 +125,17 @@ fn main() -> Result<(), String> {
     let rival = read_rival()?;
     let mut failed = 0;
     for path in &packs {
-        let line = std::panic::catch_unwind(|| report(path, &rival)).unwrap_or_else(|_| Err("panicked".into()));
+        let line = std::panic::catch_unwind(|| report(path, &rival))
+            .unwrap_or_else(|_| Err("panicked".into()));
         failed += line.is_err() as usize;
-        println!("{}", line.unwrap_or_else(|error| format!("{path}\tERROR {error}")));
+        println!(
+            "{}",
+            line.unwrap_or_else(|error| format!("{path}\tERROR {error}"))
+        );
     }
-    if failed > 0 { Err(format!("{failed} of {} packs failed", packs.len())) } else { Ok(()) }
+    if failed > 0 {
+        Err(format!("{failed} of {} packs failed", packs.len()))
+    } else {
+        Ok(())
+    }
 }

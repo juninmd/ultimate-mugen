@@ -17,7 +17,10 @@ impl Args {
                 Some(name) => {
                     let entry = flags.entry(name.to_string()).or_default();
                     index += 1;
-                    while !SWITCHES.contains(&name) && index < raw.len() && !raw[index].starts_with("--") {
+                    while !SWITCHES.contains(&name)
+                        && index < raw.len()
+                        && !raw[index].starts_with("--")
+                    {
                         entry.push(raw[index].clone());
                         index += 1;
                     }
@@ -45,12 +48,17 @@ impl Args {
 
     pub fn number<T: std::str::FromStr>(&self, name: &str, default: T) -> Result<T, String> {
         match self.value(name) {
-            Some(text) => text.parse().map_err(|_| format!("--{name} needs a number, got {text}")),
+            Some(text) => text
+                .parse()
+                .map_err(|_| format!("--{name} needs a number, got {text}")),
             None => Ok(default),
         }
     }
 
     pub fn required(&self, index: usize, what: &str) -> Result<&str, String> {
-        self.positional.get(index).map(String::as_str).ok_or_else(|| format!("missing {what}"))
+        self.positional
+            .get(index)
+            .map(String::as_str)
+            .ok_or_else(|| format!("missing {what}"))
     }
 }

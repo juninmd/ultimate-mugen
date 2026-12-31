@@ -25,7 +25,10 @@ fn slot(repo: &RepoRef) -> String {
 
 impl Tokens {
     pub fn load(persist: &dyn Persist) -> Tokens {
-        persist.read(TOKENS_KEY).and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+        persist
+            .read(TOKENS_KEY)
+            .and_then(|b| serde_json::from_slice(&b).ok())
+            .unwrap_or_default()
     }
 
     pub fn save(&self, persist: &dyn Persist) -> Result<(), String> {
@@ -33,7 +36,10 @@ impl Tokens {
             persist.delete(TOKENS_KEY);
             return Ok(());
         }
-        persist.write_private(TOKENS_KEY, &serde_json::to_vec(self).map_err(|e| e.to_string())?)
+        persist.write_private(
+            TOKENS_KEY,
+            &serde_json::to_vec(self).map_err(|e| e.to_string())?,
+        )
     }
 
     pub fn general(&self) -> Option<&Secret> {
@@ -56,7 +62,10 @@ impl Tokens {
     }
 
     pub fn source(&self, repo: &RepoRef) -> Source {
-        Source { repo: repo.clone(), token: self.of(repo).cloned() }
+        Source {
+            repo: repo.clone(),
+            token: self.of(repo).cloned(),
+        }
     }
 }
 
@@ -72,9 +81,15 @@ mod tests {
     #[test]
     fn each_repository_keeps_its_own_token_on_every_branch() {
         let mut t = Tokens::default();
-        let (a, b) = (RepoRef::parse("Own/Fighters").unwrap(), RepoRef::parse("own/other").unwrap());
+        let (a, b) = (
+            RepoRef::parse("Own/Fighters").unwrap(),
+            RepoRef::parse("own/other").unwrap(),
+        );
         t.set(&a, Some(secret("a")));
-        assert_eq!(t.of(&RepoRef::parse("own/fighters/tree/dev").unwrap()), Some(&secret("a")));
+        assert_eq!(
+            t.of(&RepoRef::parse("own/fighters/tree/dev").unwrap()),
+            Some(&secret("a"))
+        );
         assert_eq!((t.of(&b), t.general()), (None, None));
         assert_eq!(t.source(&b).token, None);
         t.set(&a, None);

@@ -33,7 +33,10 @@ mod tests {
 
     #[test]
     fn out_of_range_life_is_clamped() {
-        assert_eq!(StageTally::new(0, 0, 3.0).life, StageTally::new(0, 0, 1.0).life);
+        assert_eq!(
+            StageTally::new(0, 0, 3.0).life,
+            StageTally::new(0, 0, 1.0).life
+        );
         assert_eq!(StageTally::new(0, 0, -1.0).life, 0);
     }
 }

@@ -66,14 +66,18 @@ const STAGE_BYTES: [&[u8]; 15] = [
 pub fn illustration_preview(id: &str) -> Option<Arc<ImageData>> {
     static IMAGES: [OnceLock<Option<Arc<ImageData>>>; 15] = [const { OnceLock::new() }; 15];
     let index = WONDER_IDS.iter().position(|name| *name == id)?;
-    IMAGES[index].get_or_init(|| decode_illustration(THUMB_BYTES[index]).ok()).clone()
+    IMAGES[index]
+        .get_or_init(|| decode_illustration(THUMB_BYTES[index]).ok())
+        .clone()
 }
 
 #[cfg(not(target_arch = "wasm32"))]
 pub fn illustration(id: &str) -> Option<Arc<ImageData>> {
     static IMAGES: [OnceLock<Option<Arc<ImageData>>>; 15] = [const { OnceLock::new() }; 15];
     let index = WONDER_IDS.iter().position(|name| *name == id)?;
-    IMAGES[index].get_or_init(|| decode_illustration(STAGE_BYTES[index]).ok()).clone()
+    IMAGES[index]
+        .get_or_init(|| decode_illustration(STAGE_BYTES[index]).ok())
+        .clone()
 }
 
 fn entry(id: &'static str, name: &'static str, music: u32, thumb: [[u8; 3]; 3]) -> StageEntry {

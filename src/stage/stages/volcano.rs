@@ -1,8 +1,8 @@
 use super::*;
 
+mod basalt_column;
 mod layers_0;
 mod layers_1;
-mod basalt_column;
 use basalt_column::*;
 
 pub(super) fn volcano() -> Stage {

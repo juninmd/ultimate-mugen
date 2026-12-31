@@ -19,7 +19,12 @@ pub enum Technique {
     LastBreath,
 }
 
-pub const TECHNIQUES: [Technique; 4] = [Technique::Wave, Technique::ShadowStep, Technique::Rain, Technique::LastBreath];
+pub const TECHNIQUES: [Technique; 4] = [
+    Technique::Wave,
+    Technique::ShadowStep,
+    Technique::Rain,
+    Technique::LastBreath,
+];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct GrudgeRule {
@@ -29,7 +34,10 @@ pub struct GrudgeRule {
 
 impl GrudgeRule {
     pub fn new(first: u8, level: u8) -> GrudgeRule {
-        GrudgeRule { first: first % TECHNIQUES.len() as u8, level: level.clamp(1, GRUDGE_LEVELS) }
+        GrudgeRule {
+            first: first % TECHNIQUES.len() as u8,
+            level: level.clamp(1, GRUDGE_LEVELS),
+        }
     }
 
     pub fn technique(&self, order: usize) -> Technique {
@@ -70,13 +78,23 @@ pub struct Grudge {
 
 impl Match {
     pub fn bear_grudge(&mut self, i: usize, rule: GrudgeRule) {
-        let Some(f) = self.fighters.get_mut(i) else { return };
+        let Some(f) = self.fighters.get_mut(i) else {
+            return;
+        };
         f.attack_mul *= rule.attack();
         f.life_max *= rule.life();
         f.life *= rule.life();
         f.ikemen.red_life = f.life;
         self.objects.dangers.reserve(MAX_DANGERS);
-        self.grudge = Some(Grudge { id: f.id, rule, winding: None, age: 0, wait: FIRST_WAIT, turn: 0, breathed: false });
+        self.grudge = Some(Grudge {
+            id: f.id,
+            rule,
+            winding: None,
+            age: 0,
+            wait: FIRST_WAIT,
+            turn: 0,
+            breathed: false,
+        });
     }
 
     pub fn grudge_index(&self) -> Option<usize> {
@@ -84,7 +102,9 @@ impl Match {
     }
 
     pub(super) fn grudge_step(&mut self) {
-        let Some(mut grudge) = self.grudge else { return };
+        let Some(mut grudge) = self.grudge else {
+            return;
+        };
         let Some(i) = self.idx(grudge.id) else { return };
         if self.pause.is_some() {
             return;
@@ -99,7 +119,11 @@ impl Match {
                 grudge.wait = grudge.rule.wait();
                 self.grudge = Some(grudge);
                 if fit {
-                    self.events.push(Event::Grudge { fighter: grudge.id, technique, moment: GrudgeMoment::Broken });
+                    self.events.push(Event::Grudge {
+                        fighter: grudge.id,
+                        technique,
+                        moment: GrudgeMoment::Broken,
+                    });
                 } else if self.fighters[i].state_no == ENGINE_STATE_GRUDGE {
                     self.stand_free(i);
                 }
@@ -109,7 +133,11 @@ impl Match {
                 self.grudge = Some(grudge);
                 self.stand_free(i);
                 self.unleash_grudge(i, technique, grudge.rule);
-                self.events.push(Event::Grudge { fighter: grudge.id, technique, moment: GrudgeMoment::Loosed });
+                self.events.push(Event::Grudge {
+                    fighter: grudge.id,
+                    technique,
+                    moment: GrudgeMoment::Loosed,
+                });
             }
             return;
         }
@@ -118,14 +146,20 @@ impl Match {
         }
         grudge.wait -= 1;
         let ready = f.ctrl && f.state_type == 'S' && f.move_type == 'I' && f.pos.y >= 0.0;
-        let dying = f.life <= f.life_max * LAST_BREATH_LIFE && !grudge.breathed && grudge.rule.knows(Technique::LastBreath);
+        let dying = f.life <= f.life_max * LAST_BREATH_LIFE
+            && !grudge.breathed
+            && grudge.rule.knows(Technique::LastBreath);
         if ready && (dying || grudge.wait <= 0) {
             match self.next_grudge(i, &mut grudge, dying) {
                 Some(technique) => {
                     grudge.winding = Some(technique);
                     grudge.breathed |= technique == Technique::LastBreath;
                     self.wind_up(i);
-                    self.events.push(Event::Grudge { fighter: grudge.id, technique, moment: GrudgeMoment::Winding });
+                    self.events.push(Event::Grudge {
+                        fighter: grudge.id,
+                        technique,
+                        moment: GrudgeMoment::Winding,
+                    });
                 }
                 None => grudge.wait = RETRY,
             }
@@ -137,7 +171,9 @@ impl Match {
         if dying {
             return Some(Technique::LastBreath);
         }
-        let away = self.grudge_target(i).map(|t| (self.fighters[t].pos.x - self.fighters[i].pos.x).abs())?;
+        let away = self
+            .grudge_target(i)
+            .map(|t| (self.fighters[t].pos.x - self.fighters[i].pos.x).abs())?;
         for _ in 0..grudge.rule.known() {
             let technique = grudge.rule.technique(grudge.turn % grudge.rule.known());
             grudge.turn += 1;
@@ -156,8 +192,12 @@ impl Match {
     pub(super) fn grudge_target(&self, i: usize) -> Option<usize> {
         let (x, side) = (self.fighters[i].pos.x, self.fighters[i].side);
         let away = |f: &Fighter| (f.pos.x - x).abs();
-        let rivals = self.fighters.iter().enumerate().filter(|(_, f)| !f.is_helper && !f.destroyed && !f.ikemen.standby && f.alive && f.side != side);
-        rivals.min_by(|(_, a), (_, b)| away(a).total_cmp(&away(b))).map(|(at, _)| at)
+        let rivals = self.fighters.iter().enumerate().filter(|(_, f)| {
+            !f.is_helper && !f.destroyed && !f.ikemen.standby && f.alive && f.side != side
+        });
+        rivals
+            .min_by(|(_, a), (_, b)| away(a).total_cmp(&away(b)))
+            .map(|(at, _)| at)
     }
 
     fn wind_up(&mut self, i: usize) {

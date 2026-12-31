@@ -70,7 +70,10 @@ impl Springs {
             .collect();
         let restart = state.points.len() != target.len() || steps > MAX_STEPS;
         if restart {
-            state.points = target.iter().map(|c| c.iter().map(|&p| (p, p)).collect()).collect();
+            state.points = target
+                .iter()
+                .map(|c| c.iter().map(|&p| (p, p)).collect())
+                .collect();
         }
         let steps = if restart { 0 } else { steps };
         for _ in 0..steps {
@@ -85,7 +88,10 @@ impl Springs {
                 let now = sub(position(&globals[next]), position(&globals[node]));
                 let want = sub(points[i + 1].0, points[i].0);
                 let turn = between(now, want);
-                let parent = pose.0[node].parent.map(|p| mat_rotation(&globals[p])).unwrap_or([0.0, 0.0, 0.0, 1.0]);
+                let parent = pose.0[node]
+                    .parent
+                    .map(|p| mat_rotation(&globals[p]))
+                    .unwrap_or([0.0, 0.0, 0.0, 1.0]);
                 let local = pose.0[node].rotation;
                 pose.0[node].matrix = None;
                 pose.0[node].rotation = qmul(qmul(qmul(qinv(parent), turn), parent), local);

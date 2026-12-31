@@ -24,7 +24,11 @@ pub(crate) fn conflict_note(c: Conflicts) -> String {
     note
 }
 
-pub(crate) fn reset_press(keys: &mut crate::keybinds::KeyMap, slot: usize, armed: &mut bool) -> String {
+pub(crate) fn reset_press(
+    keys: &mut crate::keybinds::KeyMap,
+    slot: usize,
+    armed: &mut bool,
+) -> String {
     use crate::i18n::tr3;
     let player = format!("{} {}", tr3("Jogador", "Player", "Jugador"), slot + 1);
     if !confirm_reset(armed) {
@@ -37,7 +41,14 @@ pub(crate) fn reset_press(keys: &mut crate::keybinds::KeyMap, slot: usize, armed
     }
     keys.reset_slot(slot);
     keys.save();
-    format!("{player} {}", tr3("restaurado ao padrão.", "reset to default.", "restaurado por defecto."))
+    format!(
+        "{player} {}",
+        tr3(
+            "restaurado ao padrão.",
+            "reset to default.",
+            "restaurado por defecto."
+        )
+    )
 }
 
 fn confirm_reset(armed: &mut bool) -> bool {

@@ -69,7 +69,10 @@ mod tests {
     fn longer_stages_have_a_strip_segment_per_fight() {
         for stage in STAGES.iter() {
             assert!(stage.waves.len() >= 4);
-            let mid = super::super::super::stages::fight_center(stage, super::super::super::stages::fights_in(stage) / 2);
+            let mid = super::super::super::stages::fight_center(
+                stage,
+                super::super::super::stages::fights_in(stage) / 2,
+            );
             assert!(mid.abs() <= super::super::super::stages::SEGMENT_WORLD);
         }
     }
@@ -107,14 +110,20 @@ mod tests {
             for wave in stage.waves {
                 for &id in *wave {
                     let ratio = super::super::super::stages::villain_life_ratio(id);
-                    assert!((0.08..=0.12).contains(&ratio), "{id} ratio {ratio} must be ~10%");
+                    assert!(
+                        (0.08..=0.12).contains(&ratio),
+                        "{id} ratio {ratio} must be ~10%"
+                    );
                 }
             }
             let total = super::super::super::stages::fights_in(stage);
             for i in 1..total {
                 let prev = super::super::super::stages::fight_center(stage, i - 1);
                 let next = super::super::super::stages::fight_center(stage, i);
-                assert!(next > prev, "fight {i} must advance right ({prev} -> {next})");
+                assert!(
+                    next > prev,
+                    "fight {i} must advance right ({prev} -> {next})"
+                );
             }
         }
     }

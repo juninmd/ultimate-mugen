@@ -42,7 +42,15 @@ fn lightning() -> Vec<f32> {
     }
     boom(&mut out, 0.05, 48.0, 0.9, 1.2);
     for i in 0..18 {
-        tone(&mut out, 0.5 + i as f32 * 0.05, 1900.0 - i as f32 * 40.0, 240.0, 0.03, 0.16, 5);
+        tone(
+            &mut out,
+            0.5 + i as f32 * 0.05,
+            1900.0 - i as f32 * 40.0,
+            240.0,
+            0.03,
+            0.16,
+            5,
+        );
     }
     out
 }
@@ -53,7 +61,15 @@ fn water() -> Vec<f32> {
     noise(&mut out, 0.5, 1.2, 0.8, 2600.0, 350.0, 502);
     for i in 0..12 {
         let start = 260.0 + (i * 97 % 420) as f32;
-        tone(&mut out, 0.2 + i as f32 * 0.1, start, start * 2.1, 0.08, 0.14, 1);
+        tone(
+            &mut out,
+            0.2 + i as f32 * 0.1,
+            start,
+            start * 2.1,
+            0.08,
+            0.14,
+            1,
+        );
     }
     echo(&mut out, 0.09, 0.25);
     out
@@ -93,7 +109,10 @@ fn shadow() -> Vec<f32> {
 
 fn light() -> Vec<f32> {
     let mut out = vec![0.0f32; sec(2.0)];
-    for (i, freq) in [523.25f32, 659.25, 783.99, 1046.5, 1318.5].iter().enumerate() {
+    for (i, freq) in [523.25f32, 659.25, 783.99, 1046.5, 1318.5]
+        .iter()
+        .enumerate()
+    {
         tone(&mut out, i as f32 * 0.07, *freq, *freq, 1.3, 0.15, 3);
     }
     shimmer(&mut out, 0.35, 1046.5, 1.4, 0.07);

@@ -14,7 +14,9 @@ anim=0
 ";
 
 fn with_anims(cns: &str, extra: Vec<ume_engine::chardef::Animation>) -> Arc<CharDef> {
-    let mut d = Arc::try_unwrap(mugen_char("c", &format!("{STOCK}{cns}"))).ok().unwrap();
+    let mut d = Arc::try_unwrap(mugen_char("c", &format!("{STOCK}{cns}")))
+        .ok()
+        .unwrap();
     for a in extra {
         d.anims.insert(a.id, a);
     }
@@ -35,7 +37,10 @@ fn start(d: Arc<CharDef>) -> Match {
 }
 
 fn helpers_with_id(m: &Match, id: i32) -> usize {
-    m.fighters.iter().filter(|f| f.is_helper && f.helper_id == id).count()
+    m.fighters
+        .iter()
+        .filter(|f| f.is_helper && f.helper_id == id)
+        .count()
 }
 
 #[test]
@@ -61,10 +66,21 @@ anim=0
     for _ in 0..30 {
         m.tick(&[0, 0]);
     }
-    assert_eq!(helpers_with_id(&m, 33333333), 2, "each player spawns the detector once");
-    assert_eq!(helpers_with_id(&m, 33333332), 0, "the id must not drift to the nearest f32");
     assert_eq!(
-        m.fighters.iter().filter(|f| f.is_helper && f.helper_id == 33333333 && f.state_no == 600).count(),
+        helpers_with_id(&m, 33333333),
+        2,
+        "each player spawns the detector once"
+    );
+    assert_eq!(
+        helpers_with_id(&m, 33333332),
+        0,
+        "the id must not drift to the nearest f32"
+    );
+    assert_eq!(
+        m.fighters
+            .iter()
+            .filter(|f| f.is_helper && f.helper_id == 33333333 && f.state_no == 600)
+            .count(),
         2,
         "one detector per player, both in their own state"
     );
@@ -72,10 +88,7 @@ anim=0
 
 #[test]
 fn projectile_ids_above_f32_mantissa_are_stored_exactly() {
-    let proj = anim(
-        888,
-        vec![frame(-1, vec![], vec![HURT])],
-    );
+    let proj = anim(888, vec![frame(-1, vec![], vec![HURT])]);
     let cns = "
 [State -2, fire]
 type=Projectile
@@ -126,6 +139,13 @@ value=777
     for _ in 0..5 {
         m.tick(&[0, 0]);
     }
-    let h = m.fighters.iter().find(|f| f.is_helper && f.helper_id == 5).expect("helper spawned");
-    assert_eq!(h.anim_no, 777, "a helper entering its first state must see PrevStateNo = 0");
+    let h = m
+        .fighters
+        .iter()
+        .find(|f| f.is_helper && f.helper_id == 5)
+        .expect("helper spawned");
+    assert_eq!(
+        h.anim_no, 777,
+        "a helper entering its first state must see PrevStateNo = 0"
+    );
 }

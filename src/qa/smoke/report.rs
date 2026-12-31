@@ -26,7 +26,12 @@ impl FeatureReport {
 
 static LATEST: Mutex<String> = Mutex::new(String::new());
 
-pub fn to_json(features: &[FeatureReport], running: Option<&str>, done: bool, panic: Option<&str>) -> Value {
+pub fn to_json(
+    features: &[FeatureReport],
+    running: Option<&str>,
+    done: bool,
+    panic: Option<&str>,
+) -> Value {
     let failed = features.iter().filter(|f| !f.ok()).count();
     json!({
         "schema": 1,
@@ -67,22 +72,60 @@ pub fn latest() -> String {
 }
 
 pub fn markdown(report: &Value) -> String {
-    let verdict = if report["passed"].as_bool().unwrap_or(false) { "PASS" } else { "FAIL" };
-    let mut out = format!("# Smoke report: {verdict}\n\nPlatform: {}\n\n", report["platform"].as_str().unwrap_or("?"));
+    let verdict = if report["passed"].as_bool().unwrap_or(false) {
+        "PASS"
+    } else {
+        "FAIL"
+    };
+    let mut out = format!(
+        "# Smoke report: {verdict}\n\nPlatform: {}\n\n",
+        report["platform"].as_str().unwrap_or("?")
+    );
     if let Some(p) = report["panic"].as_str() {
-        out.push_str(&format!("**Panic during `{}`:** {p}\n\n", report["running"].as_str().unwrap_or("?")));
+        out.push_str(&format!(
+            "**Panic during `{}`:** {p}\n\n",
+            report["running"].as_str().unwrap_or("?")
+        ));
     }
     out.push_str("| Feature | Result | Frames | Avg ms | Max ms |\n|---|---|---|---|---|\n");
     let features = report["features"].as_array().cloned().unwrap_or_default();
     for f in &features {
-        let mark = if f["ok"].as_bool().unwrap_or(false) { "pass" } else { "FAIL" };
-        out.push_str(&format!("| {} | {mark} | {} | {} | {} |\n", f["title"].as_str().unwrap_or(""), f["frames"], f["frame_avg_ms"], f["frame_max_ms"]));
+        let mark = if f["ok"].as_bool().unwrap_or(false) {
+            "pass"
+        } else {
+            "FAIL"
+        };
+        out.push_str(&format!(
+            "| {} | {mark} | {} | {} | {} |\n",
+            f["title"].as_str().unwrap_or(""),
+            f["frames"],
+            f["frame_avg_ms"],
+            f["frame_max_ms"]
+        ));
     }
-    for f in features.iter().filter(|f| !f["ok"].as_bool().unwrap_or(false)) {
-        out.push_str(&format!("\n## {} failed\n\n", f["title"].as_str().unwrap_or("")));
-        for c in f["checks"].as_array().into_iter().flatten().filter(|c| !c["ok"].as_bool().unwrap_or(false)) {
-            let shot = c["shot"].as_str().map(|s| format!(" ![]({s})")).unwrap_or_default();
-            out.push_str(&format!("- {}: {}{shot}\n", c["name"].as_str().unwrap_or(""), c["detail"].as_str().unwrap_or("")));
+    for f in features
+        .iter()
+        .filter(|f| !f["ok"].as_bool().unwrap_or(false))
+    {
+        out.push_str(&format!(
+            "\n## {} failed\n\n",
+            f["title"].as_str().unwrap_or("")
+        ));
+        for c in f["checks"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|c| !c["ok"].as_bool().unwrap_or(false))
+        {
+            let shot = c["shot"]
+                .as_str()
+                .map(|s| format!(" ![]({s})"))
+                .unwrap_or_default();
+            out.push_str(&format!(
+                "- {}: {}{shot}\n",
+                c["name"].as_str().unwrap_or(""),
+                c["detail"].as_str().unwrap_or("")
+            ));
         }
     }
     out

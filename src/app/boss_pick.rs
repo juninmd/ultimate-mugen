@@ -15,7 +15,18 @@ pub(crate) fn shared_palettes(squad: &[usize], picked: &[i32]) -> Vec<i32> {
     squad
         .iter()
         .enumerate()
-        .map(|(k, r)| picked.get(k).or_else(|| squad.iter().position(|s| s == r).and_then(|first| picked.get(first))).copied().unwrap_or(1))
+        .map(|(k, r)| {
+            picked
+                .get(k)
+                .or_else(|| {
+                    squad
+                        .iter()
+                        .position(|s| s == r)
+                        .and_then(|first| picked.get(first))
+                })
+                .copied()
+                .unwrap_or(1)
+        })
         .collect()
 }
 
@@ -34,7 +45,10 @@ pub(crate) fn rules_line() -> String {
 
 impl App {
     pub(crate) fn boss_pool(&self) -> Vec<usize> {
-        self.opponent_pool().into_iter().filter(|&i| !self.reg.chars[i].broken.get()).collect()
+        self.opponent_pool()
+            .into_iter()
+            .filter(|&i| !self.reg.chars[i].broken.get())
+            .collect()
     }
 
     pub(crate) fn daily_boss(&self) -> Option<usize> {
@@ -46,7 +60,9 @@ impl App {
         self.set_mode(Mode::Boss);
         crate::boss_arena::art::prefetch();
         self.audio.sfx("confirm");
-        self.screen = Screen::ArenaSetup { row: super::boss_setup::ROW_GO };
+        self.screen = Screen::ArenaSetup {
+            row: super::boss_setup::ROW_GO,
+        };
     }
 
     pub(crate) fn boss_begin_pick(&mut self) {
@@ -56,30 +72,51 @@ impl App {
         self.team_pal.clear();
         self.team = None;
         self.audio.sfx("confirm");
-        self.screen = Screen::Select { cur: [self.sel.0, self.sel.1], picking: 0, picked: [None, None] };
+        self.screen = Screen::Select {
+            cur: [self.sel.0, self.sel.1],
+            picking: 0,
+            picked: [None, None],
+        };
     }
 
     pub(crate) fn boss_take_pick(&mut self, cur: [usize; 2]) {
         let me = cur[0];
-        let stay = Screen::Select { cur, picking: 0, picked: [None, None] };
+        let stay = Screen::Select {
+            cur,
+            picking: 0,
+            picked: [None, None],
+        };
         if self.team_pick.len() >= self.team_n {
             self.boss_launch(me);
             return;
         }
         if self.already_on_team(me) {
-            self.msg = tr3("Este lutador já está na equipe.", "This fighter is already on the team.", "Este luchador ya está en el equipo.").into();
+            self.msg = tr3(
+                "Este lutador já está na equipe.",
+                "This fighter is already on the team.",
+                "Este luchador ya está en el equipo.",
+            )
+            .into();
             self.screen = stay;
             return;
         }
         self.team_pick.push(me);
         self.note_recent(me);
-        self.team_pal.push(self.pal_pick.clamp(1, crate::settings::PALETTE_COUNT as i32));
+        self.team_pal.push(
+            self.pal_pick
+                .clamp(1, crate::settings::PALETTE_COUNT as i32),
+        );
         if self.team_pick.len() < self.team_n {
             self.screen = stay;
         } else if let Some(boss) = self.daily_boss().filter(|_| self.boss.daily) {
             self.boss_launch(boss);
         } else {
-            self.msg = tr3("Agora escolha o chefe.", "Now choose the boss.", "Ahora elige al jefe.").into();
+            self.msg = tr3(
+                "Agora escolha o chefe.",
+                "Now choose the boss.",
+                "Ahora elige al jefe.",
+            )
+            .into();
             self.screen = stay;
         }
     }
@@ -140,15 +177,28 @@ impl App {
                 }
                 if self.arena.teams > 2 {
                     sess.m.enable_factions(self.arena.teams);
-                    let title = crate::arena_rules::teams_title(self.arena.teams, self.arena.ring_out);
-                    sess.vfx.banner(&title, &crate::arena_rules::teams_line(self.arena.teams), [0.24, 1.0, 0.54]);
+                    let title =
+                        crate::arena_rules::teams_title(self.arena.teams, self.arena.ring_out);
+                    sess.vfx.banner(
+                        &title,
+                        &crate::arena_rules::teams_line(self.arena.teams),
+                        [0.24, 1.0, 0.54],
+                    );
                 } else if self.arena.ring_out {
-                    sess.vfx.banner(crate::arena_rules::banner_title(), &crate::arena_rules::rule_line(true), [1.0, 0.78, 0.2]);
+                    sess.vfx.banner(
+                        crate::arena_rules::banner_title(),
+                        &crate::arena_rules::rule_line(true),
+                        [1.0, 0.78, 0.2],
+                    );
                 }
             }
             Mode::Boss if sess.m.enable_boss() => {
                 crate::boss_arena::take_over(sess);
-                sess.vfx.banner(tr3("MODO BOSS", "BOSS MODE", "MODO JEFE"), &rules_line(), [1.0, 0.3, 0.36]);
+                sess.vfx.banner(
+                    tr3("MODO BOSS", "BOSS MODE", "MODO JEFE"),
+                    &rules_line(),
+                    [1.0, 0.3, 0.36],
+                );
             }
             Mode::Arena3d => self.arena3d_session(sess),
             _ => {}
@@ -165,11 +215,18 @@ mod tests {
         let roster = 37;
         let today = crate::tower::daily_seed("2026-12-21");
         assert_eq!(daily_slot(today, roster), daily_slot(today, roster));
-        let picks: Vec<usize> = (1..=28).map(|d| daily_slot(crate::tower::daily_seed(&format!("2026-02-{d:02}")), roster).unwrap()).collect();
+        let picks: Vec<usize> = (1..=28)
+            .map(|d| {
+                daily_slot(crate::tower::daily_seed(&format!("2026-02-{d:02}")), roster).unwrap()
+            })
+            .collect();
         let mut distinct = picks.clone();
         distinct.sort_unstable();
         distinct.dedup();
-        assert!(distinct.len() > 10, "a month of daily bosses rotates through the roster, got {distinct:?}");
+        assert!(
+            distinct.len() > 10,
+            "a month of daily bosses rotates through the roster, got {distinct:?}"
+        );
         assert!(picks.iter().all(|&k| k < roster));
     }
 

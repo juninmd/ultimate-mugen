@@ -38,7 +38,14 @@ impl Rng {
 }
 
 impl Bracket {
-    pub fn new(player: usize, pool: &[usize], stage_count: usize, base_ai: i32, seed: u64, power: impl Fn(usize) -> f32) -> Self {
+    pub fn new(
+        player: usize,
+        pool: &[usize],
+        stage_count: usize,
+        base_ai: i32,
+        seed: u64,
+        power: impl Fn(usize) -> f32,
+    ) -> Self {
         let mut rng = Rng(seed ^ 0x2545_f491_4f6c_dd1d);
         let mut others: Vec<usize> = pool.iter().copied().filter(|&i| i != player).collect();
         if others.is_empty() {
@@ -54,12 +61,23 @@ impl Bracket {
         for &i in &entrants {
             strength[i] = power(i).max(0.1);
         }
-        let stages = (0..ROUNDS).map(|_| (rng.next() as usize) % stage_count.max(1)).collect();
+        let stages = (0..ROUNDS)
+            .map(|_| (rng.next() as usize) % stage_count.max(1))
+            .collect();
         let mut rounds = vec![entrants.into_iter().map(Some).collect::<Vec<_>>()];
         for r in 1..=ROUNDS {
             rounds.push(vec![None; ENTRANTS >> r]);
         }
-        Self { rounds, stages, round: 0, phase: Phase::Ready, base_ai, alive: true, power: strength, seed: rng.0 }
+        Self {
+            rounds,
+            stages,
+            round: 0,
+            phase: Phase::Ready,
+            base_ai,
+            alive: true,
+            power: strength,
+            seed: rng.0,
+        }
     }
 
     pub fn player(&self) -> usize {
@@ -112,7 +130,11 @@ impl Bracket {
         for (k, pair) in fighters.chunks(2).enumerate() {
             let (a, b) = (pair[0].unwrap_or(0), pair[1].unwrap_or(0));
             let player_pair = k == 0 && self.alive;
-            let a_wins = if player_pair { player_wins } else { self.sim_a_wins(a, b) };
+            let a_wins = if player_pair {
+                player_wins
+            } else {
+                self.sim_a_wins(a, b)
+            };
             if player_pair && !player_wins {
                 self.alive = false;
             }

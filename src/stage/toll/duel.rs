@@ -51,15 +51,31 @@ fn draws_the_blade(view: &View, x: f32, facing: f32, duel: &Duel) {
     let hilt = vec2(view.x(x + facing * 14.0), view.y(-46.0));
     let long = (20.0 + 74.0 * near * near) * s;
     additive(|| {
-        glow(hilt.x, hilt.y, (30.0 + 44.0 * near) * s, faded(STEEL, 0.25 + 0.5 * near));
+        glow(
+            hilt.x,
+            hilt.y,
+            (30.0 + 44.0 * near) * s,
+            faded(STEEL, 0.25 + 0.5 * near),
+        );
         let tip = hilt - vec2(facing * long, -long * 0.30);
         draw_line(hilt.x, hilt.y, tip.x, tip.y, 5.0 * s, faded(STEEL, 0.30));
         draw_line(hilt.x, hilt.y, tip.x, tip.y, 1.8 * s, WHITE);
         for (long, wide) in [(34.0, 1.6), (15.0, 1.6)] {
             let reach = long * (0.3 + 0.7 * near) * s;
-            let across = if long > 20.0 { vec2(reach, 0.0) } else { vec2(0.0, reach) };
+            let across = if long > 20.0 {
+                vec2(reach, 0.0)
+            } else {
+                vec2(0.0, reach)
+            };
             let (from, to) = (hilt - across, hilt + across);
-            draw_line(from.x, from.y, to.x, to.y, wide * s, faded(WHITE, 0.8 * near));
+            draw_line(
+                from.x,
+                from.y,
+                to.x,
+                to.y,
+                wide * s,
+                faded(WHITE, 0.8 * near),
+            );
         }
     });
 }
@@ -78,7 +94,13 @@ fn closing_ring(view: &View, at: Vec2, duel: &Duel, spent: bool) {
         if now && !spent {
             glow(x, y, 74.0 * s, faded(GOLD, 0.75));
         }
-        draw_circle_lines(x, y, reach, if now { 4.6 } else { 2.8 } * s, faded(ink, 0.95));
+        draw_circle_lines(
+            x,
+            y,
+            reach,
+            if now { 4.6 } else { 2.8 } * s,
+            faded(ink, 0.95),
+        );
         let inner = RIM + PARRY_TICKS as f32 * SWING;
         draw_circle_lines(x, y, RIM * s, 1.8 * s, faded(ink, 0.8));
         draw_circle_lines(x, y, inner * s, 1.2 * s, faded(ink, 0.5));

@@ -11,12 +11,21 @@ fn env(name: &str, or: &str) -> String {
 
 pub(crate) async fn run(app: &mut App, dir: &str) {
     let _ = std::fs::create_dir_all(dir);
-    app.screen = Screen::Menu { cur: crate::app::arena3d::SLOT };
+    app.screen = Screen::Menu {
+        cur: crate::app::arena3d::SLOT,
+    };
     screen(app, dir, "arena3d-menu", 40).await;
     app.open_arena3d();
     screen(app, dir, "arena3d-select", 50).await;
-    let pair = [env("UME_ARENA3D_P1", "alvor"), env("UME_ARENA3D_P2", "vespera")].map(|id| find(app, &id));
-    println!("arena3d: {} x {}", app.reg.chars[pair[0]].id, app.reg.chars[pair[1]].id);
+    let pair = [
+        env("UME_ARENA3D_P1", "alvor"),
+        env("UME_ARENA3D_P2", "vespera"),
+    ]
+    .map(|id| find(app, &id));
+    println!(
+        "arena3d: {} x {}",
+        app.reg.chars[pair[0]].id, app.reg.chars[pair[1]].id
+    );
     app.sel = (pair[0], pair[1], app.sel.2);
     app.mode = Mode::Arena3d;
     app.ring_side_view = env("UME_ARENA3D_CAMERA", "behind") == "side";
@@ -44,6 +53,9 @@ pub(crate) async fn run(app: &mut App, dir: &str) {
         }
         next_frame().await;
     }
-    println!("arena3d: {last} frames, app {:.2} ms, worst {worst:.2} ms", spent / last as f32);
+    println!(
+        "arena3d: {last} frames, app {:.2} ms, worst {worst:.2} ms",
+        spent / last as f32
+    );
     frames(app, 1).await;
 }

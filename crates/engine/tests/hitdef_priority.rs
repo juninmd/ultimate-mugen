@@ -45,8 +45,14 @@ fn clash(p1: &str, p2: &str) -> Match {
 #[test]
 fn a_hit_beats_a_miss() {
     let m = clash("7, Miss", "4, Hit");
-    assert!(m.fighters[0].life < m.fighters[0].life_max, "the Hit hits the Miss user");
-    assert_eq!(m.fighters[1].life, m.fighters[1].life_max, "the Miss does not hit");
+    assert!(
+        m.fighters[0].life < m.fighters[0].life_max,
+        "the Hit hits the Miss user"
+    );
+    assert_eq!(
+        m.fighters[1].life, m.fighters[1].life_max,
+        "the Miss does not hit"
+    );
 }
 
 #[test]
@@ -59,7 +65,10 @@ fn a_dodge_makes_both_attacks_miss() {
 #[test]
 fn the_higher_priority_hit_wins_the_trade() {
     let m = clash("7, Hit", "4, Hit");
-    assert_eq!(m.fighters[0].life, m.fighters[0].life_max, "the low-priority hit is cancelled");
+    assert_eq!(
+        m.fighters[0].life, m.fighters[0].life_max,
+        "the low-priority hit is cancelled"
+    );
     assert!(m.fighters[1].life < m.fighters[1].life_max);
 }
 

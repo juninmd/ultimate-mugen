@@ -56,7 +56,9 @@ impl DummyPlan {
             DummyPlan::Jump => crate::i18n::tr3("PULANDO", "JUMP", "SALTANDO"),
             DummyPlan::Guard => crate::i18n::tr3("GUARDA", "GUARD", "DEFENSA"),
             DummyPlan::CrouchGuard => crate::i18n::tr3("GUARDA BAIXA", "LOW GUARD", "DEFENSA BAJA"),
-            DummyPlan::GuardRandom => crate::i18n::tr3("GUARDA RAND.", "RANDOM GUARD", "DEFENSA AZAR"),
+            DummyPlan::GuardRandom => {
+                crate::i18n::tr3("GUARDA RAND.", "RANDOM GUARD", "DEFENSA AZAR")
+            }
             DummyPlan::Record => crate::i18n::tr3("GRAVANDO", "RECORDING", "GRABANDO"),
             DummyPlan::Playback => crate::i18n::tr3("REPLAY", "REPLAY", "REPETIR"),
             DummyPlan::Learn => crate::i18n::tr3("ADAPTATIVO", "ADAPTIVE", "ADAPTATIVO"),
@@ -183,7 +185,10 @@ mod tests {
     fn random_guard_only_holds_away_from_the_rival() {
         for t in 0..512i64 {
             let right = DummyPlan::random_guard_bits(t, 1, 1.0, true);
-            assert!(right == 0 || right == k::L, "facing right holds left: {right}");
+            assert!(
+                right == 0 || right == k::L,
+                "facing right holds left: {right}"
+            );
             let left = DummyPlan::random_guard_bits(t, 1, -1.0, true);
             assert!(left == 0 || left == k::R, "facing left holds right: {left}");
         }
@@ -231,7 +236,10 @@ mod tests {
             let label = plan.hud_label();
             assert!(!label.is_empty(), "{plan:?}");
             assert!(label.chars().count() <= 12, "{plan:?}: {label}");
-            assert!(seen.insert(label), "duplicate HUD label for {plan:?}: {label}");
+            assert!(
+                seen.insert(label),
+                "duplicate HUD label for {plan:?}: {label}"
+            );
         }
     }
 }

@@ -2,29 +2,69 @@ use super::{CharDef, HitSpec, NativeChar, NativeMove, Value};
 
 pub const AWAKENING_SOUND: (i32, i32) = (ume_engine::matchs::ENGINE_STATE_AWAKENING, 0);
 
-pub(super) struct Lv { pub stop: i32, pub stun: i32, pub kb: f32, pub anim: &'static str }
+pub(super) struct Lv {
+    pub stop: i32,
+    pub stun: i32,
+    pub kb: f32,
+    pub anim: &'static str,
+}
 pub(super) fn level(l: Option<&str>) -> Lv {
     match l.unwrap_or("medium") {
-        "light" => Lv { stop: 9, stun: 12, kb: -3.5, anim: "Light" },
-        "heavy" => Lv { stop: 13, stun: 20, kb: -6.0, anim: "Hard" },
-        _ => Lv { stop: 11, stun: 16, kb: -4.5, anim: "Medium" },
+        "light" => Lv {
+            stop: 9,
+            stun: 12,
+            kb: -3.5,
+            anim: "Light",
+        },
+        "heavy" => Lv {
+            stop: 13,
+            stun: 20,
+            kb: -6.0,
+            anim: "Hard",
+        },
+        _ => Lv {
+            stop: 11,
+            stun: 16,
+            kb: -4.5,
+            anim: "Medium",
+        },
     }
 }
-pub(super) fn guardflag(g: Option<&str>) -> &'static str { match g.unwrap_or("mid") { "high" => "HA", "low" => "L", "unblockable" => "", _ => "MA" } }
+pub(super) fn guardflag(g: Option<&str>) -> &'static str {
+    match g.unwrap_or("mid") {
+        "high" => "HA",
+        "low" => "L",
+        "unblockable" => "",
+        _ => "MA",
+    }
+}
 
-pub(in crate) fn hitdef_from_spec(h: &HitSpec, sm: f32, attr: &str, is_proj: bool) -> String {
+pub(crate) fn hitdef_from_spec(h: &HitSpec, sm: f32, attr: &str, is_proj: bool) -> String {
     let damage = h.damage * sm;
-    let gd = h.guard_damage.map(|g| g * sm).unwrap_or((damage / 8.0).round());
+    let gd = h
+        .guard_damage
+        .map(|g| g * sm)
+        .unwrap_or((damage / 8.0).round());
     let lv = level(h.level.as_deref());
     let kb = h.knockback.unwrap_or([lv.kb, 0.0]);
     let launch = h.launch.unwrap_or(false);
-    let air = h.air_knockback.unwrap_or([kb[0] * 0.8, if launch { -6.0 } else { -3.5 }]);
+    let air = h
+        .air_knockback
+        .unwrap_or([kb[0] * 0.8, if launch { -6.0 } else { -3.5 }]);
     let stop = h.hitstop.unwrap_or(lv.stop);
-    let stun = h.hitstun.unwrap_or(lv.stun) + crate::element::extra_stun(h.element.as_deref(), h.stun);
-    let spark = h.spark.unwrap_or(match h.level.as_deref() { Some("heavy") => 2, Some("light") => 0, _ => 1 });
+    let stun =
+        h.hitstun.unwrap_or(lv.stun) + crate::element::extra_stun(h.element.as_deref(), h.stun);
+    let spark = h.spark.unwrap_or(match h.level.as_deref() {
+        Some("heavy") => 2,
+        Some("light") => 0,
+        _ => 1,
+    });
     let prio = h.priority.unwrap_or(4);
     let hflag = h.hitflag.as_deref().unwrap_or("MAF");
-    let (p1stop, p2stop) = h.pausetime.map(|p| (p[0], p[1])).unwrap_or((if is_proj { 0 } else { stop }, stop));
+    let (p1stop, p2stop) = h
+        .pausetime
+        .map(|p| (p[0], p[1]))
+        .unwrap_or((if is_proj { 0 } else { stop }, stop));
     let (hs_g, hs_i) = h.hit_sound.map(|s| (s[0], s[1])).unwrap_or((5, spark));
     let (gs_g, gs_i) = h.guard_sound.map(|s| (s[0], s[1])).unwrap_or((6, 0));
     let (sp_x, sp_y) = h.spark_pos.map(|s| (s[0], s[1])).unwrap_or((0.0, 0.0));
@@ -36,36 +76,82 @@ pub(in crate) fn hitdef_from_spec(h: &HitSpec, sm: f32, attr: &str, is_proj: boo
         kb[0], if launch { if kb[1] != 0.0 { kb[1] } else { -7.0 } } else { kb[1] }, air[0], air[1], stun + 6, kb[0] * 0.7,
         launch as i32, (launch || h.level.as_deref() == Some("heavy")) as i32, i32::from(h.recover.unwrap_or(true)),
         (damage * 1.2).round(), (damage * 0.5).round(), (damage * 0.6).round(), (damage * 0.3).round());
-    if let Some(t) = h.shake { s += &format!("envshake.time = {t}\n"); }
+    if let Some(t) = h.shake {
+        s += &format!("envshake.time = {t}\n");
+    }
     s += &crate::element::hitdef_lines(h.element.as_deref(), h.stun, h.shake);
-    if let Some(cp) = h.cornerpush { s += &format!("ground.cornerpush.veloff = {cp}\n"); }
-    if h.ground_bounce.unwrap_or(false) { s += "fall.damage = 15\nfall.envshake.time = 8\ndown.bounce = 1\n"; }
-    if h.wall_bounce.unwrap_or(false) { s += "fall.damage = 15\nfall.envshake.time = 8\nwall.bounce = 1\n"; }
+    if let Some(cp) = h.cornerpush {
+        s += &format!("ground.cornerpush.veloff = {cp}\n");
+    }
+    if h.ground_bounce.unwrap_or(false) {
+        s += "fall.damage = 15\nfall.envshake.time = 8\ndown.bounce = 1\n";
+    }
+    if h.wall_bounce.unwrap_or(false) {
+        s += "fall.damage = 15\nfall.envshake.time = 8\nwall.bounce = 1\n";
+    }
     s
 }
 
-pub(in crate) fn hitdef_projectile(p: &super::ProjectileSpec, sm: f32, kb: Option<[f32; 2]>, attr: &str) -> String {
+pub(crate) fn hitdef_projectile(
+    p: &super::ProjectileSpec,
+    sm: f32,
+    kb: Option<[f32; 2]>,
+    attr: &str,
+) -> String {
     let spec = HitSpec {
-        at: 0, damage: p.damage * sm, guard_damage: p.guard_damage.map(|g| g * sm), level: Some(p.level.as_deref().unwrap_or("medium").into()), guard: None, knockback: kb, air_knockback: p.air_knockback,
-        launch: Some(p.launch.unwrap_or(false)), hitstop: None, hitstun: None, spark: None, shake: p.shake, priority: Some(4), hitflag: p.hitflag.clone(),
-        pausetime: p.pausetime, cornerpush: None, hit_sound: p.hit_sound, own_sound: p.own_sound, guard_sound: None, spark_pos: None, ground_bounce: None, wall_bounce: None, element: p.element.clone(), stun: p.stun, recover: p.recover,
+        at: 0,
+        damage: p.damage * sm,
+        guard_damage: p.guard_damage.map(|g| g * sm),
+        level: Some(p.level.as_deref().unwrap_or("medium").into()),
+        guard: None,
+        knockback: kb,
+        air_knockback: p.air_knockback,
+        launch: Some(p.launch.unwrap_or(false)),
+        hitstop: None,
+        hitstun: None,
+        spark: None,
+        shake: p.shake,
+        priority: Some(4),
+        hitflag: p.hitflag.clone(),
+        pausetime: p.pausetime,
+        cornerpush: None,
+        hit_sound: p.hit_sound,
+        own_sound: p.own_sound,
+        guard_sound: None,
+        spark_pos: None,
+        ground_bounce: None,
+        wall_bounce: None,
+        element: p.element.clone(),
+        stun: p.stun,
+        recover: p.recover,
     };
     hitdef_from_spec(&spec, 1.0, attr, true)
 }
 
-pub(in crate) fn projectile_place(p: &super::ProjectileSpec) -> String {
-    let postype = p.postype.as_ref().map(|at| format!("postype = {at}\n")).unwrap_or_default();
-    postype + &p.scale.map(|scale| format!("projscale = {scale}, {scale}\n")).unwrap_or_default()
+pub(crate) fn projectile_place(p: &super::ProjectileSpec) -> String {
+    let postype = p
+        .postype
+        .as_ref()
+        .map(|at| format!("postype = {at}\n"))
+        .unwrap_or_default();
+    postype
+        + &p.scale
+            .map(|scale| format!("projscale = {scale}, {scale}\n"))
+            .unwrap_or_default()
 }
 
 pub(crate) fn passives_cns(nc: &NativeChar) -> String {
     let mut out = String::from("[Statedef -2]\n\n");
     if let Some(pass) = &nc.passives {
         if let Some(mr) = pass.meter_regen {
-            if mr > 0.0 { out += &format!("[State -2, meter_regen]\ntype = PowerAdd\ntrigger1 = alive && roundstate = 2\nvalue = {mr}\n\n"); }
+            if mr > 0.0 {
+                out += &format!("[State -2, meter_regen]\ntype = PowerAdd\ntrigger1 = alive && roundstate = 2\nvalue = {mr}\n\n");
+            }
         }
         if let Some(lr) = pass.life_regen {
-            if lr != 0.0 { out += &format!("[State -2, life_regen]\ntype = LifeAdd\ntrigger1 = alive && roundstate = 2 && life < lifemax\nvalue = {lr}\n\n"); }
+            if lr != 0.0 {
+                out += &format!("[State -2, life_regen]\ntype = LifeAdd\ntrigger1 = alive && roundstate = 2 && life < lifemax\nvalue = {lr}\n\n");
+            }
         }
     }
     out
@@ -74,8 +160,13 @@ pub(crate) fn passives_cns(nc: &NativeChar) -> String {
 pub(crate) fn voice_state(m: &NativeMove, sid: i32) -> String {
     let Some((group, index)) = m.voice.as_deref().and_then(|voice| {
         let (group, index) = voice.split_once(',')?;
-        Some((group.trim().parse::<u16>().ok()?, index.trim().parse::<u16>().ok()?))
-    }) else { return move_sounds(m, sid) };
+        Some((
+            group.trim().parse::<u16>().ok()?,
+            index.trim().parse::<u16>().ok()?,
+        ))
+    }) else {
+        return move_sounds(m, sid);
+    };
     format!("[State {sid}, voice]\ntype = PlaySnd\ntrigger1 = Time = 0\nvalue = {group}, {index}\nchannel = 4\nstopongethit = 1\n\n") + &move_sounds(m, sid)
 }
 
@@ -105,15 +196,23 @@ pub(crate) fn voice_and_traits_state(m: &NativeMove, sid: i32) -> String {
 
 pub(super) fn awakening_palette(nc: &NativeChar, palette: Option<&Value>) -> Option<Value> {
     let awake = nc.awakening_palette.as_ref()?;
-    let mut colors = palette.and_then(|p| p.get("colors").unwrap_or(p).as_object()).cloned().unwrap_or_default();
+    let mut colors = palette
+        .and_then(|p| p.get("colors").unwrap_or(p).as_object())
+        .cloned()
+        .unwrap_or_default();
     colors.extend(awake.get("colors").unwrap_or(awake).as_object()?.clone());
     colors.insert("_awakening".into(), Value::Bool(true));
     Some(Value::Object(colors))
 }
 
 pub(super) fn insert_voices(d: &mut CharDef, nc: &NativeChar) {
-    for (key, wav) in crate::mugen_parity::pack_sounds(nc) { d.sounds.insert(key, wav); }
-    if let Some(wav) = nc.awakening_sound.and_then(|[group, index]| d.sounds.get(&(group, index)).cloned()) {
+    for (key, wav) in crate::mugen_parity::pack_sounds(nc) {
+        d.sounds.insert(key, wav);
+    }
+    if let Some(wav) = nc
+        .awakening_sound
+        .and_then(|[group, index]| d.sounds.get(&(group, index)).cloned())
+    {
         d.sounds.insert(AWAKENING_SOUND, wav);
     }
 }
@@ -122,15 +221,24 @@ pub fn anim_numbers(nc: &NativeChar) -> std::collections::HashMap<String, i32> {
     let mut anim_no = std::collections::HashMap::new();
     let mut used = std::collections::HashSet::new();
     for (name, a) in nc.anims.iter() {
-        if let Some(pinned) = a.id.or_else(|| super::STANDARD_ANIMS.iter().find(|(n, _)| n == name).map(|(_, v)| *v)) {
+        if let Some(pinned) = a.id.or_else(|| {
+            super::STANDARD_ANIMS
+                .iter()
+                .find(|(n, _)| n == name)
+                .map(|(_, v)| *v)
+        }) {
             anim_no.insert(name.clone(), pinned);
             used.insert(pinned);
         }
     }
     let mut next = 1000;
     for (name, _) in nc.anims.iter() {
-        if anim_no.contains_key(name) { continue; }
-        while used.contains(&next) { next += 1; }
+        if anim_no.contains_key(name) {
+            continue;
+        }
+        while used.contains(&next) {
+            next += 1;
+        }
         anim_no.insert(name.clone(), next);
         used.insert(next);
         next += 1;
@@ -164,10 +272,13 @@ mod tests {
 
     #[test]
     fn only_the_fighter_that_declares_an_awakening_sound_plays_one() {
-        let mut fighter: serde_json::Value = serde_json::from_str(include_str!("../../../assets/chars/kaito.json")).unwrap();
+        let mut fighter: serde_json::Value =
+            serde_json::from_str(include_str!("../../../assets/chars/kaito.json")).unwrap();
         let shouts = |fighter: &serde_json::Value| {
             let native = crate::parse_char(&fighter.to_string()).unwrap();
-            crate::compile_native(&native, 1, false).sounds.contains_key(&AWAKENING_SOUND)
+            crate::compile_native(&native, 1, false)
+                .sounds
+                .contains_key(&AWAKENING_SOUND)
         };
         fighter["awakeningSound"] = serde_json::json!([200, 0]);
         assert!(shouts(&fighter));
@@ -176,6 +287,9 @@ mod tests {
         assert!(!shouts(&fighter));
         fighter.as_object_mut().unwrap().remove("awakeningSound");
         fighter["extends"] = "kaito".into();
-        assert!(!shouts(&fighter), "a guest that borrows a kit does not borrow the shout");
+        assert!(
+            !shouts(&fighter),
+            "a guest that borrows a kit does not borrow the shout"
+        );
     }
 }

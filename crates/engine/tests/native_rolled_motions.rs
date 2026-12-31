@@ -17,17 +17,33 @@ fn rolled(command: &CommandDef, ticks: usize) -> Vec<u32> {
     let mut frames = Vec::new();
     for (index, step) in command.steps.iter().enumerate() {
         let before = index.checked_sub(1).map_or(0, |i| command.steps[i].dir);
-        let (bits, hold) = if index == last && step.dir == 0 { (before | step.btns, BUTTON_TICKS) } else { (step.dir | step.btns, ticks) };
-        if index > 0 && before == step.dir { frames.push(0); }
+        let (bits, hold) = if index == last && step.dir == 0 {
+            (before | step.btns, BUTTON_TICKS)
+        } else {
+            (step.dir | step.btns, ticks)
+        };
+        if index > 0 && before == step.dir {
+            frames.push(0);
+        }
         frames.extend(std::iter::repeat_n(bits, hold));
     }
     frames
 }
 
 fn from_neutral(nc: &NativeChar, name: &str) -> bool {
-    let forms = nc.abilities.iter().flat_map(|a| &a.forms).flat_map(|f| &f.moves);
+    let forms = nc
+        .abilities
+        .iter()
+        .flat_map(|a| &a.forms)
+        .flat_map(|f| &f.moves);
     let grounded = |m: &NativeMove| m.when.as_deref().is_none_or(|when| when == "stand");
-    nc.moves.iter().chain(forms).any(|m| m.name == name && m.kind != "movement" && m.requires.is_none() && m.rekka.is_none() && grounded(m))
+    nc.moves.iter().chain(forms).any(|m| {
+        m.name == name
+            && m.kind != "movement"
+            && m.requires.is_none()
+            && m.rekka.is_none()
+            && grounded(m)
+    })
 }
 
 fn comes_out(base: &Match, state: i32, form: usize, frames: &[u32]) -> Result<(), Vec<i32>> {
@@ -39,8 +55,12 @@ fn comes_out(base: &Match, state: i32, form: usize, frames: &[u32]) -> Result<()
     for bits in frames.iter().copied().chain([0; 6]) {
         m.tick(&[bits, 0]);
         let now = m.fighters[0].state_no;
-        if now == state { return Ok(()); }
-        if seen.last() != Some(&now) { seen.push(now); }
+        if now == state {
+            return Ok(());
+        }
+        if seen.last() != Some(&now) {
+            seen.push(now);
+        }
     }
     Err(seen)
 }
@@ -50,7 +70,9 @@ fn arena(def: &Arc<CharDef>) -> Match {
     m.add_player(def.clone(), 0, 0, 1);
     m.add_player(def.clone(), 1, 0, 2);
     m.start_round();
-    while m.round_state != 2 { m.tick(&[0, 0]); }
+    while m.round_state != 2 {
+        m.tick(&[0, 0]);
+    }
     m
 }
 
@@ -60,9 +82,17 @@ fn no_dash_or_ability_steals_a_motion_rolled_without_letting_the_stick_go() {
     let mut stolen = Vec::new();
     for (nc, def) in roster() {
         let base = arena(&def);
-        for info in def.movelist.iter().filter(|info| from_neutral(&nc, &info.name)) {
-            let Some(command) = def.commands.iter().find(|c| c.name == info.command) else { continue };
-            if command.steps.len() < 3 || command.steps.iter().any(|step| step.charge > 0) { continue; }
+        for info in def
+            .movelist
+            .iter()
+            .filter(|info| from_neutral(&nc, &info.name))
+        {
+            let Some(command) = def.commands.iter().find(|c| c.name == info.command) else {
+                continue;
+            };
+            if command.steps.len() < 3 || command.steps.iter().any(|step| step.charge > 0) {
+                continue;
+            }
             for form in (0..=def.forms.len()).filter(|form| info.forms & (1 << form) != 0) {
                 for ticks in TICKS_PER_DIRECTION {
                     if let Err(seen) = comes_out(&base, info.state, form, &rolled(command, ticks)) {
@@ -72,5 +102,9 @@ fn no_dash_or_ability_steals_a_motion_rolled_without_letting_the_stick_go() {
             }
         }
     }
-    assert!(stolen.is_empty(), "motions that did not come out:\n{}", stolen.join("\n"));
+    assert!(
+        stolen.is_empty(),
+        "motions that did not come out:\n{}",
+        stolen.join("\n")
+    );
 }

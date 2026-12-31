@@ -1,11 +1,18 @@
 use crate::support;
 
 use support::{duel, mugen_char, ticks};
-use ume_engine::matchs::{ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ARENA_PLATFORMS, ARENA_TIER, ENGINE_STATE_ARENA_EXIT};
+use ume_engine::matchs::{
+    ARENA_HALF_WIDTH, ARENA_P1_SPAWN_X, ARENA_P2_SPAWN_X, ARENA_PLATFORMS, ARENA_TIER,
+    ENGINE_STATE_ARENA_EXIT,
+};
 
 #[test]
 fn default_spawns_stand_under_the_inner_first_tier() {
-    let under = |x: f32| ARENA_PLATFORMS.iter().any(|&(left, right, top)| top == -ARENA_TIER && x >= left && x <= right);
+    let under = |x: f32| {
+        ARENA_PLATFORMS
+            .iter()
+            .any(|&(left, right, top)| top == -ARENA_TIER && x >= left && x <= right)
+    };
     assert!(under(ARENA_P1_SPAWN_X), "p1 spawn {ARENA_P1_SPAWN_X}");
     assert!(under(ARENA_P2_SPAWN_X), "p2 spawn {ARENA_P2_SPAWN_X}");
 }
@@ -15,7 +22,10 @@ fn descending_fighter_lands_on_platform() {
     let fighter = mugen_char("arena fighter", "");
     let mut battle = duel(fighter.clone(), fighter);
     battle.enable_power_arena();
-    let (left, right, top) = *ARENA_PLATFORMS.iter().find(|p| p.0.abs() < ARENA_HALF_WIDTH && p.1.abs() < ARENA_HALF_WIDTH).unwrap();
+    let (left, right, top) = *ARENA_PLATFORMS
+        .iter()
+        .find(|p| p.0.abs() < ARENA_HALF_WIDTH && p.1.abs() < ARENA_HALF_WIDTH)
+        .unwrap();
     let player = &mut battle.fighters[0];
     player.pos.x = (left + right) * 0.5;
     player.pos.y = top - 1.0;
@@ -48,7 +58,9 @@ fn arena_exit_waits_for_a_visible_fall_outside_the_base() {
     assert_eq!(battle.winner_side, -1);
 
     for _ in 0..60 {
-        if battle.fighters[0].state_no == ENGINE_STATE_ARENA_EXIT { break; }
+        if battle.fighters[0].state_no == ENGINE_STATE_ARENA_EXIT {
+            break;
+        }
         ticks(&mut battle, 1);
     }
     assert_eq!(battle.fighters[0].state_no, ENGINE_STATE_ARENA_EXIT);
@@ -116,12 +128,24 @@ fn imported_fighter_can_climb_from_the_floor_to_the_roof() {
     use ume_formats::vfs::{add_zip, find_char_defs, Vfs};
 
     let mut vfs = Vfs::new();
-    add_zip(&mut vfs, include_bytes!("../../../assets/mugen/elecbyte.zip"), "").unwrap();
+    add_zip(
+        &mut vfs,
+        include_bytes!("../../../assets/mugen/elecbyte.zip"),
+        "",
+    )
+    .unwrap();
     let path = find_char_defs(&vfs).into_iter().next().unwrap();
     let fighter = Arc::new(load_mugen_char(&vfs, &path, 1, false).unwrap());
     let mut battle = duel(fighter.clone(), fighter);
     battle.enable_power_arena();
-    for (x, target) in [(-300.0, -64.0), (-60.0, -128.0), (-280.0, -192.0), (-60.0, -256.0), (-280.0, -320.0), (0.0, -384.0)] {
+    for (x, target) in [
+        (-300.0, -64.0),
+        (-60.0, -128.0),
+        (-280.0, -192.0),
+        (-60.0, -256.0),
+        (-280.0, -320.0),
+        (0.0, -384.0),
+    ] {
         battle.fighters[0].pos.x = x;
         battle.tick(&[k::U, 0]);
         ticks(&mut battle, 75);
@@ -142,7 +166,11 @@ fn arena_camera_frames_the_base_and_top_tier_together() {
         battle.update_camera();
     }
 
-    let screen_y = |side: usize| battle.fighters[side].pos.y + battle.stage.zoffset - battle.camera.y;
+    let screen_y =
+        |side: usize| battle.fighters[side].pos.y + battle.stage.zoffset - battle.camera.y;
     assert!(screen_y(0) >= 133.0, "upper fighter needs headroom");
-    assert!(screen_y(1) <= battle.view_h - 33.0, "base must remain visible");
+    assert!(
+        screen_y(1) <= battle.view_h - 33.0,
+        "base must remain visible"
+    );
 }

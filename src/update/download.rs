@@ -199,8 +199,18 @@ mod tests {
 
     #[test]
     fn staged_paths_reject_manifest_version_traversal() {
-        for bad in ["", "0.4.0/../../evil", "0.4.0-../../evil", "0.4.0\\..\\evil"] {
-            assert!(staged_path(bad).unwrap_err().contains("invalid update version"), "{bad}");
+        for bad in [
+            "",
+            "0.4.0/../../evil",
+            "0.4.0-../../evil",
+            "0.4.0\\..\\evil",
+        ] {
+            assert!(
+                staged_path(bad)
+                    .unwrap_err()
+                    .contains("invalid update version"),
+                "{bad}"
+            );
         }
         assert!(staged_path("0.4.0-rc.1").is_ok());
         assert!(staged_path("0.4.0").is_ok());

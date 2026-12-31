@@ -54,7 +54,14 @@ impl Theater {
             shadows: true,
             smooth_edges: true,
         };
-        Theater { rail: Rail::new(mode), arena, stage: Rc::new(RefCell::new(Stage3d::new(scene))), rigs: HashMap::new(), veil: Veil::default(), time: 0.0 }
+        Theater {
+            rail: Rail::new(mode),
+            arena,
+            stage: Rc::new(RefCell::new(Stage3d::new(scene))),
+            rigs: HashMap::new(),
+            veil: Veil::default(),
+            time: 0.0,
+        }
     }
 
     pub fn stage(&self) -> Rc<RefCell<Stage3d>> {
@@ -76,7 +83,8 @@ impl Theater {
         let mut stage = self.stage.borrow_mut();
         let scene = &mut stage.scene;
         let focus = (marks[0].at + marks[1].at) * 0.5 * Vec3::new(1.0, 0.0, 1.0);
-        let sun = directx::orthographic(-SUN_REACH, SUN_REACH, -SUN_REACH, SUN_REACH, 2.0, 40.0) * camera::look_at_mat4(focus + SUN, focus, Vec3::Y);
+        let sun = directx::orthographic(-SUN_REACH, SUN_REACH, -SUN_REACH, SUN_REACH, 2.0, 40.0)
+            * camera::look_at_mat4(focus + SUN, focus, Vec3::Y);
         scene.view = View {
             proj: proj.to_cols_array_2d(),
             unproj: proj.inverse().to_cols_array_2d(),
@@ -92,7 +100,10 @@ impl Theater {
         scene.marks.clear();
         scene.glow.clear();
         scene.figures.clear();
-        scene.figures.push(Figure { surface: self.arena.clone(), body: self.pillars() });
+        scene.figures.push(Figure {
+            surface: self.arena.clone(),
+            body: self.pillars(),
+        });
         Lens::new(proj, eye, framing.screen)
     }
 
@@ -103,34 +114,58 @@ impl Theater {
             let root = Mat4::from_translation(Vec3::new(x, -DEPTH * sunk, z));
             let bob = Vec3::Y * (5.35 + (self.time * 2.0 + i as f32).sin() * 0.08);
             body.joints[STANDING + i] = root.to_cols_array_2d();
-            body.joints[FLAME + i] = (root * Mat4::from_translation(bob) * Mat4::from_rotation_y(self.time * 1.4) * Mat4::from_scale(Vec3::splat(1.0 - sunk))).to_cols_array_2d();
+            body.joints[FLAME + i] = (root
+                * Mat4::from_translation(bob)
+                * Mat4::from_rotation_y(self.time * 1.4)
+                * Mat4::from_scale(Vec3::splat(1.0 - sunk)))
+            .to_cols_array_2d();
         }
         body
     }
 
     pub fn act(&mut self, id: u32, dt: f32, actor: Actor) {
         let key = Rc::as_ptr(&actor.cast.surface);
-        let (seen, rig) = self.rigs.entry(id).or_insert_with(|| (key, Rig::new(actor.cast)));
+        let (seen, rig) = self
+            .rigs
+            .entry(id)
+            .or_insert_with(|| (key, Rig::new(actor.cast)));
         if *seen != key {
             (*seen, *rig) = (key, Rig::new(actor.cast));
         }
         rig.update(dt, &actor);
         let mut stage = self.stage.borrow_mut();
         let scene = &mut stage.scene;
-        rig.cloths.iter().for_each(|cloth| cloth.write(&actor.look, &mut scene.loose));
-        rig.trail.shine(actor.look.glow, &mut Glow { eye: Vec3::from_slice(&scene.view.eye), out: &mut scene.glow });
-        scene.figures.push(Figure { surface: actor.cast.surface.clone(), body: body(&actor) });
+        rig.cloths
+            .iter()
+            .for_each(|cloth| cloth.write(&actor.look, &mut scene.loose));
+        rig.trail.shine(
+            actor.look.glow,
+            &mut Glow {
+                eye: Vec3::from_slice(&scene.view.eye),
+                out: &mut scene.glow,
+            },
+        );
+        scene.figures.push(Figure {
+            surface: actor.cast.surface.clone(),
+            body: body(&actor),
+        });
     }
 
     pub fn contact(&mut self, at: Vec3, reach: f32, dark: f32) {
         let mut stage = self.stage.borrow_mut();
-        let mut glow = Glow { eye: Vec3::splat(f32::MAX), out: &mut stage.scene.marks };
+        let mut glow = Glow {
+            eye: Vec3::splat(f32::MAX),
+            out: &mut stage.scene.marks,
+        };
         let rim = |i: usize| {
             let (s, c) = (i as f32 / CONTACT_SIDES as f32 * std::f32::consts::TAU).sin_cos();
             Vec3::new(at.x + s * reach, 0.015, at.z + c * reach)
         };
         for i in 0..CONTACT_SIDES {
-            glow.corner(Vec3::new(at.x, 0.015, at.z), [0, 0, 0, (dark * 255.0) as u8]);
+            glow.corner(
+                Vec3::new(at.x, 0.015, at.z),
+                [0, 0, 0, (dark * 255.0) as u8],
+            );
             glow.corner(rim(i), [0; 4]);
             glow.corner(rim(i + 1), [0; 4]);
         }

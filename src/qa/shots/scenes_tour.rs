@@ -36,7 +36,11 @@ fn advance(app: &mut App, frames: usize) {
 
 fn wanted() -> Vec<(&'static str, &'static str)> {
     let only = std::env::var("UME_SCENES").unwrap_or_default();
-    SCENES.into_iter().chain([BRANDED]).filter(|(id, _)| only.is_empty() || only.split(',').any(|pick| pick == *id)).collect()
+    SCENES
+        .into_iter()
+        .chain([BRANDED])
+        .filter(|(id, _)| only.is_empty() || only.split(',').any(|pick| pick == *id))
+        .collect()
 }
 
 async fn opened(app: &mut App, place: &str) -> bool {
@@ -45,8 +49,13 @@ async fn opened(app: &mut App, place: &str) -> bool {
     app.mode = Mode::Watch;
     app.sel = (find(app, &id), find(app, &rival), stage(app, place));
     app.start_fight().await;
-    let Some(s) = app.session.as_mut() else { return false };
-    s.pilots = vec![crate::session::Pilot::Human(0), crate::session::Pilot::Human(1)];
+    let Some(s) = app.session.as_mut() else {
+        return false;
+    };
+    s.pilots = vec![
+        crate::session::Pilot::Human(0),
+        crate::session::Pilot::Human(1),
+    ];
     for _ in 0..240 {
         if app.session.as_ref().is_some_and(|s| s.m.round_state == 2) {
             break;
@@ -58,15 +67,23 @@ async fn opened(app: &mut App, place: &str) -> bool {
 }
 
 fn rehearse(app: &mut App, name: &str) {
-    let Some(s) = app.session.as_mut() else { return };
+    let Some(s) = app.session.as_mut() else {
+        return;
+    };
     let def = s.m.fighters[0].def.clone();
-    let ascends = SCENES.iter().position(|(_, known)| *known == name).is_none_or(|at| at >= FIRST_ASCENT);
+    let ascends = SCENES
+        .iter()
+        .position(|(_, known)| *known == name)
+        .is_none_or(|at| at >= FIRST_ASCENT);
     s.m.change_state(0, if ascends { 0 } else { CAST_STATE }, def);
     s.vfx.scenes.rehearse(&s.m, name);
 }
 
 async fn film(app: &mut App, dir: &str, id: &str) {
-    let every: usize = std::env::var("UME_EVERY").ok().and_then(|text| text.parse().ok()).unwrap_or(18);
+    let every: usize = std::env::var("UME_EVERY")
+        .ok()
+        .and_then(|text| text.parse().ok())
+        .unwrap_or(18);
     let (mut frame, mut spent, mut vertices, mut worst) = (0, 0.0, 0, 0.0f32);
     while app.session.as_ref().is_some_and(|s| s.vfx.scenes.playing()) {
         let start = Instant::now();
@@ -82,12 +99,22 @@ async fn film(app: &mut App, dir: &str, id: &str) {
         advance(app, 1);
         frame += 1;
     }
-    println!("{id}: {frame} frames, draw {:.2} ms, worst {worst:.2} ms, {vertices} vertices", spent / frame.max(1) as f32);
+    println!(
+        "{id}: {frame} frames, draw {:.2} ms, worst {worst:.2} ms, {vertices} vertices",
+        spent / frame.max(1) as f32
+    );
 }
 
 async fn fought(app: &mut App, dir: &str) {
-    let states = app.session.as_ref().map_or(vec![], |s| s.vfx.scenes.known_states(&s.m.fighters[0]));
-    let states = if std::env::var("UME_OWN").as_deref() == Ok("forms") { vec![] } else { states };
+    let states = app
+        .session
+        .as_ref()
+        .map_or(vec![], |s| s.vfx.scenes.known_states(&s.m.fighters[0]));
+    let states = if std::env::var("UME_OWN").as_deref() == Ok("forms") {
+        vec![]
+    } else {
+        states
+    };
     for state in states {
         if let Some(s) = app.session.as_mut() {
             let def = s.m.fighters[0].def.clone();
@@ -97,7 +124,10 @@ async fn fought(app: &mut App, dir: &str) {
         film(app, dir, &format!("state{state}")).await;
         advance(app, 400);
     }
-    let forms = app.session.as_ref().map_or(0, |s| s.m.fighters[0].form_count());
+    let forms = app
+        .session
+        .as_ref()
+        .map_or(0, |s| s.m.fighters[0].form_count());
     for form in 1..=forms {
         if let Some(s) = app.session.as_mut() {
             s.m.pause = None;
@@ -106,7 +136,11 @@ async fn fought(app: &mut App, dir: &str) {
             let f = &mut s.m.fighters[0];
             f.power = f.next_form_cost().unwrap_or(0.0);
             f.ctrl = true;
-            println!("form {form}: {} {}", s.m.try_transform(0), s.m.fighters[0].active_form_name());
+            println!(
+                "form {form}: {} {}",
+                s.m.try_transform(0),
+                s.m.fighters[0].active_form_name()
+            );
         }
         for _ in 0..12 {
             if !app.session.as_ref().is_some_and(|s| s.vfx.scenes.playing()) {

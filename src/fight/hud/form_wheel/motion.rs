@@ -33,10 +33,18 @@ impl Motion {
     fn step(&mut self, pick: usize, slots: usize, ticks: i32, still: bool) {
         let goal = slot_angle(pick, slots).to_radians();
         let fresh = ticks <= 1 || ticks < self.last;
-        let k = if fresh || still { 1.0 } else { 1.0 - (-FOLLOW * (ticks - self.last) as f32).exp() };
+        let k = if fresh || still {
+            1.0
+        } else {
+            1.0 - (-FOLLOW * (ticks - self.last) as f32).exp()
+        };
         self.last = ticks;
         self.clock = if still { 0.0 } else { ticks as f32 / 60.0 };
-        self.open = if still { 1.0 } else { overshoot(ticks as f32 / OPENING_TICKS) };
+        self.open = if still {
+            1.0
+        } else {
+            overshoot(ticks as f32 / OPENING_TICKS)
+        };
         self.aim += nearest_turn(self.aim, goal) * k;
         for (slot, swell) in self.swell.iter_mut().enumerate() {
             let goal = f32::from(u8::from(slot == pick));
@@ -65,8 +73,18 @@ mod tests {
     #[test]
     fn the_wheel_opens_with_a_small_bounce_and_settles_at_full_size() {
         let mut motion = Motion::default();
-        let sizes: Vec<f32> = (1..=20).map(|tick| { motion.step(1, 4, tick, false); motion.open }).collect();
-        assert!(sizes[0] < 0.6 && sizes.iter().any(|&size| size > 1.01) && sizes.iter().all(|&size| size < 1.2), "{sizes:?}");
+        let sizes: Vec<f32> = (1..=20)
+            .map(|tick| {
+                motion.step(1, 4, tick, false);
+                motion.open
+            })
+            .collect();
+        assert!(
+            sizes[0] < 0.6
+                && sizes.iter().any(|&size| size > 1.01)
+                && sizes.iter().all(|&size| size < 1.2),
+            "{sizes:?}"
+        );
         assert_eq!(sizes[19], 1.0);
     }
 
@@ -77,7 +95,10 @@ mod tests {
         let start = motion.aim;
         for tick in 2..60 {
             motion.step(0, 4, tick, false);
-            assert!((motion.aim - start).abs() <= TAU / 4.0 + 1e-3, "went the long way round");
+            assert!(
+                (motion.aim - start).abs() <= TAU / 4.0 + 1e-3,
+                "went the long way round"
+            );
         }
         assert!(motion.swell(0) > 0.99 && motion.swell(3) < 0.01);
         assert_eq!(motion.swell(99), 0.0);
@@ -87,6 +108,9 @@ mod tests {
     fn reduce_motion_shows_the_final_picture_at_once() {
         let mut motion = Motion::default();
         motion.step(2, 4, 1, true);
-        assert_eq!((motion.open, motion.clock, motion.swell(2)), (1.0, 0.0, 1.0));
+        assert_eq!(
+            (motion.open, motion.clock, motion.swell(2)),
+            (1.0, 0.0, 1.0)
+        );
     }
 }

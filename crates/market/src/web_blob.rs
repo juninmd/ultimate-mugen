@@ -20,8 +20,15 @@ impl ByteStore for Buffer {
     }
 
     fn read(&self, at: u64, len: usize) -> Option<Vec<u8>> {
-        let end = at.checked_add(len as u64).filter(|end| *end <= self.len.into())?;
-        BUFFERS.with(|buffers| buffers.borrow().get(&self.id).map(|bytes| bytes.subarray(at as u32, end as u32).to_vec()))
+        let end = at
+            .checked_add(len as u64)
+            .filter(|end| *end <= self.len.into())?;
+        BUFFERS.with(|buffers| {
+            buffers
+                .borrow()
+                .get(&self.id)
+                .map(|bytes| bytes.subarray(at as u32, end as u32).to_vec())
+        })
     }
 }
 

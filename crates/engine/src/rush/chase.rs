@@ -10,7 +10,11 @@ const LAST_MOVE: i32 = 2999;
 const AIR_STATE: i32 = 50;
 
 fn juggled(f: &Fighter) -> bool {
-    f.alive && !f.destroyed && !f.is_helper && f.move_type == 'H' && (f.state_type == 'A' || f.air_height() < -1.0)
+    f.alive
+        && !f.destroyed
+        && !f.is_helper
+        && f.move_type == 'H'
+        && (f.state_type == 'A' || f.air_height() < -1.0)
 }
 
 fn striker(f: &Fighter) -> bool {
@@ -28,18 +32,34 @@ fn striker(f: &Fighter) -> bool {
 impl Match {
     pub(super) fn chase_target(&self, i: usize) -> Option<usize> {
         let f = &self.fighters[i];
-        if self.round_state != 2 || self.pause.is_some() || !striker(f) || !f.cmd.active.contains("UU") {
+        if self.round_state != 2
+            || self.pause.is_some()
+            || !striker(f)
+            || !f.cmd.active.contains("UU")
+        {
             return None;
         }
-        self.fighters.iter().enumerate()
-            .filter(|(_, e)| e.faction != f.faction && juggled(e) && (e.pos.x - f.pos.x).abs() <= RANGE)
-            .min_by(|a, b| (a.1.pos.x - f.pos.x).abs().total_cmp(&(b.1.pos.x - f.pos.x).abs()))
+        self.fighters
+            .iter()
+            .enumerate()
+            .filter(|(_, e)| {
+                e.faction != f.faction && juggled(e) && (e.pos.x - f.pos.x).abs() <= RANGE
+            })
+            .min_by(|a, b| {
+                (a.1.pos.x - f.pos.x)
+                    .abs()
+                    .total_cmp(&(b.1.pos.x - f.pos.x).abs())
+            })
             .map(|(v, _)| v)
     }
 
     pub(super) fn chase(&mut self, i: usize, victim: usize) {
         let (vx, vy) = (self.fighters[victim].pos.x, self.fighters[victim].pos.y);
-        let side = if self.fighters[i].pos.x <= vx { -1.0 } else { 1.0 };
+        let side = if self.fighters[i].pos.x <= vx {
+            -1.0
+        } else {
+            1.0
+        };
         self.add_power(i, -CHASE_COST);
         let own = self.fighters[i].def.clone();
         self.change_state(i, AIR_STATE, own);

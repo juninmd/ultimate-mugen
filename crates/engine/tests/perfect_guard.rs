@@ -94,7 +94,9 @@ fn guard_match() -> ume_engine::matchs::Match {
     m.fighters[1].life = 800.0;
     m.fighters[1].power = 100.0;
     m.fighters[1].state_no = 130;
-    m.fighters[1].asserted_commands.push(("holdback".to_string(), 200));
+    m.fighters[1]
+        .asserted_commands
+        .push(("holdback".to_string(), 200));
     m
 }
 
@@ -126,7 +128,11 @@ fn holding_guard_through_a_blockstring_only_just_defends_once() {
     step_tick(&mut m);
     let hd = block_hit_def();
     m.apply_hit(0, 1, &hd, (0.0, 0.0), None);
-    assert_eq!(perfect_events(&m), 1, "the timed first block is a Just Defend");
+    assert_eq!(
+        perfect_events(&m),
+        1,
+        "the timed first block is a Just Defend"
+    );
     let healed_life = m.fighters[1].life;
     let rewarded_power = m.fighters[1].power;
     assert!(healed_life >= 814.0 && rewarded_power >= 219.0);
@@ -166,7 +172,9 @@ fn releasing_guard_rearms_just_defend_after_the_lockout() {
     for _ in 0..14 {
         step_tick(&mut m);
     }
-    m.fighters[1].asserted_commands.push(("holdback".to_string(), 20));
+    m.fighters[1]
+        .asserted_commands
+        .push(("holdback".to_string(), 20));
     step_tick(&mut m);
     ready_to_guard(&mut m);
     m.apply_hit(0, 1, &hd, (0.0, 0.0), None);

@@ -39,9 +39,16 @@ fn load(character: &str, awakened: bool) -> Option<Binding> {
     let description: serde_json::Value = serde_json::from_slice(&spec.states).ok()?;
     let springs = Springs::from_json(&model, &description["springs"]);
     let edge = &description["blade"];
-    let blade = Blade::from_json(&model, edge).map(|blade| (blade, crate::ui::hex(edge["color"].as_str().unwrap_or("ffffff"))));
+    let blade = Blade::from_json(&model, edge).map(|blade| {
+        (
+            blade,
+            crate::ui::hex(edge["color"].as_str().unwrap_or("ffffff")),
+        )
+    });
     Some(Binding {
-        cast: Cast::new(&model).map_err(|e| eprintln!("{character}: {e}")).ok(),
+        cast: Cast::new(&model)
+            .map_err(|e| eprintln!("{character}: {e}"))
+            .ok(),
         look: description["look"].clone(),
         springs,
         blade,

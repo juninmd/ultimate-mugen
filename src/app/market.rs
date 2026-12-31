@@ -1,5 +1,5 @@
-use super::*;
 use super::market_text::mt;
+use super::*;
 use crate::market::{ask::Ask, Access};
 use ume_market::Kind;
 
@@ -18,8 +18,8 @@ mod search;
 mod search_box;
 mod toolbar;
 mod ui_state;
-pub use ui_state::*;
 use rows::Row;
+pub use ui_state::*;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(super) enum Act {
@@ -106,11 +106,20 @@ fn ago(secs: u64) -> String {
     } else if d < 90 {
         mt("agora há pouco").into()
     } else if d < 5400 {
-        crate::i18n::fill(crate::i18n::tr3("há {n} min", "{n} min ago", "hace {n} min"), &[("n", &(d / 60).to_string())])
+        crate::i18n::fill(
+            crate::i18n::tr3("há {n} min", "{n} min ago", "hace {n} min"),
+            &[("n", &(d / 60).to_string())],
+        )
     } else if d < 172_800 {
-        crate::i18n::fill(crate::i18n::tr3("há {n} h", "{n} h ago", "hace {n} h"), &[("n", &(d / 3600).to_string())])
+        crate::i18n::fill(
+            crate::i18n::tr3("há {n} h", "{n} h ago", "hace {n} h"),
+            &[("n", &(d / 3600).to_string())],
+        )
     } else {
-        crate::i18n::fill(crate::i18n::tr3("há {n} dias", "{n} days ago", "hace {n} días"), &[("n", &(d / 86_400).to_string())])
+        crate::i18n::fill(
+            crate::i18n::tr3("há {n} dias", "{n} days ago", "hace {n} días"),
+            &[("n", &(d / 86_400).to_string())],
+        )
     }
 }
 
@@ -120,7 +129,11 @@ impl App {
             .marked
             .insert((repo_key.to_string(), id.to_string()));
     }
-    pub(crate) fn market_ui_filter(&mut self, format: Option<ume_market::view::Format>, outdated_only: bool) {
+    pub(crate) fn market_ui_filter(
+        &mut self,
+        format: Option<ume_market::view::Format>,
+        outdated_only: bool,
+    ) {
         self.market_ui.format = format;
         self.market_ui.outdated_only = outdated_only;
         self.market_ui.cur = 0;
@@ -134,10 +147,17 @@ impl App {
         self.market_ui.marked.clear();
     }
     pub(crate) fn market_ui_ask(&mut self, ask: Option<Ask>) {
-        self.market_ui.entry = ask.map(|ask| TextEntry { ask, buf: String::new(), suggestion: 0 });
+        self.market_ui.entry = ask.map(|ask| TextEntry {
+            ask,
+            buf: String::new(),
+            suggestion: 0,
+        });
     }
     pub(crate) fn market_ui_type(&mut self, text: &str) {
-        self.market_ui.entry.iter_mut().for_each(|e| e.buf = text.to_string());
+        self.market_ui
+            .entry
+            .iter_mut()
+            .for_each(|e| e.buf = text.to_string());
     }
     pub(crate) fn market_ui_view_installed(&mut self) {
         self.market_ui.view = View::Installed;
@@ -146,7 +166,8 @@ impl App {
 
     pub(super) fn market_screen(&mut self) {
         crate::screen_art::ScreenArt::Market.background(&self.ui);
-        self.ui.adapted_header(mt("MERCADO · REPOSITÓRIOS GITHUB"), "", VW);
+        self.ui
+            .adapted_header(mt("MERCADO · REPOSITÓRIOS GITHUB"), "", VW);
         self.ui.text(
             mt("Importe personagens, cenários e músicas de repositórios do GitHub, públicos ou privados"),
             74.0,
@@ -214,7 +235,13 @@ impl App {
             true,
         );
         let add_h = self.hover_rect(lx + lw - 130.0, ly + 8.0, 120.0, 32.0);
-        self.ui.adapted_plate(lx + lw - 130.0, ly + 8.0, 120.0, 32.0, Some(alpha(hex("#2ecc71"), if add_h { 1.0 } else { 0.7 })));
+        self.ui.adapted_plate(
+            lx + lw - 130.0,
+            ly + 8.0,
+            120.0,
+            32.0,
+            Some(alpha(hex("#2ecc71"), if add_h { 1.0 } else { 0.7 })),
+        );
         self.ui.text(
             mt("+ Adicionar"),
             lx + lw - 70.0,
@@ -264,11 +291,24 @@ impl App {
             let y = ly + 52.0 + vi as f32 * 48.0;
             let sel = ri == self.market_ui.repo && browse;
             let hov = self.hover_rect(lx + 8.0, y, lw - 16.0, 44.0);
-            self.ui.adapted_row(lx + 8.0, y, lw - 16.0, 44.0, hov || sel);
+            self.ui
+                .adapted_row(lx + 8.0, y, lw - 16.0, 44.0, hov || sel);
             if sel && self.market_ui.pane == Pane::Repos {
-                self.ui.adapted_highlight(("mkt.repo.x", "mkt.repo.y"), lx + 8.0, y, lw - 16.0, 44.0);
+                self.ui.adapted_highlight(
+                    ("mkt.repo.x", "mkt.repo.y"),
+                    lx + 8.0,
+                    y,
+                    lw - 16.0,
+                    44.0,
+                );
             } else if sel {
-                self.ui.adapted_plate(lx + 8.0, y, lw - 16.0, 44.0, Some(crate::tweaks::accent(0.4)));
+                self.ui.adapted_plate(
+                    lx + 8.0,
+                    y,
+                    lw - 16.0,
+                    44.0,
+                    Some(crate::tweaks::accent(0.4)),
+                );
             }
             self.ui.text(
                 &short(&name, 28),
@@ -290,7 +330,11 @@ impl App {
                 lx + 20.0,
                 y + 38.0,
                 14.0,
-                if locked { hex("#ff9e6d") } else { hex("#a49cc0") },
+                if locked {
+                    hex("#ff9e6d")
+                } else {
+                    hex("#a49cc0")
+                },
                 Align::Left,
                 false,
             );
@@ -309,9 +353,12 @@ impl App {
 
         let (rx, ry, rw) = (390.0, 112.0, 850.0);
         crate::menu_art::glass(&self.ui, rx, ry, rw, 484.0, 1.0);
-        for (i, (v, label)) in [(View::Browse, mt("Explorar")), (View::Installed, mt("Instalados"))]
-            .iter()
-            .enumerate()
+        for (i, (v, label)) in [
+            (View::Browse, mt("Explorar")),
+            (View::Installed, mt("Instalados")),
+        ]
+        .iter()
+        .enumerate()
         {
             let x = rx + 12.0 + i as f32 * 150.0;
             let on = self.market_ui.view == *v;
@@ -338,7 +385,13 @@ impl App {
         for (i, (f, label)) in FILTERS.iter().map(|(f, l)| (f, mt(l))).enumerate() {
             let x = rx + 330.0 + i as f32 * 100.0;
             let on = self.market_ui.filter == *f;
-            self.ui.adapted_plate(x, ry + 10.0, 94.0, 30.0, on.then(|| alpha(hex("#22e8ff"), 0.6)));
+            self.ui.adapted_plate(
+                x,
+                ry + 10.0,
+                94.0,
+                30.0,
+                on.then(|| alpha(hex("#22e8ff"), 0.6)),
+            );
             self.ui.text(
                 label,
                 x + 47.0,
@@ -354,14 +407,29 @@ impl App {
                 self.market_ui.scroll = 0;
             }
         }
-        let cur_repo = self.market.state.repos.get(self.market_ui.repo).map(|r| r.key.clone());
-        let listing_now = cur_repo.as_ref().is_some_and(|k| self.market.listing.contains(k));
+        let cur_repo = self
+            .market
+            .state
+            .repos
+            .get(self.market_ui.repo)
+            .map(|r| r.key.clone());
+        let listing_now = cur_repo
+            .as_ref()
+            .is_some_and(|k| self.market.listing.contains(k));
         let search_empty = total == 0 && !self.market_ui.query.trim().is_empty();
         if total == 0 && self.market_ui.unfiltered > 0 {
             if search_empty {
                 self.market_search_empty(rx, ry, rw, modal, &mut acts);
             } else {
-                self.ui.text(mt("Nenhum item com estes filtros. F, J e P limpam os filtros."), rx + rw / 2.0, ry + 220.0, 20.0, WHITE, Align::Center, false);
+                self.ui.text(
+                    mt("Nenhum item com estes filtros. F, J e P limpam os filtros."),
+                    rx + rw / 2.0,
+                    ry + 220.0,
+                    20.0,
+                    WHITE,
+                    Align::Center,
+                    false,
+                );
             }
         } else if total == 0 {
             self.market_empty_state(browse, cur_repo.is_some(), listing_now, rx, ry, rw);
@@ -387,7 +455,15 @@ impl App {
                 false,
             );
         } else if let Some(line) = self.market_contents_line(&rows) {
-            self.ui.text(&short(&line, 110), px, py + NOTICE_DROP, 16.0, hex("#c9c3dd"), Align::Left, false);
+            self.ui.text(
+                &short(&line, 110),
+                px,
+                py + NOTICE_DROP,
+                16.0,
+                hex("#c9c3dd"),
+                Align::Left,
+                false,
+            );
         } else {
             self.ui.text(
                 &crate::i18n::fill(
@@ -404,13 +480,39 @@ impl App {
         }
         let by = 640.0;
         self.market_action_bar(&rows, rx, rw, modal, &mut acts);
-        self.market_links(&mut acts, rows.get(self.market_ui.cur).map(|r| (r.repo_key.clone(), r.id.clone())), modal);
-        for (k, line) in [mt("U adicionar · T/H tokens · Tab abas · F tipo"), mt("J formato · P desatualizados · K não instalados"), mt("V lista/grade · Espaço marca · Enter aplica")].into_iter().enumerate() {
-            self.ui.text(line, lx + 16.0, 612.0 + k as f32 * 16.0, 13.0, hex("#a79fc4"), Align::Left, false);
+        self.market_links(
+            &mut acts,
+            rows.get(self.market_ui.cur)
+                .map(|r| (r.repo_key.clone(), r.id.clone())),
+            modal,
+        );
+        for (k, line) in [
+            mt("U adicionar · T/H tokens · Tab abas · F tipo"),
+            mt("J formato · P desatualizados · K não instalados"),
+            mt("V lista/grade · Espaço marca · Enter aplica"),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            self.ui.text(
+                line,
+                lx + 16.0,
+                612.0 + k as f32 * 16.0,
+                13.0,
+                hex("#a79fc4"),
+                Align::Left,
+                false,
+            );
         }
 
         if osk_open {
-            self.ui.rect(20.0, 372.0, 1240.0, 338.0, Color::new(0.03, 0.02, 0.07, 0.92));
+            self.ui.rect(
+                20.0,
+                372.0,
+                1240.0,
+                338.0,
+                Color::new(0.03, 0.02, 0.07, 0.92),
+            );
             self.draw_osk();
         }
         self.market_entry_modal();
@@ -422,7 +524,13 @@ impl App {
                 if self.market_ui.pane == Pane::Items {
                     let next = self.market_ui.cur + geo.cols;
                     let line_end = (self.market_ui.cur / geo.cols + 1) * geo.cols;
-                    self.market_ui.cur = if next <= last { next } else if line_end <= last { last } else { self.market_ui.cur };
+                    self.market_ui.cur = if next <= last {
+                        next
+                    } else if line_end <= last {
+                        last
+                    } else {
+                        self.market_ui.cur
+                    };
                 } else if n_repos > 0 {
                     self.market_ui.repo = (self.market_ui.repo + 1).min(n_repos - 1);
                     self.market_ui.cur = 0;
@@ -454,12 +562,16 @@ impl App {
                 }
             }
             if self.c.pressed(nav::RIGHT) {
-                if in_grid_row && self.market_ui.cur % geo.cols < geo.cols - 1 && self.market_ui.cur < last {
+                if in_grid_row
+                    && self.market_ui.cur % geo.cols < geo.cols - 1
+                    && self.market_ui.cur < last
+                {
                     self.market_ui.cur += 1;
                 }
                 self.market_ui.pane = Pane::Items;
             }
-            if search_empty && (is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::KpEnter)) {
+            if search_empty && (is_key_pressed(KeyCode::Enter) || is_key_pressed(KeyCode::KpEnter))
+            {
                 acts.push(Act::ClearSearch);
             }
             if !search_empty && self.c.pressed(nav::OK) {
@@ -483,7 +595,11 @@ impl App {
                 acts.push(Act::Add);
             }
             if is_key_pressed(KeyCode::T) {
-                acts.push(if cur_repo.is_some() { Act::RepoToken } else { Act::GeneralToken });
+                acts.push(if cur_repo.is_some() {
+                    Act::RepoToken
+                } else {
+                    Act::GeneralToken
+                });
             }
             if is_key_pressed(KeyCode::H) {
                 acts.push(Act::GeneralToken);
@@ -498,12 +614,19 @@ impl App {
                 acts.push(Act::CycleFilter);
             }
             if is_key_pressed(KeyCode::J) {
-                acts.push(Act::SetFormat(ume_market::view::next_format(self.market_ui.format)));
+                acts.push(Act::SetFormat(ume_market::view::next_format(
+                    self.market_ui.format,
+                )));
             }
             if is_key_pressed(KeyCode::P) {
                 acts.push(Act::ToggleOutdated);
             }
-            for (code, act) in [(KeyCode::K, Act::ToggleMissing), (KeyCode::Z, Act::InstallAll), (KeyCode::Y, Act::UpdateAll), (KeyCode::B, Act::AskRemoveAll)] {
+            for (code, act) in [
+                (KeyCode::K, Act::ToggleMissing),
+                (KeyCode::Z, Act::InstallAll),
+                (KeyCode::Y, Act::UpdateAll),
+                (KeyCode::B, Act::AskRemoveAll),
+            ] {
                 if is_key_pressed(code) {
                     acts.push(act);
                 }
@@ -630,7 +753,8 @@ impl App {
                     }
                 }
                 Act::ClearMarks => self.market_ui.marked.clear(),
-                Act::Install if browse => { self.audio.sfx("purchase");
+                Act::Install if browse => {
+                    self.audio.sfx("purchase");
                     let ids: Vec<String> = targets
                         .iter()
                         .filter(|r| r.installable)
@@ -646,10 +770,12 @@ impl App {
                     }
                     self.market_ui.marked.clear();
                 }
-                Act::Install => { self.audio.sfx("error");
+                Act::Install => {
+                    self.audio.sfx("error");
                     self.market.notice = mt("Volte para Explorar para baixar novos itens.").into()
                 }
-                Act::Enable | Act::Disable => { self.audio.sfx("toggle");
+                Act::Enable | Act::Disable => {
+                    self.audio.sfx("toggle");
                     let on = act == Act::Enable;
                     let pairs: Vec<(String, String)> = targets
                         .iter()
@@ -662,12 +788,20 @@ impl App {
                     self.market.notice = format!(
                         "{n} {} {}.",
                         mt("item(ns)"),
-                        if on { mt("ativado(s)") } else { mt("desativado(s)") }
+                        if on {
+                            mt("ativado(s)")
+                        } else {
+                            mt("desativado(s)")
+                        }
                     );
                 }
                 Act::Remove | Act::AskRemoveAll => {
                     let source = if act == Act::Remove { &targets } else { &rows };
-                    let pairs: Vec<(String, String)> = source.iter().filter(|r| r.installed.is_some()).map(Row::pair).collect();
+                    let pairs: Vec<(String, String)> = source
+                        .iter()
+                        .filter(|r| r.installed.is_some())
+                        .map(Row::pair)
+                        .collect();
                     if pairs.len() > 1 {
                         self.market_ui.confirm = Some(pairs);
                     } else {
@@ -686,17 +820,31 @@ impl App {
                 }
                 Act::InstallAll => {
                     self.audio.sfx("purchase");
-                    let ids: Vec<String> = rows.iter().filter(|r| r.installed.is_none() && r.installable).map(|r| r.id.clone()).collect();
-                    let n = cur_repo.as_ref().map_or(0, |k| self.market.queue_install(k, &ids));
+                    let ids: Vec<String> = rows
+                        .iter()
+                        .filter(|r| r.installed.is_none() && r.installable)
+                        .map(|r| r.id.clone())
+                        .collect();
+                    let n = cur_repo
+                        .as_ref()
+                        .map_or(0, |k| self.market.queue_install(k, &ids));
                     self.market.notice = format!("{n} {}", mt("item(ns) na fila de download."));
                 }
                 Act::UpdateAll => {
                     self.audio.sfx("purchase");
-                    let mut keys: Vec<&str> = rows.iter().filter(|r| r.outdated).map(|r| r.repo_key.as_str()).collect();
+                    let mut keys: Vec<&str> = rows
+                        .iter()
+                        .filter(|r| r.outdated)
+                        .map(|r| r.repo_key.as_str())
+                        .collect();
                     keys.dedup();
                     let mut n = 0;
                     for key in keys {
-                        let ids: Vec<String> = rows.iter().filter(|r| r.outdated && r.repo_key == key).map(|r| r.id.clone()).collect();
+                        let ids: Vec<String> = rows
+                            .iter()
+                            .filter(|r| r.outdated && r.repo_key == key)
+                            .map(|r| r.id.clone())
+                            .collect();
                         n += self.market.queue_install(key, &ids);
                     }
                     self.market.notice = format!("{n} {}", mt("item(ns) na fila de download."));
@@ -706,7 +854,8 @@ impl App {
                         self.market.remove_repo(&k);
                         self.market_ui.repo = 0;
                         self.market.notice =
-                            mt("Repositório removido da lista (itens instalados continuam).").into();
+                            mt("Repositório removido da lista (itens instalados continuam).")
+                                .into();
                     }
                 }
                 Act::StopDownloads => {

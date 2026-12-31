@@ -25,7 +25,11 @@ pub(super) fn mix(a: f32, b: f32, k: f32) -> f32 {
 pub(super) fn framing([from, to]: [View; 2], k: f32) -> View {
     let zoom = mix(from.zoom, to.zoom, k).max(1.0);
     let (half_w, half_h) = (VW / 2.0 / zoom, VH / 2.0 / zoom);
-    View { x: mix(from.x, to.x, k).clamp(half_w, VW - half_w), y: mix(from.y, to.y, k).clamp(half_h, VH - half_h + LETTERBOX / zoom), zoom }
+    View {
+        x: mix(from.x, to.x, k).clamp(half_w, VW - half_w),
+        y: mix(from.y, to.y, k).clamp(half_h, VH - half_h + LETTERBOX / zoom),
+        zoom,
+    }
 }
 
 fn shown_view(shot: &Shot, t: f32) -> View {
@@ -34,7 +38,14 @@ fn shown_view(shot: &Shot, t: f32) -> View {
     }
     let view = framing(shot.view, ease(t / shot.secs));
     let (dx, dy) = effects::tremor(shot.effect, t);
-    framing([View { x: view.x + dx, y: view.y + dy, zoom: view.zoom.max(1.03) }; 2], 1.0)
+    framing(
+        [View {
+            x: view.x + dx,
+            y: view.y + dy,
+            zoom: view.zoom.max(1.03),
+        }; 2],
+        1.0,
+    )
 }
 
 impl App {
@@ -59,7 +70,8 @@ impl App {
             (Cut::Fade, _) => {
                 self.paint_shot(shot, beat, cast, t);
                 let veil = 1.0 - (t / FADE_IN).min(1.0);
-                self.ui.rect(0.0, 0.0, VW, VH, Color::new(0.0, 0.0, 0.0, veil));
+                self.ui
+                    .rect(0.0, 0.0, VW, VH, Color::new(0.0, 0.0, 0.0, veil));
             }
             _ => self.paint_shot(shot, beat, cast, t),
         }
@@ -80,9 +92,15 @@ impl App {
         let (home, s) = ((self.ui.ox, self.ui.oy), self.ui.s);
         let (shot, view) = (&old.shot, shown_view(&old.shot, old.t));
         let rim = weather::of(shot.plate).rim;
-        let figures: Vec<Placed> = shot.cast.iter().filter_map(|actor| self.place_actor(actor, &old.beat, cast, &view, old.t)).collect();
+        let figures: Vec<Placed> = shot
+            .cast
+            .iter()
+            .filter_map(|actor| self.place_actor(actor, &old.beat, cast, &view, old.t))
+            .collect();
         let shards = transition::shards(k);
-        let shape = |ui: &crate::ui::Ui, corners: [(f32, f32); 3]| corners.map(|(x, y)| vec2(ui.x(x), ui.y(y)));
+        let shape = |ui: &crate::ui::Ui, corners: [(f32, f32); 3]| {
+            corners.map(|(x, y)| vec2(ui.x(x), ui.y(y)))
+        };
         for figures in [None, Some(&figures)] {
             for shard in &shards {
                 (self.ui.ox, self.ui.oy) = (home.0 + shard.shift.0 * s, home.1 + shard.shift.1 * s);
@@ -109,16 +127,32 @@ impl App {
         let calm = crate::tweaks::current().reduce_motion;
         let view = shown_view(shot, t);
         let ground = self.scene_ground(beat.kind);
-        let climate = if ground.is_some() { weather::of(OPEN_AIR) } else { weather::of(shot.becomes.filter(|_| t > MORPH_START + MORPH_SECS * 0.5).unwrap_or(shot.plate)) };
+        let climate = if ground.is_some() {
+            weather::of(OPEN_AIR)
+        } else {
+            weather::of(
+                shot.becomes
+                    .filter(|_| t > MORPH_START + MORPH_SECS * 0.5)
+                    .unwrap_or(shot.plate),
+            )
+        };
         let blow = impact::at(shot.effect, t).filter(|_| !crate::tweaks::current().flash_reduced());
         if let Some(blow) = blow {
-            impact::backdrop(&blow, &self.ui, impact::center(shot, |x, y| effects::project(&view, x, y)));
+            impact::backdrop(
+                &blow,
+                &self.ui,
+                impact::center(shot, |x, y| effects::project(&view, x, y)),
+            );
             for actor in &shot.cast {
                 self.draw_actor(actor, beat, cast, &view, t, &Paint::Flat(blow.figures));
             }
             return;
         }
-        let morph = if calm { 1.0 } else { ease((t - MORPH_START) / MORPH_SECS) };
+        let morph = if calm {
+            1.0
+        } else {
+            ease((t - MORPH_START) / MORPH_SECS)
+        };
         let shown = match &ground {
             Some(image) => {
                 self.draw_ground(image, &view);
@@ -142,14 +176,27 @@ impl App {
     }
 
     fn draw_plate(&self, file: &'static str, view: &View, opacity: f32) -> bool {
-        let Some(plate) = plates::get(file) else { return false };
+        let Some(plate) = plates::get(file) else {
+            return false;
+        };
         let k = plate.width() / VW;
         let (w, h) = (VW / view.zoom, VH / view.zoom);
         let top = view.y - h / 2.0;
         let tall = h.min(VH - top);
         let source = Rect::new((view.x - w / 2.0) * k, top * k, w * k, tall * k);
-        let params = DrawTextureParams { source: Some(source), dest_size: Some(vec2(VW * self.ui.s, tall * view.zoom * self.ui.s)), linear: true, ..Default::default() };
-        draw_texture_ex(&plate, self.ui.x(0.0), self.ui.y(0.0), Color::new(1.0, 1.0, 1.0, opacity), params);
+        let params = DrawTextureParams {
+            source: Some(source),
+            dest_size: Some(vec2(VW * self.ui.s, tall * view.zoom * self.ui.s)),
+            linear: true,
+            ..Default::default()
+        };
+        draw_texture_ex(
+            &plate,
+            self.ui.x(0.0),
+            self.ui.y(0.0),
+            Color::new(1.0, 1.0, 1.0, opacity),
+            params,
+        );
         true
     }
 }
@@ -164,7 +211,10 @@ mod tests {
             for (x, y) in [(-500.0, -500.0), (640.0, 360.0), (3000.0, 3000.0)] {
                 let v = framing([View { x, y, zoom }; 2], 0.5);
                 assert!(v.x - VW / 2.0 / zoom >= -0.01 && v.x + VW / 2.0 / zoom <= VW + 0.01);
-                assert!(v.y - VH / 2.0 / zoom >= -0.01 && v.y + VH / 2.0 / zoom <= VH + LETTERBOX / zoom + 0.01);
+                assert!(
+                    v.y - VH / 2.0 / zoom >= -0.01
+                        && v.y + VH / 2.0 / zoom <= VH + LETTERBOX / zoom + 0.01
+                );
             }
         }
     }

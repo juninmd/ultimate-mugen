@@ -32,14 +32,26 @@ pub fn pill(ui: &Ui, r: Rect, cut: f32, top: Color, bottom: Color, edge: Option<
 }
 
 pub fn glass(ui: &Ui, r: Rect, radius: f32, tint: [f32; 3], a: f32) {
-    if glass_panel(ui.x(r.x), ui.y(r.y), r.w * ui.s, r.h * ui.s, radius * ui.s, tint) {
+    if glass_panel(
+        ui.x(r.x),
+        ui.y(r.y),
+        r.w * ui.s,
+        r.h * ui.s,
+        radius * ui.s,
+        tint,
+    ) {
         return;
     }
     pill(
         ui,
         r,
         radius * 0.6,
-        Color::new(0.16 + tint[0] * 0.12, 0.18 + tint[1] * 0.1, 0.28 + tint[2] * 0.1, 0.86 * a),
+        Color::new(
+            0.16 + tint[0] * 0.12,
+            0.18 + tint[1] * 0.1,
+            0.28 + tint[2] * 0.1,
+            0.86 * a,
+        ),
         Color::new(0.05, 0.06, 0.12, 0.9 * a),
         Some(Color::new(1.0, 1.0, 1.0, 0.3 * a)),
     );

@@ -16,7 +16,12 @@ pub struct Drift {
 impl Drift {
     fn launch(x: f32, owner: (f32, f32)) -> Drift {
         let (from, heading) = owner;
-        Drift { loose: true, x, side: (x - from) * heading.tan(), heading }
+        Drift {
+            loose: true,
+            x,
+            side: (x - from) * heading.tan(),
+            heading,
+        }
     }
 
     fn carry(&mut self, x: &mut f32) {
@@ -29,14 +34,17 @@ impl Drift {
     }
 
     fn misses(&self, x: f32, target: f32, target_side: f32, reach: f32) -> bool {
-        let off = (target - x) * self.heading.sin() - (target_side - self.side) * self.heading.cos();
+        let off =
+            (target - x) * self.heading.sin() - (target_side - self.side) * self.heading.cos();
         off.abs() > reach
     }
 }
 
 impl Match {
     fn aim_of(&self, id: u32) -> (f32, f32) {
-        self.idx(id).map_or((0.0, 0.0), |i| (self.fighters[i].pos.x, self.fighters[i].drift.heading))
+        self.idx(id).map_or((0.0, 0.0), |i| {
+            (self.fighters[i].pos.x, self.fighters[i].drift.heading)
+        })
     }
 
     pub(super) fn carry_loose(&mut self) {
@@ -47,7 +55,10 @@ impl Match {
             let owner = self.aim_of(self.fighters[i].root);
             let f = &mut self.fighters[i];
             if f.bind.is_some() || (f.pos.x - owner.0).abs() < LEASH {
-                f.drift = Drift { loose: false, ..Drift::launch(f.pos.x, owner) };
+                f.drift = Drift {
+                    loose: false,
+                    ..Drift::launch(f.pos.x, owner)
+                };
             } else if f.drift.loose {
                 f.drift.carry(&mut f.pos.x);
             } else {
@@ -70,7 +81,10 @@ impl Match {
             } else if e.drift.loose {
                 e.drift.carry(&mut e.pos.x);
             } else {
-                e.drift = Drift { heading: 0.0, ..Drift::launch(e.pos.x, (e.pos.x, 0.0)) };
+                e.drift = Drift {
+                    heading: 0.0,
+                    ..Drift::launch(e.pos.x, (e.pos.x, 0.0))
+                };
             }
         }
         self.explods = explods;
@@ -106,7 +120,8 @@ impl Match {
             return false;
         }
         let (a, t) = (&self.fighters[attacker], &self.fighters[target]);
-        a.drift.misses(a.pos.x, t.pos.x, t.drift.side, RING_REACH * a.lscl.max(1.0))
+        a.drift
+            .misses(a.pos.x, t.pos.x, t.drift.side, RING_REACH * a.lscl.max(1.0))
     }
 
     pub(crate) fn ring_shot_misses(&self, p: &Projectile, target: usize) -> bool {
@@ -114,7 +129,11 @@ impl Match {
             return false;
         }
         let t = &self.fighters[target];
-        let tall = Match::proj_boxes(p, 1).iter().map(|b| (b[3] - b[1]) * 0.5).fold(0.0, f32::max);
-        p.drift.misses(p.pos.x, t.pos.x, t.drift.side, RING_REACH.max(tall))
+        let tall = Match::proj_boxes(p, 1)
+            .iter()
+            .map(|b| (b[3] - b[1]) * 0.5)
+            .fold(0.0, f32::max);
+        p.drift
+            .misses(p.pos.x, t.pos.x, t.drift.side, RING_REACH.max(tall))
     }
 }

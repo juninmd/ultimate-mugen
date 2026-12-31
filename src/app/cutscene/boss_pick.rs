@@ -11,8 +11,19 @@ const RESTING: f32 = 0.62;
 const THEFT: &str = "#c79bff";
 
 fn lineup(mate: bool) -> Vec<Actor> {
-    let stand = |role, x, h, flip| Actor { role, pose: 0, travel: None, at: Spot { x, y: FLOOR, h }, flip, hold: false, shadow: false };
-    let mut cast = vec![stand(Role::Boss, 900.0, 300.0, true), stand(Role::Hero, 400.0, 245.0, false)];
+    let stand = |role, x, h, flip| Actor {
+        role,
+        pose: 0,
+        travel: None,
+        at: Spot { x, y: FLOOR, h },
+        flip,
+        hold: false,
+        shadow: false,
+    };
+    let mut cast = vec![
+        stand(Role::Boss, 900.0, 300.0, true),
+        stand(Role::Hero, 400.0, 245.0, false),
+    ];
     if mate {
         cast.insert(1, stand(Role::Ally, 225.0, 238.0, false));
     }
@@ -45,38 +56,123 @@ impl App {
         self.draw_boss_lineup(boss, mate, t, is_gauntlet);
         let (villain, thief) = (self.main_villain(&bosses), self.body_thief(&bosses));
         if is_gauntlet {
-            self.ui.text(tr3("TODOS OS VILÕES · 9 CASAS EXCLUSIVAS DO SANTUÁRIO · OBORO NO CUME", "ALL VILLAINS · 9 EXCLUSIVE SANCTUARY HOUSES · OBORO AT THE SUMMIT", "TODOS LOS VILLANOS · 9 CASAS EXCLUSIVAS DEL SANTUARIO · OBORO EN LA CIMA"), VW / 2.0, 148.0, 15.0, hex("#ffcc33"), Align::Center, true);
+            self.ui.text(
+                tr3(
+                    "TODOS OS VILÕES · 9 CASAS EXCLUSIVAS DO SANTUÁRIO · OBORO NO CUME",
+                    "ALL VILLAINS · 9 EXCLUSIVE SANCTUARY HOUSES · OBORO AT THE SUMMIT",
+                    "TODOS LOS VILLANOS · 9 CASAS EXCLUSIVAS DEL SANTUARIO · OBORO EN LA CIMA",
+                ),
+                VW / 2.0,
+                148.0,
+                15.0,
+                hex("#ffcc33"),
+                Align::Center,
+                true,
+            );
         } else if thief == Some(boss) {
-            self.ui.text(tr3("DEPOIS DA FASE 1, TOMA O CORPO DO SEU LUTADOR", "AFTER PHASE 1, TAKES THE BODY OF YOUR FIGHTER", "DESPUÉS DE LA FASE 1, TOMA EL CUERPO DE TU LUCHADOR"), VW / 2.0, 148.0, 15.0, hex(THEFT), Align::Center, true);
+            self.ui.text(
+                tr3(
+                    "DEPOIS DA FASE 1, TOMA O CORPO DO SEU LUTADOR",
+                    "AFTER PHASE 1, TAKES THE BODY OF YOUR FIGHTER",
+                    "DESPUÉS DE LA FASE 1, TOMA EL CUERPO DE TU LUCHADOR",
+                ),
+                VW / 2.0,
+                148.0,
+                15.0,
+                hex(THEFT),
+                Align::Center,
+                true,
+            );
         }
         self.pick_strip(cursor, total, |app, tile| {
             let gauntlet_tile = tile.slot == bosses.len();
-            let index = if gauntlet_tile { summit } else { bosses[tile.slot] };
-            app.face_tile(index, tile.x, tile.y, tile.size, if tile.hot { 1.0 } else { RESTING });
+            let index = if gauntlet_tile {
+                summit
+            } else {
+                bosses[tile.slot]
+            };
+            app.face_tile(
+                index,
+                tile.x,
+                tile.y,
+                tile.size,
+                if tile.hot { 1.0 } else { RESTING },
+            );
             if gauntlet_tile {
-                app.ui.text(tr3("SANTUÁRIO", "SANCTUARY", "SANTUARIO"), tile.x + tile.size / 2.0, 508.0, 11.0, hex("#ffcc33"), Align::Center, true);
-                app.ui.text(tr3("FASE FINAL", "FINAL PHASE", "FASE FINAL"), tile.x + tile.size / 2.0, 625.0, 11.0, hex("#ff5a6e"), Align::Center, true);
+                app.ui.text(
+                    tr3("SANTUÁRIO", "SANCTUARY", "SANTUARIO"),
+                    tile.x + tile.size / 2.0,
+                    508.0,
+                    11.0,
+                    hex("#ffcc33"),
+                    Align::Center,
+                    true,
+                );
+                app.ui.text(
+                    tr3("FASE FINAL", "FINAL PHASE", "FASE FINAL"),
+                    tile.x + tile.size / 2.0,
+                    625.0,
+                    11.0,
+                    hex("#ff5a6e"),
+                    Align::Center,
+                    true,
+                );
             } else {
                 if Some(index) == thief {
-                    app.ui.text(tr3("ROUBA CORPOS", "BODY THIEF", "ROBA CUERPOS"), tile.x + tile.size / 2.0, 508.0, 11.0, hex(THEFT), Align::Center, true);
+                    app.ui.text(
+                        tr3("ROUBA CORPOS", "BODY THIEF", "ROBA CUERPOS"),
+                        tile.x + tile.size / 2.0,
+                        508.0,
+                        11.0,
+                        hex(THEFT),
+                        Align::Center,
+                        true,
+                    );
                 }
                 if Some(index) == villain && !app.boss_progression.is_final_gauntlet() {
-                    app.ui.text(tr3("VILÃO ATUAL", "MAIN VILLAIN", "VILLANO ACTUAL"), tile.x + tile.size / 2.0, 625.0, 11.0, hex("#ffcc33"), Align::Center, true);
+                    app.ui.text(
+                        tr3("VILÃO ATUAL", "MAIN VILLAIN", "VILLANO ACTUAL"),
+                        tile.x + tile.size / 2.0,
+                        625.0,
+                        11.0,
+                        hex("#ffcc33"),
+                        Align::Center,
+                        true,
+                    );
                 }
             }
         });
         let label = if is_gauntlet {
-            tr3("SUBIR AS CASAS DO ECLIPSE", "CLIMB THE ECLIPSE HOUSES", "SUBIR LAS CASAS DEL ECLIPSE").to_string()
+            tr3(
+                "SUBIR AS CASAS DO ECLIPSE",
+                "CLIMB THE ECLIPSE HOUSES",
+                "SUBIR LAS CASAS DEL ECLIPSE",
+            )
+            .to_string()
         } else {
-            format!("{} {}", tr3("ENFRENTAR", "FACE", "ENFRENTAR A"), self.reg.chars[boss].name.to_uppercase())
+            format!(
+                "{} {}",
+                tr3("ENFRENTAR", "FACE", "ENFRENTAR A"),
+                self.reg.chars[boss].name.to_uppercase()
+            )
         };
         self.pick_button(
             &label,
             stagecraft::light(rgb(self.reg.chars[boss].color)),
-            tr3("Esq/Dir escolhe · Enter/A confirma · Esc/B volta aos lutadores", "Left/Right chooses · Enter/A confirms · Esc/B goes back to the fighters", "Izq/Der elige · Enter/A confirma · Esc/B vuelve a los luchadores"),
+            tr3(
+                "Esq/Dir escolhe · Enter/A confirma · Esc/B volta aos lutadores",
+                "Left/Right chooses · Enter/A confirms · Esc/B goes back to the fighters",
+                "Izq/Der elige · Enter/A confirma · Esc/B vuelve a los luchadores",
+            ),
         );
         match self.pick_answer(cursor, total) {
-            Answer::Browse(page) => self.screen = Screen::Cutscene { kind: arcade::BOSS_PICK, page, t },
+            Answer::Browse(page) => {
+                self.screen = Screen::Cutscene {
+                    kind: arcade::BOSS_PICK,
+                    page,
+                    t,
+                }
+            }
             Answer::Accept => {
                 self.audio.sfx("confirm");
                 plates::release();
@@ -105,7 +201,12 @@ impl App {
         let entry = &self.reg.chars[boss];
         let house = crate::boss::saga::house_for(&entry.id);
         let name = if is_gauntlet {
-            tr3("SANTUÁRIO DO ECLIPSE", "ECLIPSE SANCTUARY", "SANTUARIO DEL ECLIPSE").to_string()
+            tr3(
+                "SANTUÁRIO DO ECLIPSE",
+                "ECLIPSE SANCTUARY",
+                "SANTUARIO DEL ECLIPSE",
+            )
+            .to_string()
         } else {
             entry.name.to_uppercase()
         };
@@ -118,14 +219,44 @@ impl App {
         let shot = Shot {
             plate: plates::set(&entry.id).arena[0],
             becomes: None,
-            view: [View { x: 640.0, y: 420.0, zoom: 1.12 }, View { x: 640.0, y: 400.0, zoom: 1.04 }],
+            view: [
+                View {
+                    x: 640.0,
+                    y: 420.0,
+                    zoom: 1.12,
+                },
+                View {
+                    x: 640.0,
+                    y: 400.0,
+                    zoom: 1.04,
+                },
+            ],
             secs: 6.0,
             cast: lineup(mate.is_some()),
             effect: Effect::Calm,
             titled: false,
         };
-        let beat = Beat { kind: arcade::BOSS_PICK, page: 0, pages: 1, who: 0, turn: 0, ally: mate.is_some(), form: 1 };
+        let beat = Beat {
+            kind: arcade::BOSS_PICK,
+            page: 0,
+            pages: 1,
+            who: 0,
+            turn: 0,
+            ally: mate.is_some(),
+            form: 1,
+        };
         self.play_shot(&shot, &beat, &cast, t);
-        self.pick_heading((tr3("ESCOLHA O CHEFE FINAL", "CHOOSE THE FINAL BOSS", "ELIGE AL JEFE FINAL"), &name, &line), stagecraft::light(color));
+        self.pick_heading(
+            (
+                tr3(
+                    "ESCOLHA O CHEFE FINAL",
+                    "CHOOSE THE FINAL BOSS",
+                    "ELIGE AL JEFE FINAL",
+                ),
+                &name,
+                &line,
+            ),
+            stagecraft::light(color),
+        );
     }
 }

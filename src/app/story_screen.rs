@@ -49,6 +49,10 @@ impl App {
         if self.story_epilogue(&run, t, dt) {
             return;
         }
+        if self.story_campfire_active() {
+            self.story_campfire_page(t, dt);
+            return;
+        }
         let talking = prefight::pending(&run);
         let briefing = !talking && crate::story::briefing::pending(&run);
         let briefing_choice = briefing && crate::story::briefing::choosing(&run);
@@ -144,7 +148,7 @@ impl App {
         self.screen = Screen::Story { t: t + dt };
     }
 
-    fn save_story_progress(&self) {
+    pub(crate) fn save_story_progress(&self) {
         let Some(run) = self.story.as_ref() else { return };
         let Some(entry) = self.reg.chars.get(self.sel.0) else { return };
         crate::story::checkpoint::record(crate::story::Next::StageCleared, run, &entry.key, self.pal[0]);

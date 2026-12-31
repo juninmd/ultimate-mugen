@@ -1,6 +1,7 @@
 #[path = "story/advance.rs"]
 mod advance;
 mod boss_chapter;
+mod campfire;
 #[path = "story/bonus.rs"]
 mod bonus;
 #[path = "story/epilogue.rs"]
@@ -235,8 +236,8 @@ impl App {
             let Some(run) = self.story.as_mut() else { return; };
             match run.phase {
                 Phase::Defeated if run.can_continue() => run.continue_fight(),
-                Phase::Defeated | Phase::Victory => { self.story_quit(); return; }
-                Phase::Cleared => { run.phase = Phase::Intro; self.screen = Screen::Story { t: 0.0 }; return; }
+                Phase::Defeated | Phase::Victory => { drop(run); self.story_quit(); return; }
+                Phase::Cleared => { drop(run); self.story_resume_cleared(); return; }
                 Phase::Intro => {}
             }
         }

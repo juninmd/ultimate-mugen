@@ -7,14 +7,16 @@ mod frontiers;
 mod frontiers_props;
 mod frontiers_props_b;
 mod paris;
+mod sanctuary;
+mod streets;
 mod wonders;
 mod wonders_b;
 
-pub const ALL_STAGE_IDS: [&str; 28] = [
+pub const ALL_STAGE_IDS: [&str; 33] = [
     "dojo", "neon", "bamboo", "plains", "spirit", "volcano", "brazil", "great_wall", "petra", "christ_redeemer", "texas", "chichen_itza",
     "colosseum", "taj_mahal", "pyramids_giza", "hanging_gardens", "temple_artemis", "statue_zeus", "mausoleum_halicarnassus",
     "colossus_rhodes", "lighthouse_alexandria", "paris", "glacier_lagoon", "sky_archipelago", "atlantis_depths", "steampunk_foundry",
-    "haunted_hollow", "orbital_station",
+    "haunted_hollow", "orbital_station", "junkyard", "street_bar", "street_restaurant", "barbershop", "football_pitch",
 ];
 
 const DEFAULT_MOTES: [Motes; 1] = [dust(18, 0xffffff, 0.25)];
@@ -25,7 +27,9 @@ pub fn profile_for(id: &str) -> &'static Profile {
     classic::profile(id)
         .or_else(|| wonders::profile(id))
         .or_else(|| frontiers::profile(id))
+        .or_else(|| streets::profile(id))
         .or_else(|| finale::profile(id))
+        .or_else(|| sanctuary::profile(id))
         .or_else(|| challengers::profile(id))
         .unwrap_or(&DEFAULT)
 }

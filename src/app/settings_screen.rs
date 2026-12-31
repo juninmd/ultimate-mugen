@@ -13,6 +13,7 @@ mod gameplay_rows;
 mod accessibility_rows; use accessibility_rows::AccessAct;
 mod backup_rows; use backup_rows::backup_rows;
 mod lite_rows; use lite_rows::LiteAct;
+mod theme_rows; use crate::tweaks::theme_edit::ThemeAct;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Act {
@@ -60,6 +61,7 @@ enum Act {
     ImportSettings,
     Reset,
     Info,
+    Theme(ThemeAct),
 }
 
 struct Row {
@@ -70,7 +72,7 @@ struct Row {
     level: Option<u8>,
 }
 
-const TABS: [(&str, &str, &str); 8] = [
+const TABS: [(&str, &str, &str); 9] = [
     ("VÍDEO", "VIDEO", "VÍDEO"),
     ("ÁUDIO", "AUDIO", "AUDIO"),
     ("CONTROLES", "CONTROLS", "CONTROLES"),
@@ -79,6 +81,7 @@ const TABS: [(&str, &str, &str); 8] = [
     ("ACESSIBILIDADE", "ACCESSIBILITY", "ACCESIBILIDAD"),
     ("SOBRE", "ABOUT", "ACERCA DE"),
     ("DESEMPENHO", "PERFORMANCE", "RENDIMIENTO"),
+    ("TEMA", "THEME", "TEMA"),
 ];
 
 fn row(act: Act, label: &str, value: impl Into<String>, hint: &str) -> Row {
@@ -267,6 +270,7 @@ impl App {
             3 => self.gameplay_rows(),
             5 => self.accessibility_rows(),
             7 => lite_rows::rows(s),
+            8 => theme_rows::rows(),
             4 => vec![row(
                 Act::Language,
                 tr("Idioma", "Language"),
@@ -321,6 +325,12 @@ impl App {
         let go = ok || dir != 0;
         if let Act::Access(act) = act {
             return go && self.accessibility_adjust(act, step);
+        }
+        if let Act::Theme(act) = act {
+            if go && crate::tweaks::theme_edit::adjust(act, step) {
+                self.audio.sfx("select");
+            }
+            return false;
         }
         if ok && matches!(act, Act::ExportSettings) {
             self.export_settings_action();

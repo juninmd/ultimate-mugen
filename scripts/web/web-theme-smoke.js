@@ -27,8 +27,7 @@ const server = staticServer(dir, types);
   const state = () => page.evaluate(() => { try { return JSON.parse(window.__ume_state || 'null'); } catch { return null; } });
   const key = async (k, wait = 700) => {
     await page.keyboard.down(k);
-    await page.waitForTimeout(120);
-    await frames(2);
+    await page.waitForTimeout(200);
     await page.keyboard.up(k);
     await frames(4);
     await page.waitForTimeout(wait);

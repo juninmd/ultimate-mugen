@@ -1,5 +1,6 @@
 #[path = "story/advance.rs"]
 mod advance;
+mod boss_chapter;
 #[path = "story/bonus.rs"]
 mod bonus;
 #[path = "story/epilogue.rs"]
@@ -121,29 +122,25 @@ impl App {
     }
 
     pub(crate) fn story_win(&mut self) {
-        if self.nemesis_falls_in_the_street() || self.story_bonus_begin() {
-            return;
-        }
+        if self.nemesis_falls_in_the_street() || self.story_bonus_begin() { return; }
         let gained = self.story_fight_score() + self.story_bonus_reward();
         let remaining = self.story_remaining_life();
-        let Some(run) = self.story.as_mut() else { return };
-        let next = run.won_fight(gained, remaining);
-        crate::story::checkpoint::record(next, run, &self.reg.chars[self.sel.0].key, self.pal[0]);
+        let next = {
+            let Some(run) = self.story.as_mut() else { return; };
+            let next = run.won_fight(gained, remaining);
+            crate::story::checkpoint::record(next, run, &self.reg.chars[self.sel.0].key, self.pal[0]);
+            next
+        };
         match next {
-            Next::Wave if !crate::story::prefight::pending(run) => {
-                if self.story_advance_in_place() {
-                    self.screen = Screen::Fight;
-                } else {
-                    self.audio.stop_music();
-                    self.story_prepare_fight();
-                    self.screen = Screen::Vs { t: 1.8, step: 0 };
+            Next::Wave if !self.story.as_ref().is_some_and(crate::story::prefight::pending) => {
+                if self.story_maybe_boss_chapter() { return; }
+                if self.story_advance_in_place() { self.screen = Screen::Fight; } else {
+                    self.audio.stop_music(); self.story_prepare_fight(); self.screen = Screen::Vs { t: 1.8, step: 0 };
                 }
             }
             _ => {
                 if matches!(next, Next::Finished) && self.boss_progression.on_story_clear(crate::boss::BossProgression::story_reward(&self.reg.chars)).is_some() { self.audio.sfx("unlock"); }
-                self.audio.stop_music();
-                self.session = None;
-                self.screen = Screen::Story { t: 0.0 };
+                self.audio.stop_music(); self.session = None; self.screen = Screen::Story { t: 0.0 };
             }
         }
     }
@@ -234,13 +231,16 @@ impl App {
     }
 
     pub(crate) fn story_resume(&mut self) {
-        let Some(run) = self.story.as_mut() else { return };
-        match run.phase {
-            Phase::Defeated if run.can_continue() => run.continue_fight(),
-            Phase::Defeated | Phase::Victory => { self.story_quit(); return; }
-            Phase::Cleared => { run.phase = Phase::Intro; self.screen = Screen::Story { t: 0.0 }; return; }
-            Phase::Intro => {}
+        {
+            let Some(run) = self.story.as_mut() else { return; };
+            match run.phase {
+                Phase::Defeated if run.can_continue() => run.continue_fight(),
+                Phase::Defeated | Phase::Victory => { self.story_quit(); return; }
+                Phase::Cleared => { run.phase = Phase::Intro; self.screen = Screen::Story { t: 0.0 }; return; }
+                Phase::Intro => {}
+            }
         }
+        if self.story_maybe_boss_chapter() { return; }
         self.story_prepare_fight();
         self.screen = Screen::Vs { t: 0.0, step: 0 };
     }

@@ -31,6 +31,7 @@ mod fate_overlay;
 mod usurper;
 pub(crate) mod possession;
 pub(crate) mod rivalry;
+pub(crate) mod boss_intro;
 
 impl App {
     pub(crate) fn player_char_id(&self) -> String {
@@ -199,7 +200,7 @@ impl App {
             return;
         }
         self.screen = if is_boss {
-            Screen::Cutscene { kind: self.phase_scene(boss_count), page: 0, t: 0.0 }
+            Screen::Cutscene { kind: boss_intro::BOSS_INTRO, page: 0, t: 0.0 }
         } else if index == 0 {
             self.begin_arcade_first_fight();
             return;

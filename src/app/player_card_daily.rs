@@ -125,7 +125,10 @@ impl App {
             480.0,
             520.0,
             630.0,
-            92.0 + (reward.finished.len() + usize::from(reward.boss_record.is_some()) + usize::from(reward.streak_bonus > 0)) as f32 * 30.0,
+            92.0 + (reward.finished.len()
+                + usize::from(reward.boss_record.is_some())
+                + usize::from(reward.streak_bonus > 0)) as f32
+                * 30.0,
         );
         let index = self.fighter_index(&reward.fighter);
         let color = index
@@ -134,10 +137,12 @@ impl App {
         self.ui.adapted_glass(x, y, w, h, color, 1.0);
         let (before, after) = (mastery(reward.xp_before), mastery(reward.xp_after));
         let lv = tr3("NV", "LV", "NV");
+        let rank = crate::player_card::title(after.level);
         let title = format!(
-            "{} · {lv} {}",
+            "{} · {lv} {} · {}",
             self.fighter_name(&reward.fighter).to_uppercase(),
-            after.level
+            after.level,
+            rank.to_uppercase()
         );
         self.ui
             .text(&title, x + 20.0, y + 32.0, 22.0, WHITE, Align::Left, true);
@@ -211,11 +216,29 @@ impl App {
         }
         if let Some(best) = &reward.boss_record {
             let row = y + 112.0 + reward.finished.len() as f32 * 30.0;
-            self.ui.text(&boss_record_line(best), x + 20.0, row, 17.0, hex("#ffcc33"), Align::Left, true);
+            self.ui.text(
+                &boss_record_line(best),
+                x + 20.0,
+                row,
+                17.0,
+                hex("#ffcc33"),
+                Align::Left,
+                true,
+            );
         }
         if reward.streak_bonus > 0 {
-            let row = y + 112.0 + (reward.finished.len() + usize::from(reward.boss_record.is_some())) as f32 * 30.0;
-            self.ui.text(&streak_line(reward.streak, reward.streak_bonus), x + 20.0, row, 17.0, hex("#ff9f1a"), Align::Left, true);
+            let row = y
+                + 112.0
+                + (reward.finished.len() + usize::from(reward.boss_record.is_some())) as f32 * 30.0;
+            self.ui.text(
+                &streak_line(reward.streak, reward.streak_bonus),
+                x + 20.0,
+                row,
+                17.0,
+                hex("#ff9f1a"),
+                Align::Left,
+                true,
+            );
         }
     }
 }

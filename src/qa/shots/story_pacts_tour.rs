@@ -96,6 +96,8 @@ pub async fn run(app: &mut App, dir: &str) {
     println!("pact 1 chose side 1: {:?}", after);
     cap_screen(app, dir, "story-pacts-02-outcome", 30).await;
 
+    cap_screen(app, dir, "pact-summary_after-02-outcome-choices", 30).await;
+
     story_run(app, hero, 1, Phase::Intro, vec![1]);
     app.screen = Screen::Story { t: 8.0 };
     cap_screen(app, dir, "story-pacts-03-witness-subway", 30).await;

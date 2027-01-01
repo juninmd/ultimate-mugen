@@ -1,4 +1,5 @@
 mod app;
+mod training_frame_overlay;
 
 mod easter;
 mod cinematic;

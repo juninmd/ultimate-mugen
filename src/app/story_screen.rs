@@ -58,7 +58,8 @@ impl App {
         let briefing_choice = briefing && crate::story::briefing::choosing(&run);
         let pacting = !talking && !briefing && pact::pending(&run);
         let choosing_helper = !talking && !briefing && helper::pending(&run);
-        let deciding = !talking && (choice::pending(&run) || pacting || choosing_helper || briefing_choice);
+        let branching = !talking && !briefing && !pacting && !choosing_helper && crate::story::branch::pending(&run);
+        let deciding = !talking && (choice::pending(&run) || pacting || choosing_helper || briefing_choice || branching);
         if choosing_helper {
             let confirmed = self.c.pressed(nav::OK | nav::START) && t > 0.35;
             if self.story_helper_input(&run, confirmed) {
@@ -94,6 +95,17 @@ impl App {
                     return;
                 }
             }
+        } else if branching {
+            let confirmed = self.c.pressed(nav::OK | nav::START) && t > 0.35;
+            let road = self
+                .story_branch_page(&run, accent, t)
+                .or_else(|| if self.c.pressed(nav::LEFT) { Some(0) } else { None })
+                .or_else(|| if self.c.pressed(nav::RIGHT) { Some(1) } else { None })
+                .or_else(|| confirmed.then_some(0));
+            if let Some(road) = road {
+                self.decide_branch(road);
+                return;
+            }
         } else if deciding {
             if let Some(mercy) = self.story_mercy_choice(&run, accent, t) {
                 self.decide_mercy(mercy);
@@ -112,6 +124,7 @@ impl App {
         let prompt = match run.phase {
             _ if talking => crate::i18n::tr3("OK para avançar", "OK to advance", "OK para avanzar"),
             _ if briefing && !briefing_choice => crate::i18n::tr3("OK para avançar", "OK to advance", "OK para avanzar"),
+            _ if branching => crate::story::branch::hint(),
             Phase::Defeated if run.can_continue() => text::continue_with_credit(),
             Phase::Defeated | Phase::Victory => text::quit_label(),
             _ => text::press_start(),
@@ -160,6 +173,18 @@ impl App {
         let Some(consequence) = pact::choose(&mut run.pacts, stage, side) else { return };
         run.life = (run.life + consequence.life_delta).clamp(0.0, 1.0);
         run.score += consequence.score_bonus;
+        self.save_story_progress();
+        self.audio.sfx("confirm");
+        self.screen = Screen::Story { t: 0.0 };
+    }
+
+    pub(crate) fn decide_branch(&mut self, road: u8) {
+        let Some(run) = self.story.as_mut() else { return };
+        if crate::story::branch::apply(run, road).is_none() {
+            return;
+        }
+        run.phase = Phase::Intro;
+        run.campfire = 0;
         self.save_story_progress();
         self.audio.sfx("confirm");
         self.screen = Screen::Story { t: 0.0 };

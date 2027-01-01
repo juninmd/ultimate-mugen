@@ -11,6 +11,10 @@ impl App {
         if !done && self.story_start_campfire() {
             return;
         }
+        if self.story.as_ref().is_some_and(crate::story::branch::pending) {
+            self.screen = crate::app::Screen::Story { t: 0.0 };
+            return;
+        }
         if let Some(run) = self.story.as_mut() {
             run.campfire = 0;
             run.phase = crate::story::Phase::Intro;

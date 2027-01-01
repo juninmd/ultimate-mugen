@@ -4,7 +4,7 @@ use crate::controls::Controls;
 use crate::hud::Hud;
 use crate::render::{Gfx, MatchRenderer};
 #[path = "session/awakening.rs"] mod awakening;
-#[path = "session/tension.rs"] mod tension;
+#[path = "session/tension.rs"] mod tension; #[path = "session/training_frame_state.rs"] mod training_frame_state;
 mod shortcut; mod scene_hold; mod grudge; mod street_events; mod ring_input; mod street_input; mod replay_cursor; mod intro_skip; mod training_refill; mod driver; mod pilot_bits; #[cfg(test)] mod arena_tests; #[cfg(test)] mod driver_tests; pub mod debug_ctrl; pub mod dummy; pub mod dummy_tape; pub mod dummy_learn; mod training_snapshot; pub use training_snapshot::TrainingSnapshot;
 use crate::stages::Stage;
 use crate::ui::Ui;
@@ -54,11 +54,10 @@ pub struct Session {
     /// initial RNG seed of the match (stored in replays so a recorded fight rebuilds identically)
     pub seed: u32,
     tag_last: [Option<usize>; 2], tension_tick: u32, learner: dummy_learn::PlayerModel,
-    pub training_snap: Option<TrainingSnapshot>,
+    pub training_snap: Option<TrainingSnapshot>, pub training_frame: training_frame_state::TrainingFrameState,
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     pub net: Option<crate::netlink::NetLink>,
 }
-
 
 impl Session {
     /// Netplay settings a replay stores; the browser and mobile builds never open a socket.
@@ -180,7 +179,7 @@ impl Session {
             speed: 1.0,
             seed,
             tag_last: [None; 2], tension_tick: 0, learner: Default::default(),
-            training_snap: None,
+            training_snap: None, training_frame: training_frame_state::TrainingFrameState::new(),
             #[cfg(not(any(target_os = "android", target_os = "ios")))]
             net: None,
         }
@@ -195,7 +194,7 @@ impl Session {
     }
     pub fn training_reset(&mut self) {
         self.m.training_reset();
-        self.inputs.clear();
+        self.inputs.clear(); self.training_frame.reset();
     }
     pub fn set_training_infinite(&mut self, on: bool) {
         self.training_infinite = on && self.m.training;
@@ -250,7 +249,7 @@ impl Session {
         if self.training_infinite {
             training_refill::refill(&mut self.m);
         }
-        self.vfx.human = self.human_ids();
+        self.training_frame.tick(&self.m); self.vfx.human = self.human_ids();
         self.vfx.tick(&self.m); self.step_street_events(); self.vfx.stage_objects(&mut self.m);
         crate::match_stats::observe(&self.m);
         self.drain_events(c, audio);
@@ -660,7 +659,7 @@ impl Session {
         self.vfx.draw_cinema_bars(ui);
         let cpu = self.cpu_ids();
         let dummy = self.dummy_plan();
-        self.hud.draw(ui, g, &self.m, ui.t, self.team.as_ref(), &human, &cpu, dummy, self.training_infinite);
+        self.hud.draw(ui, g, &self.m, ui.t, self.team.as_ref(), &human, &cpu, dummy, self.training_infinite); crate::training_frame_overlay::draw(ui, self.training_frame.overlay, self.training_frame.last);
         crate::hud::opacity::hud(|| crate::power_arena::minimap(ui, &self.m, &human));
         self.hud.draw_kill_feed(ui, &self.m);
         if !self.paused && !self.vfx.draw_scene(ui, g) { self.vfx.draw_cutin(ui, g, &self.m); self.vfx.draw_banners(ui); }

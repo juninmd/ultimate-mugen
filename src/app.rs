@@ -51,7 +51,7 @@ mod menu_view; mod menu_device; mod menu_icons;
 mod face_tile; mod menu_focus; mod menu_tiles;
 mod menu_return;
 mod select_lockin;
-mod first_fight_hint; mod onboarding; mod fight_prompts; mod difficulty; mod results_progress;
+mod first_fight_hint; mod onboarding; mod fight_prompts; mod difficulty; mod results_progress; mod results_mastery;
 mod screen_fade;
 mod mode;
 mod screen;
@@ -71,7 +71,7 @@ mod story_studio_screen;
 mod epilogue_studio_screen;
 pub(crate) use story_studio_screen::StudioState;
 pub(crate) use epilogue_studio_screen::EpiState;
-mod player_card_card; mod player_card_daily; mod player_card_progress; pub(crate) mod player_card_edit; mod player_card_fighter; mod player_card_lists; mod player_card_screen;
+mod player_card_card; mod player_card_daily; mod player_card_reward; mod player_card_progress; pub(crate) mod player_card_edit; mod player_card_fighter; mod player_card_lists; mod player_card_screen;
 mod title_screen; mod title_epic;
 #[cfg(target_arch = "wasm32")]
 mod web_import;

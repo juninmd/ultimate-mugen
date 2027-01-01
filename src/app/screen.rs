@@ -34,6 +34,9 @@ pub enum Screen {
     Tournament {
         t: f32,
     },
+    BossRush {
+        t: f32,
+    },
     /// Power Arena setup: squad size, enemy count and kind
     ArenaSetup {
         row: usize,

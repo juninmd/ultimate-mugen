@@ -110,6 +110,10 @@ impl App {
                 13 => self.open_online(),
                 14 => self.open_character_sheets(),
                 15 => self.open_boss_setup(),
+                17 => {
+                    self.set_mode(Mode::BossRush);
+                    self.go(Screen::Select { cur: [self.sel.0, self.sel.1], picking: 0, picked: [None, None] });
+                }
                 super::arena3d::SLOT => self.open_arena3d(),
                 _ if cfg!(target_arch = "wasm32") => self.screen = Screen::Title,
                 _ => self.quit = true,

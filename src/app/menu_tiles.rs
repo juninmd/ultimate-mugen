@@ -3,11 +3,11 @@ use super::menu_icons::ICON_OF;
 use super::*;
 use crate::ui_tokens::*;
 
-const ROWS: usize = 9;
+const ROWS: usize = 10;
 const GAP: f32 = 10.0;
 const TILE_W: f32 = (LIST_W - GAP) / 2.0;
-const PITCH: f32 = 53.0;
-const TILE_H: f32 = 45.0;
+const PITCH: f32 = 48.0;
+const TILE_H: f32 = 42.0;
 const TOP: f32 = 184.0;
 const SLANT: f32 = 12.0;
 const GROW: f32 = 4.0;
@@ -123,10 +123,10 @@ mod tests {
 
     #[test]
     fn sideways_moves_change_column_and_stay_on_real_items() {
-        assert_eq!(step_right(1, 18), 10);
-        assert_eq!(step_right(8, 18), 17);
-        assert_eq!(step_right(12, 18), 12);
-        assert_eq!(step_left(10), 1);
+        let n = MENU.len();
+        assert_eq!(step_right(1, n), 11);
+        assert_eq!(step_right(8, n), 18);
+        assert_eq!(step_left(11), 1);
         assert_eq!(step_left(4), 4);
     }
 

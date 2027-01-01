@@ -27,6 +27,7 @@ pub mod script;
 mod stages;
 mod tally;
 pub mod text;
+pub mod true_ending;
 
 pub use helper::HelperPick;
 pub use run::{Next, Phase, StoryRun};

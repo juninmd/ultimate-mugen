@@ -41,6 +41,8 @@ pub(crate) struct ArcadeRun {
     pub(crate) rivalry_done: Option<usize>,
     pub(crate) word_rung: Option<usize>,
     pub(crate) word_resume: Option<usize>,
+    pub(crate) defeat_word_rung: Option<usize>,
+    pub(crate) defeat_word_resume: Option<usize>,
 }
 
 impl ArcadeRun {
@@ -74,6 +76,8 @@ impl ArcadeRun {
             rivalry_done: None,
             word_rung: None,
             word_resume: None,
+            defeat_word_rung: None,
+            defeat_word_resume: None,
         }
     }
 

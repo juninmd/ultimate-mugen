@@ -37,6 +37,7 @@ pub(crate) mod boss_intro;
 pub(crate) mod chronicle;
 pub(crate) mod destiny;
 pub(crate) mod victory_word;
+pub(crate) mod defeat_word;
 
 impl App {
     pub(crate) fn player_char_id(&self) -> String {

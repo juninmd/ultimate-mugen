@@ -17,6 +17,15 @@ impl App {
             self.survival_over(1, false);
             return;
         }
+        if self.mode == Mode::BossRush && self.replaying.take().is_some() {
+            self.boss_rush_quit();
+            return;
+        }
+        // boss rush: win advances, loss ends the gauntlet
+        if self.mode == Mode::BossRush && self.replaying.is_none() {
+            if winner == 0 { self.boss_rush_win(); } else { self.boss_rush_loss(); }
+            return;
+        }
         // survival: win advances to the next opponent, loss ends the run
         if matches!(
             self.mode,

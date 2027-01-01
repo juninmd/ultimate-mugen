@@ -216,7 +216,7 @@ mod tests {
 
     #[test]
     fn pact_summary_shows_choices_and_ending() {
-        use super::pact::Pacts;
+        use super::super::pact::Pacts;
         let pacts = Pacts { choices: vec![0, 1, 0] };
         let lang = Lang::En;
         let summary = pact_summary(&pacts, &StoryRun::default(), lang);

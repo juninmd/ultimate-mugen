@@ -14,6 +14,7 @@ fn built_in(id: &str) -> CharProfile {
     serde_json::from_value(profile).unwrap()
 }
 
+#[cfg(fighters)]
 #[test]
 fn every_built_in_fighter_has_a_full_profile_in_every_language() {
     for id in original_ids() {

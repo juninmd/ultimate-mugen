@@ -1,0 +1,293 @@
+<!DOCTYPE HTML>
+<html lang="en" class="navy sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Lutadores 3D - Ultimate MUGEN Wiki</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Guides for players, creators and contributors of Ultimate MUGEN">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon.svg">
+        <link rel="shortcut icon" href="../favicon.png">
+        <link rel="stylesheet" href="../css/variables.css">
+        <link rel="stylesheet" href="../css/general.css">
+        <link rel="stylesheet" href="../css/chrome.css">
+        <link rel="stylesheet" href="../css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="../fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="../highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="../tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="../ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "navy";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('navy')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Ultimate MUGEN Wiki</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/juninmd/ultimate-mugen" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="lutadores-3d"><a class="header" href="#lutadores-3d">Lutadores 3D</a></h1>
+<p>Status: entregue atrás da feature <code>model3d</code> do Cargo, ligada por padrão. Rollback: tirar <code>model3d</code> de <code>default</code> no <code>Cargo.toml</code> raiz; o jogo volta a desenhar os sprites 2D do doador e esconde a categoria 3D.</p>
+<h2 id="princípio"><a class="header" href="#princípio">Princípio</a></h2>
+<p>A simulação continua 2D. Hitboxes, física, máquina de estados e rollback nunca leem o modelo. Um lutador 3D é um lutador UMF completo, com golpes, caixas, sons e voz próprios, cujo desenho é trocado por um modelo GLB, então um lutador 3D luta contra um 2D com as mesmas regras. O modo leve (<code>lite::scale() &lt; 1</code>) desenha o modelo com uma amostra por pixel.</p>
+<h2 id="pipeline"><a class="header" href="#pipeline">Pipeline</a></h2>
+<ol>
+<li><code>Model::from_glb</code> lê o <code>.glb</code> (parser próprio sobre <code>serde_json</code>, texturas PNG via <code>png</code>).</li>
+<li><code>StateMap</code> (JSON) liga nomes de anim nativos (<code>anims</code>) ou faixas de estado MUGEN (<code>states</code>) a um clipe, loop, velocidade e <code>start</code> (segundo do clipe em que o golpe começa, padrão 0). Um clipe em laço com velocidade negativa toca de trás para frente.</li>
+<li>A pose é função pura de <code>anim_no</code>/<code>anim_elapsed</code> (ou <code>stateno</code>/<code>statetime</code>), skinning na CPU, seguro para rollback. A luta desenha a pose do fim do tick (<code>end_of_tick</code> em <code>src/model3d/pose_pick.rs</code>), para o congelamento do golpe parar no golpe e não no preparo: se o quadro de acerto abre no tick <code>n</code>, a arma deve estar à frente <code>n + 1</code> ticks depois do início.
+<ul>
+<li>Na luta, <code>src/model3d/fade.rs</code> mistura a última pose do clipe anterior com o novo em 4 ticks (<code>Model::pose_blend</code>), então golpe interrompido, golpe encadeado ou reação a golpe não pulam mais de pose em um quadro. Só guarda o clipe anterior de cada lutador para desenhar; a simulação nunca lê isso, então o rollback continua seguro.</li>
+</ul>
+</li>
+<li><code>Model::project</code> usa câmera ortográfica no plano da luta, sombreamento Lambert e triângulos de trás para frente, desenhados com <code>ume_shell::quad::draw_mesh</code> agrupados por textura.</li>
+</ol>
+<h2 id="no-jogo"><a class="header" href="#no-jogo">No jogo</a></h2>
+<ul>
+<li><code>src/model3d.rs</code> é a fachada (<code>draw</code>, <code>draw_fit</code>, <code>is_3d</code>, <code>portrait</code>); <code>src/model3d/specs.rs</code> encontra os modelos, embutidos ou importados.</li>
+<li>Luta: uma linha em <code>render.rs</code>. Painéis de seleção, versus e resultado: <code>draw_fit</code> dentro de <code>draw_char_fit</code>. Tiles e loading usam <code>portrait</code>.</li>
+<li>A seleção tem a categoria <code>3D</code>.</li>
+<li>A forma despertada troca para o segundo modelo (Ichigo: Hollow Total).</li>
+<li><code>src/model3d/aura.rs</code> desenha os efeitos só do 3D: rastro do <code>AfterImage</code> em cópias aditivas do quadro atual (Shunpo carmesim, Sonido dourado na forma Hollow) e uma barreira de reiatsu na defesa (estados 120-155) que pisca ao bloquear (150-155).</li>
+</ul>
+<h2 id="tecido"><a class="header" href="#tecido">Tecido</a></h2>
+<p><code>springs</code> no <code>model.json</code> lista cadeias de ossos pelo nome do nó (<code>chains</code>, da raiz para a ponta) com <code>stiffness</code>, <code>damping</code>, <code>gravity</code> e <code>inertia</code>. <code>ume_model3d::Springs</code> trata cada ponto da cadeia como partícula Verlet puxada para a pose animada, mantém o comprimento dos ossos e gira cada osso para a sua partícula; <code>inertia</code> define quanto o próprio movimento do lutador no cenário arrasta a cadeia para trás. <code>src/model3d/cloth.rs</code> roda uma vez por tick de jogo para cada lutador, recomeça depois de um salto de tempo (início de round, rollback) e nunca alimenta a simulação. Modelo sem <code>springs</code>, ou com nomes que não batem (a forma Hollow), é desenhado como antes. O Ichigo usa isso nas cinco abas do sobretudo.</p>
+<h2 id="rastro-da-espada"><a class="header" href="#rastro-da-espada">Rastro da espada</a></h2>
+<p><code>blade</code> no <code>model.json</code> descreve o fio da arma: <code>node</code> (o osso ou o nó da malha que a segura), <code>from</code> e <code>to</code> (dois pontos do fio no espaço desse nó, <code>to</code> é a ponta) e <code>color</code>. Durante um ataque, <code>src/model3d/trail.rs</code> amostra o mesmo clipe até 6 ticks antes e preenche a área que o fio cruzou, leve e sumindo com a idade; lâmina lenta não deixa nada. É função pura do clipe e do tick, então não guarda memória e para junto com o congelamento do golpe. O modo de qualidade baixa que desliga as imagens residuais também desliga o rastro. Modelo sem o nó (outra forma, sem espada) fica sem rastro.</p>
+<h2 id="arquivos"><a class="header" href="#arquivos">Arquivos</a></h2>
+<p>O zip de um lutador 3D traz estes arquivos em <code>sprites/</code>. Todo lutador que os tiver é desenhado em 3D, inclusive os importados, sem mudança em Rust.</p>
+<div class="table-wrapper"><table><thead><tr><th>Arquivo</th><th>Conteúdo</th></tr></thead><tbody>
+<tr><td><code>model.json</code></td><td><code>height</code> e <code>awakenedHeight</code> em pixels do cenário, e o mapa de clipes (<code>fallback</code>, <code>anims</code>, <code>states</code>), e <code>springs</code> (ver Tecido) e <code>blade</code> (ver Rastro da espada) opcionais</td></tr>
+<tr><td><code>model.glb</code></td><td>O modelo</td></tr>
+<tr><td><code>model_awakened.glb</code></td><td>Segundo modelo, opcional, para a forma desperta</td></tr>
+<tr><td><code>model_portrait.png</code></td><td>Retrato para os quadros e o carregamento</td></tr>
+</tbody></table>
+</div>
+<p>Na <a href="Arena-3D.html">Arena 3D</a> o mesmo modelo é desenhado em resolução cheia. O <code>model.json</code> pode levar <code>look</code> com as cores <code>glow</code>, <code>rim</code>, <code>outline</code>, <code>cloth</code> e <code>clothEdge</code> (hex) para ela.</p>
+<p>Os lutadores 3D são zips do repositório dos lutadores. Nenhum precisa de outro lutador: o zip leva tudo o que ele usa.</p>
+<h2 id="ferramentas"><a class="header" href="#ferramentas">Ferramentas</a></h2>
+<p><code>tools/retarget</code> (Python, só stdlib): <code>retarget.py</code> aplica os clipes de <code>clips.json</code> num rig de <code>rigs.json</code>; <code>autorig.py</code> cria esqueleto e pesos para malha sem rig; <code>keyposes.py &lt;in.glb&gt; &lt;out.glb&gt; &lt;rig&gt;</code> aplica os clipes feitos à mão de <code>keyposes.json</code> (postura Bankai, sequência de espada, Getsuga com preparo, carga e disparo, Juujishou, Shunpo, Cero, defesa e pose de vitória), com direções de membros em <code>[azimute, elevação]</code> e <code>bladeR</code> resolvido por <code>blade_solve.py</code> para apontar a Zangetsu, gravados a 60 quadros por segundo (<code>FPS</code> em <code>retarget.py</code>) para não pular chaves curtas, e <code>cloth</code> (0 a 1) numa pose faz o tecido solto girar junto com a parte do corpo que o guia: sem ele para pose em pé, em que o tecido pende, e 1 para pose deitada; <code>motion.py</code> é a camada de movimento que <code>keyposes.py</code> aplica em todo clipe feito à mão, para as poses não chegarem todas no mesmo quadro: o peito vem 2 quadros depois do quadril, a cabeça 4, o braço esquerdo 3 e o braço da espada 1; uma mola amortecida (<code>OMEGA</code> por parte do corpo, <code>ZETA</code> 0,5) dá um pequeno passar do ponto e voltar; clipes cuja primeira e última chave são a mesma pose fecham o loop sem emenda e ganham uma respiração lenta no peito, na cabeça e no braço livre. Quadril e pernas ficam como estão para os pés não deslizarem. <code>keyposes.py ... --stiff</code> grava sem ela (a saída antiga, idêntica byte a byte); <code>grip.py &lt;in.glb&gt; &lt;out.glb&gt; &lt;rig&gt;</code> fecha a mão direita em volta do cabo da espada (rigs com <code>grip</code> em <code>rigs.json</code>; a esquerda fica relaxada) gravando a rotação de repouso dos dedos, sem dados de animação, e roda depois de <code>keyposes.py</code> no <code>model.glb</code>. Folha de clipes: <code>cargo run --release -p ume-model3d --example clip_sheet -- &lt;modelo.glb&gt; &lt;saida.png&gt; Clip1,Clip2 &lt;quadros&gt;</code>. Retrato: <code>cargo run -p ume-model3d --example portrait</code>. Vozes: <code>tools/voices/generate.py &lt;id&gt;</code> (grava os arquivos de voz daquele lutador).</p>
+<h2 id="lutadores-montados-com-animações-prontas"><a class="header" href="#lutadores-montados-com-animações-prontas">Lutadores montados com animações prontas</a></h2>
+<p><code>tools/retarget/library_rig.py</code> e <code>tools/roster3d</code> montam um lutador em que o esqueleto e os clipes vêm da mesma biblioteca, então nada é adaptado de um corpo para outro e nenhuma pose é feita à mão. A biblioteca é a Universal Animation Library 1 e 2 do Quaternius (CC0); as duas têm a mesma pose de repouso. Descompacte os dois pacotes numa pasta e rode <code>npm i --no-save three@0.188 meshoptimizer@1.3</code> antes do passo 2.</p>
+<ol>
+<li><code>python3 tools/retarget/library_rig.py &lt;pacotes&gt; &lt;base.glb&gt; --bare</code> junta num GLB os clipes listados em <code>library.json</code>. Também grava <code>&lt;base&gt;.motion.json</code>: o deslocamento de cada clipe, tirado do osso raiz.</li>
+<li><code>node tools/roster3d/build.mjs &lt;base.glb&gt; &lt;pasta&gt;</code> simplifica o corpo, pinta por região de osso e adiciona máscara, equipamento, tecido e lâmina. Grava o modelo base e o despertado. Depois, <code>python3 tools/roster3d/pack.py &lt;glb&gt;...</code> compacta os dois.</li>
+<li><code>python3 tools/roster3d/kit.py &lt;kit.json&gt; &lt;base.motion.json&gt; &lt;pasta&gt;</code> grava o arquivo UMF e o <code>model.json</code>. O kit entra por cima do <code>base.json</code>, que guarda os quadros neutros, as caixas do corpo e os tempos dos golpes de todo lutador 3D, então o arquivo UMF gerado não depende de outro lutador. Ainda faltam os sons e a voz: liste os <code>snd_200_*</code> e <code>snd_210_*</code> no <code>meta.json</code> e rode <code>VOICE_CAST=&lt;voices.json&gt; tools/voices/generate.py &lt;id&gt;</code>. O <code>timing.json</code> marca onde cada golpe começa, acerta e termina dentro do clipe. Dessas marcas saem os quadros do golpe, o <code>start</code> do clipe e a velocidade, que segue a curva de deslocamento para os pés não deslizarem.</li>
+</ol>
+<p>Três lutadores são feitos assim, e um deles usa a forma <code>owl</code> de <a href="Efeitos.html">Efeitos</a>. Os kits moram no repositório dos lutadores, junto dos zips.</p>
+<h2 id="cenário-3d-aeroporto"><a class="header" href="#cenário-3d-aeroporto">Cenário 3D: Aeroporto</a></h2>
+<p><code>airport3d</code> ("Aeroporto 3D — Pôr do Sol") é um fundo 3D ao vivo atrás da mesma feature <code>model3d</code>: sem a feature o cenário some, sem outra mudança.</p>
+<ul>
+<li><code>assets/model3d/airport.glb</code> (128 KB) é gerado por <code>python3 tools/airport/build.py &lt;saida.glb&gt;</code> (só stdlib): aviões, terminal com fingers, torre de controle, pista, morros, nuvens e sol. Sem arte de terceiros.</li>
+<li>Clipe <code>ambient</code> (loop de 40 s): um jato pousa na pista ao fundo, outro taxia no pátio e um trator de bagagem cruza a vaga.</li>
+<li><code>Model::project_scene</code> (<code>crates/model3d/src/perspective.rs</code>) projeta em perspectiva (corte de plano próximo, Lambert plano, neblina por vértice, céu em gradiente) no mesmo <code>Raster</code> com z-buffer dos lutadores.</li>
+<li><code>src/model3d/airport.rs</code> renderiza 480x270 (320x180 no modo lite) a 30 Hz numa textura; com "fundo" desligado no lite aparece uma imagem estática da mesma cena.</li>
+</ul>
+<h2 id="golpes-do-ichigo"><a class="header" href="#golpes-do-ichigo">Golpes do Ichigo</a></h2>
+<p>Pulos: <code>D, U</code> ou <code>U, U</code> super pulo (também no ar), dois pulos aéreos, três dashes aéreos. Especiais: Getsuga Tenshou (<code>~D, DF, F, x</code>), Getsuga carregado (<code>~D, DB, B, y</code>, segure <code>y</code>; 45 ticks para a onda máxima), Shunpo (<code>~D, DB, B, b</code>, rastro de Sonido na forma Hollow), Shunpo Rush, Hollow Cero (<code>~D, DB, B, a</code>, segure <code>a</code>; 40 ticks para o raio grande), Getsuga Juujishou, Kuro Getsuga, Hollow Rampage; Hollow Total adiciona Cero Oscuras. A carga usa o campo <code>holdRelease</code> (ver <a href="Personagem-UMF.html">Personagem UMF</a>).</p>
+<h2 id="créditos"><a class="header" href="#créditos">Créditos</a></h2>
+<p>Os créditos do lutador estão no <code>ATTRIBUTION.md</code> do zip dele; os do aeroporto, em <code>assets/model3d/ATTRIBUTION.md</code>.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../pt-BR/Mercado.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="../pt-BR/Modo-Foto.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../pt-BR/Mercado.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="../pt-BR/Modo-Foto.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr.min.js"></script>
+        <script src="../mark.min.js"></script>
+        <script src="../searcher.js"></script>
+
+        <script src="../clipboard.min.js"></script>
+        <script src="../highlight.js"></script>
+        <script src="../book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

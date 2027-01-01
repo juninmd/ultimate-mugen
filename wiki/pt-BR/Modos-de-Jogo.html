@@ -1,0 +1,618 @@
+<!DOCTYPE HTML>
+<html lang="en" class="navy sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Modos de jogo - Ultimate MUGEN Wiki</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="Guides for players, creators and contributors of Ultimate MUGEN">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon.svg">
+        <link rel="shortcut icon" href="../favicon.png">
+        <link rel="stylesheet" href="../css/variables.css">
+        <link rel="stylesheet" href="../css/general.css">
+        <link rel="stylesheet" href="../css/chrome.css">
+        <link rel="stylesheet" href="../css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="../fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="../highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="../tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="../ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "navy";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('navy')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Ultimate MUGEN Wiki</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/juninmd/ultimate-mugen" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="modos-de-jogo"><a class="header" href="#modos-de-jogo">Modos de jogo</a></h1>
+<p><a href="../Game-Modes.html">English</a> · <strong>Português (BR)</strong></p>
+<p>O menu principal são duas colunas de blocos: Cima e Baixo percorrem a lista inteira, Direita e Esquerda trocam de coluna. Nos modos de luta da primeira coluna, Esquerda alterna a dificuldade da CPU de 1 a 8.</p>
+<p>O menu principal oferece lutas individuais (Arcade, Versus CPU, 2 Jogadores, Treino, CPU vs CPU) e três modos de equipe. A seleção tem um chip de modo (<code>&lt;</code> <code>&gt;</code> ou <code>M</code>) que alterna Versus CPU, 2 Jogadores, CPU vs CPU e os modos de equipe; em modo de equipe, um chip de tamanho (<code>-</code> <code>+</code> ou <code>Q</code> / <code>E</code>) define o esquadrão. A versão web permite até 7 por lado; Android e iOS nativos limitam a 5 porque o atlas de sprites é 2048.</p>
+<div class="table-wrapper"><table><thead><tr><th>Modo</th><th>Lutadores em campo</th><th>O round acaba quando</th></tr></thead><tbody>
+<tr><td>Equipe · Sequência</td><td>1 por lado, o próximo entra após um KO; o vencedor mantém a vida</td><td>um lado fica sem lutadores</td></tr>
+<tr><td>Equipe · Paralelo</td><td>a equipe inteira ao mesmo tempo (2 a 7), cada time começa no seu lado da tela, líder na frente e o resto em pontos aleatórios atrás dele (com semente, então replays batem); <code>Tab</code> passa o controle ao próximo</td><td>todos os membros de um lado caem</td></tr>
+<tr><td>Equipe · Tag</td><td>1 ativo + os demais em espera (2 ou 3 por lado)</td><td>todos os membros de um lado caem</td></tr>
+</tbody></table>
+</div>
+<p>Com mais de dois lutadores na tela, cada um leva a cor do seu lado (<code>p1_tint</code> / <code>p2_tint</code> em <code>[hud]</code>, ou azul/laranja com <code>colorblind</code>): um anel no chão sob os pés, que fica no chão durante o pulo, um ▼ e uma barrinha de vida sobre a cabeça, e a etiqueta <code>P1</code> / <code>P2</code> sobre o lutador que cada jogador controla.</p>
+<h2 id="lutas-contadas-em-quadrinhos"><a class="header" href="#lutas-contadas-em-quadrinhos">Lutas contadas em quadrinhos</a></h2>
+<p>Arcade, História, Arena do Poder e Modo Chefe levam para a luta o visual das páginas de quadrinhos da História. Os outros modos mantêm o visual clássico. <code>Mode::told_as_a_comic</code> (<code>src/app/mode.rs</code>) é a única chave.</p>
+<div class="table-wrapper"><table><thead><tr><th>Momento</th><th>O que aparece</th></tr></thead><tbody>
+<tr><td>Golpe forte, quebra de guarda, choque de golpes, parede quebrada, chefe atordoado, transformação</td><td>um som desenhado à mão sobre uma estrela pequena e translúcida; golpes leves ficam limpos e dois sons nunca dividem o mesmo instante</td></tr>
+<tr><td>Golpe decisivo e chefe atordoado</td><td>dois quadros de nanquim (silhuetas, linhas de foco, duas cores chapadas) por 0,17 s, no lugar do clarão branco</td></tr>
+<tr><td>Super</td><td>o corte vira um painel inclinado com retícula e linhas de foco</td></tr>
+<tr><td>Nova forma</td><td>o mesmo painel, com o nome da forma em letras grandes e o lutador na legenda; ele toma o lugar do aviso</td></tr>
+<tr><td>Sequência de golpes</td><td>o número é desenhado à mão sobre uma estrela pequena, com o dano e a redução em uma faixa creme</td></tr>
+<tr><td>Falas e avisos</td><td>balões que apontam para quem fala, faixas creme para os avisos, a lista de nocautes, o placar da rua na História e as dicas da primeira luta</td></tr>
+<tr><td>Cutscenes</td><td>o lugar aparece desenhado à mão no canto; as falas são escritas em uma janela embaixo, com o retrato de quem fala no canto esquerdo. O narrador não tem retrato</td></tr>
+<tr><td>Nocaute em luta cheia</td><td>um painel pequeno no canto com a pose daquele nocaute</td></tr>
+<tr><td>Resultado</td><td>uma página com o vencedor, o nocaute decisivo e a fala da vitória em um balão</td></tr>
+<tr><td>Preparação da Arena do Poder e do Modo Chefe</td><td>as regras em um bilhete creme</td></tr>
+</tbody></table>
+</div>
+<p>As opções de reduzir clarões e <em>Reduzir movimento</em> pulam os quadros de nanquim, e <em>Reduzir movimento</em> também mostra sons e painéis já montados. Nenhuma arte foi adicionada e as formas passam pelo mesmo lote do HUD. Código: desenho em <code>src/toolkit/comic/</code>, efeitos da luta em <code>src/fight/vfx/comic/</code>, quadro de nanquim em <code>src/render/inked.rs</code>, HUD em <code>src/fight/hud/comic/</code>, resultado em <code>src/app/results_comic.rs</code>, falas das cutscenes em <code>src/app/cutscene/panel.rs</code>. Captura com <code>UME_TOUR=comicfight ultimate-mugen --shots &lt;dir&gt; --res 1280x720 --mute</code>; <code>UME_COMIC=arcade,story,arena,boss</code> escolhe os modos, <code>UME_HERO</code> e <code>UME_FOE</code> os lutadores.</p>
+<h2 id="arcade--modo-história"><a class="header" href="#arcade--modo-história">Arcade / Modo História</a></h2>
+<p><code>Arcade</code> no menu principal executa a campanha narrativa do Torneio do Eclipse Escarlate com cutscenes completas, progressão dinâmica de vilões e desbloqueio de lutador secreto:</p>
+<ul>
+<li>
+<p><strong>Prólogo (<code>Cutscene kind: 0</code>).</strong> Cada um dos 15 lutadores nativos possui sua própria introdução narrativa e juramento pessoal antes de iniciar a escada do torneio.</p>
+</li>
+<li>
+<p><strong>Rotação Dinâmica de Vilões Principais.</strong> O topo da escalada de 8 oponentes culmina em um confronto com cutscene pré-luta personalizada e uma arena que só existe ali:</p>
+<ul>
+<li><strong>Tier 0 (Primeira Jornada):</strong> O vilão supremo <strong>Mikazuki Oboro</strong> (<code>oboro</code>) no <strong>Salão do Eclipse</strong>, que muda a cada fase: lua rubra, sol negro, vazio primordial e, por fim, o <strong>Olho da Tormenta</strong> (4 fases).</li>
+<li><strong>Tier 1 (Após Derrotar Oboro):</strong> <strong>Garan, o Oni das Cinzas</strong> (<code>garan</code>) torna-se o novo vilão principal no <strong>Portão das Cinzas</strong> e desperta como Oni Liberto e depois como Titã de Magma dentro do <strong>Coração do Vulcão</strong> (3 fases).</li>
+<li><strong>Tier 2 (Após Derrotar Garan):</strong> <strong>Valdric Morn</strong> (<code>valdric</code>) assume o trono como o tirano imperial final no <strong>Trono da Estrela Rubra</strong> e desperta na Ascensão Imperial, senta no trono da <strong>Corte de Ferro</strong> enquanto a guarda luta por ele e termina como Imperador da Queda no <strong>Trono em Queda</strong> (4 fases).</li>
+<li><strong>Tiers 3 a 8:</strong> <strong>Suzume Kagerou</strong> (<code>suzume</code>, 4 fases: Templo do Lótus Carmesim -&gt; Sombra Carmesim -&gt; Jardim Espectral -&gt; Jardim dos Espelhos), <strong>Sylene Vashti</strong> (<code>sylene</code>, 3 fases: Coroa Glacial -&gt; Nevasca Eterna), <strong>Kaname Fuyutsuki</strong> (<code>kaname</code>, 3 fases: Santuário da Lâmina de Gelo -&gt; Campo do Último Sino), <strong>Capitão Marlow Reyes</strong> (<code>marlow</code>, 3 fases: Convés da Tempestade Salgada -&gt; Navio do Kraken), <strong>Kuchiki Byakuren</strong> (<code>byakuren</code>, 3 fases: Santuário das Mil Pétalas -&gt; Olho das Mil Pétalas) e <strong>Shion Kurogane</strong> (<code>shion</code>, 3 fases: Altar da Lua Negra -&gt; Santuário Sem Lua). Cada chefe tem arena dedicada, base em personagem nativo, ajuste de vida/ataque/defesa/velocidade, regeneração passiva mínima e nível de IA por fase.</li>
+<li><strong>Zeradas Seguintes:</strong> Alterna ciclicamente entre os 9 chefes. Se o jogador escolher o próprio chefe da rodada, a engine seleciona o próximo da rotação para evitar luta espelho no chefe final.</li>
+<li><strong>Rotas de história e diálogos de rivais (<code>Cutscene kind: 10</code>).</strong> Cada herói nativo (17 rotas) tem uma história de Arcade embutida com dois rivais, cenários temáticos e diálogo de rival antes de cada confronto; cada chefe tem diálogos próprios de pré-luta, transição de fase e derrota. Textos em português, inglês e espanhol em <code>src/modes/boss/story/</code> e <code>src/modes/boss/catalog/</code>.</li>
+<li><strong>Laços de rivalidade (<code>rivalry.json</code>).</strong> As revanche de rivais nomeados lembram encontros, vitórias/derrotas e um laço escolhido pelo jogador (Respeito / Provocar / Silêncio) numa cena de reação pós-luta. As cenas de rival antes da luta evoluem pelo histórico (primeiro encontro, revanche, vitória/derrota, respeito ou rixa), e o final do arcade ganha um epílogo de rivalidade específico do personagem. Código: <code>src/modes/rivalry/</code>, <code>src/app/cutscene/rival.rs</code>, <code>src/app/arcade/rivalry.rs</code>.</li>
+</ul>
+</li>
+<li>
+<p><strong>Poderes de Chefe e Fases de Oboro.</strong> Ao assumirem o posto de chefe final do modo história, os vilões recebem atributos de chefe (<code>boss = true</code>, 2000 HP, 125% de ataque, IA agressiva de chefe, recarga contínua de super barra, aura visual e banner <code>CHEFE FINAL</code>). Ao enfrentar Oboro:</p>
+<ul>
+<li><strong>Fase 1:</strong> Oboro utiliza voo, teletransporte sombrio, super velocidade e sua primeira forma (<strong>Véu Desperto</strong>, <code>form = 1</code>). Quando derrotado ao menos uma vez em um round, Oboro rompe seu selo no início do round seguinte (<code>Match::awaken_defeated_boss</code>).</li>
+<li><strong>Fase 2 (Despertar: Eclipse Absoluto - <code>Cutscene kind: 3</code>):</strong> Quando o arco do corpo roubado não acontece, derrotar o chefe pela primeira vez dispara a cutscene <strong>Despertar: Eclipse Absoluto</strong> (<code>kind: 3</code>) e inicia a Fase 2 (<code>Match::awaken_boss_phase(2)</code>), na qual Oboro luta em <strong>Eclipse Absoluto</strong> (<code>form = 2</code>) com vida máxima ampliada (<code>1.15x</code>), regeneração contínua de vida, ganho acelerado de barra, IA nível 8 e golpes exclusivos (<em>Corte do Eclipse Carmesim</em>, <em>Chama do Eclipse Eterno</em> e <em>Julgamento do Eclipse Absoluto</em>).</li>
+<li><strong>Fase 3 (Cutscene de Duelo Clímax - <code>Cutscene kind: 4</code> e Despertar Supremo):</strong> Ao vencer a Fase 2, uma cutscene de combate acelerado com animações reais de golpes, faíscas de armas, linhas de velocidade e impactos retrata o herói e Oboro lutando em velocidade supersônica, culminando na ascensão cósmica de Oboro à forma suprema: <strong>Eclipse Primordial</strong> (<code>form = 3</code>). Na Fase 3 ele possui vida aumentada para 1.30x, dano 1.62x, defesa 1.48x, aura ciano/supernova e golpes exclusivos (<em>Colapso Primordial</em>, <em>Supernova do Eclipse Primordial</em>).</li>
+<li><strong>Fase 4 (Soberano da Tormenta - <code>Cutscene kind: 21</code>):</strong> A última fase é outra luta. O salão desaba no <strong>Olho da Tormenta</strong>, da largura do mapa da Arena do Poder (5540 px), sem plataformas e sem queda do ringue, e Oboro abre todo round como <strong>Soberano da Tormenta</strong> (<code>form = 5</code>):
+<ul>
+<li><strong>Imune a magia e habilidades.</strong> Especiais, supers e projéteis batem e voltam com o aviso <code>IMUNE</code>. Só golpes normais e agarrões (atributos <code>NA</code> e <code>NT</code>) ferem. Cada golpe limpo tira no mínimo 4% da vida, então até os fracos contam e cinco deles esvaziam uma das cinco barras, e ele não se cura nem perde vida de outro jeito.</li>
+<li><strong>Cinco golpes e o globo.</strong> Cinco marcas sob a barra de vida contam os golpes limpos. No quinto ele retoma o controle e solta um <strong>globo de vento</strong> que joga longe todos a até 440 px. Depois a conta recomeça.</li>
+<li><strong>O cenário também ataca.</strong> Os para-raios brilham e a faixa se acende antes de cada perigo, e uma placa diz o que fazer: <strong>raio no chão</strong> (<code>PULE!</code>), <strong>lâmina de vento</strong> na altura da cabeça (<code>ABAIXE!</code>) e <strong>raios em sequência</strong> na sua posição (<code>CORRA!</code>). Cada um tira 8% da vida, nunca o último ponto, e defender não segura. Enquanto comanda os perigos ele fica aberto e não defende, e essa é a hora de chegar perto e bater. Os perigos ficam mais frequentes e combinados conforme ele perde vida, e o round 2 já começa um degrau acima.</li>
+<li>Código: <code>crates/engine/src/matchs/ordeal.rs</code> e <code>ordeal/</code> (regras, globo, perigos), <code>crates/engine/src/ai/ordeal.rs</code> (lutadores da CPU também desviam), <code>src/stage/storm_eye.rs</code>, <code>src/fight/hud/ordeal_alert.rs</code>. A arte vem de <code>tools/storm/build.py</code>. Captura com <code>UME_SHOTS_ONLY=finale UME_FINALE=storm</code>; no navegador, <code>?e2e=1&amp;e2e_arcade_boss=0&amp;e2e_arcade_rung=3</code> e <em>Arcade</em> abre direto nesta fase.</li>
+</ul>
+</li>
+<li><strong>Cutscene do Golpe Decisivo (<code>Cutscene kind: 5</code>) e Alvorada Triunfante:</strong> Todo chefe final tem uma cutscene de derrota. Ao derrotar a forma suprema de Oboro, uma cutscene épica de finalização mostra o herói disparando em velocidade estelar para desferir o golpe decisivo, quebrando a katana lendária de Oboro e estilhaçando a lua negra em raios dourados de alvorada.</li>
+</ul>
+</li>
+<li>
+<p><strong>Cada chefe final ganha a própria provação.</strong> A última fase de um chefe é uma luta sobre o cenário, e não só sobre barras de vida. <code>RITES</code> em <code>src/modes/boss/catalog.rs</code> diz qual provação cada chefe tem, e a cena antes dela é sempre a <code>Cutscene kind: 21</code>.</p>
+<ul>
+<li><strong>Coração do Vulcão (Garan, fase 3).</strong> Vencido como Oni Liberto, Garan derruba o Portão das Cinzas na garganta do vulcão, onde um coração de magma acorrentado bate atrás da luta. Ele abre todo round como <strong>Titã de Magma</strong> (<code>form = 5</code>) em uma arena de 3324 px de largura, sem plataformas e sem queda do ringue.
+<ul>
+<li><strong>Armadura de magma.</strong> Nenhum golpe, especial ou super fere o oni enquanto a armadura está inteira; todos mostram <code>IMUNE</code>. O medidor sob a barra de vida avisa.</li>
+<li><strong>Os gêiseres são a chave.</strong> Os respiros do chão fervem antes de explodir, e a placa <code>ATRAIA-O!</code> diz que é hora de trazer o chefe até ali. O gêiser que o pega racha a armadura por 6 segundos: nos 2 primeiros ele fica atordoado, tudo o fere, e cada golpe limpo tira no mínimo 3% da vida. Uma abertura nunca tira mais que uma das cinco barras; depois a armadura se fecha e joga todos para longe.</li>
+<li><strong>O mesmo gêiser queima você.</strong> <code>SAIA DAÍ!</code> quer dizer que quem está em cima do respiro é você. Uma <strong>onda de lava</strong> no chão (<code>PULE!</code>) e uma <strong>lâmina de ar ardente</strong> na altura da cabeça (<code>ABAIXE!</code>) vêm entre os gêiseres, e tudo acelera conforme ele perde vida. Cada um tira 8% da vida, nunca o último ponto.</li>
+<li>O ajudante da CPU também sabe o truque: fica atrás de um respiro fervendo e espera o chefe vir.</li>
+<li>Código: <code>crates/engine/src/matchs/ordeal/rite.rs</code> e <code>crack.rs</code>, <code>crates/engine/src/ai/ordeal/caldera.rs</code>, <code>src/stage/caldera.rs</code>. A arte vem de <code>tools/caldera/build.py</code>. Captura com <code>UME_SHOTS_ONLY=finale UME_FINALE=caldera</code>; no navegador, <code>?e2e=1&amp;e2e_arcade_boss=1&amp;e2e_arcade_rung=2</code> e <em>Arcade</em> abre direto nesta fase.</li>
+</ul>
+</li>
+<li><strong>Navio do Kraken (Marlow, fase 3).</strong> Vencido como Sea Captain, Marlow afunda com o convés e volta em um navio fantasma nos braços do kraken. Ele abre todo round como <strong>Capitão do Abismo</strong> em uma arena de 3324 px de largura, sem plataformas e sem queda do ringue.
+<ul>
+<li><strong>Corpo de maré.</strong> Golpes, especiais e supers passam por ele e mostram <code>IMUNE</code>. Só uma bala de canhão o torna sólido.</li>
+<li><strong>Seis canhões são a chave.</strong> Eles ficam ao longo do convés, um a cada 554 px. Uma luz verde e uma seta dizem que o canhão está carregado: qualquer ataque ao lado dele acende o pavio, e ele atira sozinho no capitão, esteja de que lado estiver. A bala abre a guarda dele por 6 segundos, com as mesmas regras da armadura rachada acima: atordoado nos 2 primeiros, no mínimo 3% da vida por golpe limpo, uma barra de vida no máximo. Ele pode pular a bala. O canhão leva 10 segundos para carregar de novo, então siga para o próximo.</li>
+<li><strong>O mar também ataca.</strong> Uma <strong>onda</strong> varre o convés (<code>PULE!</code>), a <strong>retranca</strong> do mastro gira na altura da cabeça (<code>ABAIXE!</code>) e os <strong>braços do kraken</strong> furam as tábuas onde você estava (<code>CORRA!</code>). Cada um tira 8% da vida, nunca o último ponto. Enquanto eles atacam, ele fica parado comandando.</li>
+<li>O ajudante da CPU desvia, vai até o canhão carregado mais próximo e dispara.</li>
+<li>Código: <code>crates/engine/src/matchs/ordeal/battery.rs</code>, <code>crates/engine/src/ai/ordeal/deck.rs</code>, <code>src/stage/ghost_deck.rs</code>. A arte vem de <code>tools/ghost_deck/build.py</code>. Captura com <code>UME_SHOTS_ONLY=finale UME_FINALE=deck</code>; no navegador, <code>?e2e=1&amp;e2e_arcade_boss=6&amp;e2e_arcade_rung=2</code> e <em>Arcade</em> abre direto nesta fase.</li>
+</ul>
+</li>
+<li><strong>Corte de Ferro (Valdric, fase 3).</strong> Vencido como Ascensão Imperial, Valdric sobe até o trono de ferro no fundo do salão, senta e só assiste. Nada o alcança lá: ele manda a guarda, em uma arena de 3324 px de largura, sem plataformas e sem queda do ringue.
+<ul>
+<li><strong>A horda.</strong> O round traz três ondas (3, 4 e 5 guardas no round 1; 4, 5 e 6, mais fortes, no round 2). O último guarda das ondas finais é um pesado. Uma onda nova é ordenada assim que sobra um guarda ou nenhum, e ele levanta a mão no trono quando dá a ordem.</li>
+<li><strong>O jogador não é paralisado.</strong> O golpe de um guarda tira metade do dano normal, no máximo 3,5% da vida, e nunca interrompe, empurra ou derruba o jogador, nem o ajudante da CPU. Defender zera o dano. Os guardas são atordoados, lançados e arremessados como sempre. Dois atacam por vez (três no round 2) enquanto os outros rondam.</li>
+<li><strong>Cada guarda é um pedaço da vida dele.</strong> A barra de vida dele desce uma parte a cada guarda caído, e o último encerra o round.</li>
+<li><strong>Lustres.</strong> Quatro lustres ficam pendurados por cordas presas a guinchos no chão. Qualquer ataque ao lado de um guincho pronto corta a corda, e o lustre tira 210 de vida de todo guarda a até 105 px, o bastante para um leve, sem tocar no jogador. Um novo sobe depois de 11 segundos. O HUD mostra <code>ATRAIA-OS!</code> ao lado de um guincho e <code>BATA NA CORDA!</code> quando há guardas embaixo.</li>
+<li><strong>Decreto.</strong> De tempos em tempos um raio cai da estrela rubra acima do trono (<code>CORRA!</code>). Ele machuca os dois lados e arremessa só os guardas.</li>
+<li>Os guardas são os dois bonecos de treino do pacote de lutadores. Sem eles, dois rivais já vencidos no percurso servem ao trono, e sem ninguém para mandar a fase é uma luta comum.</li>
+<li>Código: <code>crates/engine/src/matchs/ordeal/court.rs</code> e <code>court/</code>, <code>crates/engine/src/ai/ordeal/court.rs</code>, <code>src/app/arcade/court.rs</code> (quem são os guardas), <code>src/stage/court.rs</code>. A arte vem de <code>tools/court/build.py</code>. Captura com <code>UME_SHOTS_ONLY=finale UME_FINALE=court</code>; no navegador, <code>?e2e=1&amp;e2e_arcade_boss=2&amp;e2e_arcade_rung=2</code> e <em>Arcade</em> abre direto nesta fase.</li>
+</ul>
+</li>
+<li><strong>Trono em Queda (Valdric, fase 4).</strong> Sem um guarda de pé, Valdric se levanta e arranca o salão inteiro da torre e luta enquanto ele despenca do céu. Ele abre todo round como <strong>Imperador da Queda</strong> em uma arena de 3324 px de largura, sem plataformas e sem queda do ringue.
+<ul>
+<li><strong>Escudo imperial.</strong> Três pilares, um a cada 554 px, alimentam um escudo que repele tudo e mostra <code>IMUNE</code>. Um feixe liga cada pilar de pé a ele.</li>
+<li><strong>Quebre os pilares.</strong> Qualquer ataque ao lado de um pilar tira um dos 3 cristais dele. Quando o terceiro pilar cai, os ataques dele se apagam, ele é arrastado para o lado desse pilar e o escudo some por 6 segundos, com as mesmas regras da armadura rachada acima: atordoado nos 2 primeiros, no mínimo 3% da vida por golpe limpo, uma barra de vida no máximo. Depois os pilares se erguem de novo.</li>
+<li><strong>A estrela revida.</strong> Um <strong>laser</strong> do céu começa atrás de você e varre 264 px do chão (<code>CORRA!</code>). Se ele passa por um pilar, tira 2 cristais, então atrair o laser é o caminho rápido. Uma <strong>onda de choque</strong> corre pelo chão (<code>PULE!</code>) e uma <strong>lança</strong> imperial voa na altura da cabeça (<code>ABAIXE!</code>). Cada um tira 8% da vida, nunca o último ponto. Enquanto eles atacam, ele fica parado comandando.</li>
+<li>O ajudante da CPU desvia e vai de pilar em pilar.</li>
+<li>Código: <code>crates/engine/src/matchs/ordeal/shrine.rs</code>, <code>crates/engine/src/ai/ordeal/throne.rs</code>, <code>src/stage/skyfall.rs</code>. A arte vem de <code>tools/skyfall/build.py</code>. Captura com <code>UME_SHOTS_ONLY=finale UME_FINALE=throne</code>; no navegador, <code>?e2e=1&amp;e2e_arcade_boss=2&amp;e2e_arcade_rung=3</code> e <em>Arcade</em> abre direto nesta fase.</li>
+</ul>
+</li>
+<li><strong>Nevasca Eterna (Sylene, fase 3).</strong> Vencida como Rainha Gélida, Sylene faz a aurora descer em forma de nevasca. Ela abre todo round como <strong>Imperatriz da Nevasca</strong> em uma corte branca de 3324 px de largura, sem plataformas e sem queda do ringue.
+<ul>
+<li><strong>Calor.</strong> Uma barra sobre a cabeça de cada lutador guarda 14 segundos de calor. Ela cai a cada segundo, duas vezes mais rápido com o lutador parado. Acima da marca branca os punhos pegam fogo. Abaixo dela o frio aperta, e no zero o lutador congela por 1,4 segundo.</li>
+<li><strong>Fogueiras.</strong> Três braseiros, um a cada 554 px, enchem a barra em cerca de um segundo e meio.</li>
+<li><strong>Manto de gelo.</strong> Nada fere a Sylene, mas um golpe com os punhos em chamas quebra um dos 5 cristais que giram em volta dela e gasta um pouco de calor. Quando o último quebra, o manto derrete por 6 segundos, com as mesmas regras da armadura rachada acima.</li>
+<li><strong>O inverno revida.</strong> Espinhos de gelo correm pelo chão (<code>PULE!</code>), um <strong>vendaval</strong> sopra na altura da cabeça (<code>ABAIXE!</code>) e apaga toda fogueira por onde passa, e estalactites caem onde você estava (<code>CORRA!</code>). Qualquer ataque ao lado de uma fogueira apagada acende de novo (<code>ACENDA!</code>); sozinha, ela volta depois de 9 segundos. Cada perigo tira 8% da vida, nunca o último ponto. Enquanto eles atacam, ela fica parada comandando.</li>
+<li>O ajudante da CPU se aquece, leva o fogo até ela e reacende as fogueiras.</li>
+<li>Código: <code>crates/engine/src/matchs/ordeal/hearth.rs</code>, <code>crates/engine/src/ai/ordeal/whiteout.rs</code>, <code>src/stage/whiteout.rs</code>. A arte vem de <code>tools/whiteout/build.py</code>. Captura com <code>UME_SHOTS_ONLY=finale UME_FINALE=whiteout</code>; no navegador, <code>?e2e=1&amp;e2e_arcade_boss=4&amp;e2e_arcade_rung=2</code> e <em>Arcade</em> abre direto nesta fase.</li>
+</ul>
+</li>
+<li><strong>Santuário Sem Lua (Shion, fase 3).</strong> Vencido sob a Lua Negra, Shion recua para dentro da noite. Ele abre todo round como <strong>Sombra da Lua Negra</strong> em um santuário de 3324 px de largura, sem plataformas e sem queda do ringue.
+<ul>
+<li><strong>Luar.</strong> Três feixes percorrem o mapa de ponta a ponta. No escuro ele é só uma silhueta e todo golpe o atravessa. Enquanto um feixe passa por cima dele, ele é de carne, para golpes de qualquer tipo. Depois de 3 golpes na luz, ele escapa com uma rajada de vento.</li>
+<li><strong>Espelhos.</strong> Três espelhos de bronze ficam um a cada 554 px. Qualquer ataque ao lado de um espelho <strong>enquanto um feixe o ilumina</strong> (<code>ATAQUE!</code>) joga a luz no Shion onde ele estiver e prende a sombra por 6 segundos, com as mesmas regras da armadura rachada acima. Um espelho usado fica opaco por 8 segundos. Golpeado no escuro, não faz nada (<code>ESPERE O LUAR!</code>).</li>
+<li><strong>A noite revida.</strong> Espinhos de sombra correm pelo chão (<code>PULE!</code>), uma lâmina vermelha cruza na altura da cabeça (<code>ABAIXE!</code>) e garras sobem onde você estava (<code>CORRA!</code>). Cada um tira 8% da vida, nunca o último ponto. Enquanto eles atacam, ele fica parado comandando.</li>
+<li>O ajudante da CPU espera a luz ao lado de um espelho e bate quando um feixe revela o Shion.</li>
+<li>Código: <code>crates/engine/src/matchs/ordeal/moon.rs</code>, <code>crates/engine/src/ai/ordeal/moonless.rs</code>, <code>src/stage/moonless.rs</code>. A arte vem de <code>tools/moonless/build.py</code>. Captura com <code>UME_SHOTS_ONLY=finale UME_FINALE=moonless</code>; no navegador, <code>?e2e=1&amp;e2e_arcade_boss=8&amp;e2e_arcade_rung=2</code> e <em>Arcade</em> abre direto nesta fase.</li>
+</ul>
+</li>
+<li><strong>Jardim dos Espelhos (Suzume, fase 4).</strong> Vencida no Jardim Espectral, Suzume sai do lago como quatro. Ela abre todo round como <strong>Dama dos Mil Espelhos</strong> em um jardim de 3324 px de largura, sem plataformas e sem queda do ringue.
+<ul>
+<li><strong>Imagens.</strong> Três cópias ficam uma a cada 170 px em volta dela e fazem tudo o que ela faz. Só a verdadeira tem <strong>reflexo na água</strong>. Um golpe que acerta a verdadeira quebra a máscara por 6 segundos, com as mesmas regras da armadura rachada acima, e depois ela se esconde de novo em outro lugar. Atacar uma imagem a estilhaça, e os cacos tiram 8% da vida de quem bateu.</li>
+<li><strong>Lanternas.</strong> Três lanternas de pedra ficam uma a cada 554 px. Qualquer ataque ao lado de uma acesa (<code>ATAQUE!</code>) faz as imagens desbotarem por 3,5 segundos (<code>ACERTE ELA!</code>). Ela acende de novo depois de 15 segundos.</li>
+<li><strong>O jardim revida.</strong> Uma onda corre pelo chão (<code>PULE!</code>), um crescente de pétalas cruza na altura da cabeça (<code>ABAIXE!</code>) e lótus se abrem onde você estava (<code>CORRA!</code>). Cada um tira 8% da vida, nunca o último ponto. Enquanto eles atacam, ela fica parada comandando.</li>
+<li>O ajudante da CPU acende as lanternas e depois vai atrás da verdadeira.</li>
+<li>Código: <code>crates/engine/src/matchs/ordeal/mirage.rs</code>, <code>crates/engine/src/ai/ordeal/mirage.rs</code>, <code>src/stage/mirage.rs</code>. A arte vem de <code>tools/mirage/build.py</code>. Captura com <code>UME_SHOTS_ONLY=finale UME_FINALE=mirage</code>; no navegador, <code>?e2e=1&amp;e2e_arcade_boss=3&amp;e2e_arcade_rung=3</code> e <em>Arcade</em> abre direto nesta fase.</li>
+</ul>
+</li>
+<li><strong>Campo do Último Sino (Kaname, fase 3).</strong> Vencido no santuário, Kaname embainha a espada e caminha para o pôr do sol. Ele abre todo round como <strong>Mestre do Último Corte</strong> em um campo de 3324 px de largura, sem plataformas e sem queda do ringue.
+<ul>
+<li><strong>O duelo.</strong> Quando um sino toca, o campo silencia e ele saca a espada. De um segundo e meio a dois segundos e meio depois, ele corta o <strong>campo inteiro</strong>. Um círculo se fecha em volta de cada adversário e mostra o instante exato (<code>ESPERE...</code>). Apertar para trás nos últimos 16 ticks (<code>DEFENDA!</code>) e segurar até o corte apara o golpe e abre a guarda dele por 6 segundos, com as mesmas regras da armadura rachada acima.</li>
+<li><strong>Uma tentativa.</strong> Só o primeiro aperto conta. Cedo demais (<code>CEDO DEMAIS!</code>), a defesa só reduz o corte para 4% da vida. Solta ou nunca erguida, o corte tira 12%, nunca o último ponto.</li>
+<li><strong>Sinos.</strong> Três sinos ficam um a cada 554 px. Qualquer ataque ao lado de um deles (<code>TOQUE O SINO!</code>) chama o duelo na hora, e depois ele descansa por 8 segundos. Sem ninguém tocar, o próprio Kaname chama um a cada 12 segundos, mais ou menos. Fora do duelo, nada o fere.</li>
+<li><strong>Entre os duelos</strong> um corte rasteiro corre pelo chão (<code>PULE!</code>), um crescente dourado cruza na altura da cabeça (<code>ABAIXE!</code>) e cortes caem do céu onde você estava (<code>CORRA!</code>). Cada um tira 8% da vida, nunca o último ponto. Todos param quando o sino toca.</li>
+<li>O ajudante da CPU toca os sinos e tenta aparar o corte, nem sempre a tempo.</li>
+<li>Código: <code>crates/engine/src/matchs/ordeal/toll.rs</code>, <code>crates/engine/src/ai/ordeal/toll.rs</code>, <code>src/stage/toll.rs</code>. A arte vem de <code>tools/toll/build.py</code>. Captura com <code>UME_SHOTS_ONLY=finale UME_FINALE=toll</code>; no navegador, <code>?e2e=1&amp;e2e_arcade_boss=5&amp;e2e_arcade_rung=2</code> e <em>Arcade</em> abre direto nesta fase.</li>
+</ul>
+</li>
+<li><strong>Olho das Mil Pétalas (Byakuren, fase 3).</strong> Vencido no santuário, Byakuren deixa a lâmina branca se quebrar em pétalas. Ele abre todo round como <strong>Primavera Eterna</strong> em um bosque de 3324 px de largura, sem plataformas e sem queda do ringue.
+<ul>
+<li><strong>A tempestade.</strong> Pétalas afiadas como lâminas cobrem o mapa inteiro, e só o olho da tempestade, com 250 px de largura, é calmo. Fora dele, cada adversário perde 0,6% da vida duas vezes por segundo (<code>PARA O OLHO!</code>), nunca o último ponto. O olho vaga sozinho.</li>
+<li><strong>O manto.</strong> As pétalas desviam todo golpe. Com ele dentro do olho (<code>ATAQUE!</code>), cada golpe arranca uma parte delas, e a própria calmaria as desgasta. Fora do olho, elas voltam aos poucos. Sem nenhuma, ele fica aberto por 6 segundos, com as mesmas regras da armadura rachada acima.</li>
+<li><strong>Cerejeiras.</strong> Três cerejeiras ficam uma a cada 554 px. Qualquer ataque ao lado de uma florida (<code>ATAQUE!</code>) puxa o olho até ela por 5 segundos, e depois ela fica sem flores por 5 segundos.</li>
+<li><strong>A tempestade revida.</strong> Uma fileira de lâminas corre pelo chão (<code>PULE!</code>), uma rajada cruza na altura da cabeça (<code>ABAIXE!</code>) e espadas gigantes caem onde você estava (<code>CORRA!</code>). Cada uma tira 8% da vida, nunca o último ponto. Enquanto elas atacam, ele fica parado comandando.</li>
+<li>O ajudante da CPU traz o olho até ele, se abriga lá dentro e arranca as pétalas.</li>
+<li>Código: <code>crates/engine/src/matchs/ordeal/bloom.rs</code>, <code>crates/engine/src/ai/ordeal/bloom.rs</code>, <code>src/stage/bloom.rs</code>. A arte vem de <code>tools/bloom/build.py</code>. Captura com <code>UME_SHOTS_ONLY=finale UME_FINALE=bloom</code>; no navegador, <code>?e2e=1&amp;e2e_arcade_boss=7&amp;e2e_arcade_rung=2</code> e <em>Arcade</em> abre direto nesta fase.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Escolha do chefe final (<code>Cutscene kind: 9</code>).</strong> Depois de escolher o lutador, uma tela mostra cada chefe final na arena dele, com o número de fases. Esq/Dir ou um toque percorrem os chefes, Enter/A ou o botão confirma, Esc/B volta aos lutadores. O cursor começa no vilão da rotação (marcado <code>VILÃO ATUAL</code>), então confirmar direto mantém a ordem clássica. A escolha vale para a jornada inteira e as revanches. O seu lutador e o parceiro do cooperativo nunca aparecem na lista; qualquer outro lutador com <code>"boss": true</code> entra nela. A tela é pulada quando há menos de dois chefes instalados ou quando o lutador tem um arquivo de rota próprio. Código: <code>src/app/arcade/boss_choice.rs</code>, <code>src/app/cutscene/boss_pick.rs</code>; a faixa de rostos é a mesma da tela do ajudante (<code>pick_strip.rs</code>).</p>
+</li>
+<li>
+<p><strong>Cenários automáticos.</strong> O Arcade pula a seleção de cenário por completo: a primeira luta escolhe o cenário com a mesma rotação da escada usada nas lutas seguintes (<code>(index * 3 + 1) % stages</code>), chefes usam a própria arena, fases seguintes do chefe usam o cenário spirit e um cenário de <a href="Arquivos-de-Rota.html">arquivo de rota</a> sobrescreve a escolha. Voltar da abertura ou do VS retorna à seleção de lutadores. Versus, Treino, Sobrevivência, Equipes e os outros modos mantêm a grade de cenários. Código: <code>src/app/arcade/stage.rs</code>, <code>src/app/arcade/flow.rs</code>.</p>
+</li>
+<li>
+<p><strong>Escolhas.</strong> Entre as lutas, a história pergunta o que fazer com um rival vencido, como responder ao próximo, qual estrada seguir e o que fazer com o trono. As respostas mudam a batalha final e o fim da história. Veja <a href="Escolhas-do-Arcade.html">Escolhas do Arcade</a>.</p>
+</li>
+<li>
+<p><strong>Nêmesis.</strong> Quem derrota você aprende um golpe, ganha uma cicatriz e fura a fila algumas lutas depois. Veja <a href="Nemesis.html">Nêmesis</a>.</p>
+</li>
+<li>
+<p><strong>Rounds.</strong> Cada oponente da escalada cai em um round só. Apenas o chefe final segue a opção <em>Rounds para vencer</em>, com no mínimo duas vitórias, então sempre existe um round 2. A partir do round 2 o chefe fica <strong>furioso</strong>: 25% mais ataque, 25% mais defesa, barra de poder cheia, aura e um aviso na tela, não importa quem venceu o round 1. O chefe que perdeu o round anterior também se transforma, em todas as fases da luta, e as fases 2 e 3 abrem todos os rounds na forma delas. As três fases de Oboro são três lutas, cada uma com seus rounds. Código: <code>App::arcade_rules</code> em <code>src/app/arcade/finale.rs</code>, <code>crates/engine/src/matchs/fury.rs</code>; os replays guardam a regra (<code>final_boss</code>).</p>
+</li>
+<li>
+<p><strong>Cinco barras de vida, quatro transformações.</strong> Todo chefe enfrentado no arcade tem <strong>5x a vida</strong>, desenhada como cinco barras empilhadas com a contagem ao lado, e o relógio do round cresce os mesmos 5x. Vale para cada fase do chefe final e para o rival cujo arquivo tem <code>"boss": true</code>; o Modo Chefe mantém os números dele. O chefe final sempre tem no mínimo <strong>quatro transformações</strong>: quem tem menos ganha as que faltam depois das próprias, cada uma com nome, cores e aura, e quem tem mais fica com todas. Cada barra perdida traz a próxima forma, de graça e assim que o chefe está em pé e no controle, então nenhuma forma é pulada quando um combo tira duas barras de uma vez. A fase que abre em uma forma adiantada sobe só o que falta. Uma forma acrescentada vale 10% mais ataque que a anterior e, como toda forma, 15% mais dano recebido sem guarda; ela não traz golpe novo. Nomes e cores: <code>src/modes/boss/ascents.rs</code>; montagem das formas: <code>crates/native/src/extra_forms.rs</code>; a subida: <code>crates/engine/src/matchs/arcade_boss.rs</code>.</p>
+</li>
+<li>
+<p><strong>Ajudante opcional da CPU (<code>Cutscene kind: 8</code> e <code>7</code>).</strong> Depois da cutscene pré-chefe, e só ali, uma tela pergunta quem luta ao seu lado. Esq/Dir percorrem o elenco, Enter/A ou um toque confirma, Esc/B ou a primeira casa segue sem ajuda. O ajudante é um parceiro da CPU (2 contra 1, ou 3 contra 1 no cooperativo) em todas as fases e revanches daquela jornada, ganha uma cutscene de chegada e é citado no final. Código: <code>src/app/arcade/ally.rs</code>, <code>src/app/cutscene/ally_pick.rs</code>.</p>
+</li>
+<li>
+<p><strong>O corpo roubado (<code>Cutscene kind: 16</code> a <code>20</code>).</strong> Em toda jornada, um vilão não espera a fase 2. Quando a fase 1 cai, ele toma o <strong>seu</strong> lutador, e o arcade troca de mãos. A escolha do chefe marca esse vilão com <code>ROUBA CORPOS</code>. Ele é o primeiro vilão da lista, e quando você joga com ele, ou quando ele não está instalado, outro vilão com três fases ou mais assume o papel (<code>theft_rank</code> em <code>src/modes/boss/catalog.rs</code>):</p>
+<ol>
+<li>A <code>16</code> mostra a possessão e a <code>17</code> pergunta quem vai libertar o seu lutador. A escolha é obrigatória, e a lista nunca traz o lutador possuído, o vilão nem quem já está na sua equipe.</li>
+<li>Você enfrenta o seu próprio lutador, na paleta que escolheu e no tom violeta do eclipse. É um degrau a mais na escada: um único round na arena da fase 1.</li>
+<li>A <code>19</code> traz os dois de volta: a fase 2 é contra <strong>o vilão e o seu lutador ao mesmo tempo</strong>, e o round só acaba quando os dois caem. O possuído volta com 60% da vida e nível da CPU limitado a 5, e nunca conta como chefe: uma barra de vida, sem forma na abertura, sem fúria.</li>
+<li>A <code>20</code> liberta o seu lutador, que volta para as suas mãos nas fases que faltam e no final. O ajudante da CPU ou o parceiro do cooperativo continua ao seu lado o tempo todo.</li>
+</ol>
+<p>Perder uma dessas lutas e escolher a revanche repete a mesma luta. O arco não acontece com um <a href="Arquivos-de-Rota.html">arquivo de rota</a> nem quando não há outro lutador para escolher; aí a fase 2 abre com a cena <code>3</code>. Código: <code>src/app/arcade/possession.rs</code>, <code>src/app/cutscene/possession.rs</code>, <code>Match::possess</code> na engine. Teste no navegador: <code>node scripts/web/possession-smoke.js web/dist</code>. Capturas do arco inteiro: <code>UME_TOUR=possession ultimate-mugen --shots &lt;pasta&gt;</code>.</p>
+</li>
+<li>
+<p><strong>Interlúdios (<code>Cutscene kind: 11</code> a <code>15</code> e <code>23</code>).</strong> Seis cenas curtas preenchem a subida, e cada chefe tem falas próprias (<code>src/modes/boss/voices.rs</code>):</p>
+<ul>
+<li><code>11</code> <strong>O trono observa</strong>, a um quarto da subida: o rival que você acabou de vencer se ajoelha e conta ao chefe o que viu.</li>
+<li><code>12</code> <strong>O pesadelo</strong>, na metade: o seu lutador encara a própria sombra, que responde com a frase de vitória dele. Depois a sombra <strong>luta</strong>: um pré-chefe com o seu próprio lutador, os mesmos golpes e a mesma paleta em violeta, <strong>5x de vida</strong> (cinco barras empilhadas e relógio 5x maior), um round, no salão que o sonho mostrou. O sonho não ocupa degrau da escada, então a subida, as escolhas e o rival que espera continuam como estavam. Perder e escolher a revanche repete o sonho, ele nunca cria um <a href="Nemesis.html">nêmesis</a>, e o parceiro do cooperativo luta ao seu lado. A regra vai no replay (<code>FateRule::nightmare</code>). Código: <code>src/app/arcade/dream.rs</code>. Teste no navegador: <code>node scripts/web/nightmare-smoke.js web/dist</code>. Capturas: <code>UME_TOUR=dream ultimate-mugen --shots &lt;pasta&gt;</code>; no navegador, <code>?e2e=1&amp;e2e_arcade_beaten=4&amp;e2e_dream=1</code> e <em>Arcade</em> abre direto no sonho.</li>
+<li><code>23</code> <strong>O despertar</strong>, depois dessa vitória: a sombra cai e o dia amanhece.</li>
+<li><code>13</code> <strong>A véspera</strong>, antes do último rival: um rival vencido alcança você e dá uma dica sobre aquele chefe.</li>
+<li><code>14</code> <strong>De pé outra vez</strong>: na primeira derrota para o chefe final em que você escolhe a revanche, uma vez por campanha.</li>
+<li><code>15</code> <strong>Pós-créditos</strong>: quem lê o final até a última página vê o próximo vilão da fila.</li>
+</ul>
+<p>Escadas com menos de três rivais e arquivos de rota não têm interlúdios. Código: <code>src/app/arcade/interlude.rs</code>, <code>src/app/cutscene/interlude.rs</code>, <code>interlude_scenes.rs</code>.</p>
+</li>
+<li>
+<p><strong>Cutscenes dirigidas.</strong> Cada cena do arcade é um <code>Shot</code> (<code>src/app/cutscene/direction.rs</code>, <code>scenes.rs</code>): um ângulo de câmera, um movimento de câmera, os atores com pose e trajeto, e um efeito. <code>stagecraft.rs</code> encena com os sprites dos lutadores, <code>plates.rs</code> carrega a arte e <code>titles.rs</code> escreve os letreiros. <em>Reduzir movimento</em> congela a câmera e os tremores.</p>
+</li>
+<li>
+<p><strong>Linguagem de cinema nas cutscenes.</strong> As páginas trocam com um golpe que corta a imagem em duas, ou com a imagem anterior quebrando como vidro antes de um despertar e de uma derrota (<code>transition.rs</code>). Cada arena tem o próprio clima: pétalas, brasas, neve, chuva, penas, pólen ou partículas de luz (<code>weather.rs</code>). Os lutadores ganham sombra de contato, contraluz na cor da cena e reflexo em piso molhado (<code>lights.rs</code>), um golpe acerta em dois quadros de nanquim sem clarão branco (<code>impact.rs</code>), e o cara a cara abre com os olhos dos dois rivais (<code>eyes.rs</code>). Palavras em maiúsculas ou terminadas em <code>!</code> tremem enquanto são escritas. A página dos oito rivais tombados mostra os nocautes daquela jornada, e a última página do final vira uma capa de campeão feita com eles (<code>memories.rs</code>). <em>Reduzir movimento</em> e a redução de clarões pulam os cortes, o tremor e os quadros de impacto. Captura com <code>UME_TOUR=cuts</code> (<code>UME_FINALE=&lt;chefes&gt;</code>, <code>UME_CUTS=&lt;cenas&gt;</code>).</p>
+</li>
+<li>
+<p><strong>Páginas de quadrinhos no modo História.</strong> Todas as telas entre duas lutas da História são páginas de um gibi vivo: abertura da fase, conversa com o chefe final em balões, escolha entre poupar e finalizar, fase concluída com o nocaute daquela luta, derrota, e uma capa final feita com os nocautes de toda a jornada (<code>src/app/journey.rs</code>, até 10 guardados, copiados da pose e não da tela). As imagens usam os sprites e os cenários que o jogo já tem. <em>Reduzir movimento</em> mostra a página já montada. O desenho fica em <code>src/toolkit/comic/</code> e as páginas em <code>src/app/story/pages/</code>; captura com <code>UME_TOUR=comic</code>.</p>
+</li>
+<li>
+<p><strong>Cutscene Final por Personagem (<code>Cutscene kind: 2</code>) e Desbloqueio de Oboro.</strong> Ao derrotar o chefe final, cada personagem exibe sua própria cutscene de encerramento em 5 páginas (<code>src/app/cutscene/endings.rs</code>). Ao concluir, <strong>Mikazuki Oboro</strong> é desbloqueado na seleção de personagens, a rotação de vilões é avançada e o jogo retorna diretamente à tela de seleção de personagens com anúncio em banner comemorativo e o novo chefe habilitado.</p>
+</li>
+</ul>
+<h2 id="história-fases-de-pancadaria"><a class="header" href="#história-fases-de-pancadaria">História (fases de pancadaria)</a></h2>
+<p><code>História</code> no menu principal é uma campanha estilo Final Fight / Sengoku: cinco fases, cada uma com algumas <strong>ondas de capangas lutando ao mesmo tempo</strong> (1 contra 2 a 4, usando as regras de equipe simultânea) e fechada por um <strong>chefe de fase</strong>.</p>
+<ul>
+<li><strong>Salvamento por fase.</strong> Concluir uma fase salva a próxima fase, o lutador, a paleta, a vida, a pontuação e os créditos em um checkpoint local. Volte a História e selecione <strong>Retomar</strong> para iniciar dessa fase ou <strong>Nova campanha</strong> para escolher um lutador. Uma nova campanha substitui esse checkpoint ao concluir uma fase. Terminar a campanha limpa o checkpoint. O progresso fica em <code>story-checkpoint.json</code> ao lado do executável ou no armazenamento do navegador.</li>
+<li><strong>Estrutura e avanço para a direita.</strong> Fase = 4 ondas + 1 chefe ao longo de um cenário estendido (<code>assets/stages/story/&lt;arena&gt;.png</code>). Conforme cada onda de capangas é derrotada, o protagonista avança para a direita para a próxima parte do cenário enquanto a câmera acompanha suavemente (<code>Match::lane_scroll_step</code>, <code>App::story_advance_in_place</code>), até chegar ao final do cenário onde aguarda o <strong>chefe de fase</strong>. Cenários: Becos da Cidade (praça), Metrô (Neo-Metrópole), Bambuzal, Área Industrial (Cratera Vulcânica) e Cobertura do Chefão (Dojo). Chefes: Bruno, Marlow, Lian, Garan, Valdric. Se você escolher um chefe como lutador, entra o substituto (Daichi, Kaname, Shion, Haruki, Kaito).</li>
+<li><strong>Cenário animado em loop.</strong> O fundo da fase é animado em todos os segmentos. Com os 16 quadros do loop ambiente do cenário carregados, o renderizador remonta a faixa a partir do quadro atual a cada desenho: o primeiro segmento é a arena, os três do meio são cadeias espelhadas de uma janela da arena e o segmento do chefe é a arena invertida. A gradação de cor segue a mesma rampa da faixa estática e as emendas de 70 px recebem um crossfade com fatias espelhadas (um teste compara as duas versões pixel a pixel fora das emendas). O loop avança a cada quatro ticks, com o mesmo ciclo de 64 ticks do modo versus, e não consome textura extra. O layout fica em <code>src/stage/stages/story_loop.rs</code> e o desenho em <code>src/render/story_loop.rs</code>; a faixa estática continua como reserva. Evidências em <code>screenshots/story-loop/</code>, geradas com <code>UME_TOUR=storyloop</code> (e <code>UME_TOUR_BURST=1</code> para os GIFs).</li>
+<li><strong>Vida dos vilões e chefes.</strong> Os capangas das ondas têm cerca de 10 % da vida máxima do protagonista (<code>9 %</code> a <code>12 %</code> via <code>villain_life_ratio</code> em <code>src/modes/story/stages.rs</code>); já os chefes ao final da fase têm 150 % de vida e 110 % de ataque.</li>
+<li><strong>Vida acumulada.</strong> A barra que você termina uma onda é a que começa a próxima, mais 20 % após a onda e 60 % após a fase (as "comidas" dos arcades originais).</li>
+<li><strong>Quebráveis, comida e fases bônus.</strong> Toda luta tem caixotes ou barris que quebram ao serem golpeados e podem soltar comida (maçã +12 %, pizza +25 %, assado +50 % de vida), uma gema (pontos) ou uma bateria (energia). Depois dos chefes das fases 1 e 3 começa uma fase bônus no mesmo lugar: destrua o carro ou quebre todo o estoque antes do tempo acabar. Regras, arquivo de dados e arte: <a href="Objetos-de-Cenario.html">Objetos de cenário</a>.</li>
+<li><strong>Créditos.</strong> São 3 créditos; ao cair você pode <em>Continuar</em> (retoma a mesma luta com 60 % de vida) até acabarem.</li>
+<li><strong>Pontuação.</strong> <code>ScoreTotal</code> do motor mais bônus por onda (500 x fase, chefe x4).</li>
+<li><strong>Dificuldade.</strong> Nível da CPU sobe por fase e +2 nos chefes (máx. 8).</li>
+<li><strong>Acontecimentos e caminhos.</strong> Cada onda traz um acontecimento (trânsito, coisas que caem, emboscada, apagão, bomba-relógio, reforços, barris de pólvora, um aliado preso ou um rival), sorteado de novo a cada campanha e sem repetir dentro da fase. A partir da segunda onda, duas placas na saída mostram o que espera em cada caminho: saia pela metade de cima ou de baixo da rua para escolher. Uma mensagem no canto diz o que fazer. Com menos da metade da vida, o chefe da fase faz o cenário cair em cima de você. Os objetos de cada fase ficam em <code>assets/story/events.toml</code> (cópia <code>story-events.toml</code> para trocar). Teste um deles com <code>UME_EVENT=traffic</code> no executável ou <code>?e2e=1&amp;e2e_event=traffic</code> no navegador.</li>
+<li><strong>Vida de rua.</strong> Entre um acontecimento e outro, o próprio lugar atrapalha (ou ajuda) a luta, com o que combina com cada mapa:
+<ul>
+<li><strong>Praça colonial:</strong> pipoqueiro, motoqueiros no bololô, ladrão com a viatura atrás, vira-lata, pombos, boiada, ratos, pé d'água e calor de 40 graus.</li>
+<li><strong>Cidade neon:</strong> vendedor de lámen, motoqueiros, ladrão e viatura, ratos, drone de entrega, gato, pombos e chuva.</li>
+<li><strong>Bambuzal:</strong> macaco, javalis, boiada, corvos, chuva e ventania.</li>
+<li><strong>Cratera:</strong> terremoto, calor, ratos, urubus, motoqueiros e vira-lata.</li>
+<li><strong>Telhado:</strong> ventania, gato, corvos, vendedor de lámen, ratos e chuva.</li>
+<li>O ambulante para e deixa um lanche, mas dois golpes quebram o carrinho dele. Um golpe derruba um motoqueiro, o ladrão (que larga o saco), o macaco e o drone; o javali aguenta dois. Cachorro, gato e macaco levam a comida do chão. Cocô de passarinho dá sorte: enche 15 % da sua energia e deixa o capanga com nojo. A vaca e o boi empurram, o touro atropela. A poça escorrega, o calor seca a energia de todos (a água de coco devolve), a rajada empurra quem não agacha e o tremor derruba quem não pula na hora do <em>PULE!</em>.</li>
+<li><strong>O vizinho.</strong> Na praça e na cidade neon, um senhor que mora na rua fica sentado junto à parede com o cachorro dele. Ele avisa o que está chegando e divide o café uma vez com quem está com menos de 75 % da vida. Nada consegue acertá-lo.</li>
+<li>Tudo que atropela marca a faixa no chão antes; o chefe só encontra clima e tremor. Elenco, prêmios e mapas ficam em <code>assets/story/events.toml</code>. Teste um deles com <code>UME_LIFE=bikers</code> no executável ou <code>?e2e=1&amp;e2e_life=bikers</code> no navegador.</li>
+</ul>
+</li>
+<li><strong>Andar na rua (faixas de profundidade, estilo Final Fight).</strong> Nas lutas do Story, cima e baixo andam na profundidade: um toque dá um passo (<code>STEP</code>, 8 unidades), segurar continua andando, e vale também no ar. Cima não pula mais, então o pulo tem botão próprio e nunca espera para saber se foi um toque. As teclas são as da <a href="Arena-3D.html">arena 3D</a>: pulo P1 <code>Z</code> / controle <code>R2</code> / <code>PULO</code> no controle virtual, esquiva P1 <code>X</code> / <code>R1</code> / <code>ESQ.</code> (um salto curto na profundidade que não pode ser atingido por 11 ticks), defesa P1 <code>C</code> / <code>L1</code> / <code>DEF.</code> (P2 <code>Num -</code>, <code>Num +</code>, <code>Num *</code>; todas reconfiguráveis). Baixo e depois pulo é o super pulo, e comandos como baixo, diagonal, frente continuam valendo. O jogador não agacha no modo história. Cada fase limita a faixa ao chão real (<code>lane_far</code> / <code>lane_near</code> em <code>src/modes/story/stages.rs</code>). Golpes e projéteis só acertam, e os corpos só se empurram, a até 14 unidades de profundidade (<code>Match::lanes</code>, <code>crates/engine/src/lane.rs</code>; o andar fica em <code>lane/stride.rs</code>, a profundidade de projéteis, ajudantes e efeitos em <code>lane/depth.rs</code>). Dois inimigos por vez se alinham ao herói e os outros esperam em outra faixa (<code>lane/tactics.rs</code>). Um anel marca o herói e um anel laranja marca cada inimigo ao alcance da faixa dele (<code>src/render/street_marker.rs</code>). Sprites, sombras, reflexos, projéteis e efeitos acompanham a faixa e quem está mais perto desenha na frente. Os outros modos nunca ativam as faixas. Captura com <code>UME_TOUR=street</code> (<code>UME_HERO=&lt;nome&gt;</code> escolhe o lutador).</li>
+<li><strong>Botão de defesa.</strong> O Story tem um botão exclusivo de defesa (P1 <code>C</code>, P2 <code>Num *</code>, reconfigurável). Enquanto segurado, quem está no chão e com controle bloqueia como se segurasse para trás, sem recuar (com Baixo, defende agachado). Fora do Story é ignorado.</li>
+<li><strong>HUD do Story.</strong> Capangas não têm barra de vida nem ficha de equipe. O herói mantém o painel da esquerda, uma faixa embaixo do relógio mostra fase, onda, pontos e créditos (a parte de baixo da tela fica livre para a faixa mais próxima), e a luta de chefe ganha uma barra larga de <strong>Vilão da Fase</strong> (nome e vida) à direita.</li>
+<li><strong>Chefe final e epílogos.</strong> O chefe final é <strong>Valdric Morn</strong>, comandante do Império da Estrela Rubra e chefão por trás da gangue, na Cobertura do Chefão; quem joga com Valdric enfrenta <strong>Kaito Arashi</strong>. Ao vencê-lo, cada lutador do elenco tem o seu próprio epílogo em cutscene, em português, inglês e espanhol, com cinco páginas: o chefe caído fala com o lutador na cobertura à noite, o lutador responde em pose de vitória, duas páginas de narração no cenário de origem do lutador (amanhecer e depois dia claro) e o cartão <code>FIM</code> com o nome do lutador e o título do epílogo. O cenário é a ilustração de um cenário existente, com panorâmica lenta, partículas de luz, faixas de cinema, fade na troca de cena e texto digitado letra a letra. <code>OK</code> revela a fala e depois avança, <code>ESC</code> pula para o cartão final. Os textos ficam em <code>assets/story/epilogues.json</code>, por id de lutador (<code>scene</code>, <code>title</code>, <code>boss</code>, <code>reply</code>, <code>pages</code>); lutadores sem entrada, como os personagens M.U.G.E.N importados, ganham um epílogo inventado: um dos modelos <code>*:tale1</code> a <code>*:tale6</code>, escolhido por um hash estável do id, com <code>{name}</code> trocado pelo nome do lutador (a chave <code>*</code> fica como último recurso). O lutador usa as próprias animações na cena: caminhada ao chegar em casa, provocação ou pose de vitória ao responder, e pose de vitória no fim (<code>src/modes/story/epilogue_pose.rs</code>). Para trocar ou criar epílogos sem recompilar, salve um arquivo no mesmo formato como <code>story-epilogues.json</code> ao lado do executável (ou no armazenamento do navegador): as entradas dele substituem as embutidas lutador por lutador. Evidências em <code>screenshots/story-epilogues/</code>, geradas com <code>UME_TOUR=epilogue</code>; o teste no navegador é <code>node scripts/web/epilogue-smoke.js web/dist</code>.</li>
+<li><strong>Pactos das Ruas.</strong> O fim de cada uma das três primeiras fases (Becos da Cidade, Metrô e Bambuzal) abre uma decisão em quadrinhos de dois painéis antes da página de fase concluída: você responde a uma testemunha da rua com esquerda/direita ou tocando num painel, e a resposta fica guardada pelo resto da campanha. As três decisões (o vigia preso de Dona Tereza, o trem de Seu Otávio e o bilhete de Nina para os telhados) mudam a multidão da próxima fase, um inimigo extra na primeira onda, um aliado que luta ao seu lado, os acontecimentos da rua, a vida levada, a pontuação e a vida do chefe na cobertura; a contagem escolhe um de três finais de Pacto (<strong>Lanterna</strong>, <strong>Ferro</strong>, <strong>Sombra</strong>) acrescentado ao epílogo de cada lutador, e a fala do herói antes do chefe final segue a mesma contagem. As testemunhas voltam na abertura da fase seguinte e o HUD da luta mostra três sigilos com as escolhas feitas até ali. Textos em <code>assets/story/pacts.json</code> (inglês, português e espanhol); regras em <code>src/modes/story/pact.rs</code>, página em <code>src/app/story/pages/pact.rs</code>, testemunha e HUD em <code>src/app/story/pact_witness.rs</code>. O checkpoint é versão 3 e guarda <code>pacts</code>, a escolha de poupar, o ajudante escolhido, a página da conversa antes do chefe e as escolhas de estrada; um salvamento versão 1/2 carrega, preenche as estradas anteriores com a rota principal e reabre a decisão pendente da fase. Captura com <code>UME_SHOTS_ONLY=story-pacts ultimate-mugen --shots &lt;dir&gt; --res 1280x720 --mute</code>.</li>
+<li><strong>Estradas com ramificação.</strong> Depois da fogueira da fase Neon (índice 1) e da fase Vulcão (índice 3), o modo história para numa página em quadrinhos de dois cartões <strong>Escolha o Caminho</strong> antes da introdução da próxima fase. O cartão esquerdo é a <strong>Rota Principal</strong> (<code>+12%</code> de vida carregada); o direito é a <strong>Rota Alternativa</strong> (<code>+2500</code> pontos e o <code>alt_boss</code> da fase na luta de chefe seguinte). Esquerda/direita, <code>OK</code> (rota principal) ou toque num cartão decidem; a escolha aparece uma única vez por ponto de ramificação e a rota ativa zera após o próximo chefe ser derrotado. Regras em <code>src/modes/story/branch.rs</code>, página em <code>src/app/story/pages/branch.rs</code>; <code>StoryRun.branch_choices</code> é o histórico e <code>branch</code> é a rota ativa na fase atual. Checkpoint na versão 3: salvamento v3 com menos escolhas que <code>max_choices(stage)</code> reabre a página pendente, valores corrompidos de estrada rejeitam o save e saves v1/v2 migram para rota principal. Captura com <code>UME_SHOTS_ONLY=story-branch ultimate-mugen --shots &lt;dir&gt; --res 1280x720 --mute</code>.</li>
+<li><strong>Capangas (<code>assets/chars/npc_*.json</code>, gerados por <code>ume-tools gen-story-npcs</code>).</strong> Lutadores com sprites próprios em <code>assets/chars/sprites/npc_*/</code>, ocultos na seleção (<code>"npc": true</code>), escalados no Modo História para ~10 % da vida do protagonista, cada um com uma habilidade própria: Brute (11 % da vida do herói, golpes fortes com armadura), Razor (9 % da vida, 35 % mais rápido, chutes avançam), Spitfire (10 % da vida, jab lança orbe), Colossus (12 % da vida, armadura em todo golpe básico), Phantom (9 % da vida, rápido e invulnerável ao chutar). Os golpes usam lutadores jogáveis como base mecânica.Sua arte é só de sprites PNG: troque os arquivos em <code>assets/chars/sprites/npc_*/</code> e refaça os packs web com <code>ume-tools pack-sprites</code>.</li>
+</ul>
+<p>Captura de evidências: <code>UME_TOUR=storymode ultimate-mugen --shots &lt;dir&gt; --res 1280x720 --mute</code>.</p>
+<h2 id="sobrevivência"><a class="header" href="#sobrevivência">Sobrevivência</a></h2>
+<p><code>Sobrevivência</code> no menu principal é uma sequência sem fim contra o elenco inteiro:</p>
+<ul>
+<li><strong>Oponentes.</strong> Depois de escolher seu lutador, o jogo sorteia o adversário a cada rodada (nunca o chefe oculto, nunca um pacote quebrado). O cenário gira a cada rodada.</li>
+<li><strong>Escalada.</strong> O nível da CPU sobe a cada duas lutas, partindo da sua dificuldade e com teto 8.</li>
+<li><strong>A vida continua.</strong> A barra com que você termina uma luta é a mesma com que começa a próxima, mais a recuperação configurada em Jogabilidade › <em>Vida recuperada (Sobrevivência)</em> (0 / 20 / 35 / 50 / 100 %), com piso de 5 % para uma vitória no limite nunca começar com 0. A faixa da luta mostra a vida atual (<code>VIDA 70%</code>). Um KO encerra a sequência.</li>
+<li><strong>Pontuação.</strong> Cada vitória soma o <code>Score</code>/<code>ScoreTotal</code> da engine para o seu lado mais um bônus de <code>1000 × rodada</code>, então o número é determinístico e vem da própria simulação.</li>
+<li><strong>Fim de jogo.</strong> A tela final mostra a pontuação, quantas lutas você venceu e o recorde local; o recorde fica salvo em <code>ultimate-mugen.cfg</code> (<code>survival_best</code>) e só uma pontuação estritamente maior é destacada como novo recorde.</li>
+<li><strong>Replays.</strong> A última luta é arquivada como qualquer outra e pode ser assistida pela tela de fim de jogo (botão R) ou pelo navegador de Replays; o replay guarda a vida inicial para a re-simulação bater exatamente.</li>
+</ul>
+<p>Estatísticas de pontuação usadas: <code>Fighter::score</code> e <code>Fighter::score_total</code>, preenchidas por <code>HitDef.score</code> e pelos controladores <code>ScoreAdd</code>/<code>TargetScoreAdd</code> e lidas pelos triggers <code>Score</code>/<code>ScoreTotal</code>.</p>
+<h2 id="cooperativo-de-2-jogadores-arcade-e-sobrevivência"><a class="header" href="#cooperativo-de-2-jogadores-arcade-e-sobrevivência">Cooperativo de 2 jogadores (Arcade e Sobrevivência)</a></h2>
+<p>Aperte <code>V</code> na tela de seleção (ou clique no botão <strong>CO-OP 2P</strong>) para começar Arcade ou Sobrevivência com dois
+jogadores humanos <strong>no mesmo lado</strong>:</p>
+<ul>
+<li>P1 e P2 escolhem um lutador cada; os dois ficam em campo juntos (2 contra 1) usando o suporte a equipe simultânea
+da engine, então pushboxes, mira e câmera normais valem.</li>
+<li>O lado só perde o round/sequência quando <strong>os dois</strong> lutadores caem (regra de KO <code>team_simul</code>).</li>
+<li>As entradas são independentes: P1 usa as teclas/controle do jogador 1, P2 as do jogador 2 (sem precisar de <code>Tab</code>).
+O HUD marca cada lutador como <code>P1</code> / <code>P2</code> pelo slot do piloto, não pelo lado.</li>
+<li>O Arcade mantém os dois lutadores pela escada e troca o oponente a cada rodada; a Sobrevivência faz o mesmo a cada onda e leva a barra de vida do primeiro lutador do lado 0 para a luta seguinte.</li>
+<li>Replays gravam os dois slots, então uma luta cooperativa se repete exatamente.</li>
+</ul>
+<p>Chaves da engine: <code>Match::team_simul</code>. Os slots entram intercalados (<code>P1</code>, oponente, <code>P2</code>), então <code>roots()[0]</code> e
+<code>roots()[2]</code> são o par humano.</p>
+<h2 id="equipe-tag"><a class="header" href="#equipe-tag">Equipe Tag</a></h2>
+<p>Cada lado tem 2 ou 3 lutadores. No início de todo round só o primeiro está em campo; os outros esperam.</p>
+<ul>
+<li><strong>Troca.</strong> Aperte o botão Tag (<code>G</code> no P1, Num Enter no P2; configurável em Controles, ação "Troca (Tag)"). Em controle e toque a troca usa o botão de despertar (R3 / SELECT), porque o despertar fica desativado neste modo. A CPU troca sozinha quando o lutador está abaixo de 30 % de vida e o parceiro está bem mais saudável.</li>
+<li><strong>Recarga.</strong> Depois de cada troca o lado espera <code>tag_cooldown_max</code> ticks (padrão 180, três segundos). O HUD mostra uma barra e a marca <code>TAG</code> sob o retrato de cada parceiro.</li>
+<li><strong>Janela de tag cancel.</strong> A troca só é aceita quando o lutador ativo tem controle, ou nos primeiros <code>tag_cancel_window</code> ticks (padrão 30) depois de um golpe seu tocar o oponente (acerto ou bloqueio). Dá para cancelar a recuperação de um golpe que conectou no parceiro, mas não no meio de um golpe no ar nem enquanto se apanha.</li>
+<li><strong>Controle humano.</strong> Depois que o humano chama o parceiro, quem continua comandando o lutador em campo é o jogador: a IA do parceiro nunca sobrescreve os botões humanos nem chama a troca de volta, e a câmera, a prioridade de VFX e as entradas do replay seguem o lutador que entrou.</li>
+<li><strong>Lutadores em espera.</strong> Ficam invisíveis, não podem ser acertados, empurrados nem alvejados (<code>enemy</code>, <code>P2</code>, <code>EnemyNear</code> os ignoram), não recebem entrada e mantêm a vida. Seguem a posição do lutador ativo, então entram exatamente onde a troca ocorreu, no estado 0 e com controle.</li>
+<li><strong>KO.</strong> Quando o ativo morre, o próximo parceiro vivo entra sozinho após 50 ticks (a recarga é ignorada). O round só acaba quando todos os membros de um lado ficam sem vida; o tempo esgotado decide pela soma da vida da equipe.</li>
+<li><strong>Vida e variáveis</strong> de quem saiu ficam intactas; todos começam o round seguinte com vida cheia.</li>
+<li><strong>Scripts.</strong> <code>TeamMode</code> retorna <code>3</code> neste modo. <code>TagOut</code> / <code>TagIn</code> trocam os lutadores de verdade (veja <a href="../Ikemen-Extensions.html">Extensões Ikemen</a>); <code>Standby</code> vale <code>1</code> para quem espera e <code>NumPartner</code> conta os parceiros.</li>
+<li><strong>Replays</strong> gravam o botão Tag como qualquer entrada, então uma luta Tag se repete exatamente.</li>
+</ul>
+<p>Chaves da engine (<code>Match</code>): <code>team_tag</code>, <code>tag_cooldown_max</code>, <code>tag_cancel_window</code>. Evento: <code>Event::Tag { side, fighter }</code>.</p>
+<h2 id="lutas-maiores-que-1-contra-1"><a class="header" href="#lutas-maiores-que-1-contra-1">Lutas maiores que 1 contra 1</a></h2>
+<p>Toda luta com mais de dois lutadores, e toda luta da Arena do Poder ou do Modo Chefe de qualquer tamanho (<code>Match::crowded</code>: equipe simultânea e tag, cooperativo, ondas do modo história, Arena do Poder), perde as paradas cinematográficas para o resto do campo continuar lutando:</p>
+<ul>
+<li>A transformação (<code>T</code>) mantém o clarão, a aura e a proteção de quem se transforma, mas o congelamento de um segundo só acontece no 1 contra 1 comum (<code>Match::awakening_flare</code>).</li>
+<li><code>SuperPause</code> ainda gasta energia, toca o efeito e o som e emite <code>Event::Super</code>, mas não congela a luta, não escurece a tela e não dá <code>unhittable</code>; <code>Pause</code>, <code>SlowMo</code>, a câmera lenta de <code>Cinema</code>, a câmera lenta do rush cancel e os pedidos de <code>Zoom</code> / <code>Camera</code> são ignorados.</li>
+<li>A faixa SUPER ART, o flash de tela, o desfoque radial e o foco de arremesso só aparecem no super de um lutador humano; super da CPU fica só com o efeito local.</li>
+<li>A câmera sempre enquadra os lutadores controlados por humanos. Cada vaga humana envia <code>k::PILOT</code> junto com o input, o motor guarda em <code>Fighter::piloted</code> e remove o bit antes do buffer de comandos, então o replay reproduz a mesma câmera.</li>
+<li>Na Arena do Poder a borda da plataforma conta como borda de tela para <code>FrontEdgeBodyDist</code> / <code>BackEdgeBodyDist</code>, então estados MUGEN de bater na parede quicam ali em vez de perseguir uma borda que se afasta; um lutador em estado de golpe que passa 120 px da borda sai da arena (ring out), e a câmera nunca abre mais que 1,25 × <code>zoom_max</code>.</li>
+</ul>
+<h2 id="boneco-de-treino"><a class="header" href="#boneco-de-treino">Boneco de treino</a></h2>
+<p>No Treino, o menu de pausa (aba Jogo) tem a linha <strong>Comportamento do boneco</strong>. Confirmar alterna o plano, que vale na hora e é mantido ao reiniciar a luta:</p>
+<div class="table-wrapper"><table><thead><tr><th>Plano</th><th>O que o boneco segura</th></tr></thead><tbody>
+<tr><td>Parado</td><td>Nada</td></tr>
+<tr><td>Agachado</td><td>Baixo</td></tr>
+<tr><td>Pulando</td><td>Cima a cada aterrissagem</td></tr>
+<tr><td>Defendendo</td><td>Trás, só enquanto o rival ataca ou há projétil vivo (ele não sai andando)</td></tr>
+<tr><td>Defesa baixa</td><td>Baixo, mais trás enquanto ameaçado</td></tr>
+<tr><td>Gravar meus comandos</td><td>Nada; tudo que você aperta é gravado (até 10 s)</td></tr>
+<tr><td>Reproduzir gravação</td><td>Seus comandos gravados em loop, espelhados para o lado do boneco</td></tr>
+<tr><td>IA aprende você</td><td>Conta como você troca de ação (andar, agachar, pular, atacar) e responde à ação mais provável: defesa para trás se você vai atacar; ataque ao pular, andar ou agachar. Não zera ao trocar de plano</td></tr>
+</tbody></table>
+</div>
+<p>O plano fica em <code>Pilot::Dummy(DummyPlan)</code> (<code>src/session/dummy.rs</code>); o boneco aperta bits reais de entrada, então regras de defesa, empurrão e dano de chip são os da própria engine. A gravação fica em <code>src/session/dummy_tape.rs</code>. O painel à direita (<code>src/fight/hud/training_panel.rs</code>) mostra sempre o plano atual do boneco no Treino e acrescenta o tamanho da fita quando existe. Capturas: <code>UME_SHOTS_ONLY=pause</code> grava <code>training-dummy-*.png</code> e <code>pause-training-dummy.png</code>; <code>UME_SHOTS_ONLY=training</code> grava <code>training-tape-playback.png</code>. Evidência: <code>training-dummy-badge-before.png</code>, <code>training-dummy-badge-after.png</code>, <code>training-dummy-badge-panel.png</code>.</p>
+<h2 id="reiniciar-posições-no-treino"><a class="header" href="#reiniciar-posições-no-treino">Reiniciar posições no Treino</a></h2>
+<p>Aperte <strong>Backspace</strong> durante uma luta no Treino, ou escolha <strong>Reiniciar posições</strong> no menu de pausa (aba Jogo, também disponível para toque e controle), para trazer os dois lutadores de volta aos pontos iniciais no centro com vida e barra de poder cheias e estado neutro. Projéteis, explods, textos de combate, pausas e transformações ativas são limpos, contadores de combo zeram e a câmera volta ao início; o plano do boneco e o melhor combo permanecem. A ação fica em <code>Match::training_reset</code> (<code>crates/engine/src/matchs/round_reset.rs</code>) e é ligada ao atalho Backspace em <code>src/app/fight_screen.rs</code> e à ação de pausa em <code>src/app/pause.rs</code>. Fora do Treino não faz nada. Evidência: <code>UME_SHOTS_ONLY=training</code> grava <code>training-reset-before.png</code>, <code>training-reset-after.png</code> e <code>pause-training-reset.png</code>; testes em <code>crates/engine/tests/training_mode.rs</code>.</p>
+<h2 id="estatísticas-de-combo-no-treino"><a class="header" href="#estatísticas-de-combo-no-treino">Estatísticas de combo no Treino</a></h2>
+<p>No Treino, o cartão abaixo do painel de dados de quadro mostra o dano do combo atual e o maior combo da sessão: <strong>COMBO ATUAL</strong> conta acertos e dano enquanto o combo está ativo, e <strong>MAIOR COMBO</strong> guarda a maior contagem de acertos da sessão, usando o maior dano para desempatar. O estado puro fica em <code>src/fight/hud/training_stats.rs</code>; o cartão é desenhado por <code>src/fight/hud/training_stats_panel.rs</code> e reiniciar posições mantém o maior combo da sessão. O menu de pausa (aba Sistema) tem <strong>Zerar estatísticas do treino</strong> para limpar o combo atual e o maior combo de uma vez, com aviso no rodapé. Evidência: <code>UME_SHOTS_ONLY=training</code> grava <code>training-stats-best.png</code>, <code>training-stats-current.png</code>, <code>pause-training-stats.png</code>, <code>pause-training-stats-reset.png</code> e <code>training-stats-reset.png</code>; a comparação antes/depois é <code>training-combo-stats-before.png</code> e <code>training-combo-stats-after.png</code>, e <code>training-combo-stats-tests.png</code> mostra os testes passando.</p>
+<h2 id="histórico-de-inputs-opcional-no-treino"><a class="header" href="#histórico-de-inputs-opcional-no-treino">Histórico de inputs opcional no Treino</a></h2>
+<p>O cartão compacto <strong>COMANDOS</strong> à esquerda do HUD do Treino mostra os últimos 14 inputs humanos com a seta de direção, a notação numérica, os botões e os quadros segurados. Dá para esconder ou mostrar na aba Sistema do menu de pausa, na linha <strong>Histórico de inputs</strong>, inclusive durante a luta; a escolha fica salva como <code>input_history</code> em <code>ultimate-mugen.cfg</code>, permanece entre reinícios e só vale no Treino. Escondido, o contador de combo volta à margem esquerda normal. Evidência: <code>UME_SHOTS_ONLY=training</code> grava <code>training-input-history-on.png</code>, <code>training-input-history-off.png</code>, <code>pause-training-input-history-off.png</code> e <code>pause-training-input-history-on.png</code>.</p>
+<h2 id="vida-e-barra-infinitas-no-treino"><a class="header" href="#vida-e-barra-infinitas-no-treino">Vida e barra infinitas no Treino</a></h2>
+<p>O Treino começa com a barra de poder cheia, mas não a recarrega a cada quadro: gastar um super esvazia a barra, então os desafios de combo que pedem acertos com super ou proíbem gastar barra, a lição de super do tutorial guiado e o retorno de gasto do HUD de energia veem o custo real. Segure o botão de carga para encher a barra de novo ou aperte <strong>Backspace</strong> para reiniciar posições e recuperar vida e barra.</p>
+<p>O menu de pausa do Treino (aba Jogo) tem a linha <strong>Vida e barra infinitas</strong>. Quando ligada, os dois lutadores (sem contar ajudantes) recuperam vida e barra de poder cheias a cada quadro, permitindo praticar combos, supers e transformações sem parar para reiniciar. O painel do HUD do treino mostra <strong>INFINITO</strong> enquanto está ativo e a linha da pausa mostra <strong>ON</strong>; a opção permanece ao reiniciar a luta dentro do Treino e nunca se aplica fora dele. A recarga pura fica em <code>src/session/training_refill.rs</code> e é chamada por <code>Session::step</code> apenas em lutas de treino. Evidência: <code>UME_SHOTS_ONLY=training</code> grava <code>training-infinite-before.png</code>, <code>training-infinite-after.png</code> e <code>pause-training-infinite.png</code>; testes em <code>crates/engine/tests/training_mode.rs</code> cobrem a barra gasta permanecendo gasta e <code>src/session/training_refill.rs</code> cobre a recarga da opção.</p>
+<h2 id="avançar-um-quadro-no-treino"><a class="header" href="#avançar-um-quadro-no-treino">Avançar um quadro no Treino</a></h2>
+<p>Com a luta pausada no Treino, aperte <strong><code>.</code></strong> (ou escolha <strong>Avançar um quadro</strong> no menu de pausa, aba Jogo, que também funciona no toque e no controle) para avançar a luta congelada em exatamente um tick de 60 Hz. O menu de pausa continua aberto, a linha mostra o quadro atual (<code>F n</code>) e um aviso curto confirma o novo número do quadro; use para inspecionar startup, ativo e recuperação tick a tick. O atalho fica desligado em replays e enquanto um diálogo de confirmação está aberto. Ele reutiliza <code>Session::step_frame</code> (<code>src/session.rs</code>), com a regra do Treino em <code>src/app/fight_screen/training_step.rs</code>; a ação de pausa fica em <code>src/app/pause.rs</code> e <code>src/app/pause/state.rs</code>. Evidência: <code>UME_SHOTS_ONLY=training</code> grava <code>pause-training-frame-step.png</code> e <code>training-frame-step-advanced.png</code>.</p>
+<h2 id="dados-de-quadro-na-lista-de-golpes"><a class="header" href="#dados-de-quadro-na-lista-de-golpes">Dados de quadro na lista de golpes</a></h2>
+<p>A aba <strong>GOLPES</strong> do menu de pausa mostra os dados de quadro de cada golpe no cabeçalho do cartão de prévia: startup, ativo, recuperação e total em ticks (<code>S n · A n · R n · T n</code>), ou só <code>T n</code> em animações sem hitbox. A contagem vem das caixas Clsn1 da animação de prévia do golpe, com a mesma convenção do painel de dados de quadro do Treino (<code>training_data::analyze</code>). Vale para lutadores nativos e M.U.G.E.N importados e atualiza ao percorrer a lista. Evidência: <code>UME_SHOTS_ONLY=pause</code> grava <code>pause-moves-frame-data.png</code>.</p>
+<h2 id="confirmar-antes-de-sair-da-luta"><a class="header" href="#confirmar-antes-de-sair-da-luta">Confirmar antes de sair da luta</a></h2>
+<p>Sair da luta pelo menu de pausa pede confirmação antes, para que uma tecla ou toque sem querer não encerre a partida. <strong>Reiniciar luta</strong> (fora do Treino), <strong>Trocar personagens</strong> e <strong>Menu principal</strong> abrem um diálogo que começa em <strong>Cancelar</strong>; <code>Esq</code>/<code>Dir</code> ou <code>Cima</code>/<code>Baixo</code> alternam entre Cancelar e a ação, <code>Enter</code> confirma, <code>Esc</code> cancela, e toque ou mouse podem clicar em qualquer botão. No Treino, <strong>Reiniciar luta</strong> continua reiniciando na hora porque só reinicia o treino. O diálogo fica em <code>src/app/pause/confirm.rs</code> e as regras puras de transição têm testes unitários. Evidência: <code>UME_SHOTS_ONLY=pause</code> grava <code>pause-confirm-leave.png</code> e <code>pause-confirm-leave-selected.png</code>.</p>
+<h2 id="arena-do-poder"><a class="header" href="#arena-do-poder">Arena do Poder</a></h2>
+<p>Escolha <strong>Arena do Poder</strong> no menu principal, ajuste a partida e escolha seus lutadores para enfrentar a CPU. A luta acontece no <strong>Reino do Vazio</strong>, um mapa próprio: 29 lajes flutuantes em seis níveis de 64 px a cada 5.540 px, com pelo menos 300 px entre lajes do mesmo nível, então cada subida é um pulo duplo de verdade (80 a 120 px de vão entre uma laje e a próxima acima). Atravesse-as no salto e pouse nelas durante a descida. O lutador ainda pode voltar enquanto estiver acima da base. Ao cair pela borda, ele gira no ar e só é eliminado quando sai da arena. A câmera acompanha a altura e abre o enquadramento quando os lutadores se afastam na horizontal ou na vertical.</p>
+<p>Os dois lutadores começam no chão, sob uma plataforma interna do primeiro nível, então uma caminhada e um salto chegam nela. Até o rival pousar numa plataforma, ou até um golpe acertar, a CPU sobe para a própria plataforma e não ataca. Depois desse primeiro pouso a CPU luta com a pressão de sempre, e o ring-out continua encerrando o round.</p>
+<h3 id="controles-escolha-o-lado-defenda-de-propósito"><a class="header" href="#controles-escolha-o-lado-defenda-de-propósito">Controles: escolha o lado, defenda de propósito</a></h3>
+<ul>
+<li><strong>Segure um lado para escolher com quem lutar.</strong> Segurar esquerda ou direita por <code>SIDE_PICK_TICKS</code> (9 quadros) vira seu lutador para o inimigo mais próximo daquele lado e trava a mira nele: a direção, os golpes que perseguem e o duelo 1 contra 1 seguem esse inimigo até ele cair, ficar a mais de 640 px ou você segurar o outro lado. Um passo curto para trás mantém a direção, e sem ninguém daquele lado nada muda. Código: <code>crates/engine/src/matchs/side_pick.rs</code> (<code>Fighter::aim</code>).</li>
+<li><strong>Recuar nunca defende.</strong> Uma pessoa defende com a tecla <strong>Defender</strong> (<code>C</code> no jogador 1, <code>*</code> do teclado numérico no jogador 2, dá para trocar) ou segurando <strong>baixo + trás</strong>, que funciona no teclado, no controle e no toque. A CPU e seus parceiros da CPU defendem como antes. Código: <code>Match::wants_guard</code> em <code>crates/engine/src/matchs/guard.rs</code>. A tela de ajuste e uma linha no começo da primeira luta na arena explicam isso.</li>
+</ul>
+<h3 id="time-contra-enxame-1-a-20-contra-até-100"><a class="header" href="#time-contra-enxame-1-a-20-contra-até-100">Time contra enxame (1 a 20 contra até 100)</a></h3>
+<p>A entrada do menu abre uma tela de ajuste antes da seleção: <strong>seu time</strong> (1, 2, 3, 4, 5, 10 ou 20 lutadores, até 10 no Android/iOS, todos escolhidos por você), <strong>inimigos</strong> (1, 5, 10, 25, 50 ou 100), quantos deles ficam em campo <strong>ao mesmo tempo</strong> (AUTO, 12, 25, 50 ou 100) e o <strong>tipo</strong> de inimigo (lutadores aleatórios ou um lutador escolhido, repetido). Funciona com mouse, toque, teclado e controle.</p>
+<ul>
+<li>
+<p><strong>Ao mesmo tempo</strong> define quantos inimigos dividem o campo. AUTO usa 100 no computador (versão desktop ou navegador), 25 no navegador do celular ou tablet e 12 no Android/iOS; qualquer aparelho pode pedir até 100, e a tela avisa quando isso passa do AUTO dele. Com 100 inimigos a simulação leva cerca de 0,3 ms por quadro e não aloca nada (<code>tick_alloc.rs</code>). Quando um cai, outro entra depois de um instante no chão ou em uma plataforma, entre 600 e 1.500 px do seu time (até 3.600 px com 100 em campo), no ponto mais longe de todos os outros lutadores, até o total escolhido acabar. O round termina quando o último inimigo cai ou quando seu time inteiro cai.</p>
+</li>
+<li>
+<p>Inimigos aleatórios saem de um limite de lutadores distintos dividido com o seu time (24 no desktop, 16 no navegador, 10 no celular, nunca menos de 3 tipos de inimigo): jogando sozinho no navegador você enfrenta até 15 inimigos diferentes, com time de 5 enfrenta 11. Cópias do mesmo lutador compartilham sprites e são distribuídas por igual no campo, então atlas e memória não crescem com a quantidade de inimigos.</p>
+</li>
+<li>
+<p>O mapa cresce com a multidão: usa um número ímpar de blocos da arena original de 1.108 px (1, 3, 5 ou 7) vezes <code>ARENA_MAP_SCALE</code> (5), ou seja, de 5 a 35 blocos (5.540 a 38.780 px), repetindo as plataformas. As bordas de queda acompanham o mapa maior. No 1 contra 1 os lutadores começam nos pontos clássicos do meio.</p>
+</li>
+<li>
+<p><strong>Duelos 1 contra 1:</strong> cada lutador do seu time recebe um único inimigo (pares mais próximos primeiro, recalculados a cada frame, <code>Match::duel_partner</code> em <code>crates/engine/src/matchs/duel.rs</code>). Inimigos sem duelo esperam: a CPU fica entre 480 e 720 px do lutador mais próximo do seu time (cada grupo de oito espera 180 px mais longe, então 100 inimigos formam anéis em vez de uma pilha), recua quando você chega perto e não ataca (<code>crates/engine/src/ai/arena_wait.rs</code>). Ir até um inimigo que espera, ou vencer o atual, começa o próximo duelo.</p>
+</li>
+<li>
+<p>A câmera segue só o seu time, então inimigos distantes não esticam o zoom. Lutadores fora da tela não são desenhados.</p>
+</li>
+<li>
+<p>Um <strong>minimapa</strong> aparece abaixo do HUD sempre que o mapa é mais largo que a tela: pontos verdes e ciano são seu time, vermelhos são os inimigos e a moldura amarela é a câmera. O HUD mostra os inimigos restantes sobre o total.</p>
+</li>
+<li>
+<p><strong>Regra: vida ou queda:</strong> a linha <strong>Regra</strong> da tela de ajuste escolhe como os lutadores saem. <strong>Vida</strong> é a regra clássica: sai quem perde toda a vida ou cai da arena. <strong>Queda</strong> (<code>Match::enable_ring_out</code>, <code>crates/engine/src/matchs/ring_out.rs</code>) mantém todo lutador com pelo menos 1 de vida, então ninguém sai por dano; em vez disso, cada golpe arremessa mais longe quanto menos vida sobra (<code>launch_scale</code>: 1x com vida cheia até 2,5x sem vida), e abaixo de 35% de vida todo golpe joga o lutador para o alto. Só sai quem cai da arena. Arremessos e <code>LifeAdd</code> seguem a mesma regra. Evidência: <code>UME_SHOTS_ONLY=arena-queda ultimate-mugen --shots &lt;dir&gt; --res 1280x720 --mute</code> acerta o mesmo golpe com vida cheia e com vida baixa perto da borda.</p>
+</li>
+<li>
+<p><strong>Times: 2, 3 ou 4:</strong> a linha <strong>Times</strong> da tela de ajuste divide os inimigos em times rivais (<code>Match::enable_factions</code>, <code>crates/engine/src/matchs/factions.rs</code>). Seu time é sempre o time 0; com 3 ou 4 times os inimigos são distribuídos em rodízio em 2 ou 3 times rivais que também lutam entre si, e vence o último time de pé. Quem pode acertar, empurrar, defender, trocar golpes e mirar em quem segue <code>Fighter::faction</code> (helpers e projéteis herdam o do dono), então a luta clássica de 2 times não muda. Com mais de 2 times a arena deixa de formar duelos e todo mundo luta ao mesmo tempo; cada time tem sua cor sobre a cabeça dos lutadores e no minimapa, e um placar acima do minimapa conta quantos ainda estão de pé em cada time. Escolher 3 ou 4 times sobe o número de inimigos para pelo menos 5. Evidência: <code>UME_SHOTS_ONLY=arena-times ultimate-mugen --shots &lt;dir&gt; --res 1280x720 --mute</code> coloca um time de 2 jogadores contra 2 times rivais e mostra quantos golpes acertaram entre os times inimigos.</p>
+</li>
+<li>
+<p><strong>Arte do mapa:</strong> nove PNGs em <code>assets/stages/void/</code> desenhados por <code>src/stage/void_arena.rs</code>: nebulosa em espiral, sete esferas gigantes com estrelas, arquibancadas flutuantes com público, o pilar central com a chama, colunas quebradas, piso, ponta do piso, laje e pedras à deriva, cada um com seu parallax. Ao longe, duplas de lutadores cruzam o céu como riscos de luz e se chocam. O pilar desce conforme o relógio do round corre. Tudo fica parado com movimento reduzido. A versão web baixa os PNGs quando a tela de ajuste abre; nada fica embutido no wasm. Para gerar de novo: <code>pip install bpy==5.3.1 pillow</code> (Python 3.13) e <code>python tools/void/build.py [peça...]</code>.</p>
+</li>
+<li>
+<p><strong>Elixir do poder:</strong> um frasco brilhante flutua na plataforma mais alta (marcado em dourado no minimapa). Quem chegar primeiro, seu lutador ou qualquer inimigo, dobra a vida máxima e a preenche por completo. Existe uma vez por round e é devolvido quando o próximo round começa. Código: <code>crates/engine/src/matchs/elixir.rs</code>, desenho em <code>src/power_arena_elixir.rs</code>.</p>
+</li>
+<li>
+<p><strong>Quem derrubou quem:</strong> na Power Arena e no Modo Chefe uma lista no lado direito mostra as últimas cinco eliminações, cinco segundos cada: "Garan the Ashen Oni derrubou Kaito Arashi", "Kaito Arashi jogou para fora Shion Kurogane", ou "Shion Kurogane caiu da arena" quando ninguém acertou o lutador. O crédito vai para o lutador principal do último golpe (<code>Fighter::last_hit_by</code>), os nomes usam a cor de cada time e um lutador que volta pode aparecer de novo. Código: <code>src/fight/hud/kill_feed.rs</code>. Evidência: <code>UME_SHOTS_ONLY=boss UME_BOSS=garan UME_BOSS_SQUAD=10 UME_BOSS_FRAMES=450</code> grava <code>boss-fight.png</code> com a lista.</p>
+</li>
+</ul>
+<p>Código: simulação em <code>crates/engine/src/matchs/swarm.rs</code> e <code>crates/engine/src/matchs/power_arena.rs</code>, subida inicial em <code>crates/engine/src/ai/arena.rs</code>, tela de ajuste em <code>src/app/arena_setup.rs</code>, <code>arena_rows.rs</code>, <code>arena_limits.rs</code> e <code>arena_pick.rs</code>, posições das plataformas em <code>crates/engine/src/matchs/power_platforms.rs</code>, mapa em <code>src/stage/void_arena.rs</code>, minimapa em <code>src/stage/power_arena.rs</code>.</p>
+<p>Na versão web, abra uma luta diretamente com <code>?modo=arena&amp;p1=kaito&amp;p2=shion&amp;luta=1</code>.</p>
+<h2 id="arena-3d"><a class="header" href="#arena-3d">Arena 3D</a></h2>
+<p>Qualquer lutador do elenco, 3D ou de sprite, em um ringue redondo com movimento livre e duas câmeras: veja <a href="Arena-3D.html">Arena 3D</a>.</p>
+<h2 id="modo-boss"><a class="header" href="#modo-boss">Modo Boss</a></h2>
+<p>Escolha <strong>Modo Boss</strong> no menu principal. Uma equipe de até 20 lutadores (10 no Android/iOS) enfrenta um único chefe no <strong>Santuário do Eclipse</strong>, um mapa que só existe neste modo e nunca aparece na lista de cenários.</p>
+<ul>
+<li><strong>Mapa:</strong> 5.540 px de largura, com 29 lajes de pedra penduradas por correntes em quatro andares de 52 px; o andar de cima deixa o centro aberto para o eclipse ficar à vista. O layout das plataformas é próprio (<code>crates/engine/src/matchs/arena_layout.rs</code>, <code>Match::arena_layout</code>): o chão, o teto da câmera e a subida da CPU leem dele, e a Arena do Poder tem o próprio. Quem da equipe cair por uma das pontas está fora; o chefe fica preso ao mapa.</li>
+<li><strong>Arte do mapa:</strong> sete PNGs em <code>assets/stages/eclipse/</code> desenhados por <code>src/stage/boss_arena.rs</code>: céu do eclipse, guardiões colossais e ruínas (cada um com seu parallax e sua resposta ao zoom), piso, ponta quebrada do piso, laje (duas pontas de 40 px mais trechos de 80 px, então a largura é 80 + 80n) e corrente. O pulso do eclipse, os olhos dos guardiões, o fogo dos braseiros e as brasas são desenhados ao vivo e ficam parados com movimento reduzido. A versão web baixa os PNGs quando o ajuste do Modo Boss abre; nada vai embutido no wasm. Para gerar de novo: <code>pip install bpy==5.3.1 pillow</code> (Python 3.13) e <code>python tools/eclipse/build.py [peça...]</code>.</li>
+<li><strong>Regras do chefe:</strong> 50x vida, 10x força, 2x velocidade (o chefe roda dois passos de estado e física por quadro), energia infinita (sempre cheia). Ele nunca cai: os golpes tiram vida, mas o chefe continua o golpe atual, não congela no impacto, não pode ser agarrado nem malabarizado e nunca entra em estado de hit ou queda. Só o golpe que zera a vida o derruba.</li>
+<li><strong>Atordoado a cada barra perdida:</strong> sempre que o chefe perde uma das 50 barras de vida ele fica atordoado por 3 segundos (180 ticks): larga o golpe, desce se estava no ar e não consegue agir, enquanto estrelas giram sobre a cabeça e a barra mostra ATORDOADO. Um golpe que tira várias barras causa um único atordoamento, e uma barra perdida durante o atordoamento recomeça os 3 segundos. O código do próprio personagem não consegue sair antes. Código: <code>crates/engine/src/matchs/boss_stun.rs</code> (<code>BOSS_STUN_TICKS</code>, <code>Event::BossStun</code>, estado 19904 da engine), <code>src/fight/vfx/boss_stun.rs</code>. Evidência: <code>UME_BOSS_STUN=1</code> com <code>UME_SHOTS_ONLY=boss</code> grava <code>boss-stun.png</code> e <code>boss-stun-over.png</code>.</li>
+<li><strong>Fases do chefe:</strong> com metade da vida o chefe fica <strong>Furioso</strong> (força x1,25 além dos 10x) e com 20% entra na <strong>Forma final</strong> (três passos por quadro em vez de dois). Cada fase acontece uma vez por luta, na ordem, mesmo quando um golpe pula as duas: a tela treme, aparecem uma explosão e um aviso, e a barra do chefe mostra FURIOSO ou FORMA FINAL ao lado do contador. Código: <code>crates/engine/src/matchs/boss_phase.rs</code> (<code>Event::BossPhase</code>, <code>Match::boss_phase</code>), <code>src/fight/vfx/boss_phase.rs</code>. Evidência: <code>UME_BOSS_LIFE=0.45</code> (ou <code>0.15</code>) com <code>UME_SHOTS_ONLY=boss</code> ajusta a vida do chefe depois do print inicial e grava <code>boss-life-45.png</code>.</li>
+<li><strong>Ajuste:</strong> escolha o tamanho da equipe (1, 3, 5, 10, 15 ou 20) e o chefe: <strong>do dia</strong> (um lutador aleatório que muda todo dia às 00:00 UTC, igual para todos com o mesmo elenco) ou <strong>escolher</strong> (na seleção, depois da sua equipe). A linha <strong>Você escolhe</strong> diz quantos lutadores da equipe são seus: <strong>todos</strong> (o padrão, a CPU não escolhe ninguém) ou um número menor, e só então a CPU sorteia o resto, sem repetir ninguém enquanto houver lutador novo no elenco.</li>
+<li><strong>Semente de cura:</strong> no lugar do elixir da Power Arena, uma semente brilhante espera numa laje do alto do mapa (primeiro em x = -1040). Um lutador da equipe que esteja ferido e chegue até ela enche a vida (a barra não aumenta); lutadores com a vida cheia e o chefe não a pegam. Ela nasce de novo 30 segundos depois na outra laje do alto (x = 1040) e depois vai alternando. Código: <code>crates/engine/src/matchs/boss_bean.rs</code> (<code>BEAN_SPOTS</code>, <code>BEAN_RESPAWN_TICKS</code>), desenho em <code>src/stage/power_arena_elixir.rs</code>. Evidência: <code>UME_BOSS_BEAN=1</code> com <code>UME_SHOTS_ONLY=boss</code> grava <code>boss-bean.png</code> e <code>boss-bean-eaten.png</code>.</li>
+<li><strong>Memória:</strong> cabem 21 lutadores diferentes em campo. Cópias do mesmo lutador usam a mesma paleta, então compartilham um único conjunto de sprites, e a arte decodificada sem recorte de um lutador é liberada assim que ele é compilado (veja <a href="Desempenho.html">Desempenho</a>): no navegador, o 20 contra 1 com 16 lutadores diferentes foi de 2.141 MB para 1.148 MB de memória wasm. Os retratos da faixa da equipe no HUD usam miniaturas de 128 px em cache, então 19 retratos não são reenviados inteiros a cada quadro.</li>
+<li><strong>HUD:</strong> a barra de vida do chefe, no topo direito, é empilhada: cada cor é uma das 50 barras e o contador (<code>x50</code>) mostra quantas restam; o round termina quando o chefe ou a equipe inteira cai (relógio de 20 minutos).</li>
+<li><strong>Recorde do chefe do dia:</strong> uma vitória contra o chefe do dia fica guardada no cartão do jogador (<code>player-card.json</code>, <code>boss_best</code>) naquele dia. Uma equipe menor vence qualquer equipe maior e, com a mesma equipe, vale a vitória mais rápida; um novo dia ou um novo chefe do dia começa do zero. A tela de preparação mostra o recorde de hoje abaixo das regras e a tela de resultado avisa quando uma vitória bate o recorde. Lutas contra um chefe escolhido não contam. Código: <code>src/data/player_card/boss_record.rs</code>. Evidência: <code>UME_BOSS_RECORD=1</code> com <code>UME_SHOTS_ONLY=boss</code> grava <code>boss-results-record.png</code> e <code>boss-setup-record.png</code> a partir de uma vitória de exemplo (equipe de 5, 151 s).</li>
+</ul>
+<p>Na versão web, abra uma luta diretamente com <code>?modo=boss&amp;p1=kaito&amp;p2=garan&amp;luta=1&amp;time=20</code> (<code>p2</code> é o chefe, <code>time</code> o tamanho da equipe).</p>
+<p>Código: regras em <code>crates/engine/src/matchs/boss.rs</code>, ajuste e seleção em <code>src/app/boss_setup.rs</code> e <code>src/app/boss_pick.rs</code>, barra em <code>src/fight/hud/boss_bar.rs</code>.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../pt-BR/Modo-Foto.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="../pt-BR/Mutadores.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../pt-BR/Modo-Foto.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="../pt-BR/Mutadores.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr.min.js"></script>
+        <script src="../mark.min.js"></script>
+        <script src="../searcher.js"></script>
+
+        <script src="../clipboard.min.js"></script>
+        <script src="../highlight.js"></script>
+        <script src="../book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

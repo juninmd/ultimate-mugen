@@ -20,6 +20,7 @@ export const CAMPAIGN = [
   'src/modes/story/campfire.rs',
   'src/modes/story/stages.rs',
   'src/modes/story/pact.rs',
+  'src/modes/victory_word.rs',
   'crates/devtools/src/story_npcs/',
 ];
 const TESTS = [/^src\/qa\//, /(^|\/)tests?(\/|\.rs$)/, /_tests?\.rs$/, /^crates\/[^/]+\/(tests|examples|benches)\//];

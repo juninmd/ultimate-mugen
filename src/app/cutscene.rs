@@ -91,7 +91,7 @@ pub fn script_for_boss(kind: u8, hero_id: &str, hero: &str, hero_quote: &str, bo
         0 => story::opening_script(hero_id, hero),
         1 | 2 | 3 | 4 | 5 => {
             if crate::boss::profile(id).is_some() && id != "oboro" {
-                crate::boss::dialogue::script(kind, hero, hero_quote, id, boss_name, boss_line)
+                crate::boss::dialogue::script(kind, hero_id, hero, hero_quote, id, boss_name, boss_line)
                     .into_iter()
                     .map(|p| Page { who: p.who, text: p.text })
                     .collect()

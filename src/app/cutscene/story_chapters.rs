@@ -33,10 +33,14 @@ pub(crate) fn card(stage: usize, boss_name: &str) -> (String, String) {
     )
 }
 
-pub(crate) fn script(stage: usize, boss_id: &str, boss_name: &str, hero: &str) -> Vec<Page> {
+pub(crate) fn script(stage: usize, boss_id: &str, boss_name: &str, hero_id: &str, hero: &str) -> Vec<Page> {
     let id = super::story::clean_id(boss_id);
     let mut pages = vec![pg(0, intro_line(stage))];
     pages.extend(boss_pages(id, boss_name, hero));
+    let t = crate::boss::dialogue::monologue::taunt(hero_id, hero, boss_name);
+    pages.push(Page { who: t.who, text: t.text });
+    let r = crate::boss::dialogue::monologue::hero_reply(hero_id, hero);
+    pages.push(Page { who: r.who, text: r.text });
     pages.push(pg(1, hero_reply(stage, hero, boss_name)));
     pages.push(pg(0, closing_line(stage, boss_name)));
     pages
@@ -154,7 +158,7 @@ mod tests {
             (4, "valdric"), (4, "kaito"),
         ];
         for (stage, id) in cases {
-            let pages = script(stage, id, id, "Hero");
+            let pages = script(stage, id, id, "hero_kungfu", "Hero");
             assert!(pages.len() >= 5, "{id} chapter too short");
             assert!(pages.iter().any(|p| p.who == 2), "{id} needs boss voice");
             assert!(pages.iter().any(|p| p.who == 1), "{id} needs hero voice");

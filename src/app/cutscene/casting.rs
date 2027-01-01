@@ -48,7 +48,7 @@ impl App {
             let stage = self.story.as_ref().map(|r| r.stage).unwrap_or(0);
             let boss_id = &self.reg.chars[boss].id;
             let boss_name = &self.reg.chars[boss].name;
-            return super::story_chapters::script(stage, boss_id, boss_name, hero_name);
+            return super::story_chapters::script(stage, boss_id, boss_name, hero_id, hero_name);
         }
         if interlude::is(kind) {
             let names = self.interlude_names(kind, hero, boss);

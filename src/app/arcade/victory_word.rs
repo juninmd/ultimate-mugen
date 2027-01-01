@@ -92,7 +92,7 @@ impl App {
         };
         let hero = self.sel.0;
         let card = Card::new(self, hero, foe, boss, index, total);
-        let mut t = t + get_frame_time();
+        let t = t + get_frame_time();
         self.draw_victory_word(&card, t);
         let ready = t > HOLD;
         let advance = ready

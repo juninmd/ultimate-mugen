@@ -68,5 +68,6 @@ pub mod photo_camera;
 pub mod mutators;
 pub mod rules;
 pub mod nearest;
+pub mod training_frame;
 
 pub use ume_formats as formats;

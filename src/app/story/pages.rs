@@ -12,6 +12,8 @@ mod outcome;
 mod talk;
 #[path = "pages/briefing.rs"]
 mod briefing;
+#[path = "pages/branch.rs"]
+mod branch;
 
 use crate::app::App;
 use crate::comic::{panel::Panel, tone, INK, PAPER};

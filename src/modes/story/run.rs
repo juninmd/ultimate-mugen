@@ -48,6 +48,8 @@ pub struct StoryRun {
     pub approach: u8,
     pub chapter_seen: u8,
     pub campfire: u8,
+    pub branch: u8,
+    pub branch_choices: Vec<u8>,
 }
 
 impl Default for StoryRun {
@@ -73,6 +75,8 @@ impl Default for StoryRun {
             approach: 0,
             chapter_seen: 0,
             campfire: 0,
+            branch: 0,
+            branch_choices: Vec::new(),
         }
     }
 }
@@ -120,14 +124,14 @@ impl StoryRun {
 
     pub fn stage_boss_id(&self, player_id: &str) -> &'static str {
         if let Some(st) = self.script_stage() {
-            if st.boss == player_id {
+            if st.boss == player_id || crate::story::branch::alternate(self) {
                 st.alt_boss.as_str()
             } else {
                 st.boss.as_str()
             }
         } else {
             let def = self.stage_def();
-            if def.boss == player_id { def.alt_boss } else { def.boss }
+            if def.boss == player_id || crate::story::branch::alternate(self) { def.alt_boss } else { def.boss }
         }
     }
 
@@ -186,6 +190,7 @@ impl StoryRun {
         self.approach = 0;
         self.prefight = 0;
         self.campfire = 0;
+        self.branch = 0;
         let total = self.stage_count();
         if self.stage >= total {
             self.stage = total - 1;

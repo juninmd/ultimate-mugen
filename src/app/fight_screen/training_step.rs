@@ -28,6 +28,23 @@ impl App {
         pause.toast = Some((label, TOAST_SECONDS));
     }
 
+    pub(crate) fn training_frame_overlay_hotkey(&mut self) {
+        let training = self.session.as_ref().is_some_and(|s| s.m.training);
+        if !training || self.replaying.is_some() || !is_key_pressed(KeyCode::F1) {
+            return;
+        }
+        let Some(s) = self.session.as_mut() else { return };
+        let on = s.training_frame.toggle();
+        let state = if on {
+            tr3("ligado", "on", "activado")
+        } else {
+            tr3("desligado", "off", "desactivado")
+        };
+        let label = format!("{} · {state}", tr3("Overlay de dados de quadro (F1)", "Frame data overlay (F1)", "Overlay de datos de cuadro (F1)"));
+        self.audio.sfx("select");
+        self.pause.toast = Some((label, TOAST_SECONDS));
+    }
+
     pub(crate) fn training_snapshot_hotkeys(&mut self) {
         let training = self.session.as_ref().is_some_and(|s| s.m.training);
         if !training || self.replaying.is_some() {

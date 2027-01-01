@@ -1,11 +1,10 @@
 //! A running fight: fixed 60 Hz simulation, AI/human inputs, events → audio + rumble.
 use crate::audio::{Audio, SoundOpts};
 use crate::controls::Controls;
-use std::cmp::max;
 use crate::hud::Hud;
 use crate::render::{Gfx, MatchRenderer};
 #[path = "session/awakening.rs"] mod awakening;
-#[path = "session/tension.rs"] mod tension;
+#[path = "session/tension.rs"] mod tension; #[path = "session/training_frame_state.rs"] mod training_frame_state;
 mod shortcut; mod scene_hold; mod grudge; mod street_events; mod ring_input; mod street_input; mod replay_cursor; mod intro_skip; mod training_refill; mod driver; mod pilot_bits; #[cfg(test)] mod arena_tests; #[cfg(test)] mod driver_tests; pub mod debug_ctrl; pub mod dummy; pub mod dummy_tape; pub mod dummy_learn; mod training_snapshot; pub use training_snapshot::TrainingSnapshot;
 use crate::stages::Stage;
 use crate::ui::Ui;
@@ -55,19 +54,10 @@ pub struct Session {
     /// initial RNG seed of the match (stored in replays so a recorded fight rebuilds identically)
     pub seed: u32,
     tag_last: [Option<usize>; 2], tension_tick: u32, learner: dummy_learn::PlayerModel,
-    pub training_snap: Option<TrainingSnapshot>,
-    /// Whether the frame data overlay is active in training mode (toggled with F1).
-    pub frame_data_overlay: bool,
-    /// Frame data from the last move performed, shown in the overlay.
-    pub frame_data_last: Option<ume_engine::training_frame::FrameData>,
-    /// Tick when the current move started (game_time when move_contact became 1 with move_type 'A').
-    pub move_start_tick: Option<i64>,
-    /// Which side started the move (0 or 1), for advantage tracking.
-    pub move_side: Option<usize>,
+    pub training_snap: Option<TrainingSnapshot>, pub training_frame: training_frame_state::TrainingFrameState,
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     pub net: Option<crate::netlink::NetLink>,
 }
-
 
 impl Session {
     /// Netplay settings a replay stores; the browser and mobile builds never open a socket.
@@ -189,11 +179,7 @@ impl Session {
             speed: 1.0,
             seed,
             tag_last: [None; 2], tension_tick: 0, learner: Default::default(),
-            training_snap: None,
-            frame_data_overlay: false,
-            frame_data_last: None,
-            move_start_tick: None,
-            move_side: None,
+            training_snap: None, training_frame: training_frame_state::TrainingFrameState::new(),
             #[cfg(not(any(target_os = "android", target_os = "ios")))]
             net: None,
         }
@@ -208,7 +194,7 @@ impl Session {
     }
     pub fn training_reset(&mut self) {
         self.m.training_reset();
-        self.inputs.clear();
+        self.inputs.clear(); self.training_frame.reset();
     }
     pub fn set_training_infinite(&mut self, on: bool) {
         self.training_infinite = on && self.m.training;
@@ -263,74 +249,7 @@ impl Session {
         if self.training_infinite {
             training_refill::refill(&mut self.m);
         }
-
-        // In training mode, compute and store frame data for the overlay.
-        // This is done here so we have access to the match state after the tick.
-        if self.m.training && self.frame_data_last.is_none() {
-            // Look for a fighter with a move in progress (move_type == 'A' and move_contact > 0)
-            let mut found_move = false;
-            for f in self.m.fighters.iter() {
-                if f.move_contact > 0 && f.move_type == 'A' {
-                    // If this is the first tick of the move, record the start tick
-                    if f.move_contact == 1 {
-                        self.move_start_tick = Some(self.m.game_time);
-                        self.move_side = Some(f.side);
-                    }
-                    found_move = true;
-                    break;
-                }
-            }
-
-            // If we have a move start tick and the attacker has recovered, compute frame data
-            if let (Some(start_tick), Some(side)) = (self.move_start_tick, self.move_side) {
-                let (atk_idx, def_idx) = if side == 0 { (0, 1) } else { (1, 0) };
-                let fa = &self.m.fighters[atk_idx];
-                let fd = &self.m.fighters[def_idx];
-
-                // Compute frame data values
-                // Active frames: the move_contact value shows how many ticks the move has been out
-                let active = max(fa.move_contact, 1);
-                // Startup: simplification - we don't track input frames separately, use 0
-                let startup = 0;
-                // Recovery: frames from move start to when attacker recovered (has ctrl)
-                let recovery = if fa.ctrl {
-                    (self.m.game_time - start_tick) as i32
-                } else {
-                    0
-                };
-
-                // Advantage frames: defender recovery - attacker recovery, measured from contact tick
-                // From the advantage tracker: frames = -6 on guard means player has advantage
-                // training_frame convention:
-                //   block_advantage: positive = opponent at advantage, negative = player at advantage
-                //   hit_advantage: positive = player at advantage, negative = opponent at advantage
-                // Since frames = -6 means player advantage on guard:
-                //   block_advantage = frames (negative = player at advantage ✓)
-                //   hit_advantage = -frames (positive = player at advantage ✓)
-                let frames = if fd.hit_shake == 0 && fd.ctrl {
-                    // Defender has recovered - compute advantage
-                    let def_dur = max(self.m.game_time - start_tick, 1) as i32;
-                    let atk_dur = if fa.ctrl { max(self.m.game_time - start_tick, 1) as i32 } else { 0 };
-                    def_dur - atk_dur
-                } else {
-                    0
-                };
-                let block_advantage = frames;
-                let hit_advantage = -frames;
-
-                let frame_data = ume_engine::training_frame::FrameData {
-                    startup,
-                    active,
-                    recovery,
-                    block_advantage,
-                    hit_advantage,
-                };
-
-                self.frame_data_last = Some(frame_data);
-            }
-        }
-
-        self.vfx.human = self.human_ids();
+        self.training_frame.tick(&self.m); self.vfx.human = self.human_ids();
         self.vfx.tick(&self.m); self.step_street_events(); self.vfx.stage_objects(&mut self.m);
         crate::match_stats::observe(&self.m);
         self.drain_events(c, audio);
@@ -740,7 +659,7 @@ impl Session {
         self.vfx.draw_cinema_bars(ui);
         let cpu = self.cpu_ids();
         let dummy = self.dummy_plan();
-        self.hud.draw(ui, g, &self.m, ui.t, self.team.as_ref(), &human, &cpu, dummy, self.training_infinite);
+        self.hud.draw(ui, g, &self.m, ui.t, self.team.as_ref(), &human, &cpu, dummy, self.training_infinite); crate::training_frame_overlay::draw(ui, self.training_frame.overlay, self.training_frame.last);
         crate::hud::opacity::hud(|| crate::power_arena::minimap(ui, &self.m, &human));
         self.hud.draw_kill_feed(ui, &self.m);
         if !self.paused && !self.vfx.draw_scene(ui, g) { self.vfx.draw_cutin(ui, g, &self.m); self.vfx.draw_banners(ui); }

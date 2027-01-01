@@ -21,7 +21,7 @@ fn make_checkpoint(app: &App) -> Option<(Checkpoint, usize)> {
 pub async fn run(app: &mut App, dir: &str) {
     let Some((checkpoint, hero)) = make_checkpoint(app) else { return; };
     app.screen = Screen::StoryCheckpoint { checkpoint: checkpoint.clone(), hero, cur: 0 };
-    frames(app, 10).await;
+    frames(app, 30).await;
     app.trans = 0.0;
     app.frame().await;
     get_screen_data().export_png(&format!("{dir}/story-checkpoint-menu.png"));
@@ -29,7 +29,7 @@ pub async fn run(app: &mut App, dir: &str) {
     next_frame().await;
 
     app.screen = Screen::StoryCodex { checkpoint, hero, cur: 1 };
-    frames(app, 10).await;
+    frames(app, 30).await;
     app.trans = 0.0;
     app.frame().await;
     get_screen_data().export_png(&format!("{dir}/story-chapter-codex.png"));

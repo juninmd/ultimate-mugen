@@ -22,7 +22,7 @@ mod tests {
     fn dialogue_scripts_generate_all_boss_variants() {
         for kind in 0..=5 {
             for boss in FINAL_BOSSES {
-                let s = dialogue::script(kind, "Kaito", "Win", boss, boss, "Intro");
+                let s = dialogue::script(kind, "kaito", "Kaito", "Win", boss, boss, "Intro");
                 assert!(!s.is_empty(), "kind {kind} boss {boss}");
             }
         }

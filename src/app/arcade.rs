@@ -27,6 +27,7 @@ mod dream;
 mod finale;
 mod gauntlet;
 mod interlude;
+mod rival_interrupt;
 pub(crate) mod fate;
 mod moments;
 mod fate_overlay;
@@ -198,8 +199,7 @@ impl App {
         if !is_boss && self.tells_an_interlude(index) {
             return;
         }
-        if !is_boss && self.story_rival_cue(index) {
-            self.screen = Screen::Cutscene { kind: 10, page: 0, t: 0.0 };
+        if !is_boss && self.story_rival_or_interrupt(index) {
             return;
         }
         if !is_boss && self.asks_for_an_answer() {

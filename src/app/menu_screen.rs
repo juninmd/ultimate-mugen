@@ -8,6 +8,10 @@ impl App {
             self.story_checkpoint_menu();
             return;
         }
+        if matches!(self.screen, Screen::StoryCodex { .. }) {
+            self.story_codex_screen();
+            return;
+        }
         let Screen::Menu { cur } = &mut self.screen else {
             return;
         };

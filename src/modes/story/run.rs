@@ -50,6 +50,7 @@ pub struct StoryRun {
     pub campfire: u8,
     pub branch: u8,
     pub branch_choices: Vec<u8>,
+    pub side_seen: u8,
 }
 
 impl Default for StoryRun {
@@ -77,6 +78,7 @@ impl Default for StoryRun {
             campfire: 0,
             branch: 0,
             branch_choices: Vec::new(),
+            side_seen: 0,
         }
     }
 }
@@ -131,7 +133,11 @@ impl StoryRun {
             }
         } else {
             let def = self.stage_def();
-            if def.boss == player_id || crate::story::branch::alternate(self) { def.alt_boss } else { def.boss }
+            if def.boss == player_id || crate::story::branch::alternate(self) {
+                def.alt_boss
+            } else {
+                def.boss
+            }
         }
     }
 
@@ -173,7 +179,12 @@ impl StoryRun {
         self.life = remaining_life.clamp(MIN_CARRIED_LIFE, 1.0);
         let bonus = WAVE_BONUS * (self.stage as i64 + 1);
         let boss_fight = self.is_boss_fight();
-        self.score += fight_score.max(0) + if boss_fight { bonus * BOSS_BONUS_FACTOR } else { bonus };
+        self.score += fight_score.max(0)
+            + if boss_fight {
+                bonus * BOSS_BONUS_FACTOR
+            } else {
+                bonus
+            };
         if !boss_fight {
             self.wave += 1;
             self.recover(meta.wave_recovery);

@@ -1,5 +1,6 @@
 use crate::app::{App, Mode, Screen};
 use crate::gfx::*;
+use crate::i18n::{self, Lang};
 use crate::shots::find;
 use crate::story::{Phase, StoryRun};
 
@@ -40,7 +41,9 @@ fn story_run(
 
 pub async fn run(app: &mut App, dir: &str) {
     let hero = find(app, "kaito");
+    let prev = i18n::get();
 
+    i18n::set(Lang::En);
     story_run(app, hero, 1, Phase::Cleared, vec![]);
     app.screen = Screen::Story { t: 5.0 };
     cap_screen(app, dir, "pact-summary_before-01-decision-alley", 30).await;
@@ -69,5 +72,23 @@ pub async fn run(app: &mut App, dir: &str) {
     app.screen = Screen::Story { t: 2.0 };
     cap_screen(app, dir, "pact-summary_after-05-outcome-witness", 30).await;
 
+    story_run(app, hero, 4, Phase::Cleared, vec![0, 1, 0, 1]);
+    app.screen = Screen::Story { t: 2.0 };
+    cap_screen(app, dir, "pact-summary_after-06-outcome-max-en", 30).await;
+
+    story_run(app, hero, 1, Phase::Cleared, vec![]);
+    app.screen = Screen::Story { t: 2.0 };
+    cap_screen(app, dir, "pact-summary_after-07-outcome-no-pact-en", 30).await;
+
+    i18n::set(Lang::Pt);
+    story_run(app, hero, 1, Phase::Cleared, vec![0, 1, 0]);
+    app.screen = Screen::Story { t: 2.0 };
+    cap_screen(app, dir, "pact-summary_after-08-outcome-choices-pt", 30).await;
+
+    story_run(app, hero, 4, Phase::Cleared, vec![0, 1, 0, 1]);
+    app.screen = Screen::Story { t: 2.0 };
+    cap_screen(app, dir, "pact-summary_after-09-outcome-max-pt", 30).await;
+
+    i18n::set(prev);
     app.session = None;
 }

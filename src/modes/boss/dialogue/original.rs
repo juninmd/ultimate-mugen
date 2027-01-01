@@ -74,6 +74,7 @@ fn phase_script(boss_id: &str, hero: &str) -> Vec<Page> {
 
 pub(super) fn script_kind(
     kind: u8,
+    _hero_id: &str,
     hero: &str,
     hero_quote: &str,
     boss_id: &str,
@@ -83,7 +84,7 @@ pub(super) fn script_kind(
     match boss_id {
         "garan" | "valdric" if kind == 3 => Some(phase_script(boss_id, hero)),
         "garan" | "valdric" | "oboro" => Some(script(
-            kind, hero, hero_quote, boss_id, boss_name, boss_line,
+            kind, _hero_id, hero, hero_quote, boss_id, boss_name, boss_line,
         )),
         _ => None,
     }
@@ -91,6 +92,7 @@ pub(super) fn script_kind(
 
 pub(super) fn script(
     kind: u8,
+    hero_id: &str,
     hero: &str,
     hero_quote: &str,
     boss_id: &str,
@@ -110,24 +112,24 @@ pub(super) fn script(
                 pg(0, "Oito rivais caíram. O chão treme e chamas sulfúricas devoram o horizonte."),
                 pg(2, if boss_line.is_empty() { "Seu medo tem um gosto... delicioso." } else { boss_line }),
                 pg(1, "Um oni milenar... seu reinado de terror termina aqui!"),
-                pg(2, fill("{boss}. Aquele que transformará sua carne e ossos em cinzas.", "", boss_name)),
-                pg(1, "Pode vir com tudo. Não tenho medo de fogo."),
+                super::monologue::taunt(hero_id, hero, boss_name),
+                super::monologue::hero_reply(hero_id, hero),
                 pg(2, "Então queime no abismo infernal!"),
             ],
             "valdric" => vec![
                 pg(0, "Oito rivais caíram. A fortaleza imperial de Neo-Metropolis se ergue impenetrável."),
                 pg(2, if boss_line.is_empty() { "Um príncipe não luta com plebeus. Hoje abro exceção." } else { boss_line }),
                 pg(1, "Valdric Morn... sua sede de tirania acaba neste ringue."),
-                pg(2, fill("{boss}. Curve-se diante da superioridade absoluta da coroa imperial!", "", boss_name)),
-                pg(1, "Coroas caem, e a sua não é diferente."),
+                super::monologue::taunt(hero_id, hero, boss_name),
+                super::monologue::hero_reply(hero_id, hero),
                 pg(2, "Audacioso. Mas a história não perdoa rebeldes fracos!"),
             ],
             _ => vec![
                 pg(0, "Oito rivais caíram. O salão final se abre sob uma lua vermelha."),
                 pg(2, if boss_line.is_empty() { "Você chegou até aqui... exatamente como eu havia previsto." } else { boss_line }),
                 pg(1, "Quem é você?"),
-                pg(2, fill("{boss}. Aquele que já viu o fim desta luta antes mesmo de ela começar.", "", boss_name)),
-                pg(1, "Então vai ver você perder também."),
+                super::monologue::taunt(hero_id, hero, boss_name),
+                super::monologue::hero_reply(hero_id, hero),
                 pg(2, "Que adorável. Mostre-me... o que existe depois do final."),
             ],
         },

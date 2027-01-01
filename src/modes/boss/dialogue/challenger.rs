@@ -23,6 +23,7 @@ fn phase_name(id: &str, index: usize, fallback: &str) -> String {
 
 pub(super) fn script(
     kind: u8,
+    hero_id: &str,
     hero: &str,
     hero_quote: &str,
     boss_id: &str,
@@ -63,12 +64,8 @@ pub(super) fn script(
                     "No matter how many phases you keep hidden, {boss}. I will bring them all down!",
                     "No importa cuántas fases guardes, {boss}. ¡Voy a derribarlas todas!",
                 ), &names)),
-                pg(2, lines.taunt.filled(hero, boss_name)),
-                pg(1, fill(lt(
-                    "Então é isso que separa os fracos dos campeões? Venha e me mostre!",
-                    "So this is what separates the weak from champions? Come and show me!",
-                    "¿Esto es lo que separa a los débiles de los campeones? ¡Ven y muéstramelo!",
-                ), &names)),
+                super::monologue::taunt(hero_id, hero, boss_name),
+                super::monologue::hero_reply(hero_id, hero),
                 pg(2, fill(lt(
                     "Que comece o seu último ato, {hero}!",
                     "Let your final act begin, {hero}!",

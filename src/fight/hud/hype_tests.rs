@@ -108,6 +108,27 @@ fn perfect_win_is_announced() {
 }
 
 #[test]
+fn announce_banner_triggers_after_first_frame() {
+    let mut m = arena();
+    let mut h = Hype::default();
+    m.timer = 300;
+    m.winner_side = 0;
+    m.fighters[0].life = 50.0;
+    m.fighters[0].life_max = 1000.0;
+    m.announce = Some(Announce {
+        text: "K.O.".into(),
+        time: 107,
+        total: 110,
+        kind: AnnounceKind::Ko,
+    });
+    h.observe(&m);
+    assert!(h.banner.is_some(), "mid-announcement frame still triggers");
+    h.banner = None;
+    h.observe(&m);
+    assert!(h.banner.is_none(), "same announcement does not retrigger");
+}
+
+#[test]
 fn damaged_winner_is_not_perfect() {
     let mut m = arena();
     let mut h = Hype::default();

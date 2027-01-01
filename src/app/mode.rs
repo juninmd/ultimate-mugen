@@ -16,6 +16,7 @@ pub enum Mode {
     TeamSimul,
     TeamTag,
     TimeAttack,
+    BossRush,
 }
 impl Mode {
     pub(super) fn label(self) -> &'static str {
@@ -36,6 +37,7 @@ impl Mode {
             Mode::TeamSimul => "mode.team_simul",
             Mode::TeamTag => "mode.team_tag",
             Mode::TimeAttack => "mode.time_attack",
+            Mode::BossRush => "mode.boss_rush",
         })
     }
     /// Team size (1 for the regular modes).
@@ -67,6 +69,7 @@ impl Mode {
             Mode::TeamSimul => "TeamSimul",
             Mode::TeamTag => "TeamTag",
             Mode::TimeAttack => "TimeAttack",
+            Mode::BossRush => "BossRush",
         }
     }
     pub fn from_key(key: &str) -> Mode {
@@ -86,6 +89,7 @@ impl Mode {
             "TeamSimul" => Mode::TeamSimul,
             "TeamTag" => Mode::TeamTag,
             "TimeAttack" => Mode::TimeAttack,
+            "BossRush" => Mode::BossRush,
             _ => Mode::Cpu,
         }
     }

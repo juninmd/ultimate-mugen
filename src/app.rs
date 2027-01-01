@@ -33,7 +33,7 @@ mod settings_screen;
 mod char_tuning_screen;
 mod story;
 mod story_screen;
-mod tower;
+mod tower; pub(crate) mod boss_rush; mod boss_rush_screen;
 mod tower_screen;
 mod survival;
 mod update_banner;
@@ -151,6 +151,7 @@ pub struct App {
     pub team: Option<Team>,
     /// Survival run in progress (round, score, carried life)
     survival: Option<survival::Survival>,
+
     pub(crate) story: Option<crate::story::StoryRun>,
     tower: Option<crate::tower::TowerRun>,
     tournament: Option<crate::tournament::Bracket>,
@@ -216,7 +217,7 @@ pub struct App {
     warm_key: String,
 }
 
-const MENU: [(&str, &str); 18] = [
+const MENU: [(&str, &str); 19] = [
     ("menu.story", "desc.story"),
     ("menu.arcade", "desc.arcade"),
     ("menu.survival", "desc.survival"),
@@ -227,7 +228,7 @@ const MENU: [(&str, &str); 18] = [
     ("menu.settings", "desc.settings"),
     ("menu.replays", "desc.replays"),
     ("menu.player_card", "desc.player_card"),
-    ("menu.power_arena", "desc.power_arena"), ("menu.tower", "desc.tower"), ("menu.tournament", "desc.tournament"), ("menu.online", "desc.online"), ("menu.sheets", "desc.sheets"), ("menu.boss", "desc.boss"), ("menu.arena3d", "desc.arena3d"), ("menu.quit", menu_screen::QUIT_DESC),
+    ("menu.power_arena", "desc.power_arena"), ("menu.tower", "desc.tower"), ("menu.tournament", "desc.tournament"), ("menu.online", "desc.online"), ("menu.sheets", "desc.sheets"), ("menu.boss", "desc.boss"), ("menu.arena3d", "desc.arena3d"), ("menu.boss_rush", "desc.boss_rush"), ("menu.quit", menu_screen::QUIT_DESC),
 ];
 
 impl App {
@@ -516,7 +517,7 @@ impl App {
             Screen::Online { .. } => self.online_screen().await,
             Screen::Story { .. } => self.story_screen(dt).await,
             Screen::Tower { .. } => self.tower_screen(dt),
-            Screen::Tournament { .. } => self.tournament_screen(dt),
+            Screen::Tournament { .. } => self.tournament_screen(dt), Screen::BossRush { .. } => self.boss_rush_screen(dt),
             Screen::ArenaSetup { .. } => self.arena_setup_screen(),
             Screen::SurvivalOver { .. } => self.survival_over_screen().await,
             Screen::Replays { .. } => self.replays_screen(),
@@ -1463,10 +1464,7 @@ impl App {
             } else if picking == 0 && self.mode == Mode::Tower {
                 self.tower_begin(cur[0]);
                 return;
-            } else if picking == 0 && self.mode == Mode::Tournament {
-                self.tournament_begin(cur[0]);
-                return;
-            } else if picking == 0 && self.mode == Mode::Survival {
+            } else if picking == 0 && self.mode == Mode::Tournament { self.tournament_begin(cur[0]); return; } else if picking == 0 && self.mode == Mode::BossRush { self.boss_rush_begin(cur[0]); return; } else if picking == 0 && self.mode == Mode::Survival {
                 self.survival_begin(cur[0], None);
                 return;
             } else if picking == 1 && coop {
@@ -1639,7 +1637,7 @@ impl App {
                 tower_lvl
             } else if let Some(cup_lvl) = self.tournament_level() {
                 cup_lvl
-            } else if self.mode == Mode::Survival {
+            } else if let Some(rush_lvl) = self.boss_rush_level() { rush_lvl } else if self.mode == Mode::Survival {
                 self.survival
                     .map(|s| s.ai_level(self.ai_level))
                     .unwrap_or(self.ai_level)
@@ -1777,9 +1775,7 @@ impl App {
                 .unwrap_or_else(|| self.arcade_rules(self.settings.rules()));
             sess.apply_rules(self.fight_rules); self.arena_session(&mut sess);
             if self.mode.arena_props() { crate::stages::interactive::populate(&mut sess.m, &sess.stage); } else { sess.r.fx.keep_floor_clean(); }
-            self.story_tune(&mut sess);
-            self.tower_tune(&mut sess);
-            self.finale_tune(&mut sess, boss_phase);
+            self.story_tune(&mut sess); self.tower_tune(&mut sess); self.boss_rush_tune(&mut sess); self.finale_tune(&mut sess, boss_phase);
             if seq {
                 if let Some(t) = &self.team {
                     for side in 0..2 {

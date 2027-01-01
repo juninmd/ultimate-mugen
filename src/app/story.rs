@@ -32,6 +32,8 @@ mod street_events;
 mod clear_preview;
 #[path = "story/decision_snapshot.rs"]
 mod decision_snapshot;
+#[path = "story/chapter_select.rs"]
+mod chapter_select;
 
 use crate::app::{App, Mode, Screen, Team};
 use crate::session::Session;

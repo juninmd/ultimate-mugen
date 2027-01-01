@@ -25,7 +25,7 @@ mod direction;
 #[path = "cutscene/effects.rs"]
 mod effects;
 #[path = "cutscene/endings.rs"]
-mod endings;
+pub(crate) mod endings;
 mod bust; mod eyes;
 mod impact;
 pub(crate) mod interlude;

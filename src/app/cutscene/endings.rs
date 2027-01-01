@@ -2,6 +2,41 @@ use super::story::clean_id;
 use super::{pg, Page};
 
 pub fn ending_script(hero_id: &str, hero: &str, hero_quote: &str) -> Vec<Page> {
+    ending_script_for_run(hero_id, hero, hero_quote, false, false)
+}
+
+pub(crate) fn enrich_ending(
+    mut pages: Vec<Page>,
+    hero_id: &str,
+    hero: &str,
+    rival_beaten: bool,
+    no_continues: bool,
+) -> Vec<Page> {
+    let id = clean_id(hero_id);
+    if rival_beaten {
+        if let Some(line) = crate::modes::rivalry::ending_line(id, hero) {
+            if !pages.iter().any(|p| p.text == line) {
+                let at = pages.len().saturating_sub(1);
+                pages.insert(at, pg(0, line));
+            }
+        }
+    }
+    if no_continues {
+        let line = crate::i18n::tr3("Sem quedas. Sem recuos. Esta vitória foi perfeita do primeiro ao último golpe.", "No falls. No retreats. This victory was flawless from the first blow to the last.", "Sin caídas. Sin retrocesos. Esta victoria fue impecable desde el primer golpe hasta el último.");
+        if !pages.iter().any(|p| p.text == line) {
+            let at = pages.len().saturating_sub(1);
+            pages.insert(at, pg(1, line));
+        }
+    }
+    pages
+}
+pub(crate) fn ending_script_for_run(
+    hero_id: &str,
+    hero: &str,
+    hero_quote: &str,
+    rival_beaten: bool,
+    no_continues: bool,
+) -> Vec<Page> {
     let id = clean_id(hero_id);
     let first = crate::registry::short_name(hero);
     let (boss_fall, reply, epilogue_1, epilogue_2) = match id {
@@ -117,13 +152,65 @@ pub fn ending_script(hero_id: &str, hero: &str, hero_quote: &str) -> Vec<Page> {
         pg(1, reply),
         pg(0, epilogue_1),
         pg(0, epilogue_2),
-        pg(
-            0,
-            crate::i18n::cutscene_lines::fill("FIM DA JORNADA DE {hero} — O ECLIPSE FOI SUPERADO.", &first.to_uppercase(), ""),
-        ),
     ];
-    if let Some(line) = crate::modes::rivalry::ending_line(id, hero) {
-        pages.push(pg(0, line));
+    if rival_beaten {
+        if let Some(line) = crate::modes::rivalry::ending_line(id, hero) {
+            pages.push(pg(0, line));
+        }
     }
+    if no_continues {
+        pages.push(pg(1, crate::i18n::tr3("Sem quedas. Sem recuos. Esta vitória foi perfeita do primeiro ao último golpe.", "No falls. No retreats. This victory was flawless from the first blow to the last.", "Sin caídas. Sin retrocesos. Esta victoria fue impecable desde el primer golpe hasta el último.")));
+    }
+    pages.push(pg(
+        0,
+        crate::i18n::cutscene_lines::fill(
+            "FIM DA JORNADA DE {hero} — O ECLIPSE FOI SUPERADO.",
+            &first.to_uppercase(),
+            "",
+        ),
+    ));
     pages
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ending_script_for_run;
+
+    fn joined(hero: &str, rival_beaten: bool, no_continues: bool) -> String {
+        ending_script_for_run(hero, "Hero", "", rival_beaten, no_continues)
+            .iter()
+            .map(|p| p.text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+
+    #[test]
+    fn no_continue_run_adds_flawless_line() {
+        let text = joined("kaito", false, true);
+        assert!(
+            text.contains("flawless") || text.contains("perfeita") || text.contains("impecable")
+        );
+    }
+
+    #[test]
+    fn continue_run_has_no_flawless_line() {
+        let text = joined("kaito", false, false);
+        assert!(!text.contains("flawless"));
+        assert!(!text.contains("perfeita"));
+        assert!(!text.contains("impecable"));
+    }
+
+    #[test]
+    fn no_continue_ending_is_longer_than_continue_ending() {
+        let clean = ending_script_for_run("suzume", "Suzume", "", false, true);
+        let used = ending_script_for_run("suzume", "Suzume", "", false, false);
+        assert!(clean.len() > used.len());
+    }
+
+    #[test]
+    fn ending_keeps_final_journey_panel() {
+        let pages = ending_script_for_run("kaito", "Kaito", "", false, true);
+        let last = pages.last().unwrap().text.to_lowercase();
+        assert!(last.contains("jornada") || last.contains("journey"));
+    }
 }

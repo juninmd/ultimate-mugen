@@ -36,6 +36,8 @@ pub(crate) struct Checkpoint {
     branch: u8,
     #[serde(default)]
     branch_choices: Vec<u8>,
+    #[serde(default)]
+    side_seen: u8,
 }
 
 impl Checkpoint {
@@ -68,6 +70,7 @@ impl Checkpoint {
             approach: run.approach,
             branch: run.branch,
             branch_choices: run.branch_choices.clone(),
+            side_seen: run.side_seen,
         };
         if let Ok(json) = serde_json::to_string(&checkpoint) {
             crate::storage::write(FILE, &json);
@@ -97,6 +100,7 @@ impl Checkpoint {
             briefing: self.briefing,
             approach: self.approach,
             branch_choices: self.branch_choices.clone(),
+            side_seen: self.side_seen,
             ..StoryRun::default()
         };
         let expected = self.stage.min(pact::PACT_STAGES);

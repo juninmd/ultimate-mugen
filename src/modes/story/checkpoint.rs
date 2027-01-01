@@ -2,7 +2,7 @@ use super::{pact, HelperPick, Next, Phase, StoryRun};
 use serde::{Deserialize, Serialize};
 
 const FILE: &str = "story-checkpoint.json";
-const VERSION: u8 = 2;
+const VERSION: u8 = 3;
 const LEGACY_VERSION: u8 = 1;
 
 #[derive(Serialize, Deserialize)]
@@ -32,6 +32,10 @@ pub(crate) struct Checkpoint {
     briefing: u8,
     #[serde(default)]
     approach: u8,
+    #[serde(default)]
+    branch: u8,
+    #[serde(default)]
+    branch_choices: Vec<u8>,
 }
 
 impl Checkpoint {
@@ -54,6 +58,8 @@ impl Checkpoint {
             helper: run.helper.clone(),
             briefing: run.briefing,
             approach: run.approach,
+            branch: run.branch,
+            branch_choices: run.branch_choices.clone(),
         };
         if let Ok(json) = serde_json::to_string(&checkpoint) {
             crate::storage::write(FILE, &json);
@@ -80,6 +86,7 @@ impl Checkpoint {
             pacts: pact::Pacts { choices: self.pacts.clone() },
             briefing: self.briefing,
             approach: self.approach,
+            branch_choices: self.branch_choices.clone(),
             ..StoryRun::default()
         };
         let expected = self.stage.min(pact::PACT_STAGES);
@@ -88,6 +95,8 @@ impl Checkpoint {
         } else {
             self.pacts.len() <= expected && pact::valid_choices(&self.pacts)
         };
+        let branch_ok = self.version < VERSION
+            || (self.branch < 2 && super::branch::valid_choices(&self.branch_choices, self.stage));
         let helper_ok = match &self.helper {
             HelperPick::Chosen(id) => !id.is_empty() && id.len() <= 64,
             _ => true,
@@ -95,8 +104,10 @@ impl Checkpoint {
         let progress_ok = self.wave <= run.stage_wave_count()
             && self.prefight <= super::prefight::PAGES
             && helper_ok;
-        let valid = (self.version == VERSION || self.version == LEGACY_VERSION)
+        let valid = self.version >= LEGACY_VERSION
+            && self.version <= VERSION
             && pacts_ok
+            && branch_ok
             && progress_ok
             && self.campaign == run.script().campaign.id
             && !self.fighter.is_empty()
@@ -115,6 +126,17 @@ impl Checkpoint {
         let floor = self.stage.saturating_sub(1).min(pact::PACT_STAGES);
         while run.pacts.choices.len() < floor {
             run.pacts.choices.push(0);
+        }
+        if self.version < VERSION {
+            run.branch_choices.clear();
+            while run.branch_choices.len() < super::branch::max_choices(run.stage) {
+                run.branch_choices.push(0);
+            }
+        }
+        run.branch = super::branch::active_from_choices(run.stage, &run.branch_choices);
+        if self.version == VERSION && run.branch_choices.len() < super::branch::max_choices(run.stage) {
+            run.phase = Phase::Cleared;
+            run.campfire = super::campfire::DONE;
         }
         if self.stage <= pact::PACT_STAGES && run.pacts.choices.len() < run.stage {
             run.phase = Phase::Cleared;

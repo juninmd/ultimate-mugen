@@ -2,6 +2,7 @@ pub(crate) mod checkpoint;
 pub mod aftermath;
 pub mod beats;
 pub mod briefing;
+pub mod branch;
 pub mod campfire;
 pub mod choice;
 pub mod epilogue;

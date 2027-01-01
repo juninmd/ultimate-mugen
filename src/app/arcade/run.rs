@@ -39,6 +39,8 @@ pub(crate) struct ArcadeRun {
     pub(crate) storyboard_after: Option<super::storyboard::After>,
     pub(crate) rivalry_after: Option<super::rivalry::RivalAfter>,
     pub(crate) rivalry_done: Option<usize>,
+    pub(crate) word_rung: Option<usize>,
+    pub(crate) word_resume: Option<usize>,
 }
 
 impl ArcadeRun {
@@ -70,6 +72,8 @@ impl ArcadeRun {
             storyboard_after: None,
             rivalry_after: None,
             rivalry_done: None,
+            word_rung: None,
+            word_resume: None,
         }
     }
 

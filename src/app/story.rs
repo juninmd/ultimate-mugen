@@ -20,8 +20,7 @@ mod helper;
 mod hud;
 #[path = "story/pact_witness.rs"] mod pact_witness;
 #[path = "story/stage_card.rs"]
-mod stage_card;
-mod true_ending_card;
+mod stage_card; mod true_ending_card;
 #[path = "story/street_hint.rs"]
 mod street_hint;
 #[path = "story/street_talk.rs"]

@@ -8,7 +8,7 @@ use ume_engine::fighter::Fighter;
 use ume_engine::flags::{asf, gsf}; mod form_wheel;
 use ume_engine::matchs::{Match, BASE_H, BASE_W};
 
-mod alert_plate; mod elements; mod ghost; pub use ghost::GhostHud; mod face; mod face_off; mod face_off_box; mod form_label; mod round_pips; mod side_panel; mod slant; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod callout; mod ordeal_alert; mod combo_tier; mod comic; mod danger; mod team_info; pub(crate) use team_info::crowds_center; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; pub(crate) mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod beam_clash; mod boss_bar; mod kill_feed; mod portrait_thumb; mod timer_ring; mod training_panel; mod training_stats; mod training_stats_panel; pub(crate) mod training_data; pub mod debug_panel; mod debug_tabs; mod debug_bars; pub(crate) use comic::{speech, Heads}; pub(crate) use palette::{side_tint, team_tint}; use palette::{poly_pt, side_color};
+mod alert_plate; mod elements; mod ghost; pub use ghost::GhostHud; mod face; mod face_off; mod face_off_box; mod form_label; mod round_pips; mod side_panel; mod slant; mod advantage; mod advantage_draw; mod announce; mod announce_text; mod callout; mod ordeal_alert; mod combo_tier; mod comic; mod danger; mod team_info; pub(crate) use team_info::crowds_center; mod dialogue_art; mod energy; mod energy_art; mod guard; mod palette; pub(crate) mod opacity; mod life_art; mod life_bar; mod life_paint; mod passive_art; mod passive_meter; mod form_status; mod form_steps; mod rush_marker; mod story_hud; mod beam_clash; mod boss_bar; mod kill_feed; mod portrait_thumb; mod timer_ring; mod training_panel; mod training_stats; mod training_stats_panel; pub(crate) mod training_data; pub mod debug_panel; mod debug_tabs; mod debug_bars; mod hype; pub(crate) use comic::{speech, Heads}; pub(crate) use palette::{side_tint, team_tint}; use palette::{poly_pt, side_color};
 
 pub struct Hud {
     pub replay: bool,
@@ -27,7 +27,7 @@ pub struct Hud {
     pub advantage: advantage::AdvantageTracker,
     training: training_data::MoveTracker,
     training_stats: training_stats::TrainingStats,
-    feed: kill_feed::KillFeed,
+    feed: kill_feed::KillFeed, hype: hype::Hype,
     pub comic: Option<comic::Heads>,
     pub heads: comic::Heads,
     picture: comic::Picture,
@@ -52,7 +52,7 @@ impl Hud {
             advantage: advantage::AdvantageTracker::new(),
             training: Default::default(),
             training_stats: Default::default(),
-            feed: Default::default(),
+            feed: Default::default(), hype: Default::default(),
             comic: None,
             heads: [None; 2],
             picture: Default::default(),
@@ -522,7 +522,7 @@ impl Hud {
             if self.comic.is_some() { comic::announce(ui, &p, w, a) } else { announce::draw(ui, &p, s, w, a) }
         }
         if !self.paused {
-            callout::draw(ui, &p, &outlined, s, gt, m, human, self.comic.is_some()); ordeal_alert::draw(&p, &outlined, s, gt, m, human);
+            callout::draw(ui, &p, &outlined, s, gt, m, human, self.comic.is_some()); ordeal_alert::draw(&p, &outlined, s, gt, m, human); self.hype.draw(ui, &p, &outlined, s, gt, m);
         }
         // face-off at the start of the first round: speech bubbles (side 0 speaks first, side 1 answers)
         let facing_off = m.round_state == 1 && m.round_no == 1 && m.intro_ticks > 0 && !m.training && !self.paused;

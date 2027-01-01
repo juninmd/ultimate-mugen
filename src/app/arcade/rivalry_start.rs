@@ -45,6 +45,9 @@ impl App {
         let _ = rivalry::note_outcome(&hero, &rival, hero_won);
         if let Some(run) = self.arcade.as_mut() {
             run.rivalry_done = Some(index);
+            if hero_won {
+                run.chronicle.rival_won = true;
+            }
             run.rivalry_after = Some(RivalAfter {
                 hero,
                 rival,
@@ -61,5 +64,4 @@ impl App {
         };
         true
     }
-
 }

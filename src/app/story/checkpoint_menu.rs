@@ -36,49 +36,49 @@ impl App {
             .reg
             .chars
             .iter()
-            .position(|entry| entry.key == checkpoint.fighter && !entry.broken.get())
+            .position(|entry| entry.key == checkpoint.hero_key() && !entry.broken.get())
         else {
             return false;
         };
         self.go(Screen::StoryCheckpoint {
             checkpoint,
             hero,
-            resume: true,
+            cur: 0,
         });
         true
     }
 
     pub(crate) fn story_checkpoint_menu(&mut self) {
-        let Screen::StoryCheckpoint {
-            checkpoint,
-            hero,
-            mut resume,
-        } = &mut self.screen
-        else {
-            return;
+        let (checkpoint, hero, cur) = match &self.screen {
+            Screen::StoryCheckpoint { checkpoint, hero, cur } => (checkpoint.clone(), *hero, *cur),
+            _ => return,
         };
-        let hero = *hero;
         let Some(run) = checkpoint.restore() else {
             self.go(Screen::Menu { cur: 0 });
             return;
         };
-        let palette = checkpoint.palette;
+        let mut cur = cur.min(2);
+        let palette = checkpoint.palette();
         if self.c.pressed(nav::BACK) {
             self.go(Screen::Menu { cur: 0 });
             return;
         }
-        if self.c.pressed(nav::LEFT | nav::RIGHT) {
-            resume = !resume;
+        if self.c.pressed(nav::LEFT) {
+            cur = cur.saturating_sub(1);
+            self.audio.sfx("select");
+        }
+        if self.c.pressed(nav::RIGHT) {
+            cur = (cur + 1).min(2);
             self.audio.sfx("select");
         }
         crate::screen_art::ScreenArt::Story.background(&self.ui);
         let accent = hex("#bb80f0");
         self.ui
-            .adapted_glass(260.0, 166.0, 760.0, 440.0, accent, 1.0);
+            .adapted_glass(220.0, 150.0, 840.0, 480.0, accent, 1.0);
         self.ui.text_bold(
             tr3("História", "Story", "Historia"),
             640.0,
-            238.0,
+            222.0,
             42.0,
             WHITE,
             BLACK,
@@ -87,7 +87,7 @@ impl App {
         self.ui.text(
             &self.reg.chars[hero].name,
             640.0,
-            292.0,
+            276.0,
             28.0,
             accent,
             Align::Center,
@@ -96,7 +96,7 @@ impl App {
         self.ui.text(
             text::stage_title(run.stage),
             640.0,
-            340.0,
+            322.0,
             24.0,
             WHITE,
             Align::Center,
@@ -105,7 +105,7 @@ impl App {
         self.ui.text(
             &text::score_line(run.score),
             640.0,
-            382.0,
+            364.0,
             19.0,
             WHITE,
             Align::Center,
@@ -114,51 +114,70 @@ impl App {
         self.ui.text(
             &text::credits_line(run.credits),
             640.0,
-            414.0,
+            396.0,
             19.0,
             WHITE,
             Align::Center,
             false,
         );
-        let resume_tap = self.story_checkpoint_option(
-            300.0,
+        let opts = [
             tr3("Retomar", "Resume", "Continuar"),
-            resume,
-            accent,
-        );
-        let new_tap = self.story_checkpoint_option(
-            660.0,
+            tr3("Capítulos", "Chapters", "Capítulos"),
             tr3("Nova campanha", "New campaign", "Nueva campaña"),
-            !resume,
-            accent,
-        );
-
-        if !resume_tap && !new_tap && !self.c.pressed(nav::OK | nav::START) {
-            if let Screen::StoryCheckpoint {
-                resume: selection, ..
-            } = &mut self.screen
-            {
-                *selection = resume;
+        ];
+        let xs = [250.0, 520.0, 790.0];
+        let mut tapped = None;
+        for (i, label) in opts.iter().enumerate() {
+            if self.story_checkpoint_option(xs[i], 240.0, label, cur == i as u8, accent) {
+                tapped = Some(i as u8);
             }
+        }
+        let confirm = self.c.pressed(nav::OK | nav::START);
+        if let Some(i) = tapped {
+            cur = i;
+        }
+        self.screen = Screen::StoryCheckpoint {
+            checkpoint: checkpoint.clone(),
+            hero,
+            cur,
+        };
+        if tapped.is_none() && !confirm {
             return;
         }
-
         self.audio.sfx("confirm");
-        self.set_mode(Mode::Story);
-        if resume_tap || (!new_tap && resume) {
-            self.pal[0] = palette;
-            self.enter_story(hero, run);
-        } else {
-            self.go(Screen::Select {
-                cur: [self.sel.0, self.sel.1],
-                picking: 0,
-                picked: [None, None],
-            });
+        match cur {
+            0 => {
+                self.set_mode(Mode::Story);
+                self.pal[0] = palette;
+                self.enter_story(hero, run);
+            }
+            1 => {
+                self.go(Screen::StoryCodex {
+                    checkpoint,
+                    hero,
+                    cur: 0,
+                });
+            }
+            _ => {
+                self.set_mode(Mode::Story);
+                self.go(Screen::Select {
+                    cur: [self.sel.0, self.sel.1],
+                    picking: 0,
+                    picked: [None, None],
+                });
+            }
         }
     }
 
-    fn story_checkpoint_option(&self, x: f32, label: &str, selected: bool, accent: Color) -> bool {
-        let (y, w, h) = (486.0, 320.0, 66.0);
+    fn story_checkpoint_option(
+        &self,
+        x: f32,
+        w: f32,
+        label: &str,
+        selected: bool,
+        accent: Color,
+    ) -> bool {
+        let (y, h) = (470.0, 66.0);
         let active = selected || self.hover_rect(x, y, w, h);
         self.ui.adapted_plate(x, y, w, h, active.then_some(accent));
         self.ui.text(

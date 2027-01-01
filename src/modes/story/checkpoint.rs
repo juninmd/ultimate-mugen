@@ -5,7 +5,7 @@ const FILE: &str = "story-checkpoint.json";
 const VERSION: u8 = 3;
 const LEGACY_VERSION: u8 = 1;
 
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub(crate) struct Checkpoint {
     version: u8,
     campaign: String,
@@ -39,6 +39,14 @@ pub(crate) struct Checkpoint {
 }
 
 impl Checkpoint {
+    pub(crate) fn hero_key(&self) -> &str {
+        &self.fighter
+    }
+
+    pub(crate) fn palette(&self) -> i32 {
+        self.palette
+    }
+
     pub(crate) fn save(run: &StoryRun, fighter: &str, palette: i32) {
         let checkpoint = Self {
             version: VERSION,
@@ -83,7 +91,9 @@ impl Checkpoint {
             prefight: self.prefight,
             mercy: self.mercy,
             helper: self.helper.clone(),
-            pacts: pact::Pacts { choices: self.pacts.clone() },
+            pacts: pact::Pacts {
+                choices: self.pacts.clone(),
+            },
             briefing: self.briefing,
             approach: self.approach,
             branch_choices: self.branch_choices.clone(),
@@ -134,7 +144,9 @@ impl Checkpoint {
             }
         }
         run.branch = super::branch::active_from_choices(run.stage, &run.branch_choices);
-        if self.version == VERSION && run.branch_choices.len() < super::branch::max_choices(run.stage) {
+        if self.version == VERSION
+            && run.branch_choices.len() < super::branch::max_choices(run.stage)
+        {
             run.phase = Phase::Cleared;
             run.campfire = super::campfire::DONE;
         }

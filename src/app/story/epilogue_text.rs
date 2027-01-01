@@ -58,7 +58,9 @@ impl App {
         let wrapped = match self.epi_wrap.take() {
             Some(cached) if cached.0 == beat.text => cached,
             _ => {
-                let lines = crate::profile::wrap(&beat.text, 1040.0, |line| self.ui.measure(line, 22.0, false));
+                let lines = crate::profile::wrap(&beat.text, 1040.0, |line| {
+                    self.ui.measure(line, 22.0, false)
+                });
                 (beat.text.clone(), lines)
             }
         };
@@ -68,7 +70,10 @@ impl App {
             3 => (20.0, 27.0, 22.0),
             _ => (16.0, 20.0, (BOX_H - 40.0) / (rows - 1) as f32),
         };
-        for (row, line) in crate::story::typewriter::reveal(&wrapped.1, shown).into_iter().enumerate() {
+        for (row, line) in crate::story::typewriter::reveal(&wrapped.1, shown)
+            .into_iter()
+            .enumerate()
+        {
             self.ui.text(
                 line,
                 116.0,
@@ -97,6 +102,74 @@ impl App {
 
     pub(super) fn epilogue_end_card(&mut self, title: &str, accent: Color) {
         let hero = self.reg.chars[self.sel.0].name.to_uppercase();
+        let true_ending = self.story.as_ref().is_some_and(|run| {
+            run.phase == crate::story::Phase::Victory
+                && crate::story::true_ending::qualifies(&run.pacts, &run.branch_choices)
+        });
+        if true_ending {
+            let gold = hex("#ffd36a");
+            let panel = vec![
+                vec2(self.ui.x(470.0), self.ui.y(170.0)),
+                vec2(self.ui.x(1120.0), self.ui.y(170.0)),
+                vec2(self.ui.x(1100.0), self.ui.y(520.0)),
+                vec2(self.ui.x(450.0), self.ui.y(520.0)),
+            ];
+            poly::grad_v(
+                &panel,
+                Color::new(0.08, 0.05, 0.02, 0.92),
+                Color::new(0.02, 0.02, 0.08, 0.92),
+            );
+            poly::outline(&panel, 3.0 * self.ui.s, gold);
+            self.ui.text(
+                crate::story::true_ending::subtitle(),
+                785.0,
+                220.0,
+                18.0,
+                hex("#ffe7a8"),
+                Align::Center,
+                true,
+            );
+            self.ui.text_bold(
+                crate::story::true_ending::title(),
+                785.0,
+                286.0,
+                54.0,
+                WHITE,
+                BLACK,
+                Align::Center,
+            );
+            self.ui.rect(560.0, 318.0, 450.0, 4.0, gold);
+            self.ui.text_bold(
+                crate::story::true_ending::card_name(),
+                785.0,
+                376.0,
+                34.0,
+                gold,
+                BLACK,
+                Align::Center,
+            );
+            self.ui
+                .text(&hero, 785.0, 424.0, 24.0, accent, Align::Center, true);
+            self.ui.text(
+                title,
+                785.0,
+                454.0,
+                18.0,
+                hex("#e8e2f8"),
+                Align::Center,
+                false,
+            );
+            self.ui.text(
+                crate::story::true_ending::requirement(),
+                785.0,
+                492.0,
+                14.0,
+                hex("#d8c8a0"),
+                Align::Center,
+                false,
+            );
+            return;
+        }
         let end = tr3("FIM", "THE END", "FIN");
         self.ui
             .text_bold(end, 860.0, 300.0, 110.0, WHITE, BLACK, Align::Center);

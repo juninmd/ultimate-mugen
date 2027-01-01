@@ -20,7 +20,7 @@ mod helper;
 mod hud;
 #[path = "story/pact_witness.rs"] mod pact_witness;
 #[path = "story/stage_card.rs"]
-mod stage_card;
+mod stage_card; mod true_ending_card;
 #[path = "story/street_hint.rs"]
 mod street_hint;
 #[path = "story/street_talk.rs"]
@@ -31,6 +31,8 @@ mod street_events;
 mod clear_preview;
 #[path = "story/decision_snapshot.rs"]
 mod decision_snapshot;
+#[path = "story/chapter_select.rs"]
+mod chapter_select;
 
 use crate::app::{App, Mode, Screen, Team};
 use crate::session::Session;

@@ -119,6 +119,7 @@ impl App {
             Align::Right,
             false,
         );
+        self.draw_true_ending_seal(t);
         match beat {
             Some(beat) => self.epilogue_line(beat, t, accent, boss),
             None => {

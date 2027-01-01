@@ -4,6 +4,7 @@ use crate::controls::nav;
 use crate::gfx::*;
 use crate::ui::*;
 
+mod after_win;
 mod flow;
 mod ladder_bar;
 mod pool;
@@ -35,6 +36,7 @@ pub(crate) mod rivalry;
 pub(crate) mod boss_intro;
 pub(crate) mod chronicle;
 pub(crate) mod destiny;
+pub(crate) mod victory_word;
 
 impl App {
     pub(crate) fn player_char_id(&self) -> String {

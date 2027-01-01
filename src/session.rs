@@ -5,7 +5,7 @@ use crate::hud::Hud;
 use crate::render::{Gfx, MatchRenderer};
 #[path = "session/awakening.rs"] mod awakening;
 #[path = "session/tension.rs"] mod tension; #[path = "session/training_frame_state.rs"] mod training_frame_state;
-mod shortcut; mod scene_hold; mod grudge; mod street_events; mod ring_input; mod street_input; mod replay_cursor; mod intro_skip; mod training_refill; mod driver; mod pilot_bits; #[cfg(test)] mod arena_tests; #[cfg(test)] mod driver_tests; pub mod debug_ctrl; pub mod dummy; pub mod dummy_tape; pub mod dummy_learn; mod training_snapshot; pub use training_snapshot::TrainingSnapshot;
+mod shortcut; mod scene_hold; mod grudge; mod street_events; mod ring_input; mod street_input; mod replay_cursor; mod intro_skip; mod training_refill; mod driver; mod pilot_bits; #[cfg(test)] mod arena_tests; #[cfg(test)] mod driver_tests; pub mod debug_ctrl; pub mod dummy; pub mod dummy_tape; pub mod dummy_learn; mod training_snapshot; pub use training_snapshot::TrainingSnapshot; mod netplay_cfg; pub mod ko_replay;
 use crate::stages::Stage;
 use crate::ui::Ui;
 use crate::vfx::Vfx;
@@ -55,21 +55,12 @@ pub struct Session {
     pub seed: u32,
     tag_last: [Option<usize>; 2], tension_tick: u32, learner: dummy_learn::PlayerModel,
     pub training_snap: Option<TrainingSnapshot>, pub training_frame: training_frame_state::TrainingFrameState,
+    pub ko_replay: ko_replay::KoReplay,
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     pub net: Option<crate::netlink::NetLink>,
 }
 
 impl Session {
-    /// Netplay settings a replay stores; the browser and mobile builds never open a socket.
-    #[cfg(not(any(target_os = "android", target_os = "ios")))]
-    pub fn netplay_config(&self) -> Option<crate::replays::NetplayConfig> {
-        self.net.as_ref().map(|n| n.config.clone())
-    }
-
-    #[cfg(any(target_os = "android", target_os = "ios"))]
-    pub fn netplay_config(&self) -> Option<crate::replays::NetplayConfig> {
-        None
-    }
 
     /// `teams[side]` = fighters of that side (leader first). Players are added interleaved (P1, P2, P3, P4) so that
     /// `roots()[0]`/`roots()[1]` are always the two team leaders. `life` = leader life ratios (sequence carry-over).
@@ -180,6 +171,7 @@ impl Session {
             seed,
             tag_last: [None; 2], tension_tick: 0, learner: Default::default(),
             training_snap: None, training_frame: training_frame_state::TrainingFrameState::new(),
+            ko_replay: ko_replay::KoReplay::default(),
             #[cfg(not(any(target_os = "android", target_os = "ios")))]
             net: None,
         }
@@ -245,6 +237,7 @@ impl Session {
         }
         self.rec.push(bits.clone());
         self.vfx.pre_tick(&self.m);
+        self.ko_replay.capture(&self.m, self.ko_replay_allowed());
         self.m.tick(&bits);
         if self.training_infinite {
             training_refill::refill(&mut self.m);
@@ -463,7 +456,8 @@ impl Session {
                     }
                 }
                 Event::MatchOver(w) => {
-                    self.over = Some(w);
+                    if self.ko_replay.active() { self.ko_replay.defer_over(w); }
+                    else { self.over = Some(w); }
                 }
                 Event::StopSound { owner, channel } => audio.stop(owner, channel),
                 Event::Transform { fighter } => awakening::play_sound(&self.m, audio, fighter),
@@ -487,7 +481,14 @@ impl Session {
                 Event::Tag { .. } => audio.sfx("select"),
                 Event::Fight => audio.sfx("fight"),
                 Event::RoundStart(_) => audio.sfx("round"),
-                Event::RoundEnd(w) if w >= 0 => audio.sfx("win"),
+                Event::RoundEnd(w) => {
+                    if w >= 0 { audio.sfx("win"); }
+                    if self.ko_replay.maybe_start(&self.m, self.m.won_by_ko, true, self.ko_replay_allowed()) {
+                        if let Some(m) = self.ko_replay.frame().cloned() { self.m = m; }
+                        self.vfx.banner("KO REPLAY", "", [1.0, 0.82, 0.25]);
+                        audio.sfx("ko");
+                    }
+                }
                 _ => {}
             }
         }
@@ -612,24 +613,21 @@ impl Session {
 
     /// Advance in real time (fixed step).
     pub fn update(&mut self, dt: f32, c: &mut Controls, audio: &mut Audio) {
-        if self.paused || (self.r.debug && debug_ctrl::frozen()) {
-            return;
-        }
+        if self.paused || (self.r.debug && debug_ctrl::frozen()) { return; }
         self.vfx.scenes.open = self.scenes_allowed();
         self.vfx.update(dt * if self.r.debug { debug_ctrl::speed_mul() } else { 1.0 });
         if self.held_by_scene(c, audio) { return; }
-        self.acc += dt.min(0.1) * self.vfx.time_scale() * self.speed * if self.r.debug { debug_ctrl::speed_mul() } else { 1.0 };
+        let mul = if self.r.debug { debug_ctrl::speed_mul() } else { 1.0 };
+        self.acc += dt.min(0.1) * self.vfx.time_scale() * self.speed * mul;
         let step = 1.0 / 60.0;
         let mut n = 0;
         while self.acc >= step - 1e-4 && n < 5 {
-            self.step(c, audio);
+            if self.ko_replay.active() { self.ko_replay_tick(); } else { self.step(c, audio); }
             self.acc -= step;
             n += 1;
             if self.vfx.scenes.playing() { self.acc = 0.0; }
         }
-        if n == 5 {
-            self.acc = 0.0;
-        }
+        if n == 5 { self.acc = 0.0; }
         // pull the music down under supers and the KO slow-motion so the effects punch through
         audio.duck = if self.m.global_asserts & ume_engine::flags::gsf::NOMUSIC != 0 {
             0.0
@@ -662,6 +660,7 @@ impl Session {
         self.hud.draw(ui, g, &self.m, ui.t, self.team.as_ref(), &human, &cpu, dummy, self.training_infinite); crate::training_frame_overlay::draw(ui, self.training_frame.overlay, self.training_frame.last);
         crate::hud::opacity::hud(|| crate::power_arena::minimap(ui, &self.m, &human));
         self.hud.draw_kill_feed(ui, &self.m);
+        self.draw_ko_replay_label(ui);
         if !self.paused && !self.vfx.draw_scene(ui, g) { self.vfx.draw_cutin(ui, g, &self.m); self.vfx.draw_banners(ui); }
     }
 }

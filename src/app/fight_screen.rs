@@ -25,6 +25,7 @@ impl App {
         }
         let replay_total = if replaying { self.replaying.as_ref().map(|r| r.rec.len()).unwrap_or(0) } else { 0 };
         self.training_snapshot_hotkeys();
+        self.training_frame_overlay_hotkey();
         self.training_speed_hotkey();
         let Some(s) = self.session.as_mut() else {
             self.screen = Screen::Menu { cur: menu_return::slot() };

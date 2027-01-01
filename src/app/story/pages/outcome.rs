@@ -19,6 +19,12 @@ const COLD: Color = Color::new(0.3, 0.4, 0.62, 1.0);
 const MOONLIT: Color = Color::new(0.52, 0.62, 0.95, 1.0);
 const LYING: i32 = 5150;
 const WIN: i32 = 181;
+const CAPTION_LINE: f32 = 1.22;
+
+fn caption_height(text: &str, wide: f32, size: f32, measure: impl Fn(&str) -> f32) -> f32 {
+    let lines = crate::profile::wrap(text, wide, measure);
+    lines.len().max(1) as f32 * size * CAPTION_LINE + size * 0.7
+}
 
 impl App {
     pub(crate) fn story_cleared_page(&mut self, run: &StoryRun, accent: Color, t: f32) {
@@ -27,7 +33,11 @@ impl App {
         self.story_paper(accent, text::stage_title(done), &format!("{}/{}", done + 1, run.stage_count()));
         let color = Color::new(STAGES[done.min(STAGES.len() - 1)].accent[0], STAGES[done.min(STAGES.len() - 1)].accent[1], STAGES[done.min(STAGES.len() - 1)].accent[2], 1.0);
         self.story_feat_panel(&FEAT.arriving(t, (-880.0, 0.0)), done, color);
-        sfx(&self.ui, &Sfx { text: "K.O.!", x: 56.0, y: 610.0, size: 104.0, slope: -0.06, fill: GOLD, edge: INK }, t - 0.3);
+        let recap_open = t > 1.0
+            && !crate::story::aftermath::pact_summary(&run.pacts, run, crate::i18n::get()).is_empty();
+        if !recap_open {
+            sfx(&self.ui, &Sfx { text: "K.O.!", x: 56.0, y: 610.0, size: 104.0, slope: -0.06, fill: GOLD, edge: INK }, t - 0.3);
+        }
         self.story_aftermath_dispatch(run, done, t);
         let shown = TALLY.arriving(t - 0.25, (560.0, 0.0));
         if t > 0.25 {
@@ -78,14 +88,48 @@ impl App {
         let title = crate::story::aftermath::title(lang);
         let words = crate::story::aftermath::boss_last_words(done, lang);
         let reaction = crate::story::aftermath::street_reaction(done, run.pacts.choice(done), run.mercy, lang);
+        let pact_summary = crate::story::aftermath::pact_summary(&run.pacts, run, lang);
         let x = 56.0;
-        let y = 392.0;
+        let compact = pact_summary.lines().count() >= 4;
+        let y = if compact { 372.0 } else { 392.0 };
         let w = 660.0;
-        self.ui.rect(x - 10.0, y - 28.0, w, 118.0, alpha(INK, 0.72));
-        self.ui.rect_lines(x - 10.0, y - 28.0, w, 118.0, 2.0, alpha(WHITE, 0.25));
-        self.ui.text_bold(title, x + 8.0, y, 18.0, hex("#ffdd77"), INK, Align::Left);
-        Caption { text: words, x: x + 8.0, y: y + 14.0, wide: w - 24.0, size: 16.0 }.draw(&self.ui, t - 0.9);
-        self.ui.text(reaction, x + 8.0, y + 76.0, 15.0, alpha(WHITE, 0.82), Align::Left, false);
+        let text_w = w - 40.0;
+        let cap_x = x + 8.0;
+        let cap_y = y + 14.0;
+        let (cap_size, react_size, pact_size) = if compact { (14.0, 13.0, 13.0) } else { (16.0, 15.0, 14.0) };
+        let react_line_h = react_size + 3.0;
+        let pact_line_h = pact_size + 2.0;
+        let cap_h = caption_height(words, w - 24.0, cap_size, |line| self.ui.measure(line, cap_size, false));
+        let reaction_y = cap_y + cap_h + 8.0;
+        let reaction_lines = crate::profile::wrap(reaction, text_w, |s| self.ui.measure(s, react_size, false));
+        let reaction_h = reaction_lines.len().max(1) as f32 * react_line_h;
+        let pact_lines: Vec<String> = if t > 1.0 {
+            pact_summary
+                .lines()
+                .flat_map(|line| crate::profile::wrap(line, text_w - 16.0, |s| self.ui.measure(s, pact_size, false)))
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let pact_gap = 8.0;
+        let pact_title_h = pact_size + 6.0;
+        let pact_block_h = if pact_lines.is_empty() { 0.0 } else { pact_gap + pact_title_h + pact_lines.len() as f32 * pact_line_h };
+        let h = (reaction_y + reaction_h + pact_block_h - (y - 28.0) + 10.0).max(118.0);
+        self.ui.rect(x - 10.0, y - 28.0, w, h, alpha(INK, 0.72));
+        self.ui.rect_lines(x - 10.0, y - 28.0, w, h, 2.0, alpha(WHITE, 0.25));
+        self.ui.text_bold(title, cap_x, y, 18.0, hex("#ffdd77"), INK, Align::Left);
+        Caption { text: words, x: cap_x, y: cap_y, wide: w - 24.0, size: cap_size }.draw(&self.ui, t - 0.9);
+        for (i, line) in reaction_lines.iter().enumerate() {
+            self.ui.text(line, cap_x, reaction_y + i as f32 * react_line_h, react_size, alpha(WHITE, 0.82), Align::Left, false);
+        }
+        if !pact_lines.is_empty() {
+            let y2 = reaction_y + reaction_h + pact_gap;
+            let pact_title = tr3("Escolhas de Pacto:", "Pact Choices:", "Elecciones de Pacto:");
+            self.ui.text_bold(pact_title, cap_x, y2, pact_size, hex("#aaddff"), INK, Align::Left);
+            for (i, line) in pact_lines.iter().enumerate() {
+                self.ui.text(line, x + 24.0, y2 + pact_title_h + i as f32 * pact_line_h, pact_size, WHITE, Align::Left, false);
+            }
+        }
     }
 
     pub(crate) fn story_defeat_page(&mut self, run: &StoryRun, accent: Color, t: f32) {
@@ -117,5 +161,33 @@ impl App {
         self.ui.text_bold(taunt_title, 64.0, 520.0, 18.0, hex("#ff8a80"), INK, Align::Left);
         Caption { text: taunt, x: 62.0, y: 532.0, wide: 560.0, size: 20.0 }.draw(&self.ui, t - 0.7);
         Caption { text: crate::story::tips::of(run.stage), x: 700.0, y: 566.0, wide: 520.0, size: 20.0 }.draw(&self.ui, t - 0.9);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::caption_height;
+
+    fn measure(s: &str) -> f32 {
+        s.chars().count() as f32 * 8.0
+    }
+
+    #[test]
+    fn caption_height_grows_for_wrapped_boss_words() {
+        let short = caption_height("short", 400.0, 16.0, measure);
+        let long = caption_height(
+            "The harbor was only the gate... the one who owns these streets heard your name.",
+            220.0,
+            16.0,
+            measure,
+        );
+        assert!(long > short);
+        assert!(long >= 16.0 * 1.22 * 3.0);
+    }
+
+    #[test]
+    fn caption_height_reserves_space_for_single_line() {
+        let h = caption_height("ok", 400.0, 16.0, measure);
+        assert!(h > 16.0);
     }
 }

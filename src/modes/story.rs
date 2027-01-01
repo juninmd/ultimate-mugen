@@ -22,6 +22,7 @@ mod run;
 pub mod script;
 mod script_source;
 pub mod side_chapter;
+pub mod side_chapter_rematch;
 mod stages;
 pub mod studio;
 mod tally;

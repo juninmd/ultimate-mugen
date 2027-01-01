@@ -18,7 +18,9 @@ impl App {
             && self
                 .story
                 .as_ref()
-                .is_some_and(|r| crate::story::side_chapter::pending(r).is_some())
+                .is_some_and(|r| {
+                crate::story::side_chapter::pending(r, &self.player_char_id()).is_some()
+            })
         {
             self.screen = crate::app::Screen::Story { t: 0.0 };
             return;

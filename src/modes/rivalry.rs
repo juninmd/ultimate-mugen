@@ -1,6 +1,7 @@
 pub mod lines;
 pub mod reaction;
 pub mod store;
+pub mod vendetta;
 
 pub use store::{Bond, Record, RivalryLog};
 
@@ -18,6 +19,30 @@ pub fn note_outcome(hero: &str, rival: &str, hero_won: bool) -> Record {
 
 pub fn set_bond(hero: &str, rival: &str, bond: Bond) -> Record {
     store::set_bond(hero, rival, bond)
+}
+
+pub fn mark_debt(hero: &str, rival: &str) -> Record {
+    store::mark_debt(hero, rival)
+}
+
+pub fn clear_debt_grant_vow(hero: &str, rival: &str) -> Record {
+    store::clear_debt_grant_vow(hero, rival)
+}
+
+pub fn debt_for(hero: &str, rival: &str) -> u8 {
+    store::debt_for(hero, rival)
+}
+
+pub fn vow_for(hero: &str, rival: &str) -> u8 {
+    store::vow_for(hero, rival)
+}
+
+pub fn any_debt_for(hero: &str) -> Option<Record> {
+    store::any_debt_for(hero)
+}
+
+pub fn affinity_for(hero: &str, rival: &str) -> i16 {
+    store::affinity_for(hero, rival)
 }
 
 pub fn ending_line(hero_id: &str, hero_name: &str) -> Option<String> {
@@ -40,7 +65,23 @@ pub fn ending_line(hero_id: &str, hero_name: &str) -> Option<String> {
     } else {
         rival_name
     };
-    Some(reaction::ending_line(&record, hero_name, &rival_name))
+    let base = reaction::ending_line(&record, hero_name, &rival_name);
+    let extra = if record.debt > 0 {
+        Some(vendetta::consequence_line(
+            &record,
+            false,
+            hero_name,
+            &rival_name,
+        ))
+    } else if record.vow > 0 {
+        Some(vendetta::vow_line(hero_name, &rival_name))
+    } else {
+        None
+    };
+    Some(match extra {
+        Some(tail) => format!("{base} {tail}"),
+        None => base,
+    })
 }
 
 #[cfg(test)]
@@ -48,6 +89,7 @@ mod tests {
     use super::lines;
     use super::reaction;
     use super::store::{Bond, Record, RivalryLog};
+    use super::vendetta;
 
     fn rec(meetings: u8, wins: u8, losses: u8, bond: Bond) -> Record {
         Record {
@@ -57,6 +99,8 @@ mod tests {
             wins,
             losses,
             bond,
+            debt: 0,
+            vow: 0,
         }
     }
 
@@ -112,5 +156,52 @@ mod tests {
         );
         assert_eq!(parsed.list.len(), 1);
         assert_eq!(parsed.list[0].bond, Bond::Grudge);
+    }
+
+    #[test]
+    fn debt_and_vow_are_tracked() {
+        let mut log = RivalryLog::default();
+        log.note_outcome("kaito", "akio", false);
+        let i = log.list.iter().position(|r| r.hero == "kaito").unwrap();
+        log.list[i].debt = 1;
+        assert_eq!(log.get("kaito", "akio").debt, 1);
+        log.list[i].debt = 0;
+        log.list[i].vow = 1;
+        assert_eq!(log.get("kaito", "akio").vow, 1);
+    }
+
+    #[test]
+    fn debt_clears_into_vow_and_changes_affinity() {
+        let mut log = RivalryLog::default();
+        let after_loss = log.mark_debt("hero", "rival");
+        assert_eq!(after_loss.debt, 1);
+        assert!(log.any_debt_for("hero").is_some());
+        let after_win = log.clear_debt_grant_vow("hero", "rival");
+        assert_eq!(after_win.debt, 0);
+        assert_eq!(after_win.vow, 1);
+        assert!(log.any_debt_for("hero").is_none());
+        assert!(super::store::affinity(&after_win) > super::store::affinity(&after_loss));
+        let end = format!(
+            "{} {}",
+            reaction::ending_line(&after_win, "Hero", "Rival"),
+            vendetta::vow_line("Hero", "Rival")
+        );
+        assert!(end.contains("Rival"));
+    }
+
+    #[test]
+    fn vendetta_lines_mention_rival() {
+        let rec = Record {
+            hero: "k".into(),
+            rival: "a".into(),
+            meetings: 1,
+            wins: 0,
+            losses: 1,
+            bond: Bond::Grudge,
+            debt: 1,
+            vow: 0,
+        };
+        let line = vendetta::consequence_line(&rec, false, "Kaito", "Akio");
+        assert!(line.contains("Akio"));
     }
 }

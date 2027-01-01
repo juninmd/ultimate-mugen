@@ -5,6 +5,7 @@ use crate::app::{App, Mode, Screen};
 use crate::gfx::*;
 use crate::modes::rivalry;
 use crate::shots::{find, stage};
+use crate::story::{campfire, Phase, StoryRun};
 
 pub async fn run(app: &mut App, dir: &str) {
     let hero = find(app, "kaito");
@@ -45,6 +46,8 @@ pub async fn run(app: &mut App, dir: &str) {
     export(dir, "rivalry-prefight-rematch").await;
 
     let _ = rivalry::note_outcome(&hero_id, &rival_id, true);
+    let _ = rivalry::mark_debt(&hero_id, &rival_id);
+    let vow_rec = rivalry::clear_debt_grant_vow(&hero_id, &rival_id);
     if let Some(run) = app.arcade.as_mut() {
         run.rivalry_after = Some(RivalAfter {
             hero: hero_id.clone(),
@@ -52,6 +55,9 @@ pub async fn run(app: &mut App, dir: &str) {
             hero_name: hero_name.clone(),
             rival_name: rival_name.clone(),
             hero_won: true,
+            debt: vow_rec.debt,
+            vow: vow_rec.vow,
+            affinity: crate::modes::rivalry::store::affinity(&vow_rec),
             next: RivalNext::Results { winner: 0, cur: 0 },
         });
     }
@@ -73,6 +79,51 @@ pub async fn run(app: &mut App, dir: &str) {
     app.trans = 0.0;
     app.frame().await;
     export(dir, "rivalry-postfight-choice").await;
+
+    let debt_rec = rivalry::mark_debt(&hero_id, &rival_id);
+    if let Some(run) = app.arcade.as_mut() {
+        run.rivalry_after = Some(RivalAfter {
+            hero: hero_id.clone(),
+            rival: rival_id.clone(),
+            hero_name: hero_name.clone(),
+            rival_name: rival_name.clone(),
+            hero_won: false,
+            debt: debt_rec.debt,
+            vow: debt_rec.vow,
+            affinity: crate::modes::rivalry::store::affinity(&debt_rec),
+            next: RivalNext::Results { winner: 0, cur: 0 },
+        });
+    }
+    app.screen = Screen::Cutscene {
+        kind: RIVAL_AFTER,
+        page: 0,
+        t: 0.8,
+    };
+    app.trans = 0.0;
+    app.frame().await;
+    export(dir, "rivalry-vendetta-debt").await;
+
+    let mut run = StoryRun::default();
+    run.stage = 1;
+    run.phase = Phase::Cleared;
+    run.campfire = campfire::DONE;
+    run.score = 15200;
+    run.life = 0.64;
+    app.mode = Mode::Story;
+    app.sel = (hero, rival, st);
+    app.story = Some(run);
+    app.screen = Screen::Story { t: 1.0 };
+    for _ in 0..40 {
+        app.frame().await;
+        next_frame().await;
+    }
+    app.trans = 0.0;
+    app.screen = Screen::Story { t: 1.0 };
+    app.frame().await;
+    export(dir, "rivalry-rematch-chapter").await;
+    app.story = None;
+    app.mode = Mode::Arcade;
+    app.sel = (hero, rival, st);
 
     let _ = rivalry::set_bond(&hero_id, &rival_id, rivalry::Bond::Respect);
     let boss = find(app, "oboro");

@@ -6,7 +6,12 @@ pub enum Screen {
     StoryCheckpoint {
         checkpoint: crate::story::checkpoint::Checkpoint,
         hero: usize,
-        resume: bool,
+        cur: u8,
+    },
+    StoryCodex {
+        checkpoint: crate::story::checkpoint::Checkpoint,
+        hero: usize,
+        cur: usize,
     },
     Select {
         cur: [usize; 2],

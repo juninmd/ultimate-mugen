@@ -1,4 +1,35 @@
 use crate::i18n::Lang;
+use super::pact::{blurb, ending, label, Ending, Pacts};
+use super::StoryRun;
+
+fn format_choice(stage: usize, side: u8) -> String {
+    let label = label(stage, side);
+    let blurb = blurb(stage, side);
+    if label.is_empty() || blurb.is_empty() {
+        return String::new();
+    }
+    format!("{} – {}", label, blurb)
+}
+
+fn ending_name(pacts: &Pacts, lang: Lang) -> &'static str {
+    match ending(pacts) {
+        Ending::Lantern => match lang {
+            Lang::Pt => "Lanterna",
+            Lang::Es => "Linterna",
+            _ => "Lantern",
+        },
+        Ending::Iron => match lang {
+            Lang::Pt => "Ferro",
+            Lang::Es => "Hierro",
+            _ => "Iron",
+        },
+        Ending::Shadow => match lang {
+            Lang::Pt => "Sombra",
+            Lang::Es => "Sombra",
+            _ => "Shadow",
+        },
+    }
+}
 
 pub fn title(lang: Lang) -> &'static str {
     match lang {
@@ -6,6 +37,27 @@ pub fn title(lang: Lang) -> &'static str {
         Lang::Es => "TRANSMISIÓN CAÍDA",
         _ => "FALLEN TRANSMISSION",
     }
+}
+
+pub fn pact_summary(pacts: &Pacts, _run: &StoryRun, lang: Lang) -> String {
+    let mut lines = Vec::new();
+    for stage in 0..super::pact::PACT_STAGES {
+        if let Some(side) = pacts.choice(stage) {
+            let choice = format_choice(stage, side);
+            if !choice.is_empty() {
+                lines.push(choice);
+            }
+        }
+    }
+    let ending = ending_name(pacts, lang);
+    if !lines.is_empty() {
+        let prefix = match lang {
+            Lang::Pt | Lang::Es => "Resultado:",
+            Lang::En => "Result:",
+        };
+        lines.push(format!("{prefix} {}", ending));
+    }
+    lines.join("\n")
 }
 
 pub fn boss_last_words(stage: usize, lang: Lang) -> &'static str {
@@ -160,6 +212,18 @@ mod tests {
         assert_eq!(title(Lang::Pt), "TRANSMISSÃO CAÍDA");
         assert_eq!(title(Lang::Es), "TRANSMISIÓN CAÍDA");
         assert_eq!(title(Lang::En), "FALLEN TRANSMISSION");
+    }
+
+    #[test]
+    fn pact_summary_shows_choices_and_ending() {
+        use super::pact::Pacts;
+        let pacts = Pacts { choices: vec![0, 1, 0] };
+        let lang = Lang::En;
+        let summary = pact_summary(&pacts, &StoryRun::default(), lang);
+        assert!(summary.contains("HAND HIM OVER"), "summary does not contain HAND HIM OVER:\n{}", summary);
+        assert!(summary.contains("CHASE THE BOSS"), "summary does not contain CHASE THE BOSS:\n{}", summary);
+        assert!(summary.contains("SEND THE WORD"), "summary does not contain SEND THE WORD:\n{}", summary);
+        assert!(summary.contains("Iron"), "summary does not contain Iron:\n{}", summary);
     }
 
     #[test]

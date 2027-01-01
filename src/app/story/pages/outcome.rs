@@ -27,7 +27,11 @@ impl App {
         self.story_paper(accent, text::stage_title(done), &format!("{}/{}", done + 1, run.stage_count()));
         let color = Color::new(STAGES[done.min(STAGES.len() - 1)].accent[0], STAGES[done.min(STAGES.len() - 1)].accent[1], STAGES[done.min(STAGES.len() - 1)].accent[2], 1.0);
         self.story_feat_panel(&FEAT.arriving(t, (-880.0, 0.0)), done, color);
-        sfx(&self.ui, &Sfx { text: "K.O.!", x: 56.0, y: 610.0, size: 104.0, slope: -0.06, fill: GOLD, edge: INK }, t - 0.3);
+        let recap_open = t > 1.0
+            && !crate::story::aftermath::pact_summary(&run.pacts, run, crate::i18n::get()).is_empty();
+        if !recap_open {
+            sfx(&self.ui, &Sfx { text: "K.O.!", x: 56.0, y: 610.0, size: 104.0, slope: -0.06, fill: GOLD, edge: INK }, t - 0.3);
+        }
         self.story_aftermath_dispatch(run, done, t);
         let shown = TALLY.arriving(t - 0.25, (560.0, 0.0));
         if t > 0.25 {
@@ -78,14 +82,32 @@ impl App {
         let title = crate::story::aftermath::title(lang);
         let words = crate::story::aftermath::boss_last_words(done, lang);
         let reaction = crate::story::aftermath::street_reaction(done, run.pacts.choice(done), run.mercy, lang);
+        let pact_summary = crate::story::aftermath::pact_summary(&run.pacts, run, lang);
         let x = 56.0;
         let y = 392.0;
         let w = 660.0;
-        self.ui.rect(x - 10.0, y - 28.0, w, 118.0, alpha(INK, 0.72));
-        self.ui.rect_lines(x - 10.0, y - 28.0, w, 118.0, 2.0, alpha(WHITE, 0.25));
+        let pact_lines: Vec<String> = if t > 1.0 {
+            pact_summary
+                .lines()
+                .flat_map(|line| crate::profile::wrap(line, w - 40.0, |s| self.ui.measure(s, 14.0, false)))
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let h = if pact_lines.is_empty() { 118.0 } else { 118.0 + 26.0 + pact_lines.len() as f32 * 16.0 };
+        self.ui.rect(x - 10.0, y - 28.0, w, h, alpha(INK, 0.72));
+        self.ui.rect_lines(x - 10.0, y - 28.0, w, h, 2.0, alpha(WHITE, 0.25));
         self.ui.text_bold(title, x + 8.0, y, 18.0, hex("#ffdd77"), INK, Align::Left);
         Caption { text: words, x: x + 8.0, y: y + 14.0, wide: w - 24.0, size: 16.0 }.draw(&self.ui, t - 0.9);
         self.ui.text(reaction, x + 8.0, y + 76.0, 15.0, alpha(WHITE, 0.82), Align::Left, false);
+        if !pact_lines.is_empty() {
+            let y2 = y + 92.0;
+            let pact_title = tr3("Escolhas de Pacto:", "Pact Choices:", "Elecciones de Pacto:");
+            self.ui.text_bold(pact_title, x + 8.0, y2, 14.0, hex("#aaddff"), INK, Align::Left);
+            for (i, line) in pact_lines.iter().enumerate() {
+                self.ui.text(line, x + 24.0, y2 + 20.0 + i as f32 * 16.0, 14.0, WHITE, Align::Left, false);
+            }
+        }
     }
 
     pub(crate) fn story_defeat_page(&mut self, run: &StoryRun, accent: Color, t: f32) {

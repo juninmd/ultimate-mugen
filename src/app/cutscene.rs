@@ -134,8 +134,7 @@ impl App {
         if kind == possession::CHAMPION_PICK { self.champion_pick_screen(page, t); return; }
         if fate::is_choice(kind) { self.choice_screen(kind, page, t); return; }
         if kind == crate::app::arcade::rivalry::RIVAL_AFTER { self.rivalry_choice_screen(kind, page, t); return; }
-        if arcade::boss_intro::is(kind) { self.boss_intro_card(t); return; }
-        if arcade::victory_word::is(kind) { self.victory_word_screen(t); return; }
+        if arcade::boss_intro::is(kind) { self.boss_intro_card(t); return; } if arcade::victory_word::is(kind) { self.victory_word_screen(t); return; }
         if kind == arcade::chronicle::ARCADE_CHRONICLE { self.arcade_chronicle_screen(t); return; }
         if arcade::destiny::is(kind) { self.destiny_pick_screen(page, t); return; }
         let hero = self.sel.0;
@@ -212,8 +211,7 @@ impl App {
 
     pub(crate) fn cutscene_done(&mut self, kind: u8) {
         if kind == 6 { self.route_storyboard_done(); return; }
-        if kind == arcade::chronicle::ARCADE_CHRONICLE { self.arcade_chronicle_done(); return; }
-        if arcade::victory_word::is(kind) { self.victory_word_done(); return; }
+        if kind == arcade::chronicle::ARCADE_CHRONICLE { self.arcade_chronicle_done(); return; } if arcade::victory_word::is(kind) { self.victory_word_done(); return; }
         if kind == story_chapters::STORY_BOSS_CHAPTER { self.story_boss_chapter_done(); return; }
         if kind == 0 {
             self.begin_arcade_first_fight();

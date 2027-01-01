@@ -45,7 +45,8 @@ pub async fn run(app: &mut App, _dir: &str) {
     let mut vertices = 0f64;
     let mut calls = 0f64;
     let (mut all_uploads, mut all_upload_kb, mut all_vertices, mut all_calls) = (0f64, 0f64, 0f64, 0f64);
-    let (mut fill_rgba, mut fill_index) = (0f32, 0f32);
+    let st0 = stats();
+    let (mut fill_rgba, mut fill_index) = (st0.rgba_fill, st0.index_fill);
     for i in 0..frames {
         let t = Instant::now();
         {

@@ -190,4 +190,15 @@ catalog! {
     "common.ok" => "OK", "OK";
     "common.cancel" => "Cancel", "Cancelar";
     "common.loading" => "Loading", "Carregando";
+    "campfire.title" => "Roadside Campfire", "FOGUEIRA DA ESTRADA";
+    "campfire.rest" => "Rest by the Fire", "DESCANSAR NA FOGUEIRA";
+    "campfire.sharpen" => "Sharpen the Blade", "AFIAR A LÂMINA";
+    "campfire.rest_desc" => "Recover extra life before the next act.", "Recupera mais vida antes do próximo ato.";
+    "campfire.sharpen_desc" => "Turn the adrenaline into score and momentum.", "Converte a adrenalina em pontos e impulso.";
+    "campfire.hero_kfm" => "Every win weighs on my fists. But the street still calls.", "Cada vitória pesa nos punhos. Mas a rua ainda chama.";
+    "campfire.hero_oboro" => "The shadow retreats, but it does not vanish. I move on.", "A sombra recua, mas não desaparece. Eu sigo.";
+    "campfire.hero_fallback" => "The fight is over. The road is not.", "A luta acabou. O caminho, não.";
+    "campfire.hero_template" => "{name} catches a breath. The war is not over yet.", "{name} respira fundo. A guerra ainda não acabou.";
+    "campfire.narrator" => "The campfire is brief. The choice lasts until the next fight.", "A fogueira dura pouco. A escolha dura até a próxima luta.";
+    "campfire.controls" => "Up/down or tap to choose · Enter confirms · Esc skips", "Cima/baixo ou toque escolhe · Enter confirma · Esc pula";
 }

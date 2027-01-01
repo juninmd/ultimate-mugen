@@ -17,6 +17,7 @@ export const CAMPAIGN = [
   'src/app/story/clear_preview.rs',
   'src/modes/boss.rs',
   'src/modes/boss/',
+  'src/modes/story/campfire.rs',
   'src/modes/story/stages.rs',
   'src/modes/story/pact.rs',
   'crates/devtools/src/story_npcs/',

@@ -14,7 +14,8 @@ impl App {
         let rival_id = crate::boss::clean_id(&self.reg.chars[opp].id);
         let is_rival = crate::boss::story::encounters(&hero_id)
             .iter()
-            .any(|e| e.rival == rival_id);
+            .any(|e| e.rival == rival_id)
+            || rivalry::debt_for(&hero_id, rival_id) > 0;
         if !is_rival {
             return None;
         }
@@ -43,6 +44,16 @@ impl App {
             return false;
         }
         let _ = rivalry::note_outcome(&hero, &rival, hero_won);
+        let record = if hero_won {
+            let rec = rivalry::clear_debt_grant_vow(&hero, &rival);
+            if rec.vow == 0 {
+                rivalry::record_for(&hero, &rival)
+            } else {
+                rec
+            }
+        } else {
+            rivalry::mark_debt(&hero, &rival)
+        };
         if let Some(run) = self.arcade.as_mut() {
             run.rivalry_done = Some(index);
             if hero_won {
@@ -54,6 +65,9 @@ impl App {
                 hero_name,
                 rival_name,
                 hero_won,
+                debt: record.debt,
+                vow: record.vow,
+                affinity: crate::modes::rivalry::store::affinity(&record),
                 next,
             });
         }

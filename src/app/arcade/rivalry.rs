@@ -14,6 +14,9 @@ pub(crate) struct RivalAfter {
     pub hero_name: String,
     pub rival_name: String,
     pub hero_won: bool,
+    pub debt: u8,
+    pub vow: u8,
+    pub affinity: i16,
     pub next: RivalNext,
 }
 
@@ -40,6 +43,8 @@ fn slot(index: usize) -> Rect {
 
 #[path = "rivalry_start.rs"]
 mod start;
+#[path = "rivalry_vendetta.rs"]
+mod vendetta;
 
 impl App {
     pub(in crate::app) fn rivalry_choice_screen(&mut self, kind: u8, cursor: usize, t: f32) {
@@ -95,6 +100,8 @@ impl App {
             Align::Left,
             false,
         );
+
+        self.draw_rival_vendetta(&pending, &record);
 
         for (i, (_, label)) in options.iter().enumerate() {
             let r = slot(i);

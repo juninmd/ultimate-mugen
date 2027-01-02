@@ -53,6 +53,12 @@ pub(super) fn script(hero_id: &str, hero: &str, rival_id: &str, rival_name: &str
             &names,
         );
         (taunt, reply, narrator)
+    } else if record.debt > 0 {
+        (
+            rivalry::vendetta::debt_intro(hero, rival_name),
+            rivalry::vendetta::debt_reply(hero, rival_name),
+            rivalry::lines::pre_narrator(&record, hero, rival_name),
+        )
     } else {
         (
             rivalry::lines::pre_taunt(&record, hero, rival_name),

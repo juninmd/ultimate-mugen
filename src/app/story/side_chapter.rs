@@ -9,7 +9,7 @@ impl App {
     pub(crate) fn story_side_chapter_active(&self) -> bool {
         self.story
             .as_ref()
-            .is_some_and(|r| side_chapter::pending(r).is_some())
+            .is_some_and(|r| side_chapter::pending(r, &self.player_char_id()).is_some())
     }
 
     pub(crate) fn story_side_chapter_page(&mut self, t: f32, dt: f32) -> bool {
@@ -119,7 +119,7 @@ impl App {
             let hero_id = self.player_char_id();
             let hero_name = crate::registry::short_name(&self.reg.chars[self.sel.0].name).to_string();
             if let Some(run) = self.story.as_mut() {
-                if let Some(kind) = side_chapter::pending(run) {
+                if let Some(kind) = side_chapter::pending(run, &hero_id) {
                     let scene = side_chapter::build(kind, run, &hero_id, &hero_name);
                     side_chapter::apply_reward(run, &scene);
                     side_chapter::mark_seen(run, kind);

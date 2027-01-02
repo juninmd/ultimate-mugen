@@ -26,13 +26,13 @@ fn run_after_road(point: usize, road: u8) -> StoryRun {
 #[test]
 fn no_side_chapter_by_default() {
     let run = StoryRun::default();
-    assert_eq!(pending(&run), None);
+    assert_eq!(pending(&run, "umf:kfm"), None);
 }
 
 #[test]
 fn pact_choice_unlocks_a_side_chapter() {
     let run = run_after_pact(0, 0);
-    assert_eq!(pending(&run), Some(Kind::Pact(0)));
+    assert_eq!(pending(&run, "umf:kfm"), Some(Kind::Pact(0)));
     let scene = scene(&run, "umf:kfm", "Kung Fu Man").unwrap();
     assert!(
         scene.title.contains("Lanterna")
@@ -54,7 +54,7 @@ fn pact_choice_variant_changes_with_side() {
 #[test]
 fn road_choice_unlocks_a_side_chapter() {
     let run = run_after_road(0, 1);
-    assert_eq!(pending(&run), Some(Kind::Road(0)));
+    assert_eq!(pending(&run, "umf:kfm"), Some(Kind::Road(0)));
     let scene = scene(&run, "kfm", "Kung Fu Man").unwrap();
     assert!(
         scene.title.contains("Desvio")
@@ -75,16 +75,16 @@ fn road_main_and_alternate_have_different_scenes() {
 #[test]
 fn mark_seen_prevents_repeat() {
     let mut run = run_after_pact(1, 0);
-    assert_eq!(pending(&run), Some(Kind::Pact(1)));
+    assert_eq!(pending(&run, "umf:kfm"), Some(Kind::Pact(1)));
     mark_seen(&mut run, Kind::Pact(1));
-    assert_eq!(pending(&run), None);
+    assert_eq!(pending(&run, "umf:kfm"), None);
 }
 
 #[test]
 fn road_seen_bit_does_not_block_pact() {
     let mut run = run_after_pact(0, 0);
     mark_seen(&mut run, Kind::Road(0));
-    assert_eq!(pending(&run), Some(Kind::Pact(0)));
+    assert_eq!(pending(&run, "umf:kfm"), Some(Kind::Pact(0)));
 }
 
 #[test]
@@ -117,8 +117,30 @@ fn hero_line_is_character_specific() {
 fn pending_requires_campfire_done_and_cleared_phase() {
     let mut run = run_after_pact(0, 0);
     run.campfire = 0;
-    assert_eq!(pending(&run), None);
+    assert_eq!(pending(&run, "umf:kfm"), None);
     run.campfire = campfire::DONE;
     run.phase = Phase::Intro;
-    assert_eq!(pending(&run), None);
+    assert_eq!(pending(&run, "umf:kfm"), None);
+}
+
+#[test]
+fn rematch_chapter_builds_when_debt_exists() {
+    use crate::modes::rivalry;
+    let hero = "umf:test_side_rematch_hero";
+    let rival = "umf:test_side_rematch_rival";
+    let _ = rivalry::mark_debt(hero, rival);
+    let mut run = StoryRun::default();
+    run.stage = 1;
+    run.phase = Phase::Cleared;
+    run.campfire = campfire::DONE;
+    assert_eq!(pending(&run, hero), Some(Kind::Rematch));
+    let scene = scene(&run, hero, "Tester").unwrap();
+    assert_eq!(
+        scene.title,
+        crate::modes::rivalry::vendetta::rematch_chapter_title()
+    );
+    assert!(scene.lines.iter().any(|l| l.contains("Tester")));
+    assert!(scene.reward_score > 0);
+    mark_seen(&mut run, Kind::Rematch);
+    assert_ne!(pending(&run, hero), Some(Kind::Rematch));
 }

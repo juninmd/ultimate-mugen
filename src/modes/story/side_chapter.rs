@@ -2,12 +2,13 @@ use super::branch::{self, Road};
 use super::pact;
 use super::{Phase, StoryRun};
 
-pub const SEEN_BITS: u8 = 5;
+pub const SEEN_BITS: u8 = 6;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Pact(usize),
     Road(usize),
+    Rematch,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -23,7 +24,7 @@ pub struct Scene {
     pub stamp: String,
 }
 
-pub fn pending(run: &StoryRun) -> Option<Kind> {
+pub fn pending(run: &StoryRun, hero_id: &str) -> Option<Kind> {
     if run.phase != Phase::Cleared || run.campfire != super::campfire::DONE {
         return None;
     }
@@ -40,13 +41,14 @@ pub fn pending(run: &StoryRun) -> Option<Kind> {
             return Some(Kind::Road(point));
         }
     }
-    None
+    super::side_chapter_rematch::pending_bit(run, hero_id)
 }
 
 pub fn mark_seen(run: &mut StoryRun, kind: Kind) {
     let bit = match kind {
         Kind::Pact(i) => i as u8,
         Kind::Road(i) => (pact::PACT_STAGES + i) as u8,
+        Kind::Rematch => super::side_chapter_rematch::BIT,
     };
     if bit < SEEN_BITS {
         run.side_seen |= 1 << bit;
@@ -59,7 +61,7 @@ pub fn apply_reward(run: &mut StoryRun, scene: &Scene) {
 }
 
 pub fn scene(run: &StoryRun, hero_id: &str, hero_name: &str) -> Option<Scene> {
-    let kind = pending(run)?;
+    let kind = pending(run, hero_id)?;
     Some(build(kind, run, hero_id, hero_name))
 }
 
@@ -75,6 +77,7 @@ pub fn build(kind: Kind, run: &StoryRun, hero_id: &str, hero_name: &str) -> Scen
             id,
             hero,
         ),
+        Kind::Rematch => super::side_chapter_rematch::build(hero_id, hero),
     }
 }
 

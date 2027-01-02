@@ -48,15 +48,28 @@ impl App {
             return false;
         }
         let hero_id = self.player_char_id();
-        let rival = crate::boss::story::encounters(&hero_id)
-            .iter()
-            .find_map(|enc| {
-                let wanted = crate::boss::clean_id(enc.rival);
+        let debt = crate::modes::rivalry::any_debt_for(&hero_id);
+        let rival = debt
+            .as_ref()
+            .and_then(|rec| {
+                let wanted = crate::boss::clean_id(&rec.rival);
                 self.reg.chars.iter().position(|c| {
                     crate::boss::clean_id(&c.id) == wanted
                         && !c.broken.get()
                         && c.id != self.reg.chars[self.sel.0].id
                 })
+            })
+            .or_else(|| {
+                crate::boss::story::encounters(&hero_id)
+                    .iter()
+                    .find_map(|enc| {
+                        let wanted = crate::boss::clean_id(enc.rival);
+                        self.reg.chars.iter().position(|c| {
+                            crate::boss::clean_id(&c.id) == wanted
+                                && !c.broken.get()
+                                && c.id != self.reg.chars[self.sel.0].id
+                        })
+                    })
             })
             .or(current);
         let Some(rival_idx) = rival else {

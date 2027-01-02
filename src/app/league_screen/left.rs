@@ -1,7 +1,8 @@
-use super::{FIGHT_BTN, LEFT};
+use super::LEFT;
 use crate::app::App;
 use crate::gfx::*;
-use crate::modes::league::{self, Report, Tier};
+use crate::i18n::tr3;
+use crate::modes::league::{self, Report};
 use crate::ui::*;
 
 impl App {

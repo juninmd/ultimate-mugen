@@ -1,5 +1,6 @@
 use crate::app::App;
 use crate::gfx::*;
+use crate::i18n::tr3;
 use crate::modes::league::{self, Tier};
 use crate::ui::*;
 

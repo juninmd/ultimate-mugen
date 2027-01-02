@@ -1,6 +1,8 @@
 use super::outcome::outcome_copy;
+use super::FIGHT_BTN;
 use crate::app::App;
 use crate::gfx::*;
+use crate::i18n::tr3;
 use crate::modes::league::Report;
 use crate::ui::*;
 

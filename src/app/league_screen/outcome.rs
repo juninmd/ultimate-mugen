@@ -1,8 +1,9 @@
-use crate::gfx::{hex, Color};
+use crate::gfx::Color;
 use crate::i18n::tr3;
 use crate::modes::league::{self, Report};
+use crate::ui::hex;
 
-fn outcome_copy(r: &Report) -> (String, String, Color) {
+pub(super) fn outcome_copy(r: &Report) -> (String, String, Color) {
     let (gold, green, red) = (hex("#ffcc33"), hex("#8fe3a8"), hex("#ff8a9a"));
     if let Some(t) = r.promoted {
         return (

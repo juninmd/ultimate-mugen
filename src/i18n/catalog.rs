@@ -38,6 +38,9 @@ catalog! {
     "menu.boss_rush" => "Boss Rush", "Rush de Chefes";
     "desc.boss_rush" => "Fight every boss in sequence with escalating modifiers. One run, one legend.", "Enfrente todos os chefes em sequência com modificadores crescentes. Uma run, uma lenda.";
     "mode.boss_rush" => "BOSS RUSH", "RUSH DE CHEFES";
+    "menu.league" => "Ranked League", "Liga Ranqueada";
+    "desc.league" => "Climb six tiers against the CPU with LP, streaks and best-of-three promotion series.", "Suba seis divisões contra a CPU com LP, sequências e séries de promoção em melhor de três.";
+    "mode.league" => "RANKED LEAGUE", "LIGA RANQUEADA";
     "desc.online" => "Create a room, send the link and fight a friend browser to browser", "Crie uma sala, mande o link e lute com um amigo de navegador para navegador";
     "desc.tournament" => "8-fighter knockout bracket: win three rounds for the cup", "Chave eliminatória de 8 lutadores: vença três rodadas pela taça";
     "mode.tournament" => "TOURNAMENT", "TORNEIO";

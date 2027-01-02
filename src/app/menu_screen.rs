@@ -118,6 +118,10 @@ impl App {
                     self.set_mode(Mode::BossRush);
                     self.go(Screen::Select { cur: [self.sel.0, self.sel.1], picking: 0, picked: [None, None] });
                 }
+                18 => {
+                    self.set_mode(Mode::League);
+                    self.go(Screen::Select { cur: [self.sel.0, self.sel.1], picking: 0, picked: [None, None] });
+                }
                 super::arena3d::SLOT => self.open_arena3d(),
                 _ if cfg!(target_arch = "wasm32") => self.screen = Screen::Title,
                 _ => self.quit = true,

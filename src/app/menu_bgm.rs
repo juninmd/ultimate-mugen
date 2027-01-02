@@ -28,6 +28,7 @@ fn theme_for(screen: &Screen) -> Option<u32> {
         | Screen::Online { .. }
         | Screen::Tower { .. }
         | Screen::Tournament { .. }
+        | Screen::League { .. }
         | Screen::Replays { .. }
         | Screen::Story { .. }
         | Screen::ArenaSetup { .. }

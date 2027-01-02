@@ -1,6 +1,7 @@
 pub mod arena_rules;
 pub mod boss;
 pub mod boss_rush;
+pub mod league;
 pub mod destiny;
 pub mod nemesis;
 pub mod route;

@@ -24,6 +24,15 @@ thread_local! {
     static TRACKER: RefCell<FightTracker> = RefCell::new(FightTracker::default());
 }
 
+pub fn sync(m: &Match) {
+    TRACKER.with(|cell| {
+        let mut tracker = cell.borrow_mut();
+        tracker.active.clear();
+        tracker.pending.clear();
+        tracker.record_snapshot(m);
+    });
+}
+
 pub fn tick(m: &Match, stage_name: &str, audio: &mut Audio) {
     TRACKER.with(|cell| {
         let mut tracker = cell.borrow_mut();

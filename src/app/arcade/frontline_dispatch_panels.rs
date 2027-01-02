@@ -16,7 +16,7 @@ impl App {
         self.ui.text(
             tr3("ORDEM", "ORDERS", "ÓRDENES"),
             x + 24.0,
-            y + 14.0,
+            y + 28.0,
             15.0,
             alpha(accent, 0.9),
             Align::Left,
@@ -24,11 +24,11 @@ impl App {
         );
         let name = card.hero_name.to_uppercase();
         self.ui
-            .text(&name, x + 24.0, y + 40.0, 18.0, alpha(WHITE, 0.7), Align::Left, false);
-        self.ui.rect(x + 24.0, y + 68.0, w - 48.0, 1.0, alpha(accent, 0.25));
+            .text(&name, x + 24.0, y + 50.0, 18.0, alpha(WHITE, 0.7), Align::Left, false);
+        self.ui.rect(x + 24.0, y + 74.0, w - 48.0, 1.0, alpha(accent, 0.25));
         let rows = crate::profile::wrap(&card.line, w - 56.0, |line| self.ui.measure(line, 24.0, false));
         for (n, row) in rows.iter().take(3).enumerate() {
-            self.ui.text(row, x + 24.0, y + 82.0 + n as f32 * 30.0, 24.0, WHITE, Align::Left, false);
+            self.ui.text(row, x + 24.0, y + 88.0 + n as f32 * 30.0, 24.0, WHITE, Align::Left, false);
         }
     }
 
@@ -43,19 +43,19 @@ impl App {
         self.ui.text(
             tr3("LEITURA DA FRENTE", "FRONTLINE READ", "LECTURA DEL FRENTE"),
             x + 24.0,
-            y + 14.0,
+            y + 28.0,
             15.0,
             alpha(foe_col, 0.9),
             Align::Left,
             true,
         );
-        self.ui.rect(x + 24.0, y + 40.0, w - 48.0, 1.0, alpha(foe_col, 0.2));
+        self.ui.rect(x + 24.0, y + 48.0, w - 48.0, 1.0, alpha(foe_col, 0.2));
         let rows = crate::profile::wrap(&card.threat, w - 56.0, |line| self.ui.measure(line, 21.0, false));
         for (n, row) in rows.iter().take(2).enumerate() {
             self.ui.text(
                 row,
                 x + 24.0,
-                y + 54.0 + n as f32 * 27.0,
+                y + 60.0 + n as f32 * 26.0,
                 21.0,
                 alpha(WHITE, 0.9),
                 Align::Left,
@@ -74,9 +74,9 @@ impl App {
 
     pub(super) fn dispatch_footer(&self, x: f32, accent: Color, t: f32) {
         let hint = tr3(
-            "ENTER/ESPAÇO: avançar  •  a linha não espera",
-            "ENTER/SPACE: advance  •  the line won't wait",
-            "ENTER/ESPACIO: avanzar  •  la línea no espera",
+            "ENTER/ESPAÇO: avançar  ·  a linha não espera",
+            "ENTER/SPACE: advance  ·  the line won't wait",
+            "ENTER/ESPACIO: avanzar  ·  la línea no espera",
         );
         let pulse = 0.65 + ((t * 2.4).sin() * 0.18).abs();
         self.ui

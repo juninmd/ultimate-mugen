@@ -63,18 +63,18 @@ impl App {
         self.ui.text(
             tr3("ALVO", "TARGET", "OBJETIVO"),
             hx + 16.0,
-            130.0,
+            148.0,
             16.0,
             alpha(card.foe_color, 0.95),
             Align::Left,
             true,
         );
-        self.face_tile(card.foe, hx + 14.0, 154.0, 288.0, enter);
-        self.ui.rect_lines(hx + 14.0, 154.0, 288.0, 288.0, 2.0, alpha(card.foe_color, 0.55));
+        self.face_tile(card.foe, hx + 14.0, 168.0, 270.0, enter);
+        self.ui.rect_lines(hx + 14.0, 168.0, 270.0, 270.0, 2.0, alpha(card.foe_color, 0.55));
         let name = card.foe_name.to_uppercase();
-        let size = self.fit_size(&name, 28.0, 16.0, 280.0);
-        self.ui.text_bold(&name, hx + 16.0, 456.0, size, WHITE, BLACK, Align::Left);
-        self.ui.rect(hx + 16.0, 490.0, 284.0, 2.0, alpha(card.foe_color, 0.45));
+        let size = self.fit_size(&name, 24.0, 16.0, 280.0);
+        self.ui.text_bold(&name, hx + 16.0, 472.0, size, WHITE, BLACK, Align::Left);
+        self.ui.rect(hx + 16.0, 492.0, 284.0, 2.0, alpha(card.foe_color, 0.45));
     }
 
     fn dispatch_header(&self, card: &Card, x: f32, accent: Color) {
@@ -88,14 +88,14 @@ impl App {
                 "Sector {n} / {total}  —  avanza al próximo enfrentamiento",
             ),
             &[
-                ("n", &(card.index + 1).to_string()),
-                ("total", &card.total.to_string()),
+                ("n", &format!("{:02}", card.index + 1)),
+                ("total", &format!("{:02}", card.total)),
             ],
         );
         let label = self.fit_label(&after, 19.0, 640.0);
         self.ui.text(&label, x, 126.0, 19.0, alpha(WHITE, 0.82), Align::Left, false);
         let rung = format!(
-            "{} {:02}/{:02}",
+            "{} {:02} / {:02}",
             tr3("MISSÃO", "MISSION", "MISIÓN"),
             card.index + 1,
             card.total

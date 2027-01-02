@@ -333,3 +333,12 @@ Open a match directly on the web with `?modo=boss&p1=kaito&p2=garan&luta=1&time=
 
 Code: rules in `crates/engine/src/matchs/boss.rs` (`Match::enable_boss`, `absorb_boss_hit`, `boss_step`), setup and picks in `src/app/boss_setup.rs` and `src/app/boss_pick.rs`, bar in `src/fight/hud/boss_bar.rs`. Evidence: `UME_SHOTS_ONLY=boss ultimate-mugen --shots <dir>` prints step and draw times for 20 vs 1 (`UME_BOSS=<id>`, `UME_BOSS_SQUAD`, `UME_BOSS_PICKS`, `UME_BOSS_FRAMES`); web smokes `node scripts/web/boss-smoke.js web/dist` (20 vs 1) and `boss-setup-smoke.js` (setup screen and picks).
 
+
+## Ranked League
+
+Choose **Ranked League** in the main menu, pick a fighter and the league hub opens. It is a persistent CPU ladder with six tiers — Bronze, Silver, Gold, Platinum, Diamond, Master — at 0, 400, 900, 1600, 2500 and 3600 LP.
+
+- **LP and streaks:** a win gives 28 LP, +6 for a perfect (full-life) win and +8 once your win streak is at 3 or more; a loss costs 20 LP, but never drops you below your current tier's floor (demotion shield). The BEST streak is kept. Rules live in `src/modes/league.rs`.
+- **Promotion series:** reaching the next tier's LP starts a best-of-three series against a stronger CPU opponent (+1 AI level). Two wins promote you and set your LP to the new tier floor; two losses end the series and drop you 120 LP below the gate. The hub shows the series pips, and the in-fight banner announces the promotion bout.
+- **Hub and controls:** left panel has tier, LP bar, record, streak, series box and the last result banner; right panel shows the next opponent, stage, expected LP and the six-tier ladder. `LEFT`/`RIGHT` switch the opponent of the round, `ENTER` starts the fight, `ESC` returns to the menu. Progress persists in `league.json` next to the executable/player data (same storage as `trials.json`).
+- **AI:** the CPU level scales with the tier (4, 5, 6, 7, 8, 8) and adds one during a promotion series. Code: `src/modes/league.rs`, `src/modes/league/store.rs`, `src/app/league.rs`, `src/app/league_screen.rs`. Evidence: `UME_SHOTS_ONLY=league ultimate-mugen --shots <dir> --res 1280x720 --mute` writes the hub, promotion series, promotion win, demotion shield and Master states, plus `UME_SHOTS_ONLY=menu` for the new menu tile.

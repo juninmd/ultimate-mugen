@@ -14,8 +14,14 @@ pub struct ExtraForm {
     pub accent: &'static str,
 }
 
+fn link_available(id: &str) -> bool {
+    super::lookup::find_native(id).is_some()
+}
+
 pub fn own_forms(nc: &NativeChar) -> usize {
-    let listed = nc.abilities.as_ref().map_or(0, |abilities| abilities.forms.len());
+    let listed = nc.abilities.as_ref().map_or(0, |abilities| {
+        abilities.forms.iter().filter(|form| form.character.as_deref().is_none_or(link_available)).count()
+    });
     if listed == 0 { usize::from(nc.form.is_some()) } else { listed }
 }
 
@@ -28,7 +34,7 @@ fn painted(last: Option<&Value>, extra: &ExtraForm) -> Value {
 }
 
 fn after(last: Option<&FormSpec>, extra: &ExtraForm, number: usize) -> FormSpec {
-    let linked = last.filter(|form| form.character.is_some());
+    let linked = last.filter(|form| form.character.as_deref().is_some_and(link_available));
     let keeps_moves = last.filter(|form| form.replace_moves);
     let emblem = last.and_then(|form| form.awakening.as_ref()).cloned().unwrap_or_default();
     FormSpec {
@@ -116,16 +122,30 @@ mod tests {
 
     #[test]
     fn a_new_form_keeps_the_look_and_the_body_of_the_one_before_it() {
-        let own = json!({"id": "a", "name": "Own", "attack": 2.0, "character": "other", "characterForm": 2, "palette": {"colors": {"skin": "#010203"}}, "awakening": {"emblem": "moon"}});
+        let mut other = fighter(json!({}));
+        other.id = "extra_forms_test_other".into();
+        crate::register_native(std::sync::Arc::new(other));
+        let own = json!({"id": "a", "name": "Own", "attack": 2.0, "character": "extra_forms_test_other", "characterForm": 2, "palette": {"colors": {"skin": "#010203"}}, "awakening": {"emblem": "moon"}});
         let mut nc = fighter(json!({"abilities": {"forms": [own]}}));
         add_forms(&mut nc, &EXTRAS);
         let last = &nc.abilities.as_ref().unwrap().forms[2];
-        assert_eq!((last.character.as_deref(), last.character_form), (Some("other"), 2));
+        assert_eq!((last.character.as_deref(), last.character_form), (Some("extra_forms_test_other"), 2));
         assert!((last.attack.unwrap() - 2.0 * EXTRA_ATTACK * EXTRA_ATTACK).abs() < 1e-4);
         let colors = &last.palette.as_ref().unwrap()["colors"];
         assert_eq!((colors["skin"].as_str(), colors["hair"].as_str(), colors["eye"].as_str()), (Some("#010203"), Some("#778899"), Some("#aabbcc")));
         let look = last.awakening.as_ref().unwrap();
         assert_eq!((look.emblem.as_deref(), look.color.as_deref()), (Some("moon"), Some("#778899")));
+    }
+
+    #[test]
+    fn a_form_linked_to_a_missing_fighter_does_not_plant_the_link_in_the_new_forms() {
+        let own = json!({"id": "a", "name": "Own", "attack": 2.0, "character": "extra_forms_test_missing"});
+        let mut nc = fighter(json!({"abilities": {"forms": [own]}}));
+        assert_eq!(own_forms(&nc), 0);
+        add_forms(&mut nc, &EXTRAS);
+        let forms = &nc.abilities.as_ref().unwrap().forms;
+        assert!(forms[1..].iter().all(|form| form.character.is_none()));
+        assert!(forms[1].attack.unwrap() > 1.0);
     }
 
     #[test]

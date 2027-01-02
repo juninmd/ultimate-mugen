@@ -26,6 +26,14 @@ impl App {
             if winner == 0 { self.boss_rush_win(); } else { self.boss_rush_loss(); }
             return;
         }
+        if self.mode == Mode::League && self.replaying.take().is_some() {
+            self.league_return();
+            return;
+        }
+        if self.mode == Mode::League && self.replaying.is_none() {
+            self.league_record(winner);
+            return;
+        }
         // survival: win advances to the next opponent, loss ends the run
         if matches!(
             self.mode,

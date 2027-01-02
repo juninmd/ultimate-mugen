@@ -15,10 +15,7 @@ impl App {
             return;
         }
         if done
-            && self
-                .story
-                .as_ref()
-                .is_some_and(|r| {
+            && self.story.as_ref().is_some_and(|r| {
                 crate::story::side_chapter::pending(r, &self.player_char_id()).is_some()
             })
         {

@@ -73,15 +73,13 @@ pub fn vow_line(hero: &str, rival: &str) -> String {
     )
 }
 
-pub fn affinity_meter(record: &Record) -> String {
+pub fn affinity_fill(record: &Record) -> usize {
+    ((affinity(record) + 6) as usize).min(12)
+}
+
+pub fn affinity_label(record: &Record) -> &'static str {
     let score = affinity(record);
-    let filled = ((score + 6) as usize).min(12);
-    let mut bar = String::from("[");
-    for i in 0..12 {
-        bar.push(if i < filled { '#' } else { '-' });
-    }
-    bar.push(']');
-    let label = if score >= 4 {
+    if score >= 4 {
         tr3("vínculo de aço", "steel bond", "vínculo de acero")
     } else if score >= 1 {
         tr3("respeito em alta", "rising respect", "respeto en alza")
@@ -95,8 +93,17 @@ pub fn affinity_meter(record: &Record) -> String {
             "uneasy balance",
             "equilibrio inestable",
         )
-    };
-    format!("{bar} {label}")
+    }
+}
+
+pub fn affinity_meter(record: &Record) -> String {
+    let filled = affinity_fill(record);
+    let mut bar = String::from("[");
+    for i in 0..12 {
+        bar.push(if i < filled { '#' } else { '-' });
+    }
+    bar.push(']');
+    format!("{bar} {}", affinity_label(record))
 }
 
 pub fn rematch_chapter_title() -> &'static str {
@@ -160,5 +167,23 @@ mod tests {
         assert!(low.contains('['));
         assert!(high.contains('['));
         assert_ne!(low, high);
+    }
+
+    #[test]
+    fn debt_ambush_lines_name_both_fighters() {
+        let taunt = debt_intro("Kaito", "Akio");
+        let reply = debt_reply("Kaito", "Akio");
+        assert!(taunt.contains("Kaito"));
+        assert!(
+            taunt.to_lowercase().contains("rematch") || taunt.to_lowercase().contains("revanche")
+        );
+        assert!(reply.contains("Akio"));
+        assert!(!taunt.contains("{hero}") && !reply.contains("{boss}"));
+    }
+
+    #[test]
+    fn rematch_chapter_copy_is_localized() {
+        assert!(!rematch_chapter_title().trim().is_empty());
+        assert!(!rematch_chapter_subtitle().trim().is_empty());
     }
 }

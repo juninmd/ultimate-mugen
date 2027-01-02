@@ -18,6 +18,7 @@ pub async fn run(app: &mut App, dir: &str) {
 
     let _ = rivalry::note_pre(&hero_id, &rival_id);
     let _ = rivalry::note_outcome(&hero_id, &rival_id, false);
+    let _ = rivalry::mark_debt(&hero_id, &rival_id);
     let _ = rivalry::set_bond(&hero_id, &rival_id, rivalry::Bond::Grudge);
 
     app.mode = Mode::Arcade;
@@ -125,13 +126,19 @@ pub async fn run(app: &mut App, dir: &str) {
     app.mode = Mode::Arcade;
     app.sel = (hero, rival, st);
 
+    let _ = rivalry::clear_debt_grant_vow(&hero_id, &rival_id);
     let _ = rivalry::set_bond(&hero_id, &rival_id, rivalry::Bond::Respect);
     let boss = find(app, "oboro");
+    if let Some(run) = app.arcade.as_mut() {
+        run.chronicle.rival_won = true;
+        run.chronicle.continues = 2;
+        run.rivalry_done = Some(0);
+    }
     app.sel = (hero, boss, st);
     app.screen = Screen::Cutscene {
         kind: 2,
         page: 4,
-        t: 1.0,
+        t: 99.0,
     };
     app.trans = 0.0;
     for _ in 0..20 {
@@ -140,8 +147,8 @@ pub async fn run(app: &mut App, dir: &str) {
     }
     app.screen = Screen::Cutscene {
         kind: 2,
-        page: 5,
-        t: 1.0,
+        page: 4,
+        t: 99.0,
     };
     app.trans = 0.0;
     app.frame().await;

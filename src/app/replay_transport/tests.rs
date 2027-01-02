@@ -66,7 +66,8 @@ fn fraction_and_tick_at_clamp_empty_ends_and_huge_totals() {
     assert_eq!(tick_at(f32::NAN, 10), 0);
     assert_eq!(tick_at(f32::INFINITY, 10), 10);
     assert_eq!(tick_at(1.0, usize::MAX), usize::MAX);
-    assert!(tick_at(0.5, usize::MAX) <= usize::MAX);
+    let half = tick_at(0.5, usize::MAX);
+    assert!(half > 0 && half < usize::MAX);
 }
 
 #[test]

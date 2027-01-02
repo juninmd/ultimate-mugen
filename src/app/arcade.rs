@@ -39,6 +39,7 @@ pub(crate) mod chronicle;
 pub(crate) mod destiny;
 pub(crate) mod victory_word;
 pub(crate) mod defeat_word;
+pub(crate) mod frontline_dispatch;
 
 impl App {
     pub(crate) fn player_char_id(&self) -> String {
@@ -205,14 +206,8 @@ impl App {
         if !is_boss && self.asks_for_an_answer() {
             return;
         }
-        self.screen = if is_boss {
-            Screen::Cutscene { kind: boss_intro::BOSS_INTRO, page: 0, t: 0.0 }
-        } else if index == 0 {
-            self.begin_arcade_first_fight();
-            return;
-        } else {
-            Screen::Vs { t: 0.0, step: 0 }
-        };
+        if self.start_frontline_dispatch(index, is_boss, boss_count) { return; }
+        self.continue_arcade_fight_after_dispatch(index, is_boss, boss_count);
     }
 
     pub(crate) fn draw_boss_toast(&mut self, dt: f32) {

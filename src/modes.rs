@@ -13,5 +13,6 @@ pub mod trials;
 pub mod tutorial;
 pub mod usurper;
 pub mod defeat_word;
+pub mod frontline_dispatch;
 pub mod victory_word;
 pub mod time_attack;
